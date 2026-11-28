@@ -67,6 +67,10 @@ function safeDecode(raw) {
  * silent over-merge this module's header calls the worse failure mode. MokaHR
  * is the case in our own registry (`…/social-recruitment/{tenant}/{id}#/job/{n}`).
  *
+ * The recognized route also accepts a hashbang (`#!`) prefix and a trailing
+ * slash (parent #7140): `…/careers#!/job/111` and `…/careers#!/job/222` are
+ * two postings, and without the recognition they collapsed to one shared key.
+ * A `?query` after the route is ignored (it never carried an id).
  * MokaHR keeps its established board-specific key so previously-written keys
  * stay comparable; every other host gets the internal `_career_ops_*` name.
  * `append`, not `set`: a URL that already carries the comparison param holds a
@@ -77,7 +81,7 @@ function safeDecode(raw) {
  * @param {URL} url
  */
 export function promoteKnownFragmentIdentity(url) {
-  const match = /^#\/jobs?\/([^/?#]+)(?:\?[^#]*)?$/i.exec(url.hash);
+  const match = /^#!?\/jobs?\/([^\/?#]+)\/?(?:\?([^#]*))?$/i.exec(url.hash);
   if (!match) return;
   const jobId = safeDecode(match[1]);
   if (!jobId) return;
@@ -86,6 +90,60 @@ export function promoteKnownFragmentIdentity(url) {
     return;
   }
   url.searchParams.append('_career_ops_fragment_job_id', jobId);
+}
+
+/**
+ * Fold a hostname to its comparison form: lowercase, with one explicit DNS
+ * root label (a trailing dot) dropped.
+ *
+ * `example.com.` and `example.com` are the same name — the terminal dot is the
+ * root label written explicitly — but WHATWG URL preserves it verbatim, so
+ * without one shared fold the same posting yields two keys. Exactly one dot is
+ * stripped: `example.com..` is not a valid host, so it is left alone rather
+ * than silently repaired into a key that would match a real posting, and a
+ * bare root host is left as-is — rejecting it is a separate decision this does
+ * not make. (Parent #7292's canonicalizeKnownPostingUrl reads the folded host.)
+ *
+ * @param {string} host - A hostname from a parsed URL.
+ * @returns {string} The folded hostname.
+ */
+function foldHostname(host) {
+  const h = String(host).toLowerCase();
+  return h.length > 1 && h.endsWith('.') && !h.endsWith('..') ? h.slice(0, -1) : h;
+}
+
+/**
+ * Give one Microsoft requisition one URL shape.
+ *
+ * Microsoft's careers site (Eightfold) serves a posting at
+ * `/careers/job/{pid}` and at `/careers?pid={pid}&domain=microsoft.com`; the
+ * scanner writes the second and pasted or older rows carry the first. Keyed on
+ * the full URL the two spellings are two postings, so a role already in the
+ * tracker in one shape is added again from the feed in the other. (Parent
+ * #7292.)
+ *
+ * The pid is the posting's own id, so everything else in the query (`hl`,
+ * `start`, `sort_by`, ...) is dropped. Only the `apply.careers.microsoft.com`
+ * host is read, and a `/careers` URL with no pid (a results page) is left
+ * alone. Mutates the URL used for the comparison key only. The hostname is
+ * folded here (a trailing dot, `apply.careers.microsoft.com.`), so a caller
+ * that keys on the parsed URL without folding it first still gets the same
+ * key.
+ *
+ * @param {URL} url - A parsed posting URL.
+ */
+function canonicalizeKnownPostingUrl(url) {
+  const host = foldHostname(url.hostname);
+  if (host !== 'apply.careers.microsoft.com') return;
+  const match = /^\/careers(?:\/job\/(\d+))?\/?$/i.exec(url.pathname);
+  if (!match) return;
+  const pid = match[1] ?? url.searchParams.get('pid');
+  if (!pid || !/^\d+$/.test(pid)) return;
+  url.hostname = host;
+  url.pathname = '/careers';
+  url.search = '';
+  url.searchParams.set('pid', pid);
+  url.searchParams.set('domain', 'microsoft.com');
 }
 
 /**
@@ -107,8 +165,9 @@ export function normalizeUrl(raw) {
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
 
   u.protocol = 'https:';
-  u.hostname = u.hostname.toLowerCase();
+  u.hostname = foldHostname(u.hostname);
   promoteKnownFragmentIdentity(u);
+  canonicalizeKnownPostingUrl(u);
   u.hash = '';                      // an unrecognized fragment does not identify it
 
   const keep = [];
