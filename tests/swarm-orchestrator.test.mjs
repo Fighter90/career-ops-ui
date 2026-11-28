@@ -10,7 +10,8 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, rotateReadmeRelease } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, rotateReadmeRelease, prGateCommand, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
+const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
   const issue = parsePickOutput('blah\nSWARM_PICK::uuid-1::CAR-252::#/health: FIX_TARGETS keys\ntrailer');
@@ -163,6 +164,14 @@ test('captureTestCount: no summary line → null (no guessed numbers)', () => {
   assert.equal(captureTestCount('all systems nominal\n'), null);
 });
 
+// Node ≥ 20's spec reporter (the login shell's node on this machine is 24) closes with
+// `ℹ pass N`, not TAP `# pass N` and not the old `✔ N passing`. The first cycle of the
+// parent-sync wave (CAR-281) therefore bumped no baseline and no README tests badge.
+test('captureTestCount: reads the current spec-reporter summary (ℹ pass N)', () => {
+  assert.equal(captureTestCount('ℹ tests 8585\nℹ suites 8\nℹ pass 8568\nℹ fail 0\nℹ cancelled 0\nℹ skipped 17\nℹ todo 0\n'), 8568);
+  assert.equal(captureTestCount('ℹ tests 18\nℹ pass 0\nℹ fail 18\n'), 0);
+});
+
 test('baselineBump: current line demotes to history, new current carries the gated count', () => {
   const before = '- Current count as of **v1.271.9**: **8255** unit + **210** Playwright (v1.271.9 — CAR-266 details)\n- Count as of **v1.271.8**: **8249** unit\n';
   const after = baselineBump(before, 'v1.271.10', 8295, '2026-11-12');
@@ -272,4 +281,76 @@ test('orchestrator source: the release manager rotates the READMEs into the rele
   const src = readFileSync(new URL('../scripts/swarm/orchestrator.mjs', import.meta.url), 'utf8');
   assert.ok(src.includes('rotateReadmeRelease('), 'the rotation must be wired');
   assert.ok(src.includes('README.*.md'), 'the release commit must carry the rotated READMEs');
+});
+
+// ── Release-train gates — the first cycle of the 2026-11-28 parent-sync wave (CAR-281) ──
+// `gh pr checks --watch --require-passing` exited 1 one second after the PR was opened
+// (a just-opened PR has no checks registered yet), the exit code was not read, and the PR
+// was squash-merged with every check still pending. In the same cycle `git push origin
+// main` from the detached HEAD pushed the stale local `main` (the release commit stayed
+// on the machine), `package-lock.json` kept its version bump uncommitted, and the tag,
+// publish and remote-QA steps ran on unchecked exit codes. ──
+
+test('prGateCommand: waits for the checks to register, then requires a pass', () => {
+  const cmd = prGateCommand('654', { attempts: 12, sleepSec: 5 });
+  assert.match(cmd, /statusCheckRollup/, 'must first wait until the PR has checks');
+  assert.match(cmd, /seq 1 12/, 'bounded number of attempts');
+  assert.match(cmd, /sleep 5/);
+  assert.match(cmd, /exit 1/, 'a PR that never gets checks fails the gate');
+  assert.match(cmd, /gh pr checks 654 --watch .*--require-passing/, 'then watches to the end');
+  const last = cmd.trim().split('\n').pop();
+  assert.match(last, /--require-passing/, "the gate's exit status is gh's verdict");
+  assert.doesNotMatch(cmd, /\|\| *(true|:)/, 'no failure is swallowed');
+});
+
+test('prGateCommand: a PR reference is charset-validated before it reaches the shell', () => {
+  assert.throws(() => prGateCommand('654; rm -rf /'), /PR number/);
+  assert.throws(() => prGateCommand(''), /PR number/);
+});
+
+test('runForShaCommand: names the run of exactly this commit, or fails', () => {
+  const sha = '8f5d09d6c7c2a1f0e3b4d5c6a7b8c9d0e1f2a3b4';
+  const cmd = runForShaCommand('ci.yml', sha, { attempts: 6, sleepSec: 10 });
+  assert.match(cmd, /--workflow=ci\.yml/);
+  // the jq expression sits inside a bash double-quoted argument, so the quotes are escaped
+  assert.ok(cmd.includes(`select(.headSha==\\"${sha}\\")`), 'must match the release commit sha');
+  assert.match(cmd, /seq 1 6/);
+  assert.match(cmd, /exit 1/, 'no run for the sha → failure, never an older run');
+  assert.throws(() => runForShaCommand('ci.yml; echo pwned', sha), /workflow/);
+  assert.throws(() => runForShaCommand('ci.yml', 'not-a-sha'), /sha/);
+});
+
+test('jobsAllGreen: every job succeeded or was skipped', () => {
+  assert.equal(jobsAllGreen('links — README ×17 + wiki: success\nsite — all pages × all locales: success'), true);
+  assert.equal(jobsAllGreen('prod — live scan + LLM × all locales: skipped\nprod: success'), true);
+  assert.equal(jobsAllGreen('site — all pages × all locales: failure'), false);
+  assert.equal(jobsAllGreen('prod: cancelled'), false);
+  assert.equal(jobsAllGreen(''), false);
+});
+
+test('orchestrator source: the PR gate and the merge are enforced, never advisory', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('prGateCommand('), 'the release manager must route the PR gate through prGateCommand()');
+  assert.ok(src.includes('PR gate failed'), 'a non-zero gate must throw');
+  assert.ok(src.includes('pr merge failed'), 'a failed merge must throw');
+  assert.ok(
+    !src.includes('gh pr checks --watch ${prUrl.split'),
+    'the one-shot watch that exited on "no checks reported" must not return',
+  );
+});
+
+test('orchestrator source: the release commit is pushed from HEAD and carries the lockfile', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('HEAD:refs/heads/main'), 'detached HEAD → main: the release commit itself is pushed');
+  assert.ok(!src.includes('&& git push origin main`'), 'the stale-local-main push must not return');
+  assert.match(src, /git add [^\n`]*package-lock\.json/, 'package-lock.json is staged with the version bump');
+});
+
+test('orchestrator source: a red main CI, a failed tag push or a non-green remote QA stop the train', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('runForShaCommand('), 'main CI is waited for by the release commit sha');
+  assert.ok(src.includes('main CI is red'), 'a red main is not tagged');
+  assert.ok(src.includes('tag push failed'), 'an existing tag is an error, not a reused release');
+  assert.ok(src.includes('jobsAllGreen('), 'the remote-QA verdict is asserted, not just logged');
+  assert.ok(src.includes('remote QA is not green'), 'a failed prod QA is an error');
 });
