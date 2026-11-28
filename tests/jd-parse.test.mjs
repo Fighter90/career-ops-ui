@@ -26,6 +26,7 @@ const {
   fromEmbeddedDescription,
   jdFromPageHtml,
   pageTitle,
+  stripMarkup,
 } = await import('../server/lib/jd-parse.mjs');
 
 const BODY = '&lt;div&gt;&lt;p&gt;Own the Kubernetes platform, the CI/CD pipelines and the observability stack across AWS and Terraform. '.repeat(3)
@@ -369,4 +370,51 @@ test('pageTitle: the two-step read returns what the old opener returned, on ever
   for (const s of all) {
     assert.equal(pageTitle(s), legacy(s), `differs on ${JSON.stringify(s)}`);
   }
+});
+
+// ── parent #7186 — stripMarkup's two near-miss rules ──
+// Both rules decide what a posting looks like to the filters reading its
+// description: a custom element that opens with a known element's name used to
+// lose its text, and a script payload containing `</script…` as a PREFIX used
+// to leak the rest of the script into the JD handed to the evaluate step.
+
+const flat = (markup) => stripMarkup(markup).replace(/\s+/g, ' ').trim();
+
+test('stripMarkup: a custom element that starts with a known name keeps its text (#7186)', () => {
+  assert.equal(flat('<style-guide>deadline 2026-10-18</style-guide>after'), 'deadline 2026-10-18 after');
+  assert.equal(flat('<script-setup>x</script-setup>after'), 'x after');
+});
+
+test('stripMarkup: a script or style block ends only at a real closing tag (#7186)', () => {
+  assert.equal(flat('<script>deadline</scripture> still text</script>after'), 'after');
+  assert.equal(flat('<style>x</styled> y</STYLE >after'), 'after');
+  assert.equal(flat('<script src="x">dead</script>after'), 'after');
+});
+
+test('stripMarkup: every closer boundary character is accepted; a non-boundary rejects the candidate', () => {
+  // `</script>` (`>`), `</script/>` (`/`), `</SCRIPT >` (space), and the
+  // whitespace arms (`\t`, `\n`, `\r`, `\f`) all END the element name.
+  assert.equal(flat('<script>d</script/>after'), 'after');
+  assert.equal(flat('<script>d</script\t>after'), 'after');
+  assert.equal(flat('<script>d</script\n>after'), 'after');
+  assert.equal(flat('<script>d</script\r>after'), 'after');
+  assert.equal(flat('<script>d</script\f>after'), 'after');
+  // `</scripture>` does not close `<script>` — the payload stays payload.
+  assert.equal(flat('<script>var a = "</scripting>";</script>Visible'), 'Visible');
+});
+
+test('stripMarkup: an unclosed block drops the rest instead of leaking its payload as text', () => {
+  assert.equal(flat('<p>before</p><script>var deadline = 1;'), 'before');
+});
+
+test('stripMarkup: a closer with no ">" is not rescanned for every opener (#7186)', () => {
+  // The malformed shape: a boundary-valid `</script ` at the very end with no
+  // `>` after it. One failed search retires the name (noCloser), so the walk
+  // stays linear on an input a 1 MiB description allows.
+  const input = '<script>'.repeat(20000) + '</script ';
+  const started = performance.now();
+  const out = stripMarkup(input);
+  const ms = performance.now() - started;
+  assert.ok(ms < 1000, `the walk stayed linear — took ${Math.round(ms)} ms`);
+  assert.ok(!/\S/.test(out), 'the openers are markup and the unclosed payload is not text');
 });

@@ -27,7 +27,7 @@ import { searchGetMatch } from './sources/getmatch.mjs';
 import { searchGeekJob } from './sources/geekjob.mjs';
 import { RU_CONFIG_KEYS } from './sources/registry.mjs';
 import { addPipelineUrl } from './parsers.mjs';
-import { sanitizeTsvField, normalizeScanUrl } from './scan-sanitize.mjs';
+import { sanitizeTsvField, normalizeScanUrl, safePostingUrl } from './scan-sanitize.mjs';
 import { normalizeUrl } from './url-key.mjs';
 import { closesAtIso } from './posting-close.mjs';
 import { makeTimeoutFetch } from './fetch-timeout.mjs';
@@ -469,7 +469,7 @@ function appendToHistory(jobs) {
       j.id,
       j.company,
       j.title,
-      normalizeScanUrl(j.url),
+      safePostingUrl(j.url),
       closesAtIso(j.closesAt) || closesAtIso(j),
     ]
       .map(sanitizeTsvField)

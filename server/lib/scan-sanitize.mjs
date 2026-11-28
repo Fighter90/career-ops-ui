@@ -35,6 +35,24 @@ export function normalizeScanUrl(value) {
 }
 
 /**
+ * The first token, but only when it parses as an absolute http(s) URL —
+ * otherwise '' (parent #7591). A board that lists a `javascript:` href, a
+ * `file:` link, a placeholder or free text has no posting URL: the scan
+ * history carries an empty url cell, which every reader (requiring http(s)
+ * on the cell) skips silently, instead of a value that could act as one.
+ */
+export function safePostingUrl(value) {
+  const token = normalizeScanUrl(value);
+  if (!token) return '';
+  try {
+    const parsed = new URL(token);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? token : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
  * One TSV cell: normalized, then formula-guarded. A leading `= + - @` is the
  * spreadsheet formula-injection vector — prefix a single quote to neutralize it
  * (the same defense Excel/Sheets recommend).

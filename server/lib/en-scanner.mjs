@@ -14,7 +14,7 @@ import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'node:fs';
 import yaml from 'js-yaml';
 import { PATHS } from './paths.mjs';
 import { addPipelineUrl } from './parsers.mjs';
-import { sanitizeTsvField, normalizeScanUrl } from './scan-sanitize.mjs';
+import { sanitizeTsvField, normalizeScanUrl, safePostingUrl } from './scan-sanitize.mjs';
 import { normalizeUrl } from './url-key.mjs';
 // CAR-223 (#4789/#5285) — the pure language-dedup helpers (parent scan.mjs):
 // language forms, the seen-version machinery, and the preferred_languages pick.
@@ -414,7 +414,9 @@ export function collectSeenUrls(policy = {}) {
   // (`url | first_seen | portal | title | company | status …`).
   let historyText = '';
   try { historyText = readFileSync(PATHS.scanHistory, 'utf8'); } catch {}
-  for (const line of historyText.split('\n')) {
+  // #7941 — a CRLF-written file must read as rows, not as rows with a
+  // trailing carriage return riding on the last cell.
+  for (const line of historyText.split(/\r?\n/)) {
     const cells = line.split('\t');
     const parentFormat = /^https?:\/\//i.test(cells[0] || '');
     if (!parentFormat && cells.length < 6) continue;
@@ -475,7 +477,8 @@ export function collectSeenUrls(policy = {}) {
     let text = '';
     try { text = readFileSync(p, 'utf8'); } catch { continue; }
     let inProcessed = false;
-    for (const line of text.split('\n')) {
+    // #7941 — the same CRLF tolerance as the history reader above.
+    for (const line of text.split(/\r?\n/)) {
       inProcessed = processedSectionAfter(line, inProcessed);
       for (const m of line.matchAll(/https?:\/\/\S+/g)) {
         const token = normalizeUrl(m[0]) || m[0];
@@ -1127,7 +1130,7 @@ function appendToHistory(jobs) {
   // chip. Rows written before the column stop short at 6 cells; readers
   // index positionally, so an appended column never moves an old field.
   const lines = jobs.map((j) =>
-    [new Date().toISOString().slice(0, 10), j.source, j.id, j.company, j.title, normalizeScanUrl(j.url), closesAtIso(j.closesAt) || closesAtIso(j)]
+    [new Date().toISOString().slice(0, 10), j.source, j.id, j.company, j.title, safePostingUrl(j.url), closesAtIso(j.closesAt) || closesAtIso(j)]
       .map(sanitizeTsvField)
       .join('\t')
   );
@@ -1149,7 +1152,7 @@ function appendSkippedHistory(jobs) {
   let existing = '';
   try { existing = readFileSync(PATHS.scanHistory, 'utf8'); } catch {}
   const recorded = new Set(
-    existing.split('\n')
+    existing.split(/\r?\n/)
       .map((line) => line.split('\t'))
       .filter((cells) => /^https?:\/\//i.test(cells[0] || '') && String(cells[5] || '').trim() === 'skipped_experience')
       .map((cells) => normalizeUrl(cells[0]) || cells[0])
@@ -1157,7 +1160,14 @@ function appendSkippedHistory(jobs) {
   const rows = [];
   const seen = new Set();
   for (const j of jobs) {
-    const url = normalizeScanUrl(j.url);
+    // #7591 — a non-http(s) URL has no posting to record: it gets no row at
+    // all (the readers skip an empty url cell, so writing one would only
+    // re-append the same junk row on every later scan). Every source parser
+    // pins its own URLs to https, so no live scan reaches this with an unsafe
+    // URL — the gate exists for the source that forgets its pin.
+    const url = safePostingUrl(j.url);
+    /* node:coverage ignore next */
+    if (!url) continue;
     const key = normalizeUrl(url) || url;
     if (recorded.has(key) || seen.has(key)) continue;
     seen.add(key);

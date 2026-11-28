@@ -163,7 +163,9 @@ function parseHistoryRow(line) {
 export function closeDatesByUrl(text) {
   const index = new Map();
   const added = new Set();
-  for (const line of String(text ?? '').split('\n')) {
+  // #7941 — CRLF line endings never ride into the closes_at cell (the LAST
+  // cell of a web-ui-format row) as a trailing `\r`.
+  for (const line of String(text ?? '').split(/\r?\n/)) {
     if (!line.trim() || line.startsWith('#')) continue;
     const row = parseHistoryRow(line);
     const day = closesAtIso(row.closesAt);

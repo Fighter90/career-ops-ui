@@ -320,6 +320,13 @@ async function fetchJobDescription(url, signal) {
       // bot_challenge wall), not handed on as an opaque HTTP status.
       const kind = cloudflareInterstitial(pageTitle(r.text));
       if (kind) return { ok: false, error: `HTTP ${r.status} Cloudflare ${kind} — challenge page, not the posting (bot_challenge)` };
+      // #7737 — a 404/410 is the server saying the posting is gone, the same
+      // answer liveness classifies as expired. Refuse it as CLOSED (the shape
+      // the page?.closed branch below uses) so the entry leaves the queue
+      // instead of looking unreadable and being retried as maybe-live.
+      if (r.status === 404 || r.status === 410) {
+        return { ok: false, error: `posting closed: HTTP ${r.status}`, rejected: true };
+      }
       return { ok: false, error: `HTTP ${r.status}` };
     }
     if (embed) {
