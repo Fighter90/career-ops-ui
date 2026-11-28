@@ -211,3 +211,54 @@ test('hire-r1 plaintext in-band errors keep their msg and share the walk catch',
   assert.equal(call, 2);
   assert.equal(kept.length, 50);
 });
+
+// ---------------------------------------------------------------------------
+// CAR-321 — a partly read board says so in the return value, so the scanner
+// logs it partial instead of reachable (server/lib/board-truncation.mjs).
+// ---------------------------------------------------------------------------
+
+const R1_TENANT = 'https://hire-r1.mokahr.com/social-recruitment/example-pay/100008889';
+const fullMokaPage = () => Array.from({ length: 50 }, (_, i) => ({ ...JOB, id: 100 + i, title: `岗位 ${i}` }));
+
+test('a later request failing marks the board partial (fetch-error)', async () => {
+  let call = 0;
+  const rows = await fetchMokaHr('', {
+    fetchImpl: async () => {
+      call += 1;
+      if (call === 1) {
+        const body = seal({ data: { jobs: fullMokaPage() } });
+        return { ok: true, status: 200, headers: new Map(), json: async () => body };
+      }
+      throw new Error('HTTP 503');
+    },
+    company: { name: 'Example Pay', careers_url: R1_TENANT },
+  });
+  assert.equal(rows.length, 50, 'the full first page is kept');
+  assert.deepEqual(rows.truncated, { fetched: 50, reason: 'fetch-error' });
+});
+
+test('a later request answering success:false marks the board partial (fetch-error)', async () => {
+  let call = 0;
+  const rows = await fetchMokaHr('', {
+    fetchImpl: async () => {
+      call += 1;
+      const body = call === 1 ? seal({ data: { jobs: fullMokaPage() } }) : { code: 102, success: false, msg: '参数错误。{0}' };
+      return { ok: true, status: 200, headers: new Map(), json: async () => body };
+    },
+    company: { name: 'Example Pay', careers_url: R1_TENANT },
+  });
+  assert.equal(rows.length, 50);
+  assert.deepEqual(rows.truncated, { fetched: 50, reason: 'fetch-error' });
+});
+
+test('a board every request answered is left unmarked', async () => {
+  const rows = await fetchMokaHr('', {
+    fetchImpl: async () => {
+      const body = seal({ data: { jobs: [JOB] } }); // short page → the natural end
+      return { ok: true, status: 200, headers: new Map(), json: async () => body };
+    },
+    company: { name: 'Example Pay', careers_url: R1_TENANT },
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows.truncated, undefined);
+});

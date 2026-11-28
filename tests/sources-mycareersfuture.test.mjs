@@ -345,7 +345,9 @@ test('fetchMyCareersFuture does not throw when one keyword fails and another ans
     return okJson({ results: [] });
   };
   const jobs = await fetchMyCareersFuture(API_URL, { fetchImpl: impl, company: { mycareersfuture: { keywords: ['ok', 'bad'] } } });
-  assert.deepEqual(jobs, []);
+  assert.equal(jobs.length, 0);
+  // The failed keyword was never read, so the result says the board is partial.
+  assert.deepEqual(jobs.truncated, { fetched: 0, reason: 'fetch-error' });
 });
 
 test('fetchMyCareersFuture keeps the good keyword\'s jobs when another keyword fails', async () => {
@@ -357,6 +359,17 @@ test('fetchMyCareersFuture keeps the good keyword\'s jobs when another keyword f
   const jobs = await fetchMyCareersFuture(API_URL, { fetchImpl: impl, company: { mycareersfuture: { keywords: ['ok', 'bad'], size: 100 } } });
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0].url, TRUSTED_JOB);
+  assert.deepEqual(jobs.truncated, { fetched: 1, reason: 'fetch-error' });
+});
+
+test('fetchMyCareersFuture leaves a board every keyword answered unmarked', async () => {
+  const impl = fakeSearch({ python: [[rawJob({ jobPostId: 'one' })]], data: [[rawJob({ jobPostId: 'two' })]] });
+  const jobs = await fetchMyCareersFuture(API_URL, {
+    fetchImpl: impl,
+    company: { mycareersfuture: { keywords: ['python', 'data'], size: 100 } },
+  });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined);
 });
 
 test('fetchMyCareersFuture throws when every keyword request fails (total outage)', async () => {

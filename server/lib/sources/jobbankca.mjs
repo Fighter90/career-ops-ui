@@ -48,6 +48,7 @@ import {
   REDIRECT_REFUSAL_CAUSE_MESSAGE,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import { PATHS } from '../paths.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 // NOTE: `js-yaml` is loaded lazily inside resolveProfileKeywords (below), NOT at
@@ -407,6 +408,7 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
   const byUrl = new Map();
   const errors = [];
   let succeeded = 0;
+  let laterPageFailed = false; // a page after the first failed: that keyword is only partly read
 
   for (const keyword of keywords) {
     let keywordFailed = false;
@@ -430,6 +432,8 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
         if (page === 1) {
           keywordFailed = true;
           errors.push(`"${keyword}": ${(err && err.message) || err}`);
+        } else {
+          laterPageFailed = true; // the pages already read are kept
         }
         break;
       }
@@ -451,5 +455,11 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
     throw new Error(`jobbankca: all ${keywords.length} keyword request(s) failed — ${errors[0]}`);
   }
 
-  return [...byUrl.values()];
+  // Part of the board was never read: a keyword failed while another answered,
+  // or a later page failed. The scanner takes a board's health from the
+  // returned array, so the result says so (board-truncation.mjs); unmarked, the
+  // board is logged reachable as if fully read.
+  const jobs = [...byUrl.values()];
+  if (errors.length || laterPageFailed) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  return jobs;
 }

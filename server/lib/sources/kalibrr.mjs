@@ -61,6 +61,7 @@
  */
 import { htmlToText } from '../html-to-text.mjs';
 import { fetchJsonWithRetry, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 
 const UA = BROWSER_LIKE_USER_AGENT;
@@ -347,6 +348,8 @@ export async function fetchKalibrr(endpoint, opts = {}) {
   // still had matches. Never set by a fetch error (a broken board is not a
   // truncated one), so the advice to raise `max_pages` cannot misfire.
   let truncated = false;
+  // Set when a later page failed and the walk kept what it had.
+  let fetchFailed = false;
 
   for (let page = 0; page < maxPages; page++) {
     if (page > 0 && delayMs > 0) await delay(delayMs, signal);
@@ -380,6 +383,7 @@ export async function fetchKalibrr(endpoint, opts = {}) {
       // was already collected.
       if (page === 0) throw err;
       console.error(`⚠️  kalibrr: ${entry.name} truncated at offset ${offset} (${out.length} jobs): ${err.message}`);
+      fetchFailed = true;
       break;
     }
 
@@ -404,6 +408,13 @@ export async function fetchKalibrr(endpoint, opts = {}) {
   if (truncated) {
     console.error(`⚠️  kalibrr: ${entry.name} truncated at max_pages=${maxPages} with ${total === null ? 'more' : total} matches on the board — raise max_pages to walk further`);
     out.kalibrrTruncated = true;
+  }
+  // Both stops mark the result, so the scanner logs the board partial instead
+  // of reachable (board-truncation.mjs) — a fetch error is the web-ui-only
+  // stop the parent rethrows; a cap keeps its legacy tag as well.
+  if (fetchFailed) {
+    const counts = total === null ? { fetched: out.length } : { fetched: out.length, total };
+    markTruncated(out, 'fetch-error', counts);
   }
   return out;
 }
