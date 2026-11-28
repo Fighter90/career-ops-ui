@@ -111,7 +111,7 @@ test('parseAlibabaResponse: a wrong-shape 200 throws instead of reading as an em
     /Alibaba search response/,
   );
   // An empty page in the DOCUMENTED envelope is still a legitimate empty board.
-  assert.deepEqual(parseAlibabaResponse(makePage([], 0), 'x'), { jobs: [], total: 0 });
+  assert.deepEqual(parseAlibabaResponse(makePage([], 0), 'x'), { jobs: [], total: 0, rawCount: 0 });
 });
 
 test('parseAlibabaResponse: caps the snippet length', () => {
@@ -171,6 +171,62 @@ test('fetchAlibaba: honors company.max_pages and defaults to a whole-board (empt
   assert.equal(jobs.length, 100);
 });
 
+test('fetchAlibaba: marks the board page-cap when max_pages truncates it', async () => {
+  const errors = [];
+  const origError = console.error;
+  console.error = (m) => errors.push(String(m));
+  let jobs;
+  try {
+    const fetchImpl = fakeFetch(() =>
+      makePage(Array.from({ length: 100 }, (_, i) => makePost({ id: 5000 + i, name: `E${i}` })), 500));
+    jobs = await fetchAlibaba(DEFAULT_API, { fetchImpl, company: { keywords: ['AI'], max_pages: 1 } });
+  } finally {
+    console.error = origError;
+  }
+  assert.ok(errors.some((line) => line.includes('truncated at 100 of 500 postings')));
+  assert.deepEqual(jobs.truncated, { fetched: 100, reason: 'page-cap' });
+});
+
+test('fetchAlibaba: treats a short page at max_pages as the end of the board — no warning, no mark', async () => {
+  const errors = [];
+  const origError = console.error;
+  console.error = (m) => errors.push(String(m));
+  let jobs;
+  try {
+    const fetchImpl = fakeFetch(() =>
+      makePage(Array.from({ length: 50 }, (_, i) => makePost({ id: 9000 + i, name: `S${i}` })), 500));
+    jobs = await fetchAlibaba(DEFAULT_API, { fetchImpl, company: { keywords: ['AI'], max_pages: 1 } });
+  } finally {
+    console.error = origError;
+  }
+  assert.equal(jobs.length, 50);
+  assert.equal(jobs.truncated, undefined);
+  assert.ok(!errors.some((line) => line.includes('truncated at')));
+});
+
+test('fetchAlibaba: a full page at max_pages with no reported total is a page-cap stop', async () => {
+  // totalCount 0 is the only "no total" shape the mirror accepts (a missing
+  // totalCount throws), and it must not end the walk after page 1.
+  const errors = [];
+  const origError = console.error;
+  console.error = (m) => errors.push(String(m));
+  let jobs;
+  let calls = 0;
+  try {
+    const fetchImpl = fakeFetch(() => {
+      calls += 1;
+      return makePage(Array.from({ length: 100 }, (_, i) => makePost({ id: 9500 + i, name: `N${i}` })), 0);
+    });
+    jobs = await fetchAlibaba(DEFAULT_API, { fetchImpl, company: { keywords: ['AI'], max_pages: 1 } });
+  } finally {
+    console.error = origError;
+  }
+  assert.equal(calls, 1);
+  assert.equal(jobs.length, 100);
+  assert.deepEqual(jobs.truncated, { fetched: 100, reason: 'page-cap' });
+  assert.ok(errors.some((line) => line.includes('truncated at 100 postings')));
+});
+
 test('fetchAlibaba: first-request failure throws; mid-run blip keeps collected jobs', async () => {
   // First request fails outright → throw (dead board reads as failure).
   await assert.rejects(
@@ -190,6 +246,9 @@ test('fetchAlibaba: first-request failure throws; mid-run blip keeps collected j
   const jobs = await fetchAlibaba(DEFAULT_API, { fetchImpl: blippy, company: { keywords: ['AI', '大模型'] } });
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0].title, '幸存岗位');
+  // Read only in part, so the result says so: the scan logs the board partial
+  // instead of reachable (board-truncation.mjs).
+  assert.deepEqual(jobs.truncated, { fetched: 1, reason: 'fetch-error' });
 });
 
 test('fetchAlibaba: treats an in-band success:false as a blip once collected, but throws on the first', async () => {
@@ -202,6 +261,7 @@ test('fetchAlibaba: treats an in-band success:false as a blip once collected, bu
   const jobs = await fetchAlibaba(DEFAULT_API, { fetchImpl: softBlip, company: { keywords: ['AI', '大模型'] } });
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0].title, '幸存岗位2');
+  assert.deepEqual(jobs.truncated, { fetched: 1, reason: 'fetch-error' });
 
   // A very first response of success:false is a dead board, not an empty one.
   await assert.rejects(
@@ -211,6 +271,13 @@ test('fetchAlibaba: treats an in-band success:false as a blip once collected, bu
     }),
     /API error/,
   );
+});
+
+test('fetchAlibaba: leaves the board unmarked when every request answers', async () => {
+  const fetchImpl = fakeFetch(() => makePage([makePost({ id: 9, name: '全读岗位' })], 1));
+  const jobs = await fetchAlibaba(DEFAULT_API, { fetchImpl, company: { keywords: ['AI', '大模型'] } });
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs.truncated, undefined);
 });
 
 // ---------------------------------------------------------------------------

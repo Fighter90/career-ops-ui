@@ -23,6 +23,7 @@
  */
 import { fetchJson, MACOS_BROWSER_LIKE_USER_AGENT, delay } from '../http-json.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'feishu-jobs',
@@ -157,6 +158,9 @@ export async function fetchFeishuJobs(url, opts = {}) {
   /** @type {Map<string, object>} */
   const seen = new Map();
   let firstRequest = true;
+  // Why part of the board went unread, first cause first; null while it is whole.
+  /** @type {'page-cap' | null} */
+  let partialReason = null;
 
   for (const keyword of keywords) {
     for (let page = 1; page <= maxPages; page++) {
@@ -182,10 +186,11 @@ export async function fetchFeishuJobs(url, opts = {}) {
         // The first page failing means the tenant or the endpoint is wrong, and
         // that must surface. A later page failing after rows are already in
         // hand is a partial result worth keeping — dropping it would turn a
-        // network blip into "this tenant has no jobs".
+        // network blip into "this tenant has no jobs". The result says it is
+        // partial, or the scan logs a cut board as reachable.
         if (seen.size === 0) throw err;
         console.error(`  ⚠ feishu-jobs: keyword "${keyword}" page ${page} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
-        return [...seen.values()];
+        return markTruncated([...seen.values()], partialReason ?? 'fetch-error', { fetched: seen.size });
       }
 
       const pageRows = Array.isArray(json?.data?.job_post_list) ? json.data.job_post_list : [];
@@ -213,8 +218,19 @@ export async function fetchFeishuJobs(url, opts = {}) {
       // trust it when the server actually reported one; otherwise the raw page
       // length decides.
       if (total > 0 && Math.min(offset + PAGE_SIZE, total) >= total) break;
+      // The page budget ran out on a FULL page, so postings remain: a cap stop,
+      // not the board's natural end (an empty or short page ends it above).
+      if (page === maxPages && pageRows.length >= PAGE_SIZE) {
+        const covered = total > 0 ? Math.min(offset + PAGE_SIZE, total) : page * PAGE_SIZE;
+        console.error(`  ⚠ feishu-jobs: keyword "${keyword}" truncated at ${total > 0 ? `${covered} of ${total}` : covered} postings — raise max_pages for complete coverage`);
+        partialReason ??= 'page-cap';
+      }
     }
   }
 
-  return [...seen.values()];
+  const result = [...seen.values()];
+  // A keyword max_pages cut is a page-cap stop: the warning above says so, and
+  // the result does too, so the scan logs the board partial.
+  if (partialReason) markTruncated(result, partialReason, { fetched: result.length });
+  return result;
 }

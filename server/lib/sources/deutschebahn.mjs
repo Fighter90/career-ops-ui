@@ -40,6 +40,7 @@
  */
 import { fetchText, delay } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'deutschebahn',
@@ -59,7 +60,7 @@ const PAGE_TIMEOUT_MS = 30_000; // a 1000-hit page is ~4MB and takes several sec
 const SORT = 'pubExternalDate_tdt'; // newest first; see header for why not `score`
 
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -267,6 +268,7 @@ export async function fetchDeutschebahn(endpoint, opts = {}) {
         const count = parseResultCount(html);
         if (count !== null && page * ITEMS_PER_PAGE < count) {
           console.warn(`deutschebahn: ${name}: page ${page} came back empty with ${count} postings reported — keeping the ${jobs.length} collected so far`);
+          stopReason = 'source-reports-more';
         }
       }
       break; // past the last page
@@ -296,11 +298,22 @@ export async function fetchDeutschebahn(endpoint, opts = {}) {
   }
   // max_pages ran out on a full page: warn so a truncated board doesn't pass
   // as complete, unless the reported total shows the walk covered the board.
+  let capCut = false;
   if (stopReason === 'cap') {
     const count = parseResultCount(lastHtml);
     if (count === null || maxPages * ITEMS_PER_PAGE < count) {
       console.warn(`deutschebahn: ${name}: stopped at ${maxPages} pages (${jobs.length} postings); raise max_pages on this entry`);
+      capCut = true;
     }
   }
-  return jobs.slice(0, MAX_JOBS);
+  const result = jobs.slice(0, MAX_JOBS);
+  // A partly read board says so in the return value, so the scan logs it
+  // partial instead of reachable (board-truncation.mjs). The stops marked are
+  // the ones warned about above: a later page that failed, an empty page inside
+  // the reported total, and max_pages cutting a larger board.
+  const partial = stopReason === 'fetch-error' || stopReason === 'source-reports-more'
+    ? stopReason
+    : (capCut ? 'page-cap' : null);
+  if (partial) markTruncated(result, partial, { fetched: result.length });
+  return result;
 }

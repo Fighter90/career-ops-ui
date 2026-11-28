@@ -199,6 +199,30 @@ test('partial page failure: Pass A jobs survive when the remote pass (Pass B) fa
   });
   assert.equal(jobs.length, 1);
   assert.ok(jobs[0].id.includes('L'), 'primary (Pass A) result preserved');
+  assert.deepEqual(jobs.truncated, { reason: 'fetch-error', fetched: 1 });
+});
+
+// ── partial-board marks (parent #6984) ──────────────────────────────────────
+
+test('marks the board partial (fetch-error) when one keyword fails and another answers', async () => {
+  const jobs = await fetchArbeitsagentur(undefined, {
+    fetchImpl: async (url) => {
+      if (new URL(url).searchParams.get('was') === 'BAD') return { ok: false, status: 503, json: async () => ({}) };
+      return okJson(page()); // OK answers, just empty
+    },
+    company: { name: 'A', arbeitsagentur: { keywords: ['OK', 'BAD'] } },
+  });
+  assert.equal(jobs.length, 0);
+  assert.deepEqual(jobs.truncated, { reason: 'fetch-error', fetched: 0 });
+});
+
+test('leaves a board unmarked when every keyword answers', async () => {
+  const jobs = await fetchArbeitsagentur(undefined, {
+    fetchImpl: async (url) => okJson(page(v6(new URL(url).searchParams.get('was'), 'ML Engineer', 'Berlin'))),
+    company: { name: 'A', arbeitsagentur: { keywords: ['OK', 'ALSO'] } },
+  });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined);
 });
 
 // ── v1.242.0 phase-2: REMOTE_RE tightening + apiUrl pin + shape canary ──────

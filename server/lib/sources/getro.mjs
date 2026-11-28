@@ -44,6 +44,7 @@ import { fetchJsonWithRetry, delay } from '../http-json.mjs';
 import { safeGet } from '../safe-fetch.mjs';
 import { withTimeout } from '../fetch-timeout.mjs';
 import { requireArray } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const API_BASE = 'https://api.getro.com/api/v2/collections';
 const TRUSTED_HOST = 'api.getro.com';
@@ -418,6 +419,9 @@ export async function fetchGetro(endpoint, opts = {}) {
   // Rows the API returned on the last page read, before any is dropped: a
   // short last page means the board ended there, whatever the cap.
   let lastPageRows = 0;
+  // Why the walk stopped before the board's end, if it did; null otherwise.
+  /** @type {'page-cap' | 'fetch-error' | null} */
+  let partialReason = null;
   for (; page < maxPages && page * HITS_PER_PAGE < total; page += 1) {
     let json;
     try {
@@ -448,6 +452,7 @@ export async function fetchGetro(endpoint, opts = {}) {
         : `${attempts} attempt${attempts === 1 ? '' : 's'}`;
       const pagesToFetch = Math.min(maxPages, Math.ceil(total / HITS_PER_PAGE));
       console.error(`⚠️  getro: ${company?.name || id} truncated at page ${page + 1} of ${pagesToFetch} after ${attemptsText} (${out.length} jobs): ${err?.cause || err?.message || err}`);
+      partialReason ??= 'fetch-error';
       break;
     }
     succeededOnce = true;
@@ -503,7 +508,11 @@ export async function fetchGetro(endpoint, opts = {}) {
       ? `the ${HARD_MAX_PAGES}-page hard cap, so raising getro_max_pages reads no more`
       : 'raise getro_max_pages on this entry for more';
     console.error(`⚠️  getro: ${company?.name || id} truncated at getro_max_pages=${maxPages} (${out.length}${of} jobs) — ${advice}`);
+    partialReason ??= 'page-cap';
   }
 
+  // A partly read board says so in the return value, so the scan logs it
+  // partial instead of reachable (board-truncation.mjs).
+  if (partialReason) markTruncated(out, partialReason, { fetched: out.length });
   return out;
 }

@@ -37,6 +37,7 @@ import { randomUUID } from 'node:crypto';
 import { fetchJson, delay } from '../http-json.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { requireContainer, requireArray } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 const API_HOST = 'talent.alibaba.com';
 export const DEFAULT_API = `https://${API_HOST}/position/search`;
@@ -111,7 +112,7 @@ function buildBody(key, pageIndex) {
  * Exported for unit tests.
  * @param {any} json
  * @param {string} companyName
- * @returns {{ jobs: object[], total: number }}
+ * @returns {{ jobs: object[], total: number, rawCount: number }}
  */
 export function parseAlibabaResponse(json, companyName) {
   // Phase-2: a 200 that no longer speaks the documented envelope
@@ -157,7 +158,7 @@ export function parseAlibabaResponse(json, companyName) {
       source: 'alibaba',
     });
   }
-  return { jobs, total };
+  return { jobs, total, rawCount: list.length };
 }
 
 /**
@@ -184,6 +185,9 @@ export async function fetchAlibaba(apiUrl = DEFAULT_API, opts = {}) {
   const seen = new Map();
   let firstRequest = true;
   let succeededOnce = false;
+  // Why part of the board went unread, first cause first; null while it is whole.
+  /** @type {'page-cap' | null} */
+  let partialReason = null;
 
   for (const keyword of keywords) {
     for (let page = 1; page <= maxPages; page++) {
@@ -218,19 +222,34 @@ export async function fetchAlibaba(apiUrl = DEFAULT_API, opts = {}) {
         // (phase-2: a page-1 shape failure still throws via succeededOnce=false).
         if (!succeededOnce) throw err;
         console.error(`  ⚠ alibaba: keyword "${keyword}" page ${page} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
-        return [...seen.values()];
+        // The rest of the board was never read: the result says so, or the
+        // scan logs a cut board as reachable (board-truncation.mjs).
+        return markTruncated([...seen.values()], partialReason ?? 'fetch-error', { fetched: seen.size });
       }
       succeededOnce = true;
-      const { jobs, total } = parsed;
+      const { jobs, total, rawCount } = parsed;
       if (jobs.length === 0) break;
 
       for (const job of jobs) {
         if (!seen.has(job.url)) seen.set(job.url, job);
       }
 
-      if (page * PAGE_SIZE >= total) break;
+      // Past the end: the reported total says so, or, when the source sent no
+      // total, a short page ends the walk.
+      if (total > 0 ? page * PAGE_SIZE >= total : rawCount < PAGE_SIZE) break;
+      // The page cap, not the board, ended this keyword. A short page is the
+      // board's natural end, even at the cap: the cut needs a full page by the
+      // source's own row count, not the filtered jobs.
+      if (page === maxPages && rawCount >= PAGE_SIZE) {
+        console.error(`  ⚠ alibaba: keyword "${keyword}" truncated at ${page * PAGE_SIZE}${total > 0 ? ` of ${total}` : ''} postings — raise max_pages on this entry for complete coverage`);
+        partialReason ??= 'page-cap';
+      }
     }
   }
 
-  return [...seen.values()];
+  const result = [...seen.values()];
+  // A keyword max_pages cut is a page-cap stop: the warning above says so, and
+  // the result does too, so the scan logs the board partial.
+  if (partialReason) markTruncated(result, partialReason, { fetched: result.length });
+  return result;
 }

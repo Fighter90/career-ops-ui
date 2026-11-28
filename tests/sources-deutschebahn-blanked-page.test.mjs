@@ -138,3 +138,40 @@ test('a later-page failure keeps collected pages and warns; a first-page failure
   const first = await run(() => { throw new Error('dead'); });
   assert.match(first.error.message, /dead/);
 });
+
+// ---------------------------------------------------------------------------
+// Partial-board marks (parent #7042) — each stop the source warns about also
+// says so in the return value, so a cut board is not logged as reachable.
+// ---------------------------------------------------------------------------
+
+test('marks the board partial when a later page fails', async () => {
+  const later = await run((n) => {
+    if (n === 1) return full(['630365', '631112']);
+    throw new Error('boom');
+  });
+  assert.deepEqual(later.jobs.truncated, { reason: 'fetch-error', fetched: 2 });
+  const first = await run(() => { throw new Error('dead'); });
+  assert.equal(first.error !== undefined, true, 'a first-page failure still throws (nothing partial to mark)');
+});
+
+test('marks the board partial when a page inside the reported total is empty', async () => {
+  const truncated = await run([full(['1', '2']), `<html>${countHtml('3.596')}</html>`]);
+  assert.equal(truncated.jobs.length, 2);
+  assert.deepEqual(truncated.jobs.truncated, { reason: 'source-reports-more', fetched: 2 });
+});
+
+test('leaves a board that ended on its own unmarked', async () => {
+  const end = await run([full(['1', '2']), `<html>${countHtml('2')}</html>`]);
+  const noCount = await run([full(['1', '2']), '<html><h1>Suche</h1></html>']);
+  const short = await run([`<html>${hit('1')}${hit('2')}</html>`]);
+  assert.equal(end.jobs.truncated, undefined);
+  assert.equal(noCount.jobs.truncated, undefined);
+  assert.equal(short.jobs.truncated, undefined);
+});
+
+test('marks the board partial when max_pages cuts the walk, but not when the total is covered', async () => {
+  const capped = await run((n) => full([String(700100 + n)]), { max_pages: 3 });
+  assert.deepEqual(capped.jobs.truncated, { reason: 'page-cap', fetched: 3 });
+  const covered = await run((n) => full([String(700150 + n)]).replace('</html>', `${countHtml('2.500')}</html>`), { max_pages: 3 });
+  assert.equal(covered.jobs.truncated, undefined);
+});

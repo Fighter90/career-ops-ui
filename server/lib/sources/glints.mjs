@@ -21,6 +21,7 @@
  */
 import { fetchJson, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
 import { requireArray } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const DEFAULT_API = 'https://glints.com/api/graphql';
 const DEFAULT_COUNTRY = 'ID';
@@ -187,6 +188,9 @@ export async function fetchGlints(apiUrl = DEFAULT_API, opts = {}) {
 
   const allJobs = [];
   let totalCount = null;
+  // Why the walk stopped before the board's end, if it did; null otherwise.
+  /** @type {'fetch-error' | 'unrecognised-page' | null} */
+  let partialReason = null;
 
   for (let page = 0; page < maxPages; page++) {
     const offset = page * pageSize;
@@ -209,12 +213,16 @@ export async function fetchGlints(apiUrl = DEFAULT_API, opts = {}) {
       });
     } catch (err) {
       if (page === 0) throw err;
+      console.error(`  ⚠ glints: page ${page + 1} fetch failed (${err.message}) — keeping the ${allJobs.length} jobs read so far`);
+      partialReason = 'fetch-error';
       break; // later-page failure is non-fatal
     }
 
     const opportunities = json?.data?.opportunities;
     if (!opportunities) {
       if (page === 0) throw new Error(`glints: unexpected API response — ${JSON.stringify(json).slice(0, 200)}`);
+      console.error(`  ⚠ glints: page ${page + 1} returned an unexpected response — keeping the ${allJobs.length} jobs read so far`);
+      partialReason = 'unrecognised-page';
       break;
     }
 
@@ -222,11 +230,18 @@ export async function fetchGlints(apiUrl = DEFAULT_API, opts = {}) {
     // a container with `.data`. Page 1 (FULL-M3): a container without a data
     // array is a dead API reading as "0 postings", not an empty board — it
     // throws. Later pages keep the partials.
-    const data = Array.isArray(opportunities)
-      ? opportunities
-      : (page === 0
-        ? requireArray(opportunities.data, 'Glints opportunities.data')
-        : (Array.isArray(opportunities.data) ? opportunities.data : []));
+    let data;
+    if (Array.isArray(opportunities)) {
+      data = opportunities;
+    } else if (page === 0) {
+      data = requireArray(opportunities.data, 'Glints opportunities.data');
+    } else if (Array.isArray(opportunities.data)) {
+      data = opportunities.data;
+    } else {
+      console.error(`  ⚠ glints: page ${page + 1} returned an unexpected response — keeping the ${allJobs.length} jobs read so far`);
+      partialReason = 'unrecognised-page';
+      break;
+    }
     if (typeof opportunities.totalCount === 'number') totalCount = opportunities.totalCount;
     if (data.length === 0) break;
 
@@ -240,5 +255,8 @@ export async function fetchGlints(apiUrl = DEFAULT_API, opts = {}) {
     await delay(300, signal); // rate-limit courtesy; abort-aware
   }
 
+  // A partly read board says so in the return value, so the scan logs it
+  // partial instead of reachable (board-truncation.mjs).
+  if (partialReason) markTruncated(allJobs, partialReason, { fetched: allJobs.length });
   return allJobs;
 }
