@@ -79,6 +79,23 @@ test('remote-qa: production secrets only in jobs bound to the production environ
   assert.match(d.jobs['prod-live'].if, /workflow_dispatch/);
 });
 
+test('a job that installs playwright browsers names an ubuntu-XX.YY image, never ubuntu-latest', () => {
+  // 2026-11-23: the scheduled Remote QA went red at `playwright install` —
+  // ubuntu-latest is Ubuntu 26 and no playwright release carries that image's
+  // deps list (ci.yml e2e/code-quality were pinned for the same reason on
+  // 2026-10-19; remote-qa.yml and dashboard-screenshots.yml were not).
+  // deploy.yml installs browsers over ssh, on the server — not on the runner.
+  const unpinned = [];
+  for (const [f, d] of Object.entries(wf)) {
+    for (const [jn, j] of Object.entries(d.jobs)) {
+      if (/playwright install --with-deps/.test(runs(j)) && !/^ubuntu-\d\d\.\d\d$/.test(String(j['runs-on']))) {
+        unpinned.push(`${f}:${jn} runs-on=${j['runs-on']}`);
+      }
+    }
+  }
+  assert.deepEqual(unpinned, []);
+});
+
 test('release: tag arrives via env, is validated, and an empty body fails', () => {
   const notes = stepRun('release.yml', 'release', 'Extract release notes');
   const step = wf['release.yml'].jobs.release.steps.find((s) => (s.name || '').startsWith('Extract release notes'));

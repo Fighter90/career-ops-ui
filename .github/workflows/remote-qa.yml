@@ -14,6 +14,11 @@ name: Remote QA (prod, site, links)
 #          and the environment's protection rules apply. A push to claude/**
 #          (an agent branch) runs only the site and link jobs: it never sees a
 #          production secret.
+#
+# Runner: the Playwright jobs are pinned to ubuntu-24.04 — ubuntu-latest is
+#          Ubuntu 26 and `playwright install --with-deps chromium` fails there
+#          (the 2026-11-23 scheduled run), as in ci.yml. Pinned by
+#          tests/ci-workflows.test.mjs; un-pin only after re-measuring.
 
 on:
   workflow_dispatch:
@@ -58,7 +63,7 @@ jobs:
   prod:
     name: prod — all routes × all locales
     if: github.event_name != 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: production
     permissions:
       contents: read
@@ -115,7 +120,7 @@ jobs:
   prod-live:
     name: prod — live scan + LLM × all locales
     if: github.event_name == 'workflow_dispatch' && inputs.live
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: production
     permissions:
       contents: read
@@ -149,7 +154,7 @@ jobs:
 
   site:
     name: site — all pages × all locales
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     timeout-minutes: 30

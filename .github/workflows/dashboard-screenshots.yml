@@ -68,7 +68,9 @@ concurrency:
 jobs:
   diff-screenshots:
     name: regenerate + advisory diff vs committed PNGs
-    runs-on: ubuntu-latest
+    # Pinned like ci.yml e2e: ubuntu-latest is Ubuntu 26 and
+    # `npx playwright install --with-deps chromium` fails there.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     timeout-minutes: 12
