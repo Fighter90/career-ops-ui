@@ -20,6 +20,7 @@ import {
   resolvePermalink,
   careerpuckApiUrl,
   assertCareerPuckUrl,
+  permalinkOfEndpoint,
   postingUrl,
   descriptionText,
   parseCareerPuckJob,
@@ -202,6 +203,31 @@ test('assertCareerPuckUrl: https + exactly api.careerpuck.com + default port', (
   assert.throws(() => assertCareerPuckUrl('not a url'), /invalid URL/);
 });
 
+test('permalinkOfEndpoint: only the documented public job-boards path on the API host', () => {
+  assert.equal(permalinkOfEndpoint(API_URL), 'acmeco');
+  assert.equal(permalinkOfEndpoint(careerpuckApiUrl('Acme_Co-2')), 'Acme_Co-2', 'permalink kept as written');
+  assert.equal(
+    permalinkOfEndpoint('https://API.careerpuck.com/v1/public/job-boards/acmeco'),
+    'acmeco',
+    'a differently-cased host is the same host',
+  );
+  for (const endpoint of [
+    'https://api.careerpuck.com/v1/employers/job-boards/acmeco', // the authenticated route
+    'https://api.careerpuck.com/v1/public/job-boards/', // empty permalink
+    'https://api.careerpuck.com/v1/public/job-boards/-acme', // leading hyphen
+    'https://api.careerpuck.com/v1/public/job-boards/acmeco/jobs', // a path under the board
+    'https://api.careerpuck.com.evil.example/v1/public/job-boards/acmeco', // look-alike host
+    'https://app.careerpuck.com/v1/public/job-boards/acmeco', // the board app host
+    'http://api.careerpuck.com/v1/public/job-boards/acmeco', // non-HTTPS
+    'not a url',
+    '',
+    null,
+    42,
+  ]) {
+    assert.equal(permalinkOfEndpoint(endpoint), null, JSON.stringify(endpoint));
+  }
+});
+
 // ---------------------------------------------------------------------------
 // Description + posting URL
 // ---------------------------------------------------------------------------
@@ -350,6 +376,35 @@ test('fetchCareerPuck: rejects a non-board entry before any request', async () =
     );
     assert.equal(calls.length, 0, 'the guard runs before any request');
   }
+});
+
+test('fetchCareerPuck: a hand-built endpoint cannot move the request off the public board route', async () => {
+  // A foreign host or the authenticated /employers/ route in the endpoint
+  // argument is ignored: the request is re-derived from the entry's board and
+  // lands on the canonical public URL.
+  for (const endpoint of [
+    'https://api.careerpuck.com.evil.example/v1/public/job-boards/acmeco',
+    'https://api.careerpuck.com/v1/employers/job-boards/acmeco',
+    'http://api.careerpuck.com/v1/public/job-boards/acmeco',
+    'not a url',
+  ]) {
+    const { calls, fetchImpl } = routedFetch({ [API_URL]: [envelope([row('1')])] });
+    const jobs = await fetchCareerPuck(endpoint, { fetchImpl, company: ENTRY, ...noSleep });
+    assert.equal(jobs.length, 1, endpoint);
+    assert.deepEqual(calls.map((c) => c.url), [API_URL], endpoint);
+  }
+  // With no usable board anywhere there is nothing to fall back to: refuse
+  // before any request rather than inventing a URL.
+  const { calls, fetchImpl } = routedFetch({});
+  await assert.rejects(
+    () => fetchCareerPuck('https://api.careerpuck.com/v1/employers/job-boards/acmeco', {
+      fetchImpl,
+      company: { name: 'Acme', careers_url: 'https://careers.example.com/jobs' },
+      ...noSleep,
+    }),
+    /no app\.careerpuck\.com\/job-board/,
+  );
+  assert.equal(calls.length, 0, 'no request without a board');
 });
 
 test('fetchCareerPuck: exactly one request to the public board endpoint, redirect refused, no /employers/', async () => {
