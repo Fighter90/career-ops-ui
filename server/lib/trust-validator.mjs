@@ -25,6 +25,7 @@ const DEFAULT_ATS_ALLOWLIST = [
   'myworkdayjobs.com', 'recruitee.com', 'workable.com', 'icims.com', 'taleo.net', 'applytojob.com',
   'breezy.hr', 'jazz.co', 'bamboohr.com', 'teamtailor.com', 'comeet.co', 'personio.de', 'personio.com',
   'solid.jobs',
+  'wellfound.com',
 ];
 
 const PENALTIES = {
