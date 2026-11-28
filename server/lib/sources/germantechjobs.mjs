@@ -12,7 +12,11 @@
  *
  * Ported from the parent's providers/germantechjobs.mjs (upstream #6346). The
  * board is one of the swissdevjobs.ch / devitjobs family (same stack, same
- * feed shape); this source reads the GermanTechJobs board only.
+ * feed shape); by default this source reads the GermanTechJobs board, and a
+ * `feed_url` override on any other family host (FAMILY_HOSTS below) reads
+ * that board instead (parent #7685). Rows link only to their own board, so a
+ * link is trusted only when its family host equals the board being read
+ * (cleanUrl).
  *
  * Two properties of the feed shape the parser:
  *
@@ -54,8 +58,8 @@
  * Wire in via a `job_boards:` entry (or `tracked_companies:`) with
  * `provider: germantechjobs` — the board serves one board-wide feed with no
  * per-entry URL, so the adapter claims an entry only when it names the
- * provider. An optional `feed_url:` override (pinned to the board host)
- * covers a mirror.
+ * provider. An optional `feed_url:` override (pinned to the family hosts)
+ * reads another board of the family or a mirror.
  *
  * Used by the germantechjobs adapter (server/lib/portals/adapters/germantechjobs.mjs).
  */
@@ -71,6 +75,19 @@ export const meta = {
 
 export const FEED_URL = 'https://germantechjobs.de/rss';
 export const TRUSTED_HOST = 'germantechjobs.de';
+/** The boards of the family, each serving its own `/rss` (parent #7685). */
+export const FAMILY_HOSTS = ['germantechjobs.de', 'swissdevjobs.ch', 'devitjobs.uk', 'devitjobs.nl'];
+
+/**
+ * The family host a hostname belongs to (itself or a dot-bounded subdomain),
+ * or ''. Exported for the adapter and tests.
+ * @param {string} hostname
+ * @returns {string}
+ */
+export function familyHost(hostname) {
+  const host = String(hostname).toLowerCase();
+  return FAMILY_HOSTS.find((h) => host === h || host.endsWith(`.${h}`)) || '';
+}
 
 /**
  * Board-level country default on every normalized row. The feed carries no
@@ -95,8 +112,8 @@ export function assertGermantechjobsUrl(url) {
     throw new Error(`germantechjobs: invalid URL: ${url}`);
   }
   if (parsed.protocol !== 'https:') throw new Error(`germantechjobs: URL must use HTTPS: ${url}`);
-  if (parsed.hostname !== TRUSTED_HOST && !parsed.hostname.endsWith(`.${TRUSTED_HOST}`)) {
-    throw new Error(`germantechjobs: untrusted hostname "${parsed.hostname}" — must be ${TRUSTED_HOST}`);
+  if (!familyHost(parsed.hostname)) {
+    throw new Error(`germantechjobs: untrusted hostname "${parsed.hostname}" — must be one of ${FAMILY_HOSTS.join(', ')}`);
   }
   return url;
 }
@@ -119,7 +136,7 @@ export function assertGermantechjobsUrl(url) {
 export function splitTitle(rawTitle) {
   let text = String(rawTitle ?? '').trim();
   let salary = '';
-  const bracket = text.match(/\s*\[([^\]]*€[^\]]*)\]\s*$/);
+  const bracket = text.match(/\s*\[([^\]]*(?:€|£|CHF)[^\]]*)\]\s*$/);
   if (bracket) {
     salary = bracket[1].replace(/\s+/g, ' ').trim();
     text = text.slice(0, bracket.index).trim();
@@ -143,7 +160,7 @@ export function splitTitle(rawTitle) {
  * @param {unknown} value
  * @returns {string}
  */
-export function cleanUrl(value) {
+export function cleanUrl(value, boardHost = TRUSTED_HOST) {
   if (!value) return '';
   let parsed;
   try {
@@ -151,8 +168,7 @@ export function cleanUrl(value) {
   } catch {
     return '';
   }
-  const host = parsed.hostname.toLowerCase();
-  const trusted = host === TRUSTED_HOST || host.endsWith(`.${TRUSTED_HOST}`);
+  const trusted = familyHost(parsed.hostname) === boardHost;
   if (parsed.protocol !== 'https:' || !trusted) return '';
   return `https://${parsed.hostname}${parsed.pathname}`;
 }
@@ -208,7 +224,7 @@ const ENVELOPE_RE = /<rss\b[^>]*>[\s\S]*<channel\b[^>]*>[\s\S]*<\/channel>[\s\S]
  * @param {unknown} xml raw RSS feed body
  * @returns {Array<{title: string, url: string, company: string, location: string, salary?: string, description?: string, postedAt?: number}>}
  */
-export function parseGermantechjobsFeed(xml) {
+export function parseGermantechjobsFeed(xml, boardHost = TRUSTED_HOST) {
   if (typeof xml !== 'string') {
     throw new Error(`germantechjobs: unexpected feed response — expected an <rss><channel> envelope, got: ${typeof xml}`);
   }
@@ -243,7 +259,7 @@ export function parseGermantechjobsFeed(xml) {
   for (const m of maskedXml.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/gi)) {
     const item = xml.slice(m.index, m.index + m[0].length);
 
-    const url = cleanUrl(tagText(item, 'link') || tagText(item, 'guid'));
+    const url = cleanUrl(tagText(item, 'link') || tagText(item, 'guid'), boardHost);
     if (!url) continue;
 
     const rawTitle = tagText(item, 'title');
@@ -338,5 +354,5 @@ export async function fetchGermantechjobs(endpoint, opts = {}) {
       accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
     },
   });
-  return parseGermantechjobsFeed(xml).map(normalize);
+  return parseGermantechjobsFeed(xml, familyHost(new URL(feedUrl).hostname)).map(normalize);
 }

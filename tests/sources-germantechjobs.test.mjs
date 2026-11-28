@@ -28,6 +28,8 @@ import assert from 'node:assert/strict';
 import {
   meta,
   FEED_URL,
+  FAMILY_HOSTS,
+  familyHost,
   assertGermantechjobsUrl,
   splitTitle,
   cleanUrl,
@@ -75,6 +77,16 @@ const SAMPLE = `<?xml version="1.0" encoding="utf-8"?>
     </item>
   </channel>
 </rss>`;
+
+// A family board's feed — same item shape, the salary bracket in the board's
+// own currency (parent #7685). `items` are [title, slug] pairs; a slug may be
+// a full URL (a link to ANOTHER board of the family) or a path slug.
+const familyFeed = (host, items) => `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0"><channel><title>Example board</title><link>https://${host}/</link>
+${items.map(([title, slug]) => `<item><title><![CDATA[${title}]]></title>
+<link>https://${slug.includes('://') ? slug : `${host}/jobs/${slug}`}?utm_source=our_rss_feed&amp;utm_medium=our_rss_feed</link>
+<pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate><description><![CDATA[<p>Build things.</p>]]></description></item>`).join('\n')}
+</channel></rss>`;
 
 // ── meta + adapter contract ──────────────────────────────────────────────────
 
@@ -128,6 +140,39 @@ test('germantechjobs: assertGermantechjobsUrl — https on the board host (subdo
   assert.throws(() => assertGermantechjobsUrl('not a url'), /invalid URL/);
 });
 
+// ── family pin (parent #7685) ────────────────────────────────────────────────
+
+test('germantechjobs: FAMILY_HOSTS — the fixed four-board family, no suffix or substring matching', () => {
+  assert.deepEqual(FAMILY_HOSTS, ['germantechjobs.de', 'swissdevjobs.ch', 'devitjobs.uk', 'devitjobs.nl']);
+});
+
+test('germantechjobs: familyHost — the host itself or a dot-bounded subdomain of a family host, else ""', () => {
+  for (const host of FAMILY_HOSTS) {
+    assert.equal(familyHost(host), host, `${host} is a family host`);
+    assert.equal(familyHost(`rss.${host}`), host, `a subdomain of ${host} belongs to it`);
+  }
+  assert.equal(familyHost('GERMANTECHJOBS.DE'), 'germantechjobs.de', 'case-insensitive');
+  assert.equal(familyHost('swissdevjobs.ch.evil.example'), '', 'a family name before another host is not a member');
+  assert.equal(familyHost('evilswissdevjobs.ch'), '', 'a family name inside another host is not a member');
+  assert.equal(familyHost('devitjobs.com'), '', 'a family board outside the fixed list is not a member');
+  assert.equal(familyHost('eviltermantechjobs.de'), '', 'a look-alike prefix is not a member');
+});
+
+test('germantechjobs: assertGermantechjobsUrl — https on ANY family host; the error names the list', () => {
+  for (const host of FAMILY_HOSTS) {
+    const url = `https://${host}/rss`;
+    assert.equal(assertGermantechjobsUrl(url), url, `${host} feed_url is accepted`);
+  }
+  assert.equal(assertGermantechjobsUrl('https://rss.swissdevjobs.ch/rss'), 'https://rss.swissdevjobs.ch/rss', 'subdomain form of a family host');
+  assert.throws(
+    () => assertGermantechjobsUrl('https://swissdevjobs.ch.evil.example/rss'),
+    (e) => /untrusted hostname/.test(e.message) && /swissdevjobs\.ch/.test(e.message) && /devitjobs\.nl/.test(e.message),
+    'a family name before another host is refused, with the family list named',
+  );
+  assert.throws(() => assertGermantechjobsUrl('https://evilswissdevjobs.ch/rss'), /untrusted hostname/, 'a family name inside another host');
+  assert.throws(() => assertGermantechjobsUrl('https://devitjobs.com/rss'), /untrusted hostname/, 'a family board outside the list');
+});
+
 // ── title split ──────────────────────────────────────────────────────────────
 
 test('germantechjobs: splitTitle — employer after the last " @ ", €-salary bracket stripped from the role and kept as the salary display string', () => {
@@ -161,6 +206,34 @@ test('germantechjobs: splitTitle — employer after the last " @ ", €-salary b
   );
 });
 
+test('germantechjobs: splitTitle — the salary bracket is stripped for the board\'s currency (£, CHF), "[CHF ? - ?]" when no figure', () => {
+  assert.deepEqual(
+    splitTitle("Platform Engineer @ Acme AG [CHF 100'000 - 130'000]"),
+    { title: 'Platform Engineer', company: 'Acme AG', salary: "CHF 100'000 - 130'000" },
+    'SwissDevJobs: CHF before the figures (web-ui keeps the inner text as the salary display string)',
+  );
+  assert.deepEqual(
+    splitTitle('Data Engineer @ Acme AG [CHF ? - ?]'),
+    { title: 'Data Engineer', company: 'Acme AG', salary: 'CHF ? - ?' },
+    'the no-figure bracket is still a salary bracket',
+  );
+  assert.deepEqual(
+    splitTitle('Java Engineer @ ExampleCo Ltd [£35,000 - 60,000]'),
+    { title: 'Java Engineer', company: 'ExampleCo Ltd', salary: '£35,000 - 60,000' },
+    'DEVITjobs UK: pound sign inside the bracket',
+  );
+  assert.deepEqual(
+    splitTitle('Cloud Engineer @ BigCo B.V. [€52.824 - 76.680]'),
+    { title: 'Cloud Engineer', company: 'BigCo B.V.', salary: '€52.824 - 76.680' },
+    'DEVITjobs NL: € at the start of the bracket',
+  );
+  assert.deepEqual(
+    splitTitle('Systeembeheerder [m/v/x] @ BigCo B.V. [€40.000 - 50.000]'),
+    { title: 'Systeembeheerder [m/v/x]', company: 'BigCo B.V.', salary: '€40.000 - 50.000' },
+    'a bracket inside the role survives; only the TRAILING currency bracket is stripped',
+  );
+});
+
 test('germantechjobs: splitTitle — a title with no identifiable employer yields company: ""', () => {
   assert.deepEqual(splitTitle('Werkstudent IT'), { title: 'Werkstudent IT', company: '', salary: '' });
   assert.deepEqual(splitTitle(' @ Bora'), { title: '@ Bora', company: '', salary: '' }, 'an empty role is equally unattributable');
@@ -185,6 +258,44 @@ test('germantechjobs: cleanUrl — non-https, off-board and malformed links are 
   assert.equal(cleanUrl('not a url'), '');
   assert.equal(cleanUrl(''), '');
   assert.equal(cleanUrl(null), '');
+});
+
+// ── canonical URL: the board being read (parent #7685) ───────────────────────
+
+test('germantechjobs: cleanUrl — a link is trusted only when its family host equals the board being read', () => {
+  assert.equal(
+    cleanUrl('https://swissdevjobs.ch/jobs/x?utm_source=our_rss_feed', 'swissdevjobs.ch'),
+    'https://swissdevjobs.ch/jobs/x',
+    'the board\'s own links are kept (utm_* stripped)',
+  );
+  assert.equal(
+    cleanUrl('https://rss.swissdevjobs.ch/jobs/x', 'swissdevjobs.ch'),
+    'https://rss.swissdevjobs.ch/jobs/x',
+    'a subdomain of the board host belongs to it',
+  );
+  assert.equal(
+    cleanUrl('https://devitjobs.uk/jobs/other-role', 'swissdevjobs.ch'),
+    '',
+    'a link to another board of the family is dropped when reading this board',
+  );
+  assert.equal(
+    cleanUrl('https://germantechjobs.de/jobs/x', 'swissdevjobs.ch'),
+    '',
+    'the default board is a different board when reading swissdevjobs.ch',
+  );
+});
+
+test('germantechjobs: cleanUrl — without a board host only germantechjobs.de links are kept (the default board)', () => {
+  assert.equal(
+    cleanUrl('https://germantechjobs.de/jobs/x'),
+    'https://germantechjobs.de/jobs/x',
+    'the default board keeps its own links',
+  );
+  assert.equal(
+    cleanUrl('https://swissdevjobs.ch/jobs/x'),
+    '',
+    'a family board\'s link is off-board for the default board',
+  );
 });
 
 // ── parse ────────────────────────────────────────────────────────────────────
@@ -229,6 +340,28 @@ test('germantechjobs: a row with no usable URL is dropped, the rest of the board
   );
   assert.equal(mixed.length, 1);
   assert.equal(mixed[0].url, 'https://germantechjobs.de/jobs/ok');
+});
+
+// ── parse: reading a family board (parent #7685) ─────────────────────────────
+
+test('germantechjobs: parse — a link to another family board is dropped when reading this board', () => {
+  const crossLinked = parseGermantechjobsFeed(
+    familyFeed('swissdevjobs.ch', [
+      ['Own Role @ Acme AG [CHF 1 - 2]', 'own-role'],
+      ['Other Board Role @ Acme AG [CHF 1 - 2]', 'https://devitjobs.uk/jobs/other-role'],
+    ]),
+    'swissdevjobs.ch',
+  );
+  assert.equal(crossLinked.length, 1);
+  assert.equal(crossLinked[0].url, 'https://swissdevjobs.ch/jobs/own-role');
+  assert.equal(crossLinked[0].company, 'Acme AG');
+});
+
+test('germantechjobs: parse — without a board host, only germantechjobs.de links are kept', () => {
+  const defaultBoard = parseGermantechjobsFeed(
+    familyFeed('germantechjobs.de', [['Role @ Acme GmbH [1 - 2 €]', 'https://swissdevjobs.ch/jobs/x']]),
+  );
+  assert.deepEqual(defaultBoard, []);
 });
 
 test('germantechjobs: a malformed envelope throws a descriptive error naming what arrived', () => {
@@ -438,4 +571,99 @@ test('germantechjobs: an unroutable title through fetch yields [] — the entry 
     retries: 0,
   });
   assert.deepEqual(jobs, []);
+});
+
+// ── fetch: the family boards (parent #7685) ──────────────────────────────────
+
+test('germantechjobs: fetch — feed_url on any family board reads THAT board, with the board\'s own currency bracket', async () => {
+  for (const [host, title, role, company, salary] of [
+    ['swissdevjobs.ch', "Platform Engineer @ Acme AG [CHF 100'000 - 130'000]", 'Platform Engineer', 'Acme AG', "CHF 100'000 - 130'000"],
+    ['swissdevjobs.ch', 'Data Engineer @ Acme AG [CHF ? - ?]', 'Data Engineer', 'Acme AG', 'CHF ? - ?'],
+    ['devitjobs.uk', 'Java Engineer @ ExampleCo Ltd [£35,000 - 60,000]', 'Java Engineer', 'ExampleCo Ltd', '£35,000 - 60,000'],
+    ['devitjobs.nl', 'Cloud Engineer @ BigCo B.V. [€52.824 - 76.680]', 'Cloud Engineer', 'BigCo B.V.', '€52.824 - 76.680'],
+    ['devitjobs.nl', 'Systeembeheerder [m/v/x] @ BigCo B.V. [€40.000 - 50.000]', 'Systeembeheerder [m/v/x]', 'BigCo B.V.', '€40.000 - 50.000'],
+  ]) {
+    const calls = [];
+    const rows = await fetchGermantechjobs(`https://${host}/rss`, {
+      fetchImpl: async (url, opts) => {
+        calls.push({ url, opts });
+        return { ok: true, status: 200, text: async () => familyFeed(host, [[title, 'role-at-company']]) };
+      },
+      company: { name: 'Family board', provider: 'germantechjobs' },
+      retries: 0,
+    });
+    assert.equal(calls.length, 1, `${host}: one request`);
+    assert.equal(calls[0].url, `https://${host}/rss`, `${host}: the family board's own feed is fetched`);
+    assert.equal(calls[0].opts.redirect, 'error', `${host}: redirect:"error" kept`);
+    assert.equal(rows.length, 1, `${host}: the row survives the board-host check`);
+    assert.equal(rows[0].title, role, `${host}: ${JSON.stringify(title)} → role`);
+    assert.equal(rows[0].company, company, `${host}: employer`);
+    assert.equal(rows[0].url, `https://${host}/jobs/role-at-company`, `${host}: canonical url on the board being read`);
+    assert.equal(rows[0].salary, salary, `${host}: the board's currency bracket is the salary display string`);
+  }
+});
+
+test('germantechjobs: fetch — the default board is unchanged (germantechjobs.de links kept, a family link dropped)', async () => {
+  const rows = await fetchGermantechjobs(FEED_URL, {
+    fetchImpl: async () => ({
+      ok: true,
+      status: 200,
+      text: async () => familyFeed('germantechjobs.de', [
+        ['Role @ Acme GmbH [48.000 - 70.000 €]', 'own-role'],
+        ['Family Role @ Acme GmbH [CHF 1 - 2]', 'https://swissdevjobs.ch/jobs/family-role'],
+      ]),
+    }),
+    company: { name: 'GermanTechJobs', provider: 'germantechjobs' },
+    retries: 0,
+  });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].url, 'https://germantechjobs.de/jobs/own-role');
+  assert.equal(rows[0].salary, '48.000 - 70.000 €');
+});
+
+test('germantechjobs: fetch refuses a look-alike family feed_url before any request', async () => {
+  let entered = 0;
+  for (const bad of [
+    'https://swissdevjobs.ch.evil.example/rss',
+    'https://evilswissdevjobs.ch/rss',
+    'https://devitjobs.com/rss',
+  ]) {
+    entered = 0;
+    await assert.rejects(
+      () => fetchGermantechjobs(bad, {
+        fetchImpl: async () => { entered += 1; return { ok: true, status: 200, text: async () => SAMPLE }; },
+      }),
+      /untrusted hostname/,
+    );
+    assert.equal(entered, 0, 'the endpoint is validated before the fetch');
+  }
+});
+
+// ── adapter: the family regex (parent #7685) ─────────────────────────────────
+
+test('germantechjobs: buildEndpoint — a feed_url on ANY family host is the endpoint (never a silent fallback)', () => {
+  for (const host of FAMILY_HOSTS) {
+    const url = `https://${host}/rss`;
+    assert.equal(
+      germantechjobsAdapter.buildEndpoint({ provider: 'germantechjobs', feed_url: url }),
+      url,
+      `${host} feed_url is the resolved endpoint`,
+    );
+  }
+  assert.equal(
+    germantechjobsAdapter.buildEndpoint({ provider: 'germantechjobs', feed_url: 'https://rss.devitjobs.uk/rss' }),
+    'https://rss.devitjobs.uk/rss',
+    'a subdomain form of a family host',
+  );
+  for (const [label, bad] of [
+    ['a family name before another host', 'https://swissdevjobs.ch.evil.example/rss'],
+    ['a family name inside another host', 'https://evilswissdevjobs.ch/rss'],
+    ['a family board outside the list', 'https://devitjobs.com/rss'],
+  ]) {
+    assert.equal(
+      germantechjobsAdapter.buildEndpoint({ provider: 'germantechjobs', feed_url: bad }),
+      FEED_URL,
+      `${label} falls back to the canonical feed (fail-soft)`,
+    );
+  }
 });
