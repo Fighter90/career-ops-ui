@@ -97,10 +97,11 @@ export function familyHost(hostname) {
 export const BOARD_LOCATION = 'Germany';
 
 /**
- * Defence-in-depth endpoint check: HTTPS on the board host (subdomain form
- * allowed — `x.germantechjobs.de` carries a dot boundary, so a look-alike
- * like `eviltermantechjobs.de` never matches). Runs on the endpoint the
- * adapter resolved, before any request.
+ * Defence-in-depth endpoint check: HTTPS on ANY host of the family (subdomain
+ * form allowed — `x.swissdevjobs.ch` carries a dot boundary, so a look-alike
+ * like `eviltermantechjobs.de` never matches), the same fixed allowlist the
+ * adapter's regex pins. Runs on the endpoint the adapter resolved, before any
+ * request.
  * @param {string} url
  * @returns {string} the validated url
  */
@@ -123,10 +124,11 @@ export function assertGermantechjobsUrl(url) {
  *   "Data Architect (all Genders) @ BORA Gruppe Deutschland [48.000 - 70.000 €]"
  *   "CIAM Platform Engineer (w/m/d) @ SEW-EURODRIVE GmbH & Co KG [50.000 - 80.000 €]"
  * The company is after the LAST " @ ", the role before it, and a trailing
- * salary bracket "[... €]" is stripped from the role — its inner text is
- * returned as `salary` (the display string the #/scan salary facet parses;
- * never annualized here). Only a bracket carrying € is a salary bracket — a
- * location bracket like "[Düsseldorf]" is not. When no " @ " is present there
+ * salary bracket "[... €]", "[... £]" or "[... CHF ...]" is stripped from the
+ * role — its inner text is returned as `salary` (the display string the #/scan
+ * salary facet parses; never annualized here). Only a bracket carrying a
+ * currency of the family is a salary bracket — a location bracket like
+ * "[Düsseldorf]" is not. When no " @ " is present there
  * is no identifiable employer: company is '' and the caller drops the row
  * rather than attributing it to the board or the entry name. Exported for
  * tests.
@@ -154,10 +156,12 @@ export function splitTitle(rawTitle) {
 /**
  * Canonical posting URL — the feed appends its own attribution to every link
  * (`?utm_source=our_rss_feed&utm_medium=…`), so the query is dropped and the
- * stable /jobs/<slug> path is kept. Only https: links on this board are
- * accepted; anything else is unusable (''), which drops the row. Exported
- * for tests.
+ * stable /jobs/<slug> path is kept. Only https: links on the board being read
+ * are accepted — its family host must equal `boardHost`, so another family
+ * board's link drops the row too; anything else is unusable (''), which drops
+ * the row. Exported for tests.
  * @param {unknown} value
+ * @param {string} [boardHost] the family host the feed came from (default germantechjobs.de)
  * @returns {string}
  */
 export function cleanUrl(value, boardHost = TRUSTED_HOST) {
@@ -222,6 +226,7 @@ const ENVELOPE_RE = /<rss\b[^>]*>[\s\S]*<channel\b[^>]*>[\s\S]*<\/channel>[\s\S]
  *   error so a broken fetch never reads as "zero jobs".
  *
  * @param {unknown} xml raw RSS feed body
+ * @param {string} [boardHost] the family host the feed came from (default germantechjobs.de)
  * @returns {Array<{title: string, url: string, company: string, location: string, salary?: string, description?: string, postedAt?: number}>}
  */
 export function parseGermantechjobsFeed(xml, boardHost = TRUSTED_HOST) {
