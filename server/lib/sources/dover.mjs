@@ -39,6 +39,10 @@ export const meta = {
 export const HOST = 'app.dover.com';
 export const API_BASE = `https://${HOST}/api/v1/careers-page`;
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Observed slugs look like `acme` or `acme-0ef01d90`: alphanumeric edges with
+// hyphens/underscores inside, never a dot, slash or percent-escape. Checked
+// before the slug is interpolated into an API path (parent #7290).
+export const SLUG_RE = /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,98}[A-Za-z0-9])?$/;
 
 // The page size Dover's own careers page requests.
 export const PAGE_SIZE = 300;
@@ -81,11 +85,14 @@ export function assertDoverUrl(url) {
 }
 
 /**
- * Resolve `{ company, board }` from a careers_url like
- * `https://app.dover.com/Acme/careers/<uuid>`. Returns null for any other host,
- * a non-https URL, or a path without a `<company>/careers/<uuid>` prefix.
+ * Resolve the board a careers_url names. Two forms (parent #7290):
+ *   - `https://app.dover.com/<Company>/careers/<board-uuid>` →
+ *     `{ company, board, slug: null }`
+ *   - `https://app.dover.com/jobs/<slug>` → `{ company: <slug>, board: null, slug }`;
+ *     the board uuid is resolved from the slug at fetch time.
+ * Returns null for any other host, a non-https URL, or any other path.
  * @param {{careers_url?: unknown}} entry
- * @returns {{company: string, board: string} | null}
+ * @returns {{company: string, board: string, slug: null} | {company: string, board: null, slug: string} | null}
  */
 export function resolveBoard(entry) {
   const raw = typeof entry?.careers_url === 'string' ? entry.careers_url : '';
@@ -98,14 +105,31 @@ export function resolveBoard(entry) {
   }
   if (parsed.protocol !== 'https:' || parsed.hostname !== HOST) return null;
   const [company, marker, board] = parsed.pathname.split('/').filter(Boolean);
-  if (!company || marker !== 'careers' || !board || !UUID_RE.test(board)) return null;
-  let decoded;
-  try {
-    decoded = decodeURIComponent(company);
-  } catch {
-    decoded = company;
+  // The <Company>/careers/<uuid> route is checked first: a company literally
+  // named "jobs" gives /jobs/careers/<uuid>, which must not be read as the
+  // /jobs/<slug> form with slug "careers" (that would discard the board id).
+  if (company && marker === 'careers' && board && UUID_RE.test(board)) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(company);
+    } catch {
+      decoded = company;
+    }
+    return { company: decoded, board: board.toLowerCase(), slug: null };
   }
-  return { company: decoded, board: board.toLowerCase() };
+  if (company === 'jobs' && marker && SLUG_RE.test(marker)) {
+    return { company: marker, board: null, slug: marker };
+  }
+  return null;
+}
+
+/**
+ * The slug-lookup URL a `/jobs/<slug>` board resolves its uuid through.
+ * `slug` is config-derived and already restricted to SLUG_RE.
+ * @param {string} slug
+ */
+export function slugUrlFor(slug) {
+  return `https://${HOST}/api/v1/careers-page-slug/${encodeURIComponent(slug)}`;
 }
 
 /**
@@ -238,9 +262,33 @@ export async function fetchDover(endpoint, opts = {}) {
   const entry = company ?? {};
   const board = resolveBoard(entry);
   if (!board) throw new Error(`dover: cannot derive the ${HOST} board for ${entry.name || endpoint}`);
+  // A /jobs/<slug> URL names the board by slug; resolve it to the board uuid
+  // and the company name first (parent #7290). Any failure here (404 for an
+  // unknown slug, a body without a board uuid) throws: a board that cannot be
+  // resolved is broken, not empty.
+  let boardId = board.board;
+  let companySegmentValue = board.company;
+  if (board.slug) {
+    const lookupUrl = slugUrlFor(board.slug);
+    assertDoverUrl(lookupUrl); // SSRF guard before the lookup fetch too
+    const lookup = await fetchJsonWithRetry(fetchImpl, lookupUrl, {
+      signal,
+      redirect: 'error',
+      headers: { 'User-Agent': UA, Accept: 'application/json' },
+      retries,
+    });
+    const id = lookup && typeof lookup === 'object' && typeof lookup.id === 'string' ? lookup.id.trim() : '';
+    if (!UUID_RE.test(id)) {
+      const got = lookup && typeof lookup === 'object' ? Object.keys(lookup).join(', ') : typeof lookup;
+      throw new Error(`dover: unexpected slug lookup response for "${board.slug}" — expected an id (uuid), got: [${got}]`);
+    }
+    boardId = id.toLowerCase();
+    const name = typeof lookup.name === 'string' ? lookup.name.trim() : '';
+    if (name) companySegmentValue = name;
+  }
   // Config-derived segment: encoded once, outside the row loop.
-  const companySegment = encodeURIComponent(board.company);
-  const companyName = entry.name || board.company;
+  const companySegment = encodeURIComponent(companySegmentValue);
+  const companyName = entry.name || companySegmentValue;
 
   const maxPages = resolveMaxPages(entry);
   const jobs = [];
@@ -251,7 +299,7 @@ export async function fetchDover(endpoint, opts = {}) {
     if (page > 0 && delayMs > 0) await delay(delayMs, signal);
     let parsed;
     try {
-      const json = await fetchJsonWithRetry(fetchImpl, apiUrlFor(board.board, page), {
+      const json = await fetchJsonWithRetry(fetchImpl, apiUrlFor(boardId, page), {
         signal,
         redirect: 'error',
         headers: { 'User-Agent': UA, Accept: 'application/json' },

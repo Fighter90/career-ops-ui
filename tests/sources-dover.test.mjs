@@ -39,14 +39,14 @@ const fullPage = (offset, withNext = true) => page(
 );
 
 test('dover: resolveBoard — https + host + <company>/careers/<uuid> only', () => {
-  assert.deepEqual(resolveBoard(ENTRY), { company: 'Acme', board: UUID });
+  assert.deepEqual(resolveBoard(ENTRY), { company: 'Acme', board: UUID, slug: null });
   assert.deepEqual(
     resolveBoard({ careers_url: `https://app.dover.com/Acme/careers/${UUID.toUpperCase()}` }),
-    { company: 'Acme', board: UUID },
+    { company: 'Acme', board: UUID, slug: null },
     'the board is normalised to lowercase');
   assert.deepEqual(
     resolveBoard({ careers_url: `https://app.dover.com/Acme%20Corp/careers/${UUID}` }),
-    { company: 'Acme Corp', board: UUID },
+    { company: 'Acme Corp', board: UUID, slug: null },
     'the company segment is decoded');
   assert.equal(resolveBoard({ careers_url: `http://app.dover.com/Acme/careers/${UUID}` }), null, 'http is refused');
   assert.equal(resolveBoard({ careers_url: `https://evil.com/Acme/careers/${UUID}` }), null, 'foreign host refused');
@@ -300,4 +300,183 @@ test('dover adapter: provider- or host-selected, endpoint resolved, invalid → 
   assert.equal(doverAdapter.matches(null), false, 'a null entry is false, never a throw');
   assert.equal(doverAdapter.matches(undefined), false);
   assert.equal(doverAdapter.matches(42), false);
+});
+
+// ---------------------------------------------------------------------------
+// CAR-300 (parent #7290) — the second public URL form:
+// `https://app.dover.com/jobs/<slug>`. The slug resolves to the board uuid
+// through `GET /api/v1/careers-page-slug/<slug>` at fetch time; today such an
+// entry matches no adapter and is silently skipped.
+// ---------------------------------------------------------------------------
+
+const SLUG = 'acme';
+const SLUG_URL = `https://app.dover.com/jobs/${SLUG}`;
+const SLUG_LOOKUP = `https://${HOST}/api/v1/careers-page-slug/${SLUG}`;
+const lookupBody = { id: UUID, slug: SLUG, name: 'Acme Corp' };
+
+test('dover: resolveBoard — returns { slug, board: null } for the /jobs/<slug> form (parent #7290)', () => {
+  assert.deepEqual(resolveBoard({ careers_url: SLUG_URL }), { company: 'acme', board: null, slug: 'acme' });
+  assert.deepEqual(
+    resolveBoard({ careers_url: `${SLUG_URL}/` }),
+    { company: 'acme', board: null, slug: 'acme' },
+    'a trailing slash is ignored');
+  assert.deepEqual(
+    resolveBoard({ careers_url: `${SLUG_URL}?utm_source=x` }),
+    { company: 'acme', board: null, slug: 'acme' },
+    'a query string is ignored');
+  // Overlap: a company literally named "jobs" publishes /jobs/careers/<uuid>.
+  // That is the <Company>/careers/<uuid> form (checked first), not the slug
+  // form with slug "careers" — that reading would discard the board id.
+  assert.deepEqual(
+    resolveBoard({ careers_url: `https://app.dover.com/jobs/careers/${UUID}` }),
+    { company: 'jobs', board: UUID, slug: null },
+  );
+  assert.equal(
+    resolveBoard({ careers_url: 'https://app.dover.com/jobs/careers' })?.slug,
+    'careers',
+    'a real slug named "careers" (no uuid after it) is still the slug form',
+  );
+});
+
+test('dover: resolveBoard — returns null (no throw) for malformed /jobs/<slug> URLs (parent #7290)', () => {
+  const slugJunk = [
+    'https://app.dover.com/jobs',                   // no slug
+    'https://app.dover.com/jobs/',                  // no slug
+    'http://app.dover.com/jobs/acme',               // non-https
+    'https://example.com/jobs/acme',                // other host
+    'https://evil.example/app.dover.com/jobs/acme', // path spoof
+    'https://app.dover.com/jobs/ac%2Fme',           // percent-escaped slash
+    'https://app.dover.com/jobs/ac.me',             // dot
+    'https://app.dover.com/jobs/-acme',             // non-alphanumeric edge
+    `https://app.dover.com/jobs/${'a'.repeat(101)}`, // over-long
+  ];
+  for (const u of slugJunk) {
+    assert.equal(resolveBoard({ careers_url: u }), null, u);
+    assert.equal(doverAdapter.buildEndpoint({ careers_url: u }), null, u);
+    assert.equal(doverAdapter.matches({ careers_url: u }), false, u);
+  }
+});
+
+test('dover adapter: buildEndpoint claims the /jobs/<slug> form via the slug lookup URL (parent #7290)', () => {
+  assert.equal(doverAdapter.buildEndpoint({ careers_url: SLUG_URL }), SLUG_LOOKUP);
+  assert.equal(doverAdapter.buildEndpoint({ careers_url: `${SLUG_URL}/` }), SLUG_LOOKUP);
+  assert.equal(doverAdapter.buildEndpoint({ careers_url: `${SLUG_URL}?utm_source=x` }), SLUG_LOOKUP);
+  assert.equal(doverAdapter.matches({ careers_url: SLUG_URL }), true, 'the slug form auto-detects');
+  // The <Company>/careers/<uuid> form keeps resolving to the page-0 list API.
+  assert.equal(doverAdapter.buildEndpoint(ENTRY), apiUrlFor(UUID, 0));
+  assert.equal(
+    doverAdapter.buildEndpoint({ careers_url: `https://app.dover.com/jobs/careers/${UUID}` }),
+    apiUrlFor(UUID, 0),
+    'the /jobs/careers/<uuid> overlap resolves as a board, not a slug',
+  );
+});
+
+test('dover: fetchDover — resolves /jobs/<slug> through the slug lookup, then reads the board list (parent #7290)', async () => {
+  const calls = [];
+  const fetchImpl = async (url, opts) => {
+    calls.push({ url, opts });
+    if (url === SLUG_LOOKUP) return { ok: true, status: 200, json: async () => lookupBody };
+    return { ok: true, status: 200, json: async () => page([result(1)]) };
+  };
+  const jobs = await fetchDover(SLUG_LOOKUP, {
+    fetchImpl,
+    company: { name: 'Acme Inc', careers_url: SLUG_URL },
+    delayMs: 0,
+  });
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, SLUG_LOOKUP, 'the slug lookup is the first request');
+  assert.equal(calls[1].url, apiUrlFor(UUID, 0), 'the board list is read with the resolved uuid');
+  assert.equal(calls[0].opts.redirect, 'error', 'the slug lookup passes redirect:"error" too (SSRF guard)');
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].company, 'Acme Inc', 'company comes from the entry name');
+  assert.equal(jobs[0].url, `https://${HOST}/apply/Acme%20Corp/job-1`, 'the apply URL segment comes from the lookup name');
+});
+
+test('dover: fetchDover — name fallbacks: entry name → lookup name → slug (parent #7290)', async () => {
+  const withName = async (url) => (
+    url === SLUG_LOOKUP
+      ? { ok: true, status: 200, json: async () => lookupBody }
+      : { ok: true, status: 200, json: async () => page([result(1)]) }
+  );
+  const unnamed = await fetchDover(SLUG_LOOKUP, { fetchImpl: withName, company: { careers_url: SLUG_URL }, delayMs: 0 });
+  assert.equal(unnamed[0].company, 'Acme Corp', 'without an entry name, the lookup name is the company');
+  assert.equal(unnamed[0].url, `https://${HOST}/apply/Acme%20Corp/job-1`);
+
+  const nameless = async (url) => (
+    url === SLUG_LOOKUP
+      ? { ok: true, status: 200, json: async () => ({ id: UUID }) }
+      : { ok: true, status: 200, json: async () => page([result(1)]) }
+  );
+  const noName = await fetchDover(SLUG_LOOKUP, { fetchImpl: nameless, company: { careers_url: SLUG_URL }, delayMs: 0 });
+  assert.equal(noName[0].company, 'acme', 'without either, the slug is the company');
+  assert.equal(noName[0].url, `https://${HOST}/apply/acme/job-1`);
+});
+
+test('dover: fetchDover — an unknown slug (404) surfaces as an error, not an empty board (parent #7290)', async () => {
+  let listCalled = false;
+  const fetchImpl = async (url) => {
+    if (url.includes('/careers-page-slug/')) return { ok: false, status: 404, headers: { get: () => null }, json: async () => ({}) };
+    listCalled = true;
+    return { ok: true, status: 200, json: async () => page([]) };
+  };
+  await assert.rejects(
+    () => fetchDover(SLUG_LOOKUP, {
+      fetchImpl,
+      company: { name: 'Acme', careers_url: 'https://app.dover.com/jobs/no-such-company' },
+      delayMs: 0,
+    }),
+    /HTTP 404/,
+  );
+  assert.equal(listCalled, false, 'the list is never requested when the slug cannot resolve');
+});
+
+test('dover: fetchDover — a slug lookup response that carries no board uuid throws (parent #7290)', async () => {
+  for (const bad of [{}, { id: 'not-a-uuid' }, { id: 42 }, null, [], 'x']) {
+    const fetchImpl = async (url) => (
+      url === SLUG_LOOKUP
+        ? { ok: true, status: 200, json: async () => bad }
+        : { ok: true, status: 200, json: async () => { throw new Error('the list must not be requested'); } }
+    );
+    await assert.rejects(
+      () => fetchDover(SLUG_LOOKUP, { fetchImpl, company: { name: 'Acme', careers_url: SLUG_URL }, delayMs: 0 }),
+      /unexpected slug lookup response/,
+      `lookup body ${JSON.stringify(bad)}`,
+    );
+  }
+});
+
+test('dover: fetchDover — pages a /jobs/<slug> board by offset using the resolved board uuid (parent #7290)', async () => {
+  const listUrls = [];
+  const fetchImpl = async (url) => {
+    if (url === SLUG_LOOKUP) return { ok: true, status: 200, json: async () => lookupBody };
+    listUrls.push(url);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => (listUrls.length === 1 ? fullPage(0) : fullPage(PAGE_SIZE, false)),
+    };
+  };
+  const jobs = await fetchDover(SLUG_LOOKUP, { fetchImpl, company: { name: 'BigCo', careers_url: SLUG_URL }, delayMs: 0 });
+  assert.equal(listUrls.length, 2);
+  assert.equal(listUrls[0], apiUrlFor(UUID, 0));
+  const second = new URL(listUrls[1]);
+  assert.equal(second.pathname, `/api/v1/careers-page/${UUID}/jobs`, 'page 2 uses the resolved board uuid');
+  assert.equal(second.searchParams.get('offset'), String(PAGE_SIZE));
+  assert.equal(jobs.length, PAGE_SIZE * 2);
+});
+
+test('dover: fetchDover — keeps the page-cap truncated signal on a slug board (parent #7290)', async () => {
+  let listCalls = 0;
+  const fetchImpl = async (url) => {
+    if (url === SLUG_LOOKUP) return { ok: true, status: 200, json: async () => lookupBody };
+    listCalls += 1;
+    return { ok: true, status: 200, json: async () => fullPage((listCalls - 1) * PAGE_SIZE) };
+  };
+  const jobs = await fetchDover(SLUG_LOOKUP, {
+    fetchImpl,
+    company: { name: 'BigCo', careers_url: SLUG_URL, max_pages: 2 },
+    delayMs: 0,
+  });
+  assert.equal(listCalls, 2);
+  assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: PAGE_SIZE * 2 });
 });

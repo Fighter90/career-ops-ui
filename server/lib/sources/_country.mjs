@@ -121,6 +121,13 @@ const COUNTRY_ALIASES = [
   ['US', 'usa'], ['US', 'u.s.'], ['US', 'u.s.a.'], ['US', 'united states of america'],
   ['GB', 'uk'], ['GB', 'u.k.'], ['GB', 'great britain'], ['GB', 'england'],
   ['ES', 'espana'], ['ES', 'esp'],
+  // CLDR's long or local names ("Türkiye", "Czechia", "Côte d’Ivoire",
+  // "Hong Kong SAR China", "Macao SAR China") miss the everyday English
+  // spelling that boards write, so "Remote - Turkey" named no country at all
+  // and an allow list spelled that way was not country-only (parent #7532).
+  ['TR', 'turkey'], ['CZ', 'czech republic'], ['CI', 'ivory coast'], ['AE', 'uae'],
+  ['HK', 'hong kong'], ['MO', 'macau'], ['MO', 'macao'], ['PS', 'palestine'],
+  ['MM', 'myanmar'], ['MM', 'burma'],
 ].map(([code, name]) => ({ code, name: fold(name) }));
 
 /** Config-list country token → folded name, so "DEU"/"DE"/"USA" compare equal to the CLDR name. */
