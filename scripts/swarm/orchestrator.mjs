@@ -196,14 +196,18 @@ export function changelogInsert(content, entry) {
 }
 
 // captureTestCount — the release manager's baseline bump needs the real
-// unit-test count of the tree it just gated. TAP prints "# pass N"; the spec
-// reporter prints "✔ N passing". Either may be absent (run-12) — null then,
-// and the caller skips the bump rather than documenting a guess.
+// unit-test count of the tree it just gated. TAP prints "# pass N"; the old
+// spec reporter printed "✔ N passing"; Node ≥ 20's spec reporter closes with
+// "ℹ pass N" (the login shell's node on this machine is 24 — CAR-281 bumped no
+// baseline). All may be absent (run-12) — null then, and the caller skips the
+// bump rather than documenting a guess.
 export function captureTestCount(gatesOutput) {
   const tap = gatesOutput.match(/^# pass (\d+)\s*$/m);
   if (tap) return parseInt(tap[1], 10);
   const spec = gatesOutput.match(/✔\s+(\d+)\s+passing/);
   if (spec) return parseInt(spec[1], 10);
+  const current = gatesOutput.match(/^\s*\u2139\s+pass\s+(\d+)\s*$/m);
+  if (current) return parseInt(current[1], 10);
   return null;
 }
 
@@ -308,6 +312,48 @@ export function acquireLock(lock) {
     return true;
   }
   throw new Error(`another swarm instance holds the lock (.task-board/lock) — holder PID ${holder}`);
+}
+
+// prGateCommand — the PR CI gate as one shell command. CAR-281 (2026-11-28):
+// `gh pr checks --watch --require-passing` exits 1 at once while a just-opened
+// PR has no checks registered yet; the exit code was not read and the PR was
+// squash-merged with every check still pending. The command first waits until
+// the PR has checks (statusCheckRollup), then watches to the end; its exit
+// status is gh's verdict — 0 only when every check passed.
+export function prGateCommand(prRef, { attempts = 30, sleepSec = 10 } = {}) {
+  if (!/^\d+$/.test(String(prRef))) throw new Error(`PR number must be digits, got "${String(prRef).slice(0, 40)}"`);
+  return `n=0
+for i in $(seq 1 ${attempts}); do
+  n=$(gh pr view ${prRef} --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)
+  [ "\${n:-0}" -gt 0 ] && break
+  sleep ${sleepSec}
+done
+[ "\${n:-0}" -gt 0 ] || { echo "no checks were registered for PR ${prRef} in $(( ${attempts} * ${sleepSec} ))s"; exit 1; }
+gh pr checks ${prRef} --watch --interval 20 --require-passing`;
+}
+
+// runForShaCommand — the workflow run of exactly the given commit on main, or a
+// failure. `gh run list --limit 1` after a fixed sleep can still name the
+// previous commit's run, and the train would go on without this commit's CI.
+export function runForShaCommand(workflow, sha, { attempts = 30, sleepSec = 10 } = {}) {
+  if (!/^[\w.-]+\.ya?ml$/.test(String(workflow))) throw new Error(`workflow must be a file name, got "${String(workflow).slice(0, 60)}"`);
+  if (!/^[0-9a-f]{7,40}$/.test(String(sha))) throw new Error(`sha must be hex, got "${String(sha).slice(0, 40)}"`);
+  return `id=
+for i in $(seq 1 ${attempts}); do
+  id=$(gh run list --workflow=${workflow} --branch main --limit 10 --json databaseId,headSha --jq ".[] | select(.headSha==\\"${sha}\\") | .databaseId" | head -1)
+  [ -n "$id" ] && break
+  sleep ${sleepSec}
+done
+[ -n "$id" ] || { echo "no ${workflow} run for commit ${sha}"; exit 1; }
+echo "$id"`;
+}
+
+// jobsAllGreen — `gh run view --json jobs` rendered as `name: conclusion` lines
+// is green only when every job succeeded or was skipped (the live leg is opt-in).
+export function jobsAllGreen(jobsText) {
+  const lines = String(jobsText).split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return false;
+  return lines.every((l) => /: (success|skipped)$/.test(l));
 }
 
 async function main() {
@@ -490,8 +536,13 @@ async function main() {
         const pr = await sh(`gh pr create --head ${branch} --title ${JSON.stringify(`${issue.identifier}: ${issue.title}`)} --body-file ${JSON.stringify(prBody)}`, { timeoutMs: 120_000 });
         const prUrl = (pr.out.match(/https:\/\/github\.com\/\S+/) || [])[0];
         if (!prUrl) throw new Error(`gh pr create failed: ${short(pr.all)}`);
-        await sh(`gh pr checks --watch ${prUrl.split('/').pop()} --require-passing`, { timeoutMs: 45 * 60_000 });
-        await sh(`gh pr merge ${prUrl.split('/').pop()} --squash --delete-branch`, { timeoutMs: 300_000 });
+        const prNumber = prUrl.split('/').pop();
+        // The PR CI gate is the hard gate: wait for the checks to register, watch them to
+        // the end, stop on anything but a pass. CAR-281 was merged with its checks pending.
+        const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 });
+        if (gate.code !== 0) throw new Error(`PR gate failed (exit ${gate.code}): ${short(gate.all.slice(-1200), 1200)}`);
+        const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch`, { timeoutMs: 300_000 });
+        if (merge.code !== 0) throw new Error(`pr merge failed: ${short(merge.all)}`);
         log(`  merged: ${prUrl}`);
 
         await sh('git fetch origin -q && git checkout -q --detach origin/main');
@@ -573,37 +624,51 @@ async function main() {
           log('  (README rotation skipped: pre-bump version unknown)');
         }
 
-        const relCommit = await sh(`git add CHANGELOG.md CHANGELOG.*.md README.md README.*.md qa/ package.json docs/sdd/CONVENTIONS.md .claude/PROJECT-CONTEXT.md && git commit -q -m ${JSON.stringify(`release: v${ver} (swarm ${issue.identifier})`)} && git push origin main`, { timeoutMs: 300_000 });
+        // package-lock.json carries the same version bump: left unstaged it dirtied the tree
+        // and the next cycle aborted on "working tree is not clean". HEAD is detached at
+        // origin/main here, so the push is HEAD → main — `git push origin main` pushed the
+        // stale local branch and the release commit never left the machine (CAR-281).
+        const relCommit = await sh(`git add CHANGELOG.md CHANGELOG.*.md README.md README.*.md qa/ package.json package-lock.json docs/sdd/CONVENTIONS.md .claude/PROJECT-CONTEXT.md && git commit -q -m ${JSON.stringify(`release: v${ver} (swarm ${issue.identifier})`)} && git push origin HEAD:refs/heads/main`, { timeoutMs: 300_000 });
         if (relCommit.code !== 0) throw new Error(`release commit failed: ${short(relCommit.all)}`);
-        const ci = await sh(`sleep 20; gh run list --workflow=ci.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId'`);
-        const ciId = ci.out.trim();
-        await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
+        // The release commit's own CI run — by sha, never "the latest run" — is the gate
+        // before the tag: a red main is not released.
+        const relSha = (await sh('git rev-parse HEAD')).out.trim();
+        const ci = await sh(runForShaCommand('ci.yml', relSha), { timeoutMs: 20 * 60_000 });
+        if (ci.code !== 0) throw new Error(`no main CI run for the release commit ${relSha.slice(0, 9)}: ${short(ci.all)}`);
+        const ciId = ci.out.trim().split('\n').filter(Boolean).pop();
+        const ciWatch = await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
+        if (ciWatch.code !== 0) throw new Error(`main CI is red for the release commit (run ${ciId}) — not tagging v${ver}`);
 
         log('-- release manager: tag → Release → publish → Pages → deploy → verify');
-        await sh(`git tag v${ver} && git push -q origin v${ver}`);
+        const tag = await sh(`git tag v${ver} && git push origin v${ver}`);
+        if (tag.code !== 0) throw new Error(`tag push failed for v${ver}: ${short(tag.all)} — the release is not cut`);
         const parentSha = (await sh('git -C ../ rev-parse --short HEAD')).out.trim() || 'main';
         await sh('sleep 10');
         const relId = (await sh(`gh run list --workflow=release.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        const relWatch = await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        if (relWatch.code !== 0) throw new Error(`Release run ${relId} did not succeed`);
         await sh('gh workflow run publish-package.yml --ref main && gh workflow run deploy-pages.yml --ref main');
         await sh('sleep 15');
         const pubId = (await sh(`gh run list --workflow=publish-package.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
         const pagId = (await sh(`gh run list --workflow=deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
-        await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        const pubWatch = await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        if (pubWatch.code !== 0) throw new Error(`publish-package run ${pubId} did not succeed`);
+        const pagWatch = await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        if (pagWatch.code !== 0) throw new Error(`Pages run ${pagId} did not succeed`);
         await sh('gh workflow run deploy.yml --ref main -f mode=deploy -f ui_ref=' + `v${ver}` + ' -f parent_ref=' + parentSha);
         await sh('sleep 15');
         const depId = (await sh(`gh run list --workflow=deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
+        const depWatch = await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
         const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
-        if (!/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true: ${short(depLog.all)}`);
+        if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
 
         log('-- prod tester: remote-qa (perf)');
         await sh(`gh workflow run remote-qa.yml --ref main -f perf=true${PROD_LIVE ? ' -f live=true' : ''}`);
         await sh('sleep 15');
         const rqId = (await sh(`gh run list --workflow=remote-qa.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        await sh(`gh run watch ${rqId} --exit-status`, { timeoutMs: 90 * 60_000 });
+        const rqWatch = await sh(`gh run watch ${rqId} --exit-status`, { timeoutMs: 90 * 60_000 });
         const rqJobs = (await sh(`gh run view ${rqId} --json jobs --jq '.jobs[] | "\\(.name): \\(.conclusion)"'`)).out.trim();
+        if (rqWatch.code !== 0 || !jobsAllGreen(rqJobs)) throw new Error(`remote QA is not green (run ${rqId}): ${short(rqJobs, 600)}`);
 
         const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n- Prod QA (remote-qa perf):\n${rqJobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
         await doneIssue(issue, evidence);
