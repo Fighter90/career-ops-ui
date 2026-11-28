@@ -32,7 +32,11 @@
  * fails closed (5xx, timeouts, a soft-200 page that is not a robots.txt all
  * deny) and caches one policy per origin per process, inside RFC 9309
  * §2.4's 24-hour ceiling. The gate is injectable (opts.robotsGate) so tests
- * run offline.
+ * run offline. A Crawl-delay the robots.txt states for our product token is
+ * a pace the host asked for and is honoured as stated: every request (root
+ * sitemap, child sitemaps, detail pages) waits its slot, and a delay too
+ * long to honour (over MAX_CRAWL_DELAY_S) refuses the board instead of
+ * being fetched faster than the host allowed.
  *
  * Protocol rules applied (sitemaps.org 0.9):
  *   - A sitemap file holds at most 50,000 URLs and 50 MB uncompressed: rows
@@ -48,14 +52,16 @@
  *
  * Detail enrichment (opt-in) reads schema.org JobPosting JSON-LD
  * (https://schema.org/JobPosting) for the exact title, location,
- * description and datePosted. It is bounded by `detailLimit`, paced,
- * retry-wrapped, skipped while probing (`opts.maxPages`), and fails open: a
- * detail page that errors keeps the sitemap row. career-ops does not work
- * around bot protection; on a site that challenges its User-Agent, leave
- * fetchDetails off. An optional `titleWanted(title)` hook (the parent's
- * scan.mjs passes one; the web-ui scanner passes none today) narrows the
- * enrichment candidates to the titles the scan keeps, so detail requests
- * scale with relevant postings rather than board size.
+ * description and datePosted. It is bounded by `detailLimit`, paced (the
+ * robots.txt Crawl-delay, else DETAIL_PACE_MS), retried one page at a time
+ * with the backoff floored at the same pace, skipped while probing
+ * (`opts.maxPages`), and fails open: a detail page that errors keeps the
+ * sitemap row. career-ops does not work around bot protection; on a site
+ * that challenges its User-Agent, leave fetchDetails off. An optional
+ * `titleWanted(title)` hook (the parent's scan.mjs passes one; the web-ui
+ * scanner passes none today) narrows the enrichment candidates to the
+ * titles the scan keeps, so detail requests scale with relevant postings
+ * rather than board size.
  *
  * Truncation is never silent: every cap that drops rows or sitemaps prints
  * a `⚠️  sitemap:` line naming the knob to raise.
@@ -85,8 +91,70 @@ const DEFAULT_MAX_SITEMAPS = 50;
 const MAX_SITEMAPS_CAP = 1000;
 const DEFAULT_DETAIL_LIMIT = 25;
 const DETAIL_LIMIT_CAP = 200;
-const DETAIL_BATCH = 3;
 const DETAIL_PACE_MS = 250;
+
+/**
+ * A view of the transport that leaves the stated gap before every request.
+ *
+ * The pace a robots.txt states is a property of the host, not of one kind of
+ * request: the root sitemap, each child sitemap and each detail page all count.
+ * Spacing only the details left the child fetches and the first detail fetch
+ * closer together than the host asked for.
+ *
+ * @param {object} ctx - Transport view, with `fetchText` and `sleep`.
+ * @param {number} paceMs - Minimum gap between two requests, in milliseconds.
+ * @returns {object} A context whose `fetchText` waits first.
+ */
+export function paceRequests(ctx, paceMs) {
+  let last = 0;
+  return {
+    ...ctx,
+    async fetchText(url, opts) {
+      const waitMs = last + paceMs - Date.now();
+      if (waitMs > 0) await sleep(waitMs, ctx);
+      try {
+        return await ctx.fetchText(url, opts);
+      } finally {
+        last = Date.now();
+      }
+    },
+  };
+}
+
+// Longest robots.txt Crawl-delay this source will honour, in seconds. Beyond
+// it the delay is not shortened: the host asked for a pace, and fetching
+// faster than it asked is how a user agent gets blocked. The board is refused
+// instead.
+export const MAX_CRAWL_DELAY_S = 60;
+
+/**
+ * Why the Crawl-delay a robots.txt states cannot be honoured, or null when it can.
+ *
+ * @param {{ crawlDelay?: number | null }} [rootVerdict]
+ * @returns {string | null}
+ */
+export function crawlDelayRefusal(rootVerdict) {
+  const stated = Number(rootVerdict?.crawlDelay);
+  if (!Number.isFinite(stated) || stated <= MAX_CRAWL_DELAY_S) return null;
+  return `robots.txt asks for ${stated}s between requests, more than the ${MAX_CRAWL_DELAY_S}s this source will wait`;
+}
+
+/**
+ * The delay between requests, given what the root robots.txt said.
+ *
+ * `robotsAllows()` already returns the Crawl-delay it parsed for our product
+ * token; ignoring it paced every host at DETAIL_PACE_MS while the policy said
+ * otherwise. The stated value is used as given, never shortened: see
+ * crawlDelayRefusal for the value too long to honour.
+ *
+ * @param {{ crawlDelay?: number | null }} [rootVerdict]
+ * @returns {number} Milliseconds.
+ */
+export function detailPaceMs(rootVerdict) {
+  const stated = Number(rootVerdict?.crawlDelay);
+  if (!Number.isFinite(stated) || stated <= 0) return DETAIL_PACE_MS;
+  return Math.max(DETAIL_PACE_MS, Math.ceil(stated * 1000));
+}
 
 const HEADERS_XML = {
   'User-Agent': BROWSER_LIKE_USER_AGENT,
@@ -113,6 +181,19 @@ function text(value) {
 /** @param {string} message */
 function warn(message) {
   console.error(`⚠️  sitemap: ${message}`);
+}
+
+/**
+ * Awaitable sleep honouring a ctx-supplied clock, so tests never wall-clock
+ * wait. `ctx` is the SECOND argument — a swapped `sleep(ctx, ms)` hands an
+ * object to `setTimeout` and resolves on the next tick instead of pacing.
+ * @param {number} ms
+ * @param {{ sleep?: (ms: number) => Promise<void> }} [ctx]
+ * @returns {Promise<void>}
+ */
+function sleep(ms, ctx) {
+  if (typeof ctx?.sleep === 'function') return ctx.sleep(ms);
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 /**
@@ -414,10 +495,11 @@ export async function fetchSitemap(endpoint, opts = {}) {
   const pause = sleepFn || ((ms) => delay(ms, signal));
 
   /**
+   * Read one sitemap document through the paced transport view.
    * @param {URL} url
    */
   async function readSitemap(url) {
-    const xml = await fetchTextWithRetry(fetchImpl, url.href, {
+    const xml = await paced.fetchText(url.href, {
       redirect: 'error',
       headers: HEADERS_XML,
       ...(signal ? { signal } : {}),
@@ -447,6 +529,22 @@ export async function fetchSitemap(endpoint, opts = {}) {
     /** @type {any} */ (err).code = rootVerdict.code;
     throw err;
   }
+
+  // A pace too long to honour stops the host here, before the root sitemap is
+  // fetched at all: trimming it would fetch faster than the host agreed to,
+  // and fetching first only to refuse afterwards would make the error read as
+  // if the root had been read.
+  const delayRefusal = crawlDelayRefusal(rootVerdict);
+  if (delayRefusal) {
+    throw new Error(`sitemap: ${name}: ${delayRefusal}; not fetching ${cfg.url.href}`);
+  }
+  const paceMs = detailPaceMs(rootVerdict);
+  // Every request this source makes goes through the paced view, so the root
+  // sitemap, the child sitemaps and the detail pages all keep the stated gap.
+  const paced = paceRequests({
+    fetchText: (url, opts) => fetchTextWithRetry(fetchImpl, url, opts),
+    sleep: (ms) => pause(ms),
+  }, paceMs);
 
   const root = await readSitemap(cfg.url);
   /** @type {string[]} */
@@ -521,29 +619,35 @@ export async function fetchSitemap(endpoint, opts = {}) {
     warn(`${name}: ${wanted.length} postings qualify for detail enrichment; enriched ${candidates.length}, raise sitemap.detailLimit on this entry for the rest`);
   }
   let denied = 0;
-  for (let i = 0; i < candidates.length; i += DETAIL_BATCH) {
-    const batch = candidates.slice(i, i + DETAIL_BATCH);
-    await Promise.all(batch.map(async (job) => {
-      try {
-        const detailUrl = new URL(job.url);
-        if (!isSameSiteUrl(detailUrl, cfg.url)) return;
+  // One request at a time. `paced` leaves the stated gap before each of them,
+  // and the retry backoff is floored at the same value so a retry cannot come
+  // sooner than the host allows.
+  for (let i = 0; i < candidates.length; i++) {
+    const job = candidates[i];
+    try {
+      const detailUrl = new URL(job.url);
+      if (isSameSiteUrl(detailUrl, cfg.url)) {
         const verdict = await robotsGate(detailUrl.href);
-        if (!verdict.allowed) { denied++; return; }
-        const html = await fetchTextWithRetry(fetchImpl, detailUrl.href, {
-          redirect: 'error',
-          headers: HEADERS_HTML,
-          ...(signal ? { signal } : {}),
-        });
-        const detail = parseJobPostingJsonLd(html);
-        if (detail.title) job.title = detail.title;
-        if (detail.location) job.location = detail.location;
-        if (detail.description) job.description = detail.description;
-        if (Number.isFinite(detail.postedAt)) job.postedAt = detail.postedAt;
-      } catch {
-        // Enrichment is opt-in: keep the sitemap row on any failure.
+        if (!verdict.allowed) {
+          denied++;
+        } else {
+          const html = await paced.fetchText(detailUrl.href, {
+            redirect: 'error',
+            headers: HEADERS_HTML,
+            ...(signal ? { signal } : {}),
+            retryDelayMs: paceMs,
+            maxDelayMs: Math.max(8_000, paceMs),
+          });
+          const detail = parseJobPostingJsonLd(html);
+          if (detail.title) job.title = detail.title;
+          if (detail.location) job.location = detail.location;
+          if (detail.description) job.description = detail.description;
+          if (Number.isFinite(detail.postedAt)) job.postedAt = detail.postedAt;
+        }
       }
-    }));
-    if (i + DETAIL_BATCH < candidates.length) await pause(DETAIL_PACE_MS);
+    } catch {
+      // Enrichment is opt-in: keep the sitemap row on any failure.
+    }
   }
   if (denied > 0) warn(`${name}: robots.txt disallows ${denied} detail page(s); those rows keep their sitemap title`);
   return jobs.map(normalize);

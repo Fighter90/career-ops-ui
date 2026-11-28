@@ -429,13 +429,23 @@ test('sitemap: fetchDetails enriches, capped at detailLimit, robots-checked, war
     if (url.includes('744000158473789')) throw new Error('HTTP 503');
     return { ok: true, status: 200, headers: { get: () => null }, text: async () => fixture('sitemap-employer-detail.html') };
   };
-  const { result: enriched, lines: warn } = await captureWarnings(() => fetchSitemap(ENTRY.sitemap.url, {
-    fetchImpl,
-    sleep: async (ms) => { sleeps.push(ms); },
-    robotsGate: async (url) => { detailGate.push(url); return allowAll(); },
-    titleWanted: (title) => /manager|engineer|executive/i.test(title),
-    company: detailEntry,
-  }));
+  // A constant fake clock makes the paced waits exact: `last` is stamped at
+  // the same fake instant, so every request after the first owes the full gap.
+  const realNow = Date.now;
+  Date.now = () => 1_000_000;
+  let enriched;
+  let warn;
+  try {
+    ({ result: enriched, lines: warn } = await captureWarnings(() => fetchSitemap(ENTRY.sitemap.url, {
+      fetchImpl,
+      sleep: async (ms) => { sleeps.push(ms); },
+      robotsGate: async (url) => { detailGate.push(url); return allowAll(); },
+      titleWanted: (title) => /manager|engineer|executive/i.test(title),
+      company: detailEntry,
+    })));
+  } finally {
+    Date.now = realNow;
+  }
   const kept = enriched.filter((j) => j.title === 'Senior Strategy & Operations Manager');
   assert.equal(detailCalls.length, 4); // one success + the 503 retried twice (1 attempt + 2 retries), then kept fail-open
   assert.ok(detailCalls.every((u) => u.startsWith('https://careers.example.com/jobs/')));
@@ -446,8 +456,10 @@ test('sitemap: fetchDetails enriches, capped at detailLimit, robots-checked, war
   assert.ok(kept[0].snippet.length > 0);
   assert.equal(enriched.length, 10);
   assert.ok(warn.some((l) => /qualify for detail enrichment; enriched 2, raise sitemap\.detailLimit/.test(l)));
-  // Two candidates fit one DETAIL_BATCH (3), so the batch pacing pause is not owed here.
-  assert.deepEqual(sleeps, []);
+  // Every request keeps the robots.txt gap (no stated Crawl-delay → the
+  // default 250 ms): root → detail 1 and detail 1 → detail 2 both wait it.
+  // One request at a time — there is no batch pause on top of the pace.
+  assert.deepEqual(sleeps, [250, 250]);
 });
 
 test('sitemap: without fetchDetails no detail page is fetched; a denied detail keeps its sitemap row', async () => {
