@@ -314,12 +314,12 @@ export function acquireLock(lock) {
   throw new Error(`another swarm instance holds the lock (.task-board/lock) — holder PID ${holder}`);
 }
 
-// prGateCommand — the PR CI gate as one shell command. CAR-281 (2026-11-28):
-// `gh pr checks --watch --require-passing` exits 1 at once while a just-opened
-// PR has no checks registered yet; the exit code was not read and the PR was
-// squash-merged with every check still pending. The command first waits until
-// the PR has checks (statusCheckRollup), then watches to the end; its exit
-// status is gh's verdict — 0 only when every check passed.
+// prGateCommand — the PR CI gate as one shell command. Two defects found live
+// (2026-11-28, CAR-281/CAR-282): `--require-passing` does not exist in gh 2.98
+// (the gate exited 1 on "unknown flag" and the first PR was merged unchecked),
+// and a just-opened PR has no checks registered yet. The command waits until
+// the PR has checks, watches to the end, then reads the authoritative JSON
+// buckets: a fail, a cancel or a still-pending check is a failure.
 export function prGateCommand(prRef, { attempts = 30, sleepSec = 10 } = {}) {
   if (!/^\d+$/.test(String(prRef))) throw new Error(`PR number must be digits, got "${String(prRef).slice(0, 40)}"`);
   return `n=0
@@ -329,7 +329,14 @@ for i in $(seq 1 ${attempts}); do
   sleep ${sleepSec}
 done
 [ "\${n:-0}" -gt 0 ] || { echo "no checks were registered for PR ${prRef} in $(( ${attempts} * ${sleepSec} ))s"; exit 1; }
-gh pr checks ${prRef} --watch --interval 20 --require-passing`;
+gh pr checks ${prRef} --watch --interval 20 --fail-fast || true
+bad=$(gh pr checks ${prRef} --json bucket --jq '[.[] | select(.bucket == "fail" or .bucket == "pending" or .bucket == "cancel")] | length' 2>/dev/null || echo 1)
+if [ "\${bad:-1}" != "0" ]; then
+  echo "PR ${prRef}: \${bad} check(s) not passing"
+  gh pr checks ${prRef} --json bucket,name --jq '.[] | select(.bucket != "pass" and .bucket != "skipping") | "  " + .bucket + "  " + .name' 2>/dev/null || true
+  exit 1
+fi
+echo "PR ${prRef}: all checks passed"`;
 }
 
 // runForShaCommand — the workflow run of exactly the given commit on main, or a

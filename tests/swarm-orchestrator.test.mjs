@@ -297,10 +297,14 @@ test('prGateCommand: waits for the checks to register, then requires a pass', ()
   assert.match(cmd, /seq 1 12/, 'bounded number of attempts');
   assert.match(cmd, /sleep 5/);
   assert.match(cmd, /exit 1/, 'a PR that never gets checks fails the gate');
-  assert.match(cmd, /gh pr checks 654 --watch .*--require-passing/, 'then watches to the end');
-  const last = cmd.trim().split('\n').pop();
-  assert.match(last, /--require-passing/, "the gate's exit status is gh's verdict");
-  assert.doesNotMatch(cmd, /\|\| *(true|:)/, 'no failure is swallowed');
+  assert.match(cmd, /gh pr checks 654 --watch --interval 20 --fail-fast/, 'then watches to the end with a real gh flag');
+  assert.doesNotMatch(cmd, /--require-passing/, 'gh 2.98 has no --require-passing flag');
+  assert.match(cmd, /--json bucket/, 'the verdict is re-read from the JSON buckets');
+  assert.match(cmd, /bucket == "pending"/, 'a still-pending check is not a pass');
+  assert.match(cmd, /a non-passing|check\(s\) not passing/, 'the failure branch names what failed');
+  assert.match(cmd.split('if [')[1], /exit 1/, 'a non-passing bucket set fails the gate');
+  assert.match(cmd, /all checks passed/, 'only a clean bucket set reaches the success line');
+  assert.match(cmd, /--fail-fast \|\| true\nbad=\$\(gh pr checks/, 'the watch result is superseded by the authoritative bucket read');
 });
 
 test('prGateCommand: a PR reference is charset-validated before it reaches the shell', () => {
