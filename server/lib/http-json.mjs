@@ -3,6 +3,9 @@
  * (Glints / Jobstreet / IBM / Arbeitsagentur), ported alongside parent
  * career-ops v1.12.0.
  *
+ * TODO: split by concern — the retry/backoff layer is separable; the file
+ * crossed the 800-LOC band with the CAR-286 cf-mitigated port (parent #7195).
+ *
  * Lives OUTSIDE server/lib/sources/ on purpose: the source registry
  * auto-imports every `*.mjs` in that folder looking for a `meta` export, so a
  * helper there would log a skip-warning on every boot. Keeping it here avoids
@@ -181,6 +184,31 @@ export function withPinnedEncoding(headers) {
  */
 export const REDIRECT_REFUSAL_CAUSE_MESSAGE = 'unexpected redirect';
 
+// Cloudflare's `cf-mitigated` value for a challenge (seen live on Workday and
+// The Muse: `challenge`). Ported from parent career-ops `providers/_http.mjs`
+// (#7195): a managed challenge served as 429 reads as a rate limit, and no
+// retry clears it.
+const CF_CHALLENGE_RE = /\bchallenge\b/i;
+
+/**
+ * Whether a failed request was a Cloudflare challenge, read from the
+ * `cf-mitigated` header the transport keeps on the error (`err.cfMitigated`,
+ * set on every non-2xx). A challenge is not a rate limit: the same request is
+ * challenged again, so the retry helpers never retry one — even as a 429/503.
+ * @param {any} err
+ * @returns {boolean}
+ */
+export function isCloudflareChallenge(err) {
+  return typeof err?.cfMitigated === 'string' && CF_CHALLENGE_RE.test(err.cfMitigated);
+}
+
+/** The clause a challenge adds to a non-2xx error's message, or ''. */
+function challengeClause(cfMitigated) {
+  return cfMitigated != null && CF_CHALLENGE_RE.test(String(cfMitigated))
+    ? ` (Cloudflare challenge, cf-mitigated: ${cfMitigated})`
+    : '';
+}
+
 /**
  * Case-insensitive single-header read off a plain-object header bag (the
  * contract in this module: caller headers are plain objects; a `Headers`
@@ -227,12 +255,18 @@ async function loadJsonBoard(fetchImpl, url, opts, conditional) {
     return { notModified: true };
   }
   if (!res.ok) {
-    const err = new Error(`HTTP ${res.status} (${url})`);
+    // A Cloudflare challenge is the one case the status alone misreads: a
+    // managed challenge served as 429 reads as a rate limit (#7195), and no
+    // retry clears it. The message names it and `err.cfMitigated` carries the
+    // raw header (null when absent) for `isCloudflareChallenge`.
+    const cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
+    const err = new Error(`HTTP ${res.status} (${url})${challengeClause(cfMitigated)}`);
     err.status = res.status;
     // Captured so fetchJsonWithRetry can honour a 429/503 `Retry-After` (null
     // when absent → the caller falls back to exponential backoff). res.headers
     // may be absent on a hand-rolled test stub.
     err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+    err.cfMitigated = cfMitigated;
     throw err;
   }
   try {
@@ -402,12 +436,16 @@ async function loadTextBoard(fetchImpl, url, opts, conditional) {
     return { notModified: true };
   }
   if (!res.ok) {
-    const err = new Error(`HTTP ${res.status} (${url})`);
+    // Same cf-mitigated read as loadJsonBoard (#7195): the message names the
+    // challenge and `err.cfMitigated` carries the raw header.
+    const cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
+    const err = new Error(`HTTP ${res.status} (${url})${challengeClause(cfMitigated)}`);
     err.status = res.status;
     // Populated only under redirect:'manual', where the 3xx is surfaced rather
     // than followed. res.headers may be absent on a hand-rolled test stub.
     err.location = res.headers?.get?.('location') ?? null;
     err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+    err.cfMitigated = cfMitigated;
     throw err;
   }
   const cacheControl = res.headers?.get?.('cache-control') || '';
@@ -577,9 +615,20 @@ export async function fetchJsonWithRetry(fetchImpl, url, opts = {}) {
       // The refusal carries no status, so without this it would fall through
       // to the network-error case below.
       const tooLarge = err?.code === 'response_too_large';
+      // A Cloudflare challenge (parent #7195) is not a rate limit — the same
+      // request is challenged again, so it is never retried, even as a 429/503.
+      const cfChallenge = isCloudflareChallenge(err);
+      // A blocked address (parent #7368) is a verdict about the host, not a
+      // transient failure: the same lookup resolves to the same private
+      // address next time. The code arrives on the error itself for a literal
+      // address (where it also carries ssrfRefused) and on `cause` when the
+      // blocked lookup is what the request failed on.
+      const blockedAddress = err?.code === 'ECAREEROPS_BLOCKED_ADDRESS'
+        || err?.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS';
       // Transient = 429, any 5xx, or a network/timeout error (no HTTP status).
       // A permanent 4xx is not worth retrying — rethrow now.
       const transient = !redirectRefusal && !ssrfRefusal && !spentTimeout && !tooLarge
+        && !cfChallenge && !blockedAddress
         && (status === undefined || status === 429 || status >= 500);
       if (!transient || attempt === retries || signal?.aborted) throw err;
       // Exponential backoff + jitter, honouring a (clamped) Retry-After when the
@@ -614,6 +663,9 @@ export function labeledHttpError(err, label) {
   relabelled.status = err.status;
   relabelled.retryAfter = err.retryAfter;
   relabelled.location = err.location;
+  // CAR-286 (#7195) — the Cloudflare-challenge flag rides along with the other
+  // preserved fields, so a relabelled error still classifies as a challenge.
+  relabelled.cfMitigated = err.cfMitigated;
   return relabelled;
 }
 
@@ -731,7 +783,13 @@ export async function fetchTextWithRetry(fetchImpl, url, opts = {}) {
       const ssrfRefusal = status === undefined && err?.ssrfRefused === true;
       // Same spent-timeout rule as fetchJsonWithRetry (upstream #6132).
       const spentTimeout = spentRequestTimeout(err);
+      // Cloudflare challenge (#7195) and blocked-address verdicts (#7368):
+      // deterministic — never retried (see fetchJsonWithRetry).
+      const cfChallenge = isCloudflareChallenge(err);
+      const blockedAddress = err?.code === 'ECAREEROPS_BLOCKED_ADDRESS'
+        || err?.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS';
       const transient = !redirectRefusal && !ssrfRefusal && !spentTimeout
+        && !cfChallenge && !blockedAddress
         && (status === undefined || status === 429 || status >= 500);
       if (!transient || attempt === retries || signal?.aborted) throw err;
       await delay(computeRetryDelayMs({ attempt, baseDelayMs: retryDelayMs, maxDelayMs, retryAfter: err?.retryAfter }), signal);
