@@ -154,11 +154,14 @@ test('every request is made with redirect:error', async () => {
 
 test('resolveMaxPages: default, opt-in raise, hard ceiling, junk refused', async () => {
   const { resolveMaxPages, SR_HARD_MAX_PAGES } = await import('../server/lib/sources/smartrecruiters.mjs');
-  assert.equal(SR_HARD_MAX_PAGES, 100);
+  // Parent #7346 — the public API serves offsets past 10,000 (one board
+  // listed 25,125 on 2026-11-18), so the hard ceiling rises 100 → 300.
+  assert.equal(SR_HARD_MAX_PAGES, 300);
   assert.equal(resolveMaxPages({}), 30, 'no max_pages → the 30-page default');
   assert.equal(resolveMaxPages(undefined), 30);
   assert.equal(resolveMaxPages({ max_pages: 60 }), 60, 'a positive integer raises the cap');
-  assert.equal(resolveMaxPages({ max_pages: 99999 }), 100, 'raised above the ceiling is clamped to SR_HARD_MAX_PAGES');
+  assert.equal(resolveMaxPages({ max_pages: 300 }), 300, 'the new ceiling itself is accepted');
+  assert.equal(resolveMaxPages({ max_pages: 99999 }), 300, 'raised above the ceiling is clamped to SR_HARD_MAX_PAGES');
   assert.equal(resolveMaxPages({ max_pages: 0 }), 30);
   assert.equal(resolveMaxPages({ max_pages: -5 }), 30);
   assert.equal(resolveMaxPages({ max_pages: 2.5 }), 30);
@@ -183,10 +186,38 @@ test('an endless board truncated at the default cap warns and carries the canoni
     assert.equal(jobs.length, 3000);
     assert.equal(warns.length, 1);
     assert.match(warns[0], /Bosch truncated at max_pages=30 \(3000 jobs fetched, total unknown\)/);
-    assert.match(warns[0], /raise max_pages on this entry for more \(up to 100\)/);
+    assert.match(warns[0], /raise max_pages on this entry for more \(up to 300\)/);
     // Canonical shape read by board-truncation.mjs: reason page-cap, fetched
     // 3000, no total (the API never reported one).
     assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: 3000 });
+  } finally {
+    console.error = origErr;
+  }
+});
+
+test('max_pages above the ceiling is held to SR_HARD_MAX_PAGES (300) — the whole big board reads', async () => {
+  // Parent #7346 / parent page-cap test: the public API serves offsets far
+  // past 10,000 (one board listed 25,125 on 2026-11-18), so a max_pages
+  // opt-in above the old 100-page ceiling must now be honoured up to 300
+  // pages — a typo-sized raise is still clamped to SR_HARD_MAX_PAGES.
+  const bodies = Array.from({ length: 400 }, (_, n) => ({
+    offset: n * 100,
+    content: Array.from({ length: 100 }, (_, i) => ({
+      id: `${n}-${i}`, name: `Role ${n}-${i}`, company: { name: 'Huge' }, ref: `https://r/${n}-${i}`,
+    })),
+  }));
+  const t = jsonTransport(bodies);
+  const warns = [];
+  const origErr = console.error;
+  console.error = (...a) => warns.push(a.join(' '));
+  try {
+    const jobs = await fetchSmartRecruiters(API, { fetchImpl: t.impl, sleep: async () => {}, company: { name: 'Huge', max_pages: 500 } });
+    assert.equal(t.calls.length, 300, 'the walk is clamped to the 300-page hard cap');
+    assert.equal(jobs.length, 30_000);
+    assert.equal(warns.length, 1);
+    assert.match(warns[0], /Huge truncated at max_pages=300 \(30000 jobs fetched, total unknown\)/);
+    assert.match(warns[0], /max_pages is already at the 300-page ceiling/, 'at the ceiling the advice names it, not a raise');
+    assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: 30_000 });
   } finally {
     console.error = origErr;
   }

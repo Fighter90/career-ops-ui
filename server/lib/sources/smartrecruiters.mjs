@@ -16,15 +16,16 @@ import { markTruncated } from '../board-truncation.mjs';
 const UA = 'career-ops-web-ui/1.0';
 const PAGE_SIZE = 100;
 const MAX_PAGES = 30;        // default cap (3000 postings @ 100/page) when the entry sets no max_pages
-// Upper bound an entry may opt in to with `max_pages` (10,000 postings at the
-// parent's ceiling). Bosch alone listed 5,104 on 2026-11-10 (parent #6799),
-// past the default; the bound stays finite so a typo can't walk a board
-// forever. A raised max_pages can mean ~100 list requests to one public API
-// host, so the walk spaces its pages (SR_INTER_PAGE_DELAY_MS) and retries a
-// transient failure (429, 5xx, a dropped connection) a bounded number of
-// times. A page that still fails ends the board with that error, never as a
-// page-cap truncation.
-export const SR_HARD_MAX_PAGES = 100;
+// Upper bound an entry may opt in to with `max_pages` (30,000 postings at
+// the parent's ceiling). Bosch alone listed 5,104 on 2026-11-10 (parent
+// #6799), past the default, and one board listed 25,125 on 2026-11-18, which
+// the API serves past offset 10,000 (parent #7346); the bound stays finite
+// so a typo can't walk a board forever. A raised max_pages can mean ~300
+// list requests to one public API host, so the walk spaces its pages
+// (SR_INTER_PAGE_DELAY_MS) and retries a transient failure (429, 5xx, a
+// dropped connection) a bounded number of times. A page that still fails
+// ends the board with that error, never as a page-cap truncation.
+export const SR_HARD_MAX_PAGES = 300;
 const SR_INTER_PAGE_DELAY_MS = 250;
 const SR_RETRIES = 3;
 
