@@ -36,7 +36,7 @@
  *
  * Used by the inhire adapter (server/lib/portals/adapters/inhire.mjs).
  */
-import { fetchJson } from '../http-json.mjs';
+import { fetchJson, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
 import { requireContainer, requireArray } from './_shape.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 
@@ -221,7 +221,7 @@ export async function fetchInhire(endpoint, opts = {}) {
     json = await fetchJson(fetchImpl, apiUrl, {
       signal,
       redirect: 'error',
-      headers: { accept: 'application/json', 'X-Tenant': tenant },
+      headers: { accept: 'application/json', 'user-agent': BROWSER_LIKE_USER_AGENT, 'X-Tenant': tenant },
     });
   } catch (err) {
     if (err?.status === 404) {

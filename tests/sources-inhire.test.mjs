@@ -23,6 +23,7 @@ import {
   fetchInhire,
 } from '../server/lib/sources/inhire.mjs';
 import { inhireAdapter } from '../server/lib/portals/adapters/inhire.mjs';
+import { BROWSER_LIKE_USER_AGENT } from '../server/lib/http-json.mjs';
 
 const ENTRY = { name: 'Acme', careers_url: 'https://acme.inhire.app' };
 const UUID_A = '7c1f0a2e-0000-4000-8000-000000000001';
@@ -74,6 +75,7 @@ test('fetchInhire: one list request to the fixed API URL, tenant in X-Tenant, re
   assert.equal(calls.length, 1, 'a list-only source makes exactly one request');
   assert.equal(calls[0].url, 'https://api.inhire.app/job-posts/public/pages');
   assert.equal(calls[0].opts.headers['X-Tenant'], 'acme');
+  assert.equal(calls[0].opts.headers['user-agent'], BROWSER_LIKE_USER_AGENT);
   assert.equal(calls[0].opts.redirect, 'error');
 
   assert.equal(jobs.length, 3, 'every published row is returned');
