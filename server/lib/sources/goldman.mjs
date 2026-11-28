@@ -182,16 +182,19 @@ export function toGoldmanRow(it, companyName) {
   const isRemote = REMOTE_RE.test(title) || REMOTE_RE.test(location);
   const postingId = identityId(rawId);
   return {
-    id: `goldman-${id}`,
+    // The ENCODED id, not the raw one: a padded or control-character sourceId
+    // keeps its row but must not leak whitespace / control bytes into a row id
+    // the SPA carries through the snapshot.
+    id: `goldman-${encoded}`,
     title,
     company: companyName,
     url: `${ROLE_BASE}${encoded}`,
     salary: '',
     location,
     isRemote,
-    // The payload carries no workplace type — blank means "unknown" and the
-    // SPA falls back to isRemote (atlassian's stance).
-    workplaceType: isRemote ? 'Remote' : '',
+    // The payload carries NO workplace type, so it is never invented: blank
+    // means "unknown" and the SPA falls back to isRemote (atlassian's stance).
+    workplaceType: '',
     relocates: false,
     date: '',
     snippet: '',

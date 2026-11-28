@@ -171,10 +171,10 @@ test('rows normalize: title trimmed, primary location first, role URL, no date i
   assert.equal(toGoldmanRow(null, 'Goldman Sachs'), null);
 });
 
-test('toGoldmanRow: a Remote-titled role reads as Remote', () => {
+test('toGoldmanRow: a Remote-titled role reads as Remote, but never invents a workplaceType', () => {
   const row = toGoldmanRow(item('187403', 'Remote Engineering Analyst'), 'Goldman Sachs');
   assert.equal(row.isRemote, true);
-  assert.equal(row.workplaceType, 'Remote');
+  assert.equal(row.workplaceType, '', 'the payload carries no workplace type — the SPA falls back to isRemote');
 });
 
 test('toGoldmanRow: locations are deduplicated and empty stays an empty string', () => {
@@ -234,10 +234,12 @@ test('clean ids carry the goldman/higher.gs.com/<sourceId> listingIdentity; padd
   assert.equal('listingIdentity' in padded, false, 'a padded id never becomes an identity');
   assert.equal(padded.url, 'https://higher.gs.com/roles/%20187400%20');
   assert.equal(padded.externalId, ' 187400 ');
+  assert.equal(padded.id, 'goldman-%20187400%20', 'the row id is the encoded sourceId — no raw whitespace');
 
   const ctrl = toGoldmanRow(item('a\u0000b', 'Control'), 'Goldman Sachs');
   assert.ok(ctrl);
   assert.equal('listingIdentity' in ctrl, false, 'a control-character id never becomes an identity');
+  assert.equal(ctrl.id, 'goldman-a%00b', 'the row id is the encoded sourceId — no control character');
 
   const numeric = toGoldmanRow(item(187404, 'Numeric'), 'Goldman Sachs');
   assert.deepEqual(numeric.listingIdentity, { ats_provider: 'goldman', board_slug: 'higher.gs.com', posting_id: '187404' });
