@@ -17,9 +17,9 @@ _非官方界面 — 与 career-ops / santifer 无关联，亦未获其认可。
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 最新版本 — v1.271.16** — **parent-sync 波次**，由 6 个智能体组成的 swarm 发布：全新 **rexx-systems** 扫描源（运行在 rexx CNAME 上的雇主品牌招聘站点——需显式 `provider: rexx` 固定，注册表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪资**改从 `salaryRange` 读取，按 Ashby 基准年化（时薪 ×2080、周薪 ×52、月薪 ×12）；**workable** 与 **bamboohr** 的职位携带 ATS 原生 listingIdentity（shortcode/租户 + 职位 id、不透明 id 规则、URL 去重回退）；**avature** 丢弃 `javascript:`/`data:`/`mailto:` 链接，且不再因页面链接全部被丢弃而终止遍历；**gupy** 还会依据占位 logo 和 `confidencia` 租户子域名丢弃保密招聘页面。测试 8561。
+> **🆕 最新版本 — v1.271.17** — **parent-sync 波次**，由 6 个智能体组成的 swarm 发布：全新 **rexx-systems** 扫描源（运行在 rexx CNAME 上的雇主品牌招聘站点——需显式 `provider: rexx` 固定，注册表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪资**改从 `salaryRange` 读取，按 Ashby 基准年化（时薪 ×2080、周薪 ×52、月薪 ×12）；**workable** 与 **bamboohr** 的职位携带 ATS 原生 listingIdentity（shortcode/租户 + 职位 id、不透明 id 规则、URL 去重回退）；**avature** 丢弃 `javascript:`/`data:`/`mailto:` 链接，且不再因页面链接全部被丢弃而终止遍历；**gupy** 还会依据占位 logo 和 `confidencia` 租户子域名丢弃保密招聘页面。测试 8561。
 >
-> **上一版本 — v1.271.15** — **CAR-269 关闭：覆盖率欠账清偿**。此前豁免的每个文件现在实测都高于门槛——jd-parse 分支覆盖率 78.77→98.62 %，talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 %——且豁免列表不含任何产品源码（+39 个测试；三个针对死防御分支的 `node:coverage ignore` 标记）。swarm 的抢救路径现在要求先有 PR-squash 标记才能宣布工作完成（CAR-269 曾两次被仅仅提及该标识符的基础设施提交错误地标记为 Done）。
+> **上一版本 — v1.271.16** — **CAR-269 关闭：覆盖率欠账清偿**。此前豁免的每个文件现在实测都高于门槛——jd-parse 分支覆盖率 78.77→98.62 %，talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 %——且豁免列表不含任何产品源码（+39 个测试；三个针对死防御分支的 `node:coverage ignore` 标记）。swarm 的抢救路径现在要求先有 PR-squash 标记才能宣布工作完成（CAR-269 曾两次被仅仅提及该标识符的基础设施提交错误地标记为 Done）。
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
