@@ -187,8 +187,14 @@ Vietnamese README/mode (#4729/#4727).
 
 ## Operator actions (not code)
 
-- Move `PROD_URL`, `AUTH_LOGIN`, `AUTH_PASSWORD` into the `production` environment's secrets (repo-level
-  secrets are still readable by every workflow).
+- ~~Move `PROD_URL`, `AUTH_LOGIN`, `AUTH_PASSWORD` into the `production` environment's secrets (repo-level
+  secrets are still readable by every workflow).~~ **Done 2026-11-28** — the three now live on the `production`
+  environment only (the repo-level copies deleted after Remote QA run 46149340187 passed on the environment
+  secrets: `prod` routes ×19, `prod-perf`, `site`, `links`).
+- Still repo-level: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` — the same move, but
+  GitHub secrets are write-only, so the owner must re-enter the values (the private key first of all) before the
+  repo-level copies can go; every consumer (`deploy.yml`, the `production`-bound Remote QA jobs) already
+  declares `environment: production`, so no workflow edit is needed.
 - Deploy removal of upstream-deleted files needs `v<version>` tags present in the server checkouts.
 
 ---
