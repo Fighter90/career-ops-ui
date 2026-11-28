@@ -19,6 +19,18 @@
  * jobs one request pulls; the walk follows `meta.sequence` to read the whole
  * board up to `max_pages` (default 10, hard cap 100).
  *
+ * `consider_posted_since` (optional, off by default) is the board's own
+ * "Posted" filter: an ISO 8601 duration such as "P7D", sent as
+ * `query.postedSince`. The board then returns only jobs posted in that window,
+ * so a large board (Lightspeed lists about 17,700 jobs) is read for the window,
+ * and cut at `max_pages` only if the window holds more jobs than that. An entry
+ * without it reads the whole board, as before.
+ *
+ * A `salary` object on a job sets the row's display salary string when its
+ * period is a year; `workplaceType` comes from the `remote`/`hybrid` flags.
+ * A partly-read board (a later page failed, or `max_pages` cut the walk with a
+ * cursor left) is marked through `markTruncated`, so the scanner logs it partial.
+ *
  *   tracked_companies:
  *     - name: Founderful (portfolio)
  *       provider: consider
@@ -40,6 +52,7 @@
 import { createHash } from 'node:crypto';
 import { fetchJsonWithRetry, fetchResponse, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
 import { requireArray, requireContainer } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 // Budget for the anonymous GET that seeds the session cookie and csrfToken.
 // Shorter than the POST budget so a slow board page can't eat the full timeout.
@@ -108,6 +121,9 @@ export const MAX_SIZE = 1000;
 // newest jobs come first only roughly, and the walk has no age cutoff.
 export const DEFAULT_MAX_PAGES = 10;
 export const MAX_PAGES_CAP = 100;
+// An ISO 8601 duration: P, then years, months, weeks and days, then T and
+// hours, minutes and seconds. At least one number, and a number after each T.
+const ISO_DURATION = /^P(?=\d|T\d)(?:\d+Y)?(?:\d+M)?(?:\d+W)?(?:\d+D)?(?:T(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+S)?)?$/;
 const INTER_PAGE_DELAY_MS = 250;
 
 export const meta = {
@@ -192,6 +208,42 @@ export function hashUrl(url) {
 }
 
 /**
+ * The workplace type from the board's own `remote` and `hybrid` flags. A role
+ * with both flags can be done either way, and a role with neither can be onsite
+ * or an unflagged hybrid, so neither case sets a type. `isRemote` follows the
+ * type: true only when the board says Remote. Exported for tests.
+ * @param {any} job
+ * @returns {{ isRemote: boolean, workplaceType: 'Remote'|'Hybrid'|'' }}
+ */
+export function workplaceOf(job) {
+  if (job?.remote === true && job?.hybrid !== true) return { isRemote: true, workplaceType: 'Remote' };
+  if (job?.hybrid === true && job?.remote !== true) return { isRemote: false, workplaceType: 'Hybrid' };
+  return { isRemote: false, workplaceType: '' };
+}
+
+/**
+ * The salary from the board's `salary` object as a display string for the
+ * scan-table filter, or ''. Only a yearly figure counts: an hourly or monthly
+ * one is not annual and is not converted. The currency must be three letters,
+ * each bound must be a positive number, and a one-sided range fills the other
+ * bound. Exported for tests.
+ * @param {any} job
+ * @returns {string}
+ */
+export function salaryString(job) {
+  const s = job?.salary;
+  if (!s || typeof s !== 'object') return '';
+  if (s.period?.value !== 'year') return '';
+  const currency = typeof s.currency?.value === 'string' ? s.currency.value.trim().toUpperCase() : '';
+  if (!/^[A-Z]{3}$/.test(currency)) return '';
+  const bound = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
+  const lo = bound(s.minValue);
+  const hi = bound(s.maxValue);
+  if (lo == null && hi == null) return '';
+  return `${lo ?? hi} - ${hi ?? lo} ${currency}`;
+}
+
+/**
  * Normalize a single Consider job row into the web-ui rich job shape, or null
  * when it is not ingestible (no destination url). Exported for tests.
  *
@@ -202,8 +254,9 @@ export function hashUrl(url) {
  *   - title:    `title`.
  *   - company:  `companyName`, falling back to the portal entry name.
  *   - location: see locationString.
- *   - remote:   isRemote/workplaceType/relocates derived from the `remote`
- *               boolean, mirroring manfred.mjs (known→Remote/Onsite, else '').
+ *   - salary:   salaryString — the yearly figure as a display string.
+ *   - remote:   isRemote/workplaceType from the `remote` and `hybrid` flags,
+ *               see workplaceOf.
  *   - date:     toEpochMs(timeStamp) → ISO string, else ''.
  *
  * @param {any} job
@@ -229,10 +282,6 @@ export function normalizeConsiderJob(job, { origin, company } = {}) {
   const title = typeof job.title === 'string' ? job.title.trim() : '';
   if (!title) return null;
 
-  const remoteFlag = job.remote;
-  const isRemote = remoteFlag === true;
-  const workplaceType = remoteFlag === true ? 'Remote' : remoteFlag === false ? 'Onsite' : '';
-
   const ms = toEpochMs(job.timeStamp);
 
   return {
@@ -240,15 +289,32 @@ export function normalizeConsiderJob(job, { origin, company } = {}) {
     title,
     company: job.companyName || (company && company.name) || '',
     url,
-    salary: '',
+    salary: salaryString(job),
     location: locationString(job),
-    isRemote,
-    workplaceType,
+    ...workplaceOf(job),
     relocates: false,
     date: ms != null ? new Date(ms).toISOString() : '',
     snippet: '',
     source: 'consider',
   };
+}
+
+/**
+ * The entry's `consider_posted_since`, or null when it has none. A value that
+ * is not an ISO 8601 duration throws, because sending it would make the board
+ * answer an error or ignore it, and the scan would read the whole board.
+ * Exported for tests.
+ * @param {any} entry
+ * @returns {string|null}
+ */
+export function resolvePostedSince(entry) {
+  const value = entry?.consider_posted_since;
+  if (value == null || value === '') return null;
+  if (typeof value !== 'string' || !ISO_DURATION.test(value.trim())) {
+    const name = (entry && entry.name) || 'this entry';
+    throw new Error(`consider: ${name} — consider_posted_since must be an ISO 8601 duration such as "P7D"`);
+  }
+  return value.trim();
 }
 
 /**
@@ -285,6 +351,9 @@ export async function fetchConsider(_endpoint, opts = {}) {
     ? Math.min(rawMaxPages, MAX_PAGES_CAP)
     : DEFAULT_MAX_PAGES;
   const name = (company && company.name) || origin;
+  // Validated before any request: a bad window would make the board answer an
+  // error or ignore it, and the scan would silently read the whole board.
+  const postedSince = resolvePostedSince(company || {});
 
   // Consider rejects the POST without a session cookie + csrfToken from the
   // anonymous GET /jobs handshake (#2764). Degrades to null/null on failure.
@@ -321,7 +390,7 @@ export async function fetchConsider(_endpoint, opts = {}) {
         body: JSON.stringify({
           meta: sequence ? { size, sequence } : { size },
           board: { id: String(board), isParent: true },
-          query: { promoteFeatured: true },
+          query: postedSince ? { promoteFeatured: true, postedSince } : { promoteFeatured: true },
         }),
         signal,
         sleep,
@@ -344,6 +413,9 @@ export async function fetchConsider(_endpoint, opts = {}) {
         : `${attempts} attempt${attempts === 1 ? '' : 's'}`;
       const cause = err instanceof Error ? err.message : String(err);
       console.error(`⚠️  consider: ${name} truncated at page ${page + 1} of ${maxPages} after ${attemptsText} (${rows.length} jobs): ${cause}`);
+      // Partly read, so the result says so: the scanner logs the board partial,
+      // not reachable (server/lib/board-truncation.mjs).
+      markTruncated(rows, 'fetch-error', { fetched: rows.length });
       break;
     }
 
@@ -377,6 +449,7 @@ export async function fetchConsider(_endpoint, opts = {}) {
       ? `the ${MAX_PAGES_CAP}-page hard cap, so raising max_pages reads no more`
       : 'raise max_pages on this entry for more';
     console.error(`⚠️  consider: ${name} truncated at max_pages=${maxPages} (${rows.length}${of} jobs) — ${advice}`);
+    markTruncated(rows, 'page-cap', { fetched: rows.length });
   }
   return rows;
 }

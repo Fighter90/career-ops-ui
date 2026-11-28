@@ -172,9 +172,39 @@ test('normalizeConsiderJob: company falls back to the entry name when companyNam
   assert.equal(n.company, 'Founderful');
 });
 
-test('normalizeConsiderJob: derives workplaceType Onsite from remote:false; "" when unknown', () => {
-  assert.equal(normalizeConsiderJob({ title: 'X', url: 'https://a.com/1', remote: false }, {}).workplaceType, 'Onsite');
-  assert.equal(normalizeConsiderJob({ title: 'X', url: 'https://a.com/2' }, {}).workplaceType, '');
+test('normalizeConsiderJob: workplaceType from the remote and hybrid flags; none for both flags, neither flag or no flags', () => {
+  const row = (n, flags) => normalizeConsiderJob({ title: 'X', url: `https://a.com/${n}`, ...flags }, {});
+  // remote only → Remote, hybrid only → Hybrid
+  assert.equal(row(1, { remote: true, hybrid: false }).workplaceType, 'Remote');
+  assert.equal(row(1, { remote: true, hybrid: false }).isRemote, true);
+  assert.equal(row(2, { remote: false, hybrid: true }).workplaceType, 'Hybrid');
+  assert.equal(row(2, { remote: false, hybrid: true }).isRemote, false);
+  // both flags (a role that can be done either way) and neither (onsite or an
+  // unflagged hybrid) set no type — a plain remote:false is NOT Onsite.
+  for (const [n, flags] of [[3, { remote: true, hybrid: true }], [4, { remote: false }], [5, { remote: false, hybrid: false }], [6, {}]]) {
+    const j = row(n, flags);
+    assert.equal(j.workplaceType, '', `no workplaceType for ${JSON.stringify(flags)}`);
+    assert.equal(j.isRemote, false, `not remote for ${JSON.stringify(flags)}`);
+  }
+});
+
+test('normalizeConsiderJob: salary is the yearly figure as a display string; hourly/monthly/invalid → ""', () => {
+  const pay = (minValue, maxValue, period = 'year', currency = 'EUR') => ({ minValue, maxValue, period: { value: period }, currency: { value: currency } });
+  const sal = (salary) => normalizeConsiderJob({ title: 'X', url: 'https://a.com/s', salary }, {}).salary;
+
+  assert.equal(sal(pay(90000, 120000)), '90000 - 120000 EUR');
+  // a one-sided range fills the missing bound
+  assert.equal(sal(pay(100000, null)), '100000 - 100000 EUR');
+  assert.equal(sal(pay(null, 100000, 'year', 'usd')), '100000 - 100000 USD');
+  // not annual, a zero/text bound, a missing or non-3-letter currency, or none at all
+  assert.equal(sal(pay(50, 80, 'hour')), '');
+  assert.equal(sal(pay(5000, 6000, 'month')), '');
+  assert.equal(sal(pay(0, 0)), '');
+  assert.equal(sal(pay('90000', '120000')), '');
+  assert.equal(sal(pay(90000, 120000, 'year', '')), '');
+  assert.equal(sal(pay(90000, 120000, 'year', 'euro')), '');
+  assert.equal(sal(null), '');
+  assert.equal(sal(undefined), '');
 });
 
 test('normalizeConsiderJob: an epoch-ms timeStamp maps to an ISO date; a 0 stamp → ""', () => {
@@ -345,9 +375,10 @@ const withWarnings = async (fn) => {
 
 // A walk impl: answers the anonymous GET /jobs handshake, then `pages` full
 // pages of `size` rows, each answering the cursor `s<page+1>` while more pages
-// remain. Records every POST body.
+// remain. Records every POST body (meta) and query.
 function walkFetch({ pages, size = 2, total, shape } = {}) {
   const bodies = [];
+  const queries = [];
   const impl = async (_url, opts = {}) => {
     if ((opts.method || 'GET') === 'GET') {
       return {
@@ -356,16 +387,17 @@ function walkFetch({ pages, size = 2, total, shape } = {}) {
         headers: { getSetCookie: () => ['sid=xyz; Path=/'] },
       };
     }
-    const meta = JSON.parse(opts.body).meta;
+    const { meta, query } = JSON.parse(opts.body);
     const page = meta.sequence ? Number(meta.sequence.slice(1)) : 0;
     bodies.push(meta);
+    queries.push(query);
     const row = (i) => ({ title: `T${page}-${i}`, url: `https://jobs.acmevc.example/j${page}-${i}`, companyName: 'Acme' });
     const response = { jobs: Array.from({ length: size }, (_, i) => row(i)), ...(total === undefined ? {} : { total }) };
     if (page + 1 < pages) response.meta = { sequence: `s${page + 1}` };
     const shaped = shape ? shape(page, response, row) : response;
     return { ok: true, status: 200, json: async () => shaped };
   };
-  return { impl, bodies };
+  return { impl, bodies, queries };
 }
 
 test('fetchConsider: consider_size is clamped to 1000 (the API 500s above it)', async () => {
@@ -387,6 +419,7 @@ test('fetchConsider: follows meta.sequence to the end of the board, waiting betw
   }));
   assert.equal(jobs.length, 6);
   assert.deepEqual(warnings, [], 'a walk that reaches the end never warns');
+  assert.equal(jobs.truncated, undefined, 'a board read to its end is not marked');
   assert.deepEqual(bodies, [{ size: 2 }, { size: 2, sequence: 's1' }, { size: 2, sequence: 's2' }]);
   assert.deepEqual(delays, [250, 250], 'the courtesy pause sits between pages, not before the first');
 });
@@ -404,7 +437,7 @@ test('fetchConsider: stops at a short page and at a cursor that does not move', 
   assert.equal(stuckRun.warnings.length, 0);
 });
 
-test('fetchConsider: warns when max_pages ends the walk with a cursor left', async () => {
+test('fetchConsider: warns when max_pages ends the walk with a cursor left, and marks the board page-cap', async () => {
   const { impl } = walkFetch({ pages: 5, size: 2, total: 10 });
   const { value: jobs, warnings } = await withWarnings(() => fetchConsider(null, {
     fetchImpl: impl,
@@ -414,16 +447,19 @@ test('fetchConsider: warns when max_pages ends the walk with a cursor left', asy
   assert.equal(jobs.length, 4);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /Founderful truncated at max_pages=2 \(4 of 10 jobs\) — raise max_pages on this entry for more/);
+  assert.equal(jobs.truncated?.reason, 'page-cap', 'the partly-read board says so to the scanner');
+  assert.equal(jobs.truncated?.fetched, 4);
 });
 
-test('fetchConsider: no cap warning when the board ends exactly at max_pages', async () => {
+test('fetchConsider: no cap warning and no mark when the board ends exactly at max_pages', async () => {
   const { impl } = walkFetch({ pages: 2, size: 2, total: 4 });
-  const { warnings } = await withWarnings(() => fetchConsider(null, {
+  const { value: jobs, warnings } = await withWarnings(() => fetchConsider(null, {
     fetchImpl: impl,
     company: { ...OK_ENTRY, consider_size: 2, max_pages: 2 },
     sleep: noSleep,
   }));
   assert.deepEqual(warnings, []);
+  assert.equal(jobs.truncated, undefined);
 });
 
 test('fetchConsider: at the 100-page hard cap the warning names it instead of advising a raise', async () => {
@@ -468,6 +504,8 @@ test('fetchConsider: a later page failing after its retries keeps the rows read 
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /truncated at page 2 of 10 after 3 attempts \(2 jobs\): HTTP 429/,
     'the warning names the failed page, the attempts the retry helper really made, and the rows kept');
+  assert.equal(jobs.truncated?.reason, 'fetch-error', 'the partly-read board says so to the scanner');
+  assert.equal(jobs.truncated?.fetched, 2);
 });
 
 test('fetchConsider: page 0 failing still throws after its retries (dead-board contract)', async () => {
@@ -485,4 +523,66 @@ test('fetchConsider: page 0 failing still throws after its retries (dead-board c
     /HTTP 500/,
   );
   assert.equal(posts, 3, 'the shared retry budget (2 retries) ran before the throw');
+});
+
+// ---------------------------------------------------------------------------
+// parent #7698 — consider_posted_since, the board's own "Posted" window
+// ---------------------------------------------------------------------------
+
+test('fetchConsider: consider_posted_since rides query.postedSince on every page and reads the window to its end', async () => {
+  const { impl, queries } = walkFetch({ pages: 3, size: 2, total: 6 });
+  const { value: jobs, warnings } = await withWarnings(() => fetchConsider(null, {
+    fetchImpl: impl,
+    company: { ...OK_ENTRY, consider_size: 2, consider_posted_since: ' P7D ' },
+    sleep: noSleep,
+  }));
+  assert.equal(jobs.length, 6);
+  assert.equal(jobs.truncated, undefined);
+  assert.deepEqual(warnings, []);
+  assert.equal(queries.length, 3);
+  for (const q of queries) assert.deepEqual(q, { promoteFeatured: true, postedSince: 'P7D' });
+});
+
+test('fetchConsider: sends no postedSince without consider_posted_since', async () => {
+  const { impl, queries } = walkFetch({ pages: 2, size: 2, total: 4 });
+  await fetchConsider(null, { fetchImpl: impl, company: { ...OK_ENTRY, consider_size: 2 }, sleep: noSleep });
+  for (const q of queries) assert.deepEqual(q, { promoteFeatured: true });
+});
+
+test('fetchConsider: a windowed read cut at max_pages is marked page-cap', async () => {
+  const { impl, queries } = walkFetch({ pages: 5, size: 2, total: 10 });
+  const { value: jobs } = await withWarnings(() => fetchConsider(null, {
+    fetchImpl: impl,
+    company: { ...OK_ENTRY, consider_size: 2, max_pages: 2, consider_posted_since: 'P30D' },
+    sleep: noSleep,
+  }));
+  assert.equal(queries.length, 2);
+  assert.equal(jobs.truncated?.reason, 'page-cap');
+});
+
+test('fetchConsider: accepts ISO 8601 durations for consider_posted_since', async () => {
+  for (const duration of ['P7D', 'P2W', 'P1M', 'PT12H', 'P1DT12H', 'P1Y2M3DT4H5M6S']) {
+    const { impl, queries } = walkFetch({ pages: 1, size: 2, total: 2 });
+    await fetchConsider(null, { fetchImpl: impl, company: { ...OK_ENTRY, consider_size: 2, consider_posted_since: duration }, sleep: noSleep });
+    assert.equal(queries[0]?.postedSince, duration, `accepts ${duration}`);
+  }
+});
+
+test('fetchConsider: refuses a consider_posted_since that is not an ISO 8601 duration, before any request', async () => {
+  for (const bad of ['7d', 'P', 'PT', 'P7', 'P1DT', '7', 'week', 'P-1D', 7, true]) {
+    let calls = 0;
+    const fetchImpl = async () => { calls++; return { ok: true, status: 200, json: async () => ({ jobs: [] }) }; };
+    await assert.rejects(
+      () => fetchConsider(null, { fetchImpl, company: { ...OK_ENTRY, consider_posted_since: bad }, sleep: noSleep }),
+      /consider_posted_since must be an ISO 8601 duration/,
+      `rejects ${JSON.stringify(bad)}`,
+    );
+    assert.equal(calls, 0, `no request goes out for ${JSON.stringify(bad)}`);
+  }
+});
+
+test('fetchConsider: treats an empty consider_posted_since as not set', async () => {
+  const { impl, queries } = walkFetch({ pages: 1, size: 2, total: 2 });
+  await fetchConsider(null, { fetchImpl: impl, company: { ...OK_ENTRY, consider_size: 2, consider_posted_since: '' }, sleep: noSleep });
+  assert.deepEqual(queries[0], { promoteFeatured: true });
 });
