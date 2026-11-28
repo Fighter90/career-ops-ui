@@ -13,6 +13,7 @@ import {
   isWorkModelOnly,
   officesUrlFor,
   buildOfficeMap,
+  extractSortedOfficeNames,
   contentToText,
   withContent,
   assertGreenhouseUrl,
@@ -31,14 +32,41 @@ test('withContent: appends content=true, preserving any existing query', () => {
   );
 });
 
-test('contentToText: decodes double-encoded HTML to plain text, strips script/style, caps', () => {
+test('contentToText: decodes double-encoded HTML to plain text, strips script/style, keeps the whole body', () => {
   // Greenhouse embeds the body as entity-escaped markup: &lt;p&gt;… .
   const body = '&lt;p&gt;Build &amp; ship backend services.&lt;/p&gt;&lt;script&gt;evil()&lt;/script&gt;';
   const text = contentToText(body);
   assert.equal(text, 'Build & ship backend services.');
   assert.equal(contentToText(''), '');
   assert.equal(contentToText(null), '');
-  assert.equal(contentToText('&lt;p&gt;' + 'x'.repeat(5000) + '&lt;/p&gt;').length, 4000); // DESCRIPTION_CAP
+  // No OUTPUT cap (parent #7837): the description filters read the END of a
+  // JD too, where visa / relocation wording sits — 6,959 of 7,933 public
+  // postings ran past 4,000 chars (median 6,161), and the cut hid visa
+  // refusals from content_filter. The 200 KB INPUT ceiling still bounds a
+  // hostile board on the way in.
+  assert.ok(
+    contentToText('&lt;p&gt;' + 'x'.repeat(5000) + '&lt;/p&gt;').length > 4000,
+    'the stripped body must not be cut at DESCRIPTION_CAP',
+  );
+  assert.ok(
+    contentToText('&lt;p&gt;' + 'y'.repeat(500_000) + '&lt;/p&gt;').length <= 200_000,
+    'the input ceiling (INPUT_CAP) still applies',
+  );
+});
+
+test('fetchGreenhouse: keeps the whole stripped description, including a visa line past 4000 chars (parent #7837)', async () => {
+  const visaLine = 'Visa sponsorship is not offered for this role.';
+  const fetchImpl = async () => okRes({
+    jobs: [{
+      id: 9,
+      title: 'Long',
+      absolute_url: 'https://job-boards.greenhouse.io/acme/jobs/9',
+      content: '&lt;p&gt;' + 'x'.repeat(5000) + '&lt;/p&gt;&lt;p&gt;' + visaLine + '&lt;/p&gt;',
+    }],
+  });
+  const out = await fetchGreenhouse('https://boards-api.greenhouse.io/v1/boards/acme/jobs', { fetchImpl });
+  assert.ok(out[0].description.length > 5000, `description length = ${out[0].description.length}`);
+  assert.ok(out[0].description.endsWith(visaLine), 'the visa line closing the JD must survive');
 });
 
 test('fetchGreenhouse: requests content=true and populates description', async () => {
@@ -404,4 +432,54 @@ test('fetchGreenhouse: still throws a non-size list error (only an oversized bod
     }),
     /404/,
   );
+});
+
+// ── CAR-294 (parent #7051) — the oversized fallback says WHAT is missing ────
+// A board read without bodies returned every posting but not their
+// descriptions; it used to be reported as fully read. The canonical
+// `truncated` shape now carries reason 'descriptions-omitted' with counts.
+
+test('fetchGreenhouse: marks an oversized board partial when it returns no descriptions (parent #7051)', async () => {
+  const off = await ghOversizeRun({ name: 'Big', careers_url: 'https://job-boards.greenhouse.io/big' });
+  assert.equal(off.rows.length, 3);
+  assert.deepEqual(off.rows.truncated, { fetched: 0, total: 3, reason: 'descriptions-omitted' });
+});
+
+test('fetchGreenhouse: a partially-filled oversized board says what it got (parent #7051)', async () => {
+  const on = await ghOversizeRun(GH_OPT_IN);
+  assert.deepEqual(on.rows.truncated, { fetched: 2, total: 3, reason: 'descriptions-omitted' });
+});
+
+test('fetchGreenhouse: a health probe (maxPages) is never marked partial (parent #7051)', async () => {
+  const probe = await ghOversizeRun(GH_OPT_IN, { opts: { maxPages: 1 } });
+  assert.equal(probe.rows.truncated, undefined);
+});
+
+// ── CAR-294 (parent #6911) — office names are trimmed, deduped, sorted ──────
+
+test('extractSortedOfficeNames: trims, skips unnamed, dedupes, and sorts office objects (parent #6911)', () => {
+  assert.deepEqual(
+    extractSortedOfficeNames([{ name: ' London ' }, { name: 'Berlin' }, { name: 'London' }, {}, { name: '' }, null]),
+    ['Berlin', 'London'],
+  );
+});
+
+test('extractSortedOfficeNames: handles a Set of names, returns [] for null/empty', () => {
+  assert.deepEqual(extractSortedOfficeNames(new Set([' Berlin ', 'Berlin', 'Amsterdam'])), ['Amsterdam', 'Berlin']);
+  assert.deepEqual(extractSortedOfficeNames(null), []);
+  assert.deepEqual(extractSortedOfficeNames(undefined), []);
+  assert.deepEqual(extractSortedOfficeNames([]), []);
+});
+
+test('fetchGreenhouse: office names reach location trimmed and deduped (parent #6911)', async () => {
+  const fetchImpl = async () => okRes({
+    jobs: [{
+      id: 20,
+      title: 'Eng',
+      absolute_url: 'https://x/20',
+      offices: [{ name: ' London ' }, { name: 'London' }, { name: '' }],
+    }],
+  });
+  const out = await fetchGreenhouse('https://boards-api.greenhouse.io/v1/boards/acme/jobs', { fetchImpl });
+  assert.equal(out[0].location, 'London', 'first office after trim+dedupe+sort is clean');
 });

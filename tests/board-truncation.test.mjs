@@ -22,6 +22,7 @@ import { resolve } from 'node:path';
 let boardTruncation;
 let markTruncated;
 let describeTruncation;
+let partialBoardsNote;
 let runEnScan;
 let loadLastScan;
 let ALL_ADAPTERS;
@@ -40,7 +41,7 @@ before(async () => {
   writeFileSync(resolve(dir, 'data', 'pipeline.md'), '# pipeline\n');
   writePortals(['tracked_companies: []']);
   process.env.CAREER_OPS_ROOT = dir;
-  ({ boardTruncation, markTruncated, describeTruncation } = await import('../server/lib/board-truncation.mjs'));
+  ({ boardTruncation, markTruncated, describeTruncation, partialBoardsNote } = await import('../server/lib/board-truncation.mjs'));
   ({ runEnScan, loadLastScan } = await import('../server/lib/en-scanner.mjs'));
   ({ ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs'));
 });
@@ -112,6 +113,28 @@ test('describeTruncation renders one summary fragment', () => {
     'Apple (rate-limited, 12 read)');
   assert.equal(describeTruncation('Apple', { reason: 'cap-or-fetch-error' }),
     'Apple (cap-or-fetch-error)');
+});
+
+// CAR-294 (parent #7051) — a board read without bodies returned every posting
+// but not their descriptions; the fragment names WHAT is missing.
+
+test('describeTruncation: descriptions-omitted names what is missing (parent #7051)', () => {
+  assert.equal(
+    describeTruncation('Stripe', { reason: 'descriptions-omitted', fetched: 0, total: 3, source: 'truncated' }),
+    'Stripe (descriptions omitted, 0 of 3 with descriptions)',
+  );
+  assert.equal(
+    describeTruncation('Stripe', { reason: 'descriptions-omitted', source: 'truncated' }),
+    'Stripe (descriptions omitted)',
+  );
+});
+
+test('partialBoardsNote: a descriptions-only partial read gets its own headline (parent #7051)', () => {
+  const omitted = { reason: 'descriptions-omitted', fetched: 0, total: 3, source: 'truncated' };
+  const capped = { reason: 'page-cap', fetched: 100, total: 340, source: 'truncated' };
+  assert.equal(partialBoardsNote([omitted]), 'board(s) returned without some job descriptions');
+  assert.equal(partialBoardsNote([capped]), 'board(s) only PARTLY read — postings beyond the cut were not scanned');
+  assert.equal(partialBoardsNote([omitted, capped]), 'board(s) only PARTLY read — postings beyond the cut were not scanned');
 });
 
 // ── the scanner surfaces partial reads ──────────────────────────────
@@ -192,4 +215,36 @@ test('partialSources stays empty when no board was truncated', async () => {
   ], { writeFiles: false });
   assert.deepEqual(result.partialSources, []);
   assert.deepEqual(result.truncatedSources, []);
+});
+
+// CAR-294 (parent #7051) — the run summary's headline follows the reason: a
+// board that returned every posting but not their descriptions is not
+// "only PARTLY read" (nothing was unread), it is missing descriptions.
+
+test('the scan summary headline follows the truncation reason (parent #7051)', async () => {
+  const flagged = () => Object.assign(
+    [{ title: 'Senior Platform Engineer', url: 'https://example.com/do/1' }],
+    { truncated: { reason: 'descriptions-omitted', fetched: 0, total: 3 } },
+  );
+  const fake = {
+    id: 'zz-car294-desc',
+    label: 'DescOmit',
+    matches: (c) => c.provider === 'zz-car294-desc',
+    buildEndpoint: () => 'https://example.com/car294-desc',
+    fetch: flagged,
+  };
+  const logs = [];
+  await withAdapter(fake, [
+    'tracked_companies:',
+    '  - name: Desc Omit Co',
+    '    provider: zz-car294-desc',
+  ], { writeFiles: false, onLog: (stream, line) => logs.push(`${stream}:${line}`) });
+  assert.ok(
+    logs.some((l) => l.includes('board(s) returned without some job descriptions')),
+    `summary must name the descriptions-only read: ${JSON.stringify(logs.filter((l) => l.startsWith('stderr:')))}`,
+  );
+  assert.ok(
+    !logs.some((l) => l.includes('only PARTLY read')),
+    'the unread-postings headline must not fire for a descriptions-only read',
+  );
 });

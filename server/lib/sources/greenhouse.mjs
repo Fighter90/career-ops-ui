@@ -8,9 +8,10 @@
  * `j.description ?? j.snippet` (en-scanner.mjs), so without it every Greenhouse
  * board passed that filter blind.
  */
-import { htmlToText } from '../html-to-text.mjs';
+import { htmlToText, INPUT_CAP } from '../html-to-text.mjs';
 import { fetchJson, fetchJsonWithRetry, labeledHttpError, delay } from '../http-json.mjs';
 import { requireArray, requireContainer } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 const UA = 'career-ops-web-ui/1.0';
 
@@ -124,6 +125,30 @@ export function officesUrlFor(apiUrl) {
   return m ? `${m[1]}/offices` : null;
 }
 
+/** Extract clean office name if non-empty string, or '' otherwise. @param {any} office @returns {string} */
+function officeName(office) {
+  return typeof office === 'string' ? office.trim() : (typeof office?.name === 'string' ? office.name.trim() : '');
+}
+
+/**
+ * Trim, skip unnamed, dedupe in a Set, and sort office names (parent #6911).
+ * Accepts an array of office objects (from j.offices) or an iterable of
+ * office names — shared by the inline-offices and /offices-map paths.
+ * Exported for tests.
+ * @param {unknown} offices
+ * @returns {string[]}
+ */
+export function extractSortedOfficeNames(offices) {
+  if (!offices) return [];
+  const set = new Set();
+  const iter = offices instanceof Set || Array.isArray(offices) ? offices : [];
+  for (const item of iter) {
+    const name = officeName(item);
+    if (name) set.add(name);
+  }
+  return [...set].sort();
+}
+
 /** Build jobId → Set(office names) by walking offices → departments → jobs. */
 export function buildOfficeMap(json) {
   const map = new Map();
@@ -153,9 +178,16 @@ export function buildOfficeMap(json) {
 // DOUBLE-encoded HTML. That pipeline (and its rationale) now lives in
 // html-to-text.mjs, shared with the sources given descriptions in the same
 // batch; this wrapper keeps greenhouse's tested export name.
+//
+// The body is kept WHOLE (no DESCRIPTION_CAP, parent #7837): the description
+// filters read the end of a JD too, where visa / relocation wording usually
+// sits — measured on 7,933 public Greenhouse postings, 6,959 ran past 4,000
+// characters (median 6,161), and the cut hid sponsorship refusals from
+// content_filter and visa wording. The 200 KB INPUT_CAP still bounds a
+// hostile or broken board on the way in (explicit inputCap, CAR-294).
 /** Entity-decoded markup → stripped plain text. Exported for tests. */
 export function contentToText(content) {
-  return htmlToText(content);
+  return htmlToText(content, { cap: Infinity, inputCap: INPUT_CAP });
 }
 
 /** Append `content=true` to a boards-api /jobs URL, preserving any existing query. */
@@ -214,10 +246,12 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
   // an empty one — say so instead of reading it as [] and "succeeding".
   requireContainer(data, 'Greenhouse board', 'jobs');
   const jobs = requireArray(data.jobs, 'Greenhouse jobs').filter(hasHttpsJobUrl);
+  // Hoisted (parent #7051): the probe check guards BOTH the detail reads
+  // below and the descriptions-omitted mark after mapping.
+  const probing = Number.isInteger(opts.maxPages) && opts.maxPages > 0;
 
   if (!bodiesInline) {
     const { fetchDetails, detailLimit } = parseDetailConfig(opts.company);
-    const probing = Number.isInteger(opts.maxPages) && opts.maxPages > 0;
     const titleWanted = typeof opts.titleWanted === 'function' ? opts.titleWanted : null;
     const boardSlug = new URL(apiUrl).pathname.match(/^\/v1\/boards\/([^/]+)\/jobs\/?$/)?.[1] || '';
     if (!fetchDetails || probing || !titleWanted || !boardSlug) {
@@ -286,27 +320,38 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
     }
   }
 
-  return jobs.map((j) => normalize(j, officeMap));
+  const mapped = jobs.map((j) => normalize(j, officeMap));
+  // Parent #7051 — an oversized board read without bodies returned every
+  // posting but not their descriptions; it must not be presented as a fully
+  // read board. Say what it got ({ fetched, total }) under the canonical
+  // reason, unless this was a health probe (nothing consumes a probe).
+  if (!bodiesInline && !probing) {
+    const withBody = mapped.filter((job) => job.description).length;
+    if (withBody < mapped.length) {
+      markTruncated(mapped, 'descriptions-omitted', { fetched: withBody, total: mapped.length });
+    }
+  }
+  return mapped;
 }
 
 function normalize(j, officeMap = null) {
   let loc = j.location?.name || '';
-  // Sorted, because both uses below reach the posting's `location` field and
-  // Greenhouse does not promise this array's order between responses. A board
-  // that re-orders its offices would otherwise rewrite `location`, and a
-  // posting nothing changed about reads as new. (Parent career-ops #3839 fixed
-  // the same class on its office-tree Set; the `offices[0]` fallback is
-  // web-ui's own second instance of it.)
-  const offices = (j.offices || []).map((o) => o.name).filter(Boolean).sort();
+  // extractSortedOfficeNames trims, skips unnamed, dedupes and sorts
+  // (parent #6911): a board that ships " London " twice, or an unnamed
+  // office, used to leak whitespace and duplicates into `location` — and
+  // Greenhouse does not promise this array's order between responses, so a
+  // re-order must not rewrite the location either (parent #3839 fixed the
+  // same class on its office-tree Set; the `offices[0]` fallback is
+  // web-ui's own second instance of it).
+  const offices = extractSortedOfficeNames(j.offices);
   // When the job's location is a bare work model and /jobs
   // embedded no offices, recover the city from the /offices map and fold it
   // into the location string (a `[loc, ...offices]` join)
   // so the returned `location` field — and downstream filtering — sees it.
   if (officeMap && isWorkModelOnly(loc) && !offices.length) {
     const fromMap = officeMap.get(j.id);
-    // Sorted for the same reason: the set is built by walking the office
-    // tree, so its iteration order is Greenhouse's, not ours.
-    if (fromMap && fromMap.size > 0) loc = [loc, ...[...fromMap].sort()].join(' · ');
+    // Same extractor: trim, skip unnamed, dedupe, sort (parent #6911).
+    if (fromMap && fromMap.size > 0) loc = [loc, ...extractSortedOfficeNames(fromMap)].join(' · ');
   }
   const allLocs = [loc, ...offices].filter(Boolean).join(' · ');
   const isRemote = /remote|anywhere|fully\s*distributed/i.test(allLocs) ||
