@@ -266,7 +266,9 @@ function normalize(row) {
     isRemote,
     workplaceType: isRemote ? 'Remote' : '',
     relocates: false,
-    date: typeof row.postedAt === 'number' ? new Date(row.postedAt).toISOString() : '',
+    // The scan-row date is the calendar day (the web-ui row contract): the feed
+    // gives a full timestamp, and only the day is meaningful to the age filter.
+    date: typeof row.postedAt === 'number' ? new Date(row.postedAt).toISOString().slice(0, 10) : '',
     snippet: '',
     source: 'jobindex',
   };

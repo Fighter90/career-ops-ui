@@ -269,6 +269,43 @@ test('parseJobindexFeed: <item> inside a comment or CDATA is text, not an item',
   assert.equal(out.jobs[0].title, 'XML Developer');
 });
 
+test('parseJobindexFeed: no <h4> falls back to the feed title, no title at all is unrecognised, no pubDate is no date', () => {
+  // A card without <h4>: the feed title is the role, the logo ALT the employer.
+  const bareCard = escapeForXml(
+    '<div class="PaidJob"><img src="https://www.jobindex.dk/img/logo/x.jpg" ALT="NoH4Co">'
+    + '<div class="jobad-element-area"><span class="jix_robotjob--area">Odense</span></div></div>',
+  );
+  const noH4 = feed([item({ title: 'Feed Title Role, NoH4Co', link: 'https://www.jobindex.dk/vis-job/h300', description: bareCard })]);
+  const out = parseJobindexFeed(noH4);
+  assert.equal(out.jobs.length, 1);
+  assert.equal(out.jobs[0].title, 'Feed Title Role, NoH4Co');
+  assert.equal(out.jobs[0].company, 'NoH4Co');
+
+  // Neither a card title nor a feed title: nothing to file.
+  const titleless = feed([
+    '<item>\n<title></title>\n<link>https://www.jobindex.dk/vis-job/h301</link>\n<description>'
+    + bareCard + '</description>\n</item>\n',
+    item({ title: 'Kept Role, Acme', link: 'https://www.jobindex.dk/vis-job/h302', description: card({ href: 'https://www.jobindex.dk/vis-job/h302', title: 'Kept Role', area: 'Aarhus', alt: 'Acme' }) }),
+  ]);
+  const mixed = parseJobindexFeed(titleless);
+  assert.equal(mixed.rawCount, 2);
+  assert.equal(mixed.jobs.length, 1);
+  assert.equal(mixed.unrecognised, 1);
+
+  // No <pubDate> tag at all: postedAt stays off the row.
+  const undated = feed([
+    '<item>\n<title>Undated Role, Acme</title>\n<link>https://www.jobindex.dk/vis-job/h303</link>\n<description>'
+    + card({ href: 'https://www.jobindex.dk/vis-job/h303', title: 'Undated Role', area: 'Aarhus', alt: 'Acme' })
+    + '</description>\n</item>\n',
+  ]);
+  const [undatedRow] = parseJobindexFeed(undated).jobs;
+  assert.equal(undatedRow.title, 'Undated Role');
+  assert.equal('postedAt' in undatedRow, false);
+
+  // A null body is a wrong shape like any other, not a silent empty board.
+  assert.throws(() => parseJobindexFeed(null), /expected an RSS <channel>/);
+});
+
 // ── fetch ───────────────────────────────────────────────────────────────────
 
 test('fetchJobindex: walks pages to a short page, redirect:error on every request, query + page in the URLs', async () => {
@@ -290,7 +327,7 @@ test('fetchJobindex: walks pages to a short page, redirect:error on every reques
   assert.equal(jobs[0].company, 'Acme');
   assert.equal(jobs[0].salary, '');
   assert.equal(jobs[0].relocates, false);
-  assert.equal(jobs[0].date, new Date(Date.parse('Mon, 23 Nov 2026 00:00:00 +0100')).toISOString());
+  assert.equal(jobs[0].date, '2026-11-22'); // the calendar day only (00:00 +0100 = 23:00Z the day before)
 });
 
 test('fetchJobindex: the page ceiling truncates a full board — warns and marks page-cap; resolveMaxPages caps', async () => {
@@ -404,6 +441,40 @@ test('fetchJobindex: the free-text area feeds isRemote/workplaceType; a Danish r
   const rows = await fetchJobindex(SEARCH, { fetchImpl: async () => respond(onSite), company: {} });
   assert.equal(rows[0].isRemote, false);
   assert.equal(rows[0].workplaceType, '');
+});
+
+test('fetchJobindex: duplicate URLs across pages fold to one row; a bad pubDate keeps the row undated; a remote title marks it; a null company entry still scans', async () => {
+  // Page 1 and page 2 repeat the same 20 URLs, page 3 adds 5 new ones: the
+  // walk keeps every posting once (dedup by posting URL) and ends on the short page.
+  const calls = [];
+  const pages = [page(20, 0), page(20, 0), page(5, 20)];
+  const jobs = await fetchJobindex(SEARCH, {
+    fetchImpl: async () => {
+      const i = calls.length;
+      calls.push(i);
+      return respond(pages[i]);
+    },
+    company: null,
+    sleep: NO_SLEEP,
+  });
+  assert.equal(calls.length, 3);
+  assert.equal(jobs.length, 25);
+  assert.equal(new Set(jobs.map((j) => j.url)).size, 25);
+  assert.equal(boardTruncation(jobs), null);
+
+  const link = 'https://www.jobindex.dk/vis-job/h400';
+  const body = feed([
+    item({
+      title: 'Remote Engineer, Acme',
+      link,
+      pubDate: 'not a date',
+      description: card({ href: link, title: 'Remote Engineer', area: 'Aarhus', alt: 'Acme' }),
+    }),
+  ]);
+  const [row] = await fetchJobindex(SEARCH, { fetchImpl: async () => respond(body), company: {} });
+  assert.equal(row.date, ''); // an unparseable pubDate is not invented
+  assert.equal(row.isRemote, true); // the title can carry the work model
+  assert.equal(row.workplaceType, 'Remote');
 });
 
 test('fetchJobindex: a pre-aborted signal fails loud before any request', async () => {
