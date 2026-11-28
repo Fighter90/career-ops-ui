@@ -249,6 +249,11 @@ test('velorahr: parseVeloraHrPage throws on a malformed container, accepts empty
       `body ${JSON.stringify(body)}`);
   }
   assert.deepEqual(parseVeloraHrPage({ data: [] }, { companyName: 'Acme', ...site }).jobs, []);
+  // The error names what arrived, so a scan log says why the board broke.
+  assert.throws(
+    () => parseVeloraHrPage({ success: true }, { companyName: 'Acme', ...site }),
+    /got an object with keys \[success\]/,
+    'the shape error names the keys the body did carry');
 });
 
 test('velorahr: adapter matches provider/careers_url and never throws from buildEndpoint', () => {
@@ -405,6 +410,31 @@ test('velorahr: an unknown site id (empty list, careers page 404) fails loudly',
   await assert.rejects(
     () => fetchVelorahr(velorahrAdapter.buildEndpoint(ENTRY), { fetchImpl: impl, company: ENTRY, delayMs: 0 }),
     (err) => err.status === 404);
+});
+
+test('velorahr: the careers-page check retries a transient failure and propagates a spent timeout', async () => {
+  // A transient 503 on the empty-board check is retried (fetchTextWithRetry).
+  let attempts = 0;
+  const flaky = makeFetch({
+    list: () => page([], 0),
+    text: () => { attempts += 1; return attempts === 1 ? response('busy', {}, 503) : response('<html>No openings</html>'); },
+  });
+  const jobs = await fetchVelorahr(velorahrAdapter.buildEndpoint(ENTRY),
+    { fetchImpl: flaky.impl, company: ENTRY, delayMs: 0, retryDelayMs: 0 });
+  assert.deepEqual(jobs, []);
+  assert.equal(attempts, 2, 'the careers page was retried once');
+
+  // A request that spent its whole timeout propagates as the same object,
+  // unwrapped, after exactly one request — on the careers-page path too.
+  const timeout = Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+  const { impl, calls } = makeFetch({ list: () => page([], 0), text: () => { throw timeout; } });
+  let thrown;
+  try {
+    await fetchVelorahr(velorahrAdapter.buildEndpoint(ENTRY),
+      { fetchImpl: impl, company: ENTRY, delayMs: 0, retryDelayMs: 0 });
+  } catch (err) { thrown = err; }
+  assert.equal(thrown, timeout, 'the rejection propagates unwrapped');
+  assert.equal(calls.text.length, 1, 'a spent timeout is not retried');
 });
 
 test('velorahr: rows that all fail to parse do not trigger the careers-page check', async () => {

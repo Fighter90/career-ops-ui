@@ -394,6 +394,7 @@ export async function fetchVelorahr(endpoint, opts = {}) {
       redirect: 'error',
       headers: { 'User-Agent': UA },
       retries,
+      retryDelayMs,
     });
   }
   return jobs;
