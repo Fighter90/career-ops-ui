@@ -33,7 +33,8 @@
  * partial list, and neither does this port. A page that adds no new posting is
  * the end — or the site ignoring `page` and repeating itself; either way the
  * walk stops instead of looping. DEFAULT_MAX_PAGES=30 (300 postings), capped at
- * 200 via `max_pages` on the entry; hitting the ceiling warns.
+ * 200 via `max_pages` on the entry; hitting the ceiling on a still-full page
+ * warns AND marks the board partial (`truncated: 'page-cap'`).
  *
  * Used by the neogov adapter (server/lib/portals/adapters/neogov.mjs).
  */
@@ -45,6 +46,7 @@ import {
   BROWSER_LIKE_USER_AGENT,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'neogov',
@@ -162,6 +164,18 @@ export function parseEndpoint(endpoint) {
 
 /** @param {string} s */
 const text = (s) => decodeEntities(String(s).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+
+/**
+ * How many job cards a list page carries as the source sent it, split the way
+ * parseNeogovPage splits it, before link-less, off-site or untitled items are
+ * dropped. Page fullness is read from this: one malformed card must not make a
+ * full page look short (parent #7278). Exported for tests.
+ * @param {unknown} html
+ * @returns {number}
+ */
+export function countNeogovCards(html) {
+  return typeof html === 'string' ? html.split(/<li class="list-item"/i).length - 1 : 0;
+}
 
 /**
  * Parse one `/careers/home/index` HTML page. Exported for unit tests.
@@ -304,12 +318,18 @@ export async function fetchNeogov(endpoint, opts = {}) {
   const jobs = [];
   const seen = new Set();
   let stoppedOnEmpty = false;
+  // A short page is the board's end, even when it is the last one the ceiling
+  // allows (parent #7278).
+  let lastPageFull = false;
   let pagesFetched = 0;
   for (let page = 1; page <= pagesToFetch; page++) {
     if (page > 1) await sleep(INTER_PAGE_DELAY_MS, signal);
     const html = await fetchTextWithRetry(fetchImpl, buildPageUrl(t, page), { signal, sleep, retryDelayMs });
     pagesFetched++;
     const found = parseNeogovPage(html, name, t.origin);
+    // The cards the source sent, before malformed ones are dropped: one bad
+    // card must not make a full page look short.
+    lastPageFull = countNeogovCards(html) >= PAGE_SIZE;
     // A page that adds nothing new is the end — or the site ignoring `page`
     // and repeating itself. Either way, stop instead of looping.
     let fresh = 0;
@@ -324,8 +344,11 @@ export async function fetchNeogov(endpoint, opts = {}) {
       break;
     }
   }
-  if (!stoppedOnEmpty && pagesFetched >= ceiling && !(probeMax > 0 && probeMax < ceiling)) {
+  if (!stoppedOnEmpty && lastPageFull && pagesFetched >= ceiling && !(probeMax > 0 && probeMax < ceiling)) {
     console.warn(`neogov: ${name || t.agency}: stopped at ${ceiling} pages (${ceiling * PAGE_SIZE} postings); raise max_pages on this entry`);
+    // The same cut marks the result, so the scan logs the board partial instead
+    // of reachable (parent #7135 — lib/board-truncation.mjs).
+    markTruncated(jobs, 'page-cap', { fetched: jobs.length });
   }
   return jobs;
 }

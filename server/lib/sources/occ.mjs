@@ -69,6 +69,7 @@ import {
   BROWSER_LIKE_USER_AGENT,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'occ',
@@ -320,6 +321,9 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
   const errors = [];
   let succeeded = 0; // query/state pairs whose first page the board answered
   let requests = 0;
+  // A page AFTER the first failed: that pair is only partly read, while the
+  // pages already collected are kept (parent #6987).
+  let laterPageFailed = false;
 
   for (const query of queries) {
     for (const state of states) {
@@ -342,6 +346,7 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
           // Recall-first: one bad keyword/state/page must not kill the board,
           // but record it for the outage guard below.
           if (page === 1) errors.push(`${pair}: ${(err && err.message) || err}`);
+          else laterPageFailed = true; // the pages already read are kept
           break;
         }
 
@@ -395,5 +400,9 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
   if (succeeded === 0 && errors.length) {
     throw new Error(`occ: all ${errors.length} search request(s) failed — ${errors[0]}`);
   }
+  // Part of the board was never read: a keyword/state pair failed while another
+  // answered, or a later page failed. The result says so, so the scan logs the
+  // board partial instead of reachable (parent #6987).
+  if (errors.length || laterPageFailed) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
   return jobs;
 }

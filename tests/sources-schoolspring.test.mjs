@@ -289,6 +289,24 @@ test('its own DEFAULT_MAX_PAGES (20) stops an endless board and warns "raise max
   assert.equal(calls.length, 20);
   assert.equal(jobs.length, 2000);
   assert.ok(warnings.some((w) => /raise max_pages/.test(w)));
+  // The warned cut is marked too, so the scan logs the board partial instead of
+  // reachable (parent #7135 — lib/board-truncation.mjs).
+  assert.equal(jobs.truncated?.reason, 'page-cap', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 2000);
+});
+
+test('a short final page at the ceiling is the board\'s end: no warning, no mark', async () => {
+  // The board ended on its own before the ceiling could cut it (parent #7135).
+  const { impl, calls } = router((url) => res(pageNo(url) === 1
+    ? fullPage(0)
+    : { success: true, value: { jobsList: Array.from({ length: 7 }, (_, i) => row(100 + i)) } }));
+  const { value: jobs, warnings } = await captureWarn(
+    () => fetchSchoolSpring(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep }),
+  );
+  assert.equal(calls.length, 2);
+  assert.equal(jobs.length, 107);
+  assert.ok(!warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+  assert.equal(jobs.truncated, undefined, JSON.stringify(jobs.truncated));
 });
 
 test('the inter-page pause runs between pages, not before the first', async () => {
@@ -306,6 +324,7 @@ test('a repeating page adds no duplicates, stops at once, and does not blame max
   assert.equal(new Set(jobs.map((j) => j.url)).size, 100);
   assert.equal(calls.length, 2);
   assert.ok(!warnings.some((w) => /raise max_pages/.test(w)));
+  assert.equal(jobs.truncated, undefined, 'a board that stopped on a repeated page is whole');
 });
 
 test('overlapping pages keep only the new postings', async () => {

@@ -23,6 +23,7 @@
  */
 import { fetchJson, delay } from '../http-json.mjs';
 import { requireArray, requireContainer } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 const API_HOST = 'careers.tencent.com';
 const API_PATH = '/tencentcareer/api/post/Query';
@@ -93,7 +94,7 @@ function buildUrl(keyword, pageIndex) {
  *
  * @param {any} json
  * @param {string} companyName
- * @returns {{ jobs: object[], total: number }}
+ * @returns {{ jobs: object[], total: number, rawCount: number }}
  */
 export function parseTencentResponse(json, companyName) {
   requireContainer(json, 'Tencent Query', 'Data.Posts');
@@ -130,7 +131,7 @@ export function parseTencentResponse(json, companyName) {
       source: 'tencent',
     });
   }
-  return { jobs, total };
+  return { jobs, total, rawCount: posts.length };
 }
 
 /**
@@ -159,6 +160,9 @@ export async function fetchTencent(apiUrl = DEFAULT_API, opts = {}) {
   const seen = new Map();
   let firstRequest = true;
   let succeededOnce = false;
+  // Why part of the board went unread, first cause first; null while it is whole.
+  /** @type {'page-cap' | 'fetch-error' | null} */
+  let partialReason = null;
 
   for (const keyword of keywords) {
     for (let page = 1; page <= maxPages; page++) {
@@ -175,10 +179,12 @@ export async function fetchTencent(apiUrl = DEFAULT_API, opts = {}) {
         // can legitimately match 0 jobs, so seen.size is not the signal.
         if (!succeededOnce) throw err;
         console.error(`  ⚠ tencent: keyword "${keyword}" page ${page} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
-        return [...seen.values()];
+        // The rest of the board was never read: the result says so, so the
+        // scan logs it partial instead of reachable (parent #7040).
+        return markTruncated([...seen.values()], partialReason ?? 'fetch-error', { fetched: seen.size });
       }
       succeededOnce = true;
-      const { jobs, total } = parseTencentResponse(json, companyName);
+      const { jobs, total, rawCount } = parseTencentResponse(json, companyName);
       if (jobs.length === 0) break;
 
       for (const job of jobs) {
@@ -190,8 +196,21 @@ export async function fetchTencent(apiUrl = DEFAULT_API, opts = {}) {
       // used to stop the walk after page 1 — and a short page is still not
       // an end signal on its own.
       if (page * PAGE_SIZE >= total) break;
+
+      // The page cap, not the board, ended this keyword: a SHORT page is the
+      // board's natural end even at the cap, so the cut needs a full page by
+      // the source's own row count, not the filtered jobs (parent #7129).
+      if (page === maxPages && rawCount >= PAGE_SIZE) {
+        console.error(`  ⚠ tencent: keyword "${keyword}" truncated at ${page * PAGE_SIZE}${total > 0 && Number.isFinite(total) ? ` of ${total}` : ''} postings — raise max_pages on this entry for complete coverage`);
+        partialReason ??= 'page-cap';
+      }
     }
   }
 
-  return [...seen.values()];
+  const result = [...seen.values()];
+  // A keyword max_pages cut is a page-cap stop: the warning above says so, and
+  // the result does too, so the scan logs the board partial instead of
+  // reachable (lib/board-truncation.mjs).
+  if (partialReason) markTruncated(result, partialReason, { fetched: result.length });
+  return result;
 }

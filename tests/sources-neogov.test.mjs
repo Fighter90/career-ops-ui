@@ -18,6 +18,7 @@ import {
   buildPageUrl,
   parseEndpoint,
   parseNeogovPage,
+  countNeogovCards,
   fetchNeogov,
   INTER_PAGE_DELAY_MS,
 } from '../server/lib/sources/neogov.mjs';
@@ -300,6 +301,7 @@ test('fetch stops when a page repeats what it already has (no runaway loop)', as
   const jobs = await fetchNeogov(ENDPOINT, { fetchImpl: impl, company, ...noSleep });
   assert.equal(jobs.length, 10);
   assert.equal(calls.length, 2);
+  assert.equal(jobs.truncated, undefined, 'a board that stopped on a repeated page is whole');
 });
 
 const endless = () => router((url) => res(pageOf(pageNo(url) * 10, 10)));
@@ -310,6 +312,10 @@ test('fetch stops at its own DEFAULT_MAX_PAGES (30) and warns "raise max_pages"'
   assert.equal(calls.length, 30);
   assert.equal(result.length, 300);
   assert.ok(warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+  // The warned cut is marked too, so the scan logs the board partial instead of
+  // reachable (parent #7135 — lib/board-truncation.mjs).
+  assert.equal(result.truncated?.reason, 'page-cap', JSON.stringify(result.truncated));
+  assert.equal(result.truncated.fetched, 300);
 });
 
 test('fetch honours entry.max_pages and caps it at MAX_PAGES_CAP (200)', async () => {
@@ -319,6 +325,43 @@ test('fetch honours entry.max_pages and caps it at MAX_PAGES_CAP (200)', async (
   r = endless();
   await captureWarn(() => fetchNeogov(ENDPOINT, { fetchImpl: r.impl, company: { ...company, max_pages: 1_000_000 }, ...noSleep }));
   assert.equal(r.calls.length, 200);
+});
+
+test('a short page at the ceiling is the board\'s end: no warning, no mark', async () => {
+  // Page 2 is the entry's last page and it is short, so the ceiling did not cut
+  // anything — the board ended on its own (parent #7135).
+  const { impl, calls } = router((url) => res(pageNo(url) === 1 ? pageOf(0, 10) : pageOf(10, 3)));
+  const { result, warnings } = await captureWarn(
+    () => fetchNeogov(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep }),
+  );
+  assert.equal(calls.length, 2);
+  assert.equal(result.length, 13);
+  assert.ok(!warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+  assert.equal(result.truncated, undefined, JSON.stringify(result.truncated));
+});
+
+test('a full page with one malformed card is still a cut: warned and marked', async () => {
+  // Fullness is read from the cards the SOURCE sent, before link-less or
+  // untitled ones are dropped — one bad card must not make a full page look
+  // short and quietly unmark a cut board (parent #7278).
+  const withBadCard = (start) => `<ul class="search-results-listing-container">${Array.from({ length: 9 }, (_, i) => item(start + i, `job-${start + i}`, `Job ${start + i}`, 'Vancouver, WA')).join('')}${item(start + 9, `job-${start + 9}`, '', 'Vancouver, WA')}</ul>`;
+  const { impl, calls } = router((url) => res(pageNo(url) === 1 ? pageOf(0, 10) : withBadCard(10)));
+  const { result, warnings } = await captureWarn(
+    () => fetchNeogov(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep }),
+  );
+  assert.equal(calls.length, 2);
+  assert.equal(result.length, 19);
+  assert.ok(warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+  assert.equal(result.truncated?.reason, 'page-cap', JSON.stringify(result.truncated));
+  assert.equal(result.truncated.fetched, 19);
+});
+
+test('countNeogovCards counts the raw cards, not the parseable ones', () => {
+  assert.equal(countNeogovCards(pageOf(0, 10)), 10);
+  assert.equal(countNeogovCards(`${item(1, 'a', 'A', 'X')}${item(2, 'b', '', 'X')}`), 2);
+  assert.equal(countNeogovCards(NOT_FOUND), 0);
+  assert.equal(countNeogovCards(''), 0);
+  assert.equal(countNeogovCards(null), 0);
 });
 
 test('a bounded probe (maxPages) stops after that many requests and does not blame max_pages', async () => {
