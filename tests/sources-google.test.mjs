@@ -1,5 +1,5 @@
 /**
- * Google source (v1.253.0 parent parity) — CI-isolated suite.
+ * Google source (v1.253.0 parent parity + #7320) — CI-isolated suite.
  * Ported from the parent's google provider behavior: the card parse (anchor
  * ids/slugs, h3 → aria-label → slug title fallbacks, employer | locations
  * line with "+N more" dropped), html-entity decoding through the shared
@@ -8,6 +8,14 @@
  * over the entry name, recall-first per-query failure (one failed query is
  * skipped, only an all-queries failure throws), and the host assert. No
  * network — parseResultsPage is pure; fetchGoogle runs on a fake fetchImpl.
+ *
+ * The #7320 cases cover the link-based walk: every anchor shape the link
+ * counter counts is parseable, novelty and "short page" are judged by the
+ * posting LINKS a page carries (not the parsed cards), a card with no title
+ * anywhere is left out, a slug-less link keeps a working URL, an unparsable
+ * later page and unread postings mark the result partial, and the opt-in
+ * `google: { full_board: true }` mode walks one unqueried listing with its
+ * own page budget (default 200, cap 300).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,6 +26,8 @@ import {
   assertGoogleUrl,
   fetchGoogle,
   resolveMaxPages,
+  postingLinkIds,
+  countPostingLinks,
   BASE,
   DEFAULT_QUERIES,
   DEFAULT_LOCATION,
@@ -25,6 +35,8 @@ import {
   PAGE_SIZE,
   DEFAULT_MAX_PAGES,
   MAX_PAGES_CAP,
+  FULL_BOARD_DEFAULT_MAX_PAGES,
+  FULL_BOARD_MAX_PAGES_CAP,
 } from '../server/lib/sources/google.mjs';
 import { googleAdapter } from '../server/lib/portals/adapters/google.mjs';
 
@@ -92,17 +104,19 @@ test('google: parseResultsPage — an empty page parses to no cards', () => {
   assert.deepEqual(parseResultsPage('<html><body>nothing here</body></html>'), []);
 });
 
-test('google: parseGoogleConfig — defaults when the block is missing, junk queries dropped', () => {
-  assert.deepEqual(parseGoogleConfig({}), { queries: [...DEFAULT_QUERIES], location: DEFAULT_LOCATION });
-  assert.deepEqual(parseGoogleConfig(null), { queries: [...DEFAULT_QUERIES], location: DEFAULT_LOCATION });
+test('google: parseGoogleConfig — defaults when the block is missing, junk queries dropped, full_board opt-in', () => {
+  assert.deepEqual(parseGoogleConfig({}), { queries: [...DEFAULT_QUERIES], location: DEFAULT_LOCATION, fullBoard: false });
+  assert.deepEqual(parseGoogleConfig(null), { queries: [...DEFAULT_QUERIES], location: DEFAULT_LOCATION, fullBoard: false });
   assert.deepEqual(
     parseGoogleConfig({ google: { queries: ['  tax law ', '', 42, 'policy'], location: ' India ' } }),
-    { queries: ['tax law', 'policy'], location: 'India' },
+    { queries: ['tax law', 'policy'], location: 'India', fullBoard: false },
   );
   assert.deepEqual(
     parseGoogleConfig({ google: { queries: [] } }),
-    { queries: [...DEFAULT_QUERIES], location: DEFAULT_LOCATION },
+    { queries: [...DEFAULT_QUERIES], location: DEFAULT_LOCATION, fullBoard: false },
     'an empty query list falls back to the defaults');
+  assert.equal(parseGoogleConfig({ google: { full_board: true } }).fullBoard, true, 'full_board opts in');
+  assert.equal(parseGoogleConfig({ google: { full_board: 'yes' } }).fullBoard, false, 'only the boolean true opts in');
 });
 
 test('google: buildQueryUrl — URLSearchParams encoding, sort_by=date, fixed BASE', () => {
@@ -345,6 +359,292 @@ test('google: fetchGoogle — normalized rows carry the web-ui shape (remote tit
   assert.equal(job.location, 'Remote, USA');
   assert.equal(job.salary, '');
   assert.equal(job.workplaceType, '');
+});
+
+// ── #7320: the walk counts posting LINKS, not parsed cards ──
+
+/** A bare posting link (no card markup → slug title + entry-name company). */
+const link = (id, slug = 'role') => `<a href="/about/careers/applications/jobs/results/${id}-${slug}">x</a>`;
+const linkPage = (ids) => `<!doctype html>${ids.map((id) => link(id)).join('\n')}`;
+/** A full page of PAGE_SIZE distinct ids starting at `start`. */
+const fullPageIds = (start) => Array.from({ length: PAGE_SIZE }, (_, i) => String(start + i));
+
+/** Run `fn` with console.error captured; returns [result, captured lines]. */
+async function captureErrors(fn) {
+  const real = console.error;
+  const lines = [];
+  console.error = (...a) => lines.push(a.join(' '));
+  try {
+    return [await fn(), lines];
+  } finally {
+    console.error = real;
+  }
+}
+
+/** page= of a recorded request URL (null on page 1, which omits the param). */
+const pageOf = (url) => new URLSearchParams(String(url).split('?')[1] || '').get('page');
+const qOf = (url) => new URLSearchParams(String(url).split('?')[1] || '').get('q');
+
+test('google: parseResultsPage reads every link shape countPostingLinks counts (#7320)', () => {
+  // Single quotes, no slug, mixed case: the parser reads every link shape the counter counts.
+  const shapes = `<!doctype html><h3>Single</h3><a href='jobs/results/71-single'>x</a>
+<h3>Bare</h3><A HREF=jobs/results/72>x</A>`;
+  const shaped = parseResultsPage(shapes);
+  assert.equal(shaped.map((c) => `${c.id}:${c.title}`).join(','), '71:Single,72:Bare');
+  assert.equal(countPostingLinks(shapes), shaped.length, 'the counter never counts a link the parser cannot read');
+});
+
+test('google: postingLinkIds keys a posting by its numeric ID; countPostingLinks counts distinct postings and skips listing links (#7320)', () => {
+  assert.deepEqual(
+    [...postingLinkIds(`${link('77')}<a href='jobs/results/77-other'>y</a><a href="jobs/results/abc">z</a>`)],
+    ['77', 'abc'],
+    'the numeric ID is the key, non-numeric shapes stay whole');
+  const mixed = `<!doctype html>${fullPageIds(2000).slice(0, PAGE_SIZE - 1).map((id) => link(id)).join('\n')}
+<a href="jobs/results/x2000-odd">x</a>`;
+  assert.equal(countPostingLinks(mixed), PAGE_SIZE, 'an unparsable link still counts toward a full page');
+  assert.equal(
+    countPostingLinks('<a href="jobs/results/?q=x">a</a><a href="https://www.google.com/about/careers/applications/jobs/results/">b</a>'),
+    0,
+    'the bare listing link is not a posting');
+  assert.equal(countPostingLinks(`${link('5')}${link('5')}`), 1, 'distinct postings, not anchor tags');
+});
+
+test('google: parseResultsPage — a card with no title anywhere is left out (#7320)', () => {
+  assert.deepEqual(
+    parseResultsPage(page([card({ id: '9', slug: '', title: '', aria: '', employerLine: 'Google | Mountain View, CA, USA' })])),
+    [],
+    'no h3, no aria-label, empty slug — not a row the scan\'s filters can judge');
+  assert.deepEqual(parseResultsPage('<a href="jobs/results/8">x</a>'), [], 'a slug-less bare link has no title either');
+});
+
+test('google: buildQueryUrl — an empty query omits q (the full-board listing) (#7320)', () => {
+  assert.equal(buildQueryUrl('', 'United States'), `${BASE}?location=United+States&sort_by=date`);
+  assert.equal(buildQueryUrl('', 'United States', 2), `${BASE}?location=United+States&sort_by=date&page=2`);
+  assert.ok(buildQueryUrl('strategy', 'United States').includes('q=strategy'), 'a real query still sets q');
+});
+
+test('google: resolveMaxPages — full_board gets its own budget (default 200, cap 300); query mode stays 10/50 (#7320)', () => {
+  assert.equal(resolveMaxPages({ google: { full_board: true } }), FULL_BOARD_DEFAULT_MAX_PAGES, 'the full-board default');
+  assert.equal(resolveMaxPages({ google: { full_board: true }, max_pages: 120 }), 120, 'a smaller override is honoured');
+  assert.equal(resolveMaxPages({ google: { full_board: true }, max_pages: 9999 }), FULL_BOARD_MAX_PAGES_CAP, 'the full-board ceiling');
+  assert.equal(resolveMaxPages({ google: { queries: ['x'] }, max_pages: 9999 }), MAX_PAGES_CAP, 'query mode keeps its own ceiling');
+  assert.equal(resolveMaxPages({ google: {} }), DEFAULT_MAX_PAGES);
+  assert.equal(FULL_BOARD_DEFAULT_MAX_PAGES, 200);
+  assert.equal(FULL_BOARD_MAX_PAGES_CAP, 300);
+});
+
+test('google: fetchGoogle — a full page with one unparsable posting link is not read as short; the unread posting marks the result partial (#7320)', async () => {
+  // 19 cards + 1 posting whose ID the parser cannot read = a full page of 20.
+  const mixed = (start) => `<!doctype html>${fullPageIds(start).slice(0, PAGE_SIZE - 1).map((id) => link(id)).join('\n')}
+<a href="jobs/results/x${start}-odd">x</a>`;
+  let n = 0;
+  const fetchImpl = async () => {
+    n += 1;
+    return { ok: true, status: 200, text: async () => (n === 1 ? mixed(2000) : linkPage(['3000', '3001'])) };
+  };
+  const [jobs, logged] = await captureErrors(() => fetchGoogle(BASE, {
+    fetchImpl,
+    sleep: noSleep,
+    company: { name: 'Google', google: { queries: ['strategy'] } },
+  }));
+  assert.equal(n, 2, 'a full page walks on — one unparsable link is not a short page');
+  assert.equal(jobs.length, PAGE_SIZE + 1, '19 parsed cards + the next page\'s 2 postings');
+  assert.deepEqual(jobs.truncated, { reason: 'unread-postings', fetched: PAGE_SIZE + 1 },
+    'the posting no card returned is not silently dropped');
+  assert.ok(logged.some((l) => /could not read 1 linked posting\(s\) \(21 read\)/.test(l)), `warn: ${JSON.stringify(logged)}`);
+});
+
+test('google: fetchGoogle — a posting a later page returns is not left marked unread (#7320)', async () => {
+  // Page 1 links a posting with no title anywhere; page 2 returns its card.
+  const titleless = `<!doctype html>${fullPageIds(5000).slice(0, PAGE_SIZE - 1).map((id) => link(id)).join('\n')}
+<a href="jobs/results/5999">x</a>`;
+  let n = 0;
+  const fetchImpl = async () => {
+    n += 1;
+    return { ok: true, status: 200, text: async () => (n === 1 ? titleless : linkPage(['5999', '6000'])) };
+  };
+  const [jobs, logged] = await captureErrors(() => fetchGoogle(BASE, {
+    fetchImpl,
+    sleep: noSleep,
+    company: { name: 'Google', google: { queries: ['strategy'] } },
+  }));
+  assert.equal(n, 2);
+  assert.equal(jobs.length, PAGE_SIZE + 1);
+  assert.equal(jobs.truncated, undefined, 'every linked posting was returned — not partial');
+  assert.ok(!logged.some((l) => /could not read/.test(l)), `no unread warn: ${JSON.stringify(logged)}`);
+});
+
+test('google: fetchGoogle — a repeated page with one new single-quoted posting returns it and walks on (#7320)', async () => {
+  const repeatPlusOdd = `<!doctype html>${fullPageIds(2000).slice(0, PAGE_SIZE - 1).map((id) => link(id)).join('\n')}
+<a href='jobs/results/2500-odd'>x</a>`;
+  let n = 0;
+  const fetchImpl = async () => {
+    n += 1;
+    return {
+      ok: true, status: 200,
+      text: async () => (n === 1 ? linkPage(fullPageIds(2000)) : n === 2 ? repeatPlusOdd : linkPage(['4000', '4001'])),
+    };
+  };
+  const jobs = await fetchGoogle(BASE, {
+    fetchImpl,
+    sleep: noSleep,
+    company: { name: 'Google', google: { queries: ['strategy'] } },
+  });
+  assert.equal(n, 3, 'the new single-quoted posting kept the walk alive');
+  assert.equal(jobs.length, PAGE_SIZE + 1 + 2);
+  assert.ok(jobs.some((j) => j.url === `${BASE}2500-odd`), 'the single-quoted posting is in the result');
+  assert.equal(jobs.truncated, undefined);
+});
+
+test('google: fetchGoogle — a posting link with no slug keeps a working URL (#7320)', async () => {
+  const fetchImpl = async () => ({
+    ok: true, status: 200,
+    text: async () => '<!doctype html><h3>Bare</h3><a href="jobs/results/72">x</a>',
+  });
+  const [jobs] = await captureErrors(() => fetchGoogle(BASE, {
+    fetchImpl,
+    sleep: noSleep,
+    company: { name: 'Google', google: { queries: ['strategy'] } },
+  }));
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].url, `${BASE}72`);
+  assert.equal(jobs[0].title, 'Bare');
+  assert.equal(jobs.truncated, undefined);
+});
+
+test('google: fetchGoogle — a page that only repeats earlier postings still ends the walk (#7320)', async () => {
+  let n = 0;
+  const fetchImpl = async () => {
+    n += 1;
+    return { ok: true, status: 200, text: async () => linkPage(fullPageIds(2000)) };
+  };
+  const jobs = await fetchGoogle(BASE, {
+    fetchImpl,
+    sleep: noSleep,
+    company: { name: 'Google', google: { queries: ['strategy'] } },
+  });
+  assert.equal(n, 2, 'page 2 re-serves page 1\'s posting links → the walk stops');
+  assert.equal(jobs.length, PAGE_SIZE);
+});
+
+test('google: fetchGoogle — a later page with no posting links is the normal end (no marker) (#7320)', async () => {
+  let n = 0;
+  const fetchImpl = async () => {
+    n += 1;
+    return { ok: true, status: 200, text: async () => (n === 1 ? linkPage(fullPageIds(1000)) : '<!doctype html><p>No more results</p>') };
+  };
+  const jobs = await fetchGoogle(BASE, {
+    fetchImpl,
+    sleep: noSleep,
+    company: { name: 'Google', google: { queries: ['strategy'] } },
+  });
+  assert.equal(n, 2);
+  assert.equal(jobs.length, PAGE_SIZE);
+  assert.equal(jobs.truncated, undefined);
+});
+
+test('google: fetchGoogle — page 1 with posting links but no parsed cards throws (#7320)', async () => {
+  // A posting ID that is not numeric: counted as a posting link, never parsed.
+  const odd = (id) => `<a href="jobs/results/${id}-role">x</a>`;
+  const fetchImpl = async () => ({
+    ok: true, status: 200,
+    text: async () => `<!doctype html>${['aaa', 'bbb', 'ccc'].map(odd).join('\n')}`,
+  });
+  await assert.rejects(
+    () => fetchGoogle(BASE, { fetchImpl, sleep: noSleep, company: { name: 'Google', google: { queries: ['strategy'] } } }),
+    /parsed 0 postings/,
+    'a markup change must not read as an empty board');
+});
+
+test('google: fetchGoogle — an unparsable later page ends the walk, warns, and marks the result partial (#7320)', async () => {
+  const odd = (id) => `<a href="jobs/results/${id}-role">x</a>`;
+  let n = 0;
+  const fetchImpl = async () => {
+    n += 1;
+    return {
+      ok: true, status: 200,
+      text: async () => (n === 1 ? linkPage(fullPageIds(1000)) : `<!doctype html>${['aaa', 'bbb', 'ccc'].map(odd).join('\n')}`),
+    };
+  };
+  const [jobs, logged] = await captureErrors(() => fetchGoogle(BASE, {
+    fetchImpl,
+    sleep: noSleep,
+    company: { name: 'Google', google: { full_board: true, queries: ['strategy'] } },
+  }));
+  assert.equal(n, 2);
+  assert.equal(jobs.length, PAGE_SIZE);
+  assert.deepEqual(jobs.truncated, { reason: 'unparsable-page', fetched: PAGE_SIZE });
+  assert.ok(logged.some((l) => /stopped the full board at page 2/.test(l)), `warn: ${JSON.stringify(logged)}`);
+  assert.ok(logged.some((l) => /no card could be parsed/.test(l)));
+});
+
+// ── #7320: full_board — one unqueried walk of the whole listing ──
+
+const FULL_ENTRY = { name: 'Google', google: { full_board: true, queries: ['strategy', 'ops'], location: 'United States' } };
+
+test('google: fetchGoogle — full_board requests the listing with no q, keeps location and sort_by=date, redirect:"error" throughout, and ignores queries (#7320)', async () => {
+  const calls = [];
+  const fetchImpl = async (url, fetchOpts = {}) => {
+    calls.push({ url: String(url), opts: fetchOpts });
+    return { ok: true, status: 200, text: async () => linkPage(['11', '12']) };
+  };
+  const jobs = await fetchGoogle(BASE, { fetchImpl, sleep: noSleep, company: FULL_ENTRY });
+  assert.equal(calls.length, 1, 'a short page is the end of the listing');
+  assert.ok(calls.every((c) => qOf(c.url) === null), `no q on the full-board listing: ${calls.map((c) => c.url).join(' ')}`);
+  assert.ok(
+    calls.every((c) => /[?&]location=United\+States\b/.test(c.url) && /[?&]sort_by=date\b/.test(c.url)),
+    `location and sort_by kept: ${calls.map((c) => c.url).join(' ')}`);
+  assert.ok(calls.every((c) => c.opts.redirect === 'error'), 'the SSRF redirect guard rides every request');
+  assert.equal(jobs.length, 2);
+});
+
+test('google: fetchGoogle — full_board walks one listing past the 50-page query cap to its short last page, ignores queries, and is not marked partial (#7320)', async () => {
+  const lastPage = 60;
+  // Page 1 is the real card markup (title, employer, locations); pages 2..N
+  // are full link pages; the last is short.
+  const page1 = `<!doctype html>${
+    card({
+      id: '127792359805985478', slug: 'product-manager-ii-youtube-ads',
+      title: 'Product Manager II, YouTube Ads &amp; AI/ML',
+      employerLine: 'YouTube | Kirkland, WA, USA; Mountain View, CA, USA; +2 more',
+    })
+  }${fullPageIds(900000).slice(0, PAGE_SIZE - 1).map((id) => link(id)).join('\n')}`;
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(String(url));
+    const p = Number(pageOf(url) || '1');
+    return {
+      ok: true, status: 200,
+      text: async () => (p === 1 ? page1 : p < lastPage ? linkPage(fullPageIds(1000000 + p * PAGE_SIZE)) : linkPage(['7', '8', '9'])),
+    };
+  };
+  const [jobs, logged] = await captureErrors(() => fetchGoogle(BASE, { fetchImpl, sleep: noSleep, company: FULL_ENTRY }));
+  assert.equal(calls.length, lastPage, `walked the listing to its short last page: ${calls.length} requests`);
+  assert.equal(jobs.truncated, undefined, 'the end of the listing is not a truncation');
+  assert.ok(!logged.some((l) => /cap/.test(l)), `no cap warn: ${JSON.stringify(logged)}`);
+  const yt = jobs.find((j) => j.id === 'google-127792359805985478');
+  assert.equal(yt?.title, 'Product Manager II, YouTube Ads & AI/ML', 'the card\'s real title, so the title filter sees it');
+  assert.equal(yt?.company, 'YouTube', 'the card\'s real employer, so the blacklist sees it');
+  assert.equal(yt?.location, 'Kirkland, WA, USA; Mountain View, CA, USA', 'the card\'s locations, "+2 more" dropped');
+});
+
+test('google: fetchGoogle — full_board at its page cap marks page-cap and names the full-board budget (#7320)', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(String(url));
+    const p = Number(pageOf(url) || '1');
+    return { ok: true, status: 200, text: async () => linkPage(fullPageIds(5000000 + p * PAGE_SIZE)) };
+  };
+  const [jobs, logged] = await captureErrors(() => fetchGoogle(BASE, {
+    fetchImpl,
+    sleep: noSleep,
+    company: { name: 'Google', google: { full_board: true }, max_pages: 3 },
+  }));
+  assert.equal(calls.length, 3);
+  assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: PAGE_SIZE * 3 });
+  assert.ok(
+    logged.some((l) => /3-page cap on the full board \(60 postings read\) — raise max_pages on this entry for more \(up to 300\)/.test(l)),
+    `cap warn: ${JSON.stringify(logged)}`);
 });
 
 test('google adapter: provider- or `google:`-selected; endpoint is the first query URL', () => {
