@@ -409,8 +409,11 @@ test('stripMarkup: an unclosed block drops the rest instead of leaking its paylo
 
 test('stripMarkup: a closer with no ">" is not rescanned for every opener (#7186)', () => {
   // The malformed shape: a boundary-valid `</script ` at the very end with no
-  // `>` after it. One failed search retires the name (noCloser), so the walk
-  // stays linear on an input a 1 MiB description allows.
+  // `>` after it. web-ui does not mirror the parent's `unclosedPayloadIsText`
+  // option, so the walk STOPS at that first unclosed block (its payload is not
+  // text) and no later opener exists to rescan the same closer — the parent's
+  // quadratic case (which `noCloser` retires under the option) cannot arise
+  // here. Pins the default reading on the parent's own input.
   const input = '<script>'.repeat(20000) + '</script ';
   const started = performance.now();
   const out = stripMarkup(input);

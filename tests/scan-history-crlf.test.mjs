@@ -2,10 +2,13 @@
 //
 // web-ui's own history readers split the file on `\n` only, so a file written
 // with CRLF line endings (a Windows edit, a sync tool) hands every reader a
-// last cell carrying a trailing `\r`. Today every downstream read happens to
-// `.trim()` that away; this suite pins the tolerance at the reader boundary
-// itself (the split), so the guarantee no longer depends on each reader
-// remembering to trim.
+// last cell carrying a trailing `\r`. The cell reads happen to `.trim()` that
+// away; this suite pins the tolerance at the reader boundary itself (the
+// split), so the guarantee no longer depends on each reader remembering to
+// trim. One read did NOT trim: the pipeline walk's `## Processed` heading test
+// anchors at `$` without the `m` flag, so `## Processed\r` matched nothing and
+// every row under it read as pending — the last test below is red on the
+// `split('\n')` tree.
 //
 // CI-isolated: CAREER_OPS_ROOT is a temp dir, no network, no server.
 import { test, before, after } from 'node:test';
@@ -62,4 +65,28 @@ test('collectSeenUrls: a CRLF parent-format observational row does not pin', () 
     `${URL_B}\t2026-11-20\tgh\tEngineer\tAcme\tskipped_location\r\n`, 'utf8');
   const { seen } = en.collectSeenUrls();
   assert.ok(!seen.has(URL_B), 'an observational row never pins, CRLF or not');
+});
+
+test('collectSeenUrls: a CRLF `## Processed` heading is recognised — a finished row does not re-pin a released URL (#7941)', () => {
+  // A history row the 30-day window has released, and the same URL finished in
+  // the pipeline (a fence row under `## Processed`). The heading is the only
+  // thing that says the entry is finished: unrecognised, the row re-pins the
+  // URL as still pending and the scan-history TTL never gets to release it.
+  writeFileSync(resolve(dir, 'data', 'scan-history.tsv'),
+    `${URL_B}\t2020-01-01\tgh\tEngineer\tAcme\tadded\r\n`, 'utf8');
+  writeFileSync(resolve(dir, 'data', 'pipeline.md'),
+    `# Pipeline\r\n\r\n## Processed\r\n\r\n\`\`\`\r\n${URL_B}\r\n\`\`\`\r\n`, 'utf8');
+  const { seen } = en.collectSeenUrls({ recheckAfterDays: 30 });
+  assert.deepEqual([...seen], [],
+    `a finished CRLF entry does not re-pin a released URL — got: ${[...seen].join(', ')}`);
+  // Control — the same file in LF reads the same way, so the assertion is about
+  // the line endings and nothing else.
+  writeFileSync(resolve(dir, 'data', 'pipeline.md'),
+    `# Pipeline\n\n## Processed\n\n\`\`\`\n${URL_B}\n\`\`\`\n`, 'utf8');
+  assert.deepEqual([...en.collectSeenUrls({ recheckAfterDays: 30 }).seen], []);
+  // And an UNFINISHED CRLF entry still re-pins (the heading is read, not ignored).
+  writeFileSync(resolve(dir, 'data', 'pipeline.md'),
+    `# Pipeline\r\n\r\n## Pending\r\n\r\n\`\`\`\r\n${URL_B}\r\n\`\`\`\r\n`, 'utf8');
+  assert.deepEqual([...en.collectSeenUrls({ recheckAfterDays: 30 }).seen], [URL_B],
+    'a pending CRLF entry re-pins its URL, as with LF');
 });

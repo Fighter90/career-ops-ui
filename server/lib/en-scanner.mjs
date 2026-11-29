@@ -1164,9 +1164,9 @@ function appendSkippedHistory(jobs) {
     // all (the readers skip an empty url cell, so writing one would only
     // re-append the same junk row on every later scan). Every source parser
     // pins its own URLs to https, so no live scan reaches this with an unsafe
-    // URL — the gate exists for the source that forgets its pin.
+    // URL — the gate exists for the source that forgets its pin
+    // (tests/scan-history-url-safety.test.mjs reaches it through a stub adapter).
     const url = safePostingUrl(j.url);
-    /* node:coverage ignore next */
     if (!url) continue;
     const key = normalizeUrl(url) || url;
     if (recorded.has(key) || seen.has(key)) continue;
