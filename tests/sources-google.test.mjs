@@ -415,6 +415,9 @@ test('google: parseResultsPage — a card with no title anywhere is left out (#7
     [],
     'no h3, no aria-label, empty slug — not a row the scan\'s filters can judge');
   assert.deepEqual(parseResultsPage('<a href="jobs/results/8">x</a>'), [], 'a slug-less bare link has no title either');
+  // Whatever the slug is made of: a slug of bare hyphens spells no title, and
+  // is not a row either.
+  assert.deepEqual(parseResultsPage(page([card({ id: '10', slug: '-', title: '', aria: '', employerLine: '' })])), []);
 });
 
 test('google: buildQueryUrl — an empty query omits q (the full-board listing) (#7320)', () => {
@@ -494,6 +497,38 @@ test('google: fetchGoogle — a repeated page with one new single-quoted posting
   assert.equal(jobs.length, PAGE_SIZE + 1 + 2);
   assert.ok(jobs.some((j) => j.url === `${BASE}2500-odd`), 'the single-quoted posting is in the result');
   assert.equal(jobs.truncated, undefined);
+});
+
+test('google: fetchGoogle — a page whose only new posting cannot be read is not mistaken for a re-served page (#7320)', async () => {
+  // Page 2 repeats page 1's 19 postings and links ONE new posting no card can
+  // be read from. That is new content, so the walk goes on to page 3: novelty
+  // is judged by the posting LINKS a page carries, not by the parsed cards —
+  // read from the cards, this page looks like Google re-serving an earlier one
+  // and the later postings are never requested.
+  for (const [unreadable, what] of [
+    ['<a href="jobs/results/2500">x</a>', 'a slug-less link with no title'],
+    ['<a href="jobs/results/x2500-odd">x</a>', 'a link whose ID the parser cannot read'],
+  ]) {
+    const repeatPlusUnreadable = `<!doctype html>${fullPageIds(2000).slice(0, PAGE_SIZE - 1).map((id) => link(id)).join('\n')}
+${unreadable}`;
+    let n = 0;
+    const fetchImpl = async () => {
+      n += 1;
+      return {
+        ok: true, status: 200,
+        text: async () => (n === 1 ? linkPage(fullPageIds(2000)) : n === 2 ? repeatPlusUnreadable : linkPage(['4000', '4001'])),
+      };
+    };
+    const [jobs, logged] = await captureErrors(() => fetchGoogle(BASE, {
+      fetchImpl,
+      sleep: noSleep,
+      company: { name: 'Google', google: { queries: ['strategy'] } },
+    }));
+    assert.equal(n, 3, `${what}: the new posting link keeps the walk alive — only a page adding no posting link is a re-served one`);
+    assert.equal(jobs.length, PAGE_SIZE + 2, `${what}: page 1's 20 postings + page 3's 2; the unreadable posting is not a row`);
+    assert.deepEqual(jobs.truncated, { reason: 'unread-postings', fetched: PAGE_SIZE + 2 }, `${what}: the posting no card returned is reported, not silently dropped`);
+    assert.ok(logged.some((l) => /could not read 1 linked posting\(s\) \(22 read\)/.test(l)), `${what}: warn ${JSON.stringify(logged)}`);
+  }
 });
 
 test('google: fetchGoogle — a posting link with no slug keeps a working URL (#7320)', async () => {
