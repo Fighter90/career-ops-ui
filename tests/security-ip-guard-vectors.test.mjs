@@ -39,7 +39,7 @@ const ALWAYS_BLOCKED = [
   '198.18.0.1', '198.19.255.254', // benchmark
   '240.0.0.1', '255.255.255.255', // reserved + broadcast
   // IPv6 loopback / unspecified / ULA / link-local
-  '::1', '::', '::0:0', '0:0:0:0:0:0:0:0',
+  '::1', '::', '::0:0', '::0.0.0.0', '0:0:0:0:0:0:0:0', '0:0:0:0:0:0:0.0.0.0',
   'fc00::1', 'fd12::3', 'fe80::1', 'fe80::1%eth0', 'fe90::1', 'febf::1',
   // IPv4-mapped / IPv4-compatible loopback and metadata, every spelling
   '::ffff:127.0.0.1', '::ffff:169.254.169.254',
@@ -49,14 +49,15 @@ const ALWAYS_BLOCKED = [
   '0:0:0:0:0:0:7f00:1', '0:0:0:0:0:0:127.0.0.1',
   // NAT64 well-known prefix with a private embedded IPv4
   '64:ff9b::7f00:1', '64:ff9b::127.0.0.1', '64:ff9b::c0a8:101',
-  '64:ff9b:0:0:0:0:7f00:1',
+  '64:ff9b:0:0:0:0:7f00:1', '64:ff9b::a9fe:a9fe',
   // 6to4 with a private embedded IPv4
   '2002:7f00:1::', '2002:7f00::', '2002:c0a8:101::', '2002:ac10:fe01::',
   '2002:a9fe:a9fe::',
   // dotted-tail spellings of the same
   '2002:7f00:1::1.2.3.4', '2002:a9fe:a9fe::10.0.0.1', '64:ff9b::10.0.0.1',
-  // malformed quads stay fail-closed (pre-existing web-ui stance)
-  '999.999.999.999',
+  // malformed quads stay fail-closed (pre-existing web-ui stance; the parent's
+  // `unparseable input is blocked` vector)
+  '999.999.999.999', '999.1.1.1',
 ];
 
 // ── the parent's vectors web-ui got WRONG before #7367 (red first) ────────

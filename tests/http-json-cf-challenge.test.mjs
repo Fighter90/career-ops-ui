@@ -15,6 +15,8 @@ import assert from 'node:assert/strict';
 import {
   fetchJson,
   fetchText,
+  fetchResponse,
+  fetchTextFollowSameHost,
   fetchJsonWithRetry,
   fetchTextWithRetry,
   isCloudflareChallenge,
@@ -64,6 +66,42 @@ test('a plain non-2xx without the header carries cfMitigated: null and an unchan
   assert.equal(err.cfMitigated, null);
   assert.equal(isCloudflareChallenge(err), false);
   assert.doesNotMatch(err.message, /Cloudflare/);
+});
+
+// The parent's one error site serves every helper (fetchResponse included), so
+// the flag rides the sibling non-2xx paths of this module too — a challenge
+// seen through them is named, not read as a bare status.
+test('fetchResponse: a challenged 403 carries .cfMitigated and names the challenge', async () => {
+  const fake = async () => challengeResponse(403);
+  let err;
+  try { await fetchResponse(fake, 'https://x/home'); } catch (e) { err = e; }
+  assert.equal(err.status, 403, 'existing .status preserved');
+  assert.equal(err.cfMitigated, 'challenge');
+  assert.equal(isCloudflareChallenge(err), true);
+  assert.match(err.message, /HTTP 403 \(https:\/\/x\/home\) \(Cloudflare challenge, cf-mitigated: challenge\)/);
+  // ...and a plain 403 through the same helper is unchanged
+  try { await fetchResponse(async () => new Response('no', { status: 403 }), 'https://x/home'); } catch (e) { err = e; }
+  assert.equal(err.message, 'HTTP 403 (https://x/home)');
+  assert.equal(err.cfMitigated, null);
+});
+
+test('fetchTextFollowSameHost: a challenged 403 names the challenge and keeps .location/.retryAfter', async () => {
+  const fake = async () => new Response(challengePage, {
+    status: 403,
+    headers: { 'cf-mitigated': 'challenge', 'retry-after': '5' },
+  });
+  let err;
+  try { await fetchTextFollowSameHost(fake, 'https://x/jobs?q=1'); } catch (e) { err = e; }
+  assert.equal(err.status, 403);
+  assert.equal(err.cfMitigated, 'challenge');
+  assert.equal(isCloudflareChallenge(err), true);
+  assert.equal(err.retryAfter, '5', 'existing .retryAfter preserved');
+  assert.equal(err.location, null, 'existing .location preserved');
+  assert.match(err.message, /Cloudflare challenge, cf-mitigated: challenge/);
+  // ...and a plain 403 through the same helper is unchanged
+  try { await fetchTextFollowSameHost(async () => new Response('no', { status: 403 }), 'https://x/jobs?q=1'); } catch (e) { err = e; }
+  assert.equal(err.message, 'HTTP 403 (https://x/jobs?q=1)');
+  assert.equal(err.cfMitigated, null);
 });
 
 test('isCloudflareChallenge: the parent classification, ported verbatim', () => {
@@ -144,6 +182,57 @@ test('fetchTextWithRetry: a wrapped blocked-address verdict is NOT retried eithe
   };
   await assert.rejects(() => fetchTextWithRetry(fake, 'https://x/feed', { retries: 2, retryDelayMs: 0 }), TypeError);
   assert.equal(calls, 1);
+});
+
+// The code on its own — the parent's `blockedAddressError()` shape (code +
+// hostname + address, no web-ui `ssrfRefused` tag). The cases above pair the
+// code with the tag, which the base tree already honoured; this one is the
+// verdict carried by `err.code` ALONE, which fell through to the network-error
+// case and was retried.
+test('fetchJsonWithRetry: a blocked-address verdict carried by err.code ALONE is NOT retried', async () => {
+  let calls = 0;
+  const fake = async () => {
+    calls += 1;
+    throw Object.assign(
+      new Error('Refusing to connect to metadata.example: resolves to non-public address 169.254.169.254'),
+      { code: 'ECAREEROPS_BLOCKED_ADDRESS', hostname: 'metadata.example', address: '169.254.169.254' },
+    );
+  };
+  await assert.rejects(() => fetchJsonWithRetry(fake, 'https://x/api', { retries: 2, retryDelayMs: 0 }), /non-public address/);
+  assert.equal(calls, 1, `the verdict was retried (${calls} attempts)`);
+});
+
+test('fetchTextWithRetry: a blocked-address verdict carried by err.code ALONE is NOT retried either', async () => {
+  let calls = 0;
+  const fake = async () => {
+    calls += 1;
+    throw Object.assign(new Error('Refusing to connect'), { code: 'ECAREEROPS_BLOCKED_ADDRESS' });
+  };
+  await assert.rejects(() => fetchTextWithRetry(fake, 'https://x/feed', { retries: 2, retryDelayMs: 0 }), /Refusing/);
+  assert.equal(calls, 1, `the verdict was retried (${calls} attempts)`);
+});
+
+test('a status the server sent still outranks the code check (parent retry-policy)', async () => {
+  // The parent checks 429 / 5xx BEFORE the blocked-address code, so a response
+  // the server actually sent is still a transient failure. Its own control for
+  // the #7368 branch, ported: the check is scoped to status-less errors, like
+  // the pre-existing ssrfRefusal one.
+  for (const status of [429, 502]) {
+    let calls = 0;
+    const fake = async () => {
+      calls += 1;
+      throw Object.assign(new Error(`HTTP ${status}`), { status, code: 'ECAREEROPS_BLOCKED_ADDRESS' });
+    };
+    await assert.rejects(() => fetchJsonWithRetry(fake, 'https://x/api', { retries: 2, retryDelayMs: 0 }), /HTTP/);
+    assert.equal(calls, 3, `a ${status} the server sent was not retried (${calls} attempts)`);
+    calls = 0;
+    const wrapped = async () => {
+      calls += 1;
+      throw Object.assign(new Error(`HTTP ${status}`), { status, cause: { code: 'ECAREEROPS_BLOCKED_ADDRESS' } });
+    };
+    await assert.rejects(() => fetchTextWithRetry(wrapped, 'https://x/feed', { retries: 2, retryDelayMs: 0 }), /HTTP/);
+    assert.equal(calls, 3, `a ${status} wrapping the code was not retried (${calls} attempts)`);
+  }
 });
 
 test('a genuine network error without the verdict is still retried (the control)', async () => {

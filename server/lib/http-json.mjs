@@ -487,8 +487,12 @@ export async function fetchResponse(fetchImpl, url, opts = {}) {
   await guardResolvedHost(fetchImpl, url);
   const res = await fetchImpl(url, { method, headers: withPinnedEncoding(headers), body, signal, redirect });
   if (!res.ok) {
-    const err = new Error(`HTTP ${res.status} (${url})`);
+    // Same cf-mitigated read as loadJsonBoard (#7195): the parent's one error
+    // site serves every helper, so the flag rides this sibling too.
+    const cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
+    const err = new Error(`HTTP ${res.status} (${url})${challengeClause(cfMitigated)}`);
     err.status = res.status;
+    err.cfMitigated = cfMitigated;
     throw err;
   }
   const text = NULL_BODY_STATUSES.has(res.status) ? '' : await res.text();
@@ -622,9 +626,12 @@ export async function fetchJsonWithRetry(fetchImpl, url, opts = {}) {
       // transient failure: the same lookup resolves to the same private
       // address next time. The code arrives on the error itself for a literal
       // address (where it also carries ssrfRefused) and on `cause` when the
-      // blocked lookup is what the request failed on.
-      const blockedAddress = err?.code === 'ECAREEROPS_BLOCKED_ADDRESS'
-        || err?.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS';
+      // blocked lookup is what the request failed on. Scoped to status-less
+      // errors like the ssrfRefusal above: the parent checks 429 / 5xx first,
+      // so a status the server actually sent still outranks the code check.
+      const blockedAddress = status === undefined
+        && (err?.code === 'ECAREEROPS_BLOCKED_ADDRESS'
+          || err?.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS');
       // Transient = 429, any 5xx, or a network/timeout error (no HTTP status).
       // A permanent 4xx is not worth retrying — rethrow now.
       const transient = !redirectRefusal && !ssrfRefusal && !spentTimeout && !tooLarge
@@ -719,10 +726,14 @@ export async function fetchTextFollowSameHost(fetchImpl, url, opts = {}) {
       // the body is consumed or cancelled, and a redirect hop (followed or
       // refused) never reads it. FULL-R2 review finding 7.
       await res.body?.cancel?.().catch(() => {});
-      const err = new Error(`HTTP ${res.status} (${current})`);
+      // Same cf-mitigated read as loadTextBoard (#7195) — read on every non-ok
+      // response, a refused 3xx included, like the parent's one error site.
+      const cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
+      const err = new Error(`HTTP ${res.status} (${current})${challengeClause(cfMitigated)}`);
       err.status = res.status;
       err.location = location;
       err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+      err.cfMitigated = cfMitigated;
       let next = null;
       if (location && hop < maxRedirects) {
         try { next = new URL(location, current); } catch { next = null; }
@@ -741,10 +752,12 @@ export async function fetchTextFollowSameHost(fetchImpl, url, opts = {}) {
     }
     if (!res.ok) {
       await res.body?.cancel?.().catch(() => {}); // never read → release the socket (finding 7)
-      const err = new Error(`HTTP ${res.status} (${current})`);
+      const cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
+      const err = new Error(`HTTP ${res.status} (${current})${challengeClause(cfMitigated)}`);
       err.status = res.status;
       err.location = location;
       err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+      err.cfMitigated = cfMitigated;
       throw err;
     }
     return { status: res.status, url: res.url || current, text: await res.text() };
@@ -784,10 +797,12 @@ export async function fetchTextWithRetry(fetchImpl, url, opts = {}) {
       // Same spent-timeout rule as fetchJsonWithRetry (upstream #6132).
       const spentTimeout = spentRequestTimeout(err);
       // Cloudflare challenge (#7195) and blocked-address verdicts (#7368):
-      // deterministic — never retried (see fetchJsonWithRetry).
+      // deterministic — never retried (see fetchJsonWithRetry; the verdict is
+      // scoped to status-less errors there, a server status outranks it).
       const cfChallenge = isCloudflareChallenge(err);
-      const blockedAddress = err?.code === 'ECAREEROPS_BLOCKED_ADDRESS'
-        || err?.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS';
+      const blockedAddress = status === undefined
+        && (err?.code === 'ECAREEROPS_BLOCKED_ADDRESS'
+          || err?.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS');
       const transient = !redirectRefusal && !ssrfRefusal && !spentTimeout
         && !cfChallenge && !blockedAddress
         && (status === undefined || status === 429 || status >= 500);
