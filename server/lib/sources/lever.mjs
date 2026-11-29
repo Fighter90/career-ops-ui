@@ -90,7 +90,12 @@ export function leverSalary(j) {
   const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined);
   const minValue = num(range.min);
   const maxValue = num(range.max);
-  if (minValue === undefined && maxValue === undefined) return undefined;
+  // No usable bound, or no bound above 0 (E1, parent #7008/#7765). A
+  // { min: 0, max: 0 } range (seen live, 62 postings in a 576-board sample)
+  // is a placeholder, not a salary: rendered it read "0–0 USD", a range any
+  // salary filter minimum would reject. A 0 floor under a real maximum
+  // ("up to 150000") still counts.
+  if ((minValue ?? 0) <= 0 && (maxValue ?? 0) <= 0) return undefined;
   const annualizedMin = minValue !== undefined ? minValue * multiplier : undefined;
   const annualizedMax = maxValue !== undefined ? maxValue * multiplier : undefined;
   const resolvedMin = /** @type {number} */ (annualizedMin ?? annualizedMax);
@@ -136,6 +141,24 @@ export async function fetchLever(apiUrl, opts = {}) {
 // does not count as already saying Remote (upstream #6138).
 const REMOTE_WORD_RE = /(?<![\p{L}\p{M}\p{N}])remote(?![\p{L}\p{M}\p{N}])/iu;
 
+/**
+ * Lever's own workplace flag (`remote` | `hybrid` | `onsite`,
+ * case/whitespace-insensitive, `on-site` folded) mapped to the SPA's three
+ * values; undefined when the flag is absent, blank or unrecognized — the
+ * caller then falls back to the location-string inference. (E2, parent
+ * #7008/#6909; mirrors the parent's _workplace-type.mjs mapping.)
+ * @param {unknown} value
+ * @returns {'Remote' | 'Hybrid' | 'Onsite' | undefined}
+ */
+function workplaceFromFlag(value) {
+  if (typeof value !== 'string') return undefined;
+  const s = value.trim().toLowerCase();
+  if (s === 'remote') return 'Remote';
+  if (s === 'hybrid') return 'Hybrid';
+  if (s === 'onsite' || s === 'on-site') return 'Onsite';
+  return undefined;
+}
+
 function normalize(j) {
   const cats = j.categories || {};
   // Lever puts a SINGLE primary city in `location` and exposes the full set on
@@ -155,11 +178,23 @@ function normalize(j) {
   // Remote, so a filter that allows Remote drops it. Hybrid stays city-only:
   // the office is still the place. Append once, and skip when a segment
   // already says remote ("Remote — Europe") (upstream #6138).
-  const remote = typeof j.workplaceType === 'string' && j.workplaceType.trim().toLowerCase() === 'remote';
-  if (remote && !merged.some((m) => REMOTE_WORD_RE.test(m))) merged.push('Remote');
+  const workplaceFlag = workplaceFromFlag(j.workplaceType);
+  if (workplaceFlag === 'Remote' && !merged.some((m) => REMOTE_WORD_RE.test(m))) merged.push('Remote');
   const location = merged.join(' · ');
-  const isRemote = /remote|anywhere/i.test(location);
-  const isHybrid = /hybrid/i.test(primary);
+  // E2 (parent #7008/#6909): Lever's own flag is the truth about the place of
+  // work — a hybrid London posting used to be labelled 'Onsite' because the
+  // flag was ignored and the location string guessed. The location-string
+  // inference stays only as the fallback for a blank, unknown or absent flag.
+  let isRemote;
+  let workplaceType;
+  if (workplaceFlag) {
+    isRemote = workplaceFlag === 'Remote';
+    workplaceType = workplaceFlag;
+  } else {
+    isRemote = /remote|anywhere/i.test(location);
+    const isHybrid = /hybrid/i.test(primary);
+    workplaceType = isRemote ? 'Remote' : (isHybrid ? 'Hybrid' : 'Onsite');
+  }
   return {
     id: `lever-${j.id}`,
     title: j.text || '',
@@ -174,7 +209,7 @@ function normalize(j) {
     salary: salaryText(leverSalary(j)),
     location,
     isRemote,
-    workplaceType: isRemote ? 'Remote' : (isHybrid ? 'Hybrid' : 'Onsite'),
+    workplaceType,
     relocates: false,
     date: j.createdAt ? new Date(j.createdAt).toISOString() : '',
     snippet: cats.team || cats.department || '',
