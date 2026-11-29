@@ -23,6 +23,7 @@ const UA = 'career-ops-web-ui/1.0';
 const ALLOWED_GREENHOUSE_HOSTS = new Set([
   'boards-api.greenhouse.io',
   'boards.greenhouse.io',
+  'boards.eu.greenhouse.io',
   'job-boards.greenhouse.io',
   'job-boards.eu.greenhouse.io',
 ]);

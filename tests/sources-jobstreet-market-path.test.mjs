@@ -58,6 +58,7 @@ test('parseJobstreetItem: non-Indonesian markets get /job/<id>, with no /id/ loc
     ['https://www.seek.co.nz', '94036673', 'https://www.seek.co.nz/job/94036673'],
     ['https://sg.jobstreet.com', '94244276', 'https://sg.jobstreet.com/job/94244276'],
     ['https://my.jobstreet.com', '94244277', 'https://my.jobstreet.com/job/94244277'],
+    ['https://ph.jobstreet.com', '95991620', 'https://ph.jobstreet.com/job/95991620'],
     ['https://hk.jobsdb.com', '94244278', 'https://hk.jobsdb.com/job/94244278'],
   ];
   for (const [origin, id, expected] of cases) {

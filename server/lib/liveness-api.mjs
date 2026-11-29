@@ -92,13 +92,38 @@ function isSafeValue(v) {
 //
 // Parent parity, career-ops @ 4bc53fce (#4444): greenhouse-embedded,
 // SmartRecruiters active flag, Arbeitsagentur and We Work Remotely rungs.
+
+// Greenhouse's four board hosts — exactly the hosts that serve either
+// `/{board}/jobs/{id}` or `/embed/job_app?for={board}&token={id}`. Shared by
+// the greenhouse-embedded rung (which declines a board host it cannot read)
+// and the greenhouse rung (which reads the two board URL shapes on them).
+const GREENHOUSE_BOARD_HOSTS = new Set([
+  'boards.greenhouse.io',
+  'boards.eu.greenhouse.io',
+  'job-boards.greenhouse.io',
+  'job-boards.eu.greenhouse.io',
+]);
+
+// A SmartRecruiters posting URL carries the id as a UUID, or as the leading
+// alphanumeric run of the second path segment (the trailing title slug is
+// cosmetic — SmartRecruiters resolves the page by id alone).
+const SR_POSTING_PATH_RE = /^\/([^/]+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Za-z0-9]+)(?:-[^/]*)?\/?$/i;
+
 const ATS_PROVIDERS = [
   {
     id: 'greenhouse-embedded',
     // Company careers pages can expose only gh_jid, with no Greenhouse board.
     // The embed redirect supplies the board; a second per-job API request is
     // still required because even closed jobs can have an embed redirect.
+    // An already-redirected embed URL on a board host (`…/embed/job_app?token=N`,
+    // no `for`) is the same posting — read its token as the id and let the
+    // followEmbed supply the board. #7526
     match(u) {
+      if (GREENHOUSE_BOARD_HOSTS.has(u.hostname)) {
+        if (u.protocol !== 'https:' || !/^\/embed\/job_app\/?$/.test(u.pathname) || u.searchParams.has('for')) return null;
+        const id = u.searchParams.get('token');
+        return id && /^\d+$/.test(id) ? { id } : null;
+      }
       if (/(^|\.)greenhouse\.io$/.test(u.hostname)) return null;
       const id = u.searchParams.get('gh_jid');
       return id && /^\d+$/.test(id) ? { id } : null;
@@ -121,22 +146,29 @@ const ATS_PROVIDERS = [
   },
   {
     id: 'greenhouse',
-    // boards.greenhouse.io/{board}/jobs/{id} · job-boards[.eu].greenhouse.io/{board}/jobs/{id}
+    // boards[.eu].greenhouse.io and job-boards[.eu].greenhouse.io:
+    // /{board}/jobs/{id} or /embed/job_app?for={board}&token={id} (#7526).
     match(u) {
-      if (!/(^|\.)greenhouse\.io$/.test(u.hostname)) return null;
+      if (!GREENHOUSE_BOARD_HOSTS.has(u.hostname)) return null;
       const m = u.pathname.match(/^\/([^/]+)\/jobs\/(\d+)\/?$/);
-      return m ? { board: m[1], id: m[2] } : null;
+      if (m && m[1].toLowerCase() !== 'embed') return { board: m[1], id: m[2] };
+      if (!/^\/embed\/job_app\/?$/.test(u.pathname)) return null;
+      const board = u.searchParams.get('for');
+      const id = u.searchParams.get('token');
+      return board && !board.includes('/') && id && /^\d+$/.test(id) ? { board, id } : null;
     },
     api: ({ board, id }) => `https://boards-api.greenhouse.io/v1/boards/${board}/jobs/${id}`,
   },
   {
     id: 'lever',
-    // jobs.(eu.)?lever.co/{slug}/{id}
+    // jobs.(eu.)?lever.co/{slug}/{id}[/apply] — the /apply suffix is the same
+    // posting's apply tab (#7526), not a second id segment.
     match(u) {
       const host = u.hostname.match(/^jobs\.((?:eu\.)?lever\.co)$/);
       if (!host) return null;
-      const m = u.pathname.match(/^\/([^/]+)\/([^/?#]+)\/?$/);
-      return m ? { apiHost: `api.${host[1]}`, slug: m[1], id: m[2] } : null;
+      const m = u.pathname.match(/^\/([^/]+)\/([^/?#]+)(?:\/apply)?\/?$/);
+      if (!m || m[2].toLowerCase() === 'apply') return null;
+      return { apiHost: `api.${host[1]}`, slug: m[1], id: m[2] };
     },
     api: ({ apiHost, slug, id }) => `https://${apiHost}/v0/postings/${slug}/${id}`,
     // Lever's Confidential/Internal Postings feature explicitly excludes some
@@ -171,7 +203,10 @@ const ATS_PROVIDERS = [
   },
   {
     id: 'workday',
-    // {tenant}.{shard}.myworkdayjobs.com[/{xx-XX}]/{site}/job/{jobPath...}
+    // {tenant}.{shard}.myworkdayjobs.com[/{xx-XX}]/{site}/job/{jobPath...} or
+    // {shard}.myworkdaysite.com[/{xx-XX}]/recruiting/{tenant}/{site}/job/{jobPath...}
+    // (#7476) — the tenant lives in the PATH on myworkdaysite.com, and the
+    // source workday.mjs already emits such boards.
     // Workday's per-job CXS endpoint (`/wday/cxs/{tenant}/{site}/job/{jobPath}`)
     // is a genuinely PER-JOB API like Greenhouse/Lever — a 200 is itself proof
     // the posting is live; a garbage job id returns 404.
@@ -182,37 +217,63 @@ const ATS_PROVIDERS = [
     // single-segment SAFE_SEGMENT check other providers use directly) validates
     // it component-by-component.
     match(u) {
-      const m = `${u.hostname}${u.pathname}`.match(
+      const jobs = `${u.hostname}${u.pathname}`.match(
         /^([\w-]+)\.(wd[\w-]*)\.myworkdayjobs\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?([^/?#]+)\/job\/(.+?)\/?$/
       );
-      if (!m) return null;
-      const [, tenant, shard, site, rawPath] = m;
-      // The apply flow lives UNDER the posting (`…/job/<path>/apply`,
-      // `…/apply/autofillWithResume`); the CXS API knows the posting path only,
-      // so the suffix made it 404 — read as an authoritative "expired".
+      if (jobs) {
+        const [, tenant, shard, site, rawPath] = jobs;
+        // The apply flow lives UNDER the posting (`…/job/<path>/apply`,
+        // `…/apply/autofillWithResume`); the CXS API knows the posting path only,
+        // so the suffix made it 404 — read as an authoritative "expired".
+        const jobPath = rawPath.replace(/(?:^|\/)apply(?:\/.*)?$/i, '');
+        if (!jobPath) return null;
+        return { hostKind: 'jobs', tenant, shard, site, jobPath };
+      }
+      const siteMatch = `${u.hostname}${u.pathname}`.match(
+        /^(wd[\w-]*)\.myworkdaysite\.com\/(?:[a-z]{2}-[A-Z]{2}\/)?recruiting\/([\w-]+)\/([^/?#]+)\/job\/(.+?)\/?$/
+      );
+      if (!siteMatch) return null;
+      const [, shard, tenant, site, rawPath] = siteMatch;
+      // Same apply-flow suffix as the jobs host (web-ui adaptation: the parent
+      // has no equivalent here — the source of truth for the strip is this rung).
       const jobPath = rawPath.replace(/(?:^|\/)apply(?:\/.*)?$/i, '');
       if (!jobPath) return null;
-      return { tenant, shard, site, jobPath };
+      return { hostKind: 'site', tenant: tenant.toLowerCase(), shard, site, jobPath };
     },
-    api: ({ tenant, shard, site, jobPath }) =>
-      `https://${tenant}.${shard}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/job/${jobPath}`,
+    api: ({ hostKind, tenant, shard, site, jobPath }) => hostKind === 'site'
+      ? `https://${shard}.myworkdaysite.com/wday/cxs/${tenant}/${site}/job/${jobPath}`
+      : `https://${tenant}.${shard}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/job/${jobPath}`,
   },
   {
     id: 'smartrecruiters',
-    // jobs.smartrecruiters.com/{company}/{id}[-{title-slug}]. The public posting
-    // id is the leading alphanumeric run of the second path segment (the
-    // trailing title slug is cosmetic — SmartRecruiters resolves the page by id
-    // alone). The API answers 200 for a CLOSED posting too, so liveness is read
-    // from its `active` flag, never from status 200 alone (parent 4bc53fce).
+    // jobs.smartrecruiters.com/{company}/{id}[-{title-slug}] — the id is a UUID
+    // or the leading alphanumeric run of the second path segment (the trailing
+    // title slug is cosmetic — SmartRecruiters resolves the page by id alone).
+    // A UUID is kept whole (#7526) and lowercased: the API addresses a posting
+    // by its UUID as well, and `interpret` below matches either field. The API
+    // answers 200 for a CLOSED posting too, so liveness is read from its
+    // `active` flag, never from status 200 alone (parent 4bc53fce).
     match(u) {
       if (u.hostname !== 'jobs.smartrecruiters.com') return null;
-      const m = u.pathname.match(/^\/([^/]+)\/([A-Za-z0-9]+)(?:-[^/]*)?\/?$/);
-      return m ? { company: m[1], id: m[2] } : null;
+      const m = u.pathname.match(SR_POSTING_PATH_RE);
+      if (!m) return null;
+      const id = m[2].includes('-') ? m[2].toLowerCase() : m[2];
+      return { company: m[1], id };
     },
     api: ({ company, id }) => `https://api.smartrecruiters.com/v1/companies/${company}/postings/${id}`,
     api404Authoritative: false, // the API also uses 400 for unknown IDs
+    // web-ui adaptation: interpret receives the PARSED JSON body (safeGet
+    // returns text, not a Response with .json()).
     interpret(posting, { id }) {
-      if (String(posting?.id) !== id || typeof posting.active !== 'boolean') return null;
+      // A dash-bearing request id is a UUID: it may be echoed as the posting's
+      // `uuid` or as its `id`. Compare either, lowercased. A plain alphanumeric
+      // id must match `id` exactly.
+      const postingId = posting?.id == null ? '' : String(posting.id);
+      const postingUuid = posting?.uuid == null ? '' : String(posting.uuid);
+      const sameId = id.includes('-')
+        ? postingUuid.toLowerCase() === id || postingId.toLowerCase() === id
+        : postingId === id;
+      if (!sameId || typeof posting.active !== 'boolean') return null;
       return posting.active
         ? { result: 'active', code: 'smartrecruiters_api_active', reason: 'SmartRecruiters marks the posting active' }
         : { result: 'expired', code: 'smartrecruiters_api_inactive', reason: 'SmartRecruiters marks the posting inactive' };

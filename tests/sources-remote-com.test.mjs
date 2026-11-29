@@ -188,3 +188,62 @@ test('remote-com: fetch fails loud when the signal is already aborted, and propa
     /HTTP 404/,
   );
 });
+
+// ── pay → salary (C1, parent #7660) ──────────────────────────────────────────
+
+// `pay.rows` has one row per region; a posting with more than one row pays by
+// the candidate's region, which the source does not know, so only a single
+// row is read. The range is per year. parseRemoteJobs carries the structured
+// bounds; normalize (the fetch layer) renders them into the web-ui salary
+// STRING the client filter parses. Before this, normalize hard-coded
+// `salary: ''` and no Remote.com row could ever match the salary filter.
+test('remote-com: a single pay row yields the structured bounds (currency upper-cased)', () => {
+  const jobs = parseRemoteJobs({ jobs: [
+    row({ public_id: 'p1', pay: { rows: [{ code: null, min: 90000, max: 120000, currency: 'eur' }] } }),
+  ] });
+  assert.deepEqual(jobs[0].salary, { min: 90000, max: 120000, currency: 'EUR' });
+});
+
+test('remote-com: several pay rows, zero bounds, a missing or malformed currency and no pay give no salary', () => {
+  const jobs = parseRemoteJobs({ jobs: [
+    row({ public_id: 'p2', pay: { rows: [{ min: 90000, max: 120000, currency: 'EUR' }, { min: 70000, max: 80000, currency: 'EUR' }] } }),
+    row({ public_id: 'p3', pay: { rows: [{ min: 0, max: 0, currency: 'EUR' }] } }),
+    row({ public_id: 'p4', pay: { rows: [{ min: 90000, max: 120000 }] } }),
+    row({ public_id: 'p5', pay: null }),
+    row({ public_id: 'p6' }),
+  ] });
+  assert.deepEqual(jobs.map((j) => j.salary ?? null), [null, null, null, null, null]);
+});
+
+test('remote-com: a one-sided pay range fills the other bound', () => {
+  const jobs = parseRemoteJobs({ jobs: [
+    row({ public_id: 'p7', pay: { rows: [{ min: 100000, max: null, currency: 'USD' }] } }),
+    row({ public_id: 'p8', pay: { rows: [{ min: null, max: 130000, currency: 'USD' }] } }),
+  ] });
+  assert.deepEqual(jobs[0].salary, { min: 100000, max: 100000, currency: 'USD' });
+  assert.deepEqual(jobs[1].salary, { min: 130000, max: 130000, currency: 'USD' });
+});
+
+test('remote-com: boolean, array and object bounds give no salary and never throw; numeric strings read', () => {
+  const jobs = parseRemoteJobs({ jobs: [
+    row({ public_id: 'm1', pay: { rows: [{ min: true, max: false, currency: 'EUR' }] } }),
+    row({ public_id: 'm2', pay: { rows: [{ min: [5], max: {}, currency: 'EUR' }] } }),
+    row({ public_id: 'm3', pay: { rows: [{ min: { valueOf() { throw new Error('boom'); } }, max: Symbol('x'), currency: 'EUR' }] } }),
+    row({ public_id: 'm4', pay: { rows: [{ min: '90000', max: '120000', currency: 'EUR' }] } }),
+  ] });
+  assert.equal(jobs.length, 4);
+  assert.deepEqual(jobs.map((j) => j.salary ?? null), [null, null, null, { min: 90000, max: 120000, currency: 'EUR' }]);
+});
+
+test('remote-com: the salary renders as the filterable string through fetchRemoteCom', async () => {
+  const one = (pay) => ({ ok: true, status: 200, json: async () => ({ jobs: [row({ pay })] }) });
+  const full = await fetchRemoteCom(API_URL, { fetchImpl: async () => one({ rows: [{ min: 90000, max: 120000, currency: 'eur' }] }) });
+  assert.equal(full[0].salary, '90000–120000 EUR');
+  const sided = await fetchRemoteCom(API_URL, { fetchImpl: async () => one({ rows: [{ min: 100000, max: null, currency: 'USD' }] }) });
+  assert.equal(sided[0].salary, '100000–100000 USD');
+  const none = await fetchRemoteCom(API_URL, { fetchImpl: async () => one({ rows: [{ min: 90000, max: 120000 }, { min: 1, max: 2, currency: 'EUR' }] }) });
+  assert.equal(none[0].salary, '', 'several pay rows → no salary, not an empty-looking 0 range');
+  const absent = await fetchRemoteCom(API_URL, { fetchImpl: async () => one(undefined) });
+  assert.equal(absent[0].salary, '');
+  assert.equal(full[0].source, 'remote-com');
+});

@@ -35,11 +35,18 @@ const MAX_JOBS = 1000;
 const WIDGET_MARKER_RE = /matchElement|jobSearchCss|jobsContainer/;
 
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  // Linear tag strip (parent #7384): `[^>]*` followed by an OPTIONAL `>` never
+  // backtracks, while the plain `<[^>]*>` form re-scans from every `<` on a
+  // run of unclosed brackets (quadratic). Behavior is identical: a closed tag
+  // becomes a space, an unclosed `<` run stays text.
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /** Resolve the widget URL: explicit /widgets/jobs URLs pass through, any other
- * *.softgarden.io URL defaults to that tenant's German jobs widget. */
+ * *.softgarden.io URL defaults to that tenant's German jobs widget. An `http:`
+ * entry is UPGRADED to https, not refused (parent #7373) — the widget page is
+ * what the whole board is read from, so a plaintext portals.yml entry keeps
+ * working and stops being fetched in the clear. */
 export function resolveWidgetUrl(company) {
   const raw = String(company.api || company.careers_url || '').trim();
   let u;
@@ -48,7 +55,8 @@ export function resolveWidgetUrl(company) {
   } catch {
     return null;
   }
-  if (u.protocol !== 'https:') return null;
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  u.protocol = 'https:';
   const host = u.host.toLowerCase();
   if (host !== 'softgarden.io' && !host.endsWith('.softgarden.io')) return null;
   if (/\/widgets\/jobs\/?$/.test(u.pathname)) return `${u.origin}${u.pathname.replace(/\/$/, '')}`;
@@ -98,7 +106,13 @@ export function parseWidget(html, widgetUrl, companyName = 'softgarden') {
     let url;
     try {
       // hrefs are relative to the /{lang}/widgets/ path ("../../job/…").
-      url = new URL(decodeEntities(linkM[1]), widgetUrl).href;
+      const resolved = new URL(decodeEntities(linkM[1]), widgetUrl);
+      // The href comes from the page, and resolving it keeps an absolute scheme
+      // rather than prefixing the widget origin: `javascript:alert(1)//job/42`
+      // satisfies the /job/ match above and would become the posting URL
+      // verbatim (parent #7373). Only http(s) may reach the tracker.
+      if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') continue;
+      url = resolved.href;
     } catch {
       continue;
     }
