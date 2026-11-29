@@ -146,7 +146,7 @@ export function assertApplitrackUrl(url) {
  * @param {string} s
  */
 function text(s) {
-  return decodeEntities(String(s).replace(/<[^>]+>/g, ' '))
+  return decodeEntities(String(s).replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)))
     .replace(/�/g, '')
     .replace(/\s+/g, ' ')
     .trim();

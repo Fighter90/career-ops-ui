@@ -55,6 +55,7 @@
  */
 
 import { decodeEntities } from './html-entities.mjs';
+import { replaceScriptStyleBlocks } from './html-to-text.mjs';
 
 
 /**
@@ -175,12 +176,11 @@ const BLOCK_END_RE = /<\/(p|div|ul|ol|h[1-6]|tr|section|article|blockquote)\s*>/
 /** @param {string} html */
 function htmlToLines(html) {
   if (typeof html !== 'string' || !html) return '';
-  const stripped = decodeEntities(html)
-    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+  const stripped = replaceScriptStyleBlocks(decodeEntities(html), ' ')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<li[^>]*>/gi, '\n- ')
     .replace(BLOCK_END_RE, '\n')
-    .replace(/<[^>]+>/g, ' ');
+    .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag));
   return decodeEntities(stripped)
     .replace(/[ \t\u00a0]+/g, ' ')
     .replace(/ *\n */g, '\n')

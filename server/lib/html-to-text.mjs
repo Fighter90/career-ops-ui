@@ -118,21 +118,42 @@ export function htmlToText(content, { cap = DESCRIPTION_CAP } = {}) {
  * Exported for the sources that strip comments before tags (senjob, rexx,
  * telegram), which used to carry the lazy regex each.
  *
+ * `replacement` is the space a tag strip leaves behind by default; a
+ * line-oriented caller (cv-voice, where CV lines are the reported unit) passes
+ * its own, so a comment can never join two lines.
+ *
  * @param {string} text
+ * @param {string} [replacement]
  * @returns {string}
  */
-export function stripHtmlComments(text) {
+export function stripHtmlComments(text, replacement = ' ') {
+  const src = String(text ?? '');
   let out = '';
   let from = 0;
   for (;;) {
-    const start = text.indexOf('<!--', from);
+    const start = src.indexOf('<!--', from);
     if (start < 0) break;
-    const end = text.indexOf('-->', start + 4);
+    const end = src.indexOf('-->', start + 4);
     if (end < 0) break;
-    out += `${text.slice(from, start)} `;
+    out += src.slice(from, start) + replacement;
     from = end + 3;
   }
-  return from === 0 ? text : out + text.slice(from);
+  return from === 0 ? src : out + src.slice(from);
+}
+
+/**
+ * `/<[^>]+>/g` in linear time. That shortcut rescans the rest of the input
+ * from every `<`, so a run of unclosed `<` costs O(n²) — 40,000 of them took
+ * seconds per call. Here a match consumes the whole run once (an unclosed `<`
+ * is handed back unchanged) and the next `<` is never tried; every other match
+ * is the one the old pattern made, so the output is the same on every input.
+ *
+ * Exported for the sources and routes that stripped tags with the shortcut.
+ * @param {string} text
+ * @returns {string}
+ */
+export function stripTags(text) {
+  return String(text ?? '').replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag));
 }
 
 /**

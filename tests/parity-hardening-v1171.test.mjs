@@ -34,11 +34,22 @@ test('shell-out endpoints are rate-limited (followup ×2 + stats/patterns) and i
 
 test('add-entry extraction: fixed-point strip + residual [<>] sweep (order matters)', () => {
   const src = read('server', 'lib', 'routes', 'cv-studio.mjs');
-  const loop = src.indexOf("do { prev = text; text = text.replace(/<[^>]*>/g, ' '); }");
+  // The pin follows the strip, not a spelling. `/<[^>]*>/g` is quadratic on a
+  // run of unclosed `<` and the parent retired it for the linear
+  // `/<[^>]*(>?)/g` (career-ops #7384: providers/_html-to-text.mjs, kept out of
+  // every provider by the parent's tests/providers/linear-tag-strip.test.mjs).
+  // What this asserts is unchanged: a fixed-point loop, its eight-pass bound,
+  // and the [<>] sweep AFTER it — the sweep is what makes the bound safe.
+  const loop = src.indexOf('do {\n    prev = text;');
+  const strip = src.indexOf("text = text.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag));");
+  const bound = src.indexOf('} while (text !== prev && ++passes < 8);');
   const sweep = src.indexOf(".replace(/[<>]/g, ' ')");
   assert.ok(loop !== -1, 'fixed-point tag-strip loop missing');
+  assert.ok(strip !== -1, 'the tag strip is not the linear <[^>]*(>?) form');
+  assert.ok(strip > loop, 'the tag strip must run INSIDE the fixed-point loop');
+  assert.ok(bound > strip, 'the strip loop must keep its eight-pass bound');
   assert.ok(sweep !== -1, 'residual [<>] sweep missing');
-  assert.ok(sweep > loop, 'the [<>] sweep must run AFTER the strip loop — it is what makes the 8-pass bound safe');
+  assert.ok(sweep > bound, 'the [<>] sweep must run AFTER the strip loop — it is what makes the 8-pass bound safe');
 });
 
 test('sanitization semantics: no < or > survives pathological inputs', () => {

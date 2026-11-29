@@ -33,7 +33,7 @@
  */
 import { fetchJson, delay } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
-import { DESCRIPTION_CAP } from '../html-to-text.mjs';
+import { DESCRIPTION_CAP, replaceScriptStyleBlocks } from '../html-to-text.mjs';
 
 const SITE_ORIGIN = 'https://agentic-engineering-jobs.com';
 const API_BASE = `${SITE_ORIGIN}/api/v1`;
@@ -99,8 +99,8 @@ export function countryName(code) {
  */
 export function stripHtml(html) {
   if (typeof html !== 'string' || !html) return '';
-  const noMedia = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ');
-  return decodeEntities(noMedia.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  const noMedia = replaceScriptStyleBlocks(html, ' ');
+  return decodeEntities(noMedia.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**

@@ -78,7 +78,7 @@ const REMOTE_RE = /remote|anywhere|distributed|home\s*office/i;
 export const RADANCY_RESULTS_ENVELOPE_RE = /id=["']search-results["']/i;
 
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**

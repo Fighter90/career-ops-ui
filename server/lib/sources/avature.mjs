@@ -56,7 +56,7 @@ export function assertAvatureUrl(url) {
 
 /** Strip tags + collapse whitespace. @param {string} s */
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 // "Posted 02-May-2026" → ISO date `YYYY-MM-DD` (UTC). '' when absent/unparseable.

@@ -141,7 +141,7 @@ export function assertOraclecloudUrl(url, branded = null) {
 
 /** Strip tags + collapse whitespace. @param {string} s */
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 // NaN-safe Date.parse — `|| undefined` would also coerce a valid epoch 0.

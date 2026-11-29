@@ -26,6 +26,7 @@ import { closeDatesByUrl, closeDateForUrl } from '../posting-close.mjs';
 import { safeGet } from '../safe-fetch.mjs';
 import { withFileLock, atomicWrite } from '../file-lock.mjs';
 import { writeRateLimit } from '../rate-limit.mjs';
+import { replaceScriptStyleBlocks, stripTags } from '../html-to-text.mjs';
 
 const PREVIEW_TIMEOUT_MS = 15_000;
 const PREVIEW_MAX_BODY_BYTES = 8000;
@@ -183,10 +184,7 @@ export function registerPipelineRoutes(app) {
       if (r.status < 200 || r.status >= 300) {
         return res.json({ status: r.status, text: '(HTTP ' + r.status + ')' });
       }
-      const text = r.text
-        .replace(/<script[\s\S]*?<\/script>/gi, '')
-        .replace(/<style[\s\S]*?<\/style>/gi, '')
-        .replace(/<[^>]+>/g, ' ')
+      const text = stripTags(replaceScriptStyleBlocks(r.text, ''))
         .replace(/&[a-z]+;/gi, ' ')
         .replace(/[ \t]+/g, ' ')
         .replace(/\n\s*\n+/g, '\n\n')

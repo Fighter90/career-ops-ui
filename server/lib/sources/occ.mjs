@@ -126,7 +126,7 @@ export function assertOccUrl(url) {
  * @param {string} html
  */
 function text(html) {
-  return decodeEntities(String(html ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(String(html ?? '').replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**

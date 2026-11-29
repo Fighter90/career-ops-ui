@@ -27,6 +27,8 @@
  * backtracking a lazy regex would.
  */
 
+import { stripTags } from './html-to-text.mjs';
+
 /** Lowercase A-Z only: String#toLowerCase can change the length (U+0130), which would misalign indexOf offsets with the source. */
 export const asciiLower = (s) => String(s).replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32));
 
@@ -294,7 +296,7 @@ export function fromEmbeddedDescription(html) {
 function embeddedDescriptionCount(html) {
   const seen = new Set();
   for (const raw of embeddedDescriptionStrings(html)) {
-    if (wordCount(String(raw).replace(/<[^>]+>/g, ' ')) >= MIN_PAGE_JD_WORDS) seen.add(String(raw).replace(/\s+/g, ' ').trim());
+    if (wordCount(stripTags(String(raw))) >= MIN_PAGE_JD_WORDS) seen.add(String(raw).replace(/\s+/g, ' ').trim());
   }
   return seen.size;
 }

@@ -149,7 +149,7 @@ function toIsoDateFromSeconds(value) {
 /** Strip tags → decode entities → collapse whitespace. @param {unknown} html */
 function htmlToText(html) {
   if (typeof html !== 'string' || !html) return '';
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(html.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**

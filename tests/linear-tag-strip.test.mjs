@@ -260,8 +260,9 @@ test('the guard flags each retired spelling — and nothing else', () => {
   assert.deepEqual(hits(read('html-to-text.mjs')), []);
 });
 
-// The slice this issue (CAR-326) owns. It is green as soon as this change
-// lands; the repo-wide guard below it also waits for the other waves.
+// The slice this issue (CAR-326) owns. The repo-wide guard below it is the
+// deliverable's point: every module under server/lib is on a linear strip, so
+// a wave that lands later cannot reintroduce the quadratic shape anywhere.
 const WAVE3 = [
   'sources/remotli.mjs', 'sources/rheinmetall.mjs', 'sources/rss.mjs', 'sources/senjob.mjs',
   'sources/successfactors.mjs', 'sources/telegram.mjs', 'sources/rexx.mjs', 'sources/tkms.mjs',
