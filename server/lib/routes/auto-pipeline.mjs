@@ -58,6 +58,9 @@ import { llmRateLimit, writeRateLimit } from '../rate-limit.mjs';
 // the already-downloaded HTML when the visible text is chrome (#6604).
 import { cloudflareInterstitial } from '../liveness-core.mjs';
 import { jdFromPageHtml, pageTitle } from '../jd-parse.mjs';
+// CAR-285 (parent #7384, #7385) — the shared linear script/style and tag
+// strips; the lazy regexes stalled the event loop on a page of `<`.
+import { replaceScriptStyleBlocks, stripTags } from '../html-to-text.mjs';
 
 const FETCH_TIMEOUT_MS = 30_000;
 const FETCH_MAX_BODY_BYTES = 64 * 1024;
@@ -139,10 +142,11 @@ export function extractTelegramPostText(html) {
       // v1.248.6 — <br> is a LINE break (the «Компания: X» label and the role
       // line live on their own lines in real posts; a flat space glued the
       // whole post into one line and the line-anchored patterns never fired).
-      const t = raw.slice(start, i)
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/blockquote>/gi, '\n')
-        .replace(/<[^>]+>/g, ' ')
+      const t = stripTags(
+        raw.slice(start, i)
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/<\/blockquote>/gi, '\n'),
+      )
         .replace(/&#x([0-9a-f]+);/gi, (_, h) => { const n = parseInt(h, 16); return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' '; })
         .replace(/&#(\d+);/g, (_, d) => { const n = parseInt(d, 10); return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' '; })
         .replace(/&[a-z]+;/gi, ' ')
@@ -202,10 +206,11 @@ async function fetchJobDescription(url, signal) {
     // the model (#6713 shape). The interstitial is refused instead.
     const challenge = cloudflareInterstitial(pageTitle(r.text));
     if (challenge) return { ok: false, error: `Cloudflare ${challenge} — challenge page, not the posting (bot_challenge)` };
-    const text = r.text
-      .replace(/<script[\s\S]*?<\/script>/gi, '')
-      .replace(/<style[\s\S]*?<\/style>/gi, '')
-      .replace(/<[^>]+>/g, ' ')
+    // CAR-285 (parent #7384, #7385) — the script/style and tag strips run in
+    // linear time. The lazy block regexes and `/<[^>]+>/g` rescanned the rest
+    // of the page from every opener that had no closer: a 200 KB page of `<`
+    // (inside this route's 256 KB budget) blocked the event loop for a minute.
+    const text = stripTags(replaceScriptStyleBlocks(r.text, ''))
       .replace(/&[a-z]+;/gi, ' ')
       .replace(/[ \t]+/g, ' ')
       .replace(/\n\s*\n+/g, '\n\n')
