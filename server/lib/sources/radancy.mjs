@@ -529,7 +529,14 @@ export async function fetchRadancy(endpoint, opts = {}) {
           let rows;
           try {
             const json = await fetchJsonImpl(buildFragmentUrl(endpoint, page), { signal, redirect: 'error', headers: fragHeaders });
-            const frag = typeof json?.results === 'string' ? json.results : '';
+            // A STRING `results` — even one that parses to zero rows — is the only
+            // form the documented "no more jobs" signal takes. Anything else is a
+            // malformed page, not an empty one: coerced to '' it would end the
+            // walk as 'complete' and report a partly-read board as the whole one.
+            if (typeof json?.results !== 'string') {
+              throw new Error(`radancy: unexpected fragment response shape at page ${page} (results is not a string)`);
+            }
+            const frag = json.results;
             lastFragmentFull = countResultCards(frag) >= FRAGMENT_RECORDS_PER_PAGE;
             rows = frag ? parseResults(frag, origin, name) : [];
           } catch (err) {

@@ -16,7 +16,6 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 
 import {
   parseResults,
@@ -294,18 +293,29 @@ test('radancy: page-1 zero cards WITH the search-results container is a legitima
 });
 
 test('radancy: a mid-scan HTML failure keeps the partials and marks the board partial', async () => {
-  // A page-2 failure keeps page-1 rows and reports the board truncated
-  // (fetch-error), not as the whole board (server/lib/board-truncation.mjs).
+  // A page-2 failure keeps page-1 rows, still says why in the log, and reports
+  // the board truncated (fetch-error), not as the whole board
+  // (server/lib/board-truncation.mjs).
+  const warnings = [];
+  const real = console.warn;
+  console.warn = (m) => warnings.push(String(m));
   let htmlCalls = 0;
-  const jobs = await fetchRadancy('https://careers.munichre.com/en/search-jobs', {
-    fetchImpl: async (url) => {
-      if (String(url).includes('/results')) return textResponse('<html>fragment probe — json() throws</html>');
-      if (++htmlCalls === 1) return textResponse(MODERN_HTML);
-      throw new Error('HTTP 503 (?p=2)');
-    },
-    company: { name: 'Munich Re' },
-  });
+  let jobs;
+  try {
+    jobs = await fetchRadancy('https://careers.munichre.com/en/search-jobs', {
+      fetchImpl: async (url) => {
+        if (String(url).includes('/results')) return textResponse('<html>fragment probe — json() throws</html>');
+        if (++htmlCalls === 1) return textResponse(MODERN_HTML);
+        throw new Error('HTTP 503 (?p=2)');
+      },
+      company: { name: 'Munich Re' },
+    });
+  } finally {
+    console.warn = real;
+  }
   assert.equal(jobs.length, 2, 'page-2 failure keeps page-1 rows');
+  assert.match(warnings.join(' '), /radancy/);
+  assert.match(warnings.join(' '), /keeping partials|partial/i);
   assert.equal(jobs.truncated?.reason, 'fetch-error');
   assert.equal(jobs.truncated?.fetched, 2);
 });
@@ -735,6 +745,27 @@ test('radancy marks the board partial when a later fragment page fails', async (
   assert.equal(jobs.truncated?.fetched, 1);
 });
 
+test('radancy marks the board partial when a later fragment page is malformed', async () => {
+  // A real "no more jobs" page is still a STRING `results` (it can parse to
+  // zero rows); anything else is a malformed response, not a natural end. The
+  // pages after it were never read, so the board is fetch-error — reading it
+  // as an empty page would report a partly-read board as the whole one.
+  const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://m.example/en/search-jobs', {
+    fetchJson: async (u) => {
+      const page = Number(new URL(u).searchParams.get('CurrentPage'));
+      if (page === 2) return { results: { unexpected: 'shape' }, hasJobs: true };
+      return { results: `<section data-total-results="500" data-total-pages="5">${legacyRow(page * 10 + 1)}</section>`, hasJobs: true };
+    },
+    fetchImpl: async () => { throw new Error('unused'); },
+    company: { name: 'MalformedResults' },
+  }));
+  assert.equal(jobs.length, 1);
+  assert.ok(lines.some((m) => m.includes('unexpected fragment response shape')));
+  assert.ok(!lines.some((m) => /raise max_jobs\/max_pages/.test(m)));
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
+  assert.equal(jobs.truncated?.fetched, 1);
+});
+
 test('radancy leaves a naturally complete walk unmarked when max_jobs matches it exactly', async () => {
   const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://u.example/en/search-jobs', {
     fetchJson: async () => ({ results: `<section data-total-results="3" data-total-pages="1">${legacyRow(1)}${legacyRow(2)}${legacyRow(3)}</section>`, hasJobs: true }),
@@ -785,6 +816,22 @@ test('radancy leaves a short last HTML page at the max_pages boundary unmarked a
 test('radancy leaves an HTML walk that exactly fills max_jobs unmarked and silent', async () => {
   const { value: jobs, lines } = await htmlWalk({ max_jobs: 15 });
   assert.equal(jobs.length, 15);
+  assert.equal(jobs.truncated, undefined);
+  assert.deepEqual(lines, []);
+});
+
+test('radancy leaves an HTML walk that reached an empty page unmarked and silent', async () => {
+  // The walk's own natural end — the tenant ran out of rows — is COMPLETE: no
+  // mark and no cap warning.
+  let pages = 0;
+  const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://careers.munichre.com/en/search-jobs', {
+    fetchImpl: async (url) => (String(url).includes('/results')
+      ? textResponse('<html>fragment probe — json() throws</html>')
+      : (pages++, textResponse(walkPage(pages, pages <= 2 ? 15 : 0)))),
+    company: { name: 'NaturalEnd' },
+  }));
+  assert.equal(jobs.length, 30);
+  assert.equal(pages, 3); // stops on the first empty page
   assert.equal(jobs.truncated, undefined);
   assert.deepEqual(lines, []);
 });
