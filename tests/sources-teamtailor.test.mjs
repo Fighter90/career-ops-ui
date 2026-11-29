@@ -137,6 +137,49 @@ test('still appends "Remote" when a place name only contains the word', () => {
   assert.equal(remoteInName.location, 'Remoteville, Canada · Remote');
 });
 
+// The parent's own reference fixture (tests/providers/teamtailor.test.mjs),
+// unchanged: a hybrid posting with one place, a date and a branded-domain
+// link, and a fully remote one with neither a place nor a date.
+const PARENT_SAMPLE_XML = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<rss version="2.0" xmlns:tt="https://teamtailor.com/locations"><channel>',
+  '<title>Podimo</title>',
+  '<item>',
+  '  <title>Sales Director &amp; Lead</title>',
+  '  <link>https://careers.podimo.com/jobs/7950030-sales-director</link>',
+  '  <pubDate>Mon, 22 Jun 2026 13:45:57 +0200</pubDate>',
+  '  <remoteStatus>hybrid</remoteStatus>',
+  '  <tt:locations><tt:location><tt:city>Oslo</tt:city><tt:country>Norway</tt:country></tt:location></tt:locations>',
+  '</item>',
+  '<item>',
+  '  <title>Remote Engineer</title>',
+  '  <link>https://podimo.teamtailor.com/jobs/123-remote-engineer</link>',
+  '  <remoteStatus>fully</remoteStatus>',
+  '</item>',
+  '</channel></rss>',
+].join('\n');
+
+test('parent sample feed: one hybrid posting — its place, its date, a branded link, decoded entities', () => {
+  const [job] = parseTeamtailorFeed(PARENT_SAMPLE_XML, 'Podimo');
+  assert.equal(job.title, 'Sales Director & Lead');
+  assert.equal(job.company, 'Podimo');
+  assert.equal(job.url, 'https://careers.podimo.com/jobs/7950030-sales-director');
+  assert.equal(job.location, 'Oslo, Norway');
+  assert.equal(job.isRemote, false);
+  assert.equal(job.workplaceType, 'Onsite');
+  assert.equal(job.date, '2026-06-22');
+});
+
+test('a fully remote posting with no place at all is "Remote" (parent sample feed)', () => {
+  const jobs = parseTeamtailorFeed(PARENT_SAMPLE_XML, 'Podimo');
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs[1].title, 'Remote Engineer');
+  assert.equal(jobs[1].location, 'Remote');
+  assert.equal(jobs[1].isRemote, true);
+  assert.equal(jobs[1].workplaceType, 'Remote');
+  assert.equal(jobs[1].date, '', 'no pubDate → no date');
+});
+
 // ── fetch propagates the shape throw ─────────────────────────────────
 
 test('fetchTeamtailor: a challenge-page 200 throws instead of reading as an empty board', async () => {
@@ -190,6 +233,19 @@ test('walks ?offset= pages to the end of the feed (250 items), unmarked', async 
   assert.ok(log.every((r) => r.redirect === 'error'), "every page request carries redirect:'error'");
 });
 
+test('pauses 250 ms between pages — never before the first — and hands the pause the scan signal', async () => {
+  const pauses = [];
+  const controller = new AbortController();
+  const out = await fetchTeamtailor(FEED_URL, {
+    fetchImpl: serve(TOTAL, []),
+    company: { name: 'Acme' },
+    signal: controller.signal,
+    sleep: async (ms, signal) => { pauses.push([ms, signal]); },
+  });
+  assert.equal(out.length, TOTAL);
+  assert.deepEqual(pauses, [[250, controller.signal], [250, controller.signal]]);
+});
+
 test('ends on an empty page after an exact multiple of the page size (200 items, 3 requests)', async () => {
   const log = [];
   const out = await fetchWalk(serve(200, log));
@@ -232,6 +288,29 @@ test('at the hard ceiling the warning does not advise raising max_pages', async 
   assert.equal(warnings.length, 1);
   assert.doesNotMatch(warnings[0], /raise max_pages/);
   assert.match(warnings[0], /hard ceiling/);
+});
+
+test('an entry without max_pages stops at the default 20 pages', async () => {
+  let requests = 0;
+  const { out, warnings } = await quietly(() => fetchWalk(async (url) => {
+    requests += 1;
+    return { ok: true, status: 200, text: async () => feedOf(offsetOf(url), 100) }; // a board that never ends
+  }));
+  assert.equal(requests, 20);
+  assert.equal(out.length, 2000);
+  assert.equal(out.truncated?.reason, 'page-cap');
+  assert.ok(warnings.some((w) => /max_pages=20/.test(w)), JSON.stringify(warnings));
+});
+
+test('a max_pages that is not a positive integer falls back to the default ceiling', async () => {
+  for (const max_pages of [0, -3, 2.5, '5', null]) {
+    let requests = 0;
+    await quietly(() => fetchWalk(async (url) => {
+      requests += 1;
+      return { ok: true, status: 200, text: async () => feedOf(offsetOf(url), 100) };
+    }, { max_pages }));
+    assert.equal(requests, 20, `max_pages: ${JSON.stringify(max_pages)}`);
+  }
 });
 
 test('stops and marks offset-ignored when a full page repeats earlier postings', async () => {
