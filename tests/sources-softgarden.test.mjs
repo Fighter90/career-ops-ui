@@ -62,8 +62,54 @@ test('parseWidget stays a pure parser: non-string input is [] (the fetch layer o
   assert.deepEqual(parseWidget(undefined, WIDGET_URL, 'x'), []);
 });
 
-test('resolveWidgetUrl keeps rejecting off-host and non-https targets (regression guard)', () => {
+test('resolveWidgetUrl keeps rejecting off-host targets (regression guard)', () => {
   assert.equal(resolveWidgetUrl({ careers_url: 'https://evil.example.com/de/widgets/jobs' }), null);
-  assert.equal(resolveWidgetUrl({ careers_url: 'http://renk-group.softgarden.io/de/widgets/jobs' }), null);
   assert.equal(resolveWidgetUrl({ careers_url: 'https://softgarden.io.evil.test/de/widgets/jobs' }), null);
+});
+
+// ── parent #7373 ──────────────────────────────────────────────────────
+// G1: an `http:` board is UPGRADED to https, not refused — the widget page is
+// what the whole board is read from, and every sibling adapter treats its
+// board URL as https. Entries that were silently unmatched start working,
+// and stop being fetched in the clear.
+
+test('resolveWidgetUrl upgrades an http: board to https instead of refusing it (parent #7373)', () => {
+  assert.equal(
+    resolveWidgetUrl({ api: 'http://acme.softgarden.io/de/widgets/jobs' }),
+    'https://acme.softgarden.io/de/widgets/jobs',
+  );
+  assert.equal(
+    resolveWidgetUrl({ careers_url: 'http://renk-group.softgarden.io/en/vacancies' }),
+    'https://renk-group.softgarden.io/en/widgets/jobs',
+  );
+});
+
+// G2: a card href is page-controlled, and resolving it preserves an absolute
+// scheme — `javascript:alert(1)//job/42` still contains /job/ and satisfied
+// the /job/ match, becoming the posting URL verbatim. Only http(s) may reach
+// the tracker.
+test('parseWidget drops a non-http(s) href and keeps a relative one (parent #7373)', () => {
+  const card = (href) =>
+    `<div class="matchElement" id="job_id_7"><div class="matchValue title"><a href="${href}">Engineer</a></div></div>`;
+  const hostileRows = parseWidget(card('javascript:alert(1)//job/7/x'), WIDGET_URL);
+  const normalRows = parseWidget(card('../../job/7/x'), WIDGET_URL);
+  assert.equal(hostileRows.length, 0, 'a javascript: href must never become the posting URL');
+  assert.equal(normalRows.length, 1);
+  assert.match(normalRows[0].url, /^https:\/\//);
+});
+
+// G3: the tag strip in clean() is linear (parent #7384) — a run of unclosed
+// `<` used to send `<[^>]*>` into quadratic backtracking (n²/2 steps). The
+// behavior is identical; only the complexity changes, so this pins the
+// port with a time ceiling the old form cannot meet.
+test('clean() strips tags in linear time on a pathological unclosed-< input (parent #7384)', () => {
+  const hugeTitle = '<'.repeat(40_000);
+  const page =
+    `<div class="matchElement" id="job_id_9"><div class="matchValue title">` +
+    `<a href="../../job/9/x">${hugeTitle}</a></div></div>`;
+  const started = performance.now();
+  const rows = parseWidget(page, WIDGET_URL);
+  const elapsed = performance.now() - started;
+  assert.equal(rows.length, 1);
+  assert.ok(elapsed < 2000, `a 40k-char unclosed-< title took ${elapsed.toFixed(0)} ms — the quadratic strip is back`);
 });

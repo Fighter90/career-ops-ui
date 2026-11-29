@@ -1,10 +1,14 @@
 /**
- * Greenhouse embed boards — careers_url → boards-api slug (parent 3e028d9).
+ * Greenhouse embed boards — careers_url → boards-api slug (parent 3e028d9,
+ * extended by parent #7776).
  *
  * An embed board (`…greenhouse.io/embed/job_board?for=<slug>`) carries the
  * board token in `?for=`; the path segment is literally `embed`, which names no
  * board. `?for=` is honoured ONLY on a genuine Greenhouse host — on any other
  * site it is an unrelated param and must not select another company's board.
+ * Parent #7776 adds the EU legacy embed host (boards.eu.greenhouse.io),
+ * case-insensitive `embed` matching, a trimmed `?for=` value, and plain http:
+ * on the job-boards hosts for the fallback (legacy hosts still need https).
  * CI-isolated: pure URL parsing, no network, no parent checkout.
  */
 import { test } from 'node:test';
@@ -43,11 +47,42 @@ test('?for= on a non-Greenhouse host never selects a board', () => {
   }
 });
 
-test('"embed" itself is never a slug; plain-HTTP or junk ?for= is refused', () => {
+test('"embed" itself is never a slug; junk ?for= is refused, plain-HTTP legacy embeds stay refused', () => {
   assert.equal(ep('https://job-boards.greenhouse.io/embed/job_board'), null);
   assert.equal(ep('https://job-boards.greenhouse.io/embed/job_board?for=embed'), null);
-  assert.equal(ep('http://job-boards.greenhouse.io/embed/job_board?for=stripe'), null);
+  // parent #7776 G7: http is accepted on the job-boards hosts for the ?for=
+  // fallback (the API call is https either way); the legacy boards[.eu] hosts
+  // still require https.
+  assert.equal(ep('http://job-boards.greenhouse.io/embed/job_board?for=stripe'), API('stripe'));
+  assert.equal(ep('http://boards.greenhouse.io/embed/job_board?for=acme'), null);
+  assert.equal(ep('http://boards.eu.greenhouse.io/embed/job_board?for=euco'), null);
   assert.equal(ep('https://job-boards.greenhouse.io/embed/job_board?for=../../x'), null);
+});
+
+// ── parent #7776 (EU legacy embed boards + embed hygiene) ─────────────
+
+test('EU legacy embed URLs resolve: boards.eu.greenhouse.io reads ?for= (parent #7776)', () => {
+  assert.equal(ep('https://boards.eu.greenhouse.io/embed/job_board?for=euco'), API('euco'));
+  assert.equal(ep('https://boards.eu.greenhouse.io/embed/job_app?for=euco&token=12345'), API('euco'));
+  assert.equal(greenhouseAdapter.matches({ name: 'EuCo', careers_url: 'https://boards.eu.greenhouse.io/embed/job_board?for=euco' }), true);
+});
+
+test('embed is matched case-insensitively, in the ?for= fallback and the refusal', () => {
+  // A case-variant /embed path must fall back to ?for=, not become the slug.
+  assert.equal(ep('https://boards.greenhouse.io/EMBED/job_board?for=acme'), API('acme'));
+  // …and ?for=EMBED is still refused — the token "EMBED" names no board.
+  assert.equal(ep('https://job-boards.greenhouse.io/embed/job_board?for=EMBED'), null);
+});
+
+test('the ?for= value is trimmed of surrounding whitespace (parent #7776)', () => {
+  assert.equal(ep('https://job-boards.greenhouse.io/embed/job_board?for=%20acme'), API('acme'));
+  assert.equal(ep('https://job-boards.greenhouse.io/embed/job_board?for=%20%20'), null);
+});
+
+test('the source allowlist carries boards.eu.greenhouse.io (parent #7776 G3)', async () => {
+  const { assertGreenhouseUrl } = await import('../server/lib/sources/greenhouse.mjs');
+  assert.doesNotThrow(() => assertGreenhouseUrl('https://boards.eu.greenhouse.io/embed/job_board?for=euco'));
+  assert.throws(() => assertGreenhouseUrl('https://boards.eu.greenhouse.io.evil.test/x'), /untrusted hostname/);
 });
 
 test('regular job-boards URLs are unchanged', () => {
