@@ -432,8 +432,11 @@ export function parseKulaFeed(xml, slug, companyName = '', opts = {}) {
     if (postedAt !== undefined && (agg.postedAt === undefined || postedAt < agg.postedAt)) agg.postedAt = postedAt;
     if (!agg.description && desc) {
       // CDATA unwrapped in place (a body split into several sections to escape
-      // `]]>` rejoins), then the shared two-pass decode + strip.
-      agg.description = htmlToText(desc[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'));
+      // `]]>` rejoins), then the shared two-pass decode + strip. Kept whole
+      // (`cap: Infinity`, as the parent does): the scan's content_filter and
+      // years_min read the END of a JD too, so the shared 4000-char default
+      // would silently drop a posting whose gating line sits past it.
+      agg.description = htmlToText(desc[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'), { cap: Infinity });
     }
     const workplace = tagText(metaBlock, 'job:workplace').toUpperCase();
     if (workplace) agg.workplaces.add(workplace);

@@ -250,6 +250,21 @@ test('kula: the CDATA description is unwrapped to plain text with entities decod
   assert.equal(row.snippet, '');
 });
 
+test('kula: a long JD is kept whole — the content and years_min filters read its end', () => {
+  // The parent keeps the description uncapped for exactly this reason: a
+  // requirement stated past the shared 4000-char default would be invisible to
+  // content_filter / years_min, silently dropping a posting the parent keeps.
+  const filler = 'Requirement line. '.repeat(400);
+  const rows = parseKulaFeed(feed([item({
+    title: 'Long JD',
+    link: 'https://careers.kula.ai/acme/920',
+    description: `<p>${filler}</p><p>Must have 8+ years of Rust.</p>`,
+  })]), 'acme', 'Acme');
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].description.length > 4000, `description kept whole, got ${rows[0].description.length} chars`);
+  assert.ok(rows[0].description.endsWith('Must have 8+ years of Rust.'), 'the tail of the JD survives');
+});
+
 test('kula: the salary envelope spans a posting\'s office items; an HOURLY range is annualized', () => {
   const jobs = byUrl(parseKulaFeed(PER_OFFICE, 'acme', 'Acme'));
   assert.equal(jobs['https://careers.kula.ai/acme/101'].salary, '150000–200000 USD');
