@@ -27,6 +27,10 @@
  * backtracking a lazy regex would.
  */
 
+// CAR-285 (parent #7385) — the shared linear tag strip; the local
+// `/<[^>]+>/g` in embeddedDescriptionCount() was quadratic on unclosed `<`.
+import { stripTags } from './html-to-text.mjs';
+
 /** Lowercase A-Z only: String#toLowerCase can change the length (U+0130), which would misalign indexOf offsets with the source. */
 export const asciiLower = (s) => String(s).replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32));
 
@@ -294,7 +298,10 @@ export function fromEmbeddedDescription(html) {
 function embeddedDescriptionCount(html) {
   const seen = new Set();
   for (const raw of embeddedDescriptionStrings(html)) {
-    if (wordCount(String(raw).replace(/<[^>]+>/g, ' ')) >= MIN_PAGE_JD_WORDS) seen.add(String(raw).replace(/\s+/g, ' ').trim());
+    // CAR-285 (parent #7385) — `/<[^>]+>/g` rescanned the rest of the string
+    // from every `<` that never closed: 40 000 `<` took 4.8 s. stripTags()
+    // consumes such a run once and keeps it, with the same output.
+    if (wordCount(stripTags(String(raw))) >= MIN_PAGE_JD_WORDS) seen.add(String(raw).replace(/\s+/g, ' ').trim());
   }
   return seen.size;
 }

@@ -25,6 +25,10 @@
  *     (the candidate) decides.
  */
 
+// CAR-285 (parent #7384) — the shared linear comment strip; the local lazy
+// `/<!--[\s\S]*?-->/g` was quadratic on text with many unmatched openers.
+import { stripHtmlComments } from './html-to-text.mjs';
+
 export const BANNED_PHRASES = [
   'passionate about',
   'results-oriented',
@@ -106,10 +110,13 @@ function stripHeadBlocks(s) {
  * @returns {string[]}
  */
 function linesOf(text) {
-  let out = stripHeadBlocks(String(text ?? ''))
-    // The <head> is not printed. Its <title> carries the template's own
-    // "Name — CV" separator, which the candidate never wrote.
-    .replace(/<!--[\s\S]*?-->/g, '\n')
+  // The <head> is not printed. Its <title> carries the template's own
+  // "Name — CV" separator, which the candidate never wrote.
+  // CAR-285 (parent #7384) — stripHtmlComments is a linear indexOf walk; the
+  // lazy `/<!--[\s\S]*?-->/g` rescanned to the end from every unmatched
+  // opener. The replacement stays a line break: CV lines are the unit the lint
+  // reports and highlights, so a comment must not join two of them.
+  let out = stripHtmlComments(stripHeadBlocks(String(text ?? '')), '\n')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(?:p|li|h\d|div|tr|section|article)>/gi, '\n');
   let prev;
