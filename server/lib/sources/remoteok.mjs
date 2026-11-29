@@ -91,6 +91,44 @@ function djb2(str) {
   return (h >>> 0).toString(36);
 }
 
+// K1 (parent #7605) — the feed serves some rows with UTF-8 bytes exposed as
+// Latin-1 code points ("München" arrives as "MÃ¼nchen"): mojibake in titles,
+// companies, locations and descriptions.
+const utf8Decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+/**
+ * Repair feed text whose UTF-8 bytes arrived decoded as Latin-1 code points.
+ * The heuristic: the value must contain at least one lead/continuation pair
+ * shape ([\u00c2-\u00f4][\u0080-\u00bf]) and nothing above U+00FF; a value
+ * that fails the strict re-decode (genuine Latin-1 content elsewhere in the
+ * string) or already carries multibyte Unicode is returned as is.
+ * @param {unknown} value
+ * @returns {unknown}
+ */
+function repairFeedText(value) {
+  if (typeof value !== 'string') return value;
+  if (!/[\u00c2-\u00f4][\u0080-\u00bf]/u.test(value) || /[^\u0000-\u00ff]/u.test(value)) return value;
+  try {
+    return utf8Decoder.decode(Buffer.from(value, 'latin1'));
+  } catch {
+    return value;
+  }
+}
+
+/**
+ * A salary bound, or undefined. Only a number or a numeric string counts; a
+ * boolean, array or object gives no value (and is never Number()-coerced, so
+ * a throwing valueOf cannot drop the whole fetch). The feed gives 0 when the
+ * poster gave no salary, and 0 is no value. (K2, parent #7660)
+ * @param {unknown} value
+ * @returns {number | undefined}
+ */
+function salaryBound(value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
 /**
  * Fetch + normalize the RemoteOK public feed.
  * @param {string} feedUrl
@@ -113,29 +151,42 @@ export async function fetchRemoteOk(feedUrl = FEED_URL, opts = {}) {
     .filter((j) => j && typeof j === 'object'
       && typeof j.position === 'string' && j.position.trim() !== ''
       && isTrustedJobUrl(j.url))
-    .map((j) => normalize(j));
+    .map((j) => normalize(j))
+    // A row whose repaired title is empty carries nothing to scan (#7605).
+    .filter((job) => job.title !== '');
 }
 
 function normalize(j) {
   const url = j.url.trim();
   const native = j.id != null ? String(j.id) : (j.slug || djb2(url));
+  // K1 (parent #7605): the four free-text fields are repaired BEFORE the
+  // trim/strip, so a mojibake nbsp inside the HTML still becomes one space.
   // Every row carries the posting's HTML in `description`, so it costs no
   // request. The en-scanner's content_filter (`j.description ?? j.snippet`)
   // and the years_min reader match on it; empty/garbage → '' (the "no signal"
   // path both handle). (parent #6565)
+  // K2 (parent #7660): `salary_min` / `salary_max` are USD per year, and 0
+  // when the poster gave none; a one-sided range fills the other bound, as
+  // leverSalary does. The web-ui row carries the display string the client
+  // salary filter parses.
+  const lo = salaryBound(j.salary_min);
+  const hi = salaryBound(j.salary_max);
+  const salary = lo !== undefined || hi !== undefined
+    ? `${Math.min(lo ?? hi, hi ?? lo)}–${Math.max(lo ?? hi, hi ?? lo)} USD`
+    : '';
   return {
     id: `remoteok-${native}`,
-    title: j.position.trim(),
-    company: typeof j.company === 'string' ? j.company.trim() : '',
+    title: repairFeedText(j.position).trim(),
+    company: typeof j.company === 'string' ? repairFeedText(j.company).trim() : '',
     url,
-    salary: '',
-    location: typeof j.location === 'string' ? j.location.trim() : '',
+    salary,
+    location: typeof j.location === 'string' ? repairFeedText(j.location).trim() : '',
     isRemote: true,
     workplaceType: 'Remote',
     relocates: false,
     date: toIsoDate(j.date),
     snippet: '',
-    description: htmlToText(j.description),
+    description: htmlToText(repairFeedText(j.description)),
     source: 'remoteok',
   };
 }
