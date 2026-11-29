@@ -227,6 +227,40 @@ export function baselineBump(conventions, version, count, date) {
   return conventions.replace(curRe, curLine + '\n' + prevLine);
 }
 
+// currentBaselineCount — the unit count CONVENTIONS names as current, i.e. the number
+// a release moves. Null when the line is absent: never a guess.
+export function currentBaselineCount(conventions) {
+  const m = conventions.match(/Current count as of \*\*v[\d.]+\*\*: \*\*(\d+)\*\*/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+// repoStateRecord — the release manager's PROJECT-CONTEXT repo-state record. The
+// no-blanket-version-sweep grader reads every "<prev> → <count> tests" arrow in that
+// file, newest first: the newest record must START where the next one ended (a
+// continuous chain) and END at the CONVENTIONS baseline. v1.271.18 (CAR-283) shipped
+// a record with no arrow at all — the chain ended at 8563 while CONVENTIONS had moved
+// to 8614, main went red at the release commit, and the tag waited on a manual docs
+// push. prev is the end of the first arrow from the head record on: the head's own
+// end, or — when the head record is arrowless, as v1.271.18's was — the next
+// record's end, which is where the chain the grader sees actually starts. Without any
+// arrow the CONVENTIONS baseline (fallbackPrev) starts the chain; with neither, the
+// record is written without an arrow and the pre-push evals stop the release.
+export function repoStateRecord(context, { version, count, date, note, fallbackPrev = null }) {
+  if (count === null || count === undefined) return context;
+  const headRe = /> \*\*Repo state\.\*\* v[\d.]+ \(/;
+  const head = context.match(headRe);
+  if (!head) return context;
+  let prev = fallbackPrev;
+  const arrow = context.slice(head.index).match(/(\d+) → (\d+) tests/);
+  if (arrow) prev = parseInt(arrow[2], 10);
+  // The note is free text from the issue title: one line, and its arrows (a title may
+  // read "cap 100 → 300") must not read as chain records.
+  const text = String(note ?? '').replace(/\s+/g, ' ').replace(/→/g, '->').trim();
+  const chain = prev === null ? '' : `${prev} → ${count} tests: `;
+  const body = `**${version}**${text ? ` — ${text}` : ''}; the baseline and chain live in docs/sdd/CONVENTIONS.md`;
+  return context.replace(headRe, `> **Repo state.** ${version} (${date} — ${chain}${body}) (\n> previous state: `);
+}
+
 // rotateReadmeRelease — the release manager's README banner + badge rotation.
 // The banner block at the top of every README*.md carries the lead (the
 // `> **🆕 …` line) and the trail (the next `> **… vX.Y.Z …**` blockquote line —
@@ -567,19 +601,21 @@ async function main() {
         // Baselines: the no-blanket-version-sweep grader reds every release
         // commit whose SDD baselines still name the previous version (the
         // v1.271.9/v1.271.10 class). Bump CONVENTIONS from the gated tree's
-        // own count; PROJECT-CONTEXT's repo-state line names the version too.
+        // own count; PROJECT-CONTEXT's repo-state record carries the same count
+        // as the end of its chain arrow (v1.271.18 shipped without one — CAR-283).
         const testCount = captureTestCount(gatesOutput);
         if (testCount !== null) {
           const today2 = new Date().toISOString().slice(0, 10);
           const convPath = resolve(ROOT, 'docs/sdd/CONVENTIONS.md');
           try {
-            writeFileSync(convPath, baselineBump(readFileSync(convPath, 'utf8'), `v${ver}`, testCount, today2));
+            const conventions = readFileSync(convPath, 'utf8');
+            const prevCount = currentBaselineCount(conventions);
+            writeFileSync(convPath, baselineBump(conventions, `v${ver}`, testCount, today2));
             const pcPath = resolve(ROOT, '.claude/PROJECT-CONTEXT.md');
-            const pc = readFileSync(pcPath, 'utf8');
-            const pcRe = /> \*\*Repo state\.\*\* v[\d.]+ \(/;
-            if (pcRe.test(pc)) {
-              writeFileSync(pcPath, pc.replace(pcRe, `> **Repo state.** v${ver} (${today2} — the swarm release shipped this version; the baseline and chain live in docs/sdd/CONVENTIONS.md) (\n> previous state: `));
-            }
+            writeFileSync(pcPath, repoStateRecord(readFileSync(pcPath, 'utf8'), {
+              version: `v${ver}`, count: testCount, date: today2, fallbackPrev: prevCount,
+              note: `${issue.title}, shipped by the agent swarm`,
+            }));
           } catch (err) {
             log(`  (baseline bump skipped: ${err && err.code === 'ENOENT' ? 'file absent' : 'write failure'})`);
           }
@@ -635,8 +671,21 @@ async function main() {
         // and the next cycle aborted on "working tree is not clean". HEAD is detached at
         // origin/main here, so the push is HEAD → main — `git push origin main` pushed the
         // stale local branch and the release commit never left the machine (CAR-281).
-        const relCommit = await sh(`git add CHANGELOG.md CHANGELOG.*.md README.md README.*.md qa/ package.json package-lock.json docs/sdd/CONVENTIONS.md .claude/PROJECT-CONTEXT.md && git commit -q -m ${JSON.stringify(`release: v${ver} (swarm ${issue.identifier})`)} && git push origin HEAD:refs/heads/main`, { timeoutMs: 300_000 });
+        const relCommit = await sh(`git add CHANGELOG.md CHANGELOG.*.md README.md README.*.md qa/ package.json package-lock.json docs/sdd/CONVENTIONS.md .claude/PROJECT-CONTEXT.md && git commit -q -m ${JSON.stringify(`release: v${ver} (swarm ${issue.identifier})`)}`, { timeoutMs: 300_000 });
         if (relCommit.code !== 0) throw new Error(`release commit failed: ${short(relCommit.all)}`);
+        // The release commit is graded before it reaches main. CI runs the repo-state
+        // evals on every push, but the swarm's own gates (npm run test:ci) do not — so
+        // v1.271.18 went to main with a broken test-count chain, turned it red, and the
+        // tag waited on a manual docs push (CAR-283). This is the command CI runs, on
+        // the committed tree; a red grade leaves the commit local.
+        const evals = await sh('node evals/workflow/run.mjs', { timeoutMs: 10 * 60_000 });
+        if (evals.code !== 0) {
+          const red = evals.all.split('\n').filter((l) => l.includes('✗')).join(' | ');
+          throw new Error(`release evals are red — the release commit stays local: ${short(red || evals.all, 1500)}`);
+        }
+        log(`  release evals: ${short(evals.out.split('\n').filter((l) => /pass · \d+ fail/.test(l)).pop() || 'green', 80)}`);
+        const relPush = await sh('git push origin HEAD:refs/heads/main', { timeoutMs: 300_000 });
+        if (relPush.code !== 0) throw new Error(`release push failed: ${short(relPush.all)}`);
         // The release commit's own CI run — by sha, never "the latest run" — is the gate
         // before the tag: a red main is not released.
         const relSha = (await sh('git rev-parse HEAD')).out.trim();
