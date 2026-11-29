@@ -57,7 +57,7 @@ import { llmRateLimit, writeRateLimit } from '../rate-limit.mjs';
 // title (#6798), and a script-rendered JD (JSON-LD JobPosting) is rescued from
 // the already-downloaded HTML when the visible text is chrome (#6604).
 import { cloudflareInterstitial } from '../liveness-core.mjs';
-import { jdFromPageHtml, pageTitle } from '../jd-parse.mjs';
+import { jdFromPageHtml, pageTitle, asciiLower } from '../jd-parse.mjs';
 // CAR-285 (parent #7384, #7385) — the shared linear script/style and tag
 // strips; the lazy regexes stalled the event loop on a page of `<`.
 import { replaceScriptStyleBlocks, stripTags } from '../html-to-text.mjs';
@@ -126,10 +126,10 @@ export function telegramEmbedUrl(url) {
 /** Pull the post text out of the embed widget HTML (tag-stripped). */
 export function extractTelegramPostText(html) {
   const raw = String(html || '');
-  const open = raw.match(/<div[^>]*class="[^"]*tgme_widget_message_text[^"]*"[^>]*>/i);
+  const open = telegramWidgetOpen(raw);
   if (open) {
     // Walk forward with a div-depth counter — the widget div can nest quotes.
-    const start = raw.indexOf(open[0]) + open[0].length;
+    const start = open.end;
     let depth = 1, i = start;
     const re = /<\/?div\b/gi;
     re.lastIndex = start;
@@ -156,9 +156,90 @@ export function extractTelegramPostText(html) {
       if (t) return t;
     }
   }
-  const og = raw.match(/<meta[^>]+property="og:description"[^>]+content="([^"]*)"/i);
-  if (og && og[1].trim()) return og[1].trim().replace(/&[a-z]+;/gi, ' ');
+  const og = ogDescriptionFromMeta(raw);
+  if (og && og.trim()) return og.trim().replace(/&[a-z]+;/gi, ' ');
   return '';
+}
+
+const WIDGET_CLASS = 'tgme_widget_message_text';
+const OG_PROPERTY = 'property="og:description"';
+const OG_CONTENT = 'content="';
+
+/**
+ * The Telegram widget's opening `<div … class="…tgme_widget_message_text…" …>`
+ * tag, found in linear time, as `{ start, end }` with `end` just past the `>`.
+ *
+ * `/<div[^>]*class="[^"]*tgme_widget_message_text[^"]*"[^>]*>/i` is the same
+ * `[^>]*`-then-require-a-`>` shape as the `<title>` reader the parent fixed
+ * (#7384): on a page of `<div` openers with no `>`, which this route's 256 KB
+ * body budget admits, every opener rescanned the rest of the page — 20 000 of
+ * them took 6.9 s. A match cannot cross a `>`, so a candidate is decided
+ * inside its own `>`-closed chunk, and a chunk without the class attribute
+ * ends the search for every later `<div` of that chunk (each would see the
+ * same suffix).
+ * @param {string} raw
+ * @returns {{ start: number, end: number } | null}
+ */
+function telegramWidgetOpen(raw) {
+  const lower = asciiLower(raw);
+  let from = 0;
+  for (;;) {
+    const lt = lower.indexOf('<div', from);
+    if (lt === -1) return null;
+    const gt = raw.indexOf('>', lt + 4);
+    if (gt === -1) return null; // no `>` from here on: no opener can match
+    for (let c = lower.indexOf('class="', lt + 4); c !== -1 && c < gt; c = lower.indexOf('class="', c + 1)) {
+      const q = raw.indexOf('"', c + 7);
+      if (q === -1 || q > gt) continue; // the value closes outside this tag
+      if (lower.slice(c + 7, q).includes(WIDGET_CLASS)) return { start: lt, end: gt + 1 };
+    }
+    from = gt + 1;
+  }
+}
+
+/**
+ * The `content` value of the page's `og:description` meta tag, or null.
+ *
+ * `/<meta[^>]+property="og:description"[^>]+content="([^"]*)"/i` stalls the
+ * same way (20 000 `<meta` openers with no `>`, 100 KB, took 8.5 s): `[^>]`
+ * cannot cross a `>`, but a failed attempt rescans to the end anyway. One tag
+ * is one `>`-closed chunk, so it is read once, and the greedy pick the regex
+ * made inside it — the last pair with a closing quote — is reproduced here.
+ * @param {string} raw
+ * @returns {string | null}
+ */
+function ogDescriptionFromMeta(raw) {
+  const lower = asciiLower(raw);
+  let from = 0;
+  for (;;) {
+    const lt = lower.indexOf('<meta', from);
+    if (lt === -1) return null;
+    const gt = raw.indexOf('>', lt + 5);
+    if (gt === -1) return null;
+    const span = metaDescriptionSpan(lower.slice(lt, gt));
+    if (span) return raw.slice(lt + span.start, lt + span.end);
+    from = gt + 1;
+  }
+}
+
+/**
+ * Where the greedy `[^>]+property="og:description"[^>]+content="([^"]*)"` pick
+ * lands inside a lower-cased, `>`-free tag chunk, as `{ start, end }` of the
+ * value. `property` needs a character before it inside the chunk (rest index
+ * 1, chunk index 6 after `<meta`), `content` one after it.
+ * @param {string} chunk
+ * @returns {{ start: number, end: number } | null}
+ */
+function metaDescriptionSpan(chunk) {
+  let ci = chunk.lastIndexOf(OG_CONTENT);
+  if (ci === -1) return null;
+  for (let p = chunk.lastIndexOf(OG_PROPERTY); p >= 6; p = chunk.lastIndexOf(OG_PROPERTY, p - 1)) {
+    for (; ci >= p + OG_PROPERTY.length + 1; ci = chunk.lastIndexOf(OG_CONTENT, ci - 1)) {
+      const q = chunk.indexOf('"', ci + OG_CONTENT.length);
+      if (q !== -1) return { start: ci + OG_CONTENT.length, end: q };
+    }
+  }
+  return null;
 }
 
 async function fetchJobDescription(url, signal) {

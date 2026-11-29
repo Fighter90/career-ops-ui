@@ -157,6 +157,78 @@ test('extractTelegramPostText stays linear on an unclosed "<" run (auto-pipeline
   assert.ok(ms < 2000, `the Telegram embed strip took ${Math.round(ms)} ms`);
 });
 
+test('extractTelegramPostText stays linear on a "<div" run (the widget opener regex)', () => {
+  // `/<div[^>]*class="…"[^>]*>/i` is the same `[^>]*`-then-require-a-`>` shape:
+  // on a page of `<div` openers with no `>` it rescanned the rest of the page
+  // from every opener. 20 000 openers (80 KB, inside the 256 KB body budget)
+  // took 6.6 s; this bound is the linear form's.
+  const page = '<div'.repeat(20_000);
+  const started = performance.now();
+  extractTelegramPostText(page);
+  const ms = performance.now() - started;
+  assert.ok(ms < 500, `the widget opener search took ${Math.round(ms)} ms`);
+});
+
+test('extractTelegramPostText stays linear on a "<meta" run (the og:description regex)', () => {
+  // `/<meta[^>]+property="…"[^>]+content="…"/i` stalls the same way: 20 000
+  // openers (100 KB) took 8.5 s before the linear read.
+  const page = '<meta'.repeat(20_000);
+  const started = performance.now();
+  extractTelegramPostText(page);
+  const ms = performance.now() - started;
+  assert.ok(ms < 500, `the og:description search took ${Math.round(ms)} ms`);
+});
+
+test('extractTelegramPostText picks the same widget tag / og:description the old regexes picked', () => {
+  // `legacyTelegramPostText` (below) is the function as it shipped, both opener
+  // regexes in place: the same tag and the same `content` value must come out.
+  const fixtures = [
+    '<div class="tgme_widget_message_text">PostText</div>',
+    '<divclass="tgme_widget_message_text">PostText</div>',
+    '<DIV CLASS="TGME_WIDGET_MESSAGE_TEXT">PostText</DIV>',
+    '<div data-a="1" class="wrap tgme_widget_message_text tail">PostText<br>line</div>',
+    '<div class="tgme_widget_message_text"><div>inner</div>PostText</div>',
+    '<div class="tgme_widget_message_text">before</div><div class="tgme_widget_message_text">PostText</div>',
+    // A `>` inside a quoted attribute ends the tag for the regex too.
+    '<div title="a > b" class="tgme_widget_message_text">PostText</div>',
+    // Single quotes do not name the widget.
+    "<div class='tgme_widget_message_text'>PostText</div>",
+    '<div myclass="tgme_widget_message_text">PostText</div><div class="tgme_widget_message_text">PostText</div>',
+    '<div class="tgme_widget_message_text">unclosed body',
+    '<meta property="og:description" content="Fallback text">',
+    // `[^>]+` needs one character before `property` and one before `content`.
+    '<metaproperty="og:description" content="no"><meta property="og:description" content="yes">',
+    '<meta property="og:description"content="no"><meta property="og:description" content="yes">',
+    '<meta property="og:description" content="unterminated',
+    '<META PROPERTY="OG:DESCRIPTION" CONTENT="Fallback text">',
+    '<meta name="x" content="first" property="og:description" content="second">',
+    '<meta property="og:description" content="no close>',
+    '<meta content="before" property="og:description">',
+    '<meta property="og:description" content="">',
+    '<meta data-a="1" property="og:description" data-b="2" content="Fallback &amp; more">',
+    '<meta><meta property="og:description" content="second tag">',
+    '<meta property="og:description" content="x"><meta property="og:description" content="y">',
+    'İ<meta property="og:description" content="non-ASCII lead">',
+  ];
+  for (const html of fixtures) {
+    assert.equal(extractTelegramPostText(html), legacyTelegramPostText(html), `differs on ${JSON.stringify(html)}`);
+  }
+
+  // Deterministic token soup: the two shapes, their attribute names, quotes,
+  // `>`/`<`, nested openers and non-ASCII characters, in random order.
+  const tokens = ['<div', '<DIV', '</div>', 'class="', 'tgme_widget_message_text', '<meta', 'property="og:description"',
+    'content="', '"', '>', '<', ' ', 'x', 'İ', '&amp;', '<br>', 'data-a="1"'];
+  let state = 2026;
+  const rnd = (n) => { state = (state * 1103515245 + 12345) & 0x7fffffff; return state % n; };
+  for (let i = 0; i < 5000; i++) {
+    let s = '';
+    const len = 1 + rnd(16);
+    for (let j = 0; j < len; j++) s += tokens[rnd(tokens.length)];
+    const got = extractTelegramPostText(s);
+    if (got !== legacyTelegramPostText(s)) assert.fail(`differs on ${JSON.stringify(s)}`);
+  }
+});
+
 // ───────────────────────── the two routes ─────────────────────────
 
 const KEYS = ['ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'OPENAI_API_KEY', 'QWEN_API_KEY',
