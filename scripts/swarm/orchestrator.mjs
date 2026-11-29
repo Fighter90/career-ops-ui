@@ -406,6 +406,17 @@ export function resolvePrUrl(createOutput, existingUrl) {
   return existing ? existing[0] : null;
 }
 
+// priorVerification — the note a parallel verification round left for the executor
+// (.task-board/verified-<IDENTIFIER>.md: what it verified and pinned, with its commits).
+// The executor's round on a pre-developed branch is the dearest part of a cycle (≈60 model
+// turns, ~25 minutes), and under the plan's 5-hour quota it is paid for twice when the same
+// verification was already done in parallel. The note lets the executor confirm instead of
+// rediscover; the gates and the review still judge the branch as a whole.
+export function priorVerification(dir, identifier) {
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(String(identifier))) return '';
+  try { return readFileSync(resolve(dir, `verified-${identifier}.md`), 'utf8').trim().slice(0, 1500); } catch { return ''; }
+}
+
 // runForShaCommand — the workflow run of exactly the given commit on main, or a
 // failure. `gh run list --limit 1` after a fixed sleep can still name the
 // previous commit's run, and the train would go on without this commit's CI.
@@ -472,10 +483,13 @@ async function main() {
           const salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
           await sh(developCheckout(branch, salvage));
           if (salvage > 0) log(`  branch ${branch} carries ${salvage} salvaged commit(s) — continuing`);
+          // round 1 only: the note a parallel verification round left on this branch (priorVerification)
+          const prior = round === 0 ? priorVerification(STATE, issue.identifier) : '';
+          const priorBlock = prior ? `\n\nPRIOR VERIFICATION OF THIS BRANCH — done earlier with the executor's rules by a parallel agent; its commits are on the branch:\n${prior}\nConfirm it instead of rediscovering it: check what it says it verified and pinned, run the tests it names, and look only for gaps it does not cover. A concrete gap is still yours to fix.` : '';
           const dev = await worker('executor', {
             IDENTIFIER: issue.identifier, TITLE: issue.title, ROUND: String(round + 1),
             DESCRIPTION: `(fetch the full issue BODY of EXACTLY ${issue.identifier} — the issue named in this prompt's ISSUE header; never fetch or implement any other issue's body, even if a Linear search surfaces one; never read or judge the issue STATE — the orchestrator owns the lifecycle)`,
-            REVIEW_NOTES: reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '',
+            REVIEW_NOTES: (reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '') + priorBlock,
           }, { timeoutMs: EXEC_MS });
           const commits = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
           const dev1 = extractDev(dev.tail);
