@@ -101,6 +101,24 @@ function toIsoDate(value) {
   return Number.isNaN(ms) ? '' : new Date(ms).toISOString().slice(0, 10);
 }
 
+/**
+ * The posting's ATS-native identity (parent #6958): the board slug the page was
+ * fetched at and the posting's own `id` from the payload, never parsed out of a
+ * URL. Rippling ids are opaque strings (UUIDs on live boards), kept exactly as
+ * the payload typed them; identity ids are never coerced, so a non-string id
+ * gets none. An empty, padded or control-character slug or id gives no
+ * identity, so that row falls back to URL dedup. Exported for unit tests.
+ *
+ * @param {string | null | undefined} slug
+ * @param {unknown} id
+ * @returns {{ats_provider: 'rippling', board_slug: string, posting_id: string} | undefined}
+ */
+export function ripplingListingIdentity(slug, id) {
+  const clean = (v) => typeof v === 'string' && v !== '' && v === v.trim() && !/[\u0000-\u001f\u007f]/u.test(v);
+  if (!clean(slug) || !clean(id)) return undefined;
+  return { ats_provider: 'rippling', board_slug: /** @type {string} */ (slug), posting_id: /** @type {string} */ (id) };
+}
+
 // Explicit remote-work markers only. "Distributed" is NOT one — it flags
 // "Distributed Systems Engineer", a role with no remote signal at all.
 const REMOTE_RE = /remote|anywhere|home\s*office/i;
@@ -111,8 +129,9 @@ const REMOTE_RE = /remote|anywhere|home\s*office/i;
  * ats.rippling.com (Rippling always serves postings there), are dropped.
  * @param {any} j raw posting object
  * @param {string} companyName
+ * @param {string} [slug] the board slug the page was fetched at
  */
-function normalize(j, companyName) {
+function normalize(j, companyName, slug) {
   const title = (typeof j?.name === 'string' ? j.name : typeof j?.title === 'string' ? j.title : '').trim();
   if (!title) return null;
 
@@ -144,6 +163,8 @@ function normalize(j, companyName) {
 
   const date = toIsoDate(j?.created || j?.published || j?.created_at || '');
 
+  const listingIdentity = ripplingListingIdentity(slug, j?.id);
+
   return {
     id,
     title,
@@ -157,6 +178,9 @@ function normalize(j, companyName) {
     snippet: '',
     relocates: false,
     source: 'rippling',
+    // Parent #6958: the posting's ATS-native identity rides the row; the scan
+    // still dedups by URL key for now.
+    ...(listingIdentity ? { listingIdentity } : {}),
   };
 }
 
@@ -166,14 +190,15 @@ function normalize(j, companyName) {
  * a descriptive error instead of silently reading as "0 jobs forever".
  * @param {any} json
  * @param {string} companyName
+ * @param {string} [slug] the board slug the page was fetched at (no slug = no identity)
  * @returns {{ jobs: object[], rawCount: number }}
  */
-export function parseRipplingPage(json, companyName) {
+export function parseRipplingPage(json, companyName, slug) {
   if (!json || typeof json !== 'object' || !Array.isArray(json.items)) {
     const got = json && typeof json === 'object' ? Object.keys(json).join(', ') : typeof json;
     throw new Error(`rippling: unexpected response — expected items[], got: [${got}]`);
   }
-  const jobs = json.items.map((j) => normalize(j, companyName)).filter(Boolean);
+  const jobs = json.items.map((j) => normalize(j, companyName, slug)).filter(Boolean);
   return { jobs, rawCount: json.items.length };
 }
 
@@ -236,7 +261,7 @@ export async function fetchRippling(endpoint, opts = {}) {
         retries: RETRIES,
         ...(opts.retryDelayMs !== undefined ? { retryDelayMs: opts.retryDelayMs } : {}),
       });
-      ({ jobs: pageJobs, rawCount } = parseRipplingPage(json, companyName));
+      ({ jobs: pageJobs, rawCount } = parseRipplingPage(json, companyName, slug));
     } catch (err) {
       if (page === 0) throw err;
       console.error(`  ⚠ rippling: ${companyName} truncated at page ${page + 1} of ${pagesToFetch} (${jobs.length} jobs): ${err.message}`);

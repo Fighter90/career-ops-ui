@@ -241,6 +241,26 @@ function assembleLocation(j) {
 }
 
 /**
+ * The posting's ATS-native identity (parent #7309): the tenant label of the
+ * board's host (`<slug>.recruitee.com`, already checked by RECRUITEE_HOST_RE)
+ * and the offer's integer `id` from the payload, never parsed out of a URL,
+ * rendered in its one decimal form. Every language version of one offer
+ * carries the same identity: they are one posting. A non-integer, unsafe or
+ * non-positive id, or a slug that is missing, padded or carries control
+ * characters, gives no identity, so that row falls back to URL dedup.
+ * Exported for unit tests.
+ *
+ * @param {string | null | undefined} slug
+ * @param {unknown} id
+ * @returns {{ats_provider: 'recruitee', board_slug: string, posting_id: string} | undefined}
+ */
+export function recruiteeListingIdentity(slug, id) {
+  if (typeof slug !== 'string' || slug === '' || slug !== slug.trim() || /[\u0000-\u001f\u007f]/u.test(slug)) return undefined;
+  if (typeof id !== 'number' || !Number.isSafeInteger(id) || id <= 0) return undefined;
+  return { ats_provider: 'recruitee', board_slug: slug, posting_id: String(id) };
+}
+
+/**
  * Parse a Recruitee `/api/offers/` response. Exported for unit tests.
  * Shape: `{ offers: [{ title, careers_url?, url?, city?, country?, remote?, location?,
  *          description?, requirements?, translations? }] }`.
@@ -262,9 +282,11 @@ function assembleLocation(j) {
  *
  * @param {any} json
  * @param {string} companyName
- * @param {{allLanguages?: boolean, preferredLanguageRank?: ((language: string) => number)|null, entryLanguage?: string|null}} [options]
+ * @param {{allLanguages?: boolean, preferredLanguageRank?: ((language: string) => number)|null, entryLanguage?: string|null, boardSlug?: string|null}} [options]
+ *   `boardSlug` is the tenant label the board was fetched at; without it no
+ *   row carries a `listingIdentity`.
  */
-export function parseRecruiteeResponse(json, companyName, { allLanguages = false, preferredLanguageRank = null, entryLanguage = null } = {}) {
+export function parseRecruiteeResponse(json, companyName, { allLanguages = false, preferredLanguageRank = null, entryLanguage = null, boardSlug = null } = {}) {
   // Phase-2: a 200 that stopped speaking { offers: [...] } is a drifted API or
   // a challenge, not an empty board — THROW (the API is a single request, so
   // this is always "page 1").
@@ -288,6 +310,7 @@ export function parseRecruiteeResponse(json, companyName, { allLanguages = false
 
     const location = assembleLocation(j);
     const isRemote = !!j.remote || /remote/i.test(location);
+    const listingIdentity = recruiteeListingIdentity(boardSlug, j.id);
 
     for (const version of languageVersions(j, allLanguages, preferredLanguageRank, entryLanguage)) {
       const versionUrl = version.language ? withLanguage(url, version.language) : url;
@@ -305,6 +328,9 @@ export function parseRecruiteeResponse(json, companyName, { allLanguages = false
         snippet: '',
         description: version.description || '',
         source: 'recruitee',
+        // Parent #7309: the offer's ATS-native identity rides every language
+        // version of it (they are one posting). The scan still dedups by URL.
+        ...(listingIdentity ? { listingIdentity } : {}),
         // CAR-223 contract (server/lib/language-preferences.mjs): the
         // language version this row serves, as the source names the code.
         // Absent = language unknown; the row then behaves exactly as before.
@@ -349,6 +375,9 @@ export async function fetchRecruitee(apiUrl, opts = {}) {
     allLanguages,
     preferredLanguageRank: rank,
     entryLanguage: entryLanguage(company),
+    // The board's tenant label, already pinned to <slug>.recruitee.com by
+    // assertRecruiteeUrl above — the `board_slug` half of the identity.
+    boardSlug: new URL(apiUrl).hostname.split('.')[0],
   });
 }
 

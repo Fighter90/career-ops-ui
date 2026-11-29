@@ -16,6 +16,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   fetchWorkday,
+  workdayPostingId,
   MAX_PAGES,
   MAX_DETAIL_REQUESTS,
 } from '../server/lib/sources/workday.mjs';
@@ -214,4 +215,80 @@ test('relative prose postedOn emits date:"" (an absolute date comes from the det
   const { impl } = pagedTransport([[row(1)]]);
   const jobs = await fetchWorkday(API, { fetchImpl: impl, resolveMultiLocation: false });
   assert.equal(jobs[0].date, '');
+});
+
+// ── Parent #7347: a posting's ATS-native listingIdentity ────────────────────
+// The site the posting was read from (`<tenant>/<instance>/<site>`) and its id
+// on that site: the requisition token WITH its "-N" suffix, then the place
+// segment as the path writes it. It rides the rows; web-ui's scanner still
+// dedups by URL key, so this completes the contract rather than changing a run.
+
+test('workdayPostingId: <token with its suffix>:<place segment> from /job/<place>/<title>_<token>', () => {
+  assert.equal(workdayPostingId('/job/San-Francisco/Sr-Associate--Corporate-Strategy_R167982-1'), 'R167982-1:San-Francisco');
+  assert.equal(workdayPostingId('/job/Bentonville/Associate_R-2593225-1'), 'R-2593225-1:Bentonville');
+  assert.equal(workdayPostingId('/job/X/Role_R100/'), 'R100:X', 'a trailing slash keeps the id');
+  assert.equal(workdayPostingId('/job/S%C3%A3o-Paulo/A_R50'), 'R50:S%C3%A3o-Paulo', 'percent-encoding kept as written');
+  // The title slug moves, the id does not; the place and the suffix do.
+  assert.equal(
+    workdayPostingId('/job/SF/Associate--Strategy_R1'),
+    workdayPostingId('/job/SF/Sr-Associate--Strategy_R1'),
+  );
+  assert.equal(workdayPostingId('/job/X/Role_Name_R100'), 'Name_R100:X', 'first underscore, as the requisition token');
+  assert.equal(workdayPostingId('/job/X/Role_r100'), 'r100:X', 'case is kept');
+  assert.deepEqual(
+    [workdayPostingId('/job/X/A_R10'), workdayPostingId('/job/X/A_R10-1'), workdayPostingId('/job/Y/A_R10')],
+    ['R10:X', 'R10-1:X', 'R10:Y'],
+  );
+});
+
+test('workdayPostingId: no place segment or no valid token gives no identity', () => {
+  for (const path of [
+    '/job/Remote/Data_Scientist',
+    '/job/board/real-job',
+    '/job/X/a_b',
+    'not a path',
+    '/job/Role_R100',
+    '/jobs/X/Role_R100',
+    '/job/X/Y/Role_R100',
+    '/job//Role_R100',
+    '',
+    null,
+    42,
+  ]) {
+    assert.equal(workdayPostingId(path), undefined, `${JSON.stringify(path)}`);
+  }
+});
+
+test('fetchWorkday: rows carry workday/<tenant>/<instance>/<site> and their posting id', async () => {
+  const { impl } = pagedTransport([[
+    { title: 'Role 1', externalPath: '/job/x/Role_R100', locationsText: 'Austin, TX' },
+    { title: 'No token', externalPath: '/job/Remote/Data_Scientist', locationsText: 'Remote' },
+  ]]);
+  const jobs = await fetchWorkday(API, { fetchImpl: impl, resolveMultiLocation: false });
+  assert.deepEqual(jobs[0].listingIdentity, {
+    ats_provider: 'workday',
+    board_slug: 'acme/wd1/careers',
+    posting_id: 'R100:x',
+  });
+  assert.equal('listingIdentity' in jobs[1], false, 'a posting with no recoverable token keeps URL dedup');
+});
+
+test('fetchWorkday: two sites of one tenant are two boards; a myworkdaysite board names its own parts', async () => {
+  const OTHER = 'https://acme.wd1.myworkdayjobs.com/wday/cxs/acme/careers_intl/jobs';
+  const one = [{ title: 'Role 90', externalPath: '/job/B/A_R90', locationsText: 'Berlin' }];
+  const a = await fetchWorkday(API, { fetchImpl: pagedTransport([one]).impl, resolveMultiLocation: false });
+  const b = await fetchWorkday(OTHER, { fetchImpl: pagedTransport([one]).impl, resolveMultiLocation: false });
+  assert.deepEqual([a[0].listingIdentity.board_slug, b[0].listingIdentity.board_slug], ['acme/wd1/careers', 'acme/wd1/careers_intl']);
+  assert.equal(a[0].listingIdentity.posting_id, b[0].listingIdentity.posting_id, 'the same req is one id on both sites');
+
+  const SITEROW = { title: 'Test Lead', externalPath: '/job/Remote-Poland/Test-Lead_ATCI-456', locationsText: 'Remote, Poland' };
+  const site = await fetchWorkday('https://wd3.myworkdaysite.com/wday/cxs/acme/careers/jobs', {
+    fetchImpl: pagedTransport([[SITEROW]]).impl,
+    resolveMultiLocation: false,
+  });
+  assert.deepEqual(site[0].listingIdentity, {
+    ats_provider: 'workday',
+    board_slug: 'acme/wd3/careers',
+    posting_id: 'ATCI-456:Remote-Poland',
+  });
 });

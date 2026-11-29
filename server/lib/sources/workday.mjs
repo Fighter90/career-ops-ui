@@ -308,6 +308,9 @@ export async function fetchWorkday(apiUrl, opts = {}) {
     /* malformed apiUrl → fetch below will surface the real error */
   }
   const base = jobBaseFromApi(apiUrl);
+  // The board every row of this walk was read from (parent #7347) — the
+  // `board_slug` half of each posting's listingIdentity.
+  const boardSlug = workdayBoardSlug(apiUrl);
   const detailState = { spent: 0 };
   const jobs = [];
 
@@ -400,7 +403,7 @@ export async function fetchWorkday(apiUrl, opts = {}) {
       console.error(`  ⚠ workday: page at offset ${offset} lost its shape (${e.message}) — keeping the ${jobs.length} postings collected so far`);
       break;
     }
-    const pageJobs = rows.map((j) => normalize(j, base));
+    const pageJobs = rows.map((j) => normalize(j, base, boardSlug));
     if (resolveMultiLocation) {
       await resolvePlaceholders(pageJobs, rows, apiUrl, { fetchImpl, signal, headers, state: detailState });
     }
@@ -498,7 +501,71 @@ function safeJobUrlFromPath(path, base) {
   return '';
 }
 
-function normalize(j, base) {
+/**
+ * The board a posting was read from, as a listing identity names it:
+ *   <tenant>/<instance>/<site>
+ * `<tenant>` and `<site>` come from the CXS path (`/wday/cxs/<tenant>/<site>/`),
+ * which is authoritative; `<instance>` is the Workday pod the host encodes —
+ * the SECOND label of `<tenant>.<instance>.myworkdayjobs.com`, the FIRST label
+ * of `<instance>.myworkdaysite.com` (its tenant lives in the path). Undefined
+ * when any half is missing, so the row falls back to URL dedup.
+ * Exported for tests.
+ * @param {string} apiUrl The CXS jobs endpoint.
+ * @returns {string|undefined}
+ */
+export function workdayBoardSlug(apiUrl) {
+  let u;
+  try {
+    u = new URL(apiUrl);
+  } catch {
+    return undefined;
+  }
+  const m = u.pathname.match(/^\/wday\/cxs\/([^/]+)\/([^/]+)\//);
+  if (!m) return undefined;
+  const [, tenant, site] = m;
+  const labels = u.hostname.toLowerCase().split('.');
+  const instance = isMyWorkdaySiteHost(u.hostname) ? labels[0] : labels[1];
+  if (!tenant || !site || !instance) return undefined;
+  return `${tenant}/${instance}/${site}`;
+}
+
+// A Workday requisition token: at least 3 chars of id characters, and always at
+// least one digit (R167982, 10154966, JR113711) — a title word never has one.
+// The shape check is what separates a token from a word.
+const REQ_TOKEN_CHARS_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const REQ_SHAPE_RE = /\d/;
+
+/**
+ * The posting's own id within its site (parent #7347): the requisition token of
+ * the last path segment, taken after the FIRST underscore as the requisitionId
+ * is, but WITH its "-N" suffix, then ":" and the place segment of the path as
+ * the path writes it: `/job/<place>/<title>_<token>` → `<token>:<place>`. One
+ * requisition open in two places is two postings, as a candidate sees them. A
+ * path that is not `/job/<place>/<segment>`, or a segment with no valid token,
+ * gives no identity. Exported for tests.
+ * @param {unknown} externalPath the row's `externalPath`
+ * @returns {string|undefined}
+ */
+export function workdayPostingId(externalPath) {
+  if (typeof externalPath !== 'string') return undefined;
+  const parts = externalPath.split('/').filter(Boolean);
+  if (parts.length !== 3 || parts[0] !== 'job' || !parts[1]) return undefined;
+  const segment = parts[2];
+  const underscoreIdx = segment.indexOf('_');
+  if (underscoreIdx === -1) return undefined;
+  const token = segment.slice(underscoreIdx + 1);
+  if (token.length < 3 || !REQ_TOKEN_CHARS_RE.test(token) || !REQ_SHAPE_RE.test(token)) return undefined;
+  return `${token}:${parts[1]}`;
+}
+
+/** `{ listingIdentity }` for a posting with a board and a valid posting id, else nothing. */
+function listingIdentityOf(boardSlug, externalPath) {
+  const postingId = workdayPostingId(externalPath);
+  if (!boardSlug || !postingId) return {};
+  return { listingIdentity: { ats_provider: 'workday', board_slug: boardSlug, posting_id: postingId } };
+}
+
+function normalize(j, base, boardSlug) {
   const url = safeJobUrlFromPath(j.externalPath, base);
   // remoteType is a workplace flag, not a place: "Fully Remote" + a city must
   // still say Remote or a Remote allow-list drops it (upstream #6143). The
@@ -523,6 +590,9 @@ function normalize(j, base) {
     date: toIsoDate(j.postedOn),
     snippet: '',
     source: 'workday',
+    // Parent #7347: the site read from and the posting's id on it; the scan
+    // still dedups by URL key for now.
+    ...listingIdentityOf(boardSlug, j.externalPath),
   };
 }
 
