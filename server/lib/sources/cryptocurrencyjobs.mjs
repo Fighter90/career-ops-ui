@@ -246,9 +246,6 @@ export function parseCryptocurrencyJobsRss(xml, maxResults) {
       // teaser names the company, and a company called "Canada Crypto"
       // would pass a candidate-country check.
       //
-      // Location stays '' (the remote signal lives in isRemote/workplaceType),
-      // although some teasers name an on-site city ("is based in New York
-      // NY") — that clause now travels via eligibilityText instead.
       // Location comes from the same clause (parent #6999); the remote flags
       // follow it — a `Remote…` location keeps the remote reading (a mixed
       // "Remote (…); Chicago" keeps its remote option), a place-only location
