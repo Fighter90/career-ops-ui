@@ -226,7 +226,8 @@ export function workplaceOf(job) {
  * scan-table filter, or ''. Only a yearly figure counts: an hourly or monthly
  * one is not annual and is not converted. The currency must be three letters,
  * each bound must be a positive number, and a one-sided range fills the other
- * bound. Exported for tests.
+ * bound. Bounds are ordered min ≤ max (the parent orders them too), so a range
+ * posted the other way round still reads lowest-first. Exported for tests.
  * @param {any} job
  * @returns {string}
  */
@@ -240,7 +241,9 @@ export function salaryString(job) {
   const lo = bound(s.minValue);
   const hi = bound(s.maxValue);
   if (lo == null && hi == null) return '';
-  return `${lo ?? hi} - ${hi ?? lo} ${currency}`;
+  const min = Math.min(lo ?? hi, hi ?? lo);
+  const max = Math.max(lo ?? hi, hi ?? lo);
+  return `${min} - ${max} ${currency}`;
 }
 
 /**

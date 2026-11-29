@@ -196,6 +196,8 @@ test('normalizeConsiderJob: salary is the yearly figure as a display string; hou
   // a one-sided range fills the missing bound
   assert.equal(sal(pay(100000, null)), '100000 - 100000 EUR');
   assert.equal(sal(pay(null, 100000, 'year', 'usd')), '100000 - 100000 USD');
+  // bounds posted the other way round are ordered min - max, as the parent does
+  assert.equal(sal(pay(120000, 90000)), '90000 - 120000 EUR');
   // not annual, a zero/text bound, a missing or non-3-letter currency, or none at all
   assert.equal(sal(pay(50, 80, 'hour')), '');
   assert.equal(sal(pay(5000, 6000, 'month')), '');
