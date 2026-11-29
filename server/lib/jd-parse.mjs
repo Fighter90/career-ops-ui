@@ -431,9 +431,18 @@ export function jdFromPageHtml(html, now = Date.now(), requestedUrl = '') {
  */
 export function pageTitle(html) {
   const src = String(html ?? '');
-  const open = /<title\b[^>]*>/i.exec(src);
-  if (!open) return '';
-  const from = open.index + open[0].length;
+  // CAR-285 — the opener is read in two steps. `/<title\b[^>]*>/i` was the
+  // `[^>]*`-then-require-`>` shape: on a page of `<title` openers with no `>`
+  // it rescanned the rest of the page from every one (43 000 openers, 258 KB
+  // and inside the auto-pipeline's 256 KB budget, blocked the event loop for
+  // 33 s). The name match is O(1) per opener; the tag then ends at the first
+  // `>` after the name, which is what `[^>]*>` matched. No `>` after the name
+  // means none after any later opener either.
+  const name = /<title\b/i.exec(src);
+  if (!name) return '';
+  const gt = src.indexOf('>', name.index + name[0].length);
+  if (gt === -1) return '';
+  const from = gt + 1;
   const close = asciiLower(src).indexOf('</title', from);
   if (close === -1) return '';
   return src.slice(from, close).trim();

@@ -248,6 +248,25 @@ test('POST /api/auto-pipeline is not quadratic on a 200 000-"<" page', async () 
 // DoS in those two is a page of such openers with no `>` and no closer — each
 // one rescanned the rest of the page for its closer and failed.
 
+test('POST /api/auto-pipeline is not quadratic on a page of unclosed "<title" openers', async () => {
+  // The Cloudflare-title refusal reads the RAW page (jd-parse pageTitle) before
+  // any strip runs, and its opener was `/<title\b[^>]*>/i` — the same
+  // `[^>]*`-then-require-`>` shape the route strips were fixed for. 43 000
+  // openers are 258 KB, inside this route's 256 KB budget; the raw-page read
+  // alone took 33 s on a page with no `>` anywhere.
+  PAGE = '<title'.repeat(43_000);
+  const started = performance.now();
+  const r = await fetch(baseUrl + '/api/auto-pipeline', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: SAMPLE }),
+  });
+  await r.text();
+  const ms = performance.now() - started;
+  assert.equal(r.status, 200);
+  assert.ok(ms < 5000, `the auto-pipeline fetch stage took ${Math.round(ms)} ms on 43 000 unclosed "<title" openers`);
+});
+
 test('GET /api/pipeline/preview is not quadratic on a page of unclosed "<script" and "<style" openers', async () => {
   // 4 900 openers fill this route's 32 KB raw budget. The bound is tight on
   // purpose: at that small budget the old chain took about 0.7–1 s, so the

@@ -303,3 +303,70 @@ test('pageTitle: a nullish page yields an empty string', () => {
   assert.equal(pageTitle(null), '');
   assert.equal(pageTitle(undefined), '');
 });
+
+// CAR-285 (parent #7384/#7385 class) — pageTitle() reads the RAW page, before
+// any strip, twice on the auto-pipeline's fetch path (the Cloudflare-title
+// refusal). Its opener was /<title\b[^>]*>/i: the same `[^>]*`-then-require-`>`
+// shape as the tag strips the routes were fixed for, so on a run of `<title`
+// openers with no `>` the matcher rescanned the rest of the page from every
+// one. Measured through POST /api/auto-pipeline: 43 000 openers (258 KB, inside
+// the route's 256 KB budget) blocked the event loop for 33 s.
+test('pageTitle: a run of unclosed "<title" openers is read in linear time', () => {
+  const page = '<title'.repeat(43_000);
+  // A quadratic read is slow on every run; a loaded runner stalls one run at
+  // random — so the fastest of up to three is what the bound is checked against.
+  let fastest = Infinity;
+  let out;
+  for (let i = 0; i < 3 && fastest >= 500; i++) {
+    const t0 = performance.now();
+    out = pageTitle(page);
+    fastest = Math.min(fastest, performance.now() - t0);
+  }
+  assert.equal(out, '', 'no ">" follows any opener → the page has no title');
+  assert.ok(fastest < 500, `pageTitle must be linear: took ${Math.round(fastest)} ms`);
+});
+
+test('pageTitle: the linear read picks the same title as the old opener did', () => {
+  // `<title\b[^>]*>` matched from the FIRST opener to the first `>` after it,
+  // whatever the openers before it were — the title text starts right there.
+  assert.equal(pageTitle(`${'<title'.repeat(1000)}<title>Real</title>`), 'Real');
+  // An opener whose `>` is the one closing a stray `</title>` leaves no title.
+  assert.equal(pageTitle(`${'<title'.repeat(10)}</title>`), '');
+  // `<titleish>` has no word boundary after "title": not an opener.
+  assert.equal(pageTitle('<titleish>x</title>'), '');
+  assert.equal(pageTitle('<title>x</titleish>'), 'x');
+});
+
+test('pageTitle: the two-step read returns what the old opener returned, on every short token string', () => {
+  // The opener the function shipped with (quadratic on purpose, so only short
+  // strings here): the read must be the same on every input, only faster.
+  const legacy = (html) => {
+    const src = String(html ?? '');
+    const open = /<title\b[^>]*>/i.exec(src);
+    if (!open) return '';
+    const from = open.index + open[0].length;
+    const close = src.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32)).indexOf('</title', from);
+    return close === -1 ? '' : src.slice(from, close).trim();
+  };
+  const tokens = ['<title', '<TITLE', '<titlex', '</title>', '>', '<', 'a', ' ', '"', '/'];
+  // Every string of 1–4 tokens: 10 + 10² + 10³ + 10⁴.
+  let strings = [''];
+  const all = [];
+  for (let len = 1; len <= 4; len++) {
+    strings = strings.flatMap((s) => tokens.map((t) => s + t));
+    all.push(...strings);
+  }
+  assert.equal(all.length, 11_110, 'the sweep ran over every short token string');
+  // A deterministic sample of longer strings: the same ones on every run.
+  let state = 5;
+  const rnd = (n) => { state = (state * 1103515245 + 12345) & 0x7fffffff; return state % n; };
+  for (let i = 0; i < 20_000; i++) {
+    let s = '';
+    const len = 1 + rnd(12);
+    for (let j = 0; j < len; j++) s += tokens[rnd(tokens.length)];
+    all.push(s);
+  }
+  for (const s of all) {
+    assert.equal(pageTitle(s), legacy(s), `differs on ${JSON.stringify(s)}`);
+  }
+});
