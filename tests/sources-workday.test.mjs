@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import {
   fetchWorkday,
   workdayPostingId,
+  workdayBoardSlug,
   MAX_PAGES,
   MAX_DETAIL_REQUESTS,
 } from '../server/lib/sources/workday.mjs';
@@ -239,6 +240,15 @@ test('workdayPostingId: <token with its suffix>:<place segment> from /job/<place
     [workdayPostingId('/job/X/A_R10'), workdayPostingId('/job/X/A_R10-1'), workdayPostingId('/job/Y/A_R10')],
     ['R10:X', 'R10-1:X', 'R10:Y'],
   );
+});
+
+test('workdayBoardSlug: tenant and site from the CXS path, the pod from the host; an unshaped host gives none', () => {
+  assert.equal(workdayBoardSlug('https://acme.wd1.myworkdayjobs.com/wday/cxs/acme/careers/jobs'), 'acme/wd1/careers');
+  assert.equal(workdayBoardSlug('https://wd3.myworkdaysite.com/wday/cxs/acme/careers/jobs'), 'acme/wd3/careers');
+  // A host whose second label is not a Workday pod cannot name a board.
+  assert.equal(workdayBoardSlug('https://acme.example.myworkdayjobs.com/wday/cxs/acme/careers/jobs'), undefined);
+  assert.equal(workdayBoardSlug('https://acme.wd1.myworkdayjobs.com/not-a-cxs-path'), undefined);
+  assert.equal(workdayBoardSlug('not a url'), undefined);
 });
 
 test('workdayPostingId: no place segment or no valid token gives no identity', () => {

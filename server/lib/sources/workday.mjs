@@ -524,7 +524,12 @@ export function workdayBoardSlug(apiUrl) {
   if (!m) return undefined;
   const [, tenant, site] = m;
   const labels = u.hostname.toLowerCase().split('.');
-  const instance = isMyWorkdaySiteHost(u.hostname) ? labels[0] : labels[1];
+  const instance = isMyWorkdaySiteHost(u.hostname)
+    ? labels[0]
+    // A myworkdayjobs host is `<tenant>.<wdN>.myworkdayjobs.com`; any other
+    // second label is not a pod, so the board has no identity rather than a
+    // made-up one.
+    : (/^wd[\w-]*$/.test(labels[1] || '') ? labels[1] : '');
   if (!tenant || !site || !instance) return undefined;
   return `${tenant}/${instance}/${site}`;
 }
