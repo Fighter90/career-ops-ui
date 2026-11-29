@@ -161,11 +161,28 @@ test('bolt: a present-and-empty parsedJobs array is an empty board', () => {
   assert.deepEqual(parsePositions(page([])), []);
 });
 
+test('bolt: a row with no locations array and no posted date still parses', () => {
+  const [job] = parsePositions(page([{ id: ID_C, header: { roleTitle: 'No places' } }]));
+  assert.equal(job.title, 'No places');
+  assert.equal(job.location, '', 'no locations array reads as no places');
+  assert.equal(job.date, '', 'a missing date marker leaves the row undated');
+});
+
 test('bolt: fail-closed parse gates — a malformed 200 throws, never an empty board', () => {
   assert.throws(() => parsePositions('<html><body>nothing here</body></html>'), /parsedJobs.*not found/);
   assert.throws(() => parsePositions(''), /parsedJobs.*not found/);
+  assert.throws(() => parsePositions(null), /parsedJobs.*not found/, 'a non-string body fails closed');
   assert.throws(() => parsePositions(pageWith('{"not":"an array"}')), /parsedJobs/);
   assert.throws(() => parsePositions(page([{ id: 1 }, { header: {} }, null])), /none parsed/);
+  // The container's own edges: balanced brackets around invalid JSON, and a
+  // container the stream never closes — both are a markup change, not an
+  // empty board.
+  assert.throws(() => parsePositions(pageWith('[{,}]')), /parsedJobs.*not found/);
+  assert.throws(
+    () => parsePositions('<script>self.__next_f.push([1,"{\\"parsedJobs\\":[{\\"a\\":1"])</script>'),
+    /parsedJobs.*not found/,
+    'a container that never closes fails closed',
+  );
 });
 
 // ── fetchBolt(): the one-request contract ───────────────────────────────────

@@ -14,11 +14,7 @@
  *
  * Ported from the parent's providers/bolt.mjs (parent #7337).
  */
-import {
-  fetchBolt,
-  assertBoltUrl,
-  POSITIONS_URL,
-} from '../../sources/bolt.mjs';
+import { fetchBolt, POSITIONS_URL } from '../../sources/bolt.mjs';
 
 export const boltAdapter = {
   id: 'bolt',
@@ -28,15 +24,13 @@ export const boltAdapter = {
     return company.provider === 'bolt';
   },
   // One fixed, host-pinned endpoint: the whole board arrives in a single
-  // request. The assert is defence-in-depth — it can only fail if the
-  // POSITIONS_URL constant itself is edited to an off-host value, and the
-  // adapter contract is that buildEndpoint never throws (fail-soft).
+  // request, and nothing in the entry can move it. The literal is always a
+  // string, so the adapter contract (buildEndpoint returns a string or null
+  // and never throws) holds without a fail-soft catch that no entry can
+  // reach; fetchBolt re-validates the same constant with assertBoltUrl before
+  // any request, which is where the SSRF boundary lives.
   buildEndpoint() {
-    try {
-      return assertBoltUrl(POSITIONS_URL);
-    } catch {
-      return null;
-    }
+    return POSITIONS_URL;
   },
   fetch: fetchBolt,
 };
