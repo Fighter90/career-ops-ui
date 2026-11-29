@@ -36,13 +36,14 @@
  *    (sampled: 20 of 626 items mention a location line, the rest pack
  *    salary/requirements/tech only). The PARSE layer therefore emits location
  *    '' on every row — the feed's truth. The normalized ROW carries the
- *    board-level country default (BOARD_LOCATION, 'Germany'): the board's own
- *    identity (germantechjobs.de, a mandatory € salary on every posting,
- *    German-formatted figures) is a country claim, not a city, and the board
- *    default follows the apple/google DEFAULT_LOCATION precedent. It feeds
- *    the #/scan country facet (Countries.detectCountry('Germany') → de) and
- *    the server location_filter (block: Germany now correctly drops the
- *    board; strict allow-lists now see the real country instead of a
+ *    board-level country default (BOARD_LOCATION / BOARD_COUNTRIES): a board
+ *    of the family is a country claim of its own — GermanTechJobs Germany,
+ *    SwissDevJobs Switzerland, DEVITjobs UK the United Kingdom, DEVITjobs NL
+ *    the Netherlands — not a city, and the board default follows the
+ *    apple/google DEFAULT_LOCATION precedent. It feeds the #/scan country
+ *    facet (Countries.detectCountry('Switzerland') → ch) and the server
+ *    location_filter (block: Switzerland now correctly drops the Swiss board;
+ *    strict allow-lists now see the real country instead of a
  *    always-passing empty). A CITY is never invented — recovering one would
  *    cost one detail-page request per posting
  *    (`window.__detailedJob` carries cityCategory/actualCity), which is not a
@@ -93,8 +94,18 @@ export function familyHost(hostname) {
  * Board-level country default on every normalized row. The feed carries no
  * per-item location (see the header), so the row fills the country the BOARD
  * is — never a city. apple/google set the same DEFAULT_LOCATION precedent.
+ * BOARD_LOCATION is the default board's country; BOARD_COUNTRIES carries the
+ * country of each family board (parent #7685).
  */
 export const BOARD_LOCATION = 'Germany';
+
+/** The country each board of the family is — the row's board-level default. */
+const BOARD_COUNTRIES = {
+  [TRUSTED_HOST]: BOARD_LOCATION,
+  'swissdevjobs.ch': 'Switzerland',
+  'devitjobs.uk': 'United Kingdom',
+  'devitjobs.nl': 'Netherlands',
+};
 
 /**
  * Defence-in-depth endpoint check: HTTPS on ANY host of the family (subdomain
@@ -302,8 +313,12 @@ export function parseGermantechjobsFeed(xml, boardHost = TRUSTED_HOST) {
   return jobs;
 }
 
-/** Scanner job-row shape for one parsed posting. */
-function normalize(row) {
+/**
+ * Scanner job-row shape for one parsed posting.
+ * @param {object} row a parse row
+ * @param {string} [boardLocation] the country its board is (default Germany)
+ */
+function normalize(row, boardLocation = BOARD_LOCATION) {
   return {
     id: `germantechjobs-${row.url}`,
     title: row.title,
@@ -316,8 +331,8 @@ function normalize(row) {
     salary: row.salary || '',
     // The board-level country default feeds the country facet; the feed
     // carries no per-item location, so a CITY is never invented (see
-    // BOARD_LOCATION).
-    location: row.location || BOARD_LOCATION,
+    // BOARD_LOCATION / BOARD_COUNTRIES — each family board is its own country).
+    location: row.location || boardLocation,
     isRemote: /remote|удал[её]н/i.test(row.title),
     workplaceType: '',
     relocates: false,
@@ -359,5 +374,9 @@ export async function fetchGermantechjobs(endpoint, opts = {}) {
       accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
     },
   });
-  return parseGermantechjobsFeed(xml, familyHost(new URL(feedUrl).hostname)).map(normalize);
+  const boardHost = familyHost(new URL(feedUrl).hostname);
+  // Each family board is its own country; BOARD_LOCATION covers a host that
+  // ever joins FAMILY_HOSTS without a country (normalize's default).
+  return parseGermantechjobsFeed(xml, boardHost)
+    .map((row) => normalize(row, BOARD_COUNTRIES[boardHost]));
 }

@@ -621,6 +621,28 @@ test('germantechjobs: fetch — the default board is unchanged (germantechjobs.d
   assert.equal(rows[0].salary, '48.000 - 70.000 €');
 });
 
+test('germantechjobs: fetch — the board-level country default follows the board being read (parent #7685)', async () => {
+  for (const [host, country, code] of [
+    ['germantechjobs.de', 'Germany', 'de'],
+    ['swissdevjobs.ch', 'Switzerland', 'ch'],
+    ['devitjobs.uk', 'United Kingdom', 'gb'],
+    ['devitjobs.nl', 'Netherlands', 'nl'],
+  ]) {
+    const rows = await fetchGermantechjobs(`https://${host}/rss`, {
+      fetchImpl: async () => ({
+        ok: true,
+        status: 200,
+        text: async () => familyFeed(host, [['Role @ Acme Inc', 'role']]),
+      }),
+      company: { name: 'Family board', provider: 'germantechjobs' },
+      retries: 0,
+    });
+    assert.equal(rows.length, 1, `${host}: the row survives`);
+    assert.equal(rows[0].location, country, `${host}: the row is the country its own board is`);
+    assert.equal(Countries.detectCountry(rows[0].location).code, code, `${host}: the country facet reads the board's country`);
+  }
+});
+
 test('germantechjobs: fetch refuses a look-alike family feed_url before any request', async () => {
   let entered = 0;
   for (const bad of [

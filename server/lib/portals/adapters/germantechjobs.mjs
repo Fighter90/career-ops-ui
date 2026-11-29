@@ -4,11 +4,13 @@
  * A board-wide aggregator (one public RSS feed covers the whole board), so it
  * matches ONLY on an explicit `provider: germantechjobs` field — never on a
  * careers_url, which would silently claim every German posting page that
- * links the board. The endpoint is the fixed public feed, overridable via
- * `feed_url:` / `api:` for a mirror (pinnedOverride enforces the same board
- * host the source's fetch-time assert enforces, so an override the adapter
+ * links the board. The endpoint is the fixed public feed — or, via
+ * `feed_url:` / `api:`, another board of the same fixed host family (parent
+ * #7685: GermanTechJobs, SwissDevJobs, DEVITjobs UK, DEVITjobs NL). Both
+ * overrides are resolved through pinnedOverride, which enforces the same host
+ * family the source's fetch-time assert enforces, so an override the adapter
  * accepts can never be rejected there — and an off-host value falls back to
- * the canonical feed).
+ * the canonical feed.
  *
  *   tracked_companies:
  *     - name: GermanTechJobs
