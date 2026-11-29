@@ -266,6 +266,93 @@ test('leverSalary: currency is trimmed and uppercased; a non-string becomes ""',
   );
 });
 
+// ---------------------------------------------------------------------------
+// A salaryRange with no bound above 0 is no salary (E1, parent #7008/#7765)
+// ---------------------------------------------------------------------------
+
+// A { min: 0, max: 0 } salaryRange is a placeholder seen on public Lever
+// boards (62 postings in a 576-board sample, 2026-11-24). Rendered, it read
+// "0–0 USD" — a real-looking 0-to-0 range that any salary filter minimum
+// rejects. A 0 floor under a real maximum ("up to 150000") is a real range
+// and stays.
+test('leverSalary: a range with no bound above 0 is no salary', () => {
+  assert.equal(leverSalary({ salaryRange: { currency: 'CAD', interval: 'per-month-salary', min: 0, max: 0 } }), undefined);
+  assert.equal(leverSalary({ salaryRange: { currency: 'USD', interval: 'per-year-salary', min: 0 } }), undefined);
+  assert.deepEqual(
+    leverSalary({ salaryRange: { currency: 'USD', interval: 'per-year-salary', min: 0, max: 150000 } }),
+    { min: 0, max: 150000, currency: 'USD' },
+    'a 0 floor under a real maximum is a real range',
+  );
+});
+
+test('fetchLever: a 0–0 placeholder salary renders as no salary, not "0–0 USD"', async () => {
+  const rows = await fetchLever('https://api.lever.co/v0/postings/acme', {
+    fetchImpl: fake([
+      { id: 'z1', text: 'Zero placeholder', hostedUrl: 'https://jobs.lever.co/acme/z1', salaryRange: { currency: 'CAD', interval: 'per-month-salary', min: 0, max: 0 } },
+      { id: 'z2', text: 'Zero min only', hostedUrl: 'https://jobs.lever.co/acme/z2', salaryRange: { currency: 'USD', interval: 'per-year-salary', min: 0 } },
+      { id: 'z3', text: 'Up to', hostedUrl: 'https://jobs.lever.co/acme/z3', salaryRange: { currency: 'USD', interval: 'per-year-salary', min: 0, max: 150000 } },
+    ]),
+  });
+  assert.equal(rows[0].salary, '');
+  assert.equal(rows[1].salary, '');
+  assert.equal(rows[2].salary, '0–150000 USD');
+});
+
+// ---------------------------------------------------------------------------
+// workplaceType comes from Lever's own flag (E2, parent #7008/#6909)
+// ---------------------------------------------------------------------------
+
+// The flag (`remote` | `hybrid` | `onsite`, case/whitespace-insensitive,
+// `on-site` folded) is the truth about the place of work. A hybrid London
+// posting used to be labelled 'Onsite' (the flag was ignored and the location
+// string guessed), so the SPA workplace filter filed it under the wrong
+// bucket. `isRemote` follows the flag when it is present.
+test('lever: the workplace flag drives workplaceType and isRemote, not the location string', async () => {
+  const rows = await fetchLever('https://api.lever.co/v0/postings/acme', {
+    fetchImpl: fake([
+      { id: 'w1', text: 'Remote', hostedUrl: 'https://jobs.lever.co/acme/w1', workplaceType: 'remote' },
+      { id: 'w2', text: 'Remote caps', hostedUrl: 'https://jobs.lever.co/acme/w2', workplaceType: '  Remote  ' },
+      { id: 'w3', text: 'Hybrid', hostedUrl: 'https://jobs.lever.co/acme/w3', categories: { location: 'London' }, workplaceType: 'hybrid' },
+      { id: 'w4', text: 'Onsite', hostedUrl: 'https://jobs.lever.co/acme/w4', categories: { location: 'London' }, workplaceType: 'onsite' },
+      { id: 'w5', text: 'On-site hyphen', hostedUrl: 'https://jobs.lever.co/acme/w5', categories: { location: 'London' }, workplaceType: 'on-site' },
+    ]),
+  });
+  assert.deepEqual(rows.map((r) => [r.workplaceType, r.isRemote]), [
+    ['Remote', true],
+    ['Remote', true],
+    ['Hybrid', false],
+    ['Onsite', false],
+    ['Onsite', false],
+  ]);
+  // The hybrid London posting keeps the city as its location (the office is
+  // still the place) — it just stops being labelled Onsite.
+  assert.equal(rows[2].location, 'London');
+});
+
+// A blank, unrecognized or absent flag carries no signal: the location-string
+// inference stays the fallback (Remote/Hybrid read from the location, else
+// Onsite), exactly as before the flag existed.
+test('lever: a blank, unknown or absent flag falls back to the location inference', async () => {
+  const rows = await fetchLever('https://api.lever.co/v0/postings/acme', {
+    fetchImpl: fake([
+      { id: 'f1', text: 'Blank', hostedUrl: 'https://jobs.lever.co/acme/f1', categories: { location: 'London' }, workplaceType: '   ' },
+      { id: 'f2', text: 'Unspecified', hostedUrl: 'https://jobs.lever.co/acme/f2', categories: { location: 'London' }, workplaceType: 'unspecified' },
+      { id: 'f3', text: 'Unknown', hostedUrl: 'https://jobs.lever.co/acme/f3', categories: { location: 'London' }, workplaceType: 'flexible' },
+      { id: 'f4', text: 'Absent', hostedUrl: 'https://jobs.lever.co/acme/f4', categories: { location: 'London' } },
+      { id: 'f5', text: 'Remote city', hostedUrl: 'https://jobs.lever.co/acme/f5', categories: { location: 'Remote — Europe' } },
+      { id: 'f6', text: 'Hybrid city', hostedUrl: 'https://jobs.lever.co/acme/f6', categories: { location: 'Hybrid Berlin' } },
+    ]),
+  });
+  assert.deepEqual(rows.map((r) => [r.workplaceType, r.isRemote]), [
+    ['Onsite', false],
+    ['Onsite', false],
+    ['Onsite', false],
+    ['Onsite', false],
+    ['Remote', true],
+    ['Hybrid', false],
+  ]);
+});
+
 // The web-ui job shape carries salary as a display STRING (the en-scanner's
 // `comp`, the pipeline column, scan-results' salaryHead). The posting field is
 // the annual string: bounds en-dash joined, currency after a space.
