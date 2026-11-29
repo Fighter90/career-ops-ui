@@ -33,8 +33,10 @@ import {
   PAGE_SIZE,
   DEFAULT_MAX_PAGES,
   MAX_PAGES_CAP,
+  INTER_PAGE_DELAY_MS,
   TENANT_HOST_RE,
 } from '../server/lib/sources/velorahr.mjs';
+import { REDIRECT_REFUSAL_CAUSE_MESSAGE } from '../server/lib/http-json.mjs';
 import { velorahrAdapter } from '../server/lib/portals/adapters/velorahr.mjs';
 
 const ORIGIN = 'https://acme.career.velorahr.com';
@@ -153,6 +155,7 @@ test('velorahr: apiUrlFor builds the pinned API URL with range/sort', () => {
 test('velorahr: assertVelorahrUrl pins the vendor API host, https only', () => {
   assert.doesNotThrow(() => assertVelorahrUrl('https://api.velorahr.com/api/public/career-site/1/offers'));
   assert.throws(() => assertVelorahrUrl('http://api.velorahr.com/api/public/career-site/1/offers'), /HTTPS/);
+  assert.throws(() => assertVelorahrUrl('https://api.velorahr.com:8443/api/public/career-site/1/offers'), /non-default port/);
   assert.throws(() => assertVelorahrUrl('https://api.velorahr.com.evil.example/x'), /untrusted hostname/);
   assert.throws(() => assertVelorahrUrl('https://evil.example/x'), /untrusted hostname/);
   assert.throws(() => assertVelorahrUrl('not a url'), /invalid URL/);
@@ -240,6 +243,25 @@ test('velorahr: parseVeloraHrPage omits listingIdentity for a padded raw id', ()
   assert.equal(byUrl['303'].listingIdentity.posting_id, '303');
 });
 
+test('velorahr: parseVeloraHrPage drops a non-scalar id and keeps a placeless row clean', () => {
+  const site = resolveSite(ENTRY);
+  const { jobs, rawCount } = parseVeloraHrPage({
+    data: [
+      // A row with no place fields, a numeric created_at (epoch ms) and a
+      // non-string work_mode: every optional field is simply absent.
+      offer(401, { country: null, province: null, city: null, work_mode: 7, created_at: 1_731_497_030_000 }),
+      offer({}, { clean_title: 'Object id' }),
+    ],
+  }, { companyName: 'Acme', ...site });
+  assert.equal(rawCount, 2);
+  assert.equal(jobs.length, 1, 'an id that is neither a string nor a number is dropped');
+  const [row] = jobs;
+  assert.equal(row.location, '', 'no city/province/country → empty location');
+  assert.equal(row.date, '', 'a non-string created_at is not a date');
+  assert.equal(row.workplaceType, '', 'a non-string work_mode is unset');
+  assert.equal(row.isRemote, false);
+});
+
 test('velorahr: parseVeloraHrPage throws on a malformed container, accepts empty data[]', () => {
   const site = resolveSite(ENTRY);
   for (const body of [{}, { data: null }, { data: {} }, { offers: [] }, 'oops', null]) {
@@ -302,6 +324,17 @@ test('velorahr: fetchVelorahr throws before any request for an unresolvable entr
       JSON.stringify(bad));
     assert.equal(calls.list.length + calls.text.length, 0);
   }
+  // A caller that passes no entry at all fails the same way, not with a crash.
+  const { impl, calls } = makeFetch({ list: () => { throw new Error('must not be reached'); } });
+  await assert.rejects(() => fetchVelorahr(null, { fetchImpl: impl }), /cannot derive the site/);
+  assert.equal(calls.list.length + calls.text.length, 0);
+});
+
+test('velorahr: a nameless entry still labels the rows it returns', async () => {
+  const { impl } = makeFetch({ list: () => page([offer(7)]) });
+  const [row] = await fetchVelorahr(velorahrAdapter.buildEndpoint({ careers_url: CAREERS }),
+    { fetchImpl: impl, company: { careers_url: CAREERS }, delayMs: 0 });
+  assert.equal(row.company, 'acme-careers-123', 'the site slug stands in when the entry names no company');
 });
 
 test('velorahr: fetchVelorahr walks 100-row pages by the per-page reported total', async () => {
@@ -312,6 +345,33 @@ test('velorahr: fetchVelorahr walks 100-row pages by the per-page reported total
   assert.equal(calls.list.length, 3);
   assert.deepEqual(calls.list.map((c) => rangeStart(c.url)), [0, 100, 200]);
   assert.ok(calls.list.every((c) => c.opts.redirect === 'error'));
+});
+
+test('velorahr: an offer repeated across pages is returned once', async () => {
+  const { impl, calls } = makeFetch({ list: (u) => {
+    const s = rangeStart(u);
+    if (s === 0) return page(Array.from({ length: 100 }, (_, i) => offer(1000 + i)), 101);
+    return page([offer(1099), offer(2000)], 101); // 1099 already arrived on page 1
+  } });
+  const jobs = await fetchVelorahr(velorahrAdapter.buildEndpoint(ENTRY), { fetchImpl: impl, company: ENTRY, delayMs: 0 });
+  assert.equal(calls.list.length, 2);
+  assert.equal(jobs.length, 101, 'the repeated offer is collapsed, the new one kept');
+  assert.equal(new Set(jobs.map((j) => j.url)).size, 101);
+  assert.ok(jobs.some((j) => j.url.endsWith('/2000')));
+});
+
+test('velorahr: every page after the first waits the inter-page pacing', async () => {
+  const all = Array.from({ length: 230 }, (_, i) => offer(1000 + i));
+  const { impl } = makeFetch({ list: (u) => { const s = rangeStart(u); return page(all.slice(s, s + 100), 230); } });
+  const slept = [];
+  const jobs = await fetchVelorahr(velorahrAdapter.buildEndpoint(ENTRY), {
+    fetchImpl: impl,
+    company: ENTRY,
+    sleep: async (ms) => { slept.push(ms); },
+  });
+  assert.equal(jobs.length, 230);
+  assert.deepEqual(slept, [INTER_PAGE_DELAY_MS, INTER_PAGE_DELAY_MS],
+    'a courtesy pause between pages, none before the first');
 });
 
 test('velorahr: a later page without Content-Range does not reuse page 1 total', async () => {
@@ -369,6 +429,22 @@ test('velorahr: the provider ceiling is 20 pages / 2,000 rows, marked with the s
   assert.equal(jobs.length, 2000);
   assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: 2000, total: 1_000_000 });
   assert.ok(errors.some((m) => /truncated at max_pages=20/.test(String(m)) && /raise max_pages/.test(String(m))));
+});
+
+test('velorahr: a page-cap stop with no reported total keeps the rows it read', async () => {
+  const endless = (u) => {
+    const s = rangeStart(u);
+    // No Content-Range at all: without a total only the page cap can stop the walk.
+    return response({ data: Array.from({ length: 100 }, (_, i) => offer(s + i + 1)), success: true });
+  };
+  const { impl, calls } = makeFetch({ list: endless });
+  const { result: jobs, errors } = await captureErrors(() => fetchVelorahr(
+    velorahrAdapter.buildEndpoint(ENTRY), { fetchImpl: impl, company: ENTRY, delayMs: 0 }));
+  assert.equal(calls.list.length, 20);
+  assert.equal(jobs.length, 2000);
+  assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: 2000 }, 'no total to report → fetched only');
+  assert.ok(errors.some((m) => /truncated at max_pages=20/.test(String(m))));
+  assert.equal(errors.filter((m) => /undefined/.test(String(m))).length, 0);
 });
 
 test('velorahr: entry.max_pages lowers the cap; a huge override is clamped to 100', async () => {
@@ -486,4 +562,21 @@ test('velorahr: a transient 503 is retried, a spent timeout is not', async () =>
   } catch (err) { thrown = err; }
   assert.equal(thrown, timeout, 'the rejection propagates unwrapped');
   assert.equal(timedAttempts, 1, 'a request that spent its whole timeout is not retried');
+});
+
+test('velorahr: a refused redirect is a deterministic failure, never retried', async () => {
+  // Our own `redirect: 'error'` SSRF guard meeting a 3xx: a bare TypeError with
+  // no status, indistinguishable from a network error except by its cause.
+  const refused = Object.assign(new TypeError('fetch failed'), {
+    cause: { message: REDIRECT_REFUSAL_CAUSE_MESSAGE },
+  });
+  let attempts = 0;
+  const { impl } = makeFetch({ list: () => { attempts += 1; throw refused; } });
+  let thrown;
+  try {
+    await fetchVelorahr(velorahrAdapter.buildEndpoint(ENTRY),
+      { fetchImpl: impl, company: ENTRY, delayMs: 0, retryDelayMs: 0 });
+  } catch (err) { thrown = err; }
+  assert.equal(thrown, refused, 'the guard refusal propagates unwrapped');
+  assert.equal(attempts, 1, 'a refused redirect would be refused again — no retry');
 });

@@ -315,7 +315,8 @@ async function fetchResponseWithRetry(fetchImpl, url, opts = {}) {
  *
  * @param {string | null} endpoint - the page-0 API URL from the adapter (asserted here).
  * @param {{ fetchImpl?: typeof fetch, signal?: AbortSignal, company?: object,
- *           delayMs?: number, retries?: number, retryDelayMs?: number }} [opts]
+ *           delayMs?: number, sleep?: (ms: number, signal?: AbortSignal) => Promise<void>,
+ *           retries?: number, retryDelayMs?: number }} [opts]
  * @returns {Promise<Array<Record<string, any>>>} normalized scan rows
  */
 export async function fetchVelorahr(endpoint, opts = {}) {
@@ -324,6 +325,9 @@ export async function fetchVelorahr(endpoint, opts = {}) {
     signal,
     company,
     delayMs = INTER_PAGE_DELAY_MS,
+    // Injectable so the inter-page pacing is testable without a real wait
+    // (the smartrecruiters source takes the same option).
+    sleep = delay,
     retries = 2,
     retryDelayMs = 500,
   } = opts;
@@ -347,7 +351,7 @@ export async function fetchVelorahr(endpoint, opts = {}) {
   let rawTotal = 0; // rows the source returned, before filtering
   let shortRead = false;
   for (let page = 0; page < maxPages; page++) {
-    if (page > 0 && delayMs > 0) await delay(delayMs, signal);
+    if (page > 0 && delayMs > 0) await sleep(delayMs, signal);
     const res = await fetchResponseWithRetry(fetchImpl, apiUrlFor(site, offset), requestOpts);
     let json;
     try {
