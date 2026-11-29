@@ -133,7 +133,7 @@ test('bizneo: rows normalize to the scanner shape — undated, source/id stamped
   assert.ok(jobs.every((j) => !('locations' in j) && !('postedAt' in j) && !('listingIdentity' in j)));
 });
 
-test('bizneo: rows without title/link, a blank link, off-host and plain-http links are dropped', () => {
+test('bizneo: rows without title/link, a blank link, off-host, plain-http and malformed links are dropped', () => {
   const html = page([
     card('ok', 'Good', ['Madrid']),
     '<a class="job-card" href="https://empleo.acme.example.com/jobs/no-title"><div class="details"><span>Madrid</span></div></a>',
@@ -141,9 +141,10 @@ test('bizneo: rows without title/link, a blank link, off-host and plain-http lin
     '<a class="job-card" href=""><div class="title">Blank link</div></a>',
     card('elsewhere', 'Other host', ['Madrid'], 'evil.example.com'),
     '<a class="job-card" href="http://empleo.acme.example.com/jobs/plain"><div class="title">Plain http</div></a>',
+    '<a class="job-card" href="http://[::1"><div class="title">Malformed link</div></a>',
   ]);
   const { jobs, cards } = parseListingPage(html, HOST, 'Acme');
-  assert.equal(cards, 6);
+  assert.equal(cards, 7);
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0].title, 'Good');
 });
@@ -260,6 +261,17 @@ test('bizneo: credentials, port, IP literals and local names are refused before 
     }), /public named https host/, label);
     assert.equal(calls.length, 0, label);
   }
+});
+
+test('bizneo: an endpoint on another host is refused before any request', async () => {
+  // The adapter builds the endpoint from the entry's own host; a supplied one
+  // must agree with it, or the walk could be aimed at another origin.
+  const calls = [];
+  await assert.rejects(() => fetchBizneo('https://other.example.com/jobs', {
+    fetchImpl: async (u) => { calls.push(u); return { ok: true, status: 200, headers: { get: () => null }, text: async () => PAGE1 }; },
+    company: ENTRY,
+  }), /does not match the entry's careers_url host/);
+  assert.equal(calls.length, 0);
 });
 
 test('bizneo: origin is rebuilt from the hostname only (path discarded)', async () => {
