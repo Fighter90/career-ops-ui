@@ -196,14 +196,18 @@ export function changelogInsert(content, entry) {
 }
 
 // captureTestCount — the release manager's baseline bump needs the real
-// unit-test count of the tree it just gated. TAP prints "# pass N"; the spec
-// reporter prints "✔ N passing". Either may be absent (run-12) — null then,
-// and the caller skips the bump rather than documenting a guess.
+// unit-test count of the tree it just gated. TAP prints "# pass N"; the old
+// spec reporter printed "✔ N passing"; Node ≥ 20's spec reporter closes with
+// "ℹ pass N" (the login shell's node on this machine is 24 — CAR-281 bumped no
+// baseline). All may be absent (run-12) — null then, and the caller skips the
+// bump rather than documenting a guess.
 export function captureTestCount(gatesOutput) {
   const tap = gatesOutput.match(/^# pass (\d+)\s*$/m);
   if (tap) return parseInt(tap[1], 10);
   const spec = gatesOutput.match(/✔\s+(\d+)\s+passing/);
   if (spec) return parseInt(spec[1], 10);
+  const current = gatesOutput.match(/^\s*\u2139\s+pass\s+(\d+)\s*$/m);
+  if (current) return parseInt(current[1], 10);
   return null;
 }
 
@@ -221,6 +225,40 @@ export function baselineBump(conventions, version, count, date) {
   const prevLine = `- Count as of **${m[1]}**: **${m[2]}** unit + **210** Playwright (see the CHANGELOG entry for ${m[1]})`;
   const curLine = `- Current count as of **${version}**: **${count}** unit + **210** Playwright (${version} — the swarm release; the release manager bumped this baseline from the gated tree's own test count, ${date})`;
   return conventions.replace(curRe, curLine + '\n' + prevLine);
+}
+
+// currentBaselineCount — the unit count CONVENTIONS names as current, i.e. the number
+// a release moves. Null when the line is absent: never a guess.
+export function currentBaselineCount(conventions) {
+  const m = conventions.match(/Current count as of \*\*v[\d.]+\*\*: \*\*(\d+)\*\*/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+// repoStateRecord — the release manager's PROJECT-CONTEXT repo-state record. The
+// no-blanket-version-sweep grader reads every "<prev> → <count> tests" arrow in that
+// file, newest first: the newest record must START where the next one ended (a
+// continuous chain) and END at the CONVENTIONS baseline. v1.271.18 (CAR-283) shipped
+// a record with no arrow at all — the chain ended at 8563 while CONVENTIONS had moved
+// to 8614, main went red at the release commit, and the tag waited on a manual docs
+// push. prev is the end of the first arrow from the head record on: the head's own
+// end, or — when the head record is arrowless, as v1.271.18's was — the next
+// record's end, which is where the chain the grader sees actually starts. Without any
+// arrow the CONVENTIONS baseline (fallbackPrev) starts the chain; with neither, the
+// record is written without an arrow and the pre-push evals stop the release.
+export function repoStateRecord(context, { version, count, date, note, fallbackPrev = null }) {
+  if (count === null || count === undefined) return context;
+  const headRe = /> \*\*Repo state\.\*\* v[\d.]+ \(/;
+  const head = context.match(headRe);
+  if (!head) return context;
+  let prev = fallbackPrev;
+  const arrow = context.slice(head.index).match(/(\d+) → (\d+) tests/);
+  if (arrow) prev = parseInt(arrow[2], 10);
+  // The note is free text from the issue title: one line, and its arrows (a title may
+  // read "cap 100 → 300") must not read as chain records.
+  const text = String(note ?? '').replace(/\s+/g, ' ').replace(/→/g, '->').trim();
+  const chain = prev === null ? '' : `${prev} → ${count} tests: `;
+  const body = `**${version}**${text ? ` — ${text}` : ''}; the baseline and chain live in docs/sdd/CONVENTIONS.md`;
+  return context.replace(headRe, `> **Repo state.** ${version} (${date} — ${chain}${body}) (\n> previous state: `);
 }
 
 // rotateReadmeRelease — the release manager's README banner + badge rotation.
@@ -308,6 +346,55 @@ export function acquireLock(lock) {
     return true;
   }
   throw new Error(`another swarm instance holds the lock (.task-board/lock) — holder PID ${holder}`);
+}
+
+// prGateCommand — the PR CI gate as one shell command. Two defects found live
+// (2026-11-28, CAR-281/CAR-282): `--require-passing` does not exist in gh 2.98
+// (the gate exited 1 on "unknown flag" and the first PR was merged unchecked),
+// and a just-opened PR has no checks registered yet. The command waits until
+// the PR has checks, watches to the end, then reads the authoritative JSON
+// buckets: a fail, a cancel or a still-pending check is a failure.
+export function prGateCommand(prRef, { attempts = 30, sleepSec = 10 } = {}) {
+  if (!/^\d+$/.test(String(prRef))) throw new Error(`PR number must be digits, got "${String(prRef).slice(0, 40)}"`);
+  return `n=0
+for i in $(seq 1 ${attempts}); do
+  n=$(gh pr view ${prRef} --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)
+  [ "\${n:-0}" -gt 0 ] && break
+  sleep ${sleepSec}
+done
+[ "\${n:-0}" -gt 0 ] || { echo "no checks were registered for PR ${prRef} in $(( ${attempts} * ${sleepSec} ))s"; exit 1; }
+gh pr checks ${prRef} --watch --interval 20 --fail-fast || true
+bad=$(gh pr checks ${prRef} --json bucket --jq '[.[] | select(.bucket == "fail" or .bucket == "pending" or .bucket == "cancel")] | length' 2>/dev/null || echo 1)
+if [ "\${bad:-1}" != "0" ]; then
+  echo "PR ${prRef}: \${bad} check(s) not passing"
+  gh pr checks ${prRef} --json bucket,name --jq '.[] | select(.bucket != "pass" and .bucket != "skipping") | "  " + .bucket + "  " + .name' 2>/dev/null || true
+  exit 1
+fi
+echo "PR ${prRef}: all checks passed"`;
+}
+
+// runForShaCommand — the workflow run of exactly the given commit on main, or a
+// failure. `gh run list --limit 1` after a fixed sleep can still name the
+// previous commit's run, and the train would go on without this commit's CI.
+export function runForShaCommand(workflow, sha, { attempts = 30, sleepSec = 10 } = {}) {
+  if (!/^[\w.-]+\.ya?ml$/.test(String(workflow))) throw new Error(`workflow must be a file name, got "${String(workflow).slice(0, 60)}"`);
+  if (!/^[0-9a-f]{7,40}$/.test(String(sha))) throw new Error(`sha must be hex, got "${String(sha).slice(0, 40)}"`);
+  return `id=
+for i in $(seq 1 ${attempts}); do
+  id=$(gh run list --workflow=${workflow} --branch main --limit 10 --json databaseId,headSha --jq ".[] | select(.headSha==\\"${sha}\\") | .databaseId" | head -1)
+  [ -n "$id" ] && break
+  sleep ${sleepSec}
+done
+[ -n "$id" ] || { echo "no ${workflow} run for commit ${sha}"; exit 1; }
+echo "$id"`;
+}
+
+// jobsAllGreen — `gh run view --json jobs` rendered as `name: conclusion` lines
+// is green only when every job succeeded or was skipped (the live leg is opt-in).
+export function jobsAllGreen(jobsText) {
+  const lines = String(jobsText).split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return false;
+  return lines.every((l) => /: (success|skipped)$/.test(l));
 }
 
 async function main() {
@@ -490,8 +577,13 @@ async function main() {
         const pr = await sh(`gh pr create --head ${branch} --title ${JSON.stringify(`${issue.identifier}: ${issue.title}`)} --body-file ${JSON.stringify(prBody)}`, { timeoutMs: 120_000 });
         const prUrl = (pr.out.match(/https:\/\/github\.com\/\S+/) || [])[0];
         if (!prUrl) throw new Error(`gh pr create failed: ${short(pr.all)}`);
-        await sh(`gh pr checks --watch ${prUrl.split('/').pop()} --require-passing`, { timeoutMs: 45 * 60_000 });
-        await sh(`gh pr merge ${prUrl.split('/').pop()} --squash --delete-branch`, { timeoutMs: 300_000 });
+        const prNumber = prUrl.split('/').pop();
+        // The PR CI gate is the hard gate: wait for the checks to register, watch them to
+        // the end, stop on anything but a pass. CAR-281 was merged with its checks pending.
+        const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 });
+        if (gate.code !== 0) throw new Error(`PR gate failed (exit ${gate.code}): ${short(gate.all.slice(-1200), 1200)}`);
+        const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch`, { timeoutMs: 300_000 });
+        if (merge.code !== 0) throw new Error(`pr merge failed: ${short(merge.all)}`);
         log(`  merged: ${prUrl}`);
 
         await sh('git fetch origin -q && git checkout -q --detach origin/main');
@@ -509,19 +601,21 @@ async function main() {
         // Baselines: the no-blanket-version-sweep grader reds every release
         // commit whose SDD baselines still name the previous version (the
         // v1.271.9/v1.271.10 class). Bump CONVENTIONS from the gated tree's
-        // own count; PROJECT-CONTEXT's repo-state line names the version too.
+        // own count; PROJECT-CONTEXT's repo-state record carries the same count
+        // as the end of its chain arrow (v1.271.18 shipped without one — CAR-283).
         const testCount = captureTestCount(gatesOutput);
         if (testCount !== null) {
           const today2 = new Date().toISOString().slice(0, 10);
           const convPath = resolve(ROOT, 'docs/sdd/CONVENTIONS.md');
           try {
-            writeFileSync(convPath, baselineBump(readFileSync(convPath, 'utf8'), `v${ver}`, testCount, today2));
+            const conventions = readFileSync(convPath, 'utf8');
+            const prevCount = currentBaselineCount(conventions);
+            writeFileSync(convPath, baselineBump(conventions, `v${ver}`, testCount, today2));
             const pcPath = resolve(ROOT, '.claude/PROJECT-CONTEXT.md');
-            const pc = readFileSync(pcPath, 'utf8');
-            const pcRe = /> \*\*Repo state\.\*\* v[\d.]+ \(/;
-            if (pcRe.test(pc)) {
-              writeFileSync(pcPath, pc.replace(pcRe, `> **Repo state.** v${ver} (${today2} — the swarm release shipped this version; the baseline and chain live in docs/sdd/CONVENTIONS.md) (\n> previous state: `));
-            }
+            writeFileSync(pcPath, repoStateRecord(readFileSync(pcPath, 'utf8'), {
+              version: `v${ver}`, count: testCount, date: today2, fallbackPrev: prevCount,
+              note: `${issue.title}, shipped by the agent swarm`,
+            }));
           } catch (err) {
             log(`  (baseline bump skipped: ${err && err.code === 'ENOENT' ? 'file absent' : 'write failure'})`);
           }
@@ -573,37 +667,64 @@ async function main() {
           log('  (README rotation skipped: pre-bump version unknown)');
         }
 
-        const relCommit = await sh(`git add CHANGELOG.md CHANGELOG.*.md README.md README.*.md qa/ package.json docs/sdd/CONVENTIONS.md .claude/PROJECT-CONTEXT.md && git commit -q -m ${JSON.stringify(`release: v${ver} (swarm ${issue.identifier})`)} && git push origin main`, { timeoutMs: 300_000 });
+        // package-lock.json carries the same version bump: left unstaged it dirtied the tree
+        // and the next cycle aborted on "working tree is not clean". HEAD is detached at
+        // origin/main here, so the push is HEAD → main — `git push origin main` pushed the
+        // stale local branch and the release commit never left the machine (CAR-281).
+        const relCommit = await sh(`git add CHANGELOG.md CHANGELOG.*.md README.md README.*.md qa/ package.json package-lock.json docs/sdd/CONVENTIONS.md .claude/PROJECT-CONTEXT.md && git commit -q -m ${JSON.stringify(`release: v${ver} (swarm ${issue.identifier})`)}`, { timeoutMs: 300_000 });
         if (relCommit.code !== 0) throw new Error(`release commit failed: ${short(relCommit.all)}`);
-        const ci = await sh(`sleep 20; gh run list --workflow=ci.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId'`);
-        const ciId = ci.out.trim();
-        await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
+        // The release commit is graded before it reaches main. CI runs the repo-state
+        // evals on every push, but the swarm's own gates (npm run test:ci) do not — so
+        // v1.271.18 went to main with a broken test-count chain, turned it red, and the
+        // tag waited on a manual docs push (CAR-283). This is the command CI runs, on
+        // the committed tree; a red grade leaves the commit local.
+        const evals = await sh('node evals/workflow/run.mjs', { timeoutMs: 10 * 60_000 });
+        if (evals.code !== 0) {
+          const red = evals.all.split('\n').filter((l) => l.includes('✗')).join(' | ');
+          throw new Error(`release evals are red — the release commit stays local: ${short(red || evals.all, 1500)}`);
+        }
+        log(`  release evals: ${short(evals.out.split('\n').filter((l) => /pass · \d+ fail/.test(l)).pop() || 'green', 80)}`);
+        const relPush = await sh('git push origin HEAD:refs/heads/main', { timeoutMs: 300_000 });
+        if (relPush.code !== 0) throw new Error(`release push failed: ${short(relPush.all)}`);
+        // The release commit's own CI run — by sha, never "the latest run" — is the gate
+        // before the tag: a red main is not released.
+        const relSha = (await sh('git rev-parse HEAD')).out.trim();
+        const ci = await sh(runForShaCommand('ci.yml', relSha), { timeoutMs: 20 * 60_000 });
+        if (ci.code !== 0) throw new Error(`no main CI run for the release commit ${relSha.slice(0, 9)}: ${short(ci.all)}`);
+        const ciId = ci.out.trim().split('\n').filter(Boolean).pop();
+        const ciWatch = await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
+        if (ciWatch.code !== 0) throw new Error(`main CI is red for the release commit (run ${ciId}) — not tagging v${ver}`);
 
         log('-- release manager: tag → Release → publish → Pages → deploy → verify');
-        await sh(`git tag v${ver} && git push -q origin v${ver}`);
+        const tag = await sh(`git tag v${ver} && git push origin v${ver}`);
+        if (tag.code !== 0) throw new Error(`tag push failed for v${ver}: ${short(tag.all)} — the release is not cut`);
         const parentSha = (await sh('git -C ../ rev-parse --short HEAD')).out.trim() || 'main';
         await sh('sleep 10');
         const relId = (await sh(`gh run list --workflow=release.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        const relWatch = await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        if (relWatch.code !== 0) throw new Error(`Release run ${relId} did not succeed`);
         await sh('gh workflow run publish-package.yml --ref main && gh workflow run deploy-pages.yml --ref main');
         await sh('sleep 15');
         const pubId = (await sh(`gh run list --workflow=publish-package.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
         const pagId = (await sh(`gh run list --workflow=deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
-        await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        const pubWatch = await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        if (pubWatch.code !== 0) throw new Error(`publish-package run ${pubId} did not succeed`);
+        const pagWatch = await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
+        if (pagWatch.code !== 0) throw new Error(`Pages run ${pagId} did not succeed`);
         await sh('gh workflow run deploy.yml --ref main -f mode=deploy -f ui_ref=' + `v${ver}` + ' -f parent_ref=' + parentSha);
         await sh('sleep 15');
         const depId = (await sh(`gh run list --workflow=deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
+        const depWatch = await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
         const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
-        if (!/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true: ${short(depLog.all)}`);
+        if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
 
         log('-- prod tester: remote-qa (perf)');
         await sh(`gh workflow run remote-qa.yml --ref main -f perf=true${PROD_LIVE ? ' -f live=true' : ''}`);
         await sh('sleep 15');
         const rqId = (await sh(`gh run list --workflow=remote-qa.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        await sh(`gh run watch ${rqId} --exit-status`, { timeoutMs: 90 * 60_000 });
+        const rqWatch = await sh(`gh run watch ${rqId} --exit-status`, { timeoutMs: 90 * 60_000 });
         const rqJobs = (await sh(`gh run view ${rqId} --json jobs --jq '.jobs[] | "\\(.name): \\(.conclusion)"'`)).out.trim();
+        if (rqWatch.code !== 0 || !jobsAllGreen(rqJobs)) throw new Error(`remote QA is not green (run ${rqId}): ${short(rqJobs, 600)}`);
 
         const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n- Prod QA (remote-qa perf):\n${rqJobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
         await doneIssue(issue, evidence);
