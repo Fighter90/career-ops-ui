@@ -10,6 +10,7 @@
  *   ID-Main  → id.jobstreet.com (Indonesia)
  *   SG-Main  → sg.jobstreet.com (Singapore)
  *   MY-Main  → my.jobstreet.com (Malaysia)
+ *   PH-Main  → ph.jobstreet.com (Philippines)
  *   AU-Main  → au.seek.com      (Australia — set api: https://au.seek.com/api/jobsearch/v5/search;
  *                                www.seek.com.au now 308-redirects there, and redirects are refused)
  *   NZ-Main  → www.seek.co.nz   (New Zealand)
@@ -69,6 +70,9 @@ const ALLOWED_JOBSTREET_HOSTS = new Set([
   'jobstreet.co.id',
   'sg.jobstreet.com',
   'my.jobstreet.com',
+  // JobStreet Philippines — same SEEK platform, same v5 search API (parent
+  // #7614); PH is not in ID_LOCALE_HOSTS, so detail links use /job/<id>.
+  'ph.jobstreet.com',
   // SEEK's Hong Kong property keeps the JobsDB brand; same v5 search API.
   'hk.jobsdb.com',
   'www.seek.com.au',
