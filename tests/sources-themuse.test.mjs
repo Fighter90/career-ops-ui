@@ -21,6 +21,7 @@ import {
 } from '../server/lib/sources/themuse.mjs';
 import { themuseAdapter } from '../server/lib/portals/adapters/themuse.mjs';
 import { classifyFetchErrorKind } from '../server/lib/fetch-error-kind.mjs';
+import { REDIRECT_REFUSAL_CAUSE_MESSAGE } from '../server/lib/http-json.mjs';
 
 // ---------------------------------------------------------------------------
 // Fixtures — mirror the live markup (verified 2026-11-12 against
@@ -248,10 +249,22 @@ test('parseSearchPage: drops a card whose link carries a lone surrogate', () => 
   assert.equal(res.layoutError, null);
 });
 
+test('parseSearchPage: a card whose title link carries no text is dropped, not fatal', () => {
+  const res = parseSearchPage(page(2, [
+    card(),
+    card({ id: 'empty-0000', title: '', href: '/jobs/acme/untitled' }),
+  ]), { now: NOW });
+  assert.equal(res.jobs.length, 1);
+  assert.equal(res.layoutError, null);
+});
+
 test('parseSearchPage: the RSC payload repeating the markup as escaped JSON is not counted twice', () => {
   const rsc = '<script>self.__next_f.push([1,"\\u003carticle class=\\"sr-tile\\" data-job-id=\\"dup\\"\\u003e"])</script>';
   const res = parseSearchPage(page(1, [card()]) + rsc, { now: NOW });
   assert.equal(res.jobs.length, 1);
+  // A parser that took the escaped copy for a card start would read a second,
+  // link-less "card" and report a layout change — page 1 then throws.
+  assert.equal(res.layoutError, null);
 });
 
 test('parseSearchPage: a non-string page is a layout error, not a throw', () => {
@@ -316,6 +329,26 @@ test('fetch: a card with no posting date and no job id gets an empty date and a 
   assert.equal(jobs[0].date, '');
   assert.equal(jobs[0].id, 'themuse-https://www.themuse.com/jobs/acme/no-meta');
   assert.equal(Object.hasOwn(jobs[0], 'externalId'), false);
+});
+
+test('fetch: a card that names no company yields an empty company — the scanner stamps the entry name', async () => {
+  // No /profiles/ link and no "At <company> - <place>" line: the row carries
+  // neither, and en-scanner fills `company` from the portals entry
+  // (`company: i.company || c.name`). A placeholder employer is never invented.
+  const jobs = await runFetch({ provider: 'themuse' }, async () => htmlResponse(page(1, [
+    '<article class="sr-tile" data-job-id="noco-0000"><h2 class="sr-tile__title"><a href="/jobs/acme/no-company">No Company</a></h2><div class="sr-tile__details"><p>Posted on Nov 10</p></div></article>',
+  ])));
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].company, '');
+  assert.equal(jobs[0].location, '');
+  assert.equal(jobs[0].date, '2026-11-10', 'a later paragraph still dates the card');
+});
+
+test('fetch: a "Flexible" place is Remote, as the web-ui mapping has always read it', async () => {
+  const jobs = await runFetch({ provider: 'themuse' }, async () => htmlResponse(page(1, [card({ location: 'Flexible' })])));
+  assert.equal(jobs[0].location, 'Flexible');
+  assert.equal(jobs[0].isRemote, true);
+  assert.equal(jobs[0].workplaceType, 'Remote');
 });
 
 test('fetch: maps entry location/query/category/remote/posted to URL parameters', async () => {
@@ -495,6 +528,49 @@ test('fetch: a completely dead page 1 throws instead of reading as an empty boar
     /HTTP 503/,
   );
   assert.equal(calls, 4, 'retries 3 → four attempts');
+});
+
+// The source owns its retry loop (the shared text helper stamps no `attempts`
+// and takes no injectable sleep), so its classification is pinned here too.
+// An error with NO HTTP status — a DNS failure, a reset, a timeout — is the
+// transient kind worth retrying; when every attempt fails, the board's own
+// error is what the scanner sees, unchanged and never named a challenge.
+test('fetch: a status-less network error is retried, then propagates unchanged', async () => {
+  const boom = new TypeError('fetch failed');
+  let calls = 0;
+  let thrown = null;
+  try {
+    await runFetch({ provider: 'themuse' }, async () => { calls += 1; throw boom; });
+  } catch (e) { thrown = e; }
+  assert.equal(thrown, boom);
+  assert.equal(calls, 4, 'retries 3 → four attempts');
+  assert.equal(thrown.attempts, 4, 'the real request count rides the error');
+  assert.equal(thrown.challenge, undefined);
+});
+
+// The status-less failures no retry can fix get ONE attempt: a redirect the
+// SSRF guard refused, an address the guard blocked, a request that already
+// spent its whole timeout, a body over the cap. An aborted scan is never held
+// open by a backoff either.
+test('fetch: a deterministic status-less failure gets one attempt', async () => {
+  const refusedRedirect = new TypeError('fetch failed');
+  refusedRedirect.cause = new TypeError(REDIRECT_REFUSAL_CAUSE_MESSAGE);
+  const cases = [
+    ['a refused redirect', refusedRedirect, {}],
+    ['a blocked address', Object.assign(new Error('Refusing to fetch www.themuse.com'), { ssrfRefused: true }), {}],
+    ['a spent request timeout', Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' }), {}],
+    ['an over-cap body', Object.assign(new Error('HTTP body exceeded maxBytes'), { code: 'response_too_large' }), {}],
+    ['an aborted scan', Object.assign(new Error('This operation was aborted'), { name: 'AbortError' }), { signal: AbortSignal.abort() }],
+  ];
+  for (const [label, failure, extra] of cases) {
+    let calls = 0;
+    let thrown = null;
+    try {
+      await runFetch({ provider: 'themuse' }, async () => { calls += 1; throw failure; }, extra);
+    } catch (e) { thrown = e; }
+    assert.equal(thrown, failure, label);
+    assert.equal(calls, 1, `${label}: one attempt, no retries`);
+  }
 });
 
 test('fetch: page-1 layout change (no h1.sr-count) throws', async () => {

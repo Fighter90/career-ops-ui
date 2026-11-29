@@ -97,6 +97,46 @@ test('fetchText: a failing error-body read never replaces the HTTP error', async
   );
 });
 
+// The common read is the OTHER stream outcome: a CDN interstitial is a few
+// KB, so the stream simply ENDS under the cap. The body is then assembled
+// across chunks and decoded once the bytes are joined — a multi-byte
+// character may straddle a chunk boundary.
+test('fetchText: a streamed error body that ends under the cap comes back whole', async () => {
+  const page = '<title>Just a moment…</title>';
+  const bytes = new TextEncoder().encode(page);
+  // '…' is 3 bytes in UTF-8 (offsets 20–22); the cut at 21 lands inside it.
+  const body = new ReadableStream({
+    start(c) {
+      c.enqueue(bytes.slice(0, 21));
+      c.enqueue(bytes.slice(21));
+      c.close();
+    },
+  });
+  const fake = async () => new Response(body, { status: 403, headers: { 'cf-mitigated': 'challenge' } });
+  const err = await fetchText(fake, 'https://x/search', { errorBody: true }).then(() => null, (e) => e);
+  assert.equal(err.status, 403);
+  assert.equal(err.cfMitigated, 'challenge');
+  assert.equal(err.body, page);
+});
+
+// The `finally` cancels the stream to release what was not read. On a stream
+// that already ended there is nothing to release, and a cancel that fails
+// must not throw away the body that WAS read.
+test('fetchText: a failing stream cancel keeps the error body already read', async () => {
+  const page = '<title>Just a moment...</title>';
+  let reads = 0;
+  const body = {
+    getReader: () => ({
+      read: async () => (reads++ === 0 ? { done: false, value: new TextEncoder().encode(page) } : { done: true }),
+      cancel: async () => { throw new Error('cancel failed'); },
+    }),
+  };
+  const fake = async () => ({ ok: false, status: 403, headers: { get: () => null }, body });
+  const err = await fetchText(fake, 'https://x/search', { errorBody: true }).then(() => null, (e) => e);
+  assert.equal(err.status, 403, 'the HTTP error is what the caller sees');
+  assert.equal(err.body, page);
+});
+
 test('fetchJson: forwards method/body/headers/redirect to fetchImpl', async () => {
   let seen;
   const fake = async (url, opts) => { seen = { url, opts }; return { ok: true, json: async () => ({}) }; };
