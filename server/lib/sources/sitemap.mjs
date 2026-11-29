@@ -72,7 +72,7 @@ import { robotsAllows } from '../robots-check.mjs';
 import { titleFromSlug } from './eploy.mjs';
 import { decodeEntities } from '../html-entities.mjs';
 import { htmlToText } from '../html-to-text.mjs';
-import { fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
+import { fetchTextWithRetry, fetchRawResponse, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
 
 // Slug-to-title logic is eploy's; re-exported so callers of this module keep one import.
 export { titleFromSlug };
@@ -499,7 +499,7 @@ export async function fetchSitemap(endpoint, opts = {}) {
    * @param {URL} url
    */
   async function readSitemap(url) {
-    const xml = await paced.fetchText(url.href, {
+    const xml = await readWithRetry(url.href, {
       redirect: 'error',
       headers: HEADERS_XML,
       ...(signal ? { signal } : {}),
@@ -539,12 +539,24 @@ export async function fetchSitemap(endpoint, opts = {}) {
     throw new Error(`sitemap: ${name}: ${delayRefusal}; not fetching ${cfg.url.href}`);
   }
   const paceMs = detailPaceMs(rootVerdict);
-  // Every request this source makes goes through the paced view, so the root
-  // sitemap, the child sitemaps and the detail pages all keep the stated gap.
+  // Every request this source makes keeps the stated gap, retries included: the
+  // root sitemap, each child sitemap and each detail page all go through the
+  // paced view, one ATTEMPT per call. The view is the retry wrapper's
+  // transport — the parent's shape, where fetchTextWithRetry sits above
+  // paceRequests — so a retried attempt waits for its slot like a first one
+  // does. Pacing the retry wrapper instead would let a retry backoff, or a
+  // Retry-After shorter than the stated gap, bring the next attempt in early.
   const paced = paceRequests({
-    fetchText: (url, opts) => fetchTextWithRetry(fetchImpl, url, opts),
+    // The guarded raw-Response transport (FULL-R2 lint): the retry helper
+    // needs a Response, and the request must still pass the DNS-rebinding
+    // guard like every other sitemap request. Not fetchText(): the retry
+    // helper already wraps this call in the board cache, and a second cache
+    // layer for the same key would wait on the first one's in-flight request.
+    fetchText: (url, opts) => fetchRawResponse(fetchImpl, url, opts),
     sleep: (ms) => pause(ms),
   }, paceMs);
+  /** One request: the retry wrapper over the paced one-attempt transport. */
+  const readWithRetry = (url, opts) => fetchTextWithRetry(paced.fetchText, url, opts);
 
   const root = await readSitemap(cfg.url);
   /** @type {string[]} */
@@ -631,7 +643,7 @@ export async function fetchSitemap(endpoint, opts = {}) {
         if (!verdict.allowed) {
           denied++;
         } else {
-          const html = await paced.fetchText(detailUrl.href, {
+          const html = await readWithRetry(detailUrl.href, {
             redirect: 'error',
             headers: HEADERS_HTML,
             ...(signal ? { signal } : {}),

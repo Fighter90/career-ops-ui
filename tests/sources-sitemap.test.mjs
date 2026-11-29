@@ -459,7 +459,9 @@ test('sitemap: fetchDetails enriches, capped at detailLimit, robots-checked, war
   // Every request keeps the robots.txt gap (no stated Crawl-delay → the
   // default 250 ms): root → detail 1 and detail 1 → detail 2 both wait it.
   // One request at a time — there is no batch pause on top of the pace.
-  assert.deepEqual(sleeps, [250, 250]);
+  // A retry is a request too: the 503 page's two retried attempts each wait
+  // for a slot again (the paced view is the retry wrapper's transport).
+  assert.deepEqual(sleeps, [250, 250, 250, 250]);
 });
 
 test('sitemap: without fetchDetails no detail page is fetched; a denied detail keeps its sitemap row', async () => {

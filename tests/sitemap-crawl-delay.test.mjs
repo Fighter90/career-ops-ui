@@ -34,6 +34,8 @@ import {
   crawlDelaySeconds,
   ROBOTS_PRODUCT_TOKEN,
 } from '../server/lib/robots-check.mjs';
+import { _setGuardLookup } from '../server/lib/http-json.mjs';
+import { withBoardResponseCache, boardCacheStats } from '../server/lib/board-response-cache.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,6 +181,147 @@ test('a stated Crawl-delay paces every request the source makes', async () => {
   } finally {
     Date.now = realNow;
   }
+});
+
+test('a retried request waits for its slot again — a retry is a request the host sees', async () => {
+  // The root sitemap answers 503 twice, then 200. Crawl-delay 10 → 10 s between
+  // requests. The retry wrapper's own backoff is a real timer this fake clock
+  // cannot see; what the clock does see is the pacer's wait, so every attempt
+  // after the first must start exactly one stated gap after the previous one
+  // ended — never at the retry wrapper's default half-second.
+  const realNow = Date.now;
+  let clock = 1_000_000;
+  Date.now = () => clock;
+  const starts = [];
+  let attempts = 0;
+  try {
+    const jobs = await fetchSitemap(ENTRY.sitemap.url, {
+      company: ENTRY,
+      robotsGate: async () => ({ allowed: true, code: 'robots_allowed', reason: 'permits', crawlDelay: 10 }),
+      fetchImpl: async () => {
+        starts.push(clock - 1_000_000);
+        attempts += 1;
+        if (attempts < 3) return { ok: false, status: 503, headers: { get: () => null }, text: async () => '' };
+        return { ok: true, status: 200, headers: { get: () => null }, text: async () => '<urlset></urlset>' };
+      },
+      // The stubbed sleep advances the clock by the wait it was asked for.
+      sleep: async (ms) => { clock += ms; },
+    });
+    assert.deepEqual(jobs, []);
+  } finally {
+    Date.now = realNow;
+  }
+  assert.equal(attempts, 3);
+  assert.deepEqual(starts, [0, 10_000, 20_000]);
+});
+
+test('a Retry-After shorter than the stated gap does not bring a detail retry in early', async () => {
+  // Crawl-delay 2 → 2 s. The detail page answers 429 with `Retry-After: 1`.
+  // The retry wrapper honours the header and waits its second; the pacer then
+  // holds the attempt until the stated gap has passed, as for every request.
+  const realNow = Date.now;
+  let clock = 1_000_000;
+  Date.now = () => clock;
+  const sleeps = [];
+  let detailAttempts = 0;
+  try {
+    const jobs = await fetchSitemap(ENTRY.sitemap.url, {
+      company: { ...ENTRY, sitemap: { ...ENTRY.sitemap, fetchDetails: true, detailLimit: 1 } },
+      robotsGate: async () => ({ allowed: true, code: 'robots_allowed', reason: 'permits', crawlDelay: 2 }),
+      fetchImpl: async (url) => {
+        if (url === ENTRY.sitemap.url) return { ok: true, status: 200, headers: { get: () => null }, text: async () => fixture('sitemap-employer-urlset.xml') };
+        detailAttempts += 1;
+        if (detailAttempts < 2) return { ok: false, status: 429, headers: { get: (name) => (name === 'retry-after' ? '1' : null) }, text: async () => '' };
+        return { ok: true, status: 200, headers: { get: () => null }, text: async () => fixture('sitemap-employer-detail.html') };
+      },
+      sleep: async (ms) => { sleeps.push(ms); clock += ms; },
+    });
+    assert.equal(jobs.length, 10);
+  } finally {
+    Date.now = realNow;
+  }
+  assert.equal(detailAttempts, 2);
+  // root → detail, then the failed detail → its retry: both wait the stated 2 s.
+  assert.deepEqual(sleeps, [2_000, 2_000]);
+});
+
+test('inside the board-response cache the paced transport paces every attempt and never deadlocks', async () => {
+  // The EN scanner opens this cache scope around its company loop, and the
+  // paced view sits under the cache's loader there. Two reads of one index in
+  // one scope: a child sitemap that answers 503 once, then a stale entry
+  // revalidated with If-None-Match. Five transport calls, and every one after
+  // a fetch's first waits for its slot — the revalidation request too, since
+  // the host sees it like any other.
+  const INDEX = '<sitemapindex><sitemap><loc>https://careers.example.com/sitemap-jobs-1.xml</loc></sitemap></sitemapindex>';
+  const CHILD = '<urlset><url><loc>https://careers.example.com/jobs/1/manager/</loc></url></urlset>';
+  const realNow = Date.now;
+  let clock = 1_000_000;
+  Date.now = () => clock;
+  const calls = [];
+  const sleeps = [];
+  const fetchImpl = async (url, init = {}) => {
+    const headers = { get: (name) => (name === 'etag' ? (url.endsWith('/sitemap.xml') ? '"a"' : '"b"') : null) };
+    calls.push(init.headers?.['if-none-match'] ?? null);
+    if (init.headers?.['if-none-match']) return { ok: false, status: 304, headers, text: async () => '' };
+    // The child's first read answers 503 once.
+    if (!url.endsWith('/sitemap.xml') && calls.filter((value) => value === null).length === 2) {
+      return { ok: false, status: 503, headers, text: async () => '' };
+    }
+    return { ok: true, status: 200, headers, text: async () => (url.endsWith('/sitemap.xml') ? INDEX : CHILD) };
+  };
+  const company = { ...ENTRY, sitemap: { ...ENTRY.sitemap, index_filter: 'sitemap-jobs' } };
+  const opts = {
+    company,
+    robotsGate: async () => ({ allowed: true, code: 'robots_allowed', reason: 'permits', crawlDelay: 2 }),
+    fetchImpl,
+    sleep: async (ms) => { sleeps.push(ms); clock += ms; },
+  };
+  let timer;
+  try {
+    // The stats live in the scope, so they are read before it closes.
+    const { rows, stats } = await Promise.race([
+      withBoardResponseCache({ ttlMs: 0 }, async () => {
+        const first = await fetchSitemap(ENTRY.sitemap.url, opts);
+        const second = await fetchSitemap(ENTRY.sitemap.url, opts);
+        return { rows: [first.length, second.length], stats: boardCacheStats() };
+      }),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('deadlocked inside the board-response cache scope')), 5_000);
+      }),
+    ]);
+    assert.deepEqual(rows, [1, 1]);
+    // root, child (503), child again; then both revalidated.
+    assert.deepEqual(calls, [null, null, null, '"a"', '"b"']);
+    assert.deepEqual(stats, { hits: 0, misses: 2, revalidated: 2 });
+  } finally {
+    clearTimeout(timer);
+    Date.now = realNow;
+  }
+  // A fetch's first request owes nothing; the child, its retry and the second
+  // fetch's revalidating child read each wait the stated 2 s.
+  assert.deepEqual(sleeps, [2_000, 2_000, 2_000]);
+});
+
+test('the paced transport keeps the DNS-rebinding guard on the real path', async () => {
+  // The paced view is the retry wrapper's transport, so the guard a sitemap
+  // request passes is the one its one-attempt transport runs. With the default
+  // transport (no fetchImpl injected) a hostname that resolves into private
+  // space is refused BEFORE a request is made. globalThis.fetch is replaced, so
+  // nothing can reach the network whichever way this case goes.
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; return new Response('<urlset></urlset>'); };
+  const undoLookup = _setGuardLookup(async () => [{ address: '10.0.0.5', family: 4 }]);
+  try {
+    await assert.rejects(
+      () => fetchSitemap(ENTRY.sitemap.url, { company: ENTRY, robotsGate: allowAll }),
+      (e) => e.code === 'ECAREEROPS_BLOCKED_ADDRESS',
+    );
+  } finally {
+    undoLookup();
+    globalThis.fetch = realFetch;
+  }
+  assert.equal(calls, 0, 'the guard refuses before the transport is called');
 });
 
 // ── robots-check: crawlDelaySeconds + the verdict carries it ─────────────────
