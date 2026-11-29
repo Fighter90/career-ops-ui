@@ -113,6 +113,24 @@ test('fetchRemoteOk: already-correct Unicode and values that fail strict decodin
   assert.equal(jobs[1].description, 'Keep Â§ in this café.', 'a genuine Latin-1 character defeats the strict re-decode');
 });
 
+// The repair runs BEFORE the title is trimmed. A raw position that is only
+// mojibake whitespace (the misread UTF-8 nbsp, "Â\u00a0") passes the raw
+// non-empty gate — "Â" is a letter — but trims to '' once repaired. Such a row
+// carries nothing to scan and is dropped; a real title around the same
+// whitespace is kept and trimmed.
+test('fetchRemoteOk: a row whose repaired title is empty is dropped', async () => {
+  const misread = (text) => Buffer.from(text, 'utf8').toString('latin1');
+  const jobs = await fetchRemoteOk(undefined, { fetchImpl: okJson([
+    { legal: 'meta' },
+    { ...ROW, id: 11, url: 'https://remoteok.com/l/11', position: misread('\u00a0') },
+    { ...ROW, id: 12, url: 'https://remoteok.com/l/12', position: misread('\u00a0\u00a0') },
+    { ...ROW, id: 13, url: 'https://remoteok.com/l/13', position: misread('\u00a0Data Engineer\u00a0') },
+  ]) });
+  assert.deepEqual(jobs.map((j) => [j.title, j.url]), [
+    ['Data Engineer', 'https://remoteok.com/l/13'],
+  ]);
+});
+
 // ---------------------------------------------------------------------------
 // Salary (K2, parent #7660): salary_min / salary_max are USD per year, 0 when
 // the poster gave none; a one-sided range fills the other bound.
