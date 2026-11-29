@@ -2,17 +2,41 @@
 /**
  * Avature source — parses the public, no-auth Avature career-site job list at
  *   GET {origin}/careers/SearchJobs?jobOffset=N
- * (or a tenant's explicit /SearchJobs path). Avature is a per-tenant ATS: every
- * company runs its own `*.avature.net` origin (or a branded custom domain that
- * proxies Avature), so there is no single canonical endpoint — the URL comes
- * from the company entry's `api:` / `careers_url` and is host-pinned to it.
+ * (or a tenant's own list path — see resolveSearch). Avature is a per-tenant
+ * ATS: every company runs its own `*.avature.net` origin (or a branded custom
+ * domain that proxies Avature), so there is no single canonical endpoint — the
+ * URL comes from the company entry's `api:` / `careers_url` and is host-pinned
+ * to it.
+ *
+ * Some tenants serve no SearchJobs at all and list postings on per-country
+ * opening pages (e.g. `/en_US/careers/JobOpeningsSpain`), whose rows are
+ * `<div class="article article--result">` rather than `<article>`. Such a URL is
+ * honoured as the list path: rewriting it to `/careers/SearchJobs` (which those
+ * tenants do not serve) read the whole board as empty. A div row carries no
+ * `</article>`, so it ends at its own matching `</div>` (nested divs counted)
+ * and never takes in the page footer.
  *
  * Implements the web-ui source
  * contract (rich job objects + `meta` for auto-discovery). The list page is a
- * server-rendered document of `<article class="article article--result">`
- * blocks; each carries an `<a class="link" href=".../JobDetail/...">` title
- * link and a "Posted DD-Mon-YYYY" subtitle. It is parsed in-process with a tiny
- * regex tag extractor (no XML/HTML dependency — the repo ships none).
+ * server-rendered document of result cards; each carries a title link to a
+ * `JobDetail` URL and usually a "Posted DD-Mon-YYYY" subtitle. It is parsed
+ * in-process with a tiny regex tag extractor (no XML/HTML dependency — the repo
+ * ships none).
+ *
+ * A page with no rows is read as an empty board or as the end of the walk, so
+ * it must be an Avature listing page first: a challenge, login or error page
+ * served with HTTP 200 carries no rows either and would otherwise read as "no
+ * open roles". Every real listing page — its no-results page included — carries
+ * the `list-controls` toolbar, matched as a class attribute outside comments and
+ * <script>/<style> blocks (a page that only names the class in its code is not
+ * one). A row-less page without it throws.
+ *
+ * Pages are read through the shared retrying text helper. A transient failure
+ * that outlasts the retries on a page past the first keeps the pages already
+ * read and marks the board partial (`fetch-error`); a first-page failure, a
+ * permanent 4xx, a non-listing page and an abort throw. A walk the `max_pages`
+ * budget stops on a FULL page is marked partial (`page-cap`) too — a short page
+ * inside the budget is the real end of the board.
  *
  * SSRF defence: `assertAvatureUrl` requires HTTPS + an Avature host, and the
  * fetch uses `redirect:'error'`. Off-host JobDetail anchors are dropped by the
@@ -20,8 +44,10 @@
  *
  * Used by the avature adapter (server/lib/portals/adapters/avature.mjs).
  */
-import { fetchText } from '../http-json.mjs';
+import { fetchTextWithRetry } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
+import { isTransientFetchError } from '../fetch-error-kind.mjs';
 
 // Avature hosts: the shared `*.avature.net` cluster (per-tenant subdomain) and
 // the bare apex. Branded custom domains are supported only when the entry pins
@@ -54,9 +80,93 @@ export function assertAvatureUrl(url) {
   return url;
 }
 
-/** Strip tags + collapse whitespace. @param {string} s */
+// The result-list toolbar (`<div class="list-controls ...">`, sort and
+// pagination), rendered on every Avature listing page including one whose only
+// card says "No jobs found". Matched as a class token in an attribute.
+const LISTING_PAGE_RE = /\sclass\s*=\s*(?:"[^"]*?|'[^']*?)(?<![\w-])list-controls(?![\w-])/i;
+
+/**
+ * Every `</kind\s*>` (a closing tag may carry whitespace before its `>`) in
+ * document order, as start/end offsets. Matched on the text itself, not on a
+ * lower-cased copy: lower-casing can change the length, and every offset after
+ * it would then point one character too far.
+ * @param {string} text @param {string} kind
+ * @returns {Array<{start: number, end: number}>}
+ */
+function closerSpans(text, kind) {
+  const spans = [];
+  for (const m of text.matchAll(new RegExp(`</${kind}\\s*>`, 'gi'))) {
+    const start = /** @type {number} */ (m.index);
+    spans.push({ start, end: start + m[0].length });
+  }
+  return spans;
+}
+
+/** The first span starting at or after `pos`, by binary search. */
+function firstAtOrAfter(spans, pos) {
+  let lo = 0;
+  let hi = spans.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (spans[mid].start < pos) lo = mid + 1;
+    else hi = mid;
+  }
+  return spans[lo];
+}
+
+/**
+ * Drop HTML comments and complete <script>/<style> blocks in linear time, so a
+ * `list-controls` class NAMED in code or a comment never reads as the toolbar.
+ * indexOf and pre-collected closer spans rather than a lazy regex: every
+ * unmatched opener of a `…[\s\S]*?…` form rescans the rest of the page.
+ * @param {string} text
+ * @returns {string}
+ */
+function stripCodeAndComments(text) {
+  let uncommented = '';
+  let from = 0;
+  for (;;) {
+    const start = text.indexOf('<!--', from);
+    if (start < 0) break;
+    const end = text.indexOf('-->', start + 4);
+    if (end < 0) break; // unterminated: the tag matcher below leaves it inert
+    uncommented += `${text.slice(from, start)} `;
+    from = end + 3;
+  }
+  const markup = from === 0 ? text : uncommented + text.slice(from);
+
+  const closers = { script: closerSpans(markup, 'script'), style: closerSpans(markup, 'style') };
+  const opener = /<(script|style)\b/gi;
+  let out = '';
+  let pos = 0;
+  let gt = -2; // -2 = not scanned yet, -1 = no `>` left in the text
+  for (let m = opener.exec(markup); m; m = opener.exec(markup)) {
+    const afterName = m.index + m[0].length;
+    if (gt === -2 || (gt !== -1 && gt < afterName)) gt = markup.indexOf('>', afterName);
+    if (gt === -1) break;
+    const close = firstAtOrAfter(closers[m[1].toLowerCase()], gt + 1);
+    if (!close) {
+      opener.lastIndex = m.index + 1; // no block opens here, as the regex would
+      continue;
+    }
+    out += `${markup.slice(pos, m.index)} `;
+    pos = close.end;
+    opener.lastIndex = close.end;
+  }
+  return pos === 0 ? markup : out + markup.slice(pos);
+}
+
+/**
+ * Whether a fetched page is an Avature listing page (see the file header).
+ * @param {unknown} html
+ */
+function isListingPage(html) {
+  return LISTING_PAGE_RE.test(stripCodeAndComments(String(html ?? '')));
+}
+
+/** Strip tags + collapse whitespace, decoded afterwards (linear tag matcher). @param {string} s */
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 // "Posted 02-May-2026" → ISO date `YYYY-MM-DD` (UTC). '' when absent/unparseable.
@@ -70,12 +180,36 @@ function parsePostedIso(block) {
   return Number.isNaN(ms) ? '' : new Date(ms).toISOString().slice(0, 10);
 }
 
-// Best-effort location: some tenants tag it with a list-item-location span or a
-// map-marker glyph; most render none, so this returns ''.
+/**
+ * Posting id of an absolute JobDetail URL: `/JobDetail/<slug>/<id>` or
+ * `/JobDetail/<id>`, read from the PATH only, or `?jobId=<id>` from the QUERY
+ * only — so an id inside another parameter (`returnUrl=/JobDetail/123`) is
+ * never taken. The old regexes read the whole URL string, so such a parameter
+ * handed the walk duplicate/foreign ids for `seen` and the row id.
+ * @param {string} url
+ * @returns {string|null}
+ */
+function postingId(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const pathM = u.pathname.match(/\/JobDetail\/[^/]*\/(\d+)/) || u.pathname.match(/\/JobDetail\/(\d+)\/?$/);
+  if (pathM) return pathM[1];
+  const q = u.searchParams.get('jobId');
+  return /\/JobDetail\/?$/.test(u.pathname) && q && /^\d+$/.test(q) ? q : null;
+}
+
+// Best-effort location: some tenants tag it with a list-item-location span
+// (preferred), an opening page's subtitle--location span, or a map-marker
+// glyph; most render none, so this returns ''.
 /** @param {string} block */
 function parseLocation(block) {
   const m =
     block.match(/list-item-location[^>]*>([\s\S]*?)<\/span>/i) ||
+    block.match(/subtitle--location[^>]*>([\s\S]*?)<\/span>/i) ||
     block.match(/class="[^"]*\blocation\b[^"]*"[^>]*>([\s\S]*?)<\/(?:span|div|li)>/i) ||
     block.match(/glyphicon-map-marker[\s\S]{0,80}?>([^<]{2,60})</i) ||
     block.match(/icon-address[^>]*><\/span>([^<]{2,80})</i);
@@ -87,27 +221,65 @@ function parseLocation(block) {
 // careers.avature.net renders `article--jobs` cards instead (parent, 2026-09-28).
 // Deloitte USI drops the leading `article` class entirely:
 // `<article class="article--result ">` (parent #6593).
-const ARTICLE_RE_SOURCE = '<article class="(?:article )?article--(?:result|jobs)\\b[^"]*"[\\s\\S]*?<\\/article>';
+// Enel's opening pages use `<div class="article article--result">` rows with no
+// closing `</article>` (parent #7339).
+const CARD_START = /<(article|div) class="(?:article )?article--(?:result|jobs)\b[^"]*"/g;
 
 /**
- * Count the RAW result articles on a page (pre-filter). Pagination must stop
- * on this RAW length, not on the post-filter row count: a single dropped card
+ * Index just past the `</div>` that closes a div card whose class attribute
+ * ends at `from`, counting nested `<div>` / `</div>` tags; null when the markup
+ * never closes it.
+ * @param {string} text @param {number} from @returns {number | null}
+ */
+function divCardEnd(text, from) {
+  const tag = /<div(?![A-Za-z0-9_-])|<[/]div[^>]*>/gi;
+  tag.lastIndex = from;
+  let depth = 1;
+  for (let m = tag.exec(text); m; m = tag.exec(text)) {
+    depth += m[0][1] === '/' ? -1 : 1;
+    if (depth === 0) return m.index + m[0].length;
+  }
+  return null;
+}
+
+/**
+ * Split a page into its result cards. An `<article>` card ends at its own
+ * `</article>` (or the next card / the end of the page when it never closes); a
+ * `<div>` card ends at its own matching `</div>`, so the LAST row of an opening
+ * page does not swallow the footer's links. Exported for tests.
+ * @param {string} htmlText @returns {string[]}
+ */
+function splitCards(htmlText) {
+  const text = String(htmlText ?? '');
+  const starts = [...text.matchAll(CARD_START)];
+  return starts.map((m, i) => {
+    const end = i + 1 < starts.length ? starts[i + 1].index : text.length;
+    if (m[1] !== 'article') {
+      const own = divCardEnd(text, m.index + m[0].length);
+      return text.slice(m.index, Math.min(end, own ?? end));
+    }
+    const block = text.slice(m.index, end);
+    const close = block.indexOf('</article>');
+    return close === -1 ? block : block.slice(0, close + '</article>'.length);
+  });
+}
+
+/**
+ * Count the RAW result cards on a page (pre-filter). Pagination must stop on
+ * this RAW length, not on the post-filter row count: a single dropped card
  * (missing title / bad link) on a full page would otherwise end the walk one
  * page early. Exported for tests.
  * @param {string} html
  */
 export function countAvatureArticles(html) {
   if (typeof html !== 'string') return 0;
-  const re = new RegExp(ARTICLE_RE_SOURCE, 'g'); // fresh lastIndex per call
-  let n = 0;
-  while (re.exec(html) !== null) n += 1;
-  return n;
+  return splitCards(html).length;
 }
 
 /**
- * Parse an Avature SearchJobs list page into web-ui job objects. Exported for
- * tests. Rows without a title or a JobDetail URL are dropped; a JobDetail
- * anchor that resolves off the tenant origin is dropped (anti-injection).
+ * Parse an Avature list page into web-ui job objects. Exported for tests. Rows
+ * without a title or a JobDetail URL are dropped; a JobDetail anchor that
+ * resolves off the tenant origin is dropped (anti-injection).
  *
  * @param {string} html raw page body
  * @param {{ origin: string, fallbackCompany?: string }} ctx
@@ -126,9 +298,7 @@ export function parseAvature(html, ctx = /** @type {any} */ ({})) {
   } catch { /* origin unusable → all absolute urls treated as off-host */ }
 
   const out = [];
-  const re = new RegExp(ARTICLE_RE_SOURCE, 'g');  let a;
-  while ((a = re.exec(html)) !== null) {
-    const block = a[0];
+  for (const block of splitCards(html)) {
     // JobDetail path may or may not sit under /careers/ (branded tenants vary),
     // so anchor on JobDetail itself rather than a fixed prefix. Prefer the
     // `class="link"` title anchor (most tenants); fall back to any JobDetail
@@ -179,9 +349,9 @@ export function parseAvature(html, ctx = /** @type {any} */ ({})) {
       if (!originHost || host !== originHost) continue;
     }
 
-    const idM = url.match(/\/JobDetail\/[^/]*\/(\d+)/) || url.match(/\/JobDetail\?(?:[^#]*&)?jobId=(\d+)/i);
+    const id = postingId(url);
     out.push({
-      id: `avature-${idM ? idM[1] : url}`,
+      id: `avature-${id ?? url}`,
       title,
       company,
       url,
@@ -203,12 +373,14 @@ export function parseAvature(html, ctx = /** @type {any} */ ({})) {
 // overwrite) our own offset.
 const OFFSET_PARAM = 'jobOffset';
 
-/** Resolve the origin + SearchJobs URL from a host-pinned endpoint. */
+/** Resolve the origin + list URL from a host-pinned endpoint. */
 function resolveSearch(endpoint) {
   const u = new URL(endpoint); // already asserted by fetchAvature
-  // Honour an explicit SearchJobs path (branded tenants may prefix a locale,
-  // e.g. /en_US/searchjobs/SearchJobs); otherwise default to the classic path.
-  const searchPath = /\/SearchJobs\b/i.test(u.pathname)
+  // Honour an explicit list path: a SearchJobs path (branded tenants may prefix
+  // a locale, e.g. /en_US/searchjobs/SearchJobs), or a per-country opening page
+  // (/careers/JobOpeningsSpain — the only listing some tenants have). Anything
+  // else defaults to the classic path.
+  const searchPath = /\/(?:SearchJobs\b|JobOpenings[^/]*\/?$)/i.test(u.pathname)
     ? u.pathname.replace(/\/+$/, '')
     : '/careers/SearchJobs';
   // Carry over the facet/filter params the entry pinned (Avature's search UI
@@ -234,57 +406,100 @@ function pageUrl(searchUrl, facets, offset) {
   return `${searchUrl}?${qs.toString()}`;
 }
 
-/** Resolve the page cap: a positive integer `max_pages` on the entry, capped. */
+/**
+ * Resolve the page cap: `max_pages` on the entry, as a whole number of pages
+ * (a fractional value like 2.5 is 2 pages, never the 50-page default), at
+ * least one, capped at MAX_PAGES_CAP.
+ * @param {{ max_pages?: unknown } | null | undefined} company
+ */
 function resolveMaxPages(company) {
-  const v = company && company.max_pages;
-  if (Number.isInteger(v) && v > 0) return Math.min(v, MAX_PAGES_CAP);
+  const v = company && /** @type {any} */ (company).max_pages;
+  if (Number.isFinite(v) && Number(v) > 0) {
+    return Math.min(Math.max(1, Math.floor(Number(v))), MAX_PAGES_CAP);
+  }
   return DEFAULT_MAX_PAGES;
 }
 
 /**
- * Fetch + normalize an Avature tenant's SearchJobs list (paginated by jobOffset
- * in steps of 6). Stops on an empty page (no result cards), a repeated page
- * (rows parsed but all already seen — offset ignored / looped), a RAW-short
- * page, or the page cap. A full page whose rows the parser dropped (non-http
- * scheme, no title) still advanced, so the walk goes on. A page-1 failure
- * throws; a later-page failure keeps the collected partials and logs.
+ * A still-failing page fetch worth keeping the collected pages for: the shared
+ * transient set (network / 5xx) plus 429, which the helper retries but the
+ * classifier does not name.
+ * @param {unknown} err
+ */
+function isTolerablePageError(err) {
+  const anyErr = /** @type {any} */ (err);
+  return !anyErr?.notListingPage && (anyErr?.status === 429 || isTransientFetchError(err));
+}
+
+/**
+ * Fetch + normalize an Avature tenant's list (paginated by jobOffset in steps
+ * of 6). Stops on an empty page (no result cards), a repeated page (rows parsed
+ * but all already seen — offset ignored / looped), a RAW-short page, or the
+ * page cap. A full page whose rows the parser dropped (non-http scheme, no
+ * title) still advanced, so the walk goes on.
+ *
+ * Exhaustion policy: a fetch that still fails transiently on a page past the
+ * first keeps the pages collected and marks the board partial (`fetch-error`);
+ * a first-page failure, a permanent 4xx and a page that is not an Avature
+ * listing page throw, so a challenge/login/error page never reads as an empty
+ * board. A full page cut by the `max_pages` budget marks it `page-cap`.
  *
  * @param {string} endpoint host-pinned Avature URL (from buildEndpoint)
- * @param {{ fetchImpl?: Function, signal?: AbortSignal, company?: object }} [opts]
+ * @param {{ fetchImpl?: Function, signal?: AbortSignal, company?: object,
+ *           retryDelayMs?: number }} [opts]
+ *   `retryDelayMs` is a test seam for the retry backoff (the helper's own
+ *   default otherwise), like the sibling sources'.
  */
 export async function fetchAvature(endpoint, opts = {}) {
   const { fetchImpl = fetch, signal, company = {} } = opts;
   assertAvatureUrl(endpoint);
   const { origin, searchUrl, facets } = resolveSearch(endpoint);
-  const maxPages = resolveMaxPages(company);
+  const maxPages = resolveMaxPages(/** @type {any} */ (company));
   const fallbackCompany = (company && typeof company.name === 'string') ? company.name : '';
+  const pageOpts = {
+    signal,
+    redirect: 'error',
+    headers: { accept: 'text/html' },
+    ...(Number.isFinite(opts.retryDelayMs) ? { retryDelayMs: opts.retryDelayMs } : {}),
+  };
 
   const out = [];
   const seen = new Set();
+  let fetchError = null;
+  let capped = false;
+
+  const getPage = async (page) => {
+    const url = pageUrl(searchUrl, facets, page * PAGE_SIZE);
+    const html = await fetchTextWithRetry(fetchImpl, url, pageOpts);
+    const rows = parseAvature(html, { origin, fallbackCompany });
+    // Rows prove a listing page; without any, the page must still be one (see
+    // the file header) or it is a challenge / login / error page.
+    if (rows.length === 0 && !isListingPage(html)) {
+      throw Object.assign(
+        new Error(`avature: ${url} does not look like an Avature listing page (a challenge, login or error page?)`),
+        { notListingPage: true },
+      );
+    }
+    return { rows, raw: countAvatureArticles(html) };
+  };
+
   for (let page = 0; page < maxPages; page += 1) {
-    let rows;
-    let raw;
+    let result;
     try {
-      const html = await fetchText(fetchImpl, pageUrl(searchUrl, facets, page * PAGE_SIZE), {
-        signal,
-        redirect: 'error',
-        headers: { accept: 'text/html' },
-      });
-      rows = parseAvature(html, { origin, fallbackCompany });
-      raw = countAvatureArticles(html);
+      result = await getPage(page);
     } catch (err) {
-      if (page === 0) throw err;
-      console.error(`  ⚠ avature: page ${page + 1} failed (${err.message}) — keeping the ${out.length} jobs collected so far`);
+      if (page === 0 || !isTolerablePageError(err)) throw err;
+      fetchError = err;
       break;
     }
     // A page is stalled when it has no cards (empty) or every parsed row was
     // already seen (the offset repeated a page). Zero fresh rows alone is
     // not enough: a page of cards whose links the parser dropped (non-http
     // scheme, no title) still advanced, so the walk goes on (parent #6971).
-    if (raw === 0) break; // truly empty page
+    if (result.raw === 0) break; // truly empty page
 
     let fresh = 0;
-    for (const row of rows) {
+    for (const row of result.rows) {
       if (seen.has(row.id)) continue;
       seen.add(row.id);
       fresh += 1;
@@ -293,10 +508,23 @@ export async function fetchAvature(endpoint, opts = {}) {
     // Stop only on a repeated page (rows parsed, all already seen). A page
     // of cards whose links were all dropped still advanced — the walk
     // continues and the RAW-short check below ends the real board.
-    if (fresh === 0 && rows.length > 0) break; // offset ignored / looped
+    if (fresh === 0 && result.rows.length > 0) break; // offset ignored / looped
     // RAW page length — one unparseable card on a full page must not end the
     // walk (the old FILTERED-vs-PAGE_SIZE test stopped it a page early).
-    if (raw < PAGE_SIZE) break; // last page
+    if (result.raw < PAGE_SIZE) break; // last page
+    // A FULL page with the budget spent is a cut board, not the end of one.
+    if (page === maxPages - 1) capped = true;
+  }
+
+  if (fetchError) {
+    console.error(`  ⚠ avature: stopped after a fetch error (${fetchError.message}) — keeping the ${out.length} jobs collected so far`);
+    markTruncated(out, 'fetch-error', { fetched: out.length });
+  } else if (capped) {
+    const advice = maxPages < MAX_PAGES_CAP
+      ? 'raise max_pages on this entry for more'
+      : `the hard ceiling of ${MAX_PAGES_CAP} pages was reached`;
+    console.error(`  ⚠ avature: truncated at max_pages=${maxPages} (${out.length} jobs): ${advice}`);
+    markTruncated(out, 'page-cap', { fetched: out.length });
   }
   return out;
 }
