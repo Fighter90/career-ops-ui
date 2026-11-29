@@ -24,7 +24,7 @@ const DEFAULT_ATS_ALLOWLIST = [
   'greenhouse.io', 'ashbyhq.com', 'lever.co', 'workday.com', 'smartrecruiters.com', 'jobvite.com',
   'myworkdayjobs.com', 'myworkdaysite.com', 'recruitee.com', 'workable.com', 'icims.com', 'taleo.net', 'applytojob.com',
   'breezy.hr', 'jazz.co', 'bamboohr.com', 'teamtailor.com', 'comeet.co', 'personio.de', 'personio.com',
-  'solid.jobs',
+  'solid.jobs', 'kula.ai',
 ];
 
 const PENALTIES = {
