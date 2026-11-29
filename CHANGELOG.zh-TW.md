@@ -3,6 +3,15 @@
 > **i18n 註記** — 本檔案已完整翻譯為繁體中文(臺灣慣用語)。規範英文正文仍以 [🇬🇧 CHANGELOG.md](CHANGELOG.md) 為準。
 > _自 [1.271.3] 起的條目待翻譯——英文原文見下方。_
 
+## [1.271.18] — 2026-11-29
+
+### 修復
+- **Fix** jobstreet Philippines now links to real posting paths, workable `/j/` URLs resolve, softgarden hrefs parse, and Greenhouse EU embed slugs are accepted, so these boards stop returning dead or missing jobs.
+
+### 備註
+- Deliberately NOT changed: the source registry counts and unrelated adapters; only these four board paths were corrected.
+
+
 ## [1.271.17] — 2026-11-28
 
 ### 修復
