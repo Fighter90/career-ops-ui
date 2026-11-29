@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  fetchJson, fetchJsonWithRetry, fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT,
+  fetchJson, fetchText, fetchJsonWithRetry, fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT,
   parseRetryAfterMs, computeRetryDelayMs, JITTER_MS,
 } from '../server/lib/http-json.mjs';
 
@@ -32,6 +32,36 @@ test('fetchJson: non-JSON 2xx surfaces a descriptive error, not a bare SyntaxErr
   await assert.rejects(
     () => fetchJson(fake, 'https://x/api'),
     (e) => /non-JSON 2xx response from https:\/\/x\/api/.test(e.message),
+  );
+});
+
+// CAR-296 (parent #7149) — a CDN/WAF challenge is only visible ON the response.
+// The non-2xx error carries the `cf-mitigated` header, and the interstitial's
+// own body only when the caller opts in (`errorBody`), so every existing
+// caller keeps leaving the body unread.
+test('fetchText: a non-2xx error carries cf-mitigated, and the body only when asked', async () => {
+  const headers = { get: (name) => (String(name).toLowerCase() === 'cf-mitigated' ? 'challenge' : null) };
+  const fake = async () => ({
+    ok: false,
+    status: 403,
+    headers,
+    text: async () => '<title>Just a moment...</title>',
+  });
+  await assert.rejects(
+    () => fetchText(fake, 'https://x/search'),
+    (e) => e.status === 403 && e.cfMitigated === 'challenge' && e.body === undefined,
+  );
+  await assert.rejects(
+    () => fetchText(fake, 'https://x/search', { errorBody: true }),
+    (e) => e.status === 403 && /Just a moment/.test(e.body),
+  );
+});
+
+test('fetchText: no cf-mitigated header leaves the error fields exactly as before', async () => {
+  const fake = async () => ({ ok: false, status: 403, headers: { get: () => null }, text: async () => 'Forbidden' });
+  await assert.rejects(
+    () => fetchText(fake, 'https://x/search'),
+    (e) => e.status === 403 && !('cfMitigated' in e) && !('body' in e),
   );
 });
 
