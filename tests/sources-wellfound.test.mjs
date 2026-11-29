@@ -485,6 +485,98 @@ test('fewer jobs than liveJobListingsCount warns and does not fail', async () =>
   assert.ok(lines.some((l) => /read 2 of the 5 jobs/.test(l)), lines.join(' | '));
 });
 
+test('company page: a Startup without a name or counts falls back to the entry name and reads one page', async () => {
+  // The Startup carries no `name`, no liveJobListingsCount and the connection
+  // no totalPageCount; the edges hold a numeric id, a non-string title, a
+  // record missing from the cache and a null node.
+  const data = {
+    ROOT_QUERY: { __typename: 'Query', 'startup({"slug":"acme"})': { __ref: 'Startup:1' } },
+    'Startup:1': {
+      __typename: 'Startup', slug: 'acme',
+      'jobListingsConnection({"first":20})': {
+        __typename: 'JobListingConnection',
+        edges: [
+          { node: { __ref: 'JobListing:4881145' } },
+          { node: { __ref: 'JobListing:2' } },
+          { node: { __ref: 'JobListing:9' } },
+          { node: { __ref: 'JobListing:3' } },
+          { node: null },
+        ],
+      },
+    },
+    'JobListing:4881145': {
+      __typename: 'JobListing', id: 4881145, public: true, title: 'Numeric id', slug: 'numeric-id',
+      locationNames: ['Berlin', null, 7, 'Berlin'], remote: false, remoteConfig: null, compensation: '',
+    },
+    'JobListing:2': {
+      __typename: 'JobListing', id: '2', public: true, title: 42, slug: 'bad-title',
+      locationNames: ['Berlin'], remote: false, remoteConfig: null,
+    },
+    'JobListing:9': {
+      __typename: 'JobListing', id: '9', public: true, title: 'No location', slug: 'no-location',
+      remote: false, remoteConfig: null,
+    },
+  };
+  const fetcher = makeFetcher(() => html(data));
+  const out = await fetchWellfound(companyEndpoint, { fetchImpl: fetcher, company: companyEntry, sleep: NO_SLEEP });
+
+  assert.equal(fetcher.calls.length, 1);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].id, 'wellfound-4881145'); // a numeric id is read
+  assert.equal(out[0].url, 'https://wellfound.com/jobs/4881145-numeric-id');
+  assert.equal(out[0].company, 'Acme'); // the entry name; the Startup has none
+  assert.equal(out[0].location, 'Berlin'); // non-strings and duplicates dropped
+  assert.equal(out[0].date, '');
+  assert.equal(out[0].salary, '');
+  assert.equal(out[1].id, 'wellfound-9');
+  assert.equal(out[1].location, '');
+  assert.equal(out[1].isRemote, false);
+  assert.equal(out.truncated, undefined);
+});
+
+test('company page: two jobListingsConnection records throw (the page shape is ambiguous)', () => {
+  const data = {
+    ROOT_QUERY: { __typename: 'Query', 'startup({"slug":"acme"})': { __ref: 'Startup:1' } },
+    'Startup:1': {
+      __typename: 'Startup', slug: 'acme', name: 'Acme',
+      'jobListingsConnection({"first":20})': { __typename: 'JobListingConnection', edges: [] },
+      'jobListingsConnection({"first":40})': { __typename: 'JobListingConnection', edges: [] },
+    },
+  };
+  assert.throws(() => parseCompanyPage(html(data), 'acme', 'Acme'), /found 2 connections/);
+});
+
+test('company page: an unparseable first page throws instead of reading as an empty board', async () => {
+  const err = await fetchWellfound(companyEndpoint, {
+    fetchImpl: makeFetcher(() => '<html><body>Just a moment...</body></html>'),
+    company: companyEntry,
+    sleep: NO_SLEEP,
+  }).then(() => null, (e) => e);
+  assert.match(err.message, /__NEXT_DATA__/);
+});
+
+test('company pages: a capped walk without a liveJobListingsCount warns without a total', async () => {
+  const full = (n) => Array.from({ length: 20 }, (_, i) => listing(n * 100 + i));
+  // `live` is not a count here, so the page reports none.
+  const fetcher = makeFetcher(() => companyPage({ totalPageCount: 500, live: 'n/a', jobs: full(1) }));
+  const { value: out, lines } = await captureErrors(() => fetchWellfound(companyEndpoint, {
+    fetchImpl: fetcher, company: { ...companyEntry, max_pages: 1 }, sleep: NO_SLEEP,
+  }));
+  assert.equal(fetcher.calls.length, 1);
+  assert.equal(out.truncated.reason, 'page-cap');
+  assert.equal('total' in out.truncated, false);
+  assert.ok(lines.some((l) => /raise max_pages/.test(l) && /\(20 jobs\)/.test(l)), lines.join('\n'));
+});
+
+test('company pages: without the sleep seam the walk still paces itself between pages', async () => {
+  const fetcher = makeFetcher((url) => (url.includes('page=2')
+    ? companyPage({ totalPageCount: 2, jobs: [listing(2)] })
+    : companyPage({ totalPageCount: 2, jobs: Array.from({ length: 20 }, (_, i) => listing(100 + i)) })));
+  const out = await fetchWellfound(companyEndpoint, { fetchImpl: fetcher, company: companyEntry });
+  assert.equal(fetcher.calls.length, 2);
+  assert.equal(out.length, 21);
+});
+
 // ── board config ──
 
 test('board config: a missing, empty or malformed wellfound: block throws a named error before any request', async () => {
@@ -524,6 +616,28 @@ test('board config: roles x locations, roles alone, locations alone, remote per 
   assert.equal(paths({ locations: ['berlin', 'berlin'] }), '/location/berlin');
   assert.equal(resolveBoardConfig(boardEntry({ roles: ['x'] })).maxCompanies, 25);
   assert.equal(resolveBoardConfig(boardEntry({ roles: ['x'], max_companies: 500 })).maxCompanies, 100);
+});
+
+test('entry fallbacks: a nameless board entry reads as "Wellfound"; a nameless company entry errors as "entry"', async () => {
+  // The config error names the block "Wellfound" when the entry has no name.
+  assert.throws(() => resolveBoardConfig({ provider: 'wellfound', wellfound: {} }), /wellfound: Wellfound — the Wellfound board is global/);
+
+  // No company URL and no block: the error names the nameless entry "entry".
+  const err = await fetchWellfound('https://wellfound.com', {
+    fetchImpl: makeFetcher(() => 'x'),
+    company: { careers_url: 'https://example.com/careers' },
+    sleep: NO_SLEEP,
+  }).then(() => null, (e) => e);
+  assert.match(err.message, /wellfound: entry needs careers_url/);
+
+  // A board entry with no name still maps its rows.
+  const out = await fetchWellfound('https://wellfound.com', {
+    fetchImpl: makeFetcher(() => boardPage({ companies: [{ slug: 'acme', name: 'Acme', jobs: [result(11)] }] })),
+    company: { provider: 'wellfound', wellfound: { roles: ['qa-engineer'] } },
+    sleep: NO_SLEEP,
+  });
+  assert.equal(out.length, 1);
+  assert.equal(out[0].company, 'Acme');
 });
 
 // ── board branch ──
@@ -566,6 +680,44 @@ test('board page: one request per filter URL; jobs carry the company from Startu
   assert.equal(out.truncated, undefined);
 });
 
+test('board page: a result set without startups throws; unusable, dangling and uncounted companies are handled as missing fields', () => {
+  // A null result set is a markup change, not an empty board.
+  assert.throws(() => parseBoardPage(html({ ROOT_QUERY: { talent: null } }), 'board'), /found 0 result sets/);
+
+  const data = {
+    ROOT_QUERY: {
+      __typename: 'Query',
+      talent: {
+        __typename: 'Talent',
+        'seoLandingPageJobSearchResults({})': {
+          __typename: 'Results',
+          startups: [
+            { __ref: 'StartupResult:1' },
+            { __ref: 'StartupResult:2' },
+            { __ref: 'StartupResult:3' },
+            { __ref: 'StartupResult:4' },
+            { __ref: 'StartupResult:404' },
+            'junk',
+          ],
+        },
+      },
+    },
+    'StartupResult:1': { __typename: 'StartupResult', slug: 'acme', name: 'Acme', highlightedJobListings: [{ __ref: 'JobListingSearchResult:11' }] },
+    'StartupResult:2': { __typename: 'StartupResult', slug: 'globex', name: 'Globex' },
+    'StartupResult:3': { __typename: 'StartupResult', slug: 'Bad Slug', name: 'Bad', highlightedJobListings: [] },
+    'StartupResult:4': { __typename: 'StartupResult', slug: 'co', name: 42, highlightedJobListings: [] },
+    'JobListingSearchResult:11': result(11),
+  };
+  const parsed = parseBoardPage(html(data), 'board');
+  assert.equal(parsed.jobs.length, 1);
+  assert.equal(parsed.jobs[0].company, 'Acme');
+  assert.equal(parsed.rawCompanies, 6);
+  assert.equal(parsed.rawShown, 1); // only the one real highlighted list
+  assert.equal(parsed.totalJobCount, null); // missing counts stay null
+  assert.equal(parsed.pageCount, null);
+  assert.deepEqual(parsed.atLimit, []);
+});
+
 test('board: a job listed on two filter URLs is returned once; requests are 250 ms apart', async () => {
   const companies = [{ slug: 'acme', name: 'Acme', jobs: [result(11)] }];
   const fetcher = makeFetcher(() => boardPage({ companies }));
@@ -603,6 +755,7 @@ test('isPastEndRedirect: only a 303 back to page 1 of the same search on wellfou
     manualRedirect(303, 'https://wellfound.com/login'),
     manualRedirect(303, `https://evil.example${path}`),
     manualRedirect(303, null),
+    manualRedirect(303, 'http://['), // an unparseable Location header
     redirectError(),
     httpError(500),
   ];
