@@ -54,12 +54,17 @@ function htmlResponse(html) {
   return { ok: true, status: 200, headers: { get: () => null }, text: async () => html };
 }
 
-function errorResponse(status, { cfMitigated = null, body = '' } = {}) {
+function errorResponse(status, { cfMitigated = null, body = '', retryAfter = null } = {}) {
   return {
     ok: false,
     status,
     headers: {
-      get: (name) => (String(name).toLowerCase() === 'cf-mitigated' ? cfMitigated : null),
+      get: (name) => {
+        const key = String(name).toLowerCase();
+        if (key === 'cf-mitigated') return cfMitigated;
+        if (key === 'retry-after') return retryAfter;
+        return null;
+      },
     },
     text: async () => body,
   };
@@ -301,6 +306,18 @@ test('fetch: normalizes the cards into the web-ui job shape', async () => {
   assert.equal(jobs[1].location, 'Remote / Flexible');
 });
 
+test('fetch: a card with no posting date and no job id gets an empty date and a URL-based id', async () => {
+  const jobs = await runFetch({ provider: 'themuse' }, async () => htmlResponse(page(1, [
+    '<article class="sr-tile"><h2 class="sr-tile__title"><a href="/jobs/acme/no-meta">No Meta</a></h2><div class="sr-tile__details"><p>At <a href="/profiles/acme">Acme Corp</a> - Berlin</p></div></article>',
+  ])));
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].title, 'No Meta');
+  assert.equal(jobs[0].location, 'Berlin');
+  assert.equal(jobs[0].date, '');
+  assert.equal(jobs[0].id, 'themuse-https://www.themuse.com/jobs/acme/no-meta');
+  assert.equal(Object.hasOwn(jobs[0], 'externalId'), false);
+});
+
 test('fetch: maps entry location/query/category/remote/posted to URL parameters', async () => {
   let url = null;
   const jobs = await runFetch(
@@ -440,6 +457,22 @@ test('fetch: a later-page 5xx keeps the pages already read and marks a fetch-err
   assert.equal(result.truncated.total, 60);
   assert.ok(errors.some((e) => /truncated at page 2 of 3/.test(e) && /after 4 attempts/.test(e) && /1 jobs gathered so far/.test(e)), errors.join('\n'));
   assert.equal(errors.some((e) => /raise max_pages/.test(e)), false);
+});
+
+test('fetch: a 429 that clears on a later attempt is transparent and honours Retry-After', async () => {
+  let attempts = 0;
+  const sleeps = [];
+  const jobs = await runFetch({ provider: 'themuse' }, async () => {
+    attempts += 1;
+    if (attempts === 1) return errorResponse(429, { retryAfter: '1' });
+    return htmlResponse(page(1, [card()]));
+  }, { sleep: async (ms) => { sleeps.push(ms); } });
+  // No job lost and no error surfaced: the caller sees one clean page.
+  assert.equal(attempts, 2);
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].title, 'Staff AI Engineer');
+  // `Retry-After: 1` is a 1000 ms backoff, not the exponential default.
+  assert.deepEqual(sleeps, [1000]);
 });
 
 test('fetch: a non-retryable page-2 error breaks immediately with the real attempt count', async () => {
@@ -629,6 +662,11 @@ test('adapter: buildEndpoint keeps an on-host themuse:/api: override', () => {
   assert.equal(
     themuseAdapter.buildEndpoint({ provider: 'themuse', api: 'https://www.themuse.com/mirror?x=1' }),
     'https://www.themuse.com/mirror?x=1',
+  );
+  // `themuse:` still wins when an entry sets both.
+  assert.equal(
+    themuseAdapter.buildEndpoint({ provider: 'themuse', themuse: 'https://www.themuse.com/a', api: 'https://www.themuse.com/b' }),
+    'https://www.themuse.com/a',
   );
 });
 

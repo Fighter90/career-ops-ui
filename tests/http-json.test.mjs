@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   fetchJson, fetchText, fetchJsonWithRetry, fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT,
-  parseRetryAfterMs, computeRetryDelayMs, JITTER_MS,
+  parseRetryAfterMs, computeRetryDelayMs, JITTER_MS, ERROR_BODY_CAP,
 } from '../server/lib/http-json.mjs';
 
 test('BROWSER_LIKE_USER_AGENT is a current Chrome build (parent-parity, v1.178.0)', () => {
@@ -62,6 +62,38 @@ test('fetchText: no cf-mitigated header leaves the error fields exactly as befor
   await assert.rejects(
     () => fetchText(fake, 'https://x/search'),
     (e) => e.status === 403 && !('cfMitigated' in e) && !('body' in e),
+  );
+});
+
+// A real response streams its body, so the opt-in snippet goes through the
+// stream reader and stops at the cap: a huge or endless error page is neither
+// buffered whole nor drained.
+test('fetchText: the opt-in error body is a capped snippet — the stream stops at the cap and is cancelled', async () => {
+  const chunk = new Uint8Array(40 * 1024).fill(0x61); // 'a' × 40 KB
+  let pulls = 0;
+  let cancelled = false;
+  const body = {
+    getReader: () => ({
+      read: async () => { pulls += 1; return pulls <= 3 ? { done: false, value: chunk } : { done: true }; },
+      cancel: async () => { cancelled = true; },
+    }),
+  };
+  const fake = async () => ({ ok: false, status: 403, headers: { get: () => null }, body });
+  const err = await fetchText(fake, 'https://x/search', { errorBody: true }).then(() => null, (e) => e);
+  assert.equal(err.status, 403, 'the HTTP error is what the caller sees');
+  assert.equal(err.body, 'a'.repeat(ERROR_BODY_CAP));
+  // 2 × 40 KB already crosses the 64 KB cap: the third chunk is never pulled.
+  assert.equal(pulls, 2);
+  assert.equal(cancelled, true, 'the unread remainder is released, not drained');
+});
+
+test('fetchText: a failing error-body read never replaces the HTTP error', async () => {
+  const body = { getReader: () => ({ read: async () => { throw new Error('stream reset'); }, cancel: async () => {} }) };
+  const headers = { get: (name) => (String(name).toLowerCase() === 'cf-mitigated' ? 'challenge' : null) };
+  const fake = async () => ({ ok: false, status: 403, headers, body });
+  await assert.rejects(
+    () => fetchText(fake, 'https://x/search', { errorBody: true }),
+    (e) => e.status === 403 && e.cfMitigated === 'challenge' && !('body' in e),
   );
 });
 
