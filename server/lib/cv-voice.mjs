@@ -121,7 +121,13 @@ function linesOf(text) {
     .replace(/<\/(?:p|li|h\d|div|tr|section|article)>/gi, '\n');
   let prev;
   let passes = 0;
-  do { prev = out; out = out.replace(/<[^>]*>/g, ' '); } while (out !== prev && ++passes < 8);
+  // CAR-285 (parent #7384) — `/<[^>]*>/g` rescanned the rest of the document
+  // from every `<` that never closed (40 000 of them took seconds). The
+  // `(>?)` form consumes such a run once and hands it back unchanged; every
+  // closed tag is the match the shortcut made, so the output is the same.
+  // The `*` form on purpose, not stripTags() (the `+` form): `<>` is one
+  // space here, as it was.
+  do { prev = out; out = out.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag)); } while (out !== prev && ++passes < 8);
   return out.replace(/[<>]/g, ' ').replace(/\r\n?/g, '\n').split('\n');
 }
 

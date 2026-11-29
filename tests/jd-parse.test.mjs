@@ -139,6 +139,26 @@ test('jdFromPageHtml: a description below the word floor is a stub, not a JD', (
   assert.ok(MIN_PAGE_JD_WORDS >= 40 && MIN_PAGE_JD_WORDS <= 200, 'the floor stays in the documented band');
 });
 
+// CAR-285 (parent #7385) — embeddedDescriptionCount() stripped each embedded
+// description with the /<[^>]+>/g shortcut: on a value of unclosed `<` every
+// opener rescanned the rest of the string (40 000 of them took seconds, on a
+// page the auto-pipeline had already downloaded).
+test('jdFromPageHtml: an embedded description of unclosed "<" is stripped in linear time', () => {
+  const html = `<script>window.__appData = {"posting":{"jobDescriptionHtml":"${'<'.repeat(40_000)}"}};</script>`;
+  // A quadratic strip is slow on every run; a loaded runner stalls one run at
+  // random — so the fastest of up to three is what the bound is checked against.
+  let fastest = Infinity;
+  let out;
+  for (let i = 0; i < 3 && fastest >= 500; i++) {
+    const t0 = performance.now();
+    out = jdFromPageHtml(html);
+    fastest = Math.min(fastest, performance.now() - t0);
+  }
+  assert.equal(out, null, 'a run of "<" is one word, far below the posting floor');
+  assert.equal(embeddedDescriptionStrings(html).length, 1, 'the embedded value is read');
+  assert.ok(fastest < 500, `the embedded-description strip must be linear: took ${Math.round(fastest)} ms`);
+});
+
 test('embeddedDescriptionStrings: escaped JSON survives; an unterminated string stops the scan', () => {
   const html = '<script>x = {"descriptionHtml":"line one \\"quoted\\" end"};</script>';
   assert.deepEqual(embeddedDescriptionStrings(html), ['line one "quoted" end']);
