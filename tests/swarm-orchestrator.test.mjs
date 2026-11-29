@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -453,6 +453,28 @@ test('resolvePrUrl: the PR gh created, else the one the branch already has, else
   assert.equal(resolvePrUrl('gh: a pull request for branch "swarm/car-284" already exists', `${url}\n`), url);
   assert.equal(resolvePrUrl('gh: already exists', 'not a url'), null, 'anything but a GitHub pull URL is no PR');
   assert.equal(resolvePrUrl('', ''), null);
+});
+
+// priorVerification — the note a parallel verification round leaves for the executor
+// (.task-board/verified-<IDENTIFIER>.md). The executor's round on a pre-developed branch
+// is the dearest part of a cycle (≈60 model turns, ~25 minutes); under the plan's 5-hour
+// quota it is paid for twice when the same verification was already done in parallel.
+test('priorVerification: the note left for the executor, or nothing', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'prior-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  assert.equal(priorVerification(dir, 'CAR-291'), '', 'no note → nothing');
+  writeFileSync(join(dir, 'verified-CAR-291.md'), '  verified E1–E4 against the parent; added 5 red-on-base tests (491d5634)  \n');
+  assert.equal(priorVerification(dir, 'CAR-291'), 'verified E1–E4 against the parent; added 5 red-on-base tests (491d5634)');
+  assert.equal(priorVerification(dir, '../CAR-291'), '', 'an identifier is never a path');
+  assert.equal(priorVerification(dir, 'CAR-292'), '', 'another issue\'s note is never read');
+  writeFileSync(join(dir, 'verified-CAR-293.md'), 'x'.repeat(5000));
+  assert.equal(priorVerification(dir, 'CAR-293').length, 1500, 'bounded');
+});
+
+test('orchestrator source: the executor round reads the prior verification note of the branch', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('priorVerification(STATE, issue.identifier)'), 'the note is read from the swarm state dir');
+  assert.ok(src.includes('PRIOR VERIFICATION OF THIS BRANCH'), 'and handed to the executor');
 });
 
 test('orchestrator source: a branch that already has a PR continues with that PR', () => {
