@@ -38,6 +38,7 @@
  */
 import { fetchText, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { visibleText } from '../html-to-text.mjs';
 
 export const TRUSTED_HOST = 'careerviet.vn';
 export const BASE_URL = 'https://careerviet.vn/viec-lam';
@@ -106,19 +107,16 @@ export function assertCareerVietUrl(url) {
 }
 
 /**
- * Collapse a markup fragment to its visible text.
+ * Collapse a markup fragment to its visible text — the shared linear one
+ * (parent #7384), as the parent's careerviet does. The local copy stripped
+ * comments with the lazy comment regex, which rescans the rest of the text
+ * from every `<!--` with no `-->`, and tags with the quadratic `+` form of
+ * the generic strip; the shared helper removes each complete comment with
+ * indexOf and hands an unclosed tag run back once. Same output on every input.
  * @param {string} fragment
  * @returns {string}
  */
-export function visibleText(fragment) {
-  return decodeEntities(
-    String(fragment ?? '')
-      .replace(/<!--[\s\S]*?-->/g, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  )
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { visibleText } from '../html-to-text.mjs';
 
 /**
  * Only Ho Chi Minh's code was confirmed live on the parent provider's own

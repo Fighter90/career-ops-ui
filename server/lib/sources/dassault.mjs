@@ -138,7 +138,10 @@ export function parseHits(xml, fallbackCompany = 'Dassault Systèmes') {
   const byId = new Map();
   for (const hit of hits) {
     const meta = metaMap(hit);
-    const title = decodeEntities((meta.get('content_title') || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+    // The strip is linear (parent #7384): a match is replaced only when the
+    // tag closed, so a run of unclosed `<` is handed back once instead of
+    // being rescanned to the end of the title from every `<`.
+    const title = decodeEntities((meta.get('content_title') || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
     const url = decodeEntities((meta.get('content_cta_1_url') || '').trim());
     if (!title || !url) continue;
 

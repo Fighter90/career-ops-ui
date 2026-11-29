@@ -25,6 +25,34 @@ const HTML_TAG_RE = /<[a-zA-Z!?/](?:[^<>"']|"[^"]*"|'[^']*')*>/g;
 const MEDIA_OPEN_RE = /<(script|style)\b(?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
 
 /**
+ * Remove complete HTML comments (`<!-- ... -->`) in one linear pass.
+ *
+ * A comment body may hold an unquoted `<` (`<!-- salary < 100000 -->`), which
+ * the tag body class above rejects, so comments are removed here first and
+ * never reach HTML_TAG_RE. indexOf, not a lazy regex: `<!--[\s\S]*?-->` is
+ * quadratic again on text with many `<!--` and no `-->`. An unterminated
+ * `<!--` is left in place for the tag matcher and the final opener cleanup.
+ *
+ * Ported from parent career-ops (#7289 / #7384).
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function stripHtmlComments(text) {
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const start = text.indexOf('<!--', from);
+    if (start < 0) break;
+    const end = text.indexOf('-->', start + 4);
+    if (end < 0) break;
+    out += `${text.slice(from, start)} `;
+    from = end + 3;
+  }
+  return from === 0 ? text : out + text.slice(from);
+}
+
+/**
  * Drop `<script>…</script>` / `<style>…</style>` spans with their contents, in
  * linear time. Each opener pairs with the first matching closer after it; a
  * tag name whose opener has no closer can have none later either, so it is
@@ -53,6 +81,82 @@ function stripMedia(content) {
 /** @param {string} content */
 function stripMarkup(content) {
   return stripMedia(content).replace(HTML_TAG_RE, ' ');
+}
+
+/**
+ * The first span starting at or after `pos`, by binary search.
+ * @param {Array<{start: number, end: number}>} spans
+ * @param {number} pos
+ */
+function firstAtOrAfter(spans, pos) {
+  let lo = 0;
+  let hi = spans.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (spans[mid].start < pos) lo = mid + 1;
+    else hi = mid;
+  }
+  return spans[lo];
+}
+
+/**
+ * `text.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, replacement)` (or, with
+ * `wordBoundary`, the same pattern with `\b` after the name) in linear time,
+ * with the same result on every input. Some providers strip their blocks with
+ * exactly these rules, which are not stripMedia()'s: the opener ends at
+ * its first `>` whatever the quotes say, and the closer allows no whitespace.
+ *
+ * At an opener the pattern reads up to the first `>` after the name, then up
+ * to the first closer of the same kind (any case); if either is missing it
+ * moves on one character. Each part has one way to match, so the outcome at an
+ * opener is the next `>` and a closer lookup. The regex rescans the rest of
+ * the text from every opener that has no `>` or no closer, which was
+ * quadratic; here no `>` after an opener means none after any later one, and
+ * closers are looked up by binary search.
+ *
+ * Ported from parent career-ops (#7384).
+ *
+ * @param {string} text
+ * @param {string} replacement
+ * @param {{ wordBoundary?: boolean }} [options]
+ * @returns {string}
+ */
+export function replaceScriptStyleBlocks(text, replacement, { wordBoundary = false } = {}) {
+  const closers = { script: exactCloserSpans(text, 'script'), style: exactCloserSpans(text, 'style') };
+  const opener = new RegExp(`<(script|style)${wordBoundary ? '\\b' : ''}`, 'gi');
+  let out = '';
+  let from = 0;
+  // The first `>` at or after the last opener's name. Openers only move
+  // forward, so each stretch of text is searched for `>` once.
+  let gt = -2;
+  for (let m = opener.exec(text); m; m = opener.exec(text)) {
+    const afterName = m.index + m[0].length;
+    if (gt === -2 || (gt !== -1 && gt < afterName)) gt = text.indexOf('>', afterName);
+    if (gt === -1) break;
+    const close = firstAtOrAfter(closers[m[1].toLowerCase()], gt + 1);
+    if (!close) {
+      opener.lastIndex = m.index + 1;
+      continue;
+    }
+    out += text.slice(from, m.index) + replacement;
+    from = close.end;
+    opener.lastIndex = close.end;
+  }
+  return from === 0 ? text : out + text.slice(from);
+}
+
+/**
+ * Every `</kind>` (any case, no whitespace) in the text, as start and end offsets.
+ * @param {string} text
+ * @param {string} kind - `script` or `style`
+ * @returns {Array<{start: number, end: number}>}
+ */
+function exactCloserSpans(text, kind) {
+  const spans = [];
+  for (const m of text.matchAll(new RegExp(`</${kind}>`, 'gi'))) {
+    spans.push({ start: m.index, end: m.index + m[0].length });
+  }
+  return spans;
 }
 
 /**
@@ -93,4 +197,27 @@ export function htmlToText(content, { cap = DESCRIPTION_CAP } = {}) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, cap);
+}
+
+/**
+ * Collapse a markup fragment to its visible text.
+ * Comments are stripped FIRST: the anchor bodies carry `<!-- d ico postulez -->`
+ * between the title and a spacer image, and a naive tag strip would leave the
+ * comment body sitting inside the title.
+ *
+ * The tag strip is linear: a tag that never closes is consumed once and kept
+ * as it was, which is what `/<[^>]+>/` left behind, without rescanning the
+ * rest of the text from every later `<`.
+ *
+ * Ported from parent career-ops (#7384).
+ * @param {string} fragment
+ * @returns {string}
+ */
+export function visibleText(fragment) {
+  return decodeEntities(
+    stripHtmlComments(String(fragment ?? ''))
+      .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)),
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
 }

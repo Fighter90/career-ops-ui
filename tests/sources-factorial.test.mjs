@@ -240,3 +240,35 @@ test('factorial: fetch wraps a 200 whose body parses to nothing — never an emp
     /none could be parsed/,
   );
 });
+
+// CAR-324 (parent #7384): the strip in text() is linear. Each unclosed `<` used
+// to send /<[^>]*>/g rescanning to the end of the fragment — 40,000 of them
+// took about 4 s on text a posting supplies, with the event loop blocked. The
+// linear form hands an unclosed run back unchanged, so the output is the same.
+test('factorial: an office heading strips tags; a title decodes entities and keeps an unclosed "<" (as before)', () => {
+  // A card title ends at its first closing tag, so a title never carries
+  // nested markup — the heading does, and a stray `<` can reach either.
+  const html = group(
+    '<b>Engineering</b> &amp; Product',
+    card('https://acme.factorial.com/job_posting/eng-101', { title: 'Senior  Engineer &amp; Lead <' }),
+  );
+  const [job] = parseFactorialBoard(html, ORIGIN, 'Acme');
+  assert.equal(job.title, 'Senior Engineer & Lead <');
+  assert.equal(job.location, 'Engineering & Product');
+});
+
+test('factorial: 40,000 unclosed "<" in a title are stripped within budget (linear, parent #7384)', () => {
+  const hostile = '<'.repeat(40_000);
+  const html = group('Engineering', card('https://acme.factorial.com/job_posting/eng-101', { title: hostile }));
+  assert.equal(parseFactorialBoard(html, ORIGIN, 'Acme')[0].title, hostile);
+  // The quadratic strip takes seconds on every run; the linear one well under
+  // a millisecond, which a loaded runner can still stall — the fastest of
+  // three runs is what the bound is checked against.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i += 1) {
+    const started = performance.now();
+    parseFactorialBoard(html, ORIGIN, 'Acme');
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `a 40,000-character run of "<" took ${best.toFixed(0)} ms — the quadratic strip is back`);
+});
