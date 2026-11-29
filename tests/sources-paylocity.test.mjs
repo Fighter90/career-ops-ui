@@ -392,7 +392,8 @@ test('paylocity adapter: provider- or host-selected, endpoint resolved, invalid 
 // Paylocity fetch by one shared slot and pauses all of them for a 429's
 // Retry-After. Ported from the parent's pacing cases
 // (tests/paylocity-pacing.test.mjs): the clock and the interval are
-// injectable, so only the two wiring cases touch real timers (50 ms pin).
+// injectable, so only the three `host pacing —` wiring cases touch real
+// timers (a 50 ms pin; the abort case pins 2000 ms and never waits it out).
 
 const resetPacing = () => { pacing.nextSlot = 0; pacing.blockedUntil = 0; pacing.lastDispatch = -Infinity; };
 
@@ -406,6 +407,8 @@ test('paylocity: resolveMinIntervalMs — env override, 400 default, 0 is the of
     assert.equal(resolveMinIntervalMs(), 0, '0 is honoured — it turns pacing off');
     process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = 'not a number';
     assert.equal(resolveMinIntervalMs(), 400, 'a non-numeric value falls back to the default');
+    process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = '';
+    assert.equal(resolveMinIntervalMs(), 0, 'a blank value reads as 0 (the off switch) — the parent\'s own reading');
   } finally {
     process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = '0';
   }
@@ -464,7 +467,27 @@ test('paylocity: noteRateLimit — a 429 pauses the next request for its Retry-A
   assert.deepEqual(slept, [30_000]);
   resetPacing();
   noteRateLimit(Object.assign(new Error('x'), { status: 500, retryAfter: '30' }), () => t);
-  assert.equal(pacing.blockedUntil, 0, 'a 529 is not a throttle — nothing is booked');
+  assert.equal(pacing.blockedUntil, 0, 'a 5xx is not a throttle — nothing is booked');
+});
+
+test('paylocity: noteRateLimit — no usable Retry-After means the measured 30 s; a long one is capped at 120 s', () => {
+  resetPacing();
+  const t = 5_000;
+  for (const [label, retryAfter] of [
+    ['a missing header', null],
+    ['an undefined header', undefined],
+    ['an empty header', ''],
+    ['an unparseable header', 'later'],
+    ['Retry-After: 0', '0'],
+    ['an HTTP-date already past', new Date(Date.now() - 5_000).toUTCString()],
+  ]) {
+    pacing.blockedUntil = 0;
+    noteRateLimit(Object.assign(new Error('x'), { status: 429, retryAfter }), () => t);
+    assert.equal(pacing.blockedUntil, t + 30_000, `${label} → the measured 30 s`);
+  }
+  pacing.blockedUntil = 0;
+  noteRateLimit(Object.assign(new Error('x'), { status: 429, retryAfter: '3600' }), () => t);
+  assert.equal(pacing.blockedUntil, t + 120_000, 'a hostile Retry-After never holds the host longer than 120 s');
 });
 
 test('paylocity: noteRateLimit — a 429 with an HTTP-date Retry-After pauses until that date', () => {
@@ -474,6 +497,17 @@ test('paylocity: noteRateLimit — a 429 with an HTTP-date Retry-After pauses un
   noteRateLimit(Object.assign(new Error('x'), { status: 429, retryAfter }), () => t);
   const blockMs = pacing.blockedUntil - t;
   assert.ok(blockMs > 85_000 && blockMs <= 90_000, `block ${blockMs} ms`);
+});
+
+test('paylocity: noteRateLimit — a standing block is only ever extended, never shortened', () => {
+  resetPacing();
+  const t = 5_000;
+  const throttled = (retryAfter) => Object.assign(new Error('x'), { status: 429, retryAfter });
+  noteRateLimit(throttled('120'), () => t);
+  noteRateLimit(throttled('5'), () => t + 10_000);
+  assert.equal(pacing.blockedUntil, t + 120_000, 'a later 429 with a shorter Retry-After leaves the standing block alone');
+  noteRateLimit(throttled('30'), () => t + 110_000);
+  assert.equal(pacing.blockedUntil, t + 140_000, 'a later 429 that reaches further extends the block to its own Retry-After');
 });
 
 test('paylocity: waitForSlot — a 429 that lands while a caller sleeps extends that caller\'s wait', async () => {
@@ -493,6 +527,35 @@ test('paylocity: waitForSlot — a 429 that lands while a caller sleeps extends 
   assert.deepEqual(slept, [400, 30_000]);
 });
 
+test('paylocity: waitForSlot — an abort during the wait fails loud and never re-reserves a slot', async () => {
+  resetPacing();
+  const t = 1_000;
+  const ac = new AbortController();
+  const reason = new Error('scan aborted');
+  const sleeps = [];
+  let release;
+  const ctx = {
+    signal: ac.signal,
+    sleep: (ms) => {
+      sleeps.push(ms);
+      // The production sleep (delay(ms, signal)) RESOLVES on an abort — a
+      // second request here means the aborted caller went round the loop again.
+      return sleeps.length > 1
+        ? Promise.reject(new Error(`the aborted waiter re-reserved a slot (slept ${sleeps.length} times)`))
+        : new Promise((resolve) => { release = resolve; });
+    },
+  };
+  // A 429 block is standing: a waiter that re-reserved would spin on it until
+  // the block ends (30 s here, up to 120 s for a long Retry-After).
+  pacing.blockedUntil = t + 30_000;
+  const pending = waitForSlot(ctx, { now: () => t, minIntervalMs: 400 });
+  ac.abort(reason);
+  release();
+  await assert.rejects(pending, (err) => err === reason, 'the abort is the failure');
+  assert.deepEqual(sleeps, [30_000], 'the waiter slept once');
+  assert.equal(pacing.lastDispatch, -Infinity, 'an aborted caller never dispatches');
+});
+
 test('paylocity: host pacing — fetchPaylocity spaces its requests by the interval (wired around the fetch)', async () => {
   resetPacing();
   process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = '50';
@@ -500,9 +563,19 @@ test('paylocity: host pacing — fetchPaylocity spaces its requests by the inter
     const stamps = [];
     const fetchImpl = async () => { stamps.push(Date.now()); return okPage([row(1)]); };
     await fetchPaylocity(BOARD_URL, { fetchImpl, company: ENTRY });
+    const firstDispatch = pacing.lastDispatch;
+    assert.ok(Number.isFinite(firstDispatch), 'the first fetch took a host slot');
     await fetchPaylocity(BOARD_URL, { fetchImpl, company: ENTRY });
     assert.equal(stamps.length, 2);
-    assert.ok(stamps[1] - stamps[0] >= 50, `the second dispatch landed only ${stamps[1] - stamps[0]} ms after the first`);
+    // Read against the pacer's own whole-ms record of the FIRST dispatch, not
+    // the first wire stamp: a wire stamp is taken a few microseconds after its
+    // dispatch, so whenever that gap crosses a millisecond the wire-to-wire
+    // reading loses a tick (a correctly paced pair read 49 ms in ~3 of 100
+    // runs under load). The pacer proves the second dispatch is ≥ the interval
+    // after its record before the request leaves.
+    assert.ok(
+      stamps[1] - firstDispatch >= 50,
+      `the second request reached the wire only ${stamps[1] - firstDispatch} ms after the first dispatch`);
   } finally {
     process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = '0';
     resetPacing();
@@ -526,6 +599,33 @@ test('paylocity: host pacing — a 429 books its Retry-After as a host-wide bloc
     assert.ok(
       pacing.blockedUntil - before >= 30_000,
       `blockedUntil moved by ${pacing.blockedUntil - before} ms, expected the 30 s Retry-After`);
+  } finally {
+    process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = '0';
+    resetPacing();
+  }
+});
+
+test('paylocity: host pacing — an abort while a board waits for its turn fails loud at once (the wait is abort-aware)', async () => {
+  resetPacing();
+  process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = '2000';
+  try {
+    let calls = 0;
+    const fetchImpl = async () => { calls += 1; return okPage([row(1)]); };
+    await fetchPaylocity(BOARD_URL, { fetchImpl, company: ENTRY }); // takes the first slot
+    calls = 0;
+    const ac = new AbortController();
+    const reason = new Error('scan aborted');
+    const outcome = fetchPaylocity(BOARD_URL, { fetchImpl, signal: ac.signal, company: ENTRY })
+      .then(() => null, (err) => err);
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(calls, 0, 'the board is still waiting for its host turn');
+    ac.abort(reason);
+    const abortedAt = Date.now();
+    assert.equal(await outcome, reason, 'the abort is the loud failure — never an empty board');
+    assert.ok(
+      Date.now() - abortedAt < 1000,
+      `the aborted board was held ${Date.now() - abortedAt} ms of its 2000 ms wait`);
+    assert.equal(calls, 0, 'the aborted board never reached the host');
   } finally {
     process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS = '0';
     resetPacing();
