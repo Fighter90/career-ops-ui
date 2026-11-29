@@ -91,6 +91,50 @@ function toDateStr(value) {
 }
 
 /**
+ * Map a Landing.jobs posting's gross salary fields to the salary bounds
+ * ({ min, max, currency }), or undefined when the posting carries no usable
+ * range. Mirrors the parent's landingSalary() (#7202) and leverSalary():
+ * only a real finite non-negative number counts, a one-sided range fills the
+ * missing bound from the other, bounds are ordered min<=max, and the currency
+ * is trimmed + uppercased (an empty string when the feed names none). No
+ * annualization: the v1 feed exposes no interval field and the figures are
+ * gross annual already.
+ *
+ * Exported for tests.
+ *
+ * @param {any} j - one posting from the v1 jobs list
+ * @returns {{min: number, max: number, currency: string} | undefined}
+ */
+export function landingSalary(j) {
+  if (!j || typeof j !== 'object') return undefined;
+  /** @param {unknown} v */
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : undefined);
+  const lowValue = num(j.gross_salary_low);
+  const highValue = num(j.gross_salary_high);
+  if (lowValue === undefined && highValue === undefined) return undefined;
+  const resolvedMin = /** @type {number} */ (lowValue ?? highValue);
+  const resolvedMax = /** @type {number} */ (highValue ?? lowValue);
+  const currency = typeof j.currency_code === 'string' ? j.currency_code.trim().toUpperCase() : '';
+  return {
+    min: Math.min(resolvedMin, resolvedMax),
+    max: Math.max(resolvedMin, resolvedMax),
+    currency,
+  };
+}
+
+/**
+ * Render the salary bounds into the web-ui shape's STRING `salary` field
+ * ('' when there is no comp data) — the same display format lever.mjs
+ * `salaryText` uses, so the client salary filter reads every source alike.
+ * @param {{min: number, max: number, currency: string} | undefined} salary
+ */
+function salaryText(salary) {
+  if (!salary) return '';
+  const cur = salary.currency ? ` ${salary.currency}` : '';
+  return `${salary.min}–${salary.max}${cur}`;
+}
+
+/**
  * Normalize a single Landing.jobs job object to the 12-field shape.
  * Returns null for rows that are missing required fields (title, url).
  * @param {any} j
@@ -131,14 +175,11 @@ function normalize(j) {
   const isRemote = j.remote === true;
   const location = [base, isRemote ? 'Remote' : ''].filter(Boolean).join(', ');
 
-  // Salary — only if the feed exposes gross_salary_low/high.
-  let salary = '';
-  if (
-    typeof j.gross_salary_low === 'number' &&
-    typeof j.gross_salary_high === 'number'
-  ) {
-    salary = `${j.gross_salary_low}–${j.gross_salary_high}`;
-  }
+  // Salary (L1, parent #7202) — the feed publishes a gross annual range on
+  // roughly a quarter of postings. One-sided ranges fill the missing bound,
+  // bounds are ordered, the currency rides along, and junk gives no salary —
+  // the old code required BOTH numeric bounds and dropped the currency.
+  const salary = salaryText(landingSalary(j));
 
   return {
     id: `landingjobs-${j.id != null ? String(j.id) : url}`,
