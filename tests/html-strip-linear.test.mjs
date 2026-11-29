@@ -388,11 +388,38 @@ test('POST /api/auto-pipeline is not quadratic on openers with no closer, and a 
 // routes shipped with (lazy and quadratic on purpose): small ordinary
 // fixtures only.
 
+// The two block drops re-express what the routes shipped with —
+// `.replace(/<script[\s\S]*?<\/script>/gi, '')` and the `<style>` twin — as slices:
+// the same left-to-right, non-overlapping, first-close, case-insensitive semantics.
+// As regexes in this file they read as an HTML sanitizer, and CodeQL flags them (a bad
+// end-tag regexp, incomplete multi-character sanitization) — this is a test oracle for
+// the old behaviour, not a sanitizer.
+function indexOfIgnoreCase(hay, needle, from) {
+  outer: for (let i = Math.max(0, from); i + needle.length <= hay.length; i++) {
+    for (let j = 0; j < needle.length; j++) {
+      if (hay[i + j].toLowerCase() !== needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
+}
+function legacyDropBlocks(html, open, close) {
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const start = indexOfIgnoreCase(html, open, from);
+    if (start === -1) break;
+    const end = indexOfIgnoreCase(html, close, start);
+    if (end === -1) break;
+    out += html.slice(from, start);
+    from = end + close.length;
+  }
+  return out + html.slice(from);
+}
+
 /** What both fetch paths shipped before CAR-285 (line breaks of the page kept). */
 function legacyPageText(html, cap) {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
+  return legacyDropBlocks(legacyDropBlocks(html, '<script', '</script>'), '<style', '</style>')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&[a-z]+;/gi, ' ')
     .replace(/[ \t]+/g, ' ')
