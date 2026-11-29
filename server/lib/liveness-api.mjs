@@ -43,7 +43,7 @@ import { safeGet } from './safe-fetch.mjs';
 import { parseWwrFeed } from './sources/weworkremotely.mjs';
 import { HOST_RE as ULTIPRO_HOST_RE, extractCandidateOpportunityDetail } from './sources/ultipro.mjs';
 import { PATH_BREAKING_CHAR, PATH_BREAKING_CHAR_ENCODED_ONCE } from './sources/arbeitsagentur.mjs';
-import { ZOHO_HOST_RE, isZohoRecordClosed, parseZohoDetailPage } from './sources/zoho-recruit.mjs';
+import { isZohoRecordClosed, parseZohoDetailPage } from './sources/zoho-recruit.mjs';
 import { hireHiveTenantOf } from './sources/hirehive.mjs';
 import { resolveHibobTenant } from './sources/hibob.mjs';
 
@@ -179,6 +179,12 @@ const GREENHOUSE_BOARD_HOSTS = new Set([
 // alphanumeric run of the second path segment (the trailing title slug is
 // cosmetic — SmartRecruiters resolves the page by id alone).
 const SR_POSTING_PATH_RE = /^\/([^/]+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[A-Za-z0-9]+)(?:-[^/]*)?\/?$/i;
+
+// A Zoho Recruit tenant host, as the parent's rung guards it: the tenant label
+// (captured), then the vendor's regional domains. sources/zoho-recruit.mjs
+// names only `.zohorecruit.com` — the one board it scans — so the rung carries
+// the parent's guard here rather than narrowing the check to that board.
+const ZOHO_RECRUIT_HOST_RE = /^([a-z0-9][a-z0-9-]*)\.zohorecruit\.(?:com|ca|eu|in|com\.au|jp|sa|com\.cn)$/;
 
 const ATS_PROVIDERS = [
   {
@@ -412,11 +418,10 @@ const ATS_PROVIDERS = [
     // Zoho answers 200 for a removed posting too, so liveness comes from the
     // body, never from the status.
     match(u) {
-      if (!ZOHO_HOST_RE.test(u.hostname)) return null;
-      // ZOHO_HOST_RE names the host but does not capture the tenant label.
-      const tenant = u.hostname.slice(0, -'.zohorecruit.com'.length);
+      const host = u.hostname.match(ZOHO_RECRUIT_HOST_RE);
+      if (!host) return null;
       const m = u.pathname.match(/^\/jobs\/([^/]+)\/(\d+)(?:\/[^/]*)?\/?$/);
-      return m ? { tenant, host: u.hostname, portal: m[1], id: m[2] } : null;
+      return m ? { tenant: host[1], host: u.hostname, portal: m[1], id: m[2] } : null;
     },
     api: ({ host, portal, id }) => `https://${host}/jobs/${portal}/${id}`,
     accept: 'text/html',
@@ -544,6 +549,11 @@ const ATS_PROVIDERS = [
     headers: ({ tenant }) => ({ companyidentifier: tenant }),
     interpretStatuses: [404],
     api404Authoritative: false,
+    // The parent never reads the 404 body (it cancels it): a 404 counts
+    // whatever it says, and only the tenant board's answer decides. So the
+    // body arrives here as TEXT — the generic JSON parse would turn an empty
+    // or HTML 404 into an inconclusive null before the board is ever asked.
+    rawBody: true,
     // web-ui adaptation: the second request (the tenant board) goes through the
     // same injected SSRF-safe GET as the first, so `interpret` receives it as
     // `ctx`.

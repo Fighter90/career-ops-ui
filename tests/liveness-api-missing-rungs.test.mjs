@@ -240,6 +240,36 @@ test('Zoho Recruit: a removed posting is the board\'s notice; anything else stay
   assert.equal(inexact, null);
 });
 
+test('Zoho Recruit: a posting on each Zoho regional domain resolves to its own host', async () => {
+  // The parent's host guard: the tenant label, then the vendor's regional
+  // domains. The web-ui source scans only `.zohorecruit.com`, so a posting
+  // on any other region reaches the rung from the tracker, not from a scan.
+  const id = '100000000001853029';
+  for (const tld of ['com', 'ca', 'eu', 'in', 'com.au', 'jp', 'sa', 'com.cn']) {
+    const host = `exampleconsulting.zohorecruit.${tld}`;
+    const resolved = resolveAtsApi(`https://${host}/jobs/Careers/${id}/Senior-DevOps-Engineer`);
+    assert.equal(resolved?.ats, 'zoho-recruit', tld);
+    assert.equal(resolved.apiUrl, `https://${host}/jobs/Careers/${id}`, tld);
+    assert.deepEqual(resolved.parts, { tenant: 'exampleconsulting', host, portal: 'Careers', id }, tld);
+  }
+  // Lookalikes stay out: a regional domain as a suffix of another host, a
+  // hyphenated vendor label, a TLD Zoho does not serve.
+  for (const url of [
+    'https://exampleconsulting.zohorecruit.ca.evil.test/jobs/Careers/100000000001853029',
+    'https://evil-zohorecruit.ca/jobs/Careers/100000000001853029',
+    'https://exampleconsulting.zohorecruit.xyz/jobs/Careers/100000000001853029',
+    'https://exampleco.evilzohorecruit.com/jobs/Careers/100000000001853029',
+  ]) {
+    assert.equal(resolveAtsApi(url), null, url);
+  }
+  // End to end: the request goes to the regional host itself.
+  const regional = `https://exampleconsulting.zohorecruit.eu/jobs/Careers/${id}`;
+  const page = recorder({ status: 200, text: zohoPage({ id, Posting_Title: 'DevOps' }) });
+  const live = await check(regional, page);
+  assert.equal(live.result, 'active');
+  assert.deepEqual(page.calls.map((c) => c.url), [regional]);
+});
+
 // ---------------------------------------------------------------------------
 // 4. HireHive — v1/v2 APIs, 404 body read
 // ---------------------------------------------------------------------------
@@ -298,6 +328,25 @@ test('HiBob: a 200 is live; a 404 asks the tenant board before closing', async (
     throw new Error('network');
   };
   assert.equal(await check(HIBOB, boom), null);
+
+  // The parent never reads the 404 body (it cancels it): an EMPTY body on the
+  // posting endpoint still asks the board, and the board's 200 closes the
+  // posting. A JSON parse in front of the board request would turn this into
+  // an inconclusive null.
+  const emptyBody = recorder((url) => (url.includes('/application-form')
+    ? { status: 404, text: '' }
+    : json({})));
+  const goneToo = await check(HIBOB, emptyBody);
+  assert.equal(goneToo.result, 'expired');
+  assert.equal(goneToo.code, 'hibob_api_gone');
+  assert.equal(emptyBody.calls.length, 2);
+
+  // A 410 is not the rung's signal: inconclusive, and the board is never asked.
+  const only = recorder({ status: 410, text: '' });
+  assert.equal(await check(HIBOB, only), null);
+  assert.deepEqual(only.calls.map((c) => c.url), [
+    'https://acme.careers.hibob.com/api/job-ad/0b1c2d3e-0000-4000-8000-000000000001/application-form',
+  ]);
 });
 
 // ---------------------------------------------------------------------------
