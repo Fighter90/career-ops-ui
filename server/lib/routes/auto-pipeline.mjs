@@ -825,9 +825,10 @@ export function registerAutoPipelineRoutes(app) {
       clearTimeout(timer);
       if (!result.ok || !result.text) {
         step(1, 'failed', result.error || 'empty body');
-        // rejected:true marks a validation-driven stop (t.me no-text) — the
-        // server-side timer skips the entry; plain fetch failures (404 etc.)
-        // keep the bare error shape.
+        // rejected:true marks a validation-driven stop (t.me no-text, a
+        // posting its page or its HTTP status says is closed — #7737) — the
+        // server-side timer skips the entry; plain fetch failures (any other
+        // HTTP status, a transport error) keep the bare error shape.
         const extra = result.rejected ? { rejected: true } : {};
         if (result.rejected) await markPipelineRejected(url, result.error);
         return fail(1, result.error || 'fetch failed', extra);
