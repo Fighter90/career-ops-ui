@@ -134,7 +134,7 @@ function stripCodeAndComments(text) {
     const start = text.indexOf('<!--', from);
     if (start < 0) break;
     const end = text.indexOf('-->', start + 4);
-    if (end < 0) break; // unterminated: the tag matcher below leaves it inert
+    if (end < 0) break; // unterminated: left in place, as the parent's stripHtmlComments leaves it (still scanned below)
     uncommented += `${text.slice(from, start)} `;
     from = end + 3;
   }
