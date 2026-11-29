@@ -658,3 +658,25 @@ test('oraclecloudAdapter: oracle_host claims a branded host exactly (detect pari
     dellUrl,
   );
 });
+
+// CAR-325 (parent #7384): clean()'s `/<[^>]*>/g` is quadratic on text with
+// many `<` and no closing `>` — each opener scans to the end before it fails,
+// then the next one does the same (40,000 of them took seconds per call).
+
+test('parseOraclecloud: normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  const { jobs } = parseOraclecloud(makePage([makeReq({
+    Title: 'Client <b>Service</b> &amp; Associate',
+    ShortDescriptionStr: 'Support <i>the</i> &amp; clients',
+  })]), SITE, 'JPMorgan Chase');
+  assert.equal(jobs[0].title, 'Client Service & Associate');
+  assert.equal(jobs[0].snippet, 'Support the & clients');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i++) {
+    const started = performance.now();
+    parseOraclecloud(makePage([makeReq({ Title: '<'.repeat(40_000) })]), SITE, 'JPMorgan Chase');
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});

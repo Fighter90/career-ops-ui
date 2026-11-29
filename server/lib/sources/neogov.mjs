@@ -160,8 +160,12 @@ export function parseEndpoint(endpoint) {
   return { origin, agency, folder };
 }
 
+// CAR-325 (parent #7384): linear. `/<[^>]+>/g` rescans the rest of the text from
+// every `<` of an unclosed run — quadratic, seconds per call on 40,000 of them.
+// The `(>?)` form consumes such a run once and hands it back unchanged; every
+// other match is the one the old pattern made, so the output is the same.
 /** @param {string} s */
-const text = (s) => decodeEntities(String(s).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const text = (s) => decodeEntities(String(s).replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 
 /**
  * Parse one `/careers/home/index` HTML page. Exported for unit tests.

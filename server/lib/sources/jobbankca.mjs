@@ -299,12 +299,17 @@ function cleanUrl(value) {
 // but the summary text still originates from a third-party employer's posting
 // content, so it is not trusted input. Looping until a pass changes nothing
 // closes that gap without needing a real HTML parser for a few plain-text labels.
+// CAR-325 (parent #7384): the pass is linear. `/<[^>]+>/g` rescans the rest of
+// the text from every `<` of an unclosed run — quadratic, seconds per call on
+// 40,000 of them. The `(>?)` form consumes such a run once and hands it back
+// unchanged (a closed, non-empty tag is removed as before), so the loop ends
+// on the first unchanged pass exactly where it did.
 function stripTags(s) {
   let prev;
   let out = s;
   do {
     prev = out;
-    out = out.replace(/<[^>]+>/g, '');
+    out = out.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? '' : tag));
   } while (out !== prev);
   // A malformed/nested bracket construct (`<<a>b>`) can leave a lone `>` (or,
   // symmetrically, a lone `<`) behind even at fixed point: the loop only ever

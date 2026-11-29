@@ -381,3 +381,34 @@ test('an empty board (not-found page on page 1) → []', async () => {
   assert.deepEqual(await fetchNeogov(ENDPOINT, { fetchImpl: impl, company, ...noSleep }), []);
   assert.equal(calls.length, 1);
 });
+
+// CAR-325 (parent #7384): text()'s `/<[^>]+>/g` is quadratic on text with
+// many `<` and no closing `>` — each opener scans to the end before it fails,
+// then the next one does the same (40,000 of them took seconds per call).
+
+test('parseNeogovPage: normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  // Markup goes in the anchor BODY only: a `>` inside the aria-label would end
+  // the opening tag early and the link would not match at all.
+  const listItem = (title, loc) => `
+    <li class="list-item">
+      <h3 class="job-item-link-container">
+        <a aria-label="Job 1" class="item-details-link" href="/careers/exampleco/jobs/1/job-1" rel="">${title}</a>
+      </h3>
+      <ul class="list-meta"><li>${loc}</li></ul>
+    </li>`;
+  const listing = (title, loc) => `<ul class="search-results-listing-container">${listItem(title, loc)}</ul>`;
+
+  const [j] = parseNeogovPage(listing('Job <b>1</b> &amp; more', 'Vancouver, <b>WA</b> &amp; remote'), 'Acme', ORIGIN);
+  assert.equal(j.title, 'Job 1 & more');
+  assert.equal(j.location, 'Vancouver, WA & remote');
+  assert.equal(j.isRemote, true);
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i++) {
+    const started = performance.now();
+    parseNeogovPage(listing('<'.repeat(40_000), '<'.repeat(40_000)), 'Acme', ORIGIN);
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});

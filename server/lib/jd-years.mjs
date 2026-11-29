@@ -170,6 +170,10 @@ function toNumber(raw) {
 // This scanner's own descriptions are already plain text, so the branch is a
 // defensive fallback; keeping the parent's exact mechanics means an HTML
 // input parses identically either way.
+// CAR-325 (parent #7384): the final strip is linear. `/<[^>]+>/g` rescans the
+// rest of the text from every `<` of an unclosed run — quadratic, seconds per
+// call on 40,000 of them. The `(>?)` form consumes such a run once and hands
+// it back unchanged; every other match is the one the old pattern made.
 const BLOCK_END_RE = /<\/(p|div|ul|ol|h[1-6]|tr|section|article|blockquote)\s*>/gi;
 
 /** @param {string} html */
@@ -180,7 +184,7 @@ function htmlToLines(html) {
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<li[^>]*>/gi, '\n- ')
     .replace(BLOCK_END_RE, '\n')
-    .replace(/<[^>]+>/g, ' ');
+    .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag));
   return decodeEntities(stripped)
     .replace(/[ \t\u00a0]+/g, ' ')
     .replace(/ *\n */g, '\n')

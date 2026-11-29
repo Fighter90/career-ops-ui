@@ -407,3 +407,38 @@ test('personio: parsePersonioXml / parsePersonioHtml / assertPersonioUrl unchang
 
   assert.throws(() => assertPersonioUrl('https://evil.com/xml'), /untrusted hostname/);
 });
+
+// CAR-325 (parent #7384): the strip-until-nothing-changes loop in stripTags()
+// ran `/<[^>]*>/g`, quadratic on text with many `<` and no closing `>` — each
+// opener scans to the end before it fails, then the next one does the same
+// (a title of 40,000 `<a` took seconds per call). The parent's cases: an
+// unclosed run and a nested `<a<a…>>` run, the latter so a `<`-excluding tag
+// body (which turns this loop quadratic again) can never replace the fix.
+
+test('personio: parsePersonioHtml strips normal HTML as before (parent case); unclosed and nested "<a" runs within budget', () => {
+  const personioPage = (title) => `<a class="job-box" href="/job/1"><h3>${title}</h3></a>`;
+  // A `<` in an attribute value is inside the tag, as it was for /<[^>]*>/.
+  assert.deepEqual(
+    parsePersonioHtml(personioPage('Data <b<i>x> Engineer'), 'Acme', HOST).map((j) => j.title),
+    ['Data x> Engineer'],
+  );
+  assert.deepEqual(
+    parsePersonioHtml(personioPage('Staff <b>Engineer</b> &amp; <i>Lead</i>'), 'Acme', HOST).map((j) => j.title),
+    ['Staff Engineer & Lead'],
+  );
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  const N = 40_000;
+  for (const [label, title] of [
+    ['unclosed', `Engineer ${'<a'.repeat(N)}`],
+    ['nested', `Engineer ${'<a'.repeat(N)}${'>'.repeat(N)}`],
+  ]) {
+    let best = Infinity;
+    for (let i = 0; i < 3 && best >= 200; i++) {
+      const started = performance.now();
+      parsePersonioHtml(personioPage(title), 'Acme', HOST);
+      best = Math.min(best, performance.now() - started);
+    }
+    assert.ok(best < 200, `${label} "<a" × ${N} took ${Math.round(best)} ms`);
+  }
+});

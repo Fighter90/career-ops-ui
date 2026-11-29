@@ -419,3 +419,32 @@ test('fetchJobBankCa treats a 200 non-feed body as a keyword failure (no silent 
     /answered no (Atom )?feed/,
   );
 });
+
+// CAR-325 (parent #7384): the strip-until-nothing-changes loop in stripTags()
+// ran `/<[^>]+>/g`, quadratic on text with many `<` and no closing `>` — each
+// opener scans to the end before it fails, then the next one does the same
+// (a summary of 40,000 `<a` took seconds per call). The parent's cases: an
+// unclosed run and a nested `<a<a…>>` run, the latter so a `<`-excluding tag
+// body (which turns this loop quadratic again) can never replace the fix.
+// The run is raw markup inside the CDATA summary (as the labels above it are):
+// entity-escaped, the timed call would mostly measure the entity decoder.
+
+test('parseAtomFeed: normal HTML strips as before; unclosed and nested "<a" runs within budget', () => {
+  const [j] = parseAtomFeed(atomFeed([atomEntry({ employer: 'Acme &lt;b&gt;Ltd&lt;/b&gt; &amp; Co' })]));
+  assert.equal(j.company, 'Acme Ltd & Co');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  const N = 40_000;
+  for (const [label, employer] of [
+    ['unclosed', `Acme ${'<a'.repeat(N)}`],
+    ['nested', `Acme ${'<a'.repeat(N)}${'>'.repeat(N)}`],
+  ]) {
+    let best = Infinity;
+    for (let i = 0; i < 3 && best >= 200; i++) {
+      const started = performance.now();
+      parseAtomFeed(atomFeed([atomEntry({ employer })]));
+      best = Math.min(best, performance.now() - started);
+    }
+    assert.ok(best < 200, `${label} "<a" × ${N} took ${Math.round(best)} ms`);
+  }
+});

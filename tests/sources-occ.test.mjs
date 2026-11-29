@@ -408,3 +408,22 @@ test('fetchOcc(): rejects an unsafe endpoint before any request is made', async 
   }
   assert.equal(calls.length, 0);
 });
+
+// CAR-325 (parent #7384): text()'s `/<[^>]+>/g` is quadratic on text with
+// many `<` and no closing `>` — each opener scans to the end before it fails,
+// then the next one does the same (40,000 of them took seconds per call).
+
+test('parseCards(): normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  const card = (h2) => `<div class="card-job-offer" data-id='1'>${h2}</div>`;
+  const [j] = parseCards(card('<h2>INGENIERO <b>DE</b> AUTOMATIZACI&#xD3;N &amp; m&#xE1;s</h2>'));
+  assert.equal(j.title, 'INGENIERO DE AUTOMATIZACIÓN & más');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i++) {
+    const started = performance.now();
+    parseCards(card(`<h2>${'<'.repeat(40_000)}</h2>`));
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});

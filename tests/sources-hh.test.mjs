@@ -57,3 +57,22 @@ test('parseHhCards: the magritte address span yields the city (live markup shape
   const [j] = parseHhCards(html);
   assert.equal(j.location, 'Новосибирск, р-н Центральный');
 });
+
+// CAR-325 (parent #7384): `/<[^>]*>/g` is quadratic on text with many `<` and
+// no closing `>` (each opener scans to the end before it fails). stripTags()
+// decodes between its two strips, so entity-escaped brackets are the input
+// that reaches the second one — 40,000 of them took seconds per call.
+
+test('parseHhCards: normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  const [j] = parseHhCards(card('A &amp; B <b>bold</b> &lt;i&gt;it&lt;/i&gt; 5 &lt; 10'));
+  assert.equal(j.title, 'A & B bold it 5 10');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i++) {
+    const started = performance.now();
+    parseHhCards(card('&lt;'.repeat(40_000)));
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});

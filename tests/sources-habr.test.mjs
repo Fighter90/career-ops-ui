@@ -294,3 +294,27 @@ test('searchHabr: a 200 with unparseable markup yields [] (HTML sources end on z
   const jobs = await searchHabr('q', { fetchImpl: async () => htmlRes('{"unexpected":"json-shape"}') });
   assert.deepEqual(jobs, []);
 });
+
+// ─── CAR-325 (parent #7384): linear tag strip ───
+// `/<[^>]*>/g` is quadratic on text with many `<` and no closing `>`: each
+// opener scans to the end before it fails, then the next one does the same
+// (40,000 unclosed `<` took seconds per call). stripDecoded() decodes FIRST,
+// so entity-escaped brackets in a title are the input that reaches it.
+
+test('parseHabrCards: normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  const [j] = parseHabrCards(page(card({
+    title: 'Backend &amp; Dev &lt;b&gt;bold&lt;/b&gt;',
+    company: 'ООО &quot;М-ТЕХ&quot; &lt;i&gt;x&lt;/i&gt;',
+  })));
+  assert.equal(j.title, 'Backend & Dev bold');
+  assert.equal(j.company, 'ООО "М-ТЕХ" x');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i++) {
+    const started = performance.now();
+    parseHabrCards(page(card({ title: '&lt;'.repeat(40_000) })));
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});

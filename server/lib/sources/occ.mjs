@@ -123,10 +123,14 @@ export function assertOccUrl(url) {
 
 /**
  * Strip tags, decode entities, collapse whitespace.
+ * CAR-325 (parent #7384): linear. `/<[^>]+>/g` rescans the rest of the text from
+ * every `<` of an unclosed run — quadratic, seconds per call on 40,000 of them.
+ * The `(>?)` form consumes such a run once and hands it back unchanged; every
+ * other match is the one the old pattern made, so the output is the same.
  * @param {string} html
  */
 function text(html) {
-  return decodeEntities(String(html ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(String(html ?? '').replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**
