@@ -716,6 +716,11 @@ async function main() {
         // v1.271.18 went to main with a broken test-count chain, turned it red, and the
         // tag waited on a manual docs push (CAR-283). This is the command CI runs, on
         // the committed tree; a red grade leaves the commit local.
+        // The site mirrors are gitignored and regenerated from the root CHANGELOGs by the
+        // site's own sync (its prebuild hook). Left as they were, every checkout that ever
+        // built the site fails the site-build-after-fanout grader on the new version — a
+        // false red that kept v1.271.19's release commit local the first time round.
+        await sh('(cd site && node scripts/sync-assets.mjs)', { timeoutMs: 5 * 60_000 });
         const evals = await sh('node evals/workflow/run.mjs', { timeoutMs: 10 * 60_000 });
         if (evals.code !== 0) {
           const red = evals.all.split('\n').filter((l) => l.includes('✗')).join(' | ');

@@ -258,6 +258,11 @@ test('orchestrator source: the repo-state record carries the chain and the evals
   assert.ok(evals !== -1, 'the repo-state evals run on the release commit');
   assert.ok(evals < push, '…and before the commit is pushed to main');
   assert.ok(src.includes('release evals are red'), 'a red grade must stop the release before the push');
+  // The gitignored site mirrors carry the PREVIOUS version until the site's own sync
+  // regenerates them (its prebuild hook): read before that, the site-build-after-fanout
+  // grader is a false red on every checkout that ever built the site (v1.271.19).
+  const sync = src.indexOf('node scripts/sync-assets.mjs');
+  assert.ok(sync !== -1 && sync < evals, 'the site mirrors are regenerated before the evals read them');
 });
 
 // The false-Done guard on the salvage path: an "already merged" verdict
