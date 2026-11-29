@@ -86,3 +86,38 @@ test('recruitmentplatform.com (TalentLink) is in the default ATS allowlist — p
   assert.equal(v.flags.includes('company_domain_mismatch'), false);
   assert.equal(v.level, 'high');
 });
+
+test('the five ATS hosts the parent allowlists are trusted here too, on a host that shares no word with the company', () => {
+  // Each company name is deliberately absent from the host, so the
+  // company↔domain check WOULD fire without the allowlist entry — the previous
+  // recruitmentplatform.com case passed on a name coincidence, which proves
+  // nothing about the list.
+  for (const [url, company] of [
+    ['https://globex.careers.hibob.com/jobs/0b1c2d3e-0000-4000-8000-000000000001', 'Initech Ltd'],
+    ['https://globex.hirehive.com/backend-engineer-berlin-Ab12Cd', 'Initech Ltd'],
+    ['https://join.com/companies/globex/12345678-backend-engineer', 'Initech Ltd'],
+    ['https://recruiting.paylocity.com/recruiting/jobs/Details/123456/Globex/Engineer', 'Initech Ltd'],
+    ['https://globex.recruitmentplatform.com/details.html?jobId=1', 'Initech Ltd'],
+  ]) {
+    const v = buildTrustValidator({ enabled: true })({ url, company });
+    assert.equal(v.flags.includes('company_domain_mismatch'), false, url);
+    assert.equal(v.score, 100, url);
+    assert.equal(v.level, 'high', url);
+  }
+
+  // The web-ui-only entries the parent does not carry are kept.
+  for (const url of [
+    'https://globex.comeet.co/jobs/ABC-123',
+    'https://globex.personio.com/job/123456',
+    'https://globex.personio.de/job/123456',
+    'https://globex.solid.jobs/jobs/123456',
+  ]) {
+    const v = buildTrustValidator({ enabled: true })({ url, company: 'Initech Ltd' });
+    assert.equal(v.flags.includes('company_domain_mismatch'), false, url);
+  }
+
+  // A host that is not on the list still gets the mismatch flag, so the gate
+  // above is reading the list rather than skipping the check wholesale.
+  const unknown = buildTrustValidator({ enabled: true })({ url: 'https://globex.example.test/jobs/1', company: 'Initech Ltd' });
+  assert.equal(unknown.flags.includes('company_domain_mismatch'), true);
+});
