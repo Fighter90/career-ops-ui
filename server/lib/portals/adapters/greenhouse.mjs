@@ -29,8 +29,18 @@ const PATH_SLUG_HOSTS = new Set([
 // test — so `https://example.com/jobs?for=stripe`,
 // `https://example.com/job-boards.greenhouse.io/embed/job_board?for=stripe` and
 // `https://evil.com/?x=job-boards.greenhouse.io/stripe` select no board.
+// boards.eu.greenhouse.io is the EU legacy embed host (parent #7776).
 const EMBED_HOSTS = new Set([
   'boards.greenhouse.io',
+  'boards.eu.greenhouse.io',
+  'job-boards.greenhouse.io',
+  'job-boards.eu.greenhouse.io',
+]);
+
+// Plain http: is accepted for the ?for= fallback on the job-boards hosts only
+// (parent #7776 — the API call is https either way); the legacy boards[.eu]
+// hosts still require https.
+const HTTP_EMBED_HOSTS = new Set([
   'job-boards.greenhouse.io',
   'job-boards.eu.greenhouse.io',
 ]);
@@ -76,8 +86,9 @@ function parseCareersUrl(raw) {
  * `job-boards[.eu].greenhouse.io/<slug>` → `<slug>`. Embed boards
  * (`…greenhouse.io/embed/job_board?for=<slug>`) carry the token in `?for=`: the
  * path segment is literally `embed`, which names no board and 404s, so `?for=`
- * is read instead — but only on a genuine Greenhouse host over HTTPS (parent
- * 3e028d9). `embed` itself is never a slug. Exported for tests.
+ * is read instead — but only on a genuine Greenhouse host, https everywhere and
+ * plain http: on the job-boards hosts (parent 3e028d9, #7776). `embed` itself
+ * is never a slug. Exported for tests.
  * @param {string} careersUrl
  */
 export function greenhouseSlugFromUrl(careersUrl) {
@@ -91,10 +102,17 @@ export function greenhouseSlugFromUrl(careersUrl) {
   if (PATH_SLUG_HOSTS.has(host)) {
     slug = u.pathname.split('/').filter(Boolean)[0] || null;
   }
-  if ((!slug || slug === 'embed') && u.protocol === 'https:' && EMBED_HOSTS.has(host)) {
-    slug = u.searchParams.get('for');
+  // `embed` is matched case-insensitively, both when falling back to `?for=`
+  // and in the final refusal below — a case-variant path (/EMBED/…) must fall
+  // back to ?for=, and ?for=EMBED must still refuse (parent #7776).
+  const embedOk = u.protocol === 'https:'
+    || (u.protocol === 'http:' && HTTP_EMBED_HOSTS.has(host));
+  if ((!slug || slug.toLowerCase() === 'embed') && embedOk && EMBED_HOSTS.has(host)) {
+    // The ?for= value is trimmed: `?for=%20acme` is the board `acme`, and an
+    // all-blank value refuses below.
+    slug = (u.searchParams.get('for') || '').trim();
   }
-  if (!slug || slug === 'embed' || !SLUG_RE.test(slug)) return null;
+  if (!slug || slug.toLowerCase() === 'embed' || !SLUG_RE.test(slug)) return null;
   return slug;
 }
 
