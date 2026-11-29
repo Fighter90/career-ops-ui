@@ -8,9 +8,11 @@
  * no per-entry URL and no override: buildEndpoint always resolves the fixed
  * feed, and the source re-pins it (assertItjobsUrl) before every request.
  *
- * Example portals.yml entry:
+ * Example portals.yml entry — the web-ui EN scanner walks `tracked_companies:`
+ * only (`job_boards:` is a known key but is never iterated), so the explicit
+ * provider field is what wires this board in:
  *
- *   job_boards:
+ *   tracked_companies:
  *     - name: ITJobs
  *       provider: itjobs
  *       enabled: true
