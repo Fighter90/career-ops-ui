@@ -59,6 +59,37 @@ test('fetchJobstreet: au.seek.com api config — search on the new host, links s
   assert.equal(jobs[0].url, 'https://www.seek.com.au/job/95650205', 'the detail link stays on the legacy host');
 });
 
+// JobStreet Philippines (parent #7614): the PH market is a SEEK-platform host
+// serving the same v5 search API, with the common /job/<id> detail path.
+test('ph.jobstreet.com (PH-Main) is accepted as an API endpoint', () => {
+  assert.doesNotThrow(() => assertJobstreetUrl(`https://ph.jobstreet.com${API}`));
+});
+
+test('parseJobstreetItem builds /job/<id> url for ph.jobstreet.com (no /id/ prefix)', () => {
+  const j = parseJobstreetItem({ id: '95991620', title: 'AI Engineer' }, 'https://ph.jobstreet.com', 'Co');
+  assert.equal(j.url, 'https://ph.jobstreet.com/job/95991620');
+});
+
+test('fetchJobstreet: ph.jobstreet.com (PH-Main) is scanned with /job/ links', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    return { ok: true, json: async () => ({ data: [{ id: '95991620', title: 'AI Engineer', companyName: 'Co' }], totalCount: 1 }) };
+  };
+  const jobs = await fetchJobstreet(`https://ph.jobstreet.com${API}`, {
+    fetchImpl,
+    company: { name: 'JobStreet PH', jobstreet: { siteKey: 'PH-Main', searchKeywords: 'AI engineer' } },
+  });
+  assert.equal(calls.length, 1);
+  const hit = new URL(calls[0].url);
+  assert.equal(hit.hostname, 'ph.jobstreet.com', 'the search hits ph.jobstreet.com');
+  assert.equal(hit.searchParams.get('siteKey'), 'PH-Main');
+  assert.equal(hit.searchParams.get('keywords'), 'AI engineer');
+  assert.equal(calls[0].init.redirect, 'error', 'the guarded transport never follows a 3xx');
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].url, 'https://ph.jobstreet.com/job/95991620', 'the detail link uses the common /job/ path');
+});
+
 test('fetchJobstreet: a config still naming www.seek.com.au is sent to au.seek.com, links unchanged', async () => {
   const calls = [];
   const fetchImpl = async (url, init = {}) => {
