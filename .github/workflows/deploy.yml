@@ -392,7 +392,26 @@ jobs:
           # trip safe.directory and leave root-owned files behind.
           as_owner() { local d=$1; shift; sudo -u "$(stat -c %U "$d")" -H -- "$@"; }
           g() { local d=$1; shift; as_owner "$d" git -C "$d" "$@"; }
-          lock_sum() { if [ -f "$1/package-lock.json" ]; then sha256sum "$1/package-lock.json" | cut -d' ' -f1; fi; }
+          # The package's OWN version fields (top-level "version" and packages[""].version)
+          # are not a dependency change: every release commit bumps them together with
+          # package.json, and the deploy reinstalled production deps on the server for
+          # that alone (the v1.271.18 deploy took 14 minutes, ~6 of them `npm ci`).
+          # Anything else in the lockfile — a dependency added, removed or re-pinned —
+          # still changes the sum. A lockfile that cannot be parsed falls back to the raw
+          # file sum: the old behaviour (reinstall), never a false "unchanged".
+          lock_sum() {
+            [ -f "$1/package-lock.json" ] || return 0
+            local norm
+            norm=$(node -e '
+              let lock;
+              try { lock = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); }
+              catch (err) { process.exit(1); }
+              delete lock.version;
+              if (lock.packages && lock.packages[""]) delete lock.packages[""].version;
+              process.stdout.write(JSON.stringify(lock));' "$1/package-lock.json") || norm=""
+            if [ -n "$norm" ]; then printf '%s' "$norm" | sha256sum | cut -d' ' -f1
+            else sha256sum "$1/package-lock.json" | cut -d' ' -f1; fi
+          }
           systemctl cat "$SERVICE" >/dev/null || { echo "::error::no systemd unit $SERVICE"; exit 1; }
 
           # The server has always been updated by copying a release over the
