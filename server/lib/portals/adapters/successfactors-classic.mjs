@@ -34,12 +34,10 @@ export const successfactorsClassicAdapter = {
     return resolveConfig(company) !== null;
   },
   buildEndpoint(company) {
-    try {
-      const cfg = resolveConfig(company);
-      return cfg ? `${cfg.origin}${cfg.searchPage}` : null;
-    } catch {
-      return null;
-    }
+    // resolveConfig is the guard: it wraps the URL parse and every read of the
+    // entry, so it returns null instead of throwing — this never throws either.
+    const cfg = resolveConfig(company);
+    return cfg ? `${cfg.origin}${cfg.searchPage}` : null;
   },
   fetch: fetchSuccessfactorsClassic,
 };

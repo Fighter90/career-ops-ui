@@ -252,6 +252,17 @@ test('parseDwr() throws on a DWR exception and on a body that is not a DWR reply
   assert.throws(() => parseDwr('<html>Please sign in</html>'), /not a DWR reply/);
 });
 
+test('parseDwr() reads booleans, nulls and negative numbers, and names an exception that carries no message', () => {
+  const [obj] = parseDwr(
+    `${DWR_HEAD}var s0={};s0.a=true;s0.b=false;s0.c=null;s0.n=-3;\ndwr.engine._remoteHandleCallback('0','0',s0);\n`,
+  );
+  assert.deepEqual(obj, { a: true, b: false, c: null, n: -3 });
+  assert.throws(
+    () => parseDwr(`${DWR_HEAD}dwr.engine._remoteHandleException('0','0',{});`),
+    /DWR error: unknown/,
+  );
+});
+
 test('dwrParams() encodes scalars inline and containers as references', () => {
   const enc = dwrParams([{ a: 'x y', b: [1] }, null]);
   assert.equal(
@@ -267,6 +278,11 @@ test('dateParser() infers day- or month-first from the data, then the page langu
   assert.equal(dateParser(['03/04/2026'], 'es')('03/04/2026'), utc(2026, 4, 3));
   assert.equal(dateParser([], 'en')('03/04/2026'), utc(2026, 3, 4));
   assert.equal(dateParser(['x'], 'es')('31/02/2026'), undefined);
+});
+
+test('dateParser() rejects a date with no year and a month above 12', () => {
+  assert.equal(dateParser([], 'es')('17/11'), undefined);
+  assert.equal(dateParser([], 'es')('17/13/2026'), undefined);
 });
 
 // ── fetch(): normalisation, session, requests ───────────────────────────────
@@ -341,6 +357,43 @@ test('fetch() asks for every keyword language and no filter: the whole inventory
   assert.doesNotMatch(upd, /country/i);
 });
 
+test('fetch() falls back to the default view id, the page language "en" and no cookie header when the bootstrap omits them', async () => {
+  const calls = [];
+  const noScope = initReply.replace('s0.searchScope="1";', '');
+  const ctx = {
+    sleep: async () => {},
+    async fetchImpl(url, opts = {}) {
+      const method = /plaincall\/[^.]+\.([^.]+)\.dwr$/.exec(url)?.[1];
+      calls.push({ url, opts, kind: method || 'page' });
+      if (!method) {
+        return {
+          ok: true,
+          status: 200,
+          // No getSetCookie: the page set no session cookie to replay.
+          headers: { get: () => null },
+          text: async () => '<html><script>var ajaxSecKey="KEY9";</script></html>',
+        };
+      }
+      if (method === 'getInitialJobSearchData') return body(noScope);
+      if (method === 'updateUserSelectedValues') return body(updateReply);
+      return body(searchReply([posting(1, 'A', '03/04/2026')]));
+    },
+  };
+  const out = await fetchIt(entry, ctx);
+  assert.equal(out.length, 1);
+  // No <html lang> on the page: the day/month order falls back to English.
+  assert.equal(out[0].date, '2026-03-04T00:00:00.000Z');
+  const post = calls.filter((c) => c.kind !== 'page');
+  assert.ok(post.every((c) => c.opts.headers.viewid === '/ui/rcmcareer/pages/careersite/career.jsp.xhtml'));
+  assert.ok(post.every((c) => !('cookie' in c.opts.headers)));
+  assert.equal(post[0].opts.headers['x-csrf-token'], 'KEY9');
+  // No searchScope in the initial data: the criteria carry the default "1".
+  const upd = post.find((c) => c.kind === 'updateUserSelectedValues').opts.body;
+  const ref = /searchScope:reference:(c0-e\d+)/.exec(upd)?.[1];
+  assert.ok(ref, upd);
+  assert.ok(upd.split('\n').includes(`${ref}=string:1`), upd);
+});
+
 test('fetch() rejects an untrusted host before any request', async () => {
   const ctx = makeCtx();
   const bad = [
@@ -353,6 +406,17 @@ test('fetch() rejects an untrusted host before any request', async () => {
     await assert.rejects(() => fetchIt({ name: 'X', careers_url: u }, ctx, u), /successfactors-classic: /);
   }
   assert.equal(ctx.calls.length, 0);
+});
+
+test('fetch() resolves the board from the endpoint when the entry carries no URL, and never needs an injected clock', async () => {
+  const ctx = makeCtx({ replies: { search: () => searchReply([posting(1, 'A')]) } });
+  // No `company`, no `sleep`: the endpoint alone configures the walk and the default pause is used.
+  const out = await fetchSuccessfactorsClassic(URL_OK, { fetchImpl: ctx.fetchImpl, company: null });
+  assert.equal(out.length, 1);
+  assert.equal(
+    out[0].url,
+    'https://career5.successfactors.eu/career?career_ns=job_listing&company=ACME001&navBarLevel=JOB_SEARCH&rcm_site_locale=es_ES&career_job_req_id=1',
+  );
 });
 
 // ── empty vs broken ─────────────────────────────────────────────────────────
@@ -484,6 +548,21 @@ test('a page-2 failure keeps page 1, warns, marks the board partial; a page-1 fa
   await assert.rejects(() => fetchIt(entry, first), (err) => err.status === 503 && err.message === 'HTTP 503');
 });
 
+test('a truncated board with no counted total is marked without a total', async () => {
+  const noTotal = (r) => r.split(';').filter((x) => !x.includes('postingCount')).join(';');
+  const failing = (n) => {
+    if (n === 1) return noTotal(paged(120)(1));
+    const err = new Error('HTTP 503');
+    err.status = 503;
+    throw err;
+  };
+  const { result: out, errors } = await captureConsoleErrors(() => fetchIt(entry, makeCtx({ replies: { search: failing } })));
+  assert.equal(out.length, 50);
+  assert.equal(out.truncated?.reason, 'fetch-error');
+  assert.equal('total' in out.truncated, false);
+  assert.equal(errors.length, 1);
+});
+
 test('a stale reported total does not end the walk', async () => {
   const stale = (n) => (n === 1 ? searchReply(many(0, 50), 50) : searchReply(many(50, 30), 80));
   const ctx = makeCtx({ replies: { search: stale } });
@@ -558,4 +637,23 @@ test('parseSearchReply() reports the source\'s own row count and total next to t
   assert.equal(parsed.jobs.length, 1);
   assert.equal(parsed.rawCount, 2);
   assert.equal(parsed.total, 40);
+});
+
+test('parseSearchReply() drops a non-string title and an empty id, and leaves date empty when the posting names none', () => {
+  const parsed = parseSearchReply(
+    parseDwr(searchReply([
+      posting(1, 'Keep me'),
+      { id: 2, title: 42, postingDate: '17/11/2026' },
+      { id: '', title: 'Empty id', postingDate: '17/11/2026' },
+      { id: 3, title: 'No date' },
+    ])),
+    { origin: 'https://career5.successfactors.eu', company: 'ACME001' },
+    'Acme',
+    'es',
+  );
+  assert.equal(parsed.rawCount, 4);
+  assert.deepEqual(parsed.jobs.map((j) => j.title), ['Keep me', 'No date']);
+  assert.equal(parsed.jobs[0].date, '2026-11-17T00:00:00.000Z');
+  assert.equal(parsed.jobs[1].date, '');
+  assert.equal(parsed.keys[1], '2|');
 });
