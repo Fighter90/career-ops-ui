@@ -117,8 +117,10 @@ export function parseScanHistory(content) {
  *     many employers' postings under one name. An identical title there is a
  *     different employer's job, so those companies are skipped entirely.
  *     Keys must be in the SAME space the company keys use (normalizeTextKey).
- *     Both parameters are optional and default to the pre-CAR-289 behaviour,
- *     so existing callers are unaffected.
+ *     Both parameters are optional: an omitted `aggregators` skips nothing
+ *     (the pre-#2703 behaviour), while an omitted `minSpan` means the parent's
+ *     1-day floor — which IS the behaviour change existing callers receive:
+ *     a same-sweep pair no longer reads as a repost.
  *
  * @param {Array} rows
  * @param {number} [windowDays]
