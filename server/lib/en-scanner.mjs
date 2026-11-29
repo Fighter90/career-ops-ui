@@ -189,6 +189,11 @@ const ENTRY_TITLE_FILTER_KEYS = ['positive', 'negative', 'seniority_boost'];
  * Shape errors for every per-entry `title_filter` in the company lists the EN
  * scanner reads. Empty when every block is usable. Non-object blocks and
  * unknown keys were silently ignored — the entry then scanned unfiltered.
+ *
+ * Only ENABLED entries are checked, like the parent: its shape check runs in
+ * the scan's target loop (scan.mjs `resolveEntries`) and in
+ * validate-portals.mjs `validateEntryList`, and both `continue` past
+ * `enabled: false` first — a switched-off company never stops the scan.
  * @param {unknown} parsed the parsed portals.yml document
  * @returns {string[]} one line per broken block, naming the entry
  */
@@ -200,6 +205,7 @@ function entryTitleFilterShapeErrors(parsed) {
     if (!Array.isArray(list)) continue;
     for (const entry of list) {
       if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      if (entry.enabled === false) continue;
       const raw = entry.title_filter;
       if (raw === undefined) continue;
       const name = String(entry.name ?? '').trim() || '(unnamed entry)';
@@ -1087,9 +1093,13 @@ export async function runEnScan(opts = {}) {
     // the failed board's slot).
     const entryTitleOk = resolveEntryTitleFilter(withApi[i]);
     const kept = list.filter((j) => {
-      if (!entryTitleOk(j.title) || !locOk(j.location) || !tierOk(j.title)
-        || !contentOk(j.description ?? j.snippet)) return false;
+      if (!entryTitleOk(j.title) || !locOk(j.location) || !tierOk(j.title)) return false;
+      // Parent #7008 — same order as basePasses and the parent's scan loop
+      // (workplaceFilter → … → contentFilter): a posting failing BOTH the
+      // workplace and the content filter is booked to the workplace count,
+      // never swallowed by the title lump.
       if (!workplaceOk(j.workplaceType)) { workplaceSkipped += 1; return false; }
+      if (!contentOk(j.description ?? j.snippet)) return false;
       if (!yearsOk(j.yearsMin)) { yearsSkipped.push(j); return false; }
       return true;
     });

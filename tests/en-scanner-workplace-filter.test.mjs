@@ -158,6 +158,27 @@ test('workplace_filter allow [remote] with include_unknown false drops onsite ro
   assert.equal(res.counts.removedTitle, 0);
 });
 
+test('a posting cut by both the content and the workplace filter is booked to the workplace count (parent order)', async () => {
+  writePortals([
+    GH_ENTRY,
+    'workplace_filter:',
+    '  allow: [remote]',
+    'content_filter:',
+    '  negative: ["office"]',
+  ].join('\n'));
+  const logs = [];
+  const res = await runEnScan({ writeFiles: false, fetchImpl: ghBoard('ghco'), onLog: (_s, l) => logs.push(l) });
+  // The parent checks the workplace filter BEFORE the content filter
+  // (scan.mjs: workplaceFilter → employmentTypeFilter → contentFilter), so
+  // "Office Engineer" (Onsite, and its description fails content_filter) is
+  // a workplace cut, not a title-lump cut. "Mixed Engineer" (Onsite) is a
+  // workplace cut alone; "Remote Engineer" passes everything.
+  assert.deepEqual(res.fresh.map((j) => j.title), ['Remote Engineer']);
+  assert.equal(res.counts.workplaceSkipped, 2);
+  assert.equal(res.counts.removedTitle, 0);
+  assert.ok(logs.some((l) => /Filtered by workplace:\s+2 removed/.test(l)), logs.join('\n'));
+});
+
 test('workplace_filter allow [remote, onsite] keeps every stated type it allows', async () => {
   writePortals([GH_ENTRY, 'workplace_filter:', '  allow: [remote, onsite]'].join('\n'));
   const res = await runEnScan({ writeFiles: false, fetchImpl: ghBoard('ghco') });

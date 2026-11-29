@@ -211,6 +211,29 @@ test('an array per-entry title_filter is rejected by name', async () => {
   );
 });
 
+// The parent checks the entry shape in its target loop, i.e. only for the
+// entries it is about to scan: scan.mjs `resolveEntries` and
+// validate-portals.mjs `validateEntryList` both `continue` past
+// `enabled: false` BEFORE the title_filter check. A switched-off company
+// with a half-edited block must not stop the scan of every other company.
+test('a disabled entry with a broken title_filter does not block the scan', async () => {
+  writePortals([
+    'title_filter:',
+    '  positive: ["Software"]',
+    'tracked_companies:',
+    '  - name: Off Board',
+    '    careers_url: https://job-boards.greenhouse.io/ghoff',
+    '    api: https://boards-api.greenhouse.io/v1/boards/ghoff/jobs',
+    '    enabled: false',
+    '    title_filter:',
+    '      positve:',
+    '        - "Librarian"',
+    entry('Global Only Board', 'ghco'),
+  ].join('\n'));
+  const res = await runEnScan({ writeFiles: false, fetchImpl: ghBoard('ghco', 'https://example.invalid') });
+  assert.deepEqual(kept(res), ['https://example.invalid/jobs/2']);
+});
+
 // The carry-over path: rows of a FAILED entry re-run their own entry's title
 // filter, not the global one. Run 1 saves the snapshot with both boards
 // contributing; run 2 fails the Library Board — its Librarian row may only
