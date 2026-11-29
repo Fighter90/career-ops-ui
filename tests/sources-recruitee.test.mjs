@@ -150,3 +150,43 @@ test('recruitee: careers_url and url validated independently; dropped only when 
     'https://careers.hostaway.com/o/senior-backend',
   ]);
 });
+
+// ── Single-location flat `location` folds city, country and Remote (R1, parent #7495) ──
+
+// Live Recruitee boards set flat `location` to a localized work-mode label
+// ("Remote job", "Homeoffice", "Poste à distance", "Werken op afstand") on
+// remote roles while keeping the city and country in top-level fields. The
+// old single-place fallback returned a set `location` as-is with only the
+// country appended — the city was dropped whenever `location` was set, and
+// Remote was dropped whenever any location existed.
+test('recruitee: a single-location offer folds city, country and Remote onto the flat location (#7495)', () => {
+  const jobs = parseRecruiteeResponse({ offers: [
+    { title: 'Remote EN', careers_url: 'https://x.recruitee.com/o/remote-en', location: 'Remote job', city: 'London', country: 'United Kingdom', remote: true, locations: [{ name: 'London', city: 'London', country: 'United Kingdom' }] },
+    { title: 'Remote DE', careers_url: 'https://x.recruitee.com/o/remote-de', location: 'Homeoffice', city: 'Hamburg', country: 'Deutschland', remote: true, locations: [{ name: 'Hamburg', city: 'Hamburg', country: 'Deutschland' }] },
+    { title: 'Remote FR', careers_url: 'https://x.recruitee.com/o/remote-fr', location: 'Poste à distance', city: 'Lyon', country: 'France', remote: true },
+    { title: 'Remote City Loc', careers_url: 'https://x.recruitee.com/o/remote-city', location: 'Berlin, Germany', city: 'Berlin', country: 'Germany', remote: true },
+  ] }, 'X');
+  const byTitle = Object.fromEntries(jobs.map((j) => [j.title, j.location]));
+  assert.equal(byTitle['Remote EN'], 'Remote job, London, United Kingdom', 'the city survives a set flat location');
+  assert.equal(byTitle['Remote DE'], 'Homeoffice, Hamburg, Deutschland, Remote');
+  assert.equal(byTitle['Remote FR'], 'Poste à distance, Lyon, France, Remote');
+  assert.equal(byTitle['Remote City Loc'], 'Berlin, Germany, Remote');
+});
+
+test('recruitee: Remote is not duplicated when a part already names it; whole-word city/country dedup holds', () => {
+  const jobs = parseRecruiteeResponse({ offers: [
+    { title: 'Remote In City', careers_url: 'https://x.recruitee.com/o/remote-in-city', location: 'Werken op afstand', city: 'Bruges / Remote', country: 'België', remote: true },
+    { title: 'Remote No Flat', careers_url: 'https://x.recruitee.com/o/remote-no-flat', city: 'Bruges / Remote', country: 'België', remote: true },
+    { title: 'Near-miss City', careers_url: 'https://x.recruitee.com/o/near-miss-flat', location: 'Parisian HQ', city: 'Paris', country: 'France' },
+    { title: 'Accented City', careers_url: 'https://x.recruitee.com/o/accented-flat', location: 'Örebro Office', city: 'Örebro', country: 'Sweden' },
+    { title: 'City State', careers_url: 'https://x.recruitee.com/o/city-state', location: 'Remote job', city: 'Singapore', country: 'Singapore', remote: true },
+    { title: 'Non-string Fields', careers_url: 'https://x.recruitee.com/o/non-string-fields', location: 'Berlin', city: 42, country: null, remote: false },
+  ] }, 'X');
+  const byTitle = Object.fromEntries(jobs.map((j) => [j.title, j.location]));
+  assert.equal(byTitle['Remote In City'], 'Werken op afstand, Bruges / Remote, België');
+  assert.equal(byTitle['Remote No Flat'], 'Bruges / Remote, België');
+  assert.equal(byTitle['Near-miss City'], 'Parisian HQ, Paris, France', '"Parisian" is not the whole word "Paris" — the city appends');
+  assert.equal(byTitle['Accented City'], 'Örebro Office, Sweden', 'the accented city is already a whole word of the name');
+  assert.equal(byTitle['City State'], 'Remote job, Singapore');
+  assert.equal(byTitle['Non-string Fields'], 'Berlin', 'non-string city/country fields are ignored');
+});

@@ -8,6 +8,7 @@ import {
   fetchLandingjobs,
   assertLandingjobsUrl,
   companyFromUrl,
+  landingSalary,
   FEED_URL,
 } from '../server/lib/sources/landingjobs.mjs';
 import { landingjobsAdapter } from '../server/lib/portals/adapters/landingjobs.mjs';
@@ -346,6 +347,72 @@ test('adapter: buildEndpoint respects api override key', () => {
 test('adapter: id and label', () => {
   assert.equal(landingjobsAdapter.id, 'landingjobs');
   assert.equal(landingjobsAdapter.label, 'Landing.jobs');
+});
+
+// ---------------------------------------------------------------------------
+// Salary (L1, parent #7202): one-sided ranges, currency, ordering, junk
+// ---------------------------------------------------------------------------
+
+// The feed publishes a gross annual range on roughly a quarter of postings;
+// `gross_salary_low` / `gross_salary_high` are gross annual figures and
+// `currency_code` names the currency. The old normalize required BOTH bounds
+// and dropped the currency, so a low-only posting had no salary at all and a
+// paid row read "80000–110000" with no way to compare currencies.
+test('landingSalary: a full range maps through with its currency', () => {
+  assert.deepEqual(
+    landingSalary({ gross_salary_low: 50000, gross_salary_high: 67000, currency_code: 'EUR' }),
+    { min: 50000, max: 67000, currency: 'EUR' },
+  );
+});
+
+test('landingSalary: a one-sided range fills the missing bound and upper-cases the currency', () => {
+  assert.deepEqual(
+    landingSalary({ gross_salary_low: 40000, currency_code: 'eur' }),
+    { min: 40000, max: 40000, currency: 'EUR' },
+  );
+  assert.deepEqual(
+    landingSalary({ gross_salary_high: 40000, currency_code: 'EUR' }),
+    { min: 40000, max: 40000, currency: 'EUR' },
+  );
+});
+
+test('landingSalary: inverted bounds are ordered', () => {
+  assert.deepEqual(
+    landingSalary({ gross_salary_low: 90000, gross_salary_high: 30000, currency_code: 'EUR' }),
+    { min: 30000, max: 90000, currency: 'EUR' },
+  );
+});
+
+test('landingSalary: a missing currency_code yields an empty string, not undefined', () => {
+  assert.deepEqual(
+    landingSalary({ gross_salary_low: 50000, gross_salary_high: 60000 }),
+    { min: 50000, max: 60000, currency: '' },
+  );
+});
+
+test('landingSalary: no salary fields, explicit nulls, a non-numeric bound, NaN, a negative figure or a null posting give no salary', () => {
+  assert.equal(landingSalary({ currency_code: 'EUR' }), undefined);
+  assert.equal(landingSalary({ gross_salary_low: null, gross_salary_high: null }), undefined);
+  assert.equal(landingSalary({ gross_salary_low: 'lots' }), undefined);
+  assert.equal(landingSalary({ gross_salary_low: NaN }), undefined);
+  assert.equal(landingSalary({ gross_salary_low: -5000 }), undefined);
+  assert.equal(landingSalary(null), undefined);
+});
+
+test('fetchLandingjobs: the salary reaches the row as a filterable string with the currency', async () => {
+  const fetchImpl = makeFetchImpl([
+    { id: 1, title: 'Paid', url: 'https://landing.jobs/at/acme/paid', gross_salary_low: 50000, gross_salary_high: 65000, currency_code: 'EUR' },
+    { id: 2, title: 'Low only', url: 'https://landing.jobs/at/acme/low', gross_salary_low: 40000, currency_code: 'eur' },
+    { id: 3, title: 'No currency', url: 'https://landing.jobs/at/acme/nocur', gross_salary_low: 50000, gross_salary_high: 60000 },
+    { id: 4, title: 'Unpaid', url: 'https://landing.jobs/at/acme/unpaid' },
+    { id: 5, title: 'Junk', url: 'https://landing.jobs/at/acme/junk', gross_salary_low: 'lots', gross_salary_high: -1 },
+  ]);
+  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl });
+  assert.equal(jobs[0].salary, '50000–65000 EUR');
+  assert.equal(jobs[1].salary, '40000–40000 EUR', 'one-sided range filled, currency upper-cased');
+  assert.equal(jobs[2].salary, '50000–60000', 'no currency → bounds only, no trailing space');
+  assert.equal(jobs[3].salary, '');
+  assert.equal(jobs[4].salary, '');
 });
 
 test('adapter: fetch is fetchLandingjobs', () => {
