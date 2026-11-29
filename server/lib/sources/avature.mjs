@@ -34,9 +34,11 @@
  * Pages are read through the shared retrying text helper. A transient failure
  * that outlasts the retries on a page past the first keeps the pages already
  * read and marks the board partial (`fetch-error`); a first-page failure, a
- * permanent 4xx, a non-listing page and an abort throw. A walk the `max_pages`
- * budget stops on a FULL page is marked partial (`page-cap`) too — a short page
- * inside the budget is the real end of the board.
+ * status the server sent other than 429/5xx, a non-listing page and a
+ * deterministic transport failure (a spent timeout, a refused redirect, a
+ * refused address) throw. A walk the `max_pages` budget stops on a FULL page is
+ * marked partial (`page-cap`) too — a short page inside the budget is the real
+ * end of the board.
  *
  * SSRF defence: `assertAvatureUrl` requires HTTPS + an Avature host, and the
  * fetch uses `redirect:'error'`. Off-host JobDetail anchors are dropped by the
@@ -44,10 +46,9 @@
  *
  * Used by the avature adapter (server/lib/portals/adapters/avature.mjs).
  */
-import { fetchTextWithRetry } from '../http-json.mjs';
+import { fetchTextWithRetry, spentRequestTimeout, REDIRECT_REFUSAL_CAUSE_MESSAGE } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
 import { markTruncated } from '../board-truncation.mjs';
-import { isTransientFetchError } from '../fetch-error-kind.mjs';
 
 // Avature hosts: the shared `*.avature.net` cluster (per-tenant subdomain) and
 // the bare apex. Branded custom domains are supported only when the entry pins
@@ -117,6 +118,10 @@ function firstAtOrAfter(spans, pos) {
 /**
  * Drop HTML comments and complete <script>/<style> blocks in linear time, so a
  * `list-controls` class NAMED in code or a comment never reads as the toolbar.
+ * Stands in for the parent's `stripHtmlComments` + `replaceScriptStyleBlocks`
+ * (neither is exported by web-ui's html-to-text.mjs) and gives their result: a
+ * block runs from a `<script`/`<style` prefix to the first closer of its kind,
+ * whitespace allowed before the closer's `>`.
  * indexOf and pre-collected closer spans rather than a lazy regex: every
  * unmatched opener of a `…[\s\S]*?…` form rescans the rest of the page.
  * @param {string} text
@@ -136,7 +141,9 @@ function stripCodeAndComments(text) {
   const markup = from === 0 ? text : uncommented + text.slice(from);
 
   const closers = { script: closerSpans(markup, 'script'), style: closerSpans(markup, 'style') };
-  const opener = /<(script|style)\b/gi;
+  // No word boundary after the name, as in the parent: a tag whose name merely
+  // starts with "script" / "style" opens a block too, up to the next closer.
+  const opener = /<(script|style)/gi;
   let out = '';
   let pos = 0;
   let gt = -2; // -2 = not scanned yet, -1 = no `>` left in the text
@@ -246,7 +253,7 @@ function divCardEnd(text, from) {
  * Split a page into its result cards. An `<article>` card ends at its own
  * `</article>` (or the next card / the end of the page when it never closes); a
  * `<div>` card ends at its own matching `</div>`, so the LAST row of an opening
- * page does not swallow the footer's links. Exported for tests.
+ * page does not swallow the footer's links.
  * @param {string} htmlText @returns {string[]}
  */
 function splitCards(htmlText) {
@@ -421,14 +428,29 @@ function resolveMaxPages(company) {
 }
 
 /**
- * A still-failing page fetch worth keeping the collected pages for: the shared
- * transient set (network / 5xx) plus 429, which the helper retries but the
- * classifier does not name.
+ * Whether a page fetch that outlasted its retries is worth keeping the
+ * collected pages for — the parent's rule (`isRetryableError`). A status the
+ * server actually sent decides first and ALONE: 429 and any 5xx are transient,
+ * every other status is not, and the message is never consulted for it —
+ * `fetchText` words an HTTP failure `HTTP <status> (<url>)`, and a tenant URL
+ * may well contain a word the shared classifier reads as a network error. A
+ * transport failure (no status) is transient unless it is deterministic: a
+ * request that already spent its whole timeout, a refused redirect
+ * (`redirect:'error'` meeting a 3xx), a body refused for exceeding the size
+ * cap (the same response would be refused again) or the SSRF guard refusing a
+ * non-public address. Those throw, as the retry helper refused to retry them.
  * @param {unknown} err
  */
 function isTolerablePageError(err) {
   const anyErr = /** @type {any} */ (err);
-  return !anyErr?.notListingPage && (anyErr?.status === 429 || isTransientFetchError(err));
+  if (!anyErr || anyErr.notListingPage) return false;
+  if (anyErr.status === 429) return true;
+  if (typeof anyErr.status === 'number' && anyErr.status >= 500) return true;
+  if (anyErr.status !== undefined) return false;
+  if (spentRequestTimeout(err)) return false;
+  if (err instanceof TypeError && anyErr.cause?.message === REDIRECT_REFUSAL_CAUSE_MESSAGE) return false;
+  if (anyErr.code === 'response_too_large') return false;
+  return anyErr.code !== 'ECAREEROPS_BLOCKED_ADDRESS';
 }
 
 /**
@@ -440,9 +462,10 @@ function isTolerablePageError(err) {
  *
  * Exhaustion policy: a fetch that still fails transiently on a page past the
  * first keeps the pages collected and marks the board partial (`fetch-error`);
- * a first-page failure, a permanent 4xx and a page that is not an Avature
- * listing page throw, so a challenge/login/error page never reads as an empty
- * board. A full page cut by the `max_pages` budget marks it `page-cap`.
+ * a first-page failure, a status other than 429/5xx, a deterministic transport
+ * failure (see isTolerablePageError) and a page that is not an Avature listing
+ * page throw, so a challenge/login/error page never reads as an empty board. A
+ * full page cut by the `max_pages` budget marks it `page-cap`.
  *
  * @param {string} endpoint host-pinned Avature URL (from buildEndpoint)
  * @param {{ fetchImpl?: Function, signal?: AbortSignal, company?: object,

@@ -10,6 +10,7 @@ import {
 } from '../server/lib/sources/avature.mjs';
 import { countAvatureArticles } from '../server/lib/sources/avature.mjs';
 import { avatureAdapter } from '../server/lib/portals/adapters/avature.mjs';
+import { bodyTooLargeError } from '../server/lib/http-json.mjs';
 
 const ORIGIN = 'https://acme.avature.net';
 const ENDPOINT = 'https://acme.avature.net/careers';
@@ -584,4 +585,145 @@ test('fetchAvature: the hard page ceiling is named instead of advising a higher 
   assert.equal(jobs.truncated.reason, 'page-cap');
   assert.match(warnings[0] ?? '', /hard ceiling/);
   assert.doesNotMatch(warnings[0] ?? '', /raise max_pages/);
+});
+
+// ── which still-failing page errors keep the pages read ─────────────────────
+// The parent's rule (its `isRetryableError`): a status the server actually
+// sent decides first and ALONE — 429 and any 5xx are transient, every other
+// status is not — and a transport failure (no HTTP status) is transient unless
+// it is deterministic: a request that already spent its whole timeout, a
+// refused redirect (`redirect:'error'` meeting a 3xx), a body refused for
+// exceeding the size cap, or the SSRF guard refusing a non-public address.
+// Each of those throws, as the retry helper refused to retry it.
+
+/** Runs `fn` with console.error captured — the source warns once on a partial board. */
+async function capturingErrors(fn) {
+  const lines = [];
+  const orig = console.error;
+  console.error = (m) => lines.push(String(m));
+  try {
+    return { value: await fn(), lines };
+  } finally {
+    console.error = orig;
+  }
+}
+
+/** Serves page 0; every later request is answered by `later()` (a response stub, or a throw). */
+const page0Then = (later) => async (url) => (pageNumber(url) === 0 ? okHtml(fullPage(0)) : later());
+
+test('fetchAvature: a 429 that outlasts its retries keeps the pages read, like a 5xx', async () => {
+  const { value: jobs, lines } = await capturingErrors(() => fetchAvature(ENDPOINT, {
+    fetchImpl: page0Then(() => httpFail(429)), company: { name: 'Acme' }, retryDelayMs: 0,
+  }));
+  assert.equal(jobs.length, 6);
+  assert.equal(jobs.truncated.reason, 'fetch-error');
+  assert.match(lines[0] ?? '', /fetch error/);
+});
+
+test('fetchAvature: a transport failure the shared classifier does not name still keeps the pages read', async () => {
+  // A response body cut mid-read (undici rejects with `TypeError: terminated`)
+  // carries no status and none of the classifier's keywords, but it is a
+  // transport failure all the same.
+  const cut = () => { throw new TypeError('terminated', { cause: new Error('other side closed') }); };
+  const { value: jobs, lines } = await capturingErrors(() => fetchAvature(ENDPOINT, {
+    fetchImpl: page0Then(cut), company: { name: 'Acme' }, retryDelayMs: 0,
+  }));
+  assert.equal(jobs.length, 6, 'a transport failure past the first page must not discard the pages read');
+  assert.equal(jobs.truncated.reason, 'fetch-error');
+  assert.equal(jobs.truncated.fetched, 6);
+  assert.equal(lines.length, 1, `one warning expected, got ${JSON.stringify(lines)}`);
+  assert.doesNotMatch(lines[0], /max_pages/, 'a fetch error is not a page-cap stop');
+});
+
+test('fetchAvature: a refused redirect on a later page throws instead of returning a partial board', async () => {
+  // `redirect:'error'` meeting a 3xx — the SSRF guard — is deterministic: the
+  // retry helper never retries it, and the walk must not file it as transient.
+  let calls = 0;
+  const refuseRedirect = () => {
+    calls += 1;
+    throw new TypeError('fetch failed', { cause: new TypeError('unexpected redirect') });
+  };
+  await assert.rejects(
+    () => fetchAvature(ENDPOINT, { fetchImpl: page0Then(refuseRedirect), retryDelayMs: 0 }),
+    /fetch failed/,
+  );
+  assert.equal(calls, 1, 'a refused redirect is deterministic — never retried');
+});
+
+test('fetchAvature: an HTTP 403 stays non-transient when the tenant URL itself contains "network"', async () => {
+  // fetchText words an HTTP failure `HTTP 403 (<url>)`. A classifier that reads
+  // the message before the status files this 403 as a network error, because
+  // the opening page's own path carries the word.
+  const networkUrl = 'https://acme.avature.net/en_US/careers/JobOpeningsNetwork';
+  await assert.rejects(
+    () => fetchAvature(networkUrl, { fetchImpl: page0Then(() => httpFail(403)), retryDelayMs: 0 }),
+    /HTTP 403 .*JobOpeningsNetwork/, // the real fetchText wording, URL included
+  );
+});
+
+test('fetchAvature: a request that already spent its whole timeout throws on a later page', async () => {
+  // The scanners' fetch timeout rejects with a TimeoutError (fetch-timeout.mjs);
+  // a retry would spend that whole budget again.
+  let calls = 0;
+  const spentTimeout = () => {
+    calls += 1;
+    throw new DOMException('scan fetch timed out after 30000ms', 'TimeoutError');
+  };
+  await assert.rejects(
+    () => fetchAvature(ENDPOINT, { fetchImpl: page0Then(spentTimeout), retryDelayMs: 0 }),
+    (err) => err.name === 'TimeoutError',
+  );
+  assert.equal(calls, 1, 'a spent timeout is never retried');
+});
+
+test('fetchAvature: an SSRF guard refusal on a later page throws instead of returning a partial board', async () => {
+  // The error guardResolvedHost throws for a host that resolves to a
+  // non-public address: a verdict about the host, never a transient failure.
+  const refused = () => {
+    throw Object.assign(
+      new Error('Refusing to fetch acme.avature.net: resolves to non-public address 10.0.0.5'),
+      { code: 'ECAREEROPS_BLOCKED_ADDRESS', ssrfRefused: true, hostname: 'acme.avature.net', address: '10.0.0.5' },
+    );
+  };
+  await assert.rejects(
+    () => fetchAvature(ENDPOINT, { fetchImpl: page0Then(refused), retryDelayMs: 0 }),
+    /Refusing to fetch/,
+  );
+});
+
+test('fetchAvature: a body refused for exceeding the size cap on a later page throws instead of returning a partial board', async () => {
+  // The same response would be refused again, so the parent files the refusal
+  // as deterministic. The text path reads uncapped today; this is the coded
+  // refusal a cap throws.
+  const tooLarge = () => { throw bodyTooLargeError(11_000_000, 10_000_000); };
+  await assert.rejects(
+    () => fetchAvature(ENDPOINT, { fetchImpl: page0Then(tooLarge), retryDelayMs: 0 }),
+    (err) => err.code === 'response_too_large',
+  );
+});
+
+test('fetchAvature: a script/style block opens at any <script / <style prefix, as in the parent', async () => {
+  // The parent's opener is `<(script|style)` with no word boundary: a tag
+  // whose name merely starts with "script" opens a block up to the next
+  // closer, so this toolbar sits inside code and the page is not a listing.
+  const html = '<html><body><scripts><div class="list-controls"></div></script><p>Error</p></body></html>';
+  await assert.rejects(
+    () => fetchAvature(ENDPOINT, { fetchImpl: async () => okHtml(html) }),
+    /does not look like an Avature listing page/,
+  );
+});
+
+// clean()'s tag strip is linear (parent #7384). A run of unclosed `<` sent the
+// old /<[^>]*>/g into quadratic backtracking — every `<` rescanned the rest of
+// the title before failing (17.6 s for 40,000 here; 1 ms now). The output is
+// unchanged — a run that never closes is kept as text, as the old strip kept
+// it — so this pins the port with a time ceiling the quadratic form cannot meet.
+test('parseAvature: strips tags in linear time on a pathological unclosed-< title (parent #7384)', () => {
+  const hugeTitle = '<'.repeat(40_000);
+  const started = performance.now();
+  const jobs = parseAvature(pageHtml([articleBlock({ title: hugeTitle })]), { origin: ORIGIN });
+  const elapsed = performance.now() - started;
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].title, hugeTitle, 'an unclosed "<" run is kept as text, exactly as the old strip kept it');
+  assert.ok(elapsed < 2000, `a 40k-char unclosed-< title took ${elapsed.toFixed(0)} ms — the quadratic strip is back`);
 });
