@@ -10,7 +10,8 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, rotateReadmeRelease } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
+const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
   const issue = parsePickOutput('blah\nSWARM_PICK::uuid-1::CAR-252::#/health: FIX_TARGETS keys\ntrailer');
@@ -163,6 +164,14 @@ test('captureTestCount: no summary line → null (no guessed numbers)', () => {
   assert.equal(captureTestCount('all systems nominal\n'), null);
 });
 
+// Node ≥ 20's spec reporter (the login shell's node on this machine is 24) closes with
+// `ℹ pass N`, not TAP `# pass N` and not the old `✔ N passing`. The first cycle of the
+// parent-sync wave (CAR-281) therefore bumped no baseline and no README tests badge.
+test('captureTestCount: reads the current spec-reporter summary (ℹ pass N)', () => {
+  assert.equal(captureTestCount('ℹ tests 8585\nℹ suites 8\nℹ pass 8568\nℹ fail 0\nℹ cancelled 0\nℹ skipped 17\nℹ todo 0\n'), 8568);
+  assert.equal(captureTestCount('ℹ tests 18\nℹ pass 0\nℹ fail 18\n'), 0);
+});
+
 test('baselineBump: current line demotes to history, new current carries the gated count', () => {
   const before = '- Current count as of **v1.271.9**: **8255** unit + **210** Playwright (v1.271.9 — CAR-266 details)\n- Count as of **v1.271.8**: **8249** unit\n';
   const after = baselineBump(before, 'v1.271.10', 8295, '2026-11-12');
@@ -180,6 +189,75 @@ test('baselineBump: no test count → file unchanged (no fabricated numbers)', (
 test('orchestrator source: the release manager routes through baselineBump', async () => {
   const src = readFileSync(new URL('../scripts/swarm/orchestrator.mjs', import.meta.url), 'utf8');
   assert.ok(src.includes('baselineBump('), 'the release manager must bump the baselines');
+});
+
+// currentBaselineCount + repoStateRecord — the release manager's PROJECT-CONTEXT record.
+// Regression (CAR-283, v1.271.18): the record was written without its "<prev> → <count>
+// tests" arrow. The no-blanket-version-sweep grader reads those arrows, newest first,
+// and requires a continuous chain whose newest record ends at the CONVENTIONS baseline —
+// it saw the chain end at 8563 while CONVENTIONS had moved to 8614, main went red at the
+// release commit, and the tag waited on a manual docs push.
+const PC_HEAD = '> **Repo state.** v1.271.17 (2026-11-28 — 8561 → 8563 tests: **v1.271.17** — CAR-281 — SmartRecruiters page cap, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (';
+const PC_NEXT = '> previous state: 2026-11-13 — 8450 → 8561 tests: **v1.271.16** — the parent-sync wave)';
+const PC_BEFORE = ['# Project context', '', PC_HEAD, PC_NEXT, '> older history'].join('\n');
+const chainOf = (text) => [...text.matchAll(/(\d{4}) → (\d{4}) tests/g)].map((x) => [x[1], x[2]]);
+
+test('currentBaselineCount: reads the count CONVENTIONS names as current, or null', () => {
+  assert.equal(currentBaselineCount('- Current count as of **v1.271.17**: **8563** unit + **210** Playwright (x)\n'), 8563);
+  assert.equal(currentBaselineCount('- Count as of **v1.271.16**: **8561** unit\n'), null);
+});
+
+test('repoStateRecord: the new record starts where the previous one ended, which is demoted', () => {
+  const out = repoStateRecord(PC_BEFORE, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'CAR-283 — adapters, shipped by the agent swarm', fallbackPrev: 8563 });
+  const lines = out.split('\n');
+  assert.equal(lines[2], '> **Repo state.** v1.271.18 (2026-11-29 — 8563 → 8614 tests: **v1.271.18** — CAR-283 — adapters, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (');
+  assert.equal(lines[3], '> previous state: 2026-11-28 — 8561 → 8563 tests: **v1.271.17** — CAR-281 — SmartRecruiters page cap, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (');
+  assert.equal(lines[4], PC_NEXT);
+  assert.equal(lines[5], '> older history');
+  assert.deepEqual(chainOf(out), [['8563', '8614'], ['8561', '8563'], ['8450', '8561']]);
+});
+
+// The v1.271.18 state itself: the head record carries no arrow, so the first arrow the
+// grader sees is the NEXT record's. Starting the new record at the CONVENTIONS number
+// (8614 — what the broken release wrote there) would leave the chain discontinuous.
+test('repoStateRecord: an arrowless head record does not break the chain', () => {
+  const broken = ['# Project context', '', '> **Repo state.** v1.271.18 (2026-11-29 — the swarm release shipped this version; the baseline and chain live in docs/sdd/CONVENTIONS.md) (', '> previous state: 2026-11-28 — 8561 → 8563 tests: **v1.271.17** — CAR-281)'].join('\n');
+  const out = repoStateRecord(broken, { version: 'v1.271.19', count: 8620, date: '2026-11-30', note: 'CAR-284', fallbackPrev: 8614 });
+  assert.deepEqual(chainOf(out), [['8563', '8620'], ['8561', '8563']]);
+  assert.ok(out.includes('\n> previous state: 2026-11-29 — the swarm release shipped this version;'));
+});
+
+test('repoStateRecord: no arrow anywhere → the CONVENTIONS baseline starts the chain; without it, no arrow is invented', () => {
+  const bare = '# Project context\n\n> **Repo state.** v1.271.17 (2026-11-28 — a hand-written record) (\n> previous state: older';
+  const withFallback = repoStateRecord(bare, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'CAR-283', fallbackPrev: 8563 });
+  assert.ok(withFallback.includes('v1.271.18 (2026-11-29 — 8563 → 8614 tests: **v1.271.18** — CAR-283; the baseline'));
+  const without = repoStateRecord(bare, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'CAR-283' });
+  assert.deepEqual(chainOf(without), []);
+  assert.ok(without.includes('v1.271.18 (2026-11-29 — **v1.271.18** — CAR-283; the baseline'));
+});
+
+test('repoStateRecord: no count or no record → file unchanged (no fabricated numbers)', () => {
+  assert.equal(repoStateRecord(PC_BEFORE, { version: 'v1.271.18', count: null, date: '2026-11-29', note: 'x' }), PC_BEFORE);
+  const none = '# Project context\n\nno records here';
+  assert.equal(repoStateRecord(none, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'x' }), none);
+});
+
+test('repoStateRecord: the note is one line and cannot forge a chain arrow', () => {
+  const out = repoStateRecord(PC_BEFORE, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'cap 100 → 300\nnext line 8000 → 8100 tests', fallbackPrev: 8563 });
+  assert.deepEqual(chainOf(out), [['8563', '8614'], ['8561', '8563'], ['8450', '8561']]);
+  assert.equal(out.split('\n').length, PC_BEFORE.split('\n').length + 1);
+  assert.ok(out.includes('**v1.271.18** — cap 100 -> 300 next line 8000 -> 8100 tests; the baseline'));
+});
+
+test('orchestrator source: the repo-state record carries the chain and the evals grade the release commit before its push', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('repoStateRecord('), 'the record must be written through repoStateRecord()');
+  assert.ok(!src.includes('the swarm release shipped this version; the baseline and chain live'), 'the arrowless record writer must not return');
+  const evals = src.indexOf('node evals/workflow/run.mjs');
+  const push = src.indexOf('git push origin HEAD:refs/heads/main');
+  assert.ok(evals !== -1, 'the repo-state evals run on the release commit');
+  assert.ok(evals < push, '…and before the commit is pushed to main');
+  assert.ok(src.includes('release evals are red'), 'a red grade must stop the release before the push');
 });
 
 // The false-Done guard on the salvage path: an "already merged" verdict
@@ -272,4 +350,80 @@ test('orchestrator source: the release manager rotates the READMEs into the rele
   const src = readFileSync(new URL('../scripts/swarm/orchestrator.mjs', import.meta.url), 'utf8');
   assert.ok(src.includes('rotateReadmeRelease('), 'the rotation must be wired');
   assert.ok(src.includes('README.*.md'), 'the release commit must carry the rotated READMEs');
+});
+
+// ── Release-train gates — the first cycle of the 2026-11-28 parent-sync wave (CAR-281) ──
+// `gh pr checks --watch --require-passing` exited 1 one second after the PR was opened
+// (a just-opened PR has no checks registered yet), the exit code was not read, and the PR
+// was squash-merged with every check still pending. In the same cycle `git push origin
+// main` from the detached HEAD pushed the stale local `main` (the release commit stayed
+// on the machine), `package-lock.json` kept its version bump uncommitted, and the tag,
+// publish and remote-QA steps ran on unchecked exit codes. ──
+
+test('prGateCommand: waits for the checks to register, then requires a pass', () => {
+  const cmd = prGateCommand('654', { attempts: 12, sleepSec: 5 });
+  assert.match(cmd, /statusCheckRollup/, 'must first wait until the PR has checks');
+  assert.match(cmd, /seq 1 12/, 'bounded number of attempts');
+  assert.match(cmd, /sleep 5/);
+  assert.match(cmd, /exit 1/, 'a PR that never gets checks fails the gate');
+  assert.match(cmd, /gh pr checks 654 --watch --interval 20 --fail-fast/, 'then watches to the end with a real gh flag');
+  assert.doesNotMatch(cmd, /--require-passing/, 'gh 2.98 has no --require-passing flag');
+  assert.match(cmd, /--json bucket/, 'the verdict is re-read from the JSON buckets');
+  assert.match(cmd, /bucket == "pending"/, 'a still-pending check is not a pass');
+  assert.match(cmd, /a non-passing|check\(s\) not passing/, 'the failure branch names what failed');
+  assert.match(cmd.split('if [')[1], /exit 1/, 'a non-passing bucket set fails the gate');
+  assert.match(cmd, /all checks passed/, 'only a clean bucket set reaches the success line');
+  assert.match(cmd, /--fail-fast \|\| true\nbad=\$\(gh pr checks/, 'the watch result is superseded by the authoritative bucket read');
+});
+
+test('prGateCommand: a PR reference is charset-validated before it reaches the shell', () => {
+  assert.throws(() => prGateCommand('654; rm -rf /'), /PR number/);
+  assert.throws(() => prGateCommand(''), /PR number/);
+});
+
+test('runForShaCommand: names the run of exactly this commit, or fails', () => {
+  const sha = '8f5d09d6c7c2a1f0e3b4d5c6a7b8c9d0e1f2a3b4';
+  const cmd = runForShaCommand('ci.yml', sha, { attempts: 6, sleepSec: 10 });
+  assert.match(cmd, /--workflow=ci\.yml/);
+  // the jq expression sits inside a bash double-quoted argument, so the quotes are escaped
+  assert.ok(cmd.includes(`select(.headSha==\\"${sha}\\")`), 'must match the release commit sha');
+  assert.match(cmd, /seq 1 6/);
+  assert.match(cmd, /exit 1/, 'no run for the sha → failure, never an older run');
+  assert.throws(() => runForShaCommand('ci.yml; echo pwned', sha), /workflow/);
+  assert.throws(() => runForShaCommand('ci.yml', 'not-a-sha'), /sha/);
+});
+
+test('jobsAllGreen: every job succeeded or was skipped', () => {
+  assert.equal(jobsAllGreen('links — README ×17 + wiki: success\nsite — all pages × all locales: success'), true);
+  assert.equal(jobsAllGreen('prod — live scan + LLM × all locales: skipped\nprod: success'), true);
+  assert.equal(jobsAllGreen('site — all pages × all locales: failure'), false);
+  assert.equal(jobsAllGreen('prod: cancelled'), false);
+  assert.equal(jobsAllGreen(''), false);
+});
+
+test('orchestrator source: the PR gate and the merge are enforced, never advisory', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('prGateCommand('), 'the release manager must route the PR gate through prGateCommand()');
+  assert.ok(src.includes('PR gate failed'), 'a non-zero gate must throw');
+  assert.ok(src.includes('pr merge failed'), 'a failed merge must throw');
+  assert.ok(
+    !src.includes('gh pr checks --watch ${prUrl.split'),
+    'the one-shot watch that exited on "no checks reported" must not return',
+  );
+});
+
+test('orchestrator source: the release commit is pushed from HEAD and carries the lockfile', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('HEAD:refs/heads/main'), 'detached HEAD → main: the release commit itself is pushed');
+  assert.ok(!src.includes('&& git push origin main`'), 'the stale-local-main push must not return');
+  assert.match(src, /git add [^\n`]*package-lock\.json/, 'package-lock.json is staged with the version bump');
+});
+
+test('orchestrator source: a red main CI, a failed tag push or a non-green remote QA stop the train', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('runForShaCommand('), 'main CI is waited for by the release commit sha');
+  assert.ok(src.includes('main CI is red'), 'a red main is not tagged');
+  assert.ok(src.includes('tag push failed'), 'an existing tag is an error, not a reused release');
+  assert.ok(src.includes('jobsAllGreen('), 'the remote-QA verdict is asserted, not just logged');
+  assert.ok(src.includes('remote QA is not green'), 'a failed prod QA is an error');
 });

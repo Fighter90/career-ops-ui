@@ -111,7 +111,8 @@ Route reviewers (`web-ui-route-reviewer` agent) flag every miss.
 - Real network is **forbidden** in tests (CI-isolation contract). Source adapters take a `fetchImpl` opt that defaults to `globalThis.fetch`; tests inject a mock that returns canned responses. Safe-fetch supports the same via `_setTransport()`.
 - Long-running tests (E2E): keep them under `tests/e2e*.mjs` / `tests/playwright-*.mjs`, not in the default `npm test` matcher. `npm run test:e2e:browser` drives them.
 - CI gates (run via `npm run test:ci`): unit + acceptance + `scripts/check-no-also-leftovers.mjs` (no `.also(` patterns leaking into views) + `scripts/check-changelog-parity.mjs` (all 16 non-EN locales at the same version).
-- Current count as of **v1.271.17**: **8563** unit + **210** Playwright (v1.271.17 — the swarm release; the release manager bumped this baseline from the gated tree's own test count, 2026-11-28)
+- Current count as of **v1.271.18**: **8614** unit + **210** Playwright (v1.271.18 — the swarm release; the release manager bumped this baseline from the gated tree's own test count, 2026-11-29)
+- Count as of **v1.271.17**: **8563** unit + **210** Playwright (see the CHANGELOG entry for v1.271.17)
 - Count as of **v1.271.16**: **8561** unit + **210** Playwright (see the CHANGELOG entry for v1.271.16)
 - Count as of **v1.271.15**: **8450** unit + **210** Playwright (v1.271.15 — CAR-269 closed: the coverage debt paid down and the exemptions removed — jd-parse 78.77→98.62 % branches, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 %; +39 tests; three node:coverage ignore markers on dead defensive branches; the exempt list carries no product source)
 - Count as of **v1.271.14**: **8411** unit + **210** Playwright (v1.271.14 — the republish of v1.271.13: the v1.271.13 tag was re-cut mid-deploy, which raced the production checkout's cached tag; identical content + the _salary-text coverage exemption)
