@@ -17,6 +17,7 @@ import {
   meta,
 } from '../server/lib/sources/a16z-speedrun-talent.mjs';
 import { a16zSpeedrunTalentAdapter } from '../server/lib/portals/adapters/a16z-speedrun-talent.mjs';
+import { DESCRIPTION_CAP } from '../server/lib/html-to-text.mjs';
 
 // --- canned record + fake fetch (fetchJson expects res.ok + res.json()) -----
 const mkRec = (n, page = 0, extra = {}) => ({
@@ -662,6 +663,24 @@ test('fetchSpeedrunTalent: with fetchDetails sets url to the employer apply url 
   assert.equal(byTitle.D7.url, 'https://jobs.acme.example/7');
   assert.equal(run.warnings.length, 1, 'warns once about the failed detail');
   assert.ok(run.warnings[0].includes('1 of 8 job details not read'));
+});
+
+// A detail body is a whole JD (kilobytes). web-ui keeps the text whole only up
+// to the shared DESCRIPTION_CAP and puts a short teaser in `snippet` — the row
+// shape every detail-enriching sibling keeps (jazzhr, adp-workforcenow, eploy),
+// and the bound /api/scan-results enforces for `description` ALONE: an uncapped
+// snippet rides the wire whole (uncapped snippets bloat scan payloads).
+test('fetchSpeedrunTalent: caps a long detail text — description at DESCRIPTION_CAP, snippet at 500 chars (#7699)', async () => {
+  const longText = 'Build things. '.repeat(800).trim(); // 11,199 chars — a full JD
+  const fetchImpl = async (url) => (isDetailUrl(url)
+    ? { ok: true, json: async () => ({ job: { status: 'open', description_text: longText } }) }
+    : { ok: true, json: async () => ({ jobs: [srJob(0)], total_pages: 1 }) });
+  const rows = await fetchSpeedrunTalent(FEED_URL, {
+    fetchImpl, sleep: async () => {},
+    company: { name: 'sr', a16z_speedrun_talent: { fetchDetails: true } },
+  });
+  assert.equal(rows[0].description, longText.slice(0, DESCRIPTION_CAP), 'description bounded at the shared cap');
+  assert.equal(rows[0].snippet, longText.slice(0, 500), 'snippet is the short teaser, not the whole JD');
 });
 
 test('fetchSpeedrunTalent: accepts a missing or oversized detailLimit and reads at most the jobs listed (#7699)', async () => {

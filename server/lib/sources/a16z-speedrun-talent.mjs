@@ -58,6 +58,7 @@
  */
 import { fetchJsonWithRetry, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
 import { markTruncated } from '../board-truncation.mjs';
+import { DESCRIPTION_CAP } from '../html-to-text.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 
 const SITE_ORIGIN = 'https://speedrun-talent-network.com';
@@ -90,6 +91,12 @@ const DETAIL_BATCH = 5;
 const INTER_BATCH_DELAY_MS = 250;
 const DEFAULT_DETAIL_LIMIT = 25;
 const MAX_DETAIL_LIMIT = 100;
+// A detail body is a whole JD (kilobytes). web-ui keeps the text whole only up
+// to the shared DESCRIPTION_CAP and puts a short teaser in `snippet`, as every
+// detail-enriching sibling does (jazzhr, adp-workforcenow, eploy). The bound
+// matters: /api/scan-results caps `description` ALONE, so an uncapped snippet
+// would ride the wire whole.
+const SNIPPET_CAP = 500;
 
 // The feed's documented filter parameters (/api/v1/openapi.json, searchJobs),
 // minus `q`, `page` and `source`, which this source sets itself. An unknown
@@ -476,9 +483,10 @@ function detailUrlFor(feedUrl, encodedId) {
 /**
  * Read the detail of the first `limit` listed jobs, five at a time with a
  * pause between batches (parent #7699, opt-in): `description_text` becomes the
- * row's snippet AND description, and an external https apply url that is not
- * on the feed host replaces the job's url. A detail that fails keeps the job
- * as listed; the failures are counted in one warning.
+ * row's description (bounded at DESCRIPTION_CAP) and snippet (a short teaser,
+ * SNIPPET_CAP), and an external https apply url that is not on the feed host
+ * replaces the job's url. A detail that fails keeps the job as listed; the
+ * failures are counted in one warning.
  * @param {any[]} jobs
  * @param {number} limit
  * @param {{ feedUrl: string, fetchImpl: Function, signal?: AbortSignal,
@@ -512,10 +520,12 @@ async function enrichFromDetails(jobs, limit, env) {
         if (!detail || typeof detail !== 'object' || detail.status === 'closed') return;
         const text = typeof detail.description_text === 'string' ? detail.description_text.trim() : '';
         if (text) {
-          // web-ui convention: the plain body lands in `snippet` (what the
-          // scanner's content filter reads) and `description` alike.
-          job.snippet = text;
-          job.description = text;
+          // Cap-only, like ashby's plain-text body: description_text is plain
+          // already, so htmlToText would only eat legitimate `<…>`. The text
+          // lands in `snippet` (the client's keyword haystack) and
+          // `description` (what the scanner's content filter reads) alike.
+          job.description = text.slice(0, DESCRIPTION_CAP);
+          job.snippet = text.slice(0, SNIPPET_CAP);
         }
         const apply = applyUrlOf(detail);
         if (apply) job.url = apply;
