@@ -178,6 +178,22 @@ test('fetchTaleez: makes exactly one request to <tenant>.taleez.com/api/careez w
   assert.equal(jobs.length, 2, 'the 2 well-formed postings out of 7 rows');
 });
 
+test('fetchTaleez: a configured careers_url entry resolves the tenant and stamps it on the rows', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    return respond(sitePayload);
+  };
+  const jobs = await fetchTaleez(API, { fetchImpl, company: company() });
+  assert.deepEqual(calls, [API], 'the pinned /api/careez endpoint is the only request');
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(jobs[0].listingIdentity, {
+    ats_provider: 'taleez',
+    board_slug: 'exampleco',
+    posting_id: '586128',
+  });
+});
+
 test('fetchTaleez: rejects an untrusted host before any request', async () => {
   let calls = 0;
   const fetchImpl = async () => {
@@ -280,10 +296,14 @@ test('parseTaleezResponse: a body that is not a site with jobs[] throws, naming 
   for (const body of [{}, { name: 'X', pages: [] }, { jobs: null }, { jobs: {} }, 'oops', null, []]) {
     assert.throws(
       () => parseTaleezResponse(body, 'X', 'x'),
-      /Taleez site/,
-      `body=${JSON.stringify(body)} should throw`,
+      (err) => /Taleez site/.test(err.message) && /got /.test(err.message),
+      `body=${JSON.stringify(body)} should throw a message that names what arrived`,
     );
   }
+  // The two drift shapes a quarantine record has to explain: a site object
+  // whose keys changed, and a non-object body (a challenge/error page).
+  assert.throws(() => parseTaleezResponse({ name: 'X', pages: [] }, 'X', 'x'), /keys \[name, pages\]/);
+  assert.throws(() => parseTaleezResponse('oops', 'X', 'x'), /got a string \(len 4\)/);
 });
 
 // ── listingIdentity ─────────────────────────────────────────────────────────
@@ -297,6 +317,30 @@ test('parseTaleezResponse: listingIdentity is taleez/<tenant>/<posting id>, exte
   assert.deepEqual(row.listingIdentity, { ats_provider: 'taleez', board_slug: 'acme', posting_id: '586128' });
   assert.equal(Object.keys(row.listingIdentity).length, 3);
   assert.equal(row.externalId, '586128');
+});
+
+test('parseTaleezResponse: a re-released slug keeps the identity, a different id does not', () => {
+  const [original] = parseTaleezResponse(
+    { jobs: [{ id: 586128, label: 'Data Engineer', slug: 'data-engineer-paris-acme-cdi' }] },
+    'Acme',
+    'acme',
+  );
+  // Taleez re-releases a posting under a new `-N` slug (a new URL that URL
+  // dedup alone would file as a fresh posting).
+  const [released] = parseTaleezResponse(
+    { jobs: [{ id: 586128, label: 'Data Engineer', slug: 'data-engineer-paris-acme-cdi-1' }] },
+    'Acme',
+    'acme',
+  );
+  assert.notEqual(released.url, original.url);
+  assert.deepEqual(released.listingIdentity, original.listingIdentity, 'same tenant + id = the same listing');
+
+  const [other] = parseTaleezResponse(
+    { jobs: [{ id: 586129, label: 'Data Engineer', slug: 'data-engineer-paris-acme-cdi-2' }] },
+    'Acme',
+    'acme',
+  );
+  assert.notDeepEqual(other.listingIdentity, original.listingIdentity, 'a different posting id is a different listing');
 });
 
 test('parseTaleezResponse: an unusable id keeps the URL but carries no identity', () => {
