@@ -21,3 +21,40 @@ test('browser and server posting URL keys stay identical for identity-bearing fo
   ];
   for (const url of urls) assert.equal(clientKey(url), serverKey(url), url);
 });
+
+// CAR-282 (parent #7140, #7292): the hashbang / trailing-slash fragment forms
+// and the Microsoft two-shape fold are identity-bearing on BOTH copies.
+test('browser and server keys agree on the hashbang fragment and Microsoft shapes', () => {
+  const urls = [
+    'https://jobs.example.com/careers#!/job/111',
+    'https://jobs.example.com/careers#!/job/111/',
+    'https://jobs.example.com/careers#/job/111/',
+    'https://apply.careers.microsoft.com/careers/job/1970000000000001',
+    'https://apply.careers.microsoft.com/careers?pid=1970000000000001&domain=microsoft.com&hl=en&start=20',
+    'https://apply.careers.microsoft.com./careers/job/1970000000000001',
+  ];
+  for (const url of urls) assert.equal(clientKey(url), serverKey(url), url);
+});
+
+test('browser hashbang fragment jobs stay distinct, and one Microsoft requisition folds to one key', () => {
+  assert.notEqual(
+    clientKey('https://jobs.example.com/careers#!/job/111'),
+    clientKey('https://jobs.example.com/careers#!/job/222'),
+  );
+  assert.equal(
+    clientKey('https://jobs.example.com/careers#!/job/111'),
+    'https://jobs.example.com/careers?_career_ops_fragment_job_id=111',
+  );
+  assert.notEqual(
+    clientKey('https://jobs.example.com/careers#/job/111/'),
+    clientKey('https://jobs.example.com/careers#/job/222/'),
+  );
+  assert.equal(
+    clientKey('https://apply.careers.microsoft.com/careers/job/1970000000000001'),
+    clientKey('https://apply.careers.microsoft.com/careers?pid=1970000000000001&domain=microsoft.com'),
+  );
+  assert.notEqual(
+    clientKey('https://apply.careers.microsoft.com/careers/job/1970000000000001'),
+    clientKey('https://apply.careers.microsoft.com/careers/job/1970000000000002'),
+  );
+});

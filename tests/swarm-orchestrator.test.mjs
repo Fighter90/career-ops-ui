@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, rotateReadmeRelease, prGateCommand, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -191,6 +191,75 @@ test('orchestrator source: the release manager routes through baselineBump', asy
   assert.ok(src.includes('baselineBump('), 'the release manager must bump the baselines');
 });
 
+// currentBaselineCount + repoStateRecord — the release manager's PROJECT-CONTEXT record.
+// Regression (CAR-283, v1.271.18): the record was written without its "<prev> → <count>
+// tests" arrow. The no-blanket-version-sweep grader reads those arrows, newest first,
+// and requires a continuous chain whose newest record ends at the CONVENTIONS baseline —
+// it saw the chain end at 8563 while CONVENTIONS had moved to 8614, main went red at the
+// release commit, and the tag waited on a manual docs push.
+const PC_HEAD = '> **Repo state.** v1.271.17 (2026-11-28 — 8561 → 8563 tests: **v1.271.17** — CAR-281 — SmartRecruiters page cap, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (';
+const PC_NEXT = '> previous state: 2026-11-13 — 8450 → 8561 tests: **v1.271.16** — the parent-sync wave)';
+const PC_BEFORE = ['# Project context', '', PC_HEAD, PC_NEXT, '> older history'].join('\n');
+const chainOf = (text) => [...text.matchAll(/(\d{4}) → (\d{4}) tests/g)].map((x) => [x[1], x[2]]);
+
+test('currentBaselineCount: reads the count CONVENTIONS names as current, or null', () => {
+  assert.equal(currentBaselineCount('- Current count as of **v1.271.17**: **8563** unit + **210** Playwright (x)\n'), 8563);
+  assert.equal(currentBaselineCount('- Count as of **v1.271.16**: **8561** unit\n'), null);
+});
+
+test('repoStateRecord: the new record starts where the previous one ended, which is demoted', () => {
+  const out = repoStateRecord(PC_BEFORE, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'CAR-283 — adapters, shipped by the agent swarm', fallbackPrev: 8563 });
+  const lines = out.split('\n');
+  assert.equal(lines[2], '> **Repo state.** v1.271.18 (2026-11-29 — 8563 → 8614 tests: **v1.271.18** — CAR-283 — adapters, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (');
+  assert.equal(lines[3], '> previous state: 2026-11-28 — 8561 → 8563 tests: **v1.271.17** — CAR-281 — SmartRecruiters page cap, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (');
+  assert.equal(lines[4], PC_NEXT);
+  assert.equal(lines[5], '> older history');
+  assert.deepEqual(chainOf(out), [['8563', '8614'], ['8561', '8563'], ['8450', '8561']]);
+});
+
+// The v1.271.18 state itself: the head record carries no arrow, so the first arrow the
+// grader sees is the NEXT record's. Starting the new record at the CONVENTIONS number
+// (8614 — what the broken release wrote there) would leave the chain discontinuous.
+test('repoStateRecord: an arrowless head record does not break the chain', () => {
+  const broken = ['# Project context', '', '> **Repo state.** v1.271.18 (2026-11-29 — the swarm release shipped this version; the baseline and chain live in docs/sdd/CONVENTIONS.md) (', '> previous state: 2026-11-28 — 8561 → 8563 tests: **v1.271.17** — CAR-281)'].join('\n');
+  const out = repoStateRecord(broken, { version: 'v1.271.19', count: 8620, date: '2026-11-30', note: 'CAR-284', fallbackPrev: 8614 });
+  assert.deepEqual(chainOf(out), [['8563', '8620'], ['8561', '8563']]);
+  assert.ok(out.includes('\n> previous state: 2026-11-29 — the swarm release shipped this version;'));
+});
+
+test('repoStateRecord: no arrow anywhere → the CONVENTIONS baseline starts the chain; without it, no arrow is invented', () => {
+  const bare = '# Project context\n\n> **Repo state.** v1.271.17 (2026-11-28 — a hand-written record) (\n> previous state: older';
+  const withFallback = repoStateRecord(bare, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'CAR-283', fallbackPrev: 8563 });
+  assert.ok(withFallback.includes('v1.271.18 (2026-11-29 — 8563 → 8614 tests: **v1.271.18** — CAR-283; the baseline'));
+  const without = repoStateRecord(bare, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'CAR-283' });
+  assert.deepEqual(chainOf(without), []);
+  assert.ok(without.includes('v1.271.18 (2026-11-29 — **v1.271.18** — CAR-283; the baseline'));
+});
+
+test('repoStateRecord: no count or no record → file unchanged (no fabricated numbers)', () => {
+  assert.equal(repoStateRecord(PC_BEFORE, { version: 'v1.271.18', count: null, date: '2026-11-29', note: 'x' }), PC_BEFORE);
+  const none = '# Project context\n\nno records here';
+  assert.equal(repoStateRecord(none, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'x' }), none);
+});
+
+test('repoStateRecord: the note is one line and cannot forge a chain arrow', () => {
+  const out = repoStateRecord(PC_BEFORE, { version: 'v1.271.18', count: 8614, date: '2026-11-29', note: 'cap 100 → 300\nnext line 8000 → 8100 tests', fallbackPrev: 8563 });
+  assert.deepEqual(chainOf(out), [['8563', '8614'], ['8561', '8563'], ['8450', '8561']]);
+  assert.equal(out.split('\n').length, PC_BEFORE.split('\n').length + 1);
+  assert.ok(out.includes('**v1.271.18** — cap 100 -> 300 next line 8000 -> 8100 tests; the baseline'));
+});
+
+test('orchestrator source: the repo-state record carries the chain and the evals grade the release commit before its push', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('repoStateRecord('), 'the record must be written through repoStateRecord()');
+  assert.ok(!src.includes('the swarm release shipped this version; the baseline and chain live'), 'the arrowless record writer must not return');
+  const evals = src.indexOf('node evals/workflow/run.mjs');
+  const push = src.indexOf('git push origin HEAD:refs/heads/main');
+  assert.ok(evals !== -1, 'the repo-state evals run on the release commit');
+  assert.ok(evals < push, '…and before the commit is pushed to main');
+  assert.ok(src.includes('release evals are red'), 'a red grade must stop the release before the push');
+});
+
 // The false-Done guard on the salvage path: an "already merged" verdict
 // requires a PR-squash marker `(#NNN)` in the commit subject. CAR-269 was
 // closed as Done twice by infra commits that merely MENTION the identifier
@@ -297,10 +366,14 @@ test('prGateCommand: waits for the checks to register, then requires a pass', ()
   assert.match(cmd, /seq 1 12/, 'bounded number of attempts');
   assert.match(cmd, /sleep 5/);
   assert.match(cmd, /exit 1/, 'a PR that never gets checks fails the gate');
-  assert.match(cmd, /gh pr checks 654 --watch .*--require-passing/, 'then watches to the end');
-  const last = cmd.trim().split('\n').pop();
-  assert.match(last, /--require-passing/, "the gate's exit status is gh's verdict");
-  assert.doesNotMatch(cmd, /\|\| *(true|:)/, 'no failure is swallowed');
+  assert.match(cmd, /gh pr checks 654 --watch --interval 20 --fail-fast/, 'then watches to the end with a real gh flag');
+  assert.doesNotMatch(cmd, /--require-passing/, 'gh 2.98 has no --require-passing flag');
+  assert.match(cmd, /--json bucket/, 'the verdict is re-read from the JSON buckets');
+  assert.match(cmd, /bucket == "pending"/, 'a still-pending check is not a pass');
+  assert.match(cmd, /a non-passing|check\(s\) not passing/, 'the failure branch names what failed');
+  assert.match(cmd.split('if [')[1], /exit 1/, 'a non-passing bucket set fails the gate');
+  assert.match(cmd, /all checks passed/, 'only a clean bucket set reaches the success line');
+  assert.match(cmd, /--fail-fast \|\| true\nbad=\$\(gh pr checks/, 'the watch result is superseded by the authoritative bucket read');
 });
 
 test('prGateCommand: a PR reference is charset-validated before it reaches the shell', () => {
