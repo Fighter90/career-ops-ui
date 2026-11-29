@@ -11,9 +11,10 @@ import { fetchJobstreet, DEFAULT_API } from '../../sources/jobstreet.mjs';
 import { pinnedOverride } from '../../sources/_override.mjs';
 
 // Exact-host match — mirrors the source's ALLOWED_JOBSTREET_HOSTS assert
-// (SEEK's Hong Kong property hk.jobsdb.com included; the au/nz seek.com hosts
-// cover the 2026-09 SEEK host migration).
-const JOBSTREET_HOST_RE = /^(?:id\.jobstreet\.com|www\.jobstreet\.com|www\.jobstreet\.co\.id|jobstreet\.com|jobstreet\.co\.id|sg\.jobstreet\.com|my\.jobstreet\.com|hk\.jobsdb\.com|www\.seek\.com\.au|www\.seek\.co\.nz|au\.seek\.com|nz\.seek\.com)$/i;
+// (SEEK's Hong Kong property hk.jobsdb.com and JobStreet Philippines
+// ph.jobstreet.com included; the au/nz seek.com hosts cover the 2026-09 SEEK
+// host migration).
+const JOBSTREET_HOST_RE = /^(?:id\.jobstreet\.com|www\.jobstreet\.com|www\.jobstreet\.co\.id|jobstreet\.com|jobstreet\.co\.id|sg\.jobstreet\.com|my\.jobstreet\.com|ph\.jobstreet\.com|hk\.jobsdb\.com|www\.seek\.com\.au|www\.seek\.co\.nz|au\.seek\.com|nz\.seek\.com)$/i;
 
 export const jobstreetAdapter = {
   id: 'jobstreet',
