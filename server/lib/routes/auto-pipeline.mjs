@@ -126,7 +126,10 @@ export function telegramEmbedUrl(url) {
 /** Pull the post text out of the embed widget HTML (tag-stripped). */
 export function extractTelegramPostText(html) {
   const raw = String(html || '');
-  const open = telegramWidgetOpen(raw);
+  // asciiLower() maps A-Z only, so it keeps every offset aligned; both readers
+  // below share the one copy rather than lower-casing the page twice.
+  const lower = asciiLower(raw);
+  const open = telegramWidgetOpen(raw, lower);
   if (open) {
     // Walk forward with a div-depth counter — the widget div can nest quotes.
     const start = open.end;
@@ -156,7 +159,7 @@ export function extractTelegramPostText(html) {
       if (t) return t;
     }
   }
-  const og = ogDescriptionFromMeta(raw);
+  const og = ogDescriptionFromMeta(raw, lower);
   if (og && og.trim()) return og.trim().replace(/&[a-z]+;/gi, ' ');
   return '';
 }
@@ -166,6 +169,38 @@ const OG_PROPERTY = 'property="og:description"';
 const OG_CONTENT = 'content="';
 
 /**
+ * Every offset of `ch` in `text`, in one forward walk. The two reads below look
+ * closers up in these lists instead of re-searching the page: an attribute
+ * value may hold a `>` unescaped, so the value's closing quote and the tag's
+ * real `>` can sit far past the position being decided.
+ * @param {string} text
+ * @param {string} ch
+ * @returns {number[]}
+ */
+function charOffsets(text, ch) {
+  const out = [];
+  for (let i = text.indexOf(ch); i !== -1; i = text.indexOf(ch, i + 1)) out.push(i);
+  return out;
+}
+
+/**
+ * The first offset in a sorted `offsets` list at or after `from`, or -1.
+ * @param {number[]} offsets
+ * @param {number} from
+ * @returns {number}
+ */
+function offsetAtOrAfter(offsets, from) {
+  let lo = 0;
+  let hi = offsets.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (offsets[mid] < from) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo < offsets.length ? offsets[lo] : -1;
+}
+
+/**
  * The Telegram widget's opening `<div … class="…tgme_widget_message_text…" …>`
  * tag, found in linear time, as `{ start, end }` with `end` just past the `>`.
  *
@@ -173,25 +208,33 @@ const OG_CONTENT = 'content="';
  * `[^>]*`-then-require-a-`>` shape as the `<title>` reader the parent fixed
  * (#7384): on a page of `<div` openers with no `>`, which this route's 256 KB
  * body budget admits, every opener rescanned the rest of the page — 20 000 of
- * them took 6.9 s. A match cannot cross a `>`, so a candidate is decided
- * inside its own `>`-closed chunk, and a chunk without the class attribute
+ * them took 6.9 s. A match cannot cross a `>` except INSIDE the class value
+ * (the regex's `[^"]*` reads a `>` there), so every other part of the decision
+ * lives inside the tag's own first `>`: a chunk without the class attribute
  * ends the search for every later `<div` of that chunk (each would see the
- * same suffix).
+ * same suffix), and the two closers after the value are offset lookups.
  * @param {string} raw
+ * @param {string} lower - `asciiLower(raw)`, for the case-insensitive literal
  * @returns {{ start: number, end: number } | null}
  */
-function telegramWidgetOpen(raw) {
-  const lower = asciiLower(raw);
+function telegramWidgetOpen(raw, lower) {
+  const quotes = charOffsets(raw, '"');
+  const closers = charOffsets(raw, '>');
   let from = 0;
   for (;;) {
     const lt = lower.indexOf('<div', from);
     if (lt === -1) return null;
     const gt = raw.indexOf('>', lt + 4);
-    if (gt === -1) return null; // no `>` from here on: no opener can match
-    for (let c = lower.indexOf('class="', lt + 4); c !== -1 && c < gt; c = lower.indexOf('class="', c + 1)) {
-      const q = raw.indexOf('"', c + 7);
-      if (q === -1 || q > gt) continue; // the value closes outside this tag
-      if (lower.slice(c + 7, q).includes(WIDGET_CLASS)) return { start: lt, end: gt + 1 };
+    if (gt === -1) return null; // no `>` from here on: no opener can end
+    // `[^>]*` is greedy, so the LAST `class="` of the tag that completes wins.
+    for (let c = lower.lastIndexOf('class="', gt - 1); c >= lt + 4; c = lower.lastIndexOf('class="', c - 1)) {
+      if (c + 7 > gt) continue; // the literal itself has to be `>`-free
+      const q = offsetAtOrAfter(quotes, c + 7);
+      if (q === -1) continue; // no closing quote for this one; an earlier may have one
+      if (!lower.slice(c + 7, q).includes(WIDGET_CLASS)) continue;
+      const end = offsetAtOrAfter(closers, q + 1); // the regex's trailing `[^>]*>`
+      if (end === -1) continue; // no `>` after the value; an earlier value may end sooner
+      return { start: lt, end: end + 1 };
     }
     from = gt + 1;
   }
@@ -202,41 +245,48 @@ function telegramWidgetOpen(raw) {
  *
  * `/<meta[^>]+property="og:description"[^>]+content="([^"]*)"/i` stalls the
  * same way (20 000 `<meta` openers with no `>`, 100 KB, took 8.5 s): `[^>]`
- * cannot cross a `>`, but a failed attempt rescans to the end anyway. One tag
- * is one `>`-closed chunk, so it is read once, and the greedy pick the regex
- * made inside it — the last pair with a closing quote — is reproduced here.
+ * cannot cross a `>`, but a failed attempt rescans to the end anyway. The
+ * attribute names sit in the tag's `>`-free chunk; the value runs to its own
+ * closing quote, which the regex let cross a `>`.
  * @param {string} raw
+ * @param {string} lower - `asciiLower(raw)`
  * @returns {string | null}
  */
-function ogDescriptionFromMeta(raw) {
-  const lower = asciiLower(raw);
+function ogDescriptionFromMeta(raw, lower) {
+  const quotes = charOffsets(raw, '"');
   let from = 0;
   for (;;) {
     const lt = lower.indexOf('<meta', from);
     if (lt === -1) return null;
     const gt = raw.indexOf('>', lt + 5);
-    if (gt === -1) return null;
-    const span = metaDescriptionSpan(lower.slice(lt, gt));
+    // No `>` at all after the opener: the tail is one chunk, and only this
+    // first `<meta` can match — a later one would see a suffix of it.
+    const span = metaDescriptionSpan(lower.slice(lt, gt === -1 ? raw.length : gt), lt, quotes);
     if (span) return raw.slice(lt + span.start, lt + span.end);
+    if (gt === -1) return null;
     from = gt + 1;
   }
 }
 
 /**
  * Where the greedy `[^>]+property="og:description"[^>]+content="([^"]*)"` pick
- * lands inside a lower-cased, `>`-free tag chunk, as `{ start, end }` of the
- * value. `property` needs a character before it inside the chunk (rest index
- * 1, chunk index 6 after `<meta`), `content` one after it.
- * @param {string} chunk
+ * lands, as `{ start, end }` of the value relative to the `<meta` at `offset`.
+ * `property` needs a character before it inside the chunk (rest index 1, chunk
+ * index 6 after `<meta`), `content` one after it; both names are `>`-free, but
+ * the value's closing quote is searched in the whole page.
+ * @param {string} chunk - the lower-cased text from `<meta` to its first `>`
+ * @param {number} offset - where `chunk` starts in the page
+ * @param {number[]} quotes - every `"` offset in the page
  * @returns {{ start: number, end: number } | null}
  */
-function metaDescriptionSpan(chunk) {
+function metaDescriptionSpan(chunk, offset, quotes) {
   let ci = chunk.lastIndexOf(OG_CONTENT);
   if (ci === -1) return null;
   for (let p = chunk.lastIndexOf(OG_PROPERTY); p >= 6; p = chunk.lastIndexOf(OG_PROPERTY, p - 1)) {
     for (; ci >= p + OG_PROPERTY.length + 1; ci = chunk.lastIndexOf(OG_CONTENT, ci - 1)) {
-      const q = chunk.indexOf('"', ci + OG_CONTENT.length);
-      if (q !== -1) return { start: ci + OG_CONTENT.length, end: q };
+      const start = ci + OG_CONTENT.length;
+      const q = offsetAtOrAfter(quotes, offset + start); // `[^"]*` may cross a `>`
+      if (q !== -1) return { start, end: q - offset };
     }
   }
   return null;

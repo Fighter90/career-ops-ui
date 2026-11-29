@@ -191,6 +191,10 @@ test('extractTelegramPostText picks the same widget tag / og:description the old
     '<div class="tgme_widget_message_text">before</div><div class="tgme_widget_message_text">PostText</div>',
     // A `>` inside a quoted attribute ends the tag for the regex too.
     '<div title="a > b" class="tgme_widget_message_text">PostText</div>',
+    // ... except inside the class value itself: `[^"]*` read across it.
+    '<div class="a > b tgme_widget_message_text">PostText</div>',
+    '<div class="tgme_widget_message_text a > b">PostText</div>',
+    '<div class="s > t" class="tgme_widget_message_text">PostText</div>',
     // Single quotes do not name the widget.
     "<div class='tgme_widget_message_text'>PostText</div>",
     '<div myclass="tgme_widget_message_text">PostText</div><div class="tgme_widget_message_text">PostText</div>',
@@ -203,6 +207,10 @@ test('extractTelegramPostText picks the same widget tag / og:description the old
     '<META PROPERTY="OG:DESCRIPTION" CONTENT="Fallback text">',
     '<meta name="x" content="first" property="og:description" content="second">',
     '<meta property="og:description" content="no close>',
+    // The value's `[^"]*` crossed a `>` too, and the regex needed no `>` after it.
+    '<meta property="og:description" content="a > b">',
+    '<meta property="og:description" content="a > b"',
+    '<meta data-a="a > b" property="og:description" content="x">',
     '<meta content="before" property="og:description">',
     '<meta property="og:description" content="">',
     '<meta data-a="1" property="og:description" data-b="2" content="Fallback &amp; more">',
@@ -217,7 +225,7 @@ test('extractTelegramPostText picks the same widget tag / og:description the old
   // Deterministic token soup: the two shapes, their attribute names, quotes,
   // `>`/`<`, nested openers and non-ASCII characters, in random order.
   const tokens = ['<div', '<DIV', '</div>', 'class="', 'tgme_widget_message_text', '<meta', 'property="og:description"',
-    'content="', '"', '>', '<', ' ', 'x', 'İ', '&amp;', '<br>', 'data-a="1"'];
+    'content="', '"', '>', '<', ' ', 'x', 'İ', '&amp;', '<br>', 'data-a="1"', 'a > b', 'TXT'];
   let state = 2026;
   const rnd = (n) => { state = (state * 1103515245 + 12345) & 0x7fffffff; return state % n; };
   for (let i = 0; i < 5000; i++) {
