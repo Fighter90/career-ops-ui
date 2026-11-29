@@ -239,6 +239,25 @@ test('viterbit: a card with no facts keeps title and url; unreadable cards are d
   assert.equal(new Set(jobs.map((j) => j.url)).size, jobs.length);
 });
 
+test('viterbit: single-quoted links, an unknown work model and a malformed link are handled per card', () => {
+  // The last card is readable on purpose: its facts are the ones read from the
+  // tail of the page (no next title to stop at).
+  const mixed = page([
+    card({ href: 'http://[', title: 'Broken Link', place: 'Madrid', age: 'hace 2 días' }),
+    `<div class="vb-jobs-tab"><a href='/quoted-AAAA1111/' class="kt-widget4__username vb-job-title">Quoted &amp; Fine</a>
+      <p class="kt-widget4__text"><i class="la la-map-marker"></i> Madrid (Teletrabajo)</p>
+      <p class="kt-widget4__text"><i class="la la-clock-o"></i> hace 1 año</p></div>`,
+    card({ href: '/last-BBBB2222/', title: 'Last Card', place: 'Valencia (Híbrido)' }),
+  ]);
+  const jobs = parseViterbitBoard(mixed, ORIGIN, 'Acme', NOW);
+  assert.deepEqual(jobs.map(({ title, url, location, workplaceType, isRemote, date }) => ({ title, url, location, workplaceType, isRemote, date })), [
+    // A bracket that names no work model the card renders leaves it empty.
+    { title: 'Quoted & Fine', url: `${ORIGIN}/quoted-AAAA1111/`, location: 'Madrid', workplaceType: '', isRemote: false, date: isoDay(day(365)) },
+    { title: 'Last Card', url: `${ORIGIN}/last-BBBB2222/`, location: 'Valencia', workplaceType: 'Hybrid', isRemote: false, date: '' },
+  ]);
+  assert.equal(jobs.some((j) => /Broken Link/.test(j.title)), false, 'a malformed link is dropped, not fatal');
+});
+
 test('viterbit: a Viterbit page with the "no offers" block and no cards is an empty board', () => {
   assert.deepEqual(parseViterbitBoard(page([]), ORIGIN, 'Acme'), []);
 });
@@ -293,6 +312,8 @@ test('viterbit: a page that is not a Viterbit careers site throws instead of rea
     () => parseViterbitBoard('<html><body><h1>Careers</h1></body></html>', ORIGIN, 'Acme'),
     /not a Viterbit careers site/,
   );
+  // A missing page reads the same way — never a crash.
+  assert.throws(() => parseViterbitBoard(null, ORIGIN, 'Acme'), /not a Viterbit careers site/);
 });
 
 /** A fake fetchImpl serving one body, recording every call. */
@@ -322,6 +343,32 @@ test('viterbit: fetch() refuses a non-https careers_url before any request', asy
     /needs an https careers_url/,
   );
   assert.equal(calls.length, 0);
+});
+
+test('viterbit: fetch() falls back to the endpoint when the entry names no careers_url', async () => {
+  // An entry with no name and no careers_url still reads the validated endpoint,
+  // and its rows carry the empty company the scanner then fills from the entry.
+  const { calls, fetchImpl } = serve(FULL_PAGE);
+  const jobs = await fetchViterbit(`${ORIGIN}/`, { fetchImpl });
+  assert.equal(calls[0].url, `${ORIGIN}/`);
+  assert.equal(jobs.length, 5);
+  assert.equal(jobs[0].company, '');
+
+  // With no URL anywhere, the failure names the entry rather than the origin.
+  await assert.rejects(
+    () => fetchViterbit('http://careers.acme.example/', { fetchImpl }),
+    /^Error: viterbit: entry needs an https careers_url/,
+  );
+  assert.equal(calls.length, 1, 'the refused entry made no second request');
+});
+
+test('viterbit: an empty 200 body is a markup failure, never an empty board', async () => {
+  const { calls, fetchImpl } = serve(undefined);
+  await assert.rejects(
+    () => fetchViterbit(`${ORIGIN}/`, { fetchImpl, retries: 0, company: { name: 'Acme', careers_url: ORIGIN } }),
+    /not a Viterbit careers site/,
+  );
+  assert.equal(calls.length, 1);
 });
 
 test('viterbit: fetch() retries a transient 503 once', async () => {

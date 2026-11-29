@@ -30,14 +30,12 @@ export const viterbitAdapter = {
   /**
    * @param {any} company
    * @returns {string|null} the entry's origin, or null when it names no usable
-   *   public https careers_url.
+   *   public https careers_url. `resolveViterbitOrigin` is total — it returns
+   *   null for every unusable input and never throws — so the adapter's
+   *   never-throw contract holds without a guard here.
    */
   buildEndpoint(company) {
-    try {
-      return resolveViterbitOrigin(company?.careers_url);
-    } catch {
-      return null;
-    }
+    return resolveViterbitOrigin(company?.careers_url);
   },
   fetch: fetchViterbit,
 };
