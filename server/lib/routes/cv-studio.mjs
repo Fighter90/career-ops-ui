@@ -185,6 +185,78 @@ export function buildTailorPrompt(ctx, jd, headline, lang) {
   ].filter((x) => x !== '').join('\n');
 }
 
+/**
+ * A fetched page → the plain text an LLM prompt may quote as its SOURCE (the
+ * "add to CV" route). Nothing here is rendered as HTML — the client renders
+ * answers through UI.md, the escape-first boundary — so this is prompt hygiene,
+ * not a sanitizer for markup:
+ *
+ *   1. drop script/style CONTENT;
+ *   2. strip tags to a fixed point (a strip can reveal a new tag), eight passes;
+ *   3. remove every remaining < / > outright — this sweep is what makes the
+ *      bounded loop safe: even if the cap trips, no angle bracket, hence no
+ *      partial tag, survives it (CodeQL incomplete-multi-character-sanitization);
+ *   4. collapse whitespace, cap at MAX_JD.
+ *
+ * Every step is linear (parent #7384 / #7386). The URL is user-supplied and the
+ * body up to 512 KB, so a page of `<` or of unterminated `<script>` used to
+ * hold this server's event loop for seconds to minutes: each step's regex
+ * rescanned the rest of the page from every opener that never closed.
+ * Exported for tests.
+ * @param {unknown} html the page body (`safeGet` → `text`)
+ * @returns {string}
+ */
+export function htmlToSourceText(html) {
+  let text = dropMediaBlocks(String(html || ''), 'script');
+  text = dropMediaBlocks(text, 'style');
+  let prev;
+  let passes = 0;
+  do {
+    prev = text;
+    // A tag is replaced only when it closed: a run of `<` with no `>` is
+    // consumed once and handed back instead of being rescanned from every `<`.
+    text = text.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag));
+  } while (text !== prev && ++passes < 8);
+  return text
+    .replace(/[<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .slice(0, MAX_JD)
+    .trim();
+}
+
+/**
+ * `text.replace(/<KIND\b[\s\S]*?<\/KIND[^>]*>/gi, ' ')` — from each `<script` /
+ * `<style` opener to the first closer of its kind after it (any case, anything
+ * before the `>`) — in linear time, with the same result on every input. The
+ * lazy regex rescanned the rest of the page from every opener that has no
+ * closer; 40,000 `<script>` openers took about seven seconds on a body the
+ * route accepts. Here every closer is listed once and read off in order as the
+ * openers advance (the technique of html-to-text.mjs's replaceScriptStyleBlocks,
+ * whose closer rule is stricter than this route's).
+ * @param {string} text
+ * @param {'script' | 'style'} kind
+ * @returns {string}
+ */
+function dropMediaBlocks(text, kind) {
+  const closers = [];
+  for (const m of text.matchAll(new RegExp(`<\\/${kind}[^>]*>`, 'gi'))) {
+    closers.push({ start: m.index, end: m.index + m[0].length });
+  }
+  const opener = new RegExp(`<${kind}\\b`, 'gi');
+  let out = '';
+  let from = 0;
+  let next = 0; // the first closer that may still lie ahead of an opener
+  for (let m = opener.exec(text); m; m = opener.exec(text)) {
+    while (next < closers.length && closers[next].start < opener.lastIndex) next += 1;
+    // No closer after this opener, so none after any later one either.
+    if (next === closers.length) break;
+    out += `${text.slice(from, m.index)} `;
+    from = closers[next].end;
+    opener.lastIndex = from;
+  }
+  return from === 0 ? text : out + text.slice(from);
+}
+
 export function registerCvStudioRoutes(app) {
   app.post('/api/cv-studio/humanize', llmRateLimit, async (req, res) => {
     const body = (req.body && typeof req.body === 'object') ? req.body : {};
@@ -271,25 +343,11 @@ export function registerCvStudioRoutes(app) {
         if (r.status < 200 || r.status >= 300) {
           return res.status(422).json({ error: `source fetch failed (HTTP ${r.status})` });
         }
-        // Plain-TEXT extraction for an LLM prompt (never rendered as HTML —
-        // the client renders answers through UI.md, the escape-first
-        // boundary). Drop script/style CONTENT, strip tags to a fixed point
-        // (a strip can reveal a new tag), then remove every remaining < / >
-        // outright. The [<>] sweep below is what makes the bounded 8-pass loop
-        // safe: even if the cap trips, no angle bracket — hence no partial
-        // tag — can survive it (CodeQL incomplete-multi-character-sanitization).
-        // safeGet returns { status, text, finalUrl } — the body is `text`.
-        let text = String(r.text || '')
-          .replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, ' ')
-          .replace(/<style\b[\s\S]*?<\/style[^>]*>/gi, ' ');
-        let prev;
-        let passes = 0;
-        do { prev = text; text = text.replace(/<[^>]*>/g, ' '); } while (text !== prev && ++passes < 8);
-        source = text
-          .replace(/[<>]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .slice(0, MAX_JD)
-          .trim();
+        // Plain-TEXT extraction for an LLM prompt — htmlToSourceText (script and
+        // style content dropped, tags stripped to a fixed point, then every
+        // remaining < / > removed; linear on hostile input). safeGet returns
+        // { status, text, finalUrl } — the body is `text`.
+        source = htmlToSourceText(r.text);
         origin = url;
       } catch (e) {
         return res.status(422).json({ error: `source fetch failed: ${String(e && e.message || e).slice(0, 200)}` });

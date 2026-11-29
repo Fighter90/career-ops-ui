@@ -94,3 +94,147 @@ export function htmlToText(content, { cap = DESCRIPTION_CAP } = {}) {
     .trim()
     .slice(0, cap);
 }
+
+// ── linear helpers shared by the sources that strip with their own chain ────
+//
+// Ported from the parent's providers/_html-to-text.mjs (#7289, #7384, #7386).
+// A source that strips comments, script/style blocks or tags with a regex of
+// its own — `<!--[\s\S]*?-->`, `<script[\s\S]*?<\/script>`, `<[^>]*>` — is
+// quadratic on text whose openers never close: every opener rescans the rest
+// of the input before it fails. In a long-lived Express process one hostile
+// posting stalls the whole event loop, so these are the linear forms to use
+// instead. tests/linear-tag-strip.test.mjs keeps the retired spellings out of
+// server/lib.
+
+/**
+ * Remove complete HTML comments (`<!-- ... -->`) in one linear pass.
+ *
+ * A comment body may hold an unquoted `<` (`<!-- salary < 100000 -->`), which
+ * the tag body class above rejects, so comments are removed here first and
+ * never reach HTML_TAG_RE. indexOf, not a lazy regex: `<!--[\s\S]*?-->` is
+ * quadratic again on text with many `<!--` and no `-->`. An unterminated
+ * `<!--` is left in place for the tag matcher and the final opener cleanup.
+ *
+ * Exported for the sources that strip comments before tags (senjob, rexx,
+ * telegram), which used to carry the lazy regex each.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+export function stripHtmlComments(text) {
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const start = text.indexOf('<!--', from);
+    if (start < 0) break;
+    const end = text.indexOf('-->', start + 4);
+    if (end < 0) break;
+    out += `${text.slice(from, start)} `;
+    from = end + 3;
+  }
+  return from === 0 ? text : out + text.slice(from);
+}
+
+/**
+ * The first span starting at or after `pos`, by binary search.
+ * @param {Array<{start: number, end: number}>} spans
+ * @param {number} pos
+ */
+function firstAtOrAfter(spans, pos) {
+  let lo = 0;
+  let hi = spans.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (spans[mid].start < pos) lo = mid + 1;
+    else hi = mid;
+  }
+  return spans[lo];
+}
+
+/**
+ * Remove complete <script> and <style> blocks without a lazy regex.
+ *
+ * A lazy regex (`<(script|style)\b…>[\s\S]*?<\/\1>`) is quadratic on text
+ * with many openers and no closer, the same way `<!--[\s\S]*?-->` is above:
+ * every opener scans the rest of the input for its closer and fails. 40,000
+ * `<script>` openers took about a second. The blocks removed are the ones that
+ * `text.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, replacement)` (or, with
+ * `wordBoundary`, the same pattern with `\b` after the name) removed: an opener
+ * up to its first `>` whatever the quotes say, then up to the first closer of
+ * the same kind (any case, no whitespace) at or after it. These are not
+ * htmlToText()'s rules above (stripMedia): a source that always stripped its
+ * blocks with exactly these keeps its result, only faster. The closers of each
+ * kind are listed once, and each opener looks its closer up in that list, so
+ * the cost grows with the text, not with the number of openers times the text.
+ *
+ * At an opener the pattern reads up to the first `>` after the name, then up
+ * to the first closer of the same kind (any case); if either is missing it
+ * moves on one character. Each part has one way to match, so the outcome at an
+ * opener is the next `>` and a closer lookup. The regex rescans the rest of
+ * the text from every opener that has no `>` or no closer, which was
+ * quadratic; here no `>` after an opener means none after any later one, and
+ * closers are looked up by binary search.
+ *
+ * @param {string} text
+ * @param {string} replacement
+ * @param {{ wordBoundary?: boolean }} [options]
+ * @returns {string}
+ */
+export function replaceScriptStyleBlocks(text, replacement, { wordBoundary = false } = {}) {
+  const closers = { script: exactCloserSpans(text, 'script'), style: exactCloserSpans(text, 'style') };
+  const opener = new RegExp(`<(script|style)${wordBoundary ? '\\b' : ''}`, 'gi');
+  let out = '';
+  let from = 0;
+  // The first `>` at or after the last opener's name. Openers only move
+  // forward, so each stretch of text is searched for `>` once.
+  let gt = -2;
+  for (let m = opener.exec(text); m; m = opener.exec(text)) {
+    const afterName = m.index + m[0].length;
+    if (gt === -2 || (gt !== -1 && gt < afterName)) gt = text.indexOf('>', afterName);
+    if (gt === -1) break;
+    const close = firstAtOrAfter(closers[m[1].toLowerCase()], gt + 1);
+    if (!close) {
+      opener.lastIndex = m.index + 1;
+      continue;
+    }
+    out += text.slice(from, m.index) + replacement;
+    from = close.end;
+    opener.lastIndex = close.end;
+  }
+  return from === 0 ? text : out + text.slice(from);
+}
+
+/**
+ * Every `</kind>` (any case, no whitespace) in the text, as start and end offsets.
+ * @param {string} text
+ * @param {string} kind - `script` or `style`
+ * @returns {Array<{start: number, end: number}>}
+ */
+function exactCloserSpans(text, kind) {
+  const spans = [];
+  for (const m of text.matchAll(new RegExp(`</${kind}>`, 'gi'))) {
+    spans.push({ start: m.index, end: m.index + m[0].length });
+  }
+  return spans;
+}
+
+/**
+ * Collapse a markup fragment to its visible text.
+ * Comments are stripped FIRST: the anchor bodies carry `<!-- d ico postulez -->`
+ * between the title and a spacer image, and a naive tag strip would leave the
+ * comment body sitting inside the title.
+ * @param {string} fragment
+ * @returns {string}
+ */
+export function visibleText(fragment) {
+  // stripHtmlComments, not /<!--[\s\S]*?-->/: the lazy regex rescans the rest
+  // of the text from every `<!--` that has no `-->`. A tag that never closes
+  // is consumed once and kept as it was, which is what /<[^>]+>/ left behind,
+  // without rescanning the rest of the text from every later `<`.
+  return decodeEntities(
+    stripHtmlComments(String(fragment ?? ''))
+      .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)),
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+}

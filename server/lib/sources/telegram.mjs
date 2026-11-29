@@ -33,6 +33,7 @@
  */
 import { fetchText } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { stripHtmlComments } from '../html-to-text.mjs';
 
 export const meta = {
   value: 'telegram',
@@ -117,8 +118,11 @@ export function visibleText(fragment) {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-  let s = String(fragment || '')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
+  // stripHtmlComments, not the lazy /<!--[\s\S]*?-->/ this was (parent #7384):
+  // that regex rescanned the rest of the post from every `<!--` with no `-->`,
+  // and a channel post is hostile input by nature. A comment is still replaced
+  // by one space and an unterminated one still kept, as the lazy regex did.
+  let s = stripHtmlComments(String(fragment || ''))
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div)>/gi, '\n');
 
