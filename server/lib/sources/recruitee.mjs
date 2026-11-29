@@ -204,8 +204,16 @@ function containsWholeWord(text, word) {
  * the PRIMARY place; `locations[]` lists every place as `{ name, city, country }`.
  * When it yields 2+ DISTINCT names (city/country appended when not already a
  * whole word of the name), they are joined with " · " — plus "Remote" when the
- * top-level `remote` flag is set and no name already says so. Otherwise falls
- * back to the flat field, else city/country(/Remote).
+ * top-level `remote` flag is set and no name already says so.
+ *
+ * R1 (parent #7495): the single-place fold starts from the flat `location`
+ * when it is set, then appends `city`, `country` and `Remote` each when not
+ * already named (whole-word test for city/country, substring for Remote).
+ * The old fallback returned a set `location` as-is with only the country
+ * appended — the city was dropped whenever `location` was set, and Remote
+ * was dropped whenever any location existed; live boards set `location` to a
+ * localized work-mode label ("Remote job", "Homeoffice", "Poste à distance")
+ * on remote roles while keeping the city and country top-level.
  * @param {any} j
  */
 function assembleLocation(j) {
@@ -226,18 +234,20 @@ function assembleLocation(j) {
     const hasRemote = distinctNames.some((n) => n.toLowerCase().includes('remote'));
     return j.remote && !hasRemote ? [...distinctNames, 'Remote'].join(' · ') : distinctNames.join(' · ');
   }
-  const city = j.city || '';
-  const country = j.country || '';
-  const remote = j.remote ? 'Remote' : '';
-  // Parent parity (v1.239.0): the flat `location` gets the same country fold
-  // every locations[] entry gets above.
-  if (typeof j.location === 'string' && j.location.trim()) {
-    const loc = j.location.trim();
-    return typeof country === 'string' && country.trim() && !containsWholeWord(loc, country.trim())
-      ? `${loc}, ${country.trim()}`
-      : loc;
-  }
-  return [city, country, remote].filter(Boolean).join(', ');
+  const city = typeof j.city === 'string' ? j.city.trim() : '';
+  const country = typeof j.country === 'string' ? j.country.trim() : '';
+  // R1 (parent #7495): start from the flat `location` when it is set, then
+  // append city, country and Remote each when not already named — the old
+  // fallback dropped the city whenever `location` was set and dropped Remote
+  // whenever any location existed. City/country append on a whole-word test,
+  // Remote on a substring test.
+  const parts = typeof j.location === 'string' && j.location.trim()
+    ? [j.location.trim()]
+    : [];
+  if (city && !parts.some((p) => containsWholeWord(p, city))) parts.push(city);
+  if (country && !parts.some((p) => containsWholeWord(p, country))) parts.push(country);
+  if (j.remote && !parts.some((p) => p.toLowerCase().includes('remote'))) parts.push('Remote');
+  return parts.join(', ');
 }
 
 /**
