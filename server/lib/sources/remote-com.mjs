@@ -83,6 +83,37 @@ function toEpochMs(value) {
 }
 
 /**
+ * The posting's pay range, or undefined. `pay.rows` has one row per region; a
+ * posting with more than one row pays by the candidate's region, which the
+ * source does not know, so only a single row is read. The range is per year.
+ * A bound must be a number or a numeric string above 0 (the feed gives 0 for
+ * "unstated"; a boolean, array or object is no value); the currency must be a
+ * 3-letter code; a one-sided range fills the other bound. (C1, parent #7660)
+ * Exported for tests.
+ * @param {any} pay
+ * @returns {{min: number, max: number, currency: string} | undefined}
+ */
+export function parsePay(pay) {
+  const rows = pay && Array.isArray(pay.rows) ? pay.rows : [];
+  if (rows.length !== 1) return undefined;
+  const row = rows[0];
+  const bound = (/** @type {unknown} */ v) => {
+    if (typeof v !== 'number' && typeof v !== 'string') return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : undefined;
+  };
+  const lo = bound(row?.min);
+  const hi = bound(row?.max);
+  const currency = typeof row?.currency === 'string' ? row.currency.trim().toUpperCase() : '';
+  if (!/^[A-Z]{3}$/.test(currency) || (lo === undefined && hi === undefined)) return undefined;
+  return {
+    min: Math.min(/** @type {number} */ (lo ?? hi), /** @type {number} */ (hi ?? lo)),
+    max: Math.max(/** @type {number} */ (lo ?? hi), /** @type {number} */ (hi ?? lo)),
+    currency,
+  };
+}
+
+/**
  * Renders Remote's region codes and workplace into one readable location.
  * Exported for tests.
  * @param {unknown} location - e.g. "EMEA, NORAM"
@@ -138,7 +169,7 @@ export function isRemoteAtsUrl(raw) {
  *
  * @param {any} json
  * @returns {Array<{title: string, url: string, company: string, location: string,
- *   externalId: string, postedAt?: number}>}
+ *   externalId: string, postedAt?: number, salary?: {min: number, max: number, currency: string}}>}
  */
 export function parseRemoteJobs(json) {
   const rows = requireArray(json?.jobs, 'remote-com jobs');
@@ -157,6 +188,7 @@ export function parseRemoteJobs(json) {
     if (seg === null) continue;
 
     const postedAt = toEpochMs(row.opened_at);
+    const salary = parsePay(row.pay);
     out.push({
       title,
       url: `${POSTING_BASE}${seg}`,
@@ -164,6 +196,7 @@ export function parseRemoteJobs(json) {
       location: formatRemoteLocation(row.location, row.workplace),
       externalId: id,
       ...(postedAt !== undefined ? { postedAt } : {}),
+      ...(salary !== undefined ? { salary } : {}),
     });
   }
   return out;
@@ -176,7 +209,10 @@ function normalize(row) {
     title: row.title,
     company: row.company,
     url: row.url,
-    salary: '',
+    // C1 (parent #7660): the pay range rides in from parsePay and renders in
+    // the lever display format ("90000–120000 EUR") — the string the client
+    // salary filter parses. Empty when the posting carries no usable pay.
+    salary: row.salary ? `${row.salary.min}–${row.salary.max} ${row.salary.currency}` : '',
     location: row.location || '',
     isRemote: /^remote\b/i.test(row.location) || /remote|удал[её]н/i.test(`${row.title} ${row.location}`),
     workplaceType: '',

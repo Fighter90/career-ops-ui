@@ -105,3 +105,109 @@ test('query order does not matter, and the key is idempotent', () => {
   const once = normalizeUrl('https://X.com/a/?utm_source=y');
   assert.equal(once, normalizeUrl(once));
 });
+
+// ── Parent-sync wave CAR-282 — career-ops #7140, #7292 ───────────────────────
+
+test('#7140 — a hashbang does not collapse two fragment jobs', () => {
+  // `#!/job/{id}` routes were silently dropped to one shared key before the
+  // hashbang was recognized — the over-merge the module header calls the worse
+  // failure mode.
+  assert.notEqual(
+    normalizeUrl('https://jobs.example.com/careers#!/job/111'),
+    normalizeUrl('https://jobs.example.com/careers#!/job/222'),
+  );
+  assert.equal(
+    normalizeUrl('https://jobs.example.com/careers#!/job/111'),
+    'https://jobs.example.com/careers?_career_ops_fragment_job_id=111',
+  );
+  assert.notEqual(
+    normalizeUrl('https://jobs.example.com/careers#!/jobs/111'),
+    normalizeUrl('https://jobs.example.com/careers#!/jobs/222'),
+  );
+});
+
+test('#7140 — a trailing slash does not collapse two fragment jobs', () => {
+  assert.notEqual(
+    normalizeUrl('https://jobs.example.com/careers#/job/111/'),
+    normalizeUrl('https://jobs.example.com/careers#/job/222/'),
+  );
+  assert.equal(
+    normalizeUrl('https://jobs.example.com/careers#/job/111/'),
+    'https://jobs.example.com/careers?_career_ops_fragment_job_id=111',
+  );
+});
+
+test('#7140 — cosmetic fragments and bare hashbang prefixes still collapse', () => {
+  const base = 'https://jobs.example.com/careers';
+  for (const frag of ['#apply', '#/', '#/about', '#/jobs', '#/job/', '#!', '#!about', '#section-2']) {
+    assert.equal(normalizeUrl(base + frag), normalizeUrl(base), `fragment ${frag} must not be promoted`);
+  }
+});
+
+test('#7292 — one Microsoft requisition keys the same whether the job path or the Eightfold pid form wrote it', () => {
+  const job = 'https://apply.careers.microsoft.com/careers/job/1970000000000001';
+  const pid = 'https://apply.careers.microsoft.com/careers?pid=1970000000000001&domain=microsoft.com&hl=en&start=20';
+  assert.equal(normalizeUrl(job), normalizeUrl(pid));
+  assert.equal(normalizeUrl(job), 'https://apply.careers.microsoft.com/careers?domain=microsoft.com&pid=1970000000000001');
+});
+
+test('#7292 — two Microsoft requisitions stay distinct, and a results page with no pid is left alone', () => {
+  const a = 'https://apply.careers.microsoft.com/careers?pid=1970000000000001&domain=microsoft.com';
+  const b = 'https://apply.careers.microsoft.com/careers/job/1970000000000002';
+  assert.notEqual(normalizeUrl(a), normalizeUrl(b));
+  assert.notEqual(
+    normalizeUrl('https://apply.careers.microsoft.com/careers?start=0&sort_by=timestamp'),
+    normalizeUrl('https://apply.careers.microsoft.com/careers?start=10&sort_by=timestamp'),
+  );
+});
+
+test('#7292 — a Microsoft posting keys without its gh_jid tag', () => {
+  const tagged = 'https://apply.careers.microsoft.com/careers/job/1970000000000001?gh_jid=42';
+  const clean = 'https://apply.careers.microsoft.com/careers?pid=1970000000000001&domain=microsoft.com';
+  assert.equal(normalizeUrl(tagged), normalizeUrl(clean));
+  // gh_jid still keys a non-Microsoft employer page.
+  assert.equal(normalizeUrl('https://careers.example.com/jobs?gh_jid=42'), normalizeUrl('https://careers.example.com/jobs?gh_jid=42'));
+});
+
+test('#7292 — the Microsoft fold is limited to the Microsoft host', () => {
+  assert.notEqual(
+    normalizeUrl('https://careers.example.com/careers/job/42'),
+    normalizeUrl('https://careers.example.com/careers?pid=42&domain=example.com'),
+  );
+});
+
+// ── P-U1 — foldHostname: the DNS root label (a trailing dot) is the same name ─
+
+test('a fully-qualified host with the root label is the same posting', () => {
+  // `example.com.` and `example.com` are the same DNS name — the trailing dot
+  // is the root label written explicitly. WHATWG URL preserves it, so without
+  // normalization one posting yields two keys and dedup sees two rows where
+  // there is one.
+  assert.equal(
+    normalizeUrl('https://linkedin.com./jobs/1'),
+    normalizeUrl('https://linkedin.com/jobs/1'),
+  );
+  assert.equal(
+    normalizeUrl('https://job-boards.greenhouse.io./acme/jobs/7'),
+    normalizeUrl('https://job-boards.greenhouse.io/acme/jobs/7'),
+  );
+  // Case and the root label are independent; both must fold.
+  assert.equal(
+    normalizeUrl('https://WWW.LinkedIn.COM./jobs/1'),
+    normalizeUrl('https://www.linkedin.com/jobs/1'),
+  );
+  // Only ONE terminal dot is the root label. A doubled dot is not a valid host
+  // and must not be silently repaired into a key that matches a real posting.
+  assert.notEqual(
+    normalizeUrl('https://linkedin.com../jobs/1'),
+    normalizeUrl('https://linkedin.com/jobs/1'),
+  );
+  // A bare root host keeps whatever key it had: rejecting it is a separate
+  // decision from folding the root label, and this change does not make it.
+  assert.equal(normalizeUrl('https://./jobs/1'), 'https://./jobs/1');
+  // The Microsoft fold reads a trailing-dot host too.
+  assert.equal(
+    normalizeUrl('https://apply.careers.microsoft.com./careers/job/1970000000000001'),
+    normalizeUrl('https://apply.careers.microsoft.com/careers/job/1970000000000001'),
+  );
+});
