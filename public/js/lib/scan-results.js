@@ -121,6 +121,7 @@ window.ScanResults = (function () {
     { value: 'rippling', label: 'Rippling' },
     { value: 'rss', label: 'RSS' },
     { value: 'successfactors', label: 'SAP SuccessFactors' },
+    { value: 'successfactors-classic', label: 'SAP SuccessFactors (classic career site)' },
     { value: 'schoolspring', label: 'SchoolSpring' },
     { value: 'senjob', label: 'Senjob' },
     { value: 'sitemap', label: 'Sitemap' },
