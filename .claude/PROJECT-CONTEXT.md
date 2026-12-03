@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.20 (2026-11-29 — 8644 → 8681 tests: **v1.271.20** — html-to-text: линейные хелперы + DoS-фикс квадратичного strip в routes/auto-pipeline и routes/pipeline (parent #7384, #7385, #7289, #7386), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.21 (2026-12-03 — 8681 → 8706 tests: **v1.271.21** — транспорт: ключ кэша по всем заголовкам #7215, IPv6-переходные формы #7367, Cloudflare-challenge #7195/#7368, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-11-29 — 8644 → 8681 tests: **v1.271.20** — html-to-text: линейные хелперы + DoS-фикс квадратичного strip в routes/auto-pipeline и routes/pipeline (parent #7384, #7385, #7289, #7386), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-11-29 — 8614 → 8644 tests: **v1.271.19** — CAR-284: lever, landingjobs, remoteok, remote-com, recruitee: workplaceType и зарплата (#7008, #7765, #7202, #7660, #7605, #7495) (#662) , shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-11-29 — 8563 → 8614 tests: **v1.271.18** — CAR-283, the adapters wave: jobstreet PH #7614, workable /j/ #7498, softgarden href #7373, greenhouse EU-embed #7776 — shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-11-28 — 8561 → 8563 tests: **v1.271.17** — CAR-281 — SmartRecruiters hard page cap 100 → 300 (parent #7346), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
