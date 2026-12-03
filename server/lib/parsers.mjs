@@ -341,20 +341,24 @@ export function parsePipelineRows(text) {
 
 /** Insert one `- [ ]` row at the end of the checklist's Pending section. */
 function addChecklistRow(text, row) {
+  // CAR-338 (parent #8319) — a CRLF pipeline.md keeps its line endings: the
+  // appended rows use the file's own EOL, not a bare \n.
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const pending = PENDING_HEADINGS.find((h) => new RegExp(`^${h}\\s*$`, 'm').test(text));
   if (pending) {
     const start = text.search(new RegExp(`^${pending}\\s*$`, 'm')) + pending.length;
     const next = text.indexOf('\n## ', start);
-    const end = next === -1 ? text.length : next;
+    // Land before the \r of a CRLF line break so it stays one break.
+    const end = next === -1 ? text.length : (text[next - 1] === '\r' ? next - 1 : next);
     const section = text.slice(start, end).replace(/\s+$/, '');
-    const rest = text.slice(end).replace(/^\n+/, '');
-    return text.slice(0, start) + section + '\n' + row + '\n' + (rest ? '\n' + rest : '');
+    const rest = text.slice(end).replace(/^(\r\n|\n)+/, '');
+    return text.slice(0, start) + section + eol + row + eol + (rest ? eol + rest : '');
   }
   // No Pending section — create one before Processed (or at the end).
   const processed = text.search(new RegExp(`^(${PROCESSED_HEADINGS.join('|')})\\s*$`, 'm'));
   const at = processed === -1 ? text.length : processed;
   const head = text.slice(0, at).replace(/\s+$/, '');
-  return (head ? head + '\n\n' : '') + '## Pending\n\n' + row + '\n\n' + text.slice(at);
+  return (head ? head + eol + eol : '') + '## Pending' + eol + eol + row + eol + eol + text.slice(at);
 }
 
 /**

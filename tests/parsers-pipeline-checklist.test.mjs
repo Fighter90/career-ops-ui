@@ -96,3 +96,33 @@ test('an empty file still gets the fenced skeleton (format default unchanged)', 
   const after = addPipelineUrl('', 'https://a.com/1');
   assert.ok(after.includes('```\nhttps://a.com/1\n```'));
 });
+
+// CAR-338 (parent #8319) — the parent's scan.mjs appendToPipeline writes the
+// new rows with the file's own line ending, so a CRLF pipeline.md stays CRLF.
+// The web-ui checklist append (addChecklistRow via addPipelineUrl) must do the
+// same: the parent's `/career-ops pipeline` reader walks the file line by line,
+// and bare LF rows inside a CRLF file leave it mixed-ending.
+const CRLF_CHECKLIST = CHECKLIST.split('\n').join('\r\n');
+
+test('a row appended to Pending in a CRLF checklist uses CRLF (parent #8319)', () => {
+  const after = addPipelineUrl(CRLF_CHECKLIST, 'https://boards.example.com/jobs/42');
+  assert.ok(after.includes('https://boards.example.com/jobs/42'));
+  // Every newline in the output must be part of a \r\n pair — no bare LF left.
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  // Content is preserved: the row lands in Pending, Processed stays.
+  assert.ok(after.includes('## Processed'));
+  assert.deepEqual(parsePipeline(after).at(-1), 'https://boards.example.com/jobs/42');
+});
+
+test('a new Pending section in a CRLF checklist uses CRLF (parent #8319)', () => {
+  const crlfNoPending = '# Pipeline — Pending URLs\r\n\r\n## Processed\r\n\r\n- [x] https://done.example.com/jobs/9 | Done Inc | Old Role\r\n';
+  const after = addPipelineUrl(crlfNoPending, 'https://boards.example.com/jobs/44');
+  assert.ok(after.includes('https://boards.example.com/jobs/44'));
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  assert.ok(after.indexOf('## Pending') < after.indexOf('## Processed'));
+});
+
+test('an LF checklist stays LF (parent #8319)', () => {
+  const after = addPipelineUrl(CHECKLIST, 'https://boards.example.com/jobs/42');
+  assert.equal(after.includes('\r'), false);
+});
