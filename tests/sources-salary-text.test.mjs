@@ -8,8 +8,10 @@
  * parent project, no filesystem.
  *
  * Cases mirror the parent's own suites (tests/salary-text-nordic.test.mjs
- * #6620, tests/salary-text-zh.test.mjs #6932), minus the salary-gap.mjs
- * integration web-ui does not carry.
+ * #6620, tests/salary-text-zh.test.mjs #6932, and — parent #8313 —
+ * salary-text-currencies-units, salary-text-range-words, salary-text-indian-notation,
+ * salary-text-parse and the parseAmount cases of salary-swiss-tilde-trailing-symbol),
+ * minus the salary-gap.mjs / prescore.mjs integration web-ui does not carry.
  */
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,9 +20,10 @@ let parseAmount;
 let compensationPeriod;
 let compensationCurrency;
 let parseAnnualCompensation;
+let isCurrencyCode;
 
 before(async () => {
-  ({ parseAmount, compensationPeriod, compensationCurrency, parseAnnualCompensation }
+  ({ parseAmount, compensationPeriod, compensationCurrency, parseAnnualCompensation, isCurrencyCode }
     = await import('../server/lib/sources/_salary-text.mjs'));
 });
 
@@ -135,7 +138,7 @@ test('compensationPeriod: the period of the figure parseAmount returns', () => {
 
 test('compensationCurrency: one code, one symbol, none, or two', () => {
   assert.equal(compensationCurrency('80-90k USD'), 'USD');
-  assert.equal(compensationCurrency('年薪 60-80 万 RMB'), 'RMB');
+  assert.equal(compensationCurrency('年薪 60-80 万 RMB'), 'CNY', 'RMB canonicalizes to CNY (parent parity)');
   assert.equal(compensationCurrency('€50-60k'), 'EUR', 'an unambiguous symbol resolves');
   assert.equal(compensationCurrency('£45-50k'), 'GBP');
   assert.equal(compensationCurrency('80-90k'), undefined, 'no currency named');
@@ -182,4 +185,164 @@ test('compensationPeriod / compensationCurrency / parseAnnualCompensation accept
   assert.equal(compensationCurrency(undefined), undefined);
   assert.equal(parseAnnualCompensation(null), null);
   assert.equal(parseAnnualCompensation(undefined), null);
+});
+
+// ── parent #8313 — read currencies, units, periods and range words ──
+// Cases mirror the parent's own suites (tests/salary-text-currencies-units,
+// tests/salary-text-range-words, tests/salary-text-indian-notation,
+// tests/salary-text-parse and the parseAmount cases of
+// tests/salary-swiss-tilde-trailing-symbol); the parent's prescore.mjs cases
+// have no web-ui counterpart.
+
+test('parseAmount: Swiss apostrophe grouping and ~ as a range connector (#8313)', () => {
+  assertAmount("CHF 120'000", { min: 120000, max: 120000 });
+  assertAmount('CHF 120’000 - 150’000', { min: 120000, max: 150000 });
+  assertAmount("120'000", { min: 120000, max: 120000 });
+  assertAmount("5'12", null);
+  assertAmount('8,000,000 ~ 12,000,000', { min: 8000000, max: 12000000 });
+  assertAmount('¥8,000,000〜¥12,000,000', { min: 8000000, max: 12000000 });
+});
+
+test('parseAmount: dollar-family prefixes and local-currency words (#8313)', () => {
+  assertAmount('R$ 8.000', { min: 8000, max: 8000 });
+  assertAmount('S$8,000', { min: 8000, max: 8000 });
+  assertAmount('A$120k', { min: 120000, max: 120000 });
+  assertAmount('C$100k - C$120k', { min: 100000, max: 120000 });
+  assertAmount('NT$ 1,200,000', { min: 1200000, max: 1200000 });
+  assertAmount('₩60,000,000', { min: 60000000, max: 60000000 });
+  assertAmount('₺45.000', { min: 45000, max: 45000 });
+  assertAmount('฿50,000', { min: 50000, max: 50000 });
+  assertAmount('50.000 zł', { min: 50000, max: 50000 });
+  assertAmount('Kč 50 000', { min: 50000, max: 50000 });
+  assertAmount('50 000 Kč', { min: 50000, max: 50000 });
+  assertAmount('Ft 800 000', { min: 800000, max: 800000 });
+  assertAmount('15 000 zł netto', null);
+});
+
+test('parseAmount: M / Mio / million and the Indian lakh and crore units (#8313)', () => {
+  assertAmount('€1.5M', { min: 1500000, max: 1500000 });
+  assertAmount('1,5 M€', { min: 1500000, max: 1500000 });
+  assertAmount('1,2 Mio. €', { min: 1200000, max: 1200000 });
+  assertAmount('₹12L', { min: 1200000, max: 1200000 });
+  assertAmount('12 LPA', { min: 1200000, max: 1200000 });
+  assertAmount('8-12 LPA', { min: 800000, max: 1200000 });
+  assertAmount('₹1.5 Cr', { min: 15000000, max: 15000000 });
+  assertAmount('1.2 Cr per annum', { min: 12000000, max: 12000000 });
+});
+
+test('compensationCurrency: dollar-family prefixes, local symbols and words (#8313)', () => {
+  assert.equal(compensationCurrency('R$ 8.000'), 'BRL');
+  assert.equal(compensationCurrency('A$120k'), 'AUD');
+  assert.equal(compensationCurrency('NT$ 1,200,000'), 'TWD');
+  assert.equal(compensationCurrency('₩60,000,000'), 'KRW');
+  assert.equal(compensationCurrency('50.000 zł'), 'PLN');
+  assert.equal(compensationCurrency('50 000 Kč'), 'CZK');
+  assert.equal(compensationCurrency('$80K'), undefined, 'a bare $ still names no single currency');
+  assert.equal(compensationCurrency('R$ 8.000 or ₩ 5'), '', 'two markers name more than one currency');
+});
+
+test('parseAmount: ranges written with words instead of a dash (#8313)', () => {
+  assertAmount('$100,000 to $120,000', { min: 100000, max: 120000 });
+  assertAmount('100k to 120k', { min: 100000, max: 120000 });
+  assertAmount('€60.000 to €80.000', { min: 60000, max: 80000 });
+  assertAmount('from $80k to $100k', { min: 80000, max: 100000 });
+  assertAmount('between $90,000 and $110,000', { min: 90000, max: 110000 });
+  assertAmount('Between 90k and 110k per year', { min: 90000, max: 110000 });
+  assertAmount('$100,000 through $120,000', { min: 100000, max: 120000 });
+  assert.equal(parseAnnualCompensation('$100k to $120k USD')?.min, 100000);
+  assert.equal(parseAnnualCompensation('$100k to $120k USD')?.max, 120000);
+  assert.equal(parseAnnualCompensation('$50 to $60 per hour'), null);
+  assertAmount('up to $200k', null);
+  assertAmount('$100,000 to', null);
+});
+
+test('parseAmount: Indian 3-2-2 grouping, Rs. marker and "a year"/"p.a." suffixes', () => {
+  // Indian digit grouping (3-2-2) reads as the full figure, not the first group.
+  assertAmount('6,00,000 - 9,00,000 INR per annum', { min: 600000, max: 900000 });
+  assertAmount('12,00,000', { min: 1200000, max: 1200000 });
+  assertAmount('1,23,45,678', { min: 12345678, max: 12345678 });
+  assertAmount('6,50,000', { min: 650000, max: 650000 });
+  // The rupee symbol and "Rs." marker are stripped like any other currency mark.
+  assertAmount('₹6,50,000 – ₹9,75,000', { min: 650000, max: 975000 });
+  assertAmount('₹12,00,000 per annum', { min: 1200000, max: 1200000 });
+  assertAmount('Rs. 12,00,000 p.a.', { min: 1200000, max: 1200000 });
+  assertAmount('Rs 8,00,000', { min: 800000, max: 800000 });
+  // "a year" and "p.a." close an annual figure like "per year" already does.
+  assertAmount('$100,000 - $120,000 a year', { min: 100000, max: 120000 });
+  assertAmount('$100k - $120k a year', { min: 100000, max: 120000 });
+  assertAmount('$80,000-$95,000 p.a.', { min: 80000, max: 95000 });
+  assertAmount('90,000 USD a year', { min: 90000, max: 90000 });
+  assert.equal(compensationPeriod('$100,000 - $120,000 a year'), 'annual');
+  assert.equal(compensationPeriod('12,00,000 p.a.'), 'annual');
+  // Review-timing prose is not a pay period: an explicit non-annual period
+  // beats a trailing "a year" / "p.a.".
+  assertAmount('$5,000 USD • per month; review after a year', null);
+  assertAmount('5,000 USD per month, reviewed a year', null);
+  assertAmount('60,000 per month p.a.', null);
+  assert.equal(compensationPeriod('$5,000 USD • per month; review after a year'), 'monthly');
+  assert.equal(compensationPeriod('5,000 USD per month, reviewed a year'), 'monthly');
+  assert.equal(compensationPeriod('$25/hr, reviewed a year'), 'hourly');
+  // ₹ names exactly one currency; "Rs" does not, so it stays a no-guess.
+  assert.equal(compensationCurrency('₹12,00,000 – ₹18,00,000'), 'INR');
+  assert.equal(compensationCurrency('Rs. 12,00,000'), undefined);
+});
+
+test('parseAmount: JD labels, bullet suffixes, magnitude brackets and notes', () => {
+  assertAmount('Annual Annual Salary Range: $165,000 - $190,000', { min: 165000, max: 190000 });
+  assertAmount('$204.4K – $352K • Offers Equity', { min: 204400, max: 352000 });
+  assertAmount('$220,000 - $400,000 USD per year', { min: 220000, max: 400000 });
+  assertAmount('$220,000 - $400,000 per year USD', { min: 220000, max: 400000 });
+  assertAmount('$150,000 (note: negotiable)', { min: 150000, max: 150000 });
+  assertAmount('€50,000 – €60,000 (Spain)', { min: 50000, max: 60000 });
+  assertAmount('Salary: €35.000 - €45.000', { min: 35000, max: 45000 });
+  // A bracketed magnitude scales the figure instead of being dropped as a note.
+  assertAmount('80–100 USD (in thousands)', { min: 80000, max: 100000 });
+  assertAmount('80-100 (thousands)', { min: 80000, max: 100000 });
+  assertAmount('80-100 USD (in K)', { min: 80000, max: 100000 });
+  assertAmount('80–100 (in thousands USD)', { min: 80000, max: 100000 });
+  assertAmount('1.2 (millions)', { min: 1200000, max: 1200000 });
+  assertAmount('80k (in thousands)', null); // two magnitudes fail closed
+  // A non-annual period fails closed wherever it sits, even in the text the
+  // parser cuts away around the figure.
+  assertAmount('Monthly salary: 5,000 USD', null);
+  assertAmount('5,000 USD • per month', null);
+  assertAmount('€4,000 – €5,000 (per month)', null);
+  assertAmount('500 CAD (per day)', null);
+  assertAmount('100k (weekly)', null);
+  assertAmount('$40/hr', null);
+});
+
+test('a trailing token is a currency only when it is a real ISO-4217 code', () => {
+  assertAmount('100k tax', null); // a qualifier read as salary data must fail
+  assertAmount('450k SEK', { min: 450000, max: 450000 });
+  assertAmount('80-90k eur', { min: 80000, max: 90000 });
+  assert.equal(isCurrencyCode('usd'), true);
+  assert.equal(isCurrencyCode('OTE'), false);
+  assert.equal(isCurrencyCode('tax'), false);
+  assert.equal(parseAmount('600k RMB')?.mid, 600000, 'RMB is the usual spelling of CNY');
+  assert.equal(parseAmount('600k rmb')?.mid, 600000, 'RMB suffix stripped, any case');
+  assert.equal(compensationCurrency('600k RMB'), 'CNY', 'RMB canonicalizes to CNY');
+});
+
+test('compensationPeriod: weekly and daily, weak hints, abbreviated forms (#8313)', () => {
+  assert.equal(compensationPeriod('200 EUR per day'), 'daily');
+  assert.equal(compensationPeriod('1,000 USD/week'), 'weekly');
+  assert.equal(compensationPeriod('Annual salary: 100k'), 'annual');
+  // "an hour", "a month", "a week" and "a day" name the pay period the way
+  // "a year" does, and "per yr" / "/y" close an annual figure like "per year".
+  assert.equal(compensationPeriod('$50 an hour'), 'hourly');
+  assert.equal(compensationPeriod('$60 - $70 an hr'), 'hourly');
+  assert.equal(compensationPeriod('$4,000 a month'), 'monthly');
+  assert.equal(compensationPeriod('$900 a week'), 'weekly');
+  assert.equal(compensationPeriod('$200 a day'), 'daily');
+  assert.equal(compensationPeriod('$25/h'), 'hourly');
+  assert.equal(compensationPeriod('$4,000 per mo'), 'monthly');
+  assert.equal(compensationPeriod('$120k per yr'), 'annual');
+  assert.equal(compensationPeriod('$25 per hour, reviewed twice a year'), 'hourly', 'an explicit period beats a weak annual hint');
+  // The weak forms keep their figures unparseable; the strong annual ones parse.
+  assert.equal(parseAmount('$50 an hour'), null);
+  assert.equal(parseAmount('$4,000 a month'), null);
+  assert.equal(parseAmount('$120k per yr')?.mid, 120000);
+  assert.equal(parseAmount('120k/y')?.mid, 120000);
+  assert.equal(parseAmount('£50,000 gross per annum')?.mid, 50000);
 });
