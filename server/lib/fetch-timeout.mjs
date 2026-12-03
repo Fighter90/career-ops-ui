@@ -181,16 +181,21 @@ export function makeTimeoutFetch(baseFetch = fetch, ms) {
     try {
       pacer = await paceHost(new URL(String(url)).hostname, opts.signal);
     } catch { /* not a parseable URL — no family */ }
-    // The outcome feeds the family's adaptive interval (AIMD): a 429 or a
-    // Cloudflare challenge on the response slows and holds the family; any
-    // other final response counts as a success. Redirect hops are not fed —
-    // only the final response of a call is its outcome.
+    // The outcome feeds the family's adaptive interval (AIMD): the parent's
+    // single feed site (providers/_http.mjs fetchWithTimeout) resolves ONLY
+    // on a 2xx — or a 304, "the answer to If-None-Match, not a failed
+    // board" — feeding onSuccess, and feeds onRateLimited only for a 429 or
+    // a challenge on a FAILED request; every other non-ok response throws
+    // past the feed. Those buckets are kept here: a family slowed by 429s
+    // must not recover its interval on 500s, and a stray cf-mitigated header
+    // on a 200 is a success. Redirect hops are not fed — only the final
+    // response of a call is its outcome.
     const feedPacer = (res) => {
       if (!pacer || !res) return;
-      if (res.status === 429 || cfMitigatedChallenge(res.headers?.get?.('cf-mitigated'))) {
-        pacer.onRateLimited(parseRetryAfterMs(res.headers?.get?.('retry-after')));
-      } else {
+      if (res.ok || res.status === 304) {
         pacer.onSuccess();
+      } else if (res.status === 429 || cfMitigatedChallenge(res.headers?.get?.('cf-mitigated'))) {
+        pacer.onRateLimited(parseRetryAfterMs(res.headers?.get?.('retry-after')));
       }
     };
     const baseMs = resolveDefaultTimeoutMs(ms, defaultScanTimeoutMs());

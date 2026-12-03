@@ -174,6 +174,44 @@ test('the transport feeds a Cloudflare challenge back into the family pacer', as
   }
 });
 
+test('the transport feeds only the parent\'s buckets: a 5xx feeds nothing, a 2xx is a success (parent _http.mjs fetchWithTimeout)', async () => {
+  // The parent's single feed site resolves ONLY on a 2xx (onSuccess) and
+  // feeds onRateLimited only for a 429 or a challenge on a FAILED request;
+  // every other non-ok response throws past the feed. The transport must
+  // keep those buckets: a family slowed by 429s must not recover its
+  // interval on 500s, and a stray cf-mitigated header on a 200 is a success.
+  configureHostPacing({ workday: { requests_per_minute: 6000 } }); // 10 ms base
+  const url = 'https://visa.wd5.myworkdayjobs.com/wday/cxs/visa/Visa/jobs';
+  const refused = makeTimeoutFetch(async () => new Response('no', { status: 429 }));
+  const broken = makeTimeoutFetch(async () => new Response('boom', { status: 500 }));
+  const okStray = makeTimeoutFetch(async () => new Response('{"total":0,"jobPostings":[]}', {
+    status: 200, headers: { 'content-type': 'application/json', 'cf-mitigated': 'challenge' },
+  }));
+  try {
+    await assert.rejects(fetchJson(refused, url));
+    assert.equal(hostPacingStats().workday.intervalMs, 20, 'the 429 doubled the interval');
+    for (let i = 0; i < 20; i++) await assert.rejects(fetchJson(broken, url));
+    assert.equal(hostPacingStats().workday.intervalMs, 20, 'twenty 500s never halved it back — a 5xx feeds nothing');
+    for (let i = 0; i < 20; i++) await fetchJson(okStray, url);
+    const st = hostPacingStats().workday;
+    assert.equal(st.rateLimited, 1, 'a 2xx with a stray cf-mitigated header is not a rate limit');
+    assert.equal(st.intervalMs, 10, 'twenty 2xx successes halved the interval back — a 2xx feeds onSuccess');
+    // A 304 is "the answer to If-None-Match, not a failed board" (parent
+    // fetchInContext): counted as a success, like the parent.
+    const re429 = makeTimeoutFetch(async () => new Response('no', { status: 429 }));
+    await assert.rejects(fetchJson(re429, url));
+    assert.equal(hostPacingStats().workday.intervalMs, 20, 'the second 429 doubled it again');
+    const notModified = makeTimeoutFetch(async () => new Response(null, { status: 304 }));
+    for (let i = 0; i < 20; i++) {
+      const r = await notModified(url);
+      assert.equal(r.status, 304);
+    }
+    assert.equal(hostPacingStats().workday.intervalMs, 10, 'a 304 counts as a success, like the parent');
+  } finally {
+    resetHostPacing();
+  }
+});
+
 test('pacing is opt-in per family; a bad rate warns and leaves the family unpaced', () => {
   const warnings = [];
   assert.deepEqual(configureHostPacing({}, { warn: (m) => warnings.push(m) }), {});
