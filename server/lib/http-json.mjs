@@ -233,6 +233,10 @@ async function loadJsonBoard(fetchImpl, url, opts, conditional) {
     // when absent → the caller falls back to exponential backoff). res.headers
     // may be absent on a hand-rolled test stub.
     err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+    // CAR-337 (parent parity, #7464) — the parent's fetchInContext keeps
+    // Cloudflare's `cf-mitigated` header on the error, so a challenge is
+    // classifiable downstream instead of reading as a broken board.
+    err.cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
     throw err;
   }
   try {
@@ -408,6 +412,8 @@ async function loadTextBoard(fetchImpl, url, opts, conditional) {
     // than followed. res.headers may be absent on a hand-rolled test stub.
     err.location = res.headers?.get?.('location') ?? null;
     err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+    // CAR-337 (parent parity, #7464) — keep the challenge marker classifiable.
+    err.cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
     throw err;
   }
   const cacheControl = res.headers?.get?.('cache-control') || '';
@@ -451,6 +457,8 @@ export async function fetchResponse(fetchImpl, url, opts = {}) {
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status} (${url})`);
     err.status = res.status;
+    // CAR-337 (parent parity, #7464) — keep the challenge marker classifiable.
+    err.cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
     throw err;
   }
   const text = NULL_BODY_STATUSES.has(res.status) ? '' : await res.text();
@@ -472,6 +480,34 @@ export function parseRetryAfterMs(value) {
   if (Number.isFinite(secs) && secs >= 0) return secs * 1000;
   const dateMs = Date.parse(String(value));
   return Number.isFinite(dateMs) ? Math.max(0, dateMs - Date.now()) : null;
+}
+
+// Cloudflare's `cf-mitigated` value for a challenge (seen live on Workday),
+// mirrored from the parent's providers/_http.mjs (CAR-337, #7464).
+const CF_CHALLENGE_RE = /\bchallenge\b/i;
+
+/**
+ * Whether a raw `cf-mitigated` header value marks a challenge. Separate from
+ * {@link isCloudflareChallenge} so a caller holding the RESPONSE (the scanner
+ * transport) can classify without manufacturing an error first.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export function cfMitigatedChallenge(value) {
+  return typeof value === 'string' && CF_CHALLENGE_RE.test(value);
+}
+
+/**
+ * Whether a failed request was a Cloudflare challenge, read from the
+ * `cf-mitigated` header the helpers keep on the error (`err.cfMitigated`).
+ * Mirrors the parent's providers/_http.mjs isCloudflareChallenge (CAR-337,
+ * #7464): the deferred board retry files such a board under `rate_limited`
+ * and re-queues it after the sweep instead of dropping it for the run.
+ * @param {any} err
+ * @returns {boolean}
+ */
+export function isCloudflareChallenge(err) {
+  return cfMitigatedChallenge(err?.cfMitigated);
 }
 
 /**
@@ -614,6 +650,9 @@ export function labeledHttpError(err, label) {
   relabelled.status = err.status;
   relabelled.retryAfter = err.retryAfter;
   relabelled.location = err.location;
+  // CAR-337 (parent parity, #7464) — the challenge marker must survive a
+  // source's own relabel, or a challenged board reads as a broken one.
+  relabelled.cfMitigated = err.cfMitigated;
   return relabelled;
 }
 
@@ -671,6 +710,8 @@ export async function fetchTextFollowSameHost(fetchImpl, url, opts = {}) {
       err.status = res.status;
       err.location = location;
       err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+      // CAR-337 (parent parity, #7464) — keep the challenge marker classifiable.
+      err.cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
       let next = null;
       if (location && hop < maxRedirects) {
         try { next = new URL(location, current); } catch { next = null; }
@@ -693,6 +734,8 @@ export async function fetchTextFollowSameHost(fetchImpl, url, opts = {}) {
       err.status = res.status;
       err.location = location;
       err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+      // CAR-337 (parent parity, #7464) — keep the challenge marker classifiable.
+      err.cfMitigated = res.headers?.get?.('cf-mitigated') ?? null;
       throw err;
     }
     return { status: res.status, url: res.url || current, text: await res.text() };

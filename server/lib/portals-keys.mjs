@@ -47,6 +47,10 @@ export const PORTAL_TOP_LEVEL_KEYS = [
   'company_aliases',
   'portal_health_threshold',
   'portal_health_stale_days',
+  // CAR-337 (parent parity, #7464) — host-family pacing and the deferred
+  // retry of rate-limited boards; the EN scanner reads both.
+  'host_pacing',
+  'rate_limit_retry',
   // web-ui-specific top-level keys the scanners read
   'telegram_channels',
   'scan_quarantine',

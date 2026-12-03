@@ -5,8 +5,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  fetchJson, fetchJsonWithRetry, fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT,
-  parseRetryAfterMs, computeRetryDelayMs, JITTER_MS,
+  fetchJson, fetchText, fetchJsonWithRetry, fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT,
+  parseRetryAfterMs, computeRetryDelayMs, JITTER_MS, isCloudflareChallenge, cfMitigatedChallenge,
+  labeledHttpError, fetchTextFollowSameHost,
 } from '../server/lib/http-json.mjs';
 
 test('BROWSER_LIKE_USER_AGENT is a current Chrome build (parent-parity, v1.178.0)', () => {
@@ -296,3 +297,54 @@ test('fetchJsonWithRetry: the rethrown error carries the real attempt count (#64
   );
   assert.equal(calls2, 1, 'a permanent 4xx is not retried');
 });
+
+// CAR-337 (parent parity, #7464) — the transport keeps the `cf-mitigated`
+// header on its non-ok errors (the parent's fetchInContext does), so a
+// Cloudflare challenge is classifiable downstream (deferred-board-retry's
+// isRateLimitedError) instead of reading as a broken board.
+test('fetchJson: keeps cf-mitigated on the non-ok error (CAR-337)', async () => {
+  const challenge = async () => new Response('<html>challenge</html>', {
+    status: 429, headers: { 'cf-mitigated': 'challenge', 'retry-after': '30' },
+  });
+  const err = await awaitRejects(fetchJson(challenge, 'https://x/jobs'));
+  assert.equal(err.status, 429);
+  assert.equal(err.cfMitigated, 'challenge');
+  assert.equal(err.retryAfter, '30');
+  assert.ok(isCloudflareChallenge(err), 'the challenge is classifiable');
+  assert.ok(cfMitigatedChallenge('challenge'));
+  assert.ok(!cfMitigatedChallenge('managed'));
+  assert.ok(!cfMitigatedChallenge(null));
+});
+
+test('fetchText: keeps cf-mitigated on the non-ok error (CAR-337)', async () => {
+  const challenge = async () => new Response('<html>challenge</html>', {
+    status: 503, headers: { 'cf-mitigated': 'challenge' },
+  });
+  const err = await awaitRejects(fetchText(challenge, 'https://x/feed'));
+  assert.equal(err.cfMitigated, 'challenge');
+  assert.ok(isCloudflareChallenge(err));
+});
+
+test('labeledHttpError preserves cf-mitigated through a source relabel (CAR-337)', () => {
+  const cause = new Error('HTTP 429 (https://x/jobs)');
+  cause.status = 429;
+  cause.cfMitigated = 'challenge';
+  const relabelled = labeledHttpError(cause, 'Workday');
+  assert.equal(relabelled.cfMitigated, 'challenge');
+  assert.ok(isCloudflareChallenge(relabelled));
+});
+
+test('fetchTextFollowSameHost: keeps cf-mitigated on the non-ok error (CAR-337)', async () => {
+  const challenge = async () => new Response('<html>challenge</html>', {
+    status: 429, headers: { 'cf-mitigated': 'challenge' },
+  });
+  const err = await awaitRejects(fetchTextFollowSameHost(challenge, 'https://x/page'));
+  assert.equal(err.cfMitigated, 'challenge');
+});
+
+async function awaitRejects(promise) {
+  let caught;
+  try { await promise; } catch (e) { caught = e; }
+  assert.ok(caught, 'the fetch rejected');
+  return caught;
+}

@@ -174,6 +174,225 @@ test('a retry that fails again re-records the error (and is not retried a second
   }
 });
 
+// CAR-337 (parent parity, #7464) — boards the edge rate-limited or challenged
+// (429, `cf-mitigated: challenge`) are retried in ROUNDS after the sweep, at
+// reduced concurrency, with the Retry-After or a bounded backoff — the
+// request-level transient pass deliberately does not repeat a challenge into
+// the burst that caused it, so before this such a board was dropped for the
+// whole run. A board still refused after the rounds is reported loudly as NOT
+// read (never as an empty board); a board read on a retry is reported as
+// recovered.
+const rateLimitPolicy = (rounds) => [
+  'rate_limit_retry:',
+  `  rounds: ${rounds}`,
+  '  base_delay_s: 0',
+  '  max_delay_s: 1',
+  '  concurrency: 1',
+];
+
+test('a 429 board is retried in rounds after the sweep and recovers', async () => {
+  let attempts = 0;
+  const challenged = makeAdapter('zz-car337-429', async () => {
+    attempts++;
+    if (attempts === 1) {
+      const err = new Error('HTTP 429');
+      err.status = 429; // status-only: no cf-mitigated stamp on this one
+      throw err;
+    }
+    return [{ title: 'Senior Node Engineer', url: 'https://example.com/429/1' }];
+  });
+  const steady = makeAdapter('zz-car337-steady', async () => (
+    [{ title: 'Senior Go Engineer', url: 'https://example.com/steady/1' }]
+  ));
+  adapters.push(challenged, steady);
+  ALL_ADAPTERS.unshift(challenged, steady);
+  try {
+    writePortals([
+      ...rateLimitPolicy(1),
+      'tracked_companies:',
+      '  - name: Challenged Co',
+      '    provider: zz-car337-429',
+      '  - name: Steady Co',
+      '    provider: zz-car337-steady',
+    ]);
+    const logs = [];
+    const result = await runEnScan({ writeFiles: false, onLog: (s, l) => logs.push(`${s}:${l}`) });
+    assert.equal(attempts, 2, 'one sweep attempt + one retry round');
+    assert.ok(callsAfterSweep(logs), 'the retry round ran after the sweep');
+    assert.equal(result.errors.filter((e) => e.startsWith('Challenged Co:')).length, 0,
+      `the recovered board's error is gone: ${JSON.stringify(result.errors)}`);
+    assert.ok(result.fresh.some((j) => String(j.url).includes('/429/1')),
+      'the recovered board contributes its rows');
+    assert.deepEqual(result.failedBoards, [], 'nothing ended unread');
+    assert.deepEqual(result.recoveredBoards, ['Challenged Co']);
+    assert.ok(logs.some((l) => /retry round 1 of 1/.test(l) && l.includes('Challenged Co')),
+      `the round notice names the board: ${JSON.stringify(logs)}`);
+    assert.ok(logs.some((l) => /failed in the sweep and were read on retry/.test(l) && l.includes('Challenged Co')),
+      `the recovered line names the board: ${JSON.stringify(logs)}`);
+  } finally {
+    for (const a of adapters) ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(a), 1);
+    adapters.length = 0;
+  }
+});
+
+test('a board still refused after the rounds is reported loudly as NOT read', async () => {
+  let attempts = 0;
+  const stubborn = makeAdapter('zz-car337-stubborn', async () => {
+    attempts++;
+    const err = new Error('HTTP 429 (Cloudflare challenge, cf-mitigated: challenge)');
+    err.status = 429;
+    err.cfMitigated = 'challenge'; // challenge classification path
+    throw err;
+  });
+  ALL_ADAPTERS.unshift(stubborn);
+  try {
+    writePortals([
+      ...rateLimitPolicy(2),
+      'tracked_companies:',
+      '  - name: Stubborn Co',
+      '    provider: zz-car337-stubborn',
+    ]);
+    const logs = [];
+    const result = await runEnScan({ writeFiles: false, onLog: (s, l) => logs.push(`${s}:${l}`) });
+    // The round that read nothing stops the retries (the refusal is not
+    // time-based): sweep + 1 round, not sweep + 2.
+    assert.equal(attempts, 2);
+    assert.deepEqual(result.failedBoards, [
+      { company: 'Stubborn Co', reason: 'HTTP 429 (Cloudflare challenge, cf-mitigated: challenge)', kind: 'rate_limited' },
+    ], `the unread board is in the result with its kind: ${JSON.stringify(result.failedBoards)}`);
+    assert.deepEqual(result.recoveredBoards, []);
+    assert.ok(logs.some((l) => /board\(s\) NOT read this run/.test(l)),
+      `the run summary has a NOT-read block: ${JSON.stringify(logs)}`);
+    assert.ok(logs.some((l) => l.includes('✗ Stubborn Co:') && /still refused after 1 retry round/.test(l)),
+      `the rate_limited board names its retry budget: ${JSON.stringify(logs)}`);
+    assert.ok(logs.some((l) => /Boards failed:\s+1/.test(l)), `the totals block counts it: ${JSON.stringify(logs)}`);
+  } finally {
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(stubborn), 1);
+  }
+});
+
+test('a board recovering in a LATER round proves the multi-round budget', async () => {
+  // A recovers on round 2, B on round 1: round 1 read B, so round 2 runs.
+  const calls = { A: 0, B: 0 };
+  const a = makeAdapter('zz-car337-a', async () => {
+    calls.A++;
+    if (calls.A < 3) { const e = new Error('HTTP 429'); e.status = 429; throw e; }
+    return [{ title: 'Senior A Engineer', url: 'https://example.com/a/1' }];
+  });
+  const b = makeAdapter('zz-car337-b', async () => {
+    calls.B++;
+    if (calls.B < 2) { const e = new Error('HTTP 429'); e.status = 429; throw e; }
+    return [{ title: 'Senior B Engineer', url: 'https://example.com/b/1' }];
+  });
+  ALL_ADAPTERS.unshift(a, b);
+  try {
+    writePortals([
+      ...rateLimitPolicy(2),
+      'tracked_companies:',
+      '  - name: Slow Co',
+      '    provider: zz-car337-a',
+      '  - name: Quick Co',
+      '    provider: zz-car337-b',
+    ]);
+    const result = await runEnScan({ writeFiles: false, onLog: () => {} });
+    assert.equal(calls.A, 3, 'sweep + round 1 + round 2');
+    assert.equal(calls.B, 2, 'sweep + round 1');
+    assert.deepEqual(result.failedBoards, []);
+    assert.deepEqual([...result.recoveredBoards].sort(), ['Quick Co', 'Slow Co']);
+  } finally {
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(a), 1);
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(b), 1);
+  }
+});
+
+test('rate_limit_retry rounds: 0 turns the pass off — a 429 board is not retried at all', async () => {
+  let attempts = 0;
+  const off = makeAdapter('zz-car337-off', async () => {
+    attempts++;
+    const err = new Error('HTTP 429');
+    err.status = 429;
+    throw err;
+  });
+  ALL_ADAPTERS.unshift(off);
+  try {
+    writePortals([
+      ...rateLimitPolicy(0),
+      'tracked_companies:',
+      '  - name: Off Co',
+      '    provider: zz-car337-off',
+    ]);
+    const logs = [];
+    const result = await runEnScan({ writeFiles: false, onLog: (s, l) => logs.push(`${s}:${l}`) });
+    assert.equal(attempts, 1, 'the deferred pass is off, and a 429 is never a transient retry');
+    assert.deepEqual(result.failedBoards, [
+      { company: 'Off Co', reason: 'HTTP 429', kind: 'rate_limited' },
+    ]);
+    assert.ok(!logs.some((l) => /retry round/.test(l)), 'no round notice');
+  } finally {
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(off), 1);
+  }
+});
+
+test('a bad rate_limit_retry value warns and falls back per key', async () => {
+  let attempts = 0;
+  const co = makeAdapter('zz-car337-warn', async () => {
+    attempts++;
+    if (attempts === 1) { const e = new Error('HTTP 429'); e.status = 429; throw e; }
+    return [{ title: 'Senior F# Engineer', url: 'https://example.com/warn/1' }];
+  });
+  ALL_ADAPTERS.unshift(co);
+  try {
+    writePortals([
+      'rate_limit_retry:',
+      '  rounds: 1',
+      '  base_delay_s: 0',
+      '  max_delay_s: 1',
+      '  concurrency: 1.5',
+      'tracked_companies:',
+      '  - name: Warn Co',
+      '    provider: zz-car337-warn',
+    ]);
+    const logs = [];
+    const result = await runEnScan({ writeFiles: false, onLog: (s, l) => logs.push(`${s}:${l}`) });
+    assert.ok(logs.some((l) => /rate_limit_retry\.concurrency/.test(l)),
+      `the named warning: ${JSON.stringify(logs)}`);
+    assert.equal(attempts, 2, 'the valid keys still apply (rounds: 1 ran)');
+    assert.deepEqual(result.recoveredBoards, ['Warn Co']);
+  } finally {
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(co), 1);
+  }
+});
+
+test('CAREER_OPS_HOST_PACING=0 keeps the scan from reconfiguring host pacing', async () => {
+  // The scanner configures pacing from portals.yml at the start of every run
+  // (an unset key resets it). The kill switch must skip that, so an operator
+  // (or a test) can hold pacing off for a run.
+  const { configureHostPacing, pacerForHost, resetHostPacing } = await import('../server/lib/host-pacing.mjs');
+  writePortals(['tracked_companies: []']);
+  configureHostPacing({ workday: { requests_per_minute: 60 } });
+  try {
+    process.env.CAREER_OPS_HOST_PACING = '0';
+    await runEnScan({ writeFiles: false, onLog: () => {} });
+    assert.ok(pacerForHost('visa.wd5.myworkdayjobs.com'), 'the kill switch kept pacing state alone');
+    delete process.env.CAREER_OPS_HOST_PACING;
+    await runEnScan({ writeFiles: false, onLog: () => {} });
+    assert.equal(pacerForHost('visa.wd5.myworkdayjobs.com'), null,
+      'a normal run reconfigures pacing from portals.yml (unset → off)');
+  } finally {
+    delete process.env.CAREER_OPS_HOST_PACING;
+    resetHostPacing();
+  }
+});
+
+function callsAfterSweep(logs) {
+  // The sweep log of Steady Co (a "✓" line) must precede the retry-round
+  // notice: the deferred pass runs after the WHOLE sweep, transient pass
+  // included.
+  const steadyDone = logs.findIndex((l) => l.includes('Steady Co') && l.includes('✓'));
+  const roundNotice = logs.findIndex((l) => /retry round 1 of 1/.test(l));
+  return steadyDone !== -1 && roundNotice !== -1 && steadyDone < roundNotice;
+}
+
 // CAR-256 (parent parity, upstream #6636) — a board cut short is CALLed OUT in
 // the run summary (the parent's "only PARTLY read" block) and lands in the
 // scan result's partialSources with the reason + counts, so a partial read is

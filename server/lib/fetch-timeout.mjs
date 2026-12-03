@@ -109,8 +109,12 @@ export function withTimeout(upstream, ms = defaultScanTimeoutMs()) {
   };
 }
 
-import { withPinnedEncoding, guardResolvedHost } from './http-json.mjs';
+import { withPinnedEncoding, guardResolvedHost, parseRetryAfterMs, cfMitigatedChallenge } from './http-json.mjs';
 import { isPrivateOrLoopbackHost } from './security.mjs';
+// CAR-337 (parent parity, #7464) — hosts in a paced family (every Workday
+// tenant behind one Cloudflare edge) take a slot from the family's shared
+// scheduler before the request goes out.
+import { paceHost } from './host-pacing.mjs';
 
 /** Redirect hops the wrapper follows on a source's behalf before giving up. */
 export const MAX_SCAN_REDIRECTS = 5;
@@ -166,6 +170,29 @@ function discardBody(res) {
  */
 export function makeTimeoutFetch(baseFetch = fetch, ms) {
   return async function timeoutFetch(url, opts = {}) {
+    // CAR-337 (parent parity, providers/_http.mjs fetchWithTimeout) — a host
+    // in a paced family waits for the family's next slot first, BEFORE the
+    // request timer is armed, so queueing never counts as a timeout. This
+    // wrapper is what both scanners inject as `fetchImpl`, so it is the one
+    // chokepoint every source shares (the parent hooks its single transport).
+    // A Request object stringifies to a non-URL and fails open, like the DNS
+    // guard. No-op unless pacing is configured for the host's family.
+    let pacer = null;
+    try {
+      pacer = await paceHost(new URL(String(url)).hostname, opts.signal);
+    } catch { /* not a parseable URL — no family */ }
+    // The outcome feeds the family's adaptive interval (AIMD): a 429 or a
+    // Cloudflare challenge on the response slows and holds the family; any
+    // other final response counts as a success. Redirect hops are not fed —
+    // only the final response of a call is its outcome.
+    const feedPacer = (res) => {
+      if (!pacer || !res) return;
+      if (res.status === 429 || cfMitigatedChallenge(res.headers?.get?.('cf-mitigated'))) {
+        pacer.onRateLimited(parseRetryAfterMs(res.headers?.get?.('retry-after')));
+      } else {
+        pacer.onSuccess();
+      }
+    };
     const baseMs = resolveDefaultTimeoutMs(ms, defaultScanTimeoutMs());
     const deadline = withTimeout(opts.signal, resolveDefaultTimeoutMs(opts.timeoutMs, baseMs));
     const { signal, clear } = deadline;
@@ -197,6 +224,7 @@ export function makeTimeoutFetch(baseFetch = fetch, ms) {
       let req = { ...opts, headers: withPinnedEncoding(opts.headers), signal };
       if (!followHere) {
         const res = await baseFetch(url, req);
+        feedPacer(res);
         handedOff = armBodyDeadline(res, deadline);
         return res;
       }
@@ -204,6 +232,7 @@ export function makeTimeoutFetch(baseFetch = fetch, ms) {
         const res = await baseFetch(current, { ...req, redirect: 'manual' });
         const location = res?.status >= 300 && res.status < 400 ? res.headers?.get?.('location') : null;
         if (!location) {
+          feedPacer(res);
           handedOff = armBodyDeadline(res, deadline);
           return res;
         }
