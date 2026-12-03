@@ -16,10 +16,13 @@
  * scan run. Nothing crosses runs, nothing is written to disk, and no pruning
  * is needed; a small FIFO bound keeps a long-lived server process honest.
  *
- * The cache is keyed by method + URL + credential headers + body. Boards are
+ * The cache is keyed by method + URL + the material of EVERY request header
+ * (lowercase names via Headers, sorted) + the body cap + the body. Boards are
  * only ever stored via {@link cachedBoardText}'s callers (`fetchJson` /
  * `fetchText` in `http-json.mjs`); raw-Response, redirect-walking and
- * cookie-priming transports stay live by design.
+ * cookie-priming transports stay live by design. The key is a sha256 digest:
+ * header values (a credential among them) are hashed in and never logged or
+ * surfaced.
  *
  * Scope: `AsyncLocalStorage` — exactly the parent's shape. `runEnScan` opens
  * the scope around the company-fetch loop; every other http-json consumer
@@ -99,22 +102,28 @@ function bodyText(body) {
   return null; // not a serializable request body → never cached
 }
 
-function isCredentialHeader(name) {
-  return name === 'authorization' || name === 'cookie' || name === 'proxy-authorization'
-    || name.includes('api-key') || name.includes('apikey');
-}
-
-function credentialMaterial(headers) {
+// Every request header is part of the key, not only the credentials (parent
+// #7215). A header can choose the board: `sources/adp-myjobs.mjs` reads all
+// tenants from one list URL and names the tenant in `orgoid`, so a key without
+// it answered each later ADP board of a scan with the first board's postings.
+// Which header a host reads that way cannot be listed ahead of time, and a
+// wrong split only costs one more request. Headers lowercases the names, so
+// capitalization does not split an entry. The material is hashed into the key
+// and never logged or surfaced.
+function headerMaterial(headers) {
   const parts = [];
   for (const [name, value] of new Headers(headers || {}).entries()) {
-    if (isCredentialHeader(name)) parts.push(`${name}=${value}`);
+    parts.push(`${name}=${value}`);
   }
   parts.sort();
   return parts.join('\n');
 }
 
 function cacheKey(method, url, opts, body) {
-  return createHash('sha256').update(`${method}\n${url}\n${credentialMaterial(opts.headers)}\n${body}`).digest('hex');
+  // The cap is part of the request: a smaller maxBytes must not be answered
+  // with a body saved under a larger one.
+  const maxBytes = opts.maxBytes == null ? '' : String(opts.maxBytes);
+  return createHash('sha256').update(`${method}\n${url}\n${headerMaterial(opts.headers)}\n${maxBytes}\n${body}`).digest('hex');
 }
 
 function isFresh(entry, store) {
