@@ -9,9 +9,11 @@ import {
   assertLandingjobsUrl,
   companyFromUrl,
   landingSalary,
+  resolveMaxPages,
   FEED_URL,
 } from '../server/lib/sources/landingjobs.mjs';
 import { landingjobsAdapter } from '../server/lib/portals/adapters/landingjobs.mjs';
+import { boardTruncation } from '../server/lib/board-truncation.mjs';
 
 // ---------------------------------------------------------------------------
 // Shared fake feed data
@@ -200,9 +202,21 @@ test('fetchLandingjobs: non-array response throws', async () => {
 });
 
 // ---------------------------------------------------------------------------
-// v1.242.0 — offset pagination (the un-parameterized GET served only the
-// first 50) + the Phase-2 failure contract
+// Offset pagination + the parent-#8221 walk contract: the un-parameterized GET
+// serves only the first 50 postings; the feed pages with ?offset=N (the API
+// ignores `limit`, `page` and `per_page`). Each page retries transient
+// failures; the walk ends on an empty page or a short page (the real end), a
+// full page that adds nothing new is NOT the end, and a walk the page budget
+// stops on a full page is marked truncated.
 // ---------------------------------------------------------------------------
+
+const noSleep = async () => {};
+
+const mk = (from, n) => Array.from({ length: n }, (_, i) => ({
+  id: from + i,
+  title: `Engineer ${from + i}`,
+  url: `https://landing.jobs/at/acme/job-${from + i}`,
+}));
 
 const fullPage = () => Array.from({ length: 50 }, (_, i) => ({
   id: 5000 + i,
@@ -223,16 +237,40 @@ function pagedFetch(handler) {
   return impl;
 }
 
-test('fetchLandingjobs: loops ?limit=50&offset=N until a short page', async () => {
+/** Offset-aware feed stub: serves `feed.slice(offset, offset + 50)` for ?offset=N. */
+function feedStub(feed) {
+  const calls = [];
+  const impl = async (url) => {
+    calls.push(url);
+    const offset = Number(new URL(url).searchParams.get('offset') || 0);
+    return { ok: true, json: async () => feed.slice(offset, offset + 50) };
+  };
+  impl.calls = calls;
+  return impl;
+}
+
+test('fetchLandingjobs: reads every page of the feed, not just the first 50', async () => {
+  const fetchImpl = feedStub(mk(1, 63));
+  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
+  assert.equal(jobs.length, 63);
+  assert.equal(fetchImpl.calls.length, 2);
+  assert.deepEqual(
+    fetchImpl.calls.map((u) => new URL(u).searchParams.get('offset')),
+    ['0', '50'],
+    'the offset advances by the page length and stops on the short last page',
+  );
+});
+
+test('fetchLandingjobs: loops ?offset=N until a short page (the API ignores limit)', async () => {
   const fetchImpl = pagedFetch((n) => (n === 1 ? fullPage() : [
     { id: 9999, title: 'Tail Role', url: 'https://landing.jobs/at/globex/tail' },
   ]));
-  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl });
+  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
 
   assert.equal(fetchImpl.calls.length, 2);
   const first = new URL(fetchImpl.calls[0]);
-  assert.equal(first.searchParams.get('limit'), '50');
   assert.equal(first.searchParams.get('offset'), '0');
+  assert.equal(first.searchParams.get('limit'), null, 'the API ignores limit, so it is not sent');
   const second = new URL(fetchImpl.calls[1]);
   assert.equal(second.searchParams.get('offset'), '50');
   assert.equal(jobs.length, 51); // 50 + 1
@@ -245,34 +283,88 @@ test('fetchLandingjobs: a short first page still costs exactly one request', asy
   assert.equal(jobs.length, 2);
 });
 
-test('fetchLandingjobs: a tenant that ignores offset stops on the first no-fresh page', async () => {
-  const fetchImpl = pagedFetch(() => fullPage());
-  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl });
-  assert.equal(fetchImpl.calls.length, 2);
-  assert.equal(jobs.length, 50); // second page re-served the same rows
-});
-
-test('fetchLandingjobs: the page cap bounds a full-page board (25 × 50)', async () => {
-  let n = 0;
-  const fetchImpl = pagedFetch(() => {
-    n += 1;
-    return fullPage().map((j) => ({ ...j, id: j.id + n * 1000, url: `https://landing.jobs/at/acme/role-${n}-${j.id}` }));
+test('fetchLandingjobs: a short last page is the real end — no truncation mark', async () => {
+  const fetchImpl = feedStub(mk(1, 63));
+  const jobs = await fetchLandingjobs(FEED_URL, {
+    fetchImpl, sleep: noSleep, company: { name: 'LJ', max_pages: 2 },
   });
-  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl });
-  assert.equal(fetchImpl.calls.length, 25);
-  assert.equal(jobs.length, 25 * 50);
+  assert.equal(jobs.length, 63);
+  assert.equal(boardTruncation(jobs), null);
 });
 
-test('fetchLandingjobs: first-page failure throws; mid-walk failure keeps collected jobs', async () => {
+test('fetchLandingjobs: keeps walking past a page of repeated postings until an empty page', async () => {
+  const full = mk(1, 50);
+  const fresh = mk(51, 50);
+  const fetchImpl = pagedFetch((n) => (n <= 2 ? full : n === 3 ? fresh : []));
+  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
+  assert.equal(jobs.length, 100);
+  assert.equal(fetchImpl.calls.length, 4);
+});
+
+test('fetchLandingjobs: a transient error on a later page is retried, not fatal', async () => {
+  const feed = mk(1, 63);
+  const fetchImpl = pagedFetch((n, url) => {
+    const offset = Number(new URL(url).searchParams.get('offset') || 0);
+    if (offset === 50 && n === 2) return Object.assign(new Error('HTTP 503'), { status: 503 });
+    return feed.slice(offset, offset + 50);
+  });
+  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
+  assert.equal(jobs.length, 63);
+  assert.equal(fetchImpl.calls.length, 3, 'the 503 page was retried once, then answered');
+});
+
+test('fetchLandingjobs: retries exhausted on a mid-walk failure fail the board', async () => {
+  const fetchImpl = pagedFetch((n) => (n === 1
+    ? fullPage()
+    : Object.assign(new Error('HTTP 503'), { status: 503 })));
   await assert.rejects(
-    () => fetchLandingjobs(FEED_URL, { fetchImpl: async () => ({ ok: false, status: 503 }) }),
+    () => fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep }),
     /HTTP 503/,
   );
+});
 
-  const flaky = pagedFetch((n) => (n === 1 ? fullPage() : new Error('boom 429')));
-  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl: flaky });
+test('fetchLandingjobs: a full page when the page budget runs out is marked page-cap', async () => {
+  const fetchImpl = feedStub(mk(1, 63));
+  const jobs = await fetchLandingjobs(FEED_URL, {
+    fetchImpl, sleep: noSleep, company: { name: 'LJ', max_pages: 1 },
+  });
   assert.equal(jobs.length, 50);
-  assert.equal(jobs[0].title, 'Role 0');
+  const t = boardTruncation(jobs);
+  assert.equal(t?.reason, 'page-cap');
+  assert.equal(t?.fetched, 50);
+});
+
+test('fetchLandingjobs: the default page cap bounds a full-page board (10 × 50) and marks it', async () => {
+  const fetchImpl = feedStub(mk(1, 10 * 50 + 7));
+  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
+  assert.equal(fetchImpl.calls.length, 10);
+  assert.equal(jobs.length, 10 * 50);
+  assert.equal(boardTruncation(jobs)?.reason, 'page-cap');
+});
+
+test('fetchLandingjobs: a tenant that ignores offset walks to the page cap on repeats', async () => {
+  const fetchImpl = pagedFetch(() => fullPage());
+  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
+  assert.equal(fetchImpl.calls.length, 10);
+  assert.equal(jobs.length, 50); // every page re-served the same rows
+  assert.equal(boardTruncation(jobs)?.reason, 'page-cap');
+});
+
+test('resolveMaxPages: default 10, per-entry override, hard cap 50, junk falls back', () => {
+  assert.equal(resolveMaxPages({}), 10);
+  assert.equal(resolveMaxPages(undefined), 10);
+  assert.equal(resolveMaxPages({ max_pages: 3 }), 3);
+  assert.equal(resolveMaxPages({ max_pages: 100 }), 50);
+  assert.equal(resolveMaxPages({ max_pages: 0 }), 10);
+  assert.equal(resolveMaxPages({ max_pages: -2 }), 10);
+  assert.equal(resolveMaxPages({ max_pages: 'many' }), 10);
+});
+
+test('fetchLandingjobs: first-page failure throws', async () => {
+  await assert.rejects(
+    () => fetchLandingjobs(FEED_URL, { fetchImpl: async () => ({ ok: false, status: 503 }), sleep: noSleep }),
+    /HTTP 503/,
+  );
 });
 
 // ---------------------------------------------------------------------------

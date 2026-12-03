@@ -1,15 +1,19 @@
 /**
  * Landing.jobs source — board-wide tech/Europe-focused aggregator feed.
- *   GET https://landing.jobs/api/v1/jobs?limit=50&offset=N → JSON array
+ *   GET https://landing.jobs/api/v1/jobs?offset=N → JSON array (≤ PAGE_SIZE rows)
  *
  * Implements the
  * web-ui source contract.
  *
  * v1.242.0: the fetch was a single un-parameterized GET, which the API caps
- * at the first 50 postings. The walk now pages `?limit=50&offset=N` until a
- * short page, a page that adds no fresh URL, or the page cap. A first-page
- * failure throws (dead board); a mid-walk failure keeps what's already
- * collected.
+ * at the first 50 postings. The walk now pages `?offset=N` — the v1 API
+ * ignores `limit`, `page` and `per_page` and always returns at most PAGE_SIZE
+ * postings per request. Parent #8221 shaped the walk: each page is read
+ * through fetchJsonWithRetry (a transient error on a later page is retried),
+ * the walk ends on an empty page or a short page (the real end), a full page
+ * that adds nothing new is NOT the end, the budget is the entry's
+ * `max_pages` (default 10, hard cap 50), and a walk the budget stops on a
+ * full page marks the result truncated (page-cap).
  *
  * NOTE: the v1 feed carries no company-name field — the employer slug only
  * appears in the posting URL path (`https://landing.jobs/at/<slug>/<job>`),
@@ -20,15 +24,18 @@
  */
 import { requireArray } from './_shape.mjs';
 
-import { fetchJson, labeledHttpError } from '../http-json.mjs';
+import { fetchJsonWithRetry, labeledHttpError, delay } from '../http-json.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 const UA = 'career-ops-web-ui/1.0';
 
 export const FEED_URL = 'https://landing.jobs/api/v1/jobs';
 
 const TRUSTED_HOST = 'landing.jobs';
-const PAGE_SIZE = 50;  // the API's hard page size
-const MAX_PAGES = 25;  // safety cap (1250 postings), same ceiling as oraclecloud
+export const PAGE_SIZE = 50;          // the API's hard page size; a shorter page is the last one
+export const DEFAULT_MAX_PAGES = 10;  // 500 postings without an explicit override
+export const MAX_PAGES_CAP = 50;      // hard ceiling even for a max_pages override
+export const INTER_PAGE_DELAY_MS = 200;
 
 export const meta = {
   value: 'landingjobs',
@@ -198,60 +205,82 @@ function normalize(j) {
 }
 
 /**
- * The feed URL for one page, with the paging params pinned (the bare GET is
- * capped at the first 50 postings server-side).
+ * The feed URL for one page. The v1 API pages with `?offset=N` alone — it
+ * ignores `limit`, `page` and `per_page` and always returns at most
+ * PAGE_SIZE postings per request — so only the offset is sent. URLSearchParams
+ * keeps an adapter endpoint override's own query intact.
  * @param {string} feedUrl
  * @param {number} offset
  */
 export function buildFeedPageUrl(feedUrl, offset = 0) {
   const parsed = new URL(assertLandingjobsUrl(feedUrl));
-  parsed.searchParams.set('limit', String(PAGE_SIZE));
   parsed.searchParams.set('offset', String(offset));
   return parsed.href;
 }
 
 /**
- * Fetch + normalize the Landing.jobs public feed, walking ?offset= until a
- * short page, a page that adds no fresh URL, or MAX_PAGES.
+ * Resolve the walk's page cap: a positive integer `max_pages` on the entry,
+ * capped at MAX_PAGES_CAP; the default otherwise. Exported for tests
+ * (parent parity — #8221, the google.mjs resolveMaxPages shape).
+ * @param {any} entry
+ * @returns {number}
+ */
+export function resolveMaxPages(entry) {
+  const v = entry?.max_pages;
+  if (Number.isInteger(v) && v > 0) return Math.min(v, MAX_PAGES_CAP);
+  return DEFAULT_MAX_PAGES;
+}
+
+/**
+ * Fetch + normalize the Landing.jobs public feed, walking ?offset= until an
+ * empty page or a short page (the real end of the feed). A full page that
+ * adds nothing new is NOT the end (#8221): the offsets can overlap mid-feed,
+ * so the walk keeps going and dedupes by posting URL instead. Each page is
+ * read through fetchJsonWithRetry, so a transient error on a later page is
+ * retried instead of failing the whole board; retries exhausted, the board
+ * throws (the scanner's transient sweep then retries it whole). A walk the
+ * page budget stops on a full page marks the result truncated (page-cap).
+ *
  * @param {string} feedUrl
- * @param {{ fetchImpl?: Function, signal?: AbortSignal }} [opts]
+ * @param {{ fetchImpl?: Function, signal?: AbortSignal, company?: object,
+ *           sleep?: (ms: number) => Promise<void> }} [opts]
  */
 export async function fetchLandingjobs(feedUrl = FEED_URL, opts = {}) {
   const { fetchImpl = fetch, signal } = opts;
   assertLandingjobsUrl(feedUrl);
+  const maxPages = resolveMaxPages(opts.company);
+  // Test seam; the default honors the abort signal while pacing between pages.
+  const sleep = opts.sleep || ((ms) => delay(ms, signal));
 
   /** @type {Set<string>} */
   const seen = new Set();
   const jobs = [];
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    const url = buildFeedPageUrl(feedUrl, page * PAGE_SIZE);
-    let rows;
-    try {
-      const rowsJson = await fetchJson(fetchImpl, url, {
-        signal,
-        headers: { 'User-Agent': UA, Accept: 'application/json' },
-      }).catch((e) => { throw labeledHttpError(e, 'landingjobs'); });
-      rows = requireArray(rowsJson, 'Landing.jobs jobs');
-    } catch (err) {
-      // Nothing collected yet means the endpoint is wrong — surface it. After
-      // a success, a later failure is a partial result worth keeping.
-      if (page === 0) throw err;
-      console.error(`  ⚠ landingjobs: page ${page + 1} failed (${err.message}) — keeping the ${jobs.length} jobs collected so far`);
-      return jobs;
-    }
+  let offset = 0;
+  for (let page = 0; page < maxPages; page += 1) {
+    if (page > 0) await sleep(INTER_PAGE_DELAY_MS);
+    const url = buildFeedPageUrl(feedUrl, offset);
+    const rowsJson = await fetchJsonWithRetry(fetchImpl, url, {
+      signal,
+      redirect: 'error',
+      headers: { 'User-Agent': UA, Accept: 'application/json' },
+      sleep,
+    }).catch((e) => { throw labeledHttpError(e, 'landingjobs'); });
+    const rows = requireArray(rowsJson, 'Landing.jobs jobs');
 
-    let fresh = 0;
+    // An empty page is the end of the feed.
+    if (rows.length === 0) return jobs;
     for (const j of rows) {
       const job = normalize(j);
       if (job && !seen.has(job.url)) {
         seen.add(job.url);
         jobs.push(job);
-        fresh += 1;
       }
     }
-    // Stop on the RAW page length; a page that adds no fresh URL (the API
-    // ignoring offset) is the end too.
-    if (rows.length < PAGE_SIZE || fresh === 0) break;
+    // A short page is the real end of the feed, so nothing was cut off.
+    if (rows.length < PAGE_SIZE) return jobs;
+    offset += rows.length;
   }
-  return jobs;
+  // Every page came back full when the budget ran out: the board goes on
+  // past what was read, so the result is a cut prefix, not the whole board.
+  return markTruncated(jobs, 'page-cap', { fetched: jobs.length });
 }
