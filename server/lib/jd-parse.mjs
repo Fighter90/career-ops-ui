@@ -27,6 +27,10 @@
  * backtracking a lazy regex would.
  */
 
+// CAR-285 (parent #7385) — the shared linear tag strip; the local
+// `/<[^>]+>/g` in embeddedDescriptionCount() was quadratic on unclosed `<`.
+import { stripTags } from './html-to-text.mjs';
+
 /** Lowercase A-Z only: String#toLowerCase can change the length (U+0130), which would misalign indexOf offsets with the source. */
 export const asciiLower = (s) => String(s).replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32));
 
@@ -294,7 +298,10 @@ export function fromEmbeddedDescription(html) {
 function embeddedDescriptionCount(html) {
   const seen = new Set();
   for (const raw of embeddedDescriptionStrings(html)) {
-    if (wordCount(String(raw).replace(/<[^>]+>/g, ' ')) >= MIN_PAGE_JD_WORDS) seen.add(String(raw).replace(/\s+/g, ' ').trim());
+    // CAR-285 (parent #7385) — `/<[^>]+>/g` rescanned the rest of the string
+    // from every `<` that never closed: 40 000 `<` took 4.8 s. stripTags()
+    // consumes such a run once and keeps it, with the same output.
+    if (wordCount(stripTags(String(raw))) >= MIN_PAGE_JD_WORDS) seen.add(String(raw).replace(/\s+/g, ' ').trim());
   }
   return seen.size;
 }
@@ -424,9 +431,18 @@ export function jdFromPageHtml(html, now = Date.now(), requestedUrl = '') {
  */
 export function pageTitle(html) {
   const src = String(html ?? '');
-  const open = /<title\b[^>]*>/i.exec(src);
-  if (!open) return '';
-  const from = open.index + open[0].length;
+  // CAR-285 — the opener is read in two steps. `/<title\b[^>]*>/i` was the
+  // `[^>]*`-then-require-`>` shape: on a page of `<title` openers with no `>`
+  // it rescanned the rest of the page from every one (43 000 openers, 258 KB
+  // and inside the auto-pipeline's 256 KB budget, blocked the event loop for
+  // 33 s). The name match is O(1) per opener; the tag then ends at the first
+  // `>` after the name, which is what `[^>]*>` matched. No `>` after the name
+  // means none after any later opener either.
+  const name = /<title\b/i.exec(src);
+  if (!name) return '';
+  const gt = src.indexOf('>', name.index + name[0].length);
+  if (gt === -1) return '';
+  const from = gt + 1;
   const close = asciiLower(src).indexOf('</title', from);
   if (close === -1) return '';
   return src.slice(from, close).trim();
