@@ -99,7 +99,7 @@ test('runEnScan: a non-http(s) URL gets NO scan-history row — the writer filte
 
   // pipeline.md keeps its own http(s) gate (already in place before #7591).
   const pipeline = readFileSync(data('pipeline.md'), 'utf8');
-  assert.ok(pipeline.split('\n').includes(SAFE), 'the safe posting is a pipeline row verbatim');
+  assert.ok(pipeline.split('\n').some((l) => l === SAFE), 'the safe posting is a pipeline row verbatim');
   assert.ok(!pipeline.includes('javascript:'), 'the hostile value is no pipeline row either');
 });
 
