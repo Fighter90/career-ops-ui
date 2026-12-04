@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.22 (2026-12-04 — 8706 → 8754 tests: **v1.271.22** — detect-reposts: minSpan и пропуск агрегаторов (преддиапазонный дрейф P-R1), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.23 (2026-12-04 — 8754 → 8788 tests: **v1.271.23** — фильтры скана: свой title_filter у записи #7354, серверный workplace_filter #7008, Washington DC #7296, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-04 — 8706 → 8754 tests: **v1.271.22** — detect-reposts: minSpan и пропуск агрегаторов (преддиапазонный дрейф P-R1), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-03 — 8681 → 8706 tests: **v1.271.21** — транспорт: ключ кэша по всем заголовкам #7215, IPv6-переходные формы #7367, Cloudflare-challenge #7195/#7368, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-11-29 — 8644 → 8681 tests: **v1.271.20** — html-to-text: линейные хелперы + DoS-фикс квадратичного strip в routes/auto-pipeline и routes/pipeline (parent #7384, #7385, #7289, #7386), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-11-29 — 8614 → 8644 tests: **v1.271.19** — CAR-284: lever, landingjobs, remoteok, remote-com, recruitee: workplaceType и зарплата (#7008, #7765, #7202, #7660, #7605, #7495) (#662) , shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
