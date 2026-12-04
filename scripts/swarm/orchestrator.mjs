@@ -480,7 +480,24 @@ async function main() {
           // liability: it pins the executor to a possibly ancient base (the run-6
           // class: CAR-266 started on a pre-1.271.6 tree). developCheckout resets
           // the former and continues the latter.
-          const salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+          let salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+          if (salvage === 0) {
+            // The branch is pushed at release time, so an interrupted cycle's finished
+            // work can exist ONLY on origin (the local branch was reset by an aborted
+            // start): restore it locally before the -B wipe erases it (CAR-287, twice
+            // in one morning).
+            const onOrigin = await sh(`git ls-remote --exit-code --heads origin ${branch} 2>/dev/null`);
+            if (onOrigin.code === 0) {
+              const originRef = `origin/${branch}`;
+              await sh(`git fetch origin -q ${branch}`);
+              const originAhead = parseInt((await sh(`git rev-list --count origin/main..$originRef 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+              if (originAhead > 0) {
+                await sh(`git branch -f ${branch} ${originRef}`);
+                salvage = originAhead;
+                log(`  branch ${branch} restored from ${originRef} (${originAhead} commit(s))`);
+              }
+            }
+          }
           await sh(developCheckout(branch, salvage));
           if (salvage > 0) log(`  branch ${branch} carries ${salvage} salvaged commit(s) — continuing`);
           // round 1 only: the note a parallel verification round left on this branch (priorVerification)
@@ -561,7 +578,7 @@ async function main() {
           log('  gates green (exit 0)');
 
           log(`-- round ${round + 1}: review`);
-          const diff = await sh(`git diff origin/main...HEAD`);
+          const diff = await sh(`git diff origin/main HEAD`);
           const rev = await worker('reviewer', {
             IDENTIFIER: issue.identifier, TITLE: issue.title,
             DESCRIPTION: '(the executor fetched the issue body; judge the diff below)',
@@ -600,7 +617,7 @@ async function main() {
 
         // ---- document (артист)
         log('-- documenter');
-        const stat = await sh(`git diff --stat origin/main...HEAD`);
+        const stat = await sh(`git diff --stat origin/main HEAD`);
         const doc = await worker('documenter', {
           IDENTIFIER: issue.identifier, TITLE: issue.title,
           DEV_SUMMARY: devSummary || '(no summary)', DIFF_STAT: short(stat.out, 1200),
