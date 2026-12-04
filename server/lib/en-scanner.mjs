@@ -179,6 +179,50 @@ function statedYearsMin(j) {
 // detectApi just resolved.
 const fetcherFor = (id) => ALL_ADAPTERS.find((a) => a.id === id)?.fetch;
 
+// Parent #7354 — the only keys an entry's `title_filter` may carry (the
+// allowlist the parent's validate-portals applies to the top-level block;
+// `seniority_boost` is accepted here like on the top level — web-ui's boost
+// stamping stays global).
+const ENTRY_TITLE_FILTER_KEYS = ['positive', 'negative', 'seniority_boost'];
+
+/**
+ * Shape errors for every per-entry `title_filter` in the company lists the EN
+ * scanner reads. Empty when every block is usable. Non-object blocks and
+ * unknown keys were silently ignored — the entry then scanned unfiltered.
+ *
+ * Only ENABLED entries are checked, like the parent: its shape check runs in
+ * the scan's target loop (scan.mjs `resolveEntries`) and in
+ * validate-portals.mjs `validateEntryList`, and both `continue` past
+ * `enabled: false` first — a switched-off company never stops the scan.
+ * @param {unknown} parsed the parsed portals.yml document
+ * @returns {string[]} one line per broken block, naming the entry
+ */
+function entryTitleFilterShapeErrors(parsed) {
+  if (!parsed || typeof parsed !== 'object') return [];
+  const errors = [];
+  for (const listKey of ['tracked_companies', 'companies']) {
+    const list = parsed[listKey];
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      if (entry.enabled === false) continue;
+      const raw = entry.title_filter;
+      if (raw === undefined) continue;
+      const name = String(entry.name ?? '').trim() || '(unnamed entry)';
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        errors.push(`${name}: title_filter must be an object with positive and/or negative keyword lists`);
+        continue;
+      }
+      for (const key of Object.keys(raw)) {
+        if (!ENTRY_TITLE_FILTER_KEYS.includes(key)) {
+          errors.push(`${name}: title_filter.${key} is not a recognized key - expected one of ${ENTRY_TITLE_FILTER_KEYS.join(', ')}`);
+        }
+      }
+    }
+  }
+  return errors;
+}
+
 function loadPortals() {
   if (!existsSync(PATHS.portals)) return {};
   const parsed = yaml.load(readFileSync(PATHS.portals, 'utf8')) || {};
@@ -193,6 +237,14 @@ function loadPortals() {
     const lines = typos.map((t) =>
       `unknown top-level key "${t.key}" — did you mean "${t.suggestion}"? The misspelled key is ignored, so this scan would report success without applying it.`);
     throw new Error(`Error: ${PATHS.portals}: ${lines.join('\n')}`);
+  }
+  // Parent #7354 — a per-entry title_filter must be an object carrying only
+  // the filter's own lists. A misspelled key (`positve:`) was silently
+  // ignored: the entry scanned with the global filter and the user's
+  // narrowing never applied. Same channel as the typo check above.
+  const shapeErrors = entryTitleFilterShapeErrors(parsed);
+  if (shapeErrors.length > 0) {
+    throw new Error(`Error: ${PATHS.portals}: ${shapeErrors.join('\n')}`);
   }
   return parsed;
 }
@@ -569,6 +621,61 @@ function hostKeyFor(c) {
   catch { return String(c._api.type || c.name || 'unknown'); }
 }
 
+// ── Parent #7008 — the server-side workplace_filter ────────────────────
+// portals.yml may carry an optional block:
+//
+//   workplace_filter:
+//     allow: [remote, hybrid]
+//     include_unknown: false
+//
+// web-ui's sources stamp `workplaceType` as Title Case ('Remote' / 'Hybrid' /
+// 'Onsite') or '' — so the normalizer is trim().toLowerCase() with the
+// 'on-site' alias folded in, exactly like the parent's
+// providers/_workplace-type.mjs. The SPA's workplace filter stays as a
+// view-time refinement on top (the parent's opt-in semantics).
+/** @param {unknown} val @returns {'remote'|'hybrid'|'onsite'|undefined} */
+function normalizeWorkplaceType(val) {
+  if (typeof val !== 'string') return undefined;
+  const s = val.trim().toLowerCase();
+  if (s === 'remote') return 'remote';
+  if (s === 'hybrid') return 'hybrid';
+  if (s === 'onsite' || s === 'on-site') return 'onsite';
+  return undefined;
+}
+
+/**
+ * Build a workplace predicate from `portals.yml::workplace_filter`. A job
+ * passes when its `workplaceType` is in `allow` (normalized) — or its type is
+ * unknown/missing and `include_unknown` is not false.
+ *
+ *   - No block / non-object                → pass-all.
+ *   - `allow` absent / non-array / empty
+ *     after normalizing                    → pass-all (the filter is a no-op).
+ *   - Unknown type passes unless
+ *     `include_unknown: false`.
+ * @param {{ allow?: unknown, include_unknown?: unknown }|null|undefined} workplaceFilter
+ * @returns {(workplaceType: unknown) => boolean} predicate — true = keep the job
+ */
+export function buildWorkplaceFilter(workplaceFilter) {
+  if (!workplaceFilter || typeof workplaceFilter !== 'object') return () => true;
+  if (!Array.isArray(workplaceFilter.allow)) return () => true;
+  const allowed = new Set(
+    workplaceFilter.allow
+      .map(normalizeWorkplaceType)
+      .filter(Boolean),
+  );
+  if (allowed.size === 0) return () => true;
+  const includeUnknown = typeof workplaceFilter.include_unknown === 'boolean'
+    ? workplaceFilter.include_unknown
+    : true;
+  return (workplaceType) => {
+    if (!workplaceType) return includeUnknown;
+    const norm = normalizeWorkplaceType(workplaceType);
+    if (!norm) return includeUnknown;
+    return allowed.has(norm);
+  };
+}
+
 /**
  * Run an EN scan.
  *
@@ -594,6 +701,26 @@ export async function runEnScan(opts = {}) {
   // career-ops v1.13.0 #1102/#1187). A job passes when a positive matches (or
   // there are none) AND no negative matches.
   const titleOk = buildTitleFilter(tf);
+  // Parent #7354 — a tracked_companies entry's own title_filter replaces the
+  // global filter for that entry only. An entry without a usable positive
+  // (missing, blank-only) keeps the GLOBAL positives, with or without its own
+  // negatives. web-ui's buildTitleFilter is a boolean predicate (the parent's
+  // match/reject/rescue verdicts are not mirrored), so the overlay is built
+  // on the boolean. Cached per title_filter OBJECT — two entries sharing one
+  // filter block compile once.
+  const entryTitleFilterCache = new WeakMap();
+  const resolveEntryTitleFilter = (entry) => {
+    const raw = entry?.title_filter;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return titleOk;
+    const cached = entryTitleFilterCache.get(raw);
+    if (cached) return cached;
+    const hasEntryPositives = cleanStringList(raw.positive).length > 0;
+    const compiled = hasEntryPositives
+      ? buildTitleFilter(raw)
+      : buildTitleFilter({ ...raw, positive: portals.title_filter?.positive });
+    entryTitleFilterCache.set(raw, compiled);
+    return compiled;
+  };
   // v1.12.0 — surface seniority_boost from portals.yml. Canonical
   // career-ops.org schema documents this as keywords that "rank matching
   // positions higher without filtering" (third list alongside positive /
@@ -641,6 +768,17 @@ export async function runEnScan(opts = {}) {
   companies = companies.filter((c) => c && typeof c === 'object' && c.enabled !== false);
   if (companyName) {
     companies = companies.filter((c) => String(c.name ?? '').toLowerCase().includes(companyName.toLowerCase()));
+  }
+  // Parent #7354 — carried rows are matched back to their portals ENTRY by
+  // name (`_entry`, stamped at fetch time; `company` for rows saved by an
+  // older build), so the entry's own title filter can re-run on them. First
+  // entry wins on a duplicate name (deterministic). Unknown names fall back
+  // to the global filter.
+  const entriesByName = new Map();
+  for (const c of companies) {
+    if (!c || typeof c !== 'object') continue;
+    const name = String(c.name ?? '').toLowerCase();
+    if (name && !entriesByName.has(name)) entriesByName.set(name, c);
   }
 
   const errors = [];
@@ -767,7 +905,8 @@ export async function runEnScan(opts = {}) {
         // postings this scan keeps. Sources that ignore the opt are unaffected.
         // The same predicate is applied again post-fetch below — reading a
         // title twice is free next to the request it saves.
-        titleWanted: titleOk,
+        // Parent #7354 — THIS entry's title filter, not the global one.
+        titleWanted: resolveEntryTitleFilter(c),
         // CAR-223 — a provider that serves extra language versions of a
         // posting at extra cost fetches them only when the scan will keep
         // them; one that returns versions selectively also returns the
@@ -914,6 +1053,10 @@ export async function runEnScan(opts = {}) {
   // v1.75.0 (#974) — optional content_filter on a posting's description/snippet.
   // No key → pass-all; only sources that ship a description are affected.
   const contentOk = buildContentFilter(portals.content_filter);
+  // Parent #7008 — optional portals.yml `workplace_filter`: drop postings
+  // whose `workplaceType` is not in `allow` (unknown/missing types pass
+  // unless `include_unknown: false`). No key → pass-all.
+  const workplaceOk = buildWorkplaceFilter(portals.workplace_filter);
   // CAR-180 — optional portals.yml `years_min: N` (jd-years.mjs, upstream
   // #6154): a posting whose JD states a required overall minimum BELOW N is
   // cut and recorded as an observational `skipped_experience` history row
@@ -924,23 +1067,39 @@ export async function runEnScan(opts = {}) {
   // seniority tier is in the list. No key → pass-all.
   const tierOk = buildTierFilter(portals.skip_tiers);
   // Apply title filter (positive must match, negative must NOT match)
-  // + location + tier + content filters, and stamp `_boosted` for any title containing a
-  // seniority_boost keyword. The boost stamp is INFORMATIONAL — it
-  // doesn't filter; the SPA uses it to surface a badge so users see why
-  // a row is ranked higher.
-  const basePasses = (j) => titleOk(j.title)
+  // + location + tier + workplace + content filters, and stamp `_boosted` for
+  // any title containing a seniority_boost keyword. The boost stamp is
+  // INFORMATIONAL — it doesn't filter; the SPA uses it to surface a badge so
+  // users see why a row is ranked higher.
+  // Parent #7354 — `titlePasses` is the ENTRY's title filter for per-source
+  // filtering and carried rows; the global predicate is the default.
+  // Parent #7008 — the workplace check runs before the content check.
+  const basePasses = (j, titlePasses = titleOk) => titlePasses(j.title)
     && locOk(j.location)
     && tierOk(j.title)
+    && workplaceOk(j.workplaceType)
     && contentOk(j.description ?? j.snippet);
-  const passes = (j) => basePasses(j) && yearsOk(j.yearsMin);
   // v1.80.0 — per-source cap (0 = unlimited), applied AFTER the filters so a
   // source contributes up to N MATCHING jobs; capping the raw list first let
   // irrelevant rows eat the quota.
   let cappedAway = 0;
   const yearsSkipped = [];
-  const matched = perCo.flatMap((list) => {
+  // Parent #7008 — postings the workplace filter cut, counted separately from
+  // the title lump so the summary can name them.
+  let workplaceSkipped = 0;
+  const matched = perCo.flatMap((list, i) => {
+    // Parent #7354 — the per-source filter walks THIS entry's title filter;
+    // perCo[i] is index-aligned with withApi[i] by pMap (retry pass keeps
+    // the failed board's slot).
+    const entryTitleOk = resolveEntryTitleFilter(withApi[i]);
     const kept = list.filter((j) => {
-      if (!basePasses(j)) return false;
+      if (!entryTitleOk(j.title) || !locOk(j.location) || !tierOk(j.title)) return false;
+      // Parent #7008 — same order as basePasses and the parent's scan loop
+      // (workplaceFilter → … → contentFilter): a posting failing BOTH the
+      // workplace and the content filter is booked to the workplace count,
+      // never swallowed by the title lump.
+      if (!workplaceOk(j.workplaceType)) { workplaceSkipped += 1; return false; }
+      if (!contentOk(j.description ?? j.snippet)) return false;
       if (!yearsOk(j.yearsMin)) { yearsSkipped.push(j); return false; }
       return true;
     });
@@ -950,7 +1109,7 @@ export async function runEnScan(opts = {}) {
     }
     return kept;
   });
-  const removedTitle = allRaw.length - matched.length - cappedAway - yearsSkipped.length;
+  const removedTitle = allRaw.length - matched.length - cappedAway - yearsSkipped.length - workplaceSkipped;
   // Within-run dedup on the normalised URL: the same posting reached twice
   // (two queries, a tracking-parameter variant) is ONE row — otherwise it was
   // appended to pipeline/history twice and read as a repost later. Behind
@@ -1012,6 +1171,11 @@ export async function runEnScan(opts = {}) {
   log('stdout', '━'.repeat(60));
   log('stdout', `Total found:           ${allRaw.length}`);
   log('stdout', `Filtered by title:     ${removedTitle} removed`);
+  // Parent #7008 — the parent prints the line when the block is configured OR
+  // the count is nonzero; the two shapes report a config that read as no-op.
+  if (portals.workplace_filter || workplaceSkipped > 0) {
+    log('stdout', `Filtered by workplace: ${workplaceSkipped} removed`);
+  }
   if (yearsSkipped.length) log('stdout', `Filtered by experience: ${yearsSkipped.length} removed (years_min: ${portals.years_min})`);
   if (cappedAway) log('stdout', `Per-source cap:        ${cappedAway} removed (max ${maxPerSource} per source)`);
   if (runDup) log('stdout', `Duplicate in run:      ${runDup} skipped`);
@@ -1068,7 +1232,21 @@ export async function runEnScan(opts = {}) {
       const saveOpts = companyName
         ? { mergeCompanies: withApi.map((c) => c.name) }
         : (failedCompanies.size
-          ? { keepSources: [...failedCompanies], carriedCheck: (j) => passes(j) && !cooldownFilter(j).skip }
+          ? {
+            keepSources: [...failedCompanies],
+            // Review round 2 — carried rows re-run THIS run's filters (the
+            // config may have changed since their run) and are never
+            // re-flagged as fresh.
+            // Parent #7354 — a carried row re-runs ITS entry's title filter
+            // (matched by `_entry`/`company` name), falling back to the
+            // global one when the entry is unknown or filterless.
+            carriedCheck: (j) => {
+              const entry = entriesByName.get(String(j._entry ?? j.company ?? '').toLowerCase());
+              return basePasses(j, resolveEntryTitleFilter(entry))
+                && yearsOk(j.yearsMin)
+                && !cooldownFilter(j).skip;
+            },
+          }
           : {});
       await saveLastScan({
         kind: 'en',
@@ -1089,7 +1267,7 @@ export async function runEnScan(opts = {}) {
   }
 
   return {
-    counts: { raw: allRaw.length, removedTitle, yearsSkipped: yearsSkipped.length, cooldownSkipped, dup, fresh: fresh.length, skipped, runDup, capped: cappedAway },
+    counts: { raw: allRaw.length, removedTitle, workplaceSkipped, yearsSkipped: yearsSkipped.length, cooldownSkipped, dup, fresh: fresh.length, skipped, runDup, capped: cappedAway },
     fresh,
     errors,
     truncatedSources,

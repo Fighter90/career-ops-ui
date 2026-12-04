@@ -304,6 +304,7 @@ test('HiBob: a 200 is live; a 404 asks the tenant board before closing', async (
   const live = recorder(json({ data: { jobAd: { title: 'Engineer' } } }));
   const v = await check(HIBOB, live);
   assert.equal(v.result, 'active');
+  assert.equal(v.code, 'hibob_api_ok');
   assert.equal(live.calls[0].opts.headers.companyidentifier, 'acme');
 
   const both = recorder((url) => (url.includes('/application-form')
