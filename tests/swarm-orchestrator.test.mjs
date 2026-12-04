@@ -529,3 +529,15 @@ test('orchestrator source: a red main CI, a failed tag push or a non-green remot
   assert.ok(src.includes('jobsAllGreen('), 'the remote-QA verdict is asserted, not just logged');
   assert.ok(src.includes('remote QA is not green'), 'a failed prod QA is an error');
 });
+
+// The reviewer's diff. The template SAYS "the diff is provided below between <DIFF>
+// tags" — but carried no {{DIFF}} placeholder, so the orchestrator's DIFF variable was
+// substituted into nothing and every reviewer in every cycle judged the issue text
+// without ever seeing a line of the diff (found live: two RETURNs that complain
+// "no diff was included", and ACCEPTs that could not have been diff-based).
+test('orchestrator source: the reviewer template actually embeds the diff', () => {
+  const tpl = readFileSync(new URL('../scripts/swarm/roles/reviewer.md', import.meta.url), 'utf8');
+  assert.match(tpl, /<DIFF>\s*\n\{\{DIFF\}\}\s*\n<\/DIFF>/, 'the template must embed {{DIFF}} inside the <DIFF> tags');
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.match(src, /DIFF: `<DIFF>\\n\$\{diff\.all/, 'the orchestrator must pass the diff into the template');
+});

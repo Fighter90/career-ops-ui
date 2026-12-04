@@ -11,6 +11,10 @@ ISSUE: {{IDENTIFIER}} — {{TITLE}}
 The full diff vs the base branch is provided below between <DIFF> tags. The commit message
 is the first line inside the diff header.
 
+<DIFF>
+{{DIFF}}
+</DIFF>
+
 REVIEW CHECKLIST (judge only what the diff touches)
 1. Correctness: does the change actually implement the issue? Logic errors, wrong keys,
    broken paths, dead code left behind.
