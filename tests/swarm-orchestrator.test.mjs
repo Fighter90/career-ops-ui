@@ -541,3 +541,14 @@ test('orchestrator source: the reviewer template actually embeds the diff', () =
   const src = readFileSync(ORCHESTRATOR, 'utf8');
   assert.match(src, /DIFF: `<DIFF>\\n\$\{diff\.all/, 'the orchestrator must pass the diff into the template');
 });
+
+// The salvage must consult ORIGIN, not only the local branch. The task branch is pushed
+// at release time (git push -u origin swarm/car-N) and an interrupted cycle's work then
+// exists ONLY there — a local-only salvage check returned 0 and `checkout -B` reset the
+// branch over six finished commits (CAR-287, found live twice in one morning).
+test('orchestrator source: the round salvage consults origin before resetting the branch', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('ls-remote --exit-code --heads origin ${branch}'), 'the salvage must ask origin for the task branch');
+  assert.ok(src.includes('git rev-list --count origin/main..$originRef'), '…count what origin carries');
+  assert.ok(src.includes('git branch -f ${branch} ${originRef}'), '…restore the origin branch locally before the -B reset');
+});
