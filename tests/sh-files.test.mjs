@@ -99,7 +99,13 @@ test('career-ops-ui.sh: a verb invoked through a .bin-style symlink resolves scr
     try {
       out = execFileSync('bash', [join(bin, 'career-ops-ui'), 'doctor'], {
         encoding: 'utf8',
-        timeout: 30_000,
+        // Doctor boots the full Express app in-process; a full-suite spawn
+        // storm has starved that boot past 30 s (gate log
+        // repair/car-334.before.log: execFileSync killed the child at the cap
+        // → empty output → false "did not run"). A real path-resolution
+        // regression exits instantly through the catch ("Cannot find
+        // module"), so the larger cap only ever waits out starvation.
+        timeout: 120_000,
         stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, CAREER_OPS_ROOT: dir, NO_OPEN: '1' },
       });

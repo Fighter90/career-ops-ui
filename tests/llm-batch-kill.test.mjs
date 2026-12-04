@@ -62,19 +62,51 @@ async function waitFor(fn, ms = 5000) {
 }
 const pidOf = (f) => Number(readFileSync(resolve(ROOT, f), 'utf8').trim());
 
-/** Open the SSE stream; resolve once the runner printed `started`. */
+// Generous readiness window: a full-suite spawn storm has starved the runner
+// past the old 5 s poll (gate log repair/car-334.before.log: ENOENT at pidOf
+// after the poll deadline expired unnoticed). 30 s costs nothing when the
+// files appear at once; it turns starvation into a pass, not a flake.
+const READY_MS = 30_000;
+
+/**
+ * Open the SSE stream and resolve once the runner printed `started` AND wrote
+ * its pid files. Fails LOUD instead of the old silent path: a transient spawn
+ * refusal under load (EAGAIN/EMFILE → the route throws → HTTP 500, not a
+ * stream) or a runner dying mid-boot used to fall through `if (done) break`,
+ * expire the poll unnoticed, and surface as a bare ENOENT at pidOf. Those two
+ * start-up modes are transient (house style, cf. runner-kill-escalation's
+ * spawn-refusal retry) and retried; a run that is UP but never writes its pid
+ * files is not retried (the single-flight slot would wedge a second stream).
+ */
 async function startRun(signal) {
-  const res = await fetch(`${baseUrl}/api/stream/batch`, { signal });
-  const reader = res.body.getReader();
-  const dec = new TextDecoder();
-  let buf = '';
-  while (!buf.includes('started')) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += dec.decode(value, { stream: true });
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const res = await fetch(`${baseUrl}/api/stream/batch`, { signal });
+    if (res.ok) {
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let endedEarly = false;
+      while (!buf.includes('started')) {
+        const { value, done } = await reader.read();
+        if (done) { endedEarly = true; break; }
+        buf += dec.decode(value, { stream: true });
+      }
+      if (!endedEarly) {
+        const ready = await waitFor(
+          () => existsSync(resolve(ROOT, 'worker.pid')) && existsSync(resolve(ROOT, 'runner.pid')),
+          READY_MS,
+        );
+        if (!ready) throw new Error(`runner is up but never wrote worker.pid/runner.pid within ${READY_MS / 1000} s`);
+        return { reader, dec, buf };
+      }
+      lastErr = new Error(`batch stream ended before 'started': ${buf.slice(-200)}`);
+    } else {
+      lastErr = new Error(`batch SSE refused: HTTP ${res.status}`);
+    }
+    if (attempt < 3) await new Promise((r) => setTimeout(r, 250));
   }
-  await waitFor(() => existsSync(resolve(ROOT, 'worker.pid')) && existsSync(resolve(ROOT, 'runner.pid')));
-  return { reader, dec, buf };
+  throw lastErr;
 }
 
 test('client disconnect kills the runner AND its workers (group SIGTERM → SIGKILL)', { skip: !posix }, async () => {
