@@ -578,7 +578,7 @@ async function main() {
           log('  gates green (exit 0)');
 
           log(`-- round ${round + 1}: review`);
-          const diff = await sh(`git diff origin/main...HEAD`);
+          const diff = await sh(`git diff origin/main HEAD`);
           const rev = await worker('reviewer', {
             IDENTIFIER: issue.identifier, TITLE: issue.title,
             DESCRIPTION: '(the executor fetched the issue body; judge the diff below)',
@@ -617,7 +617,7 @@ async function main() {
 
         // ---- document (артист)
         log('-- documenter');
-        const stat = await sh(`git diff --stat origin/main...HEAD`);
+        const stat = await sh(`git diff --stat origin/main HEAD`);
         const doc = await worker('documenter', {
           IDENTIFIER: issue.identifier, TITLE: issue.title,
           DEV_SUMMARY: devSummary || '(no summary)', DIFF_STAT: short(stat.out, 1200),

@@ -552,3 +552,15 @@ test('orchestrator source: the round salvage consults origin before resetting th
   assert.ok(src.includes('git rev-list --count origin/main..$originRef'), '…count what origin carries');
   assert.ok(src.includes('git branch -f ${branch} ${originRef}'), '…restore the origin branch locally before the -B reset');
 });
+
+// The review/documenter diffs use two-dot (direct A→B): after the integrator merges
+// origin/main into a salvaged branch, the three-dot form (merge-base→HEAD) collapses to
+// EMPTY — the reviewer received an empty <DIFF> and the documenter an empty stat
+// (CAR-287 round 3, found live). Two-dot keeps showing exactly the branch's changes.
+test('orchestrator source: the review and documenter diffs are two-dot', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(!src.includes('git diff origin/main...HEAD'), 'three-dot review diff must not return');
+  assert.ok(!src.includes('git diff --stat origin/main...HEAD'), 'three-dot doc stat must not return');
+  assert.ok(src.includes('git diff origin/main HEAD'), 'two-dot review diff present');
+  assert.ok(src.includes('git diff --stat origin/main HEAD'), 'two-dot doc stat present');
+});
