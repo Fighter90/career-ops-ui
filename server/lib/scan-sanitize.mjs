@@ -37,9 +37,12 @@ export function normalizeScanUrl(value) {
 /**
  * The first token, but only when it parses as an absolute http(s) URL —
  * otherwise '' (parent #7591). A board that lists a `javascript:` href, a
- * `file:` link, a placeholder or free text has no posting URL: the scan
- * history carries an empty url cell, which every reader (requiring http(s)
- * on the cell) skips silently, instead of a value that could act as one.
+ * `file:` link, a placeholder or free text has no posting URL: the history
+ * writers use '' as the sentinel and give the offer NO row at all (an
+ * empty-cell row would be invisible to the seen-set read — every reader
+ * requires http(s) on the cell — and re-append the junk on every scan),
+ * and that same reader convention keeps a legacy or hand-written
+ * empty-cell row inert on read.
  */
 export function safePostingUrl(value) {
   const token = normalizeScanUrl(value);

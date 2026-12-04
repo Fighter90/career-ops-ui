@@ -42,8 +42,10 @@ test('sanitizeTsvField: formula-injection prefixes are neutralized', () => {
 
 // Parent #7591 — the scan-history URL cell carries only a posting URL. A board
 // that lists a `javascript:` href, a `file:` link, a placeholder or free text
-// must never become a history row's URL: the parent writes an empty cell, and
-// every reader (which requires http(s) on the cell) skips the row silently.
+// must never become a history row's URL: '' is the sentinel the writers filter
+// on (both give such an offer NO row at all — an empty-cell row would pin
+// nothing and re-append on every scan), and every reader (which requires
+// http(s) on the cell) would skip such a row silently if one ever existed.
 test('safePostingUrl: keeps http(s) and refuses every other scheme (parent #7591)', () => {
   assert.equal(safePostingUrl('https://boards.example/jobs/1'), 'https://boards.example/jobs/1');
   assert.equal(safePostingUrl('  http://boards.example/jobs/2  '), 'http://boards.example/jobs/2');
