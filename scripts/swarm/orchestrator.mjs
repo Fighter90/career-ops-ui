@@ -560,7 +560,15 @@ async function main() {
           if (devStatus !== 'done') break;
 
           log('-- tester: deterministic gates (npm run test:ci)');
-          const gates = await sh('npm run test:ci', { timeoutMs: 30 * 60_000 });
+          // The budget covers a FULL suite under load, not the idle best case. The
+          // suite has grown past ~8800 tests (one wave alone added ~1400), and a run
+          // crawling under machine load crosses a tight cap and is SIGKILLed
+          // mid-stream — a log cut with no summary that reads as a phantom test
+          // failure (the CAR-331 repair: the gate log ended at test 1593 of ~8815
+          // with no run summary, while every test of the named file passes in
+          // isolation). The verdict is still the exit code — a red test fails the
+          // gate exactly as before; only the false kill of a green-but-slow run goes.
+          const gates = await sh('npm run test:ci', { timeoutMs: 60 * 60_000 });
           gatesOutput = `${gates.all || ''}\n${gates.tail || ''}`;
           // v1.7: the gate verdict is the EXIT CODE. node --test exits non-zero on any
           // failure regardless of the reporter format (TAP prints "# pass N", the spec
