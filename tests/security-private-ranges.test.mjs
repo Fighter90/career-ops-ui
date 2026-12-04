@@ -28,6 +28,9 @@ const PRIVATE = [
   '64:ff9b::c0a8:101',     // → 192.168.1.1
   '64:ff9b:0:0:0:0:7f00:1' // fully expanded
   ,
+  // CAR-286 (#7367) — the whole of 64:ff9b::/16 is translation-only space,
+  // refused without unwrapping: even a public embedded IPv4 is refused.
+  '64:ff9b::c000:201',
   // 6to4 — embedded IPv4 in hextets 2-3
   '2002:7f00:1::',         // → 127.0.0.1
   '2002:7f00::',           // → 127.0.0.0 (trailing hextet omitted)
@@ -40,14 +43,17 @@ const PRIVATE = [
   '240.0.0.1',
   '250.100.5.5',
   '255.255.255.255',
+  // Multicast (224/4) — CAR-286 (#7367) closed the last divergence here
+  '224.0.0.1',
+  '239.255.255.250',
 ];
 
 const PUBLIC = [
-  '64:ff9b::c000:201',  // NAT64 wrapping 192.0.2.1 (TEST-NET-1) — still public
-  '2002:c000:201::',    // 6to4 wrapping 192.0.2.1
+  // 6to4 judged by its embedded IPv4 (a public host stays public) — CAR-286:
+  // only NAT64 is refused wholesale, a 6to4 tunnel keeps working
+  '2002:c000:201::',    // 6to4 wrapping 192.0.2.1 (TEST-NET-1)
   '2002:0808:808::',    // 6to4 wrapping 8.8.8.8
   '198.17.255.255',     // just below the benchmark block
-  '239.255.255.250',    // multicast 224/4 — not in this fix's scope, stays as-is
   '8.8.8.8',
   '203.0.113.5',
 ];

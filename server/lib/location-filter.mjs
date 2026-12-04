@@ -22,6 +22,13 @@
  *   - All matches: case-insensitive substring — EXCEPT a two-uppercase-letter
  *     entry ("IN", "DE"): an ISO country code matches case-sensitively as a
  *     whole word against the original-case location (CAR-256, #6616).
+ *   - EXCEPT an entry spelled "DC" / "D.C." (any case): it matches EITHER
+ *     spelling of Washington, DC as a whole word ("DC", "D.C.", …) instead of
+ *     the plain substring, which never matched "D.C." (parent #7296).
+ *   - EXCEPT a bare "Washington" entry in `allow` / `always_allow`: it matches
+ *     the STATE, so the city of Washington, DC is read out of the location
+ *     string first — "Seattle, Washington" passes and "Washington, DC" does
+ *     not (parent #7296). `block` / `block_hard` keep matching both.
  */
 
 import { isCountryKeyword } from './sources/_country.mjs';
@@ -184,15 +191,46 @@ export function compileKeywordList(arr, compiler = compileKeyword) {
  * entry is judged on its own spelling, so ['IN', 'in'] compiles one
  * case-sensitive code and one case-insensitive word.
  *
+ * Parent #7296 — a "DC"/"D.C." entry (any case) compiles to the parent's
+ * DC_LOCATION_RE, matching either spelling of Washington, DC as a whole word:
+ * as an ISO-code entry "DC" never matched "D.C." and as a lowercase substring
+ * it never matched either. In `allow` / `always_allow` a bare "Washington"
+ * entry matches the STATE only (`stateNameSkipsDc`): the city of Washington,
+ * DC is rewritten to "district of columbia" before the substring test, so
+ * "Washington, DC" no longer passes through the state name while
+ * "Seattle, Washington" keeps matching. `block` / `block_hard` never skip —
+ * a block written as "Washington" cannot get weaker.
+ *
  * web-ui keeps its substring idiom for non-ISO entries (the parent's
  * word-boundary location compiler stays a documented no-port), so the ONLY
- * whole-word matcher here is the ISO-code one — where substring matching is
- * actively wrong.
+ * whole-word matchers here are the ISO-code one and the DC one — where
+ * substring matching is actively wrong.
  * @param {string} entry raw, untrimmed config entry
+ * @param {{ stateNameSkipsDc?: boolean }} [opts]
  * @returns {(lower: string, original: string) => boolean}
  */
-export function compileLocationEntry(entry) {
+// The city part of Washington, DC is the name of a US state (#7296). Two
+// consequences, parent verbatim:
+//   - an entry spelled DC or D.C. (any case) matches either spelling, in
+//     every tier — as an ISO code "DC" never matched "D.C.".
+//   - in `allow` / `always_allow` (not in `block*`) the state name
+//     "Washington" no longer matches the city of Washington, DC, so
+//     "Seattle, Washington" passes and "Washington, DC" does not, while
+//     "Seattle, Washington; Washington, DC" still passes on its Seattle
+//     part. The abbreviation "WA" is not read as the state, so list "WA"
+//     separately to admit "Seattle, WA".
+const DC_TOKEN = String.raw`d\.?\s?c(?:\.|(?![\p{L}\p{M}\p{N}]))`;
+const DC_ENTRY_RE = /^d\.?\s?c\.?$/i;
+const DC_LOCATION_RE = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${DC_TOKEN}`, 'u');
+const DC_CITY_RE = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])washington\\s*[,(\\-\u2013\u2014]?\\s*(?:district of columbia|${DC_TOKEN})`, 'gu');
+const withoutDcCity = (lower) => lower.replace(DC_CITY_RE, 'district of columbia');
+
+export function compileLocationEntry(entry, { stateNameSkipsDc = false } = {}) {
   const trimmed = entry.trim();
+  if (DC_ENTRY_RE.test(trimmed)) return (lower) => DC_LOCATION_RE.test(lower);
+  if (stateNameSkipsDc && trimmed.toLowerCase() === 'washington') {
+    return (lower) => withoutDcCity(lower).includes('washington');
+  }
   if (!/^[A-Z]{2}$/.test(trimmed)) {
     const k = trimmed.toLowerCase();
     return (lower) => lower.includes(k);
@@ -297,9 +335,12 @@ export function buildLocationFilter(locationFilter) {
   // case-sensitively as a whole word against the ORIGINAL-case location while
   // every other spelling keeps the lowercased substring behavior. The
   // lowercased keyword lists below stay for the country-only worldwide check.
-  const match = (list) => cleanStringList(list).map(compileLocationEntry);
+  const match = (list, opts) => cleanStringList(list).map((entry) => compileLocationEntry(entry, opts));
   const allowKeywords = cleanStringList(locationFilter.allow).map((k) => k.toLowerCase());
-  const allow = match(locationFilter.allow);
+  // #7296 — in allow / always_allow a bare "Washington" names the STATE: the
+  // city of Washington, DC is read out before the substring test. block /
+  // block_hard compile without the skip, so a block cannot get weaker.
+  const allow = match(locationFilter.allow, { stateNameSkipsDc: true });
   const block = match(locationFilter.block);
   // v1.248.1 (CAR-60) — the parent's tier model (scan.mjs #652/#4549):
   //   block_hard match → reject (the only tier always_allow cannot override)
@@ -307,7 +348,7 @@ export function buildLocationFilter(locationFilter) {
   //   block match → reject
   //   allow empty → pass; non-empty → ≥ 1 match
   const alwaysAllowKeywords = cleanStringList(locationFilter.always_allow).map((k) => k.toLowerCase());
-  const alwaysAllow = match(locationFilter.always_allow);
+  const alwaysAllow = match(locationFilter.always_allow, { stateNameSkipsDc: true });
   const blockHard = match(locationFilter.block_hard);
   const strict = locationFilter.strict === true && (allow.length > 0 || block.length > 0 || blockHard.length > 0);
   // #6413 / parent #6553 — the worldwide-label fallback. Only when the user

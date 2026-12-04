@@ -11,6 +11,13 @@
  * Response: `{ items: [...], page, pageSize, totalItems, totalPages }`, each item
  *   `{ id, name, url, department: { name }, locations: [{ name, ... }], language }`.
  *
+ * The API fans ONE multi-location posting out into separate items[] entries
+ * sharing the same id and url (parent #7478); rows are folded by posting URL
+ * within a page and across pages, the siblings' locations unioned
+ * (case-insensitive, feed order) into one row's `location`, with the country
+ * appended to the formatted place names. `rawCount` stays the page's raw row
+ * count, so pagination is unchanged.
+ *
  * pageSize 1000 (the client's own cap) returns any realistic board in one
  * request; the walk still paginates for the rare larger tenant, bounded by its
  * own page ceiling (`max_pages`, never the source's `totalPages` alone).
@@ -105,8 +112,39 @@ function toIsoDate(value) {
 // "Distributed Systems Engineer", a role with no remote signal at all.
 const REMOTE_RE = /remote|anywhere|home\s*office/i;
 
+function containsWholeWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+}
+
 /**
- * Normalize one raw v2 board item into the 12-field web-ui job shape.
+ * Parent #7478 parity: one `locations[]` entry formats to `name` with the
+ * country appended only when the name does not already say it whole-word
+ * (Rippling emits `name` as "New York, NY" / "Remote, US" and the country
+ * separately), else `city, state, country` when there is no name at all.
+ * A REMOTE workplaceType appends ", Remote" unless the text already says so.
+ * @param {any} l
+ * @returns {string}
+ */
+function formatLocation(l) {
+  if (!l || typeof l !== 'object') return '';
+  const name = typeof l.name === 'string' ? l.name.trim() : '';
+  const country = typeof l.country === 'string' ? l.country.trim() : '';
+  const assembled = [l.city, l.state, country]
+    .map((v) => (typeof v === 'string' ? v.trim() : ''))
+    .filter(Boolean)
+    .join(', ');
+  const base = name
+    ? (country && !containsWholeWord(name, country) ? `${name}, ${country}` : name)
+    : assembled;
+  const remote = typeof l.workplaceType === 'string' && l.workplaceType.trim().toUpperCase() === 'REMOTE';
+  return remote && !containsWholeWord(base, 'remote') ? (base ? `${base}, Remote` : 'Remote') : base;
+}
+
+/**
+ * Normalize one raw v2 board item into the web-ui job row sans location:
+ * `location` / `isRemote` / `workplaceType` are filled by
+ * `finalizeRipplingJobs` from the URL-folded location union (parent #7478).
  * Postings without a title, or whose url is not an absolute https URL on
  * ats.rippling.com (Rippling always serves postings there), are dropped.
  * @param {any} j raw posting object
@@ -127,15 +165,6 @@ function normalize(j, companyName) {
   }
   if (!url) return null;
 
-  // Location: every `locations[].name`, joined (a posting can list several places).
-  const locs = Array.isArray(j?.locations) ? j.locations : [];
-  const location = locs
-    .map((l) => (l && typeof l.name === 'string' ? l.name.trim() : ''))
-    .filter(Boolean)
-    .join(' · ');
-
-  const isRemote = REMOTE_RE.test(location) || REMOTE_RE.test(title);
-
   const company =
     typeof j?.company === 'string' && j.company.trim() ? j.company.trim() : companyName;
 
@@ -149,15 +178,68 @@ function normalize(j, companyName) {
     title,
     url,
     company,
-    location,
-    isRemote,
-    workplaceType: isRemote ? 'Remote' : 'Onsite',
     salary: '',
     date,
     snippet: '',
     relocates: false,
     source: 'rippling',
   };
+}
+
+/**
+ * Fold one page's raw items into `byUrl` (parent #7478): the v2 board API fans
+ * ONE multi-location posting out into separate items[] entries sharing the
+ * same id and url — one row per item would emit duplicate postings. Rows are
+ * keyed by the validated posting URL (within this page AND, via the same map,
+ * across pages in fetchRippling); sibling locations union case-insensitively
+ * in feed order. Returns the page's RAW row count (json.items.length) so
+ * pagination is unchanged by the fold.
+ * @param {any} json
+ * @param {string} companyName
+ * @param {Map<string, { job: object, locs: string[], seenLocs: Set<string> }>} byUrl
+ * @returns {number}
+ */
+function parseRipplingPageInto(json, companyName, byUrl) {
+  if (!json || typeof json !== 'object' || !Array.isArray(json.items)) {
+    const got = json && typeof json === 'object' ? Object.keys(json).join(', ') : typeof json;
+    throw new Error(`rippling: unexpected response — expected items[], got: [${got}]`);
+  }
+  for (const j of json.items) {
+    const row = normalize(j, companyName);
+    if (!row) continue;
+    let entry = byUrl.get(row.url);
+    if (!entry) {
+      entry = { job: row, locs: [], seenLocs: new Set() };
+      byUrl.set(row.url, entry);
+    }
+    const locs = Array.isArray(j?.locations) ? j.locations.map(formatLocation).filter(Boolean) : [];
+    for (const loc of locs) {
+      const key = loc.toLowerCase();
+      if (!entry.seenLocs.has(key)) {
+        entry.seenLocs.add(key);
+        entry.locs.push(loc);
+      }
+    }
+  }
+  return json.items.length;
+}
+
+/**
+ * Materialize the folded rows: the location union joined with ` · `, and the
+ * remote flags recomputed from the merged text (the `, Remote` suffix carried
+ * by REMOTE workplaceType entries makes REMOTE_RE see them).
+ * @param {Map<string, { job: object, locs: string[], seenLocs: Set<string> }>} byUrl
+ * @returns {object[]}
+ */
+function finalizeRipplingJobs(byUrl) {
+  const jobs = [];
+  for (const { job, locs } of byUrl.values()) {
+    job.location = locs.join(' · ');
+    job.isRemote = REMOTE_RE.test(job.location) || REMOTE_RE.test(job.title);
+    job.workplaceType = job.isRemote ? 'Remote' : 'Onsite';
+    jobs.push(job);
+  }
+  return jobs;
 }
 
 /**
@@ -169,12 +251,9 @@ function normalize(j, companyName) {
  * @returns {{ jobs: object[], rawCount: number }}
  */
 export function parseRipplingPage(json, companyName) {
-  if (!json || typeof json !== 'object' || !Array.isArray(json.items)) {
-    const got = json && typeof json === 'object' ? Object.keys(json).join(', ') : typeof json;
-    throw new Error(`rippling: unexpected response — expected items[], got: [${got}]`);
-  }
-  const jobs = json.items.map((j) => normalize(j, companyName)).filter(Boolean);
-  return { jobs, rawCount: json.items.length };
+  const byUrl = new Map();
+  const rawCount = parseRipplingPageInto(json, companyName, byUrl);
+  return { jobs: finalizeRipplingJobs(byUrl), rawCount };
 }
 
 /** Resolve the page cap: a positive integer `max_pages` on the entry, capped. */
@@ -189,6 +268,10 @@ function resolveMaxPages(company) {
  * (the source's raw row count < PAGE_SIZE) or the page ceiling. A failure on
  * page 0 throws (a dead board must read as a failure); a later page's failure
  * keeps what was collected. `opts.maxPages` (health probe) caps the walk too.
+ * Rows are folded by posting URL across the whole walk (parent #7478): the
+ * board API fans one multi-location posting out into separate items[] entries
+ * sharing the same id and url, which collapse into one row whose location is
+ * the case-insensitive union of the siblings' formatted locations.
  *
  * @param {string} endpoint  `https://ats.rippling.com/api/v2/board/<slug>/jobs?page=0&pageSize=1000`
  * @param {{ fetchImpl?: typeof fetch, signal?: AbortSignal, company?: any,
@@ -214,7 +297,7 @@ export async function fetchRippling(endpoint, opts = {}) {
   const pagesToFetch = Math.min(maxPages, probeCap);
   const interPageDelayMs = opts.interPageDelayMs ?? INTER_PAGE_DELAY_MS;
 
-  const jobs = [];
+  const byUrl = new Map();
   let page = 0;
   let stoppedOnError = false;
   for (; page < pagesToFetch; page++) {
@@ -222,11 +305,10 @@ export async function fetchRippling(endpoint, opts = {}) {
     const url = buildRipplingEndpoint(slug, page);
     assertRipplingApiUrl(url);
 
-    // Parse lives INSIDE the try: a wrong-shape 200 (parseRipplingPage
+    // Parse lives INSIDE the try: a wrong-shape 200 (parseRipplingPageInto
     // throws) is a page failure like any other. On page 0 it throws (dead
     // board reads as failure); on a later page the partials already
     // collected survive — a shape blip on page N must not discard page 1.
-    let pageJobs;
     let rawCount;
     try {
       const json = await fetchJsonWithRetry(fetchImpl, url, {
@@ -236,19 +318,20 @@ export async function fetchRippling(endpoint, opts = {}) {
         retries: RETRIES,
         ...(opts.retryDelayMs !== undefined ? { retryDelayMs: opts.retryDelayMs } : {}),
       });
-      ({ jobs: pageJobs, rawCount } = parseRipplingPage(json, companyName));
+      rawCount = parseRipplingPageInto(json, companyName, byUrl);
     } catch (err) {
       if (page === 0) throw err;
-      console.error(`  ⚠ rippling: ${companyName} truncated at page ${page + 1} of ${pagesToFetch} (${jobs.length} jobs): ${err.message}`);
+      console.error(`  ⚠ rippling: ${companyName} truncated at page ${page + 1} of ${pagesToFetch} (${byUrl.size} jobs): ${err.message}`);
       stoppedOnError = true;
       break;
     }
 
-    jobs.push(...pageJobs);
     // Natural end — break WITHOUT incrementing, so a short page that is also
     // the last allowed page is not misreported as a cap stop below.
     if (rawCount < PAGE_SIZE) break;
   }
+
+  const jobs = finalizeRipplingJobs(byUrl);
 
   // Only a healthy walk that exhausted its OWN max_pages budget is a cap stop —
   // never a probe cap and never a fetch-error stop.

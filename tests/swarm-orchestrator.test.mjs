@@ -7,10 +7,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -258,6 +258,11 @@ test('orchestrator source: the repo-state record carries the chain and the evals
   assert.ok(evals !== -1, 'the repo-state evals run on the release commit');
   assert.ok(evals < push, '…and before the commit is pushed to main');
   assert.ok(src.includes('release evals are red'), 'a red grade must stop the release before the push');
+  // The gitignored site mirrors carry the PREVIOUS version until the site's own sync
+  // regenerates them (its prebuild hook): read before that, the site-build-after-fanout
+  // grader is a false red on every checkout that ever built the site (v1.271.19).
+  const sync = src.indexOf('node scripts/sync-assets.mjs');
+  assert.ok(sync !== -1 && sync < evals, 'the site mirrors are regenerated before the evals read them');
 });
 
 // The false-Done guard on the salvage path: an "already merged" verdict
@@ -360,25 +365,122 @@ test('orchestrator source: the release manager rotates the READMEs into the rele
 // on the machine), `package-lock.json` kept its version bump uncommitted, and the tag,
 // publish and remote-QA steps ran on unchecked exit codes. ──
 
-test('prGateCommand: waits for the checks to register, then requires a pass', () => {
-  const cmd = prGateCommand('654', { attempts: 12, sleepSec: 5 });
-  assert.match(cmd, /statusCheckRollup/, 'must first wait until the PR has checks');
-  assert.match(cmd, /seq 1 12/, 'bounded number of attempts');
-  assert.match(cmd, /sleep 5/);
-  assert.match(cmd, /exit 1/, 'a PR that never gets checks fails the gate');
-  assert.match(cmd, /gh pr checks 654 --watch --interval 20 --fail-fast/, 'then watches to the end with a real gh flag');
-  assert.doesNotMatch(cmd, /--require-passing/, 'gh 2.98 has no --require-passing flag');
-  assert.match(cmd, /--json bucket/, 'the verdict is re-read from the JSON buckets');
-  assert.match(cmd, /bucket == "pending"/, 'a still-pending check is not a pass');
-  assert.match(cmd, /a non-passing|check\(s\) not passing/, 'the failure branch names what failed');
-  assert.match(cmd.split('if [')[1], /exit 1/, 'a non-passing bucket set fails the gate');
-  assert.match(cmd, /all checks passed/, 'only a clean bucket set reaches the success line');
-  assert.match(cmd, /--fail-fast \|\| true\nbad=\$\(gh pr checks/, 'the watch result is superseded by the authoritative bucket read');
+// ── prGateCommand — behavioural, on a scripted `gh`. CAR-284 (PR #662): `gh pr checks
+// --watch` left its loop on one failed refresh (gh breaks out on ANY populateStatusChecks
+// error and exits non-zero), the `|| true` swallowed that, and the bucket read right
+// after saw a queued job — "Unit + integration (node 18) pending" — and failed the gate.
+// The PR was green all along; the train stood still until the morning. The gate now
+// POLLS the authoritative buckets until they settle. ──
+const GH_STUB = `#!/bin/bash
+# scripted gh. \`pr view\` answers the number of registered checks (3, or 0 when the
+# script's first line is NOVIEW). Every \`pr checks --json bucket --jq …\` call takes the
+# next script line — "failed<TAB>pending" counts, or ERROR for a failed read — and
+# prints it; the name listing prints one failed check as gh's --jq would. Calls are logged.
+echo "$1 $2 $5" >> "$GH_STUB_CALLS"
+if [ "$1 $2" = "pr view" ]; then [ "$(head -n 1 "$GH_STUB_SCRIPT" 2>/dev/null)" = "NOVIEW" ] && exit 0; echo 3; exit 0; fi
+if [ "$5" = "bucket,name" ]; then echo "  fail  unit"; exit 0; fi
+line=$(head -n 1 "$GH_STUB_SCRIPT"); tail -n +2 "$GH_STUB_SCRIPT" > "$GH_STUB_SCRIPT.tmp"; mv "$GH_STUB_SCRIPT.tmp" "$GH_STUB_SCRIPT"
+[ "$line" != "ERROR" ] || { echo "HTTP 502: bad gateway" >&2; exit 1; }
+printf '%s\\t%s\\n' "\${line%% *}" "\${line##* }"
+`;
+function runGate(script, opts = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'pr-gate-'));
+  mkdirSync(join(dir, 'bin'));
+  writeFileSync(join(dir, 'bin', 'gh'), GH_STUB, { mode: 0o755 });
+  writeFileSync(join(dir, 'script'), script.map((l) => `${l}\n`).join(''));
+  const r = spawnSync('bash', ['-c', prGateCommand('654', { sleepSec: 0, pollSec: 0, ...opts })], {
+    encoding: 'utf8',
+    env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, GH_STUB_SCRIPT: join(dir, 'script'), GH_STUB_CALLS: join(dir, 'calls') },
+  });
+  const out = `${r.stdout}${r.stderr}`;
+  rmSync(dir, { recursive: true, force: true });
+  return { code: r.status, out };
+}
+
+test('prGateCommand: polls the buckets until they settle — pending then pass is a pass', () => {
+  const r = runGate(['0 2', '0 1', '0 0']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /all checks passed/);
+  assert.doesNotMatch(r.out, /still pending|a check failed/);
+});
+
+test('prGateCommand: a failed or cancelled check fails the gate at once and is named', () => {
+  const r = runGate(['0 1', '1 1']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /unit/, r.out);
+});
+
+test('prGateCommand: a failed read of the checks is retried, never read as a failure', () => {
+  const r = runGate(['0 1', 'ERROR', '0 1', 'ERROR', 'ERROR', 'ERROR', '0 0']); // four in a row, then clean
+  assert.equal(r.code, 0, r.out);
+});
+
+test('prGateCommand: checks that cannot be read five times in a row fail the gate', () => {
+  const r = runGate(['ERROR', 'ERROR', 'ERROR', 'ERROR', 'ERROR']);
+  assert.equal(r.code, 1);
+  assert.match(r.out, /could not be read/);
+});
+
+test('prGateCommand: still pending past the limit fails the gate instead of waiting forever', () => {
+  const r = runGate(['0 1', '0 1', '0 1'], { maxSec: 0 });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /still pending/);
+});
+
+test('prGateCommand: a PR that never registers checks fails the gate', () => {
+  const r = runGate(['NOVIEW'], { attempts: 2 });
+  assert.equal(r.code, 1);
+  assert.match(r.out, /no checks were registered/);
+});
+
+test('prGateCommand: `gh pr checks --watch` is not what the verdict rests on', () => {
+  assert.doesNotMatch(prGateCommand('654'), /--watch/, 'the watch loop exits on any refresh error; the buckets are polled instead');
+  assert.doesNotMatch(prGateCommand('654'), /--require-passing/, 'gh 2.98 has no --require-passing flag');
 });
 
 test('prGateCommand: a PR reference is charset-validated before it reaches the shell', () => {
   assert.throws(() => prGateCommand('654; rm -rf /'), /PR number/);
   assert.throws(() => prGateCommand(''), /PR number/);
+});
+
+// resolvePrUrl — the PR the release manager gates and merges. A cycle that died after
+// opening its PR (CAR-284's gate misread a queued job) must be able to run again on the
+// same branch: `gh pr create` then fails with "already exists", and the PR that exists
+// is the one to continue with — its CI is already there.
+test('resolvePrUrl: the PR gh created, else the one the branch already has, else nothing', () => {
+  const url = 'https://github.com/Fighter90/career-ops-ui/pull/662';
+  assert.equal(resolvePrUrl(`remote: \nremote: Create a pull request for 'swarm/car-284' by visiting: https://github.com/Fighter90/career-ops-ui/compare/swarm/car-284?expand=1\n${url}\n`, null), url);
+  assert.equal(resolvePrUrl('gh: a pull request for branch "swarm/car-284" already exists', `${url}\n`), url);
+  assert.equal(resolvePrUrl('gh: already exists', 'not a url'), null, 'anything but a GitHub pull URL is no PR');
+  assert.equal(resolvePrUrl('', ''), null);
+});
+
+// priorVerification — the note a parallel verification round leaves for the executor
+// (.task-board/verified-<IDENTIFIER>.md). The executor's round on a pre-developed branch
+// is the dearest part of a cycle (≈60 model turns, ~25 minutes); under the plan's 5-hour
+// quota it is paid for twice when the same verification was already done in parallel.
+test('priorVerification: the note left for the executor, or nothing', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'prior-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  assert.equal(priorVerification(dir, 'CAR-291'), '', 'no note → nothing');
+  writeFileSync(join(dir, 'verified-CAR-291.md'), '  verified E1–E4 against the parent; added 5 red-on-base tests (491d5634)  \n');
+  assert.equal(priorVerification(dir, 'CAR-291'), 'verified E1–E4 against the parent; added 5 red-on-base tests (491d5634)');
+  assert.equal(priorVerification(dir, '../CAR-291'), '', 'an identifier is never a path');
+  assert.equal(priorVerification(dir, 'CAR-292'), '', 'another issue\'s note is never read');
+  writeFileSync(join(dir, 'verified-CAR-293.md'), 'x'.repeat(5000));
+  assert.equal(priorVerification(dir, 'CAR-293').length, 1500, 'bounded');
+});
+
+test('orchestrator source: the executor round reads the prior verification note of the branch', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('priorVerification(STATE, issue.identifier)'), 'the note is read from the swarm state dir');
+  assert.ok(src.includes('PRIOR VERIFICATION OF THIS BRANCH'), 'and handed to the executor');
+});
+
+test('orchestrator source: a branch that already has a PR continues with that PR', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('resolvePrUrl('), 'the PR URL is resolved through resolvePrUrl()');
+  assert.ok(src.includes('gh pr view ${branch} --json url'), 'the existing PR of the branch is looked up when create prints no URL');
 });
 
 test('runForShaCommand: names the run of exactly this commit, or fails', () => {
@@ -426,4 +528,39 @@ test('orchestrator source: a red main CI, a failed tag push or a non-green remot
   assert.ok(src.includes('tag push failed'), 'an existing tag is an error, not a reused release');
   assert.ok(src.includes('jobsAllGreen('), 'the remote-QA verdict is asserted, not just logged');
   assert.ok(src.includes('remote QA is not green'), 'a failed prod QA is an error');
+});
+
+// The reviewer's diff. The template SAYS "the diff is provided below between <DIFF>
+// tags" — but carried no {{DIFF}} placeholder, so the orchestrator's DIFF variable was
+// substituted into nothing and every reviewer in every cycle judged the issue text
+// without ever seeing a line of the diff (found live: two RETURNs that complain
+// "no diff was included", and ACCEPTs that could not have been diff-based).
+test('orchestrator source: the reviewer template actually embeds the diff', () => {
+  const tpl = readFileSync(new URL('../scripts/swarm/roles/reviewer.md', import.meta.url), 'utf8');
+  assert.match(tpl, /<DIFF>\s*\n\{\{DIFF\}\}\s*\n<\/DIFF>/, 'the template must embed {{DIFF}} inside the <DIFF> tags');
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.match(src, /DIFF: `<DIFF>\\n\$\{diff\.all/, 'the orchestrator must pass the diff into the template');
+});
+
+// The salvage must consult ORIGIN, not only the local branch. The task branch is pushed
+// at release time (git push -u origin swarm/car-N) and an interrupted cycle's work then
+// exists ONLY there — a local-only salvage check returned 0 and `checkout -B` reset the
+// branch over six finished commits (CAR-287, found live twice in one morning).
+test('orchestrator source: the round salvage consults origin before resetting the branch', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes('ls-remote --exit-code --heads origin ${branch}'), 'the salvage must ask origin for the task branch');
+  assert.ok(src.includes('git rev-list --count origin/main..$originRef'), '…count what origin carries');
+  assert.ok(src.includes('git branch -f ${branch} ${originRef}'), '…restore the origin branch locally before the -B reset');
+});
+
+// The review/documenter diffs use two-dot (direct A→B): after the integrator merges
+// origin/main into a salvaged branch, the three-dot form (merge-base→HEAD) collapses to
+// EMPTY — the reviewer received an empty <DIFF> and the documenter an empty stat
+// (CAR-287 round 3, found live). Two-dot keeps showing exactly the branch's changes.
+test('orchestrator source: the review and documenter diffs are two-dot', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(!src.includes('git diff origin/main...HEAD'), 'three-dot review diff must not return');
+  assert.ok(!src.includes('git diff --stat origin/main...HEAD'), 'three-dot doc stat must not return');
+  assert.ok(src.includes('git diff origin/main HEAD'), 'two-dot review diff present');
+  assert.ok(src.includes('git diff --stat origin/main HEAD'), 'two-dot doc stat present');
 });
