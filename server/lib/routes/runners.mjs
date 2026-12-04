@@ -151,6 +151,10 @@ export function findCaptureByReport(jdsDir, num, statFn = statSync) {
   const wanted = String(num);
   const matches = readdirSync(jdsDir)
     .filter((f) => {
+      // #7862 (parent parity) — a name opening with a capture date
+      // (`2026-11-27_company_role_hash.pdf`, archive-posting.mjs without
+      // --report) carries no report number: its YEAR must not read as one.
+      if (/^\d{4}-\d{2}-\d{2}_/.test(f)) return false;
       const m = f.match(/^(\d+)-/);
       return m && String(parseInt(m[1], 10)) === wanted;
     })

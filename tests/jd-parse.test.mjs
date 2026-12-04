@@ -26,6 +26,7 @@ const {
   fromEmbeddedDescription,
   jdFromPageHtml,
   pageTitle,
+  stripMarkup,
 } = await import('../server/lib/jd-parse.mjs');
 
 const BODY = '&lt;div&gt;&lt;p&gt;Own the Kubernetes platform, the CI/CD pipelines and the observability stack across AWS and Terraform. '.repeat(3)
@@ -137,6 +138,26 @@ test('jdFromPageHtml: a description below the word floor is a stub, not a JD', (
   const tiny = wrap(JSON.stringify(posting({ description: 'Apply now.' })));
   assert.equal(jdFromPageHtml(tiny), null);
   assert.ok(MIN_PAGE_JD_WORDS >= 40 && MIN_PAGE_JD_WORDS <= 200, 'the floor stays in the documented band');
+});
+
+// CAR-285 (parent #7385) — embeddedDescriptionCount() stripped each embedded
+// description with the /<[^>]+>/g shortcut: on a value of unclosed `<` every
+// opener rescanned the rest of the string (40 000 of them took seconds, on a
+// page the auto-pipeline had already downloaded).
+test('jdFromPageHtml: an embedded description of unclosed "<" is stripped in linear time', () => {
+  const html = `<script>window.__appData = {"posting":{"jobDescriptionHtml":"${'<'.repeat(40_000)}"}};</script>`;
+  // A quadratic strip is slow on every run; a loaded runner stalls one run at
+  // random — so the fastest of up to three is what the bound is checked against.
+  let fastest = Infinity;
+  let out;
+  for (let i = 0; i < 3 && fastest >= 500; i++) {
+    const t0 = performance.now();
+    out = jdFromPageHtml(html);
+    fastest = Math.min(fastest, performance.now() - t0);
+  }
+  assert.equal(out, null, 'a run of "<" is one word, far below the posting floor');
+  assert.equal(embeddedDescriptionStrings(html).length, 1, 'the embedded value is read');
+  assert.ok(fastest < 500, `the embedded-description strip must be linear: took ${Math.round(fastest)} ms`);
 });
 
 test('embeddedDescriptionStrings: escaped JSON survives; an unterminated string stops the scan', () => {
@@ -282,4 +303,121 @@ test('jdFromPageHtml: identity checks — @id fallback, foreign host kept, stron
 test('pageTitle: a nullish page yields an empty string', () => {
   assert.equal(pageTitle(null), '');
   assert.equal(pageTitle(undefined), '');
+});
+
+// CAR-285 (parent #7384/#7385 class) — pageTitle() reads the RAW page, before
+// any strip, twice on the auto-pipeline's fetch path (the Cloudflare-title
+// refusal). Its opener was /<title\b[^>]*>/i: the same `[^>]*`-then-require-`>`
+// shape as the tag strips the routes were fixed for, so on a run of `<title`
+// openers with no `>` the matcher rescanned the rest of the page from every
+// one. Measured through POST /api/auto-pipeline: 43 000 openers (258 KB, inside
+// the route's 256 KB budget) blocked the event loop for 33 s.
+test('pageTitle: a run of unclosed "<title" openers is read in linear time', () => {
+  const page = '<title'.repeat(43_000);
+  // A quadratic read is slow on every run; a loaded runner stalls one run at
+  // random — so the fastest of up to three is what the bound is checked against.
+  let fastest = Infinity;
+  let out;
+  for (let i = 0; i < 3 && fastest >= 500; i++) {
+    const t0 = performance.now();
+    out = pageTitle(page);
+    fastest = Math.min(fastest, performance.now() - t0);
+  }
+  assert.equal(out, '', 'no ">" follows any opener → the page has no title');
+  assert.ok(fastest < 500, `pageTitle must be linear: took ${Math.round(fastest)} ms`);
+});
+
+test('pageTitle: the linear read picks the same title as the old opener did', () => {
+  // `<title\b[^>]*>` matched from the FIRST opener to the first `>` after it,
+  // whatever the openers before it were — the title text starts right there.
+  assert.equal(pageTitle(`${'<title'.repeat(1000)}<title>Real</title>`), 'Real');
+  // An opener whose `>` is the one closing a stray `</title>` leaves no title.
+  assert.equal(pageTitle(`${'<title'.repeat(10)}</title>`), '');
+  // `<titleish>` has no word boundary after "title": not an opener.
+  assert.equal(pageTitle('<titleish>x</title>'), '');
+  assert.equal(pageTitle('<title>x</titleish>'), 'x');
+});
+
+test('pageTitle: the two-step read returns what the old opener returned, on every short token string', () => {
+  // The opener the function shipped with (quadratic on purpose, so only short
+  // strings here): the read must be the same on every input, only faster.
+  const legacy = (html) => {
+    const src = String(html ?? '');
+    const open = /<title\b[^>]*>/i.exec(src);
+    if (!open) return '';
+    const from = open.index + open[0].length;
+    const close = src.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32)).indexOf('</title', from);
+    return close === -1 ? '' : src.slice(from, close).trim();
+  };
+  const tokens = ['<title', '<TITLE', '<titlex', '</title>', '>', '<', 'a', ' ', '"', '/'];
+  // Every string of 1–4 tokens: 10 + 10² + 10³ + 10⁴.
+  let strings = [''];
+  const all = [];
+  for (let len = 1; len <= 4; len++) {
+    strings = strings.flatMap((s) => tokens.map((t) => s + t));
+    all.push(...strings);
+  }
+  assert.equal(all.length, 11_110, 'the sweep ran over every short token string');
+  // A deterministic sample of longer strings: the same ones on every run.
+  let state = 5;
+  const rnd = (n) => { state = (state * 1103515245 + 12345) & 0x7fffffff; return state % n; };
+  for (let i = 0; i < 20_000; i++) {
+    let s = '';
+    const len = 1 + rnd(12);
+    for (let j = 0; j < len; j++) s += tokens[rnd(tokens.length)];
+    all.push(s);
+  }
+  for (const s of all) {
+    assert.equal(pageTitle(s), legacy(s), `differs on ${JSON.stringify(s)}`);
+  }
+});
+
+// ── parent #7186 — stripMarkup's two near-miss rules ──
+// Both rules decide what a posting looks like to the filters reading its
+// description: a custom element that opens with a known element's name used to
+// lose its text, and a script payload containing `</script…` as a PREFIX used
+// to leak the rest of the script into the JD handed to the evaluate step.
+
+const flat = (markup) => stripMarkup(markup).replace(/\s+/g, ' ').trim();
+
+test('stripMarkup: a custom element that starts with a known name keeps its text (#7186)', () => {
+  assert.equal(flat('<style-guide>deadline 2026-10-18</style-guide>after'), 'deadline 2026-10-18 after');
+  assert.equal(flat('<script-setup>x</script-setup>after'), 'x after');
+});
+
+test('stripMarkup: a script or style block ends only at a real closing tag (#7186)', () => {
+  assert.equal(flat('<script>deadline</scripture> still text</script>after'), 'after');
+  assert.equal(flat('<style>x</styled> y</STYLE >after'), 'after');
+  assert.equal(flat('<script src="x">dead</script>after'), 'after');
+});
+
+test('stripMarkup: every closer boundary character is accepted; a non-boundary rejects the candidate', () => {
+  // `</script>` (`>`), `</script/>` (`/`), `</SCRIPT >` (space), and the
+  // whitespace arms (`\t`, `\n`, `\r`, `\f`) all END the element name.
+  assert.equal(flat('<script>d</script/>after'), 'after');
+  assert.equal(flat('<script>d</script\t>after'), 'after');
+  assert.equal(flat('<script>d</script\n>after'), 'after');
+  assert.equal(flat('<script>d</script\r>after'), 'after');
+  assert.equal(flat('<script>d</script\f>after'), 'after');
+  // `</scripture>` does not close `<script>` — the payload stays payload.
+  assert.equal(flat('<script>var a = "</scripting>";</script>Visible'), 'Visible');
+});
+
+test('stripMarkup: an unclosed block drops the rest instead of leaking its payload as text', () => {
+  assert.equal(flat('<p>before</p><script>var deadline = 1;'), 'before');
+});
+
+test('stripMarkup: a closer with no ">" is not rescanned for every opener (#7186)', () => {
+  // The malformed shape: a boundary-valid `</script ` at the very end with no
+  // `>` after it. web-ui does not mirror the parent's `unclosedPayloadIsText`
+  // option, so the walk STOPS at that first unclosed block (its payload is not
+  // text) and no later opener exists to rescan the same closer — the parent's
+  // quadratic case (which `noCloser` retires under the option) cannot arise
+  // here. Pins the default reading on the parent's own input.
+  const input = '<script>'.repeat(20000) + '</script ';
+  const started = performance.now();
+  const out = stripMarkup(input);
+  const ms = performance.now() - started;
+  assert.ok(ms < 1000, `the walk stayed linear — took ${Math.round(ms)} ms`);
+  assert.ok(!/\S/.test(out), 'the openers are markup and the unclosed payload is not text');
 });

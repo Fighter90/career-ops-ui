@@ -23,8 +23,12 @@ const DEFAULT_SUSPICIOUS_DOMAINS = [
 const DEFAULT_ATS_ALLOWLIST = [
   'greenhouse.io', 'ashbyhq.com', 'lever.co', 'workday.com', 'smartrecruiters.com', 'jobvite.com',
   'myworkdayjobs.com', 'myworkdaysite.com', 'recruitee.com', 'workable.com', 'icims.com', 'taleo.net', 'applytojob.com',
-  'breezy.hr', 'jazz.co', 'bamboohr.com', 'teamtailor.com', 'comeet.co', 'personio.de', 'personio.com',
-  'solid.jobs',
+  'breezy.hr', 'jazz.co', 'bamboohr.com', 'teamtailor.com',
+  // Vendor hosts the parent allowlists (a tenant host never shares a name with
+  // the employer, so the company↔domain check would flag every posting on them).
+  'careers.hibob.com', 'hirehive.com', 'join.com', 'paylocity.com', 'recruitmentplatform.com',
+  // web-ui-only entries (boards it scans that the parent does not carry).
+  'comeet.co', 'personio.de', 'personio.com', 'solid.jobs',
 ];
 
 const PENALTIES = {

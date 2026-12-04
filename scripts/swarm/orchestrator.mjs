@@ -348,14 +348,23 @@ export function acquireLock(lock) {
   throw new Error(`another swarm instance holds the lock (.task-board/lock) — holder PID ${holder}`);
 }
 
-// prGateCommand — the PR CI gate as one shell command. Two defects found live
-// (2026-11-28, CAR-281/CAR-282): `--require-passing` does not exist in gh 2.98
-// (the gate exited 1 on "unknown flag" and the first PR was merged unchecked),
-// and a just-opened PR has no checks registered yet. The command waits until
-// the PR has checks, watches to the end, then reads the authoritative JSON
-// buckets: a fail, a cancel or a still-pending check is a failure.
-export function prGateCommand(prRef, { attempts = 30, sleepSec = 10 } = {}) {
+// prGateCommand — the PR CI gate as one shell command. It POLLS the authoritative JSON
+// buckets until they settle and never rests on `gh pr checks --watch`: gh's watch loop
+// breaks out on ANY failed refresh (a transient API error, an empty rollup for a moment)
+// and exits non-zero, and the bucket read right after saw a queued job as a failure —
+// PR #662 (CAR-284) was green all along while the train stopped on "Unit + integration
+// (node 18) pending". Earlier live defects (2026-11-28, CAR-281/CAR-282): gh 2.98 has no
+// `--require-passing` (the gate exited 1 on "unknown flag" and the first PR was merged
+// unchecked), and a just-opened PR has no checks registered yet.
+//   - a fail or a cancel settles the gate at once: a real failure is never waited out;
+//   - a still-pending check keeps it polling up to maxSec (a hung job is a failure too);
+//   - a failed read is retried, up to five times in a row;
+//   - no checks registered within the first window is a failure.
+export function prGateCommand(prRef, { attempts = 30, sleepSec = 10, pollSec = 20, maxSec = 90 * 60 } = {}) {
   if (!/^\d+$/.test(String(prRef))) throw new Error(`PR number must be digits, got "${String(prRef).slice(0, 40)}"`);
+  for (const [name, value] of Object.entries({ attempts, sleepSec, pollSec, maxSec })) {
+    if (!/^\d+$/.test(String(value))) throw new Error(`${name} must be a non-negative integer, got "${String(value).slice(0, 20)}"`);
+  }
   return `n=0
 for i in $(seq 1 ${attempts}); do
   n=$(gh pr view ${prRef} --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)
@@ -363,14 +372,49 @@ for i in $(seq 1 ${attempts}); do
   sleep ${sleepSec}
 done
 [ "\${n:-0}" -gt 0 ] || { echo "no checks were registered for PR ${prRef} in $(( ${attempts} * ${sleepSec} ))s"; exit 1; }
-gh pr checks ${prRef} --watch --interval 20 --fail-fast || true
-bad=$(gh pr checks ${prRef} --json bucket --jq '[.[] | select(.bucket == "fail" or .bucket == "pending" or .bucket == "cancel")] | length' 2>/dev/null || echo 1)
-if [ "\${bad:-1}" != "0" ]; then
-  echo "PR ${prRef}: \${bad} check(s) not passing"
-  gh pr checks ${prRef} --json bucket,name --jq '.[] | select(.bucket != "pass" and .bucket != "skipping") | "  " + .bucket + "  " + .name' 2>/dev/null || true
-  exit 1
-fi
-echo "PR ${prRef}: all checks passed"`;
+unread=0; waited=0
+while :; do
+  if ! counts=$(gh pr checks ${prRef} --json bucket --jq '[(map(select(.bucket == "fail" or .bucket == "cancel")) | length), (map(select(.bucket == "pending")) | length)] | @tsv' 2>/dev/null); then
+    unread=$((unread + 1))
+    [ "\${unread}" -lt 5 ] || { echo "PR ${prRef}: the checks could not be read \${unread} times in a row"; exit 1; }
+    sleep ${sleepSec}; waited=$((waited + ${sleepSec})); continue
+  fi
+  unread=0
+  failed=\${counts%%$'\\t'*}; pending=\${counts##*$'\\t'}
+  if [ "\${failed:-0}" -gt 0 ]; then
+    echo "PR ${prRef}: a check failed or was cancelled"
+    gh pr checks ${prRef} --json bucket,name --jq '.[] | select(.bucket == "fail" or .bucket == "cancel") | "  " + .bucket + "  " + .name' 2>/dev/null || true
+    exit 1
+  fi
+  if [ "\${pending:-0}" -gt 0 ]; then
+    [ "\${waited}" -lt ${maxSec} ] || { echo "PR ${prRef}: still pending after $(( ${maxSec} / 60 )) min"; exit 1; }
+    sleep ${pollSec}; waited=$((waited + ${pollSec})); continue
+  fi
+  echo "PR ${prRef}: all checks passed"
+  exit 0
+done`;
+}
+
+// resolvePrUrl — the PR the release manager gates and merges: the one `gh pr create`
+// printed, else the one the branch already has (a cycle that died after opening its PR
+// runs again on the same branch, create then fails with "already exists", and the PR
+// that exists is the one to continue with — its CI included), else null.
+export function resolvePrUrl(createOutput, existingUrl) {
+  const created = String(createOutput || '').match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+/);
+  if (created) return created[0];
+  const existing = String(existingUrl || '').trim().match(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/);
+  return existing ? existing[0] : null;
+}
+
+// priorVerification — the note a parallel verification round left for the executor
+// (.task-board/verified-<IDENTIFIER>.md: what it verified and pinned, with its commits).
+// The executor's round on a pre-developed branch is the dearest part of a cycle (≈60 model
+// turns, ~25 minutes), and under the plan's 5-hour quota it is paid for twice when the same
+// verification was already done in parallel. The note lets the executor confirm instead of
+// rediscover; the gates and the review still judge the branch as a whole.
+export function priorVerification(dir, identifier) {
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(String(identifier))) return '';
+  try { return readFileSync(resolve(dir, `verified-${identifier}.md`), 'utf8').trim().slice(0, 1500); } catch { return ''; }
 }
 
 // runForShaCommand — the workflow run of exactly the given commit on main, or a
@@ -436,13 +480,33 @@ async function main() {
           // liability: it pins the executor to a possibly ancient base (the run-6
           // class: CAR-266 started on a pre-1.271.6 tree). developCheckout resets
           // the former and continues the latter.
-          const salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+          let salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+          if (salvage === 0) {
+            // The branch is pushed at release time, so an interrupted cycle's finished
+            // work can exist ONLY on origin (the local branch was reset by an aborted
+            // start): restore it locally before the -B wipe erases it (CAR-287, twice
+            // in one morning).
+            const onOrigin = await sh(`git ls-remote --exit-code --heads origin ${branch} 2>/dev/null`);
+            if (onOrigin.code === 0) {
+              const originRef = `origin/${branch}`;
+              await sh(`git fetch origin -q ${branch}`);
+              const originAhead = parseInt((await sh(`git rev-list --count origin/main..$originRef 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+              if (originAhead > 0) {
+                await sh(`git branch -f ${branch} ${originRef}`);
+                salvage = originAhead;
+                log(`  branch ${branch} restored from ${originRef} (${originAhead} commit(s))`);
+              }
+            }
+          }
           await sh(developCheckout(branch, salvage));
           if (salvage > 0) log(`  branch ${branch} carries ${salvage} salvaged commit(s) — continuing`);
+          // round 1 only: the note a parallel verification round left on this branch (priorVerification)
+          const prior = round === 0 ? priorVerification(STATE, issue.identifier) : '';
+          const priorBlock = prior ? `\n\nPRIOR VERIFICATION OF THIS BRANCH — done earlier with the executor's rules by a parallel agent; its commits are on the branch:\n${prior}\nConfirm it instead of rediscovering it: check what it says it verified and pinned, run the tests it names, and look only for gaps it does not cover. A concrete gap is still yours to fix.` : '';
           const dev = await worker('executor', {
             IDENTIFIER: issue.identifier, TITLE: issue.title, ROUND: String(round + 1),
             DESCRIPTION: `(fetch the full issue BODY of EXACTLY ${issue.identifier} — the issue named in this prompt's ISSUE header; never fetch or implement any other issue's body, even if a Linear search surfaces one; never read or judge the issue STATE — the orchestrator owns the lifecycle)`,
-            REVIEW_NOTES: reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '',
+            REVIEW_NOTES: (reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '') + priorBlock,
           }, { timeoutMs: EXEC_MS });
           const commits = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
           const dev1 = extractDev(dev.tail);
@@ -514,7 +578,7 @@ async function main() {
           log('  gates green (exit 0)');
 
           log(`-- round ${round + 1}: review`);
-          const diff = await sh(`git diff origin/main...HEAD`);
+          const diff = await sh(`git diff origin/main HEAD`);
           const rev = await worker('reviewer', {
             IDENTIFIER: issue.identifier, TITLE: issue.title,
             DESCRIPTION: '(the executor fetched the issue body; judge the diff below)',
@@ -553,7 +617,7 @@ async function main() {
 
         // ---- document (артист)
         log('-- documenter');
-        const stat = await sh(`git diff --stat origin/main...HEAD`);
+        const stat = await sh(`git diff --stat origin/main HEAD`);
         const doc = await worker('documenter', {
           IDENTIFIER: issue.identifier, TITLE: issue.title,
           DEV_SUMMARY: devSummary || '(no summary)', DIFF_STAT: short(stat.out, 1200),
@@ -575,11 +639,16 @@ async function main() {
         const prBody = resolve(STATE, `pr-body-${issue.identifier}.md`);
         writeFileSync(prBody, `${story}\n\nSwarm cycle: dev(${MAX_ROUNDS} rounds max) → gates → review(ACCEPT) → release.`);
         const pr = await sh(`gh pr create --head ${branch} --title ${JSON.stringify(`${issue.identifier}: ${issue.title}`)} --body-file ${JSON.stringify(prBody)}`, { timeoutMs: 120_000 });
-        const prUrl = (pr.out.match(/https:\/\/github\.com\/\S+/) || [])[0];
+        // a cycle that died after opening its PR runs again on the same branch: create
+        // then fails with "already exists", and the PR that exists is the one to continue
+        // with — its CI included (CAR-284: PR #662 was green while the gate misread a
+        // queued job, and the restarted cycle had nothing to continue with).
+        const prUrl = resolvePrUrl(pr.out, null)
+          || resolvePrUrl(null, (await sh(`gh pr view ${branch} --json url --jq .url`)).out);
         if (!prUrl) throw new Error(`gh pr create failed: ${short(pr.all)}`);
         const prNumber = prUrl.split('/').pop();
-        // The PR CI gate is the hard gate: wait for the checks to register, watch them to
-        // the end, stop on anything but a pass. CAR-281 was merged with its checks pending.
+        // The PR CI gate is the hard gate: the checks are polled until they settle, and
+        // anything but a clean pass stops the cycle. CAR-281 was merged with its checks pending.
         const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 });
         if (gate.code !== 0) throw new Error(`PR gate failed (exit ${gate.code}): ${short(gate.all.slice(-1200), 1200)}`);
         const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch`, { timeoutMs: 300_000 });
@@ -678,6 +747,11 @@ async function main() {
         // v1.271.18 went to main with a broken test-count chain, turned it red, and the
         // tag waited on a manual docs push (CAR-283). This is the command CI runs, on
         // the committed tree; a red grade leaves the commit local.
+        // The site mirrors are gitignored and regenerated from the root CHANGELOGs by the
+        // site's own sync (its prebuild hook). Left as they were, every checkout that ever
+        // built the site fails the site-build-after-fanout grader on the new version — a
+        // false red that kept v1.271.19's release commit local the first time round.
+        await sh('(cd site && node scripts/sync-assets.mjs)', { timeoutMs: 5 * 60_000 });
         const evals = await sh('node evals/workflow/run.mjs', { timeoutMs: 10 * 60_000 });
         if (evals.code !== 0) {
           const red = evals.all.split('\n').filter((l) => l.includes('✗')).join(' | ');

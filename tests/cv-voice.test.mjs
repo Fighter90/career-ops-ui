@@ -196,3 +196,40 @@ test('head strip keeps its semantics (closed / unclosed / mixed case)', () => {
   const mixed = '<HEAD>a</HeAd>b passionate about growth';
   assert.equal(detectStockPhrases(mixed).length, 1);
 });
+
+// CAR-285 (parent #7384) — the fixed-point tag sweep in linesOf() was the
+// `/<[^>]*>/g` shortcut: on a run of `<` with no closing `>` every opener
+// rescanned the rest of the document, the shape the fetch routes were fixed
+// for. The voice-check route caps its input at 64 KB, and 40 000 `<` (well
+// inside that) took seconds there.
+test('a run of unclosed "<" is swept in linear time', () => {
+  const html = `${'<'.repeat(40_000)} passionate about growth`;
+  // A quadratic sweep is slow on every run; a loaded runner stalls one run at
+  // random — so the fastest of up to three is what the bound is checked against.
+  let fastest = Infinity;
+  let hits;
+  for (let i = 0; i < 3 && fastest >= 500; i++) {
+    const t0 = performance.now();
+    hits = detectStockPhrases(html);
+    fastest = Math.min(fastest, performance.now() - t0);
+  }
+  assert.equal(hits.length, 1, 'the banned phrase after the unclosed run is still found');
+  assert.equal(hits[0].line, 1);
+  assert.ok(fastest < 500, `tag sweep must be linear: took ${Math.round(fastest)} ms`);
+});
+
+test('tag sweep keeps the output of the shortcut it replaced ("<>" is one space, offsets with it)', () => {
+  // linesOf() strips with the `*` form of the linear strip, not stripTags()
+  // (the `+` form): an empty pair of brackets became ONE space before, and
+  // the lint reports `index` against the raw line it hands back, so a second
+  // space would move every highlight after a `<>` by one character.
+  const found = detectStockPhrases('a <> delve');
+  assert.equal(found.length, 1);
+  assert.equal(found[0].lineText, 'a   delve');
+  assert.equal(found[0].index, 4);
+  // An unclosed "<" is no tag: the words after it survive, one space for it.
+  const unclosed = detectStockPhrases('Built <5 pipelines; spearheaded the on-call rota');
+  assert.equal(unclosed.length, 1);
+  assert.equal(unclosed[0].lineText, 'Built  5 pipelines; spearheaded the on-call rota');
+  assert.equal(unclosed[0].index, 20);
+});

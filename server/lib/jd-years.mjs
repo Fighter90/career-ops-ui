@@ -210,6 +210,17 @@ function sentences(line) {
   return line.split(/(?<=[a-z0-9)]{2}[.!?])\s+(?=[A-Z("])|;\s+|\s+[•·]\s+/).map(s => s.trim()).filter(Boolean);
 }
 
+/**
+ * The line states a figure: a digit, or a spelled-out count of years ("five
+ * years"). A short line holding either is a requirement, not a heading
+ * (parent #7808 — "Requires five years of experience" used to read as a
+ * section heading and its bar was never parsed).
+ * @param {string} text
+ */
+function hasFigure(text) {
+  return /\d/.test(text) || text.search(MENTION_RE) !== -1;
+}
+
 /** @param {string} line */
 function headingKind(line) {
   // "Preferred Qualifications (any 2 of the following)": the parenthetical
@@ -217,8 +228,8 @@ function headingKind(line) {
   const bare = line.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
   // A lead-in line that introduces a preferred list, however long ("It would
   // be great if you also have the following things").
-  if (bare.length <= 120 && !/\d/.test(bare) && PREFERRED_HEADING.test(bare) && /(?::|\bfollowing\b[\w\s]*)$/i.test(bare)) return 'preferred';
-  if (bare.length > 60 || /\d/.test(bare)) return null;
+  if (bare.length <= 120 && !hasFigure(bare) && PREFERRED_HEADING.test(bare) && /(?::|\bfollowing\b[\w\s]*)$/i.test(bare)) return 'preferred';
+  if (bare.length > 60 || hasFigure(bare)) return null;
   const words = bare.split(/\s+/).length;
   if (!/:$/.test(bare) && (words > 6 || /[.!?]$/.test(bare))) return null;
   // A digit only inside a parenthetical is allowed for a heading that names
@@ -226,7 +237,7 @@ function headingKind(line) {
   const known = PREFERRED_HEADING.test(bare) ? 'preferred'
     // "Additional Qualifications" may be required or preferred: unclear.
     : REQUIRED_HEADING.test(bare) && !/^additional\b/i.test(bare) ? 'required' : null;
-  if (/\d/.test(line) && !known) return null;
+  if (hasFigure(line) && !known) return null;
   return known ?? 'other';
 }
 

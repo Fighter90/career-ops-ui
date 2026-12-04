@@ -38,20 +38,131 @@ export function isPubliclyExposed() {
 }
 
 /**
+ * IPv4 ranges that must never be fetched — [network, prefixLength] pairs,
+ * ported from parent providers/_ip-guard.mjs (#3096, #7367). 169.254.0.0/16
+ * carries the cloud instance metadata endpoint; the rest is the ordinary
+ * private/loopback/reserved space.
+ * @type {[number, number][]}
+ */
+const BLOCKED_V4_RANGES = [
+  [0x00000000, 8],   // 0.0.0.0/8      "this network"
+  [0x0A000000, 8],   // 10.0.0.0/8     RFC1918
+  [0x64400000, 10],  // 100.64.0.0/10  CGNAT
+  [0x7F000000, 8],   // 127.0.0.0/8    loopback
+  [0xA9FE0000, 16],  // 169.254.0.0/16 link-local + cloud metadata
+  [0xAC100000, 12],  // 172.16.0.0/12  RFC1918
+  [0xC0000000, 24],  // 192.0.0.0/24   IETF protocol assignments
+  [0xC0A80000, 16],  // 192.168.0.0/16 RFC1918
+  [0xC6120000, 15],  // 198.18.0.0/15  benchmarking
+  [0xE0000000, 4],   // 224.0.0.0/4    multicast
+  [0xF0000000, 4],   // 240.0.0.0/4    reserved (incl. 255.255.255.255)
+];
+
+/** Is this uint32 IPv4 address inside a range a fetch must never reach? */
+function inBlockedV4Range(value) {
+  return BLOCKED_V4_RANGES.some(([net, bits]) => {
+    const mask = bits === 0 ? 0 : (0xFFFFFFFF << (32 - bits)) >>> 0;
+    return (value & mask) >>> 0 === net;
+  });
+}
+
+/**
+ * Dotted-quad -> uint32, or null when it is not a well-formed IPv4 literal.
+ * Canonical decimal octets only: `0177.0.0.1` is octal for 127.0.0.1 in some
+ * parsers, and a form this classifier reads as public while a connector reads
+ * it as loopback is the whole bypass (parent #7367).
+ */
+function v4ToInt(address) {
+  const parts = String(address).split('.');
+  if (parts.length !== 4) return null;
+  let value = 0;
+  for (const part of parts) {
+    if (!/^(0|[1-9]\d{0,2})$/.test(part)) return null;
+    const octet = Number(part);
+    if (octet > 255) return null;
+    value = value * 256 + octet;
+  }
+  return value >>> 0;
+}
+
+/**
+ * An IPv6 literal as its eight 16-bit groups, or null when it is not one.
+ * Written for the transition prefixes: judging those by regex alone is how
+ * `64:ff9b::7f00:1` reads as "some public IPv6" instead of the loopback
+ * address it translates (parent #7367, expandV6).
+ * @param {string} address - Lowercased address, no zone id, no brackets.
+ * @returns {number[] | null}
+ */
+function expandV6(address) {
+  if (!address.includes(':')) return null;
+  const halves = address.split('::');
+  if (halves.length > 2) return null;
+  const split = (part) => (part === '' ? [] : part.split(':'));
+  const head = split(halves[0]);
+  const tail = halves.length === 2 ? split(halves[1]) : [];
+  if (![...head, ...tail].every((group) => /^[0-9a-f]{1,4}$/.test(group))) return null;
+  const nums = [...head, ...tail].map((group) => Number.parseInt(group, 16));
+  if (halves.length === 2) {
+    // `::` stands for at least one zero group, so eight-minus-one is the cap.
+    if (nums.length > 7) return null;
+    const headNums = head.map((g) => Number.parseInt(g, 16));
+    const tailNums = tail.map((g) => Number.parseInt(g, 16));
+    return [...headNums, ...new Array(8 - nums.length).fill(0), ...tailNums];
+  }
+  return nums.length === 8 ? nums : null;
+}
+
+/**
+ * An IPv6 literal whose last colon-separated part is a dotted IPv4, rewritten
+ * with that IPv4 as two hex groups. Anything else is returned unchanged; null
+ * when the quad is not a well-formed IPv4 address (parent normalizeDottedTail).
+ */
+function normalizeDottedTail(address) {
+  const cut = address.lastIndexOf(':');
+  if (cut === -1) return address;
+  const tail = address.slice(cut + 1);
+  if (!tail.includes('.')) return address;
+  const quad = v4ToInt(tail);
+  if (quad === null) return null;
+  const high = ((quad >>> 16) & 0xffff).toString(16);
+  const low = (quad & 0xffff).toString(16);
+  return `${address.slice(0, cut + 1)}${high}:${low}`;
+}
+
+/**
  * Returns true when `host` resolves to a private/loopback/link-local space
- * we never want to fetch. Covers (PR-3):
+ * we never want to fetch. Covers (PR-3, expanded in CAR-286 / parent #7367):
  *   - RFC1918 ranges 10/8, 172.16/12, 192.168/16
  *   - Loopback 127/8 (entire range, not just 127.0.0.1)
  *   - Link-local 169.254/16 — the AWS IMDS endpoint 169.254.169.254 lives here
- *   - 0.0.0.0 (any-address alias)
- *   - CGNAT 100.64/10
- *   - Benchmark 198.18/15 (RFC 2544)
- *   - Reserved 240/4 (RFC 1112, incl. the 255.255.255.255 broadcast)
- *   - IPv6 loopback ::1, unspecified ::, ULA fc00::/7, link-local fe80::/10
- *   - NAT64 64:ff9b::/96 — classified by its embedded IPv4 host (RFC 6052)
- *   - 6to4 2002::/16 — classified by its embedded IPv4 host (RFC 3056)
+ *   - 0.0.0.0/8 "this network", CGNAT 100.64/10, benchmark 198.18/15,
+ *     IETF protocol assignments 192.0.0.0/24, multicast 224.0.0.0/4,
+ *     reserved 240/4 (incl. the 255.255.255.255 broadcast)
+ *   - IPv6 loopback ::1, unspecified ::, ULA fc00::/7, link-local fe80::/10,
+ *     multicast ff00::/8
+ *   - NAT64 — 64:ff9b::/96 (RFC 6052) and the local-use 64:ff9b:1::/48: the
+ *     whole of 64:ff9b::/16 is translation-only space, refused without
+ *     unwrapping
+ *   - IPv4-mapped ::ffff:a.b.c.d and IPv4-compatible ::a.b.c.d — classified by
+ *     the embedded IPv4 host, in hex, dotted and expanded spellings
+ *   - IPv4-translated ::ffff:0:a.b.c.d (RFC 2765)
+ *   - 6to4 2002::/16 — classified by the embedded gateway IPv4 (RFC 3056)
  *   - localhost / *.localhost suffix
- * Used both by isValidJobUrl (string-level) and by the preview proxy
+ * The IPv6 half is judged from the EXPANDED groups (expandV6 +
+ * normalizeDottedTail, the parent's rewrite), so any spelling IPv6 allows —
+ * `::ffff:0:7f00:1`, `64:ff9b:1::7f00:1`, `2002::7f00:1` — classifies the same
+ * address as the compressed one.
+ *
+ * CONTRACT (kept, deliberate): unlike the parent's isBlockedAddress — which
+ * takes an already-resolved literal and fails closed — this function takes a
+ * HOSTNAME (`new URL().hostname`, a dns.lookup answer): a non-IP string is
+ * simply not a private address, and `new URL()` normalises the non-canonical
+ * IPv4 spellings (127.1, 2130706433, 0177.0.0.1) before this classifier sees
+ * them. A four-part all-numeric string that is NOT a canonical quad is still
+ * refused: a spelling a connector reads differently than this classifier is
+ * the bypass it exists to close.
+ *
+ * Used both by isValidJobUrl (string-level) and by the DNS-rebinding guards
  * after DNS resolution to defeat DNS-rebinding (PR-3).
  */
 export function isPrivateOrLoopbackHost(host) {
@@ -62,67 +173,56 @@ export function isPrivateOrLoopbackHost(host) {
   // keeps as-is) names the same host as `localhost`.
   h = h.replace(/\.+$/, '');
   if (h === 'localhost' || h.endsWith('.localhost')) return true;
-  if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) {
-    const parts = h.split('.').map(Number);
-    if (parts.some((n) => n > 255 || Number.isNaN(n))) return true;
-    const [a, b] = parts;
-    if (a === 10) return true;
-    if (a === 127) return true;
-    if (a === 0) return true;
-    if (a === 172 && b >= 16 && b <= 31) return true;
-    if (a === 192 && b === 168) return true;
-    if (a === 169 && b === 254) return true;
-    if (a === 100 && b >= 64 && b <= 127) return true;
-    if (a === 198 && b >= 18 && b <= 19) return true; // RFC 2544 benchmark
-    if (a >= 240) return true; // RFC 1112 reserved, incl. 255.255.255.255 broadcast
-    return false;
+
+  if (!h.includes(':')) {
+    // Four numeric dot-separated parts is IPv4 notation, canonical or not.
+    // Anything else is a hostname: not a private address.
+    const parts = h.split('.');
+    if (parts.length !== 4 || !parts.every((part) => /^\d+$/.test(part))) return false;
+    const quad = v4ToInt(h);
+    return quad === null ? true : inBlockedV4Range(quad);
   }
-  if (h.includes(':')) {
-    // Canonicalize any valid IPv6 literal (fully expanded, compressed, or
-    // dotted-tail) to the URL parser's lowercase compressed form, so the
-    // prefix checks below see exactly one spelling of each address —
-    // `64:ff9b:0:0:0:0:7f00:1` and `64:ff9b::7f00:1` are the same host.
-    try {
-      h = new URL(`http://[${h}]/`).hostname.replace(/^\[|\]$/g, '');
-    } catch { /* not a valid IPv6 literal → the checks below return false */ }
-    // IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible (::a.b.c.d) addresses
-    // reach the embedded IPv4 host, so classify them by that host. Parent
-    // providers/_ip-guard.mjs does the same (#4079 follow-up).
-    const dotted = /^::(?:ffff:)?(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(h);
-    if (dotted) return isPrivateOrLoopbackHost(dotted[1]);
-    // The same two forms written in hex, which is how the URL parser prints
-    // them: `new URL('http://[::ffff:127.0.0.1]/').hostname` is `[::ffff:7f00:1]`.
-    const hexEmbedded = /^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h);
-    if (hexEmbedded) {
-      const high = Number.parseInt(hexEmbedded[1], 16);
-      const low = Number.parseInt(hexEmbedded[2], 16);
-      return isPrivateOrLoopbackHost(`${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`);
-    }
-    if (h === '::1' || h === '::') return true;
-    if (/^fc[0-9a-f]{2}:/.test(h) || /^fd[0-9a-f]{2}:/.test(h)) return true;
-    if (/^fe[89ab][0-9a-f]:/.test(h)) return true;
-    // NAT64 64:ff9b::/96 (RFC 6052) — the last 32 bits are the embedded IPv4
-    // host, so the translated address inherits that host's classification.
-    // Both printed forms arrive: the URL parser normalizes to hex, raw config
-    // may carry the dotted-tail syntax.
-    const nat64 = /^64:ff9b::(?:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/.exec(h);
-    if (nat64) {
-      if (nat64[1]) return isPrivateOrLoopbackHost(nat64[1]);
-      const high = Number.parseInt(nat64[2], 16);
-      const low = Number.parseInt(nat64[3], 16);
-      return isPrivateOrLoopbackHost(`${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`);
-    }
-    // 6to4 2002::/16 (RFC 3056) — the embedded IPv4 sits in the next two
-    // hextets; a trailing-zero hextet may be compressed away (`2002:7f00::`
-    // embeds 127.0.0.0). A public embedded host stays public.
-    const six4 = /^2002:([0-9a-f]{1,4})(?::([0-9a-f]{1,4}))?(?::|$)/.exec(h);
-    if (six4) {
-      const high = Number.parseInt(six4[1], 16);
-      const low = six4[2] ? Number.parseInt(six4[2], 16) : 0;
-      return isPrivateOrLoopbackHost(`${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`);
-    }
-    return false;
+
+  // An RFC 4007 zone id (`fe80::1%eth0`) is scope metadata, not part of the
+  // address — strip it before parsing, like the parent does.
+  const addr = h.split('%')[0];
+  const normalized = normalizeDottedTail(addr);
+  if (normalized === null) return true; // a malformed quad is not safe to guess at
+  const groups = expandV6(normalized);
+  if (!groups) return true; // not a well-formed literal: refuse to guess
+  const v4At = (high, low) => `${groups[high] >> 8}.${groups[high] & 0xff}.${groups[low] >> 8}.${groups[low] & 0xff}`;
+  // IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible (::a.b.c.d) addresses
+  // reach the embedded IPv4 host, so classify them by that host — in any
+  // spelling IPv6 allows.
+  if (groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0
+    && groups[4] === 0 && groups[5] === 0xffff) {
+    return isPrivateOrLoopbackHost(v4At(6, 7));
   }
+  if (groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0
+    && groups[4] === 0 && groups[5] === 0 && (groups[6] !== 0 || groups[7] !== 0)) {
+    return isPrivateOrLoopbackHost(v4At(6, 7));
+  }
+  // NAT64: the well-known 64:ff9b::/96, and 64:ff9b:1::/48 for local use. Both
+  // are translation-only prefixes — no job board is published in either — so
+  // the whole of 64:ff9b::/16 is refused without unwrapping anything.
+  if (groups[0] === 0x0064 && groups[1] === 0xff9b) return true;
+  // 6to4 (2002::/16) embeds the gateway's IPv4 in groups 1-2. Judge that
+  // address: a 6to4 tunnel to a public host is not the threat, and blocking
+  // the prefix wholesale would refuse ordinary public postings.
+  if (groups[0] === 0x2002) return isPrivateOrLoopbackHost(v4At(1, 2));
+  // IPv4-translated (::ffff:0:a.b.c.d, RFC 2765) is 0:0:0:0:ffff:0:a.b.c.d,
+  // one group further left than the IPv4-mapped form handled above.
+  if (groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0
+    && groups[4] === 0xffff && groups[5] === 0) {
+    return isPrivateOrLoopbackHost(v4At(6, 7));
+  }
+  // The unspecified address and loopback, judged from the groups: `::`,
+  // `::0:0`, `::0.0.0.0` and `0:0:0:0:0:0:0.0.0.0` are one address written
+  // four ways.
+  if (groups.every((group) => group === 0) || normalized === '::1') return true;
+  if (/^f[cd]/.test(normalized)) return true;     // fc00::/7 unique local
+  if (/^fe[89ab]/.test(normalized)) return true;  // fe80::/10 link-local
+  if (/^ff/.test(normalized)) return true;        // ff00::/8 multicast
   return false;
 }
 
