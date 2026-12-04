@@ -46,6 +46,7 @@
 import { randomUUID } from 'node:crypto';
 import { fetchJson, fetchText, delay } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'radancy',
@@ -68,6 +69,9 @@ const PAGE_DELAY_MS = 150; // polite pacing — full walks are >100 sequential r
 // Page size for the JSON results-fragment transport. 100 is honored live by the
 // known legacy tenants (UHG, Kaiser); the plain ?p=N HTML page hard-codes 15.
 const FRAGMENT_RECORDS_PER_PAGE = 100;
+// The HTML ?p=N page size the site hard-codes. A page with fewer cards is the
+// board's natural end, even at the max_pages boundary.
+const HTML_RECORDS_PER_PAGE = 15;
 
 const REMOTE_RE = /remote|anywhere|distributed|home\s*office/i;
 
@@ -78,15 +82,69 @@ const REMOTE_RE = /remote|anywhere|distributed|home\s*office/i;
 export const RADANCY_RESULTS_ENVELOPE_RE = /id=["']search-results["']/i;
 
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  // Linear tag strip (parent #7384): a generic /<[^>]*>/g is quadratic on text
+  // with many `<` and no closing `>` — each opener rescans to the end before
+  // failing. Matching the optional `>` consumes an unclosed run once and hands
+  // it back unchanged, so the output is identical and the time is linear.
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Content of the element whose opening tag ends at `from`, up to its matching
+ * closing tag: same-named elements nested inside are counted, so
+ * `<div>a<div>b</div>c</div>` reads as `a<div>b</div>c`, not `a<div>b`. An
+ * unclosed element runs to the end of the string.
+ * @param {string} html @param {string} tag @param {number} from
+ * @returns {string}
+ */
+function elementContent(html, tag, from) {
+  const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
+  re.lastIndex = from;
+  let depth = 1;
+  for (let m; (m = re.exec(html));) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return html.slice(from, m.index);
+  }
+  return html.slice(from);
+}
+
+// A whole class token, plain or BEM-namespaced: `jobtitle`, `job-title`,
+// `search-results-list__job-title`. `job-title-label` and the like are not titles.
+const TITLE_CLASS_RE = /^(?:[\w-]*__)?job-?title$/i;
+
+/** Whether an opening tag's attributes carry a title class token. @param {string} attrs */
+function hasTitleClass(attrs) {
+  const cls = attrs.match(/(?:^|\s)class="([^"]*)"/i);
+  return !!cls && cls[1].split(/\s+/).some((token) => TITLE_CLASS_RE.test(token));
+}
+
+/**
+ * The title element inside a result anchor: a heading, else an element with a
+ * `job-title` or `jobtitle` class token (`<span class="jobtitle">` on
+ * www.ccep.jobs, `<h3 class="search-results-list__job-title">` on
+ * careers.loreal.com). Null when the anchor has neither, so the caller can fall
+ * back to the anchor's own text.
+ * @param {string} inner
+ * @returns {string|null}
+ */
+function titleElementText(inner) {
+  const head = inner.match(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i);
+  const el = head ? null : [...inner.matchAll(/<(\w+)\b([^>]*)>/g)].find((m) => hasTitleClass(m[2]));
+  const text = head ? head[1] : (el ? elementContent(inner, el[1], el.index + el[0].length) : '');
+  return clean(text) || null;
 }
 
 /**
  * Resolve one page-controlled href to the job URL, or null. The href is page
  * content, not a trusted field: it must become an https: URL ON THE TENANT
  * ORIGIN the endpoint was pinned to — a `javascript:`/`data:` href, a
- * scheme-relative `//evil.com/…`, an `http:` one or an absolute link to
- * another host can never become the job URL (Phase-2, sources-6).
+ * scheme-relative `//evil.com/…` or an absolute link to another host can never
+ * become the job URL (Phase-2, sources-6).
+ *
+ * An ABSOLUTE `http:` href keeps its own scheme through `new URL(href, origin)`,
+ * so the origin upgrade in resolveListUrl() never reaches it. Such a link on
+ * the tenant's own host is upgraded to https instead of dropping the posting
+ * (parent #7709); the same-origin pin (host+port) stays web-ui's hardening.
  * @param {string} href @param {string} origin
  */
 function resolveJobUrl(href, origin) {
@@ -98,7 +156,9 @@ function resolveJobUrl(href, origin) {
   } catch {
     return null;
   }
-  return resolved.protocol === 'https:' && resolved.origin === base.origin ? resolved.href : null;
+  if (resolved.protocol !== 'https:' && resolved.protocol !== 'http:') return null;
+  resolved.protocol = 'https:';
+  return resolved.origin === base.origin ? resolved.href : null;
 }
 
 /**
@@ -113,7 +173,12 @@ export function resolveListUrl(company) {
   } catch {
     return null;
   }
-  if (u.protocol !== 'https:') return null; // https only (web-ui hardening)
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  // An `http:` entry is upgraded, not fetched in the clear (parent #7709): this
+  // list page is what the whole board is read from, and every sibling adapter
+  // treats its board URL as https. The origin the fragment and posting URLs are
+  // built from follows.
+  u.protocol = 'https:';
   if (/\/search-jobs\/?$/.test(u.pathname)) return `${u.origin}${u.pathname.replace(/\/$/, '')}`;
   // Accept regional locales (`/en-us/careers` → `/en-us/search-jobs`) — a bare
   // 2-letter capture would drop the region and land on the wrong locale board.
@@ -167,6 +232,21 @@ function makeJob(id, title, url, location, companyName) {
 }
 
 /**
+ * How many result cards a results page carries as the source sent it, before
+ * parseResults drops malformed or repeated ones: the modern list items, or the
+ * distinct job ids the legacy layouts put on their links. Page fullness is read
+ * from this, so one malformed card does not make a full page look short.
+ * @param {string} html
+ * @returns {number}
+ */
+export function countResultCards(html) {
+  if (typeof html !== 'string') return 0;
+  const modern = html.split(/<li class="search-results-list__item/).length - 1;
+  const ids = new Set([...html.matchAll(/data-job-id="([^"]+)"/gi)].map((m) => m[1]));
+  return Math.max(modern, ids.size);
+}
+
+/**
  * Parse one search-results page (or results fragment) into rich job objects.
  * Radancy tenants serve two markup generations, so we try the MODERN
  * `search-results-list__item` markup first (existing tenants keep their exact
@@ -192,7 +272,10 @@ export function parseModernResults(html, origin, companyName = '') {
   const seen = new Set();
   // Split on the stable generic list-item class; slice(0) is the page head.
   const blocks = html.split(/<li class="search-results-list__item/).slice(1);
-  for (const block of blocks) {
+  for (const raw of blocks) {
+    // The split leaves everything after this item in its block, so cut it at the
+    // item's own </li>: the location fallback below must not read the next markup.
+    const block = elementContent(raw, 'li', raw.indexOf('>') + 1);
     const link = block.match(/search-results-list__job-link[^"]*"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
     if (!link) continue;
     const href = decodeEntities(link[1]);
@@ -200,14 +283,18 @@ export function parseModernResults(html, origin, companyName = '') {
     const hrefIds = [...href.matchAll(/\/(\d+)(?=[/?#]|$)/g)];
     const id = dataIdM ? dataIdM[1] : (hrefIds.length ? hrefIds[hrefIds.length - 1][1] : href);
     if (seen.has(id)) continue;
-    const title = clean(link[2]);
+    // A title element inside the link keeps the location span beside it
+    // (careers.loreal.com) out of the title.
+    const title = titleElementText(link[2]) ?? clean(link[2]);
     if (!title) continue;
     const url = resolveJobUrl(href, origin);
     if (!url) continue;
-    const locM = block.match(/__job-info--location[\s\S]*?<span>([\s\S]*?)<\/span>/);
-    const location = locM ? clean(locM[1]) : '';
+    // `__job-info--location` is the classic markup; careers.loreal.com puts the
+    // location in `<span class="… job-location">` instead.
+    const locM = block.match(/__job-info--location[\s\S]*?<span>([\s\S]*?)<\/span>/)
+      || block.match(LEGACY_LOCATION_RE);
     seen.add(id);
-    out.push(makeJob(id, title, url, location, companyName));
+    out.push(makeJob(id, title, url, locM ? clean(locM[1]) : '', companyName));
   }
   return out;
 }
@@ -249,11 +336,12 @@ export function parseLegacyResults(html, origin, companyName = '') {
     const id = idM[1];
     if (seen.has(id)) continue;
 
-    // Title lives in the heading. Falling back to the anchor's full text would
-    // swallow the req-number and location spans (UHG renders both inside the
-    // anchor), so strip element content first and only then accept bare text.
-    const headM = inner.match(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i);
-    const title = clean(headM ? headM[1] : inner.replace(/<span[\s\S]*?<\/span>/gi, ' '));
+    // Title lives in the heading, else in an element carrying a `jobtitle` /
+    // `job-title` class token (parent #7338). Falling back to the anchor's full
+    // text would swallow the req-number and location spans (UHG renders both
+    // inside the anchor), so strip element content first and only then accept
+    // bare text.
+    const title = titleElementText(inner) ?? clean(inner.replace(/<span[\s\S]*?<\/span>/gi, ' '));
     if (!title) continue;
 
     const url = resolveJobUrl(href, origin);
@@ -425,30 +513,61 @@ export async function fetchRadancy(endpoint, opts = {}) {
         // Bound by the server's own page count when it gives one; the local caps
         // still apply so a bogus total can't drive an unbounded walk.
         const lastPage = Math.min(totalPages ?? maxPages, maxPages);
+        // A short last page is the board's natural end and takes precedence over
+        // our caps: fullness counts the cards the source sent (100 requested).
+        let lastFragmentFull = countResultCards(firstHtml) >= FRAGMENT_RECORDS_PER_PAGE;
         push(firstRows);
 
         // Why the walk stopped, so the truncation warning can be honest about
-        // whose limit was reached. 'end' means the tenant ran out of postings;
-        // 'cap' means OUR max_jobs/max_pages did. Only 'cap' is the caller's to
-        // act on.
-        let stopReason = jobs.length >= maxJobs ? 'cap' : 'end';
-        for (let page = 2; page <= lastPage && jobs.length < maxJobs; page++) {
+        // whose limit was reached. 'complete' means the tenant ran out of
+        // postings; 'cap' means OUR max_jobs/max_pages did; 'error' means a
+        // later page failed. Only 'complete' is the whole board.
+        let stopReason = 'complete';
+        let page = 2;
+        for (; page <= lastPage && jobs.length < maxJobs; page++) {
           await delay(PAGE_DELAY_MS, signal);
           let rows;
           try {
             const json = await fetchJsonImpl(buildFragmentUrl(endpoint, page), { signal, redirect: 'error', headers: fragHeaders });
-            const frag = typeof json?.results === 'string' ? json.results : '';
+            // A STRING `results` — even one that parses to zero rows — is the only
+            // form the documented "no more jobs" signal takes. Anything else is a
+            // malformed page, not an empty one: coerced to '' it would end the
+            // walk as 'complete' and report a partly-read board as the whole one.
+            if (typeof json?.results !== 'string') {
+              throw new Error(`radancy: unexpected fragment response shape at page ${page} (results is not a string)`);
+            }
+            const frag = json.results;
+            lastFragmentFull = countResultCards(frag) >= FRAGMENT_RECORDS_PER_PAGE;
             rows = frag ? parseResults(frag, origin, name) : [];
-          } catch {
+          } catch (err) {
+            // Log why pagination stopped, distinct from — and without — cap
+            // advice: a fetch error is not something a higher cap fixes.
+            console.error(
+              `⚠️  radancy: ${name} truncated at page ${page} of ${lastPage}`
+              + ` (${jobs.length} postings): ${err.message}`,
+            );
+            stopReason = 'error';
             break; // a mid-walk blip shouldn't discard earlier pages
           }
-          if (rows.length === 0) { stopReason = 'end'; break; }
-          if (push(rows) === 0) { stopReason = 'end'; break; } // server clamped the page — stop
-          if (jobs.length >= maxJobs) { stopReason = 'cap'; break; }
+          if (rows.length === 0) break; // source ran out on its own — complete
+          if (push(rows) === 0) break; // server clamped the page — complete
         }
-        // Bounded by our own max_pages rather than the tenant's page count:
-        // also our limit, so also worth reporting.
-        if (stopReason === 'end' && totalPages && lastPage < totalPages) stopReason = 'cap';
+        // The loop only reaches here without an early break when it walked every
+        // page up to `lastPage`. That is only OUR cap when `lastPage` is our own
+        // max_pages and the source either gave no page count or claimed more.
+        if (stopReason === 'complete' && page > lastPage && lastPage === maxPages
+          && (totalPages == null || totalPages > maxPages) && lastFragmentFull) {
+          stopReason = 'cap';
+        }
+        // `jobs.length >= maxJobs` alone isn't enough: a tenant whose real total
+        // exactly fills the pages already walked is a natural end. Only the
+        // overshoot (a page pushed the buffer strictly past maxJobs) is
+        // unconditionally a cap; an exact match only counts when the loop
+        // stopped with page budget still available.
+        if (stopReason === 'complete'
+          && (jobs.length > maxJobs || (jobs.length === maxJobs && page <= lastPage && lastFragmentFull))) {
+          stopReason = 'cap';
+        }
 
         // Never truncate silently on OUR OWN limit — report the count actually
         // RETURNED. `jobs.length` is the pre-slice buffer: the page loop only
@@ -471,7 +590,13 @@ export async function fetchRadancy(endpoint, opts = {}) {
             + ' (max_jobs/max_pages reached) — raise max_jobs/max_pages on this entry for more',
           );
         }
-        return jobs.slice(0, maxJobs);
+        const result = jobs.slice(0, maxJobs);
+        // A partly read board says so in the return value, so the scan reports it
+        // partial instead of as the whole board (server/lib/board-truncation.mjs).
+        if (stopReason !== 'complete') {
+          markTruncated(result, stopReason === 'cap' ? 'page-cap' : 'fetch-error', { fetched: result.length });
+        }
+        return result;
       }
     } catch {
       // fall through to the HTML transport
@@ -483,7 +608,11 @@ export async function fetchRadancy(endpoint, opts = {}) {
   // (no fragment endpoint / it threw) — means the board is unreachable, not
   // empty: THROW. A resolved fragment request above, or a mid-scan failure
   // here, keeps the partials collected so far instead.
-  for (let page = 1; page <= maxPages; page++) {
+  let stoppedOnError = false;
+  let lastPageFull = false;
+  let pageCards = 0;
+  let page = 1;
+  for (; page <= maxPages; page++) {
     if (page > 1) await delay(PAGE_DELAY_MS, signal);
     let rows;
     try {
@@ -492,6 +621,7 @@ export async function fetchRadancy(endpoint, opts = {}) {
         redirect: 'error',
         headers: { accept: 'text/html' },
       });
+      pageCards = countResultCards(html);
       rows = parseResults(html, origin, name);
       // Phase-2: a page-1 200 with zero cards is only "empty" when the page
       // still carries the documented search-results envelope (it renders even
@@ -505,14 +635,34 @@ export async function fetchRadancy(endpoint, opts = {}) {
     } catch (err) {
       if (!succeededOnce) throw err;
       console.warn(`  ⚠ radancy: ${name} — page ${page} failed after ${jobs.length} postings; keeping partials (${err.message})`);
+      stoppedOnError = true;
       break; // keep jobs collected so far — a transient mid-scan failure shouldn't discard earlier pages
     }
     succeededOnce = true;
     if (rows.length === 0) break; // past the last page
+    // The cards the source sent, before parseResults drops any: a short page is
+    // the board's natural end, even at the max_pages boundary.
+    lastPageFull = pageCards >= HTML_RECORDS_PER_PAGE;
 
     // No new ids → the server clamped ?p= to the last page (or looped). Stop.
     if (push(rows) === 0) break;
     if (jobs.length >= maxJobs) break;
   }
-  return jobs.slice(0, maxJobs);
+  const result = jobs.slice(0, maxJobs);
+  if (stoppedOnError) {
+    // The pages after the failure were never read: marked, as on the fragment path.
+    markTruncated(result, 'fetch-error', { fetched: result.length });
+  } else if (jobs.length > maxJobs || (page > maxPages && lastPageFull)) {
+    // Our own limit ended the walk with pages possibly left: a page pushed the
+    // buffer past max_jobs (the slice drops the overshoot), or max_pages ran out
+    // on a full page. A short last page at the max_pages boundary is the board's
+    // natural end, and an exact max_jobs match cannot be told from one (this
+    // path has no reported total), so neither is a cap.
+    console.error(
+      `⚠️  radancy: ${name} truncated at ${result.length} postings`
+      + ' (max_jobs/max_pages reached) — raise max_jobs/max_pages on this entry for more',
+    );
+    markTruncated(result, 'page-cap', { fetched: result.length });
+  }
+  return result;
 }
