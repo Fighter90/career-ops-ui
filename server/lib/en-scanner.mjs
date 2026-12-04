@@ -1129,11 +1129,18 @@ function appendToHistory(jobs) {
   // /api/pipeline joins back onto the queue for the #/pipeline close-date
   // chip. Rows written before the column stop short at 6 cells; readers
   // index positionally, so an appended column never moves an old field.
-  const lines = jobs.map((j) =>
-    [new Date().toISOString().slice(0, 10), j.source, j.id, j.company, j.title, safePostingUrl(j.url), closesAtIso(j.closesAt) || closesAtIso(j)]
-      .map(sanitizeTsvField)
-      .join('\t')
-  );
+  // #7591 (parent parity) — a posting whose URL is not http(s) gets NO row:
+  // the parent filters such offers out of the write, because an empty-cell
+  // row is skipped silently by every reader (all of which require http(s) on
+  // the cell) — invisible to the seen-set read, it would re-append the same
+  // junk row on every later scan.
+  const lines = jobs
+    .map((j) =>
+      [new Date().toISOString().slice(0, 10), j.source, j.id, j.company, j.title, safePostingUrl(j.url), closesAtIso(j.closesAt) || closesAtIso(j)]
+    )
+    .filter((cells) => cells[5] !== '')
+    .map((cells) => cells.map(sanitizeTsvField).join('\t'));
+  if (lines.length === 0) return;
   appendFileSync(PATHS.scanHistory, lines.join('\n') + '\n');
 }
 
