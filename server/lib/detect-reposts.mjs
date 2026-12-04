@@ -76,7 +76,8 @@ function daysBetween(d1, d2) {
 export function parseScanHistory(content) {
   if (typeof content !== 'string') return [];
   const rows = [];
-  for (const line of content.split('\n')) {
+  // #7941 — CRLF line endings never ride into a cell as a trailing `\r`.
+  for (const line of content.split(/\r?\n/)) {
     if (!line.trim()) continue;
     const cols = line.split('\t');
     if (cols.length < 5) continue;

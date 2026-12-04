@@ -100,21 +100,41 @@ const BLOCK_END_TAG = /^\/(p|div|li|h[1-6]|tr|section|article)$/;
  * Remove `<script>`/`<style>` elements and every tag, in one forward pass.
  * Block-closing tags and `<br>` become line breaks so requirement lists do not
  * run together into one paragraph.
+ *
+ * #7186 (parent parity) — a tag NAME keeps its hyphens (a custom element such
+ * as `<style-guide>` opens with a known element's name and must keep its
+ * text), and a closer must END the element's name where the name ends: the `>`
+ * after `</scripture>` closes nothing, while `</SCRIPT >` does. A name whose
+ * closer does not occur anywhere ahead never will, so one failed search
+ * retires it for the rest of the string (`noCloser`).
  */
-function stripMarkup(markup) {
+export function stripMarkup(markup) {
   const src = String(markup);
   const lower = asciiLower(src);
   const out = [];
   let i = 0;
+  const noCloser = new Set();
   while (i < src.length) {
     const lt = src.indexOf('<', i);
     if (lt === -1) { out.push(src.slice(i)); break; }
     out.push(src.slice(i, lt));
     const gt = src.indexOf('>', lt + 1);
     if (gt === -1) { out.push(src.slice(lt)); break; }
-    const name = /^\/?[a-z][a-z0-9]*|^br(?=[\s/])/.exec(lower.slice(lt + 1, lt + 12))?.[0] ?? '';
+    const name = /^\/?[a-z][a-z0-9-]*|^br(?=[\s/])/.exec(lower.slice(lt + 1, lt + 12))?.[0] ?? '';
     if (name === 'script' || name === 'style') {
-      const close = lower.indexOf(`</${name}`, gt + 1);
+      // Same line _html-to-text.mjs draws with `\b` and `\s*>`, here without a
+      // regex so the search stays linear on a description full of near-miss
+      // closers.
+      const opener = `</${name}`;
+      let close = -1;
+      if (!noCloser.has(name)) {
+        for (let at = lower.indexOf(opener, gt + 1); at !== -1; at = lower.indexOf(opener, at + 1)) {
+          const after = lower[at + opener.length];
+          if (after === '>' || after === '/' || after === ' ' || after === '\t'
+              || after === '\n' || after === '\r' || after === '\f') { close = at; break; }
+        }
+        if (close === -1) noCloser.add(name);
+      }
       const closeGt = close === -1 ? -1 : src.indexOf('>', close);
       if (closeGt === -1) { out.push(' '); break; } // unclosed: the rest is script/style payload, not text
       out.push(' ');
