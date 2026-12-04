@@ -165,7 +165,8 @@ test('addPipelineUrl: percent-encodes backtick and angle brackets in the URL cel
   assert.ok(!/[<>]/.test(row), 'no raw angle bracket survives into the row');
   assert.equal(row, 'https://boards.example/a%60b%3Cc%3Ed', 'the URL stays one token');
   // The existing gate is untouched: a plain URL is written byte-identically.
-  assert.ok(addPipelineUrl(before, 'https://boards.example/plain').includes('https://boards.example/plain'));
+  const plain = addPipelineUrl(before, 'https://boards.example/plain');
+  assert.ok(plain.split('\n').some((l) => l === 'https://boards.example/plain'), 'the plain URL is written byte-identically');
 });
 
 test('addPipelineUrl: the checklist row encodes its URL cell too (#7591)', () => {
