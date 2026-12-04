@@ -84,12 +84,40 @@ on this machine today.)
 - Any failure → the clerk comments `⚠️ Swarm failed at <step>` on the issue; the issue stays
   In Progress; the branch is kept for a human. The board is the source of truth: the
   orchestrator is restartable and resumes from the board.
+- A HEAD sentinel before every phase that trusts the tree (tester, reviewer, documenter,
+  release): HEAD must be the task branch, or the cycle aborts before any push, PR or tag —
+  see *Isolated worktree and the HEAD sentinel* below.
+
+## Isolated worktree and the HEAD sentinel
+
+In the 2026-12-04 incident (CAR-294) the orchestrator ran in the human's checkout. An
+interactive session in the same directory cherry-picked another task's commits into the task
+branch and switched the checkout to another task's branch: the gates went green on the
+foreign tree, and the reviewer was handed a diff reverting a released version. Two walls
+keep that from happening again:
+
+- **The operator's driver runs each cycle from a dedicated git worktree** — never the
+  human's checkout — and resets it to `origin/main` before every cycle. Whatever an
+  interactive session does to another checkout cannot move the cycle's HEAD.
+- **A HEAD sentinel guards the tree.** The driver runs one between the cycle's checkout line
+  and its push line. The orchestrator runs its own (`assertOnBranch`:
+  `git symbolic-ref --short HEAD` must equal the task branch) before every phase that trusts
+  the tree — tester, reviewer, documenter, release — and before the reflog rescue's
+  cherry-pick. A mismatch throws before the phase starts, ahead of every push, PR and tag,
+  and the failure is commented on the issue.
+
+The executor is held to the same rule (`roles/executor.md`, rule 9: work only on the current
+branch; another task's commits in the diff is an automatic review RETURN), and the reflog
+rescue never re-applies another task's commits, nor anything of a task that is already
+released (`salvageDecision` in `orchestrator.mjs`).
 
 ## Deliberate v1 simplifications
 
 - Changelog ×19 locales are **label-stubbed EN entries** (CI parity passes; translation
   remains a separate human step).
-- No worktree isolation (cycles are sequential); parallelism is a follow-up.
+- No worktree isolation inside the orchestrator — cycles are sequential, and parallelism is
+  a follow-up. The isolation from the human's checkout is the driver's dedicated worktree
+  (see *Isolated worktree and the HEAD sentinel* above).
 
 ## What the release step does (v1.5+)
 

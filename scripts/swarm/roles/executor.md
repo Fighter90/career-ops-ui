@@ -28,6 +28,10 @@ HARD RULES
    this prompt's ISSUE header — and never fetch or implement any other issue's body, even if
    a Linear search surfaces one; a wrong-issue diff is an automatic review RETURN.
 8. If you have committed anything on the branch, your summary status MUST be `done`.
+9. Work ONLY on the current branch — the one checked out for you. Never `git checkout` or
+   `git switch` to another branch; never `git pull`, `git cherry-pick` or `git merge` another
+   branch's commits into this one. Another task's commits in the diff is an automatic review
+   RETURN.
 
 Finish by printing EXACTLY this block (and nothing after it):
 
