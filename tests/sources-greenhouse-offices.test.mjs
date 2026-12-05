@@ -20,6 +20,7 @@ import {
   OFFICES_MAX_BYTES,
   OFFICES_TIMEOUT_MS,
 } from '../server/lib/sources/greenhouse.mjs';
+import { htmlToText } from '../server/lib/html-to-text.mjs';
 
 test('withContent: appends content=true, preserving any existing query', () => {
   assert.equal(
@@ -67,6 +68,20 @@ test('fetchGreenhouse: keeps the whole stripped description, including a visa li
   const out = await fetchGreenhouse('https://boards-api.greenhouse.io/v1/boards/acme/jobs', { fetchImpl });
   assert.ok(out[0].description.length > 5000, `description length = ${out[0].description.length}`);
   assert.ok(out[0].description.endsWith(visaLine), 'the visa line closing the JD must survive');
+});
+
+// The shared helper's contract greenhouse relies on: an explicit inputCap
+// decouples the input bound from the output one, without changing the default
+// pairing or the cap:Infinity opt-in of every other caller.
+test('htmlToText: inputCap bounds the input while cap: Infinity keeps the output whole (CAR-294)', () => {
+  const body = '&lt;p&gt;' + 'x'.repeat(5000) + '&lt;/p&gt;';
+  // cap: Infinity alone keeps the historical pairing: no input slice, no output cap.
+  assert.ok(htmlToText(body, { cap: Infinity }).length >= 5000);
+  // greenhouse's guard: the whole body out, but a hostile board is still
+  // bounded on the way in.
+  assert.ok(htmlToText(body, { cap: Infinity, inputCap: 200 }).length <= 200);
+  // The default pairing is unchanged: INPUT_CAP in, DESCRIPTION_CAP out.
+  assert.equal(htmlToText(body).length, 4000);
 });
 
 test('fetchGreenhouse: requests content=true and populates description', async () => {

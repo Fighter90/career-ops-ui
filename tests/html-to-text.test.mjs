@@ -76,18 +76,3 @@ test('htmlToText: strips a comment whose body holds an unquoted "<" (parent #728
   );
   assert.equal(htmlToText('<!-- <b>x</b> -->Body'), 'Body');
 });
-
-// CAR-294 (parent #7837) — greenhouse needs "whole output, bounded input":
-// an explicit inputCap decouples the two, without changing the default
-// pairing or the cap:Infinity opt-in for the other callers.
-
-test('htmlToText: inputCap bounds the input while cap: Infinity keeps the output whole (CAR-294)', () => {
-  const body = '&lt;p&gt;' + 'x'.repeat(5000) + '&lt;/p&gt;';
-  // cap: Infinity alone keeps the historical pairing: no input slice, no output cap.
-  assert.ok(htmlToText(body, { cap: Infinity }).length >= 5000);
-  // greenhouse's guard: the whole body out, but a hostile board is still
-  // bounded on the way in.
-  assert.ok(htmlToText(body, { cap: Infinity, inputCap: 200 }).length <= 200);
-  // The default pairing is unchanged: INPUT_CAP in, DESCRIPTION_CAP out.
-  assert.equal(htmlToText(body).length, 4000);
-});

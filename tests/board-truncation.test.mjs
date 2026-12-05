@@ -221,30 +221,70 @@ test('partialSources stays empty when no board was truncated', async () => {
 // board that returned every posting but not their descriptions is not
 // "only PARTLY read" (nothing was unread), it is missing descriptions.
 
-test('the scan summary headline follows the truncation reason (parent #7051)', async () => {
-  const flagged = () => Object.assign(
-    [{ title: 'Senior Platform Engineer', url: 'https://example.com/do/1' }],
-    { truncated: { reason: 'descriptions-omitted', fetched: 0, total: 3 } },
+// It follows it END TO END: the per-board fetch-time ⚠ line carries its own
+// "board only partly read" tail, and the advice line under the list must not
+// tell the user to raise max_pages — that cannot fetch a body the board left
+// off.
+
+const OMITTED = { reason: 'descriptions-omitted', fetched: 0, total: 3 };
+const CAPPED = { reason: 'page-cap', fetched: 100, total: 340 };
+const DESCRIPTIONS_ADVICE = 'set greenhouse.fetchDetails: true on the entry when it is off';
+
+const runSummary = async (companies) => {
+  const rows = (n, truncated) => Object.assign(
+    [{ title: 'Senior Platform Engineer', url: `https://example.com/car294/${n}` }],
+    { truncated },
   );
   const fake = {
-    id: 'zz-car294-desc',
-    label: 'DescOmit',
-    matches: (c) => c.provider === 'zz-car294-desc',
-    buildEndpoint: () => 'https://example.com/car294-desc',
-    fetch: flagged,
+    id: 'zz-car294-reason',
+    label: 'ReasonR',
+    matches: (c) => String(c.provider || '').startsWith('zz-car294-reason-'),
+    buildEndpoint: (c) => `https://example.com/car294-${c.provider}`,
+    fetch: (_url, opts) => {
+      const kind = opts.company.provider.slice('zz-car294-reason-'.length);
+      return rows(kind === 'omitted' ? 1 : 2, kind === 'omitted' ? OMITTED : CAPPED);
+    },
   };
   const logs = [];
   await withAdapter(fake, [
     'tracked_companies:',
-    '  - name: Desc Omit Co',
-    '    provider: zz-car294-desc',
+    ...companies.map(([name, kind]) => `  - name: ${name}\n    provider: zz-car294-reason-${kind}`),
   ], { writeFiles: false, onLog: (stream, line) => logs.push(`${stream}:${line}`) });
+  return logs.filter((l) => l.startsWith('stderr:'));
+};
+
+test('a descriptions-only read is never called "partly read", and is advised on fetchDetails (parent #7051)', async () => {
+  const err = await runSummary([['Desc Omit Co', 'omitted']]);
   assert.ok(
-    logs.some((l) => l.includes('board(s) returned without some job descriptions')),
-    `summary must name the descriptions-only read: ${JSON.stringify(logs.filter((l) => l.startsWith('stderr:')))}`,
+    err.some((l) => l.includes('board(s) returned without some job descriptions')),
+    `summary must name the descriptions-only read: ${JSON.stringify(err)}`,
+  );
+  // Case-insensitive on purpose: it must catch the per-board tail as well.
+  assert.ok(
+    !err.some((l) => /partly read/i.test(l)),
+    `nothing may call a descriptions-only read "partly read": ${JSON.stringify(err)}`,
   );
   assert.ok(
-    !logs.some((l) => l.includes('only PARTLY read')),
-    'the unread-postings headline must not fire for a descriptions-only read',
+    err.some((l) => l.includes('Desc Omit Co (descriptions omitted, 0 of 3 with descriptions) — board returned without some job descriptions')),
+    `the per-board line must follow the reason: ${JSON.stringify(err)}`,
   );
+  assert.ok(!err.some((l) => l.includes('raise max_pages')), `max_pages cannot fetch a body: ${JSON.stringify(err)}`);
+  assert.ok(err.some((l) => l.includes(DESCRIPTIONS_ADVICE)), `the advice must point at fetchDetails: ${JSON.stringify(err)}`);
+});
+
+test('a page-cap-only read keeps the unread-postings headline and its max_pages advice', async () => {
+  const err = await runSummary([['Page Cap Co', 'capped']]);
+  assert.ok(err.some((l) => /board\(s\) only PARTLY read/.test(l)), JSON.stringify(err));
+  assert.ok(err.some((l) => l.includes('Page Cap Co (page-cap, 100 of 340) — board only partly read')), JSON.stringify(err));
+  assert.ok(err.some((l) => l.includes('raise max_pages')), JSON.stringify(err));
+  assert.ok(!err.some((l) => l.includes(DESCRIPTIONS_ADVICE)), JSON.stringify(err));
+});
+
+test('a mixed run keeps the unread-postings headline and advises on both reasons (parent #7051)', async () => {
+  const err = await runSummary([['Desc Omit Co', 'omitted'], ['Page Cap Co', 'capped']]);
+  assert.ok(err.some((l) => /board\(s\) only PARTLY read/.test(l)), JSON.stringify(err));
+  assert.ok(err.some((l) => l.includes('Desc Omit Co (descriptions omitted, 0 of 3 with descriptions) — board returned without some job descriptions')), JSON.stringify(err));
+  assert.ok(err.some((l) => l.includes('Page Cap Co (page-cap, 100 of 340) — board only partly read')), JSON.stringify(err));
+  assert.ok(err.some((l) => l.includes('raise max_pages')), JSON.stringify(err));
+  assert.ok(err.some((l) => l.includes(DESCRIPTIONS_ADVICE)), JSON.stringify(err));
 });

@@ -157,7 +157,7 @@ export function buildOfficeMap(json) {
     if (!Array.isArray(offices)) return;
     for (const office of offices) {
       if (!office || typeof office !== 'object') continue;
-      const name = typeof office.name === 'string' ? office.name.trim() : '';
+      const name = officeName(office);
       if (name) {
         for (const dept of Array.isArray(office.departments) ? office.departments : []) {
           for (const job of Array.isArray(dept?.jobs) ? dept.jobs : []) {

@@ -963,7 +963,13 @@ export async function runEnScan(opts = {}) {
       if (truncation) {
         partialSources.push({ company: String(c.name ?? c._api.url), ...truncation });
         if (!items.ultiproTruncated && !items.peoplesoftIncomplete) {
-          log('stderr', `  ⚠ ${describeTruncation(String(c.name ?? ''), truncation)} — board only partly read`);
+          // Parent #7051 (CAR-294) — the tail follows the reason, like the
+          // run summary below: every posting of a descriptions-omitted board
+          // WAS read, so "only partly read" would misreport it.
+          const tail = truncation.reason === 'descriptions-omitted'
+            ? 'board returned without some job descriptions'
+            : 'board only partly read';
+          log('stderr', `  ⚠ ${describeTruncation(String(c.name ?? ''), truncation)} — ${tail}`);
         }
       }
       // A source that stopped early tags its result array; say so instead of
@@ -1198,7 +1204,16 @@ export async function runEnScan(opts = {}) {
   if (partialSources.length > 0) {
     log('stderr', `⚠️  ${partialSources.length} ${partialBoardsNote(partialSources)}:`);
     for (const t of partialSources) log('stderr', `   • ${describeTruncation(t.company, t)}`);
-    log('stderr', `   For a page cap, raise max_pages on the entry or narrow its search; a fetch error or rate limit that repeats points at the board's host.`);
+    // The advice follows the reason too (parent #7051): raising max_pages
+    // does not fetch descriptions a Greenhouse board left off. web-ui prints
+    // the advice on every run (it keeps no cross-run partial streaks), so
+    // each line is selected by the reasons present in THIS run.
+    if (partialSources.some((t) => t.reason === 'descriptions-omitted')) {
+      log('stderr', '   For descriptions omitted, set greenhouse.fetchDetails: true on the entry when it is off. detailLimit caps how many bodies are fetched, including when that option is already on.');
+    }
+    if (partialSources.some((t) => t.reason !== 'descriptions-omitted')) {
+      log('stderr', `   For a page cap, raise max_pages on the entry or narrow its search; a fetch error or rate limit that repeats points at the board's host.`);
+    }
   }
 
   if (writeFiles) {
