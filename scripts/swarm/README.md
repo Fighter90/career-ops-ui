@@ -77,13 +77,41 @@ the template and its assembly are pinned in `tests/swarm-orchestrator.test.mjs`)
   template owns the tags, `reviewerVars()` supplies the bare diff (capped at 60 KB), and
   `fillTemplate()` inserts every value verbatim.
 
+## A reviewer timeout is not an approval
+
+Round 3/3 of the CAR-366 cycle (2026-12-05) logged `[reviewer] finished code=null` — the
+12-minute clock killed the reviewer — and the cycle went on: reviewer → clerk → documenter →
+release manager: PR. The killed reviewer had printed no verdict, so the verdict was "missing";
+the verdict clerk (the pass that turns a finished analysis lacking a verdict line into one) was
+asked about an analysis that did not exist, answered ACCEPT, and a branch went to release with
+no review verdict at all. The rules since (`reviewVerdict` in `orchestrator.mjs`, pinned in
+`tests/swarm-review-timeout.test.mjs`):
+
+- **A killed review is never read.** A reviewer killed by its clock (`code=null`, or the
+  `-999` of the runner's own fallback) is not parsed for a verdict — a killed worker's partial
+  text can restate the template's own `VERDICT:` line — and is never handed to the verdict
+  clerk.
+- **One retry, with a doubled timeout** (12 → 24 minutes), the same review. The retry is judged
+  like any finished review: the reviewer's own verdict, else the verdict clerk's reading of
+  its analysis.
+- **No verdict after the retry — the cycle stops**: `SWARM ERROR: review timeout`, exit 1,
+  nothing pushed, opened or tagged. The branch is kept and **the issue returns to Todo**
+  (label intact), so the next run picks it up and continues the branch — a timeout is the
+  infrastructure's failure, not the task's; unlike every other failure, it does not leave the
+  issue In Progress for a human.
+- **The release tail checks for itself.** `assertReviewed` runs after the release HEAD
+  sentinel and before the push: no `ACCEPT` verdict in hand, no PR — whatever the loop's
+  bookkeeping says.
+- A finished review that printed nothing has no analysis to approve: the verdict clerk is not
+  consulted, and the round is a RETURN.
+
 ## Cycle, step by step
 
 1. **Pick** — the clerk finds the first Todo issue labeled `swarm` → `SWARM_PICK::id::CAR-xxx::title`.
 2. **Claim** — the clerk sets In Progress + a "🎯 Swarm claimed" comment.
 3. **Develop** — `git checkout -B swarm/car-xxx origin/main`; the executor codes red-first.
 4. **Tester** — `npm run test:ci`; green → continue, red → the output tail goes back to the executor.
-5. **Review** — the reviewer judges the diff. `ACCEPT` → continue; `RETURN` → notes → the executor (max 3 rounds, then blocked).
+5. **Review** — the reviewer judges the diff. `ACCEPT` → continue; `RETURN` → notes → the executor (max 3 rounds, then blocked). A reviewer killed by its clock is not a verdict: one retry with a doubled timeout, then `SWARM ERROR: review timeout` and the issue returns to Todo — see [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval).
 6. **Document** — the documenter writes the changelog bullets + `STORY:`.
 7. **Release** — PR → CI → squash → `npm version patch` → changelog ×19 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
 8. **Prod test** — the [prod settle wait](#prod-settle-wait-and-the-qa-retry), then `remote-qa.yml -f perf=true` → all job verdicts; a run that is red by the 502 / `Failed-to-fetch` race is retried once.
@@ -105,6 +133,9 @@ the template and its assembly are pinned in `tests/swarm-orchestrator.test.mjs`)
 - Any failure → the clerk comments `⚠️ Swarm failed at <step>` on the issue; the issue stays
   In Progress; the branch is kept for a human. The board is the source of truth: the
   orchestrator is restartable and resumes from the board.
+- The one exception is a **review timeout**: the issue returns to **Todo** (label intact, the
+  branch kept), so the next run continues it — see
+  [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval).
 - A HEAD sentinel before every phase that trusts the tree (tester, reviewer, documenter,
   release): HEAD must be the task branch, or the cycle aborts before any push, PR or tag —
   see *Isolated worktree and the HEAD sentinel* below.

@@ -543,8 +543,10 @@ test('orchestrator source: the reviewer template actually embeds the diff', () =
   assert.match(tpl, /<DIFF>\s*\n\{\{DIFF\}\}\s*\n<\/DIFF>/, 'the template must embed {{DIFF}} inside the <DIFF> tags');
   const src = readFileSync(ORCHESTRATOR, 'utf8');
   // The call site hands its diff to the one assembly the test below exercises: a value
-  // built anywhere else — inline, wrapped — is invisible to that test.
-  assert.match(src, /worker\('reviewer', reviewerVars\(\{[\s\S]*?\bdiff: diff\.all\b/, 'the orchestrator must pass the diff into the template through reviewerVars()');
+  // built anywhere else — inline, wrapped — is invisible to that test. The review phase
+  // itself is reviewVerdict() (tests/swarm-review-timeout.test.mjs); it passes the variables
+  // to the reviewer untouched.
+  assert.match(src, /await reviewVerdict\(reviewerVars\(\{[\s\S]*?\bdiff: diff\.all\b/, 'the orchestrator must pass the diff into the template through reviewerVars()');
   assert.match(src, /const prompt = fillTemplate\(ROLES\[role\], vars\)/, 'every role prompt is filled by the one fillTemplate()');
 });
 
@@ -717,7 +719,7 @@ test('orchestrator source: the HEAD sentinel stands between the phases, ahead of
     ['salvage', "worker('executor'", 'git rev-list --count origin/main..HEAD'],
     ['tester', "worker('executor'", "sh('npm run test:ci'"],
     ['reviewer', "sh('npm run test:ci'", 'git diff origin/main HEAD'],
-    ['documenter', "worker('reviewer'", 'git diff --stat origin/main HEAD'],
+    ['documenter', 'await reviewVerdict(', 'git diff --stat origin/main HEAD'],
     ['release', "worker('documenter'", 'git push -u origin ${branch}'],
   ];
   for (const [phase, after, first] of phases) {
