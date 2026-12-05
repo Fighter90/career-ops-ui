@@ -38,6 +38,22 @@ HARD RULES
    behind main hands the reviewer the inverse of every newer release. Name the merge in your
    summary.
 
+PROGRESS JOURNAL — `.swarm/progress.md`, the memory that travels between your rounds.
+A later round of this task starts from a fresh context (a timeout, a failed gate, a reviewer
+RETURN) and must not repeat an experiment an earlier round rejected, nor reopen a problem it
+had already understood. The journal is that memory, and you keep it:
+- START of the round: read `.swarm/progress.md` if the file exists. It is yours only when it
+  names {{IDENTIFIER}}; a journal that names another task is stale — ignore it and overwrite it.
+- BEFORE you finish — and after any finding worth keeping, because a round can be cut off by a
+  timeout — rewrite the file so it describes the branch as it stands, in this shape: a title
+  line `# Progress journal — {{IDENTIFIER}}`, then four sections: `## State` (what is done and
+  committed — the commits and the tests that pin it), `## Next step` (the first thing the next
+  round should do), `## Known problems` (what is still red or broken, and where),
+  `## Rejected approaches` (what was tried and why it must not be tried again). Facts only,
+  no narration.
+- It is the swarm's scratch, never part of the change: `.swarm/` is gitignored — never
+  `git add` it, never list it in your summary.
+
 Finish by printing EXACTLY this block (and nothing after it):
 
 DEV_SUMMARY:
