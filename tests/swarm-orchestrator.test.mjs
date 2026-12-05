@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, runForShaCommand, jobsAllGreen } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -563,4 +563,265 @@ test('orchestrator source: the review and documenter diffs are two-dot', () => {
   assert.ok(!src.includes('git diff --stat origin/main...HEAD'), 'three-dot doc stat must not return');
   assert.ok(src.includes('git diff origin/main HEAD'), 'two-dot review diff present');
   assert.ok(src.includes('git diff --stat origin/main HEAD'), 'two-dot doc stat present');
+});
+
+// ── The HEAD sentinel (CAR-294, 2026-12-04 — the shared-checkout incident). An interactive
+// session in the SAME checkout cherry-picked another task's commits into the task branch
+// and switched the checkout to swarm/car-287. The orchestrator counts and gates `HEAD`, so
+// the tester reported green on the foreign tree and the reviewer was handed a diff
+// reverting v1.271.25; only a manual stop kept the cycle from the push. Every phase that
+// trusts the tree now reads `git symbolic-ref --short HEAD` first and throws unless it
+// names the task branch. The runner is injectable, so the sentinel is pinned on a scripted
+// shell; the wiring is pinned on the source, like the evals-before-push ordering above. ──
+
+test('orchestrator source: the HEAD sentinel stands between the phases, ahead of every push, PR and tag', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  const at = (needle) => {
+    const i = src.indexOf(needle);
+    assert.ok(i !== -1, `the orchestrator must still contain: ${needle}`);
+    return i;
+  };
+  // phase → the worker that ran before it (HEAD is unchecked while an agent works) and the
+  // phase's first command, which must not run on a foreign checkout.
+  const phases = [
+    ['salvage', "worker('executor'", 'git rev-list --count origin/main..HEAD'],
+    ['tester', "worker('executor'", "sh('npm run test:ci'"],
+    ['reviewer', "sh('npm run test:ci'", 'git diff origin/main HEAD'],
+    ['documenter', "worker('reviewer'", 'git diff --stat origin/main HEAD'],
+    ['release', "worker('documenter'", 'git push -u origin ${branch}'],
+  ];
+  for (const [phase, after, first] of phases) {
+    const guard = at(`assertOnBranch(branch, '${phase}')`);
+    assert.ok(at(after) < guard, `the ${phase} sentinel runs after ${after}`);
+    assert.ok(guard < at(first), `the ${phase} sentinel runs before ${first}`);
+  }
+  // The release phase's later side effects, by name.
+  const release = at("assertOnBranch(branch, 'release')");
+  assert.ok(release < at('gh pr create --head'), 'the sentinel precedes the PR');
+  assert.ok(release < at('git tag v${ver} && git push origin v${ver}'), 'the sentinel precedes the tag');
+});
+
+// A scripted shell for the sentinel: every call is recorded and answered from the script.
+const SCRIPTED = (...answers) => {
+  const ran = [];
+  const exec = async (cmd) => { ran.push(cmd); return answers[ran.length - 1]; };
+  return { ran, exec };
+};
+const ON = (branch) => ({ code: 0, out: `${branch}\n` });
+// What `git symbolic-ref --short HEAD` does on a detached HEAD: prints nothing, exits 128.
+const DETACHED = { code: 128, out: '', err: 'fatal: ref HEAD is not a symbolic ref' };
+
+test('assertOnBranch: a match passes — the phase runs', async () => {
+  const shell = SCRIPTED(ON('swarm/car-366'), { code: 0, out: 'gates green' });
+  const tester = async () => {
+    await assertOnBranch('swarm/car-366', 'tester', shell.exec);
+    return shell.exec('npm run test:ci');
+  };
+  assert.equal((await tester()).out, 'gates green');
+  assert.deepEqual(shell.ran, ['git symbolic-ref --short HEAD', 'npm run test:ci'], 'the sentinel is the phase’s first command');
+});
+
+test('assertOnBranch: a mismatch aborts before the phase runs', async () => {
+  const shell = SCRIPTED(ON('swarm/car-287'), { code: 0, out: 'gates green' });
+  const tester = async () => {
+    await assertOnBranch('swarm/car-366', 'tester', shell.exec);
+    return shell.exec('npm run test:ci');
+  };
+  await assert.rejects(tester, (e) => {
+    assert.match(String(e), /HEAD sentinel \(tester\)/, 'the error names the phase');
+    assert.match(String(e), /swarm\/car-287/, '…the branch HEAD is on');
+    assert.match(String(e), /swarm\/car-366/, '…and the one it must be on');
+    return true;
+  });
+  assert.deepEqual(shell.ran, ['git symbolic-ref --short HEAD'], 'the gates never reached the shell');
+});
+
+test('assertOnBranch: a detached HEAD before the release pushes nothing', async () => {
+  const shell = SCRIPTED(DETACHED, { code: 0, out: 'pushed' });
+  const release = async () => {
+    await assertOnBranch('swarm/car-366', 'release', shell.exec);
+    return shell.exec('git push -u origin swarm/car-366');
+  };
+  await assert.rejects(release, (e) => /detached/.test(String(e)) && /not a symbolic ref/.test(String(e)), 'git’s own line is carried');
+  assert.deepEqual(shell.ran, ['git symbolic-ref --short HEAD'], 'the push never reached the shell');
+});
+
+test('assertOnBranch: the exit code is part of the verdict — a named branch on a failed read is no match', async () => {
+  await assert.rejects(
+    () => assertOnBranch('swarm/car-366', 'reviewer', SCRIPTED({ code: 1, out: 'swarm/car-366\n' }).exec),
+    (e) => /HEAD sentinel \(reviewer\)/.test(String(e)) && /exited 1/.test(String(e)),
+  );
+});
+
+test('assertOnBranch: every phase is guarded under its own name', async () => {
+  for (const phase of ['salvage', 'tester', 'reviewer', 'documenter', 'release']) {
+    await assert.rejects(
+      () => assertOnBranch('swarm/car-366', phase, SCRIPTED(ON('main')).exec),
+      new RegExp(`HEAD sentinel \\(${phase}\\)`),
+    );
+  }
+});
+
+test('executor role prompt: rule 9 pins the branch — another task’s commits in the diff are an automatic RETURN', () => {
+  const role = readFileSync(new URL('../scripts/swarm/roles/executor.md', import.meta.url), 'utf8');
+  const start = role.indexOf('\n9. ');
+  assert.ok(start !== -1, 'HARD RULES carry a rule 9');
+  const rule = role.slice(start + 1, role.indexOf('\n\n', start));
+  assert.match(rule, /work ONLY (?:on|in) the current branch/i, 'the rule opens with the branch');
+  for (const sub of ['checkout', 'switch', 'pull', 'cherry-pick', 'merge']) {
+    assert.match(rule, new RegExp(`\`git ${sub}\``), `rule 9 must forbid \`git ${sub}\``);
+  }
+  assert.match(rule, /another task['’]s commits in the diff is an automatic review\s+RETURN/i);
+});
+
+// Round 3 of the live cycle: the task branch was cut from v1.271.25, another cycle shipped
+// v1.271.26 meanwhile, and the reviewer's two-dot diff (origin/main..HEAD) was the inverse
+// of that release — 196k chars, so its 60k budget ran out before this task's own changes.
+// The prohibition's object is another TASK's branch, not every branch: a rule that also
+// forbids bringing in the trunk deadlocks the cycle (RETURN → RETURN → blocked), while the
+// merge is what makes the two-dot diff this task's own changes again.
+test('executor role prompt: rule 9 names the trunk — a branch left behind main is merged forward by its explicit name, never pulled', () => {
+  const role = readFileSync(new URL('../scripts/swarm/roles/executor.md', import.meta.url), 'utf8');
+  const start = role.indexOf('\n9. ');
+  assert.ok(start !== -1, 'HARD RULES carry a rule 9');
+  const rule = role.slice(start + 1, role.indexOf('\n\n', start));
+  assert.match(rule, /`git merge` another\s+task['’]s branch/i, 'what is forbidden to merge is another task’s branch');
+  assert.match(rule, /`git fetch origin`/, 'the trunk is fetched explicitly');
+  assert.match(rule, /`git rev-list --count HEAD\.\.origin\/main`/, 'the rule says how to tell that main moved on');
+  assert.match(rule, /`git merge origin\/main`/, '…and merges the trunk by its explicit name');
+  const ban = rule.slice(0, rule.search(/The trunk/i));
+  assert.match(ban, /never `git pull`/, 'git pull stays forbidden in the prohibition itself');
+});
+
+// ── The reflog rescue's verdict (CAR-366). The rescue cherry-picks the commits that mention
+// the issue (`git log --all --grep=<issue>`) and are not on origin/main. Two kinds of commit
+// must never be re-applied:
+//   - another task's, whose subject names that task as the owner (`… — CAR-287`);
+//   - any commit of a task that is already RELEASED: its own PR-squash is on origin/main, so
+//     the commits still mentioning it are not lost work but stale copies. For the released
+//     CAR-287 the `--all` window holds 20 matches: four stale copies of its own pre-squash
+//     commits ABOVE its squash (stale local branches, an un-pruned remote-tracking ref and a
+//     backup branch keep them reachable). origin/main holds three — the squash and two
+//     unrelated PRs (#676, #677) that mention it in their bodies only. So origin/main is
+//     asked on its own, and "its squash" means the task is NAMED by the subject: a `(#NNN)`
+//     marker alone is not proof (CAR-269's false Done). ──
+
+test('orchestrator source: the reflog rescue re-applies what salvageDecision allows, and nothing else', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  const judge = src.indexOf('salvageDecision(cands, issue.identifier)');
+  assert.ok(judge !== -1, 'the candidates are judged through salvageDecision()');
+  const pick = src.indexOf('git cherry-pick ${sha}');
+  assert.ok(pick !== -1 && judge < pick, '…before anything is cherry-picked');
+  assert.ok(src.includes('const sha = pick.rescue;'), 'the cherry-picked commit is the verdict’s, never a raw grep match');
+  assert.ok(
+    src.includes('git log origin/main --fixed-strings --grep="${issue.identifier}" --grep="(#" --all-match'),
+    'origin/main is asked on its own for the task’s PR merges (the squash sits below the stale copies in the --all window)',
+  );
+  assert.ok(
+    !src.includes("if (anc.out.includes('fresh')) { sha = cand; break; }"),
+    'the first fresh grep match must not win by arriving first',
+  );
+});
+
+// A candidate as the rescue gathers it: newest first, `merged` = already an ancestor of
+// origin/main. The subjects below are the real shapes in this repository's history.
+const CAND = (sha, subject, merged) => ({ sha, subject, merged });
+const MINE = 'fix(swarm): the HEAD sentinel between the phases (parent #7478) — CAR-366';
+const CAR_287_TEST = 'test: pin the URL gates by exact line membership, not substring — CAR-287';
+
+test('taskOfSubject: the task a commit subject names as its owner — or null when it names none', () => {
+  assert.equal(taskOfSubject(MINE), 'CAR-366', 'the executor convention: the identifier ends the subject');
+  assert.equal(taskOfSubject('fix(scan): fold rippling rows (parent #7478) — CAR-293 (#678)'), 'CAR-293', '…under the squash marker too');
+  assert.equal(taskOfSubject('CAR-287: гигиена записи и зеркала JD (#668)'), 'CAR-287', 'the orchestrator’s PR title: the identifier opens the subject');
+  assert.equal(taskOfSubject('release: v1.271.25 (swarm CAR-293)'), null, 'a mention in the middle is not an owner');
+  assert.equal(taskOfSubject('fix(swarm): the CAR-287 diffs are two-dot'), null);
+  assert.equal(taskOfSubject('fix(swarm): the review and documenter diffs are two-dot'), null, 'no identifier at all');
+  assert.equal(taskOfSubject(''), null);
+});
+
+test('salvageDecision: another task’s commit is never re-applied — the newest own one is taken instead', () => {
+  const d = salvageDecision([CAND('d6a4494', CAR_287_TEST, false), CAND('35e22d9', MINE, false)], 'CAR-366');
+  assert.equal(d.rescue, '35e22d9');
+  assert.deepEqual(d.foreign.map((c) => [c.sha, c.owner]), [['d6a4494', 'CAR-287']], 'the skipped commit is reported with its owner');
+  assert.equal(d.released, false);
+});
+
+test('salvageDecision: another task’s commit alone is never re-applied', () => {
+  const d = salvageDecision([CAND('d6a4494', CAR_287_TEST, false)], 'CAR-366');
+  assert.equal(d.rescue, '', 'nothing is cherry-picked');
+  assert.equal(d.merged, null);
+});
+
+test('salvageDecision: nothing of a released task is re-applied — its squash is on origin/main', () => {
+  // CAR-287 as `git log` lists it: the stale copies of its own commits arrive ABOVE the squash.
+  const d = salvageDecision([
+    CAND('d6a4494', CAR_287_TEST, false),
+    CAND('68a28d0', 'test(scan): pin the #7591 and #7941 wiring red-first — CAR-287', false),
+    CAND('f597aae', 'CAR-287: гигиена записи и зеркала JD (#668)', true),
+  ], 'CAR-287');
+  assert.equal(d.rescue, '', 'released: the stale copies are not lost work');
+  assert.equal(d.released, true);
+  assert.deepEqual([d.merged.sha, d.merged.subject], ['f597aae', 'CAR-287: гигиена записи и зеркала JD (#668)'], 'the squash is the evidence');
+  assert.deepEqual(d.foreign, []);
+});
+
+test('salvageDecision: the squash counts in either title form', () => {
+  const d = salvageDecision([
+    CAND('ecf8106', 'fix(scan): fold rippling rows (parent #7478) — CAR-293', false),
+    CAND('a852c58', 'fix(scan): fold rippling rows (parent #7478) — CAR-293 (#678)', true),
+  ], 'CAR-293');
+  assert.equal(d.rescue, '');
+  assert.equal(d.released, true);
+  assert.equal(d.merged.sha, 'a852c58');
+});
+
+test('salvageDecision: a merged PR that merely mentions the issue in its body is no release', () => {
+  // The real shape of PRs #676/#677, which `--grep=CAR-287` returns from origin/main.
+  const d = salvageDecision([
+    CAND('a75acc9', 'fix(swarm): the review and documenter diffs are two-dot, not three-dot (#677)', true),
+    CAND('35e22d9', MINE, false),
+  ], 'CAR-366');
+  assert.equal(d.rescue, '35e22d9', 'the own commit is still rescued');
+  assert.equal(d.released, false, 'a marker without the task is not its squash');
+});
+
+test('salvageDecision: another task’s squash is neither a release nor evidence', () => {
+  const d = salvageDecision([
+    CAND('a852c58', 'fix(scan): fold rippling multi-location rows, country into location (parent #7478) — CAR-293 (#678)', true),
+    CAND('35e22d9', MINE, false),
+  ], 'CAR-366');
+  assert.equal(d.rescue, '35e22d9');
+  assert.equal(d.released, false);
+  assert.deepEqual(d.foreign.map((c) => c.owner), ['CAR-293']);
+});
+
+test('salvageDecision: with nothing to re-apply, the evidence is the squash — not the newer release commit that shadows it', () => {
+  // `release: v1.271.25 (swarm CAR-293)` is newer than CAR-293's squash and names the task,
+  // but it is not the task's work (the CAR-269 false-Done guard).
+  const released = salvageDecision([
+    CAND('c312191', 'release: v1.271.25 (swarm CAR-293)', true),
+    CAND('a852c58', 'fix(scan): fold rippling rows (parent #7478) — CAR-293 (#678)', true),
+  ], 'CAR-293');
+  assert.equal(released.merged.sha, 'a852c58');
+  assert.equal(released.released, true);
+  const unproven = salvageDecision([CAND('c312191', 'release: v1.271.25 (swarm CAR-293)', true)], 'CAR-293');
+  assert.equal(unproven.merged.sha, 'c312191', 'handed to the Done path, which refuses it: no PR marker');
+  assert.equal(unproven.released, false);
+});
+
+test('salvageDecision: nothing mentioning the issue → nothing', () => {
+  assert.deepEqual(salvageDecision([], 'CAR-366'), { rescue: '', merged: null, released: false, foreign: [] });
+});
+
+// (d) — the operator's driver is outside this repository; the README is where the train
+// documents it. Generic wording only: no machine-specific path ever belongs in this file.
+test('the swarm README documents the isolated worktree and the HEAD sentinel, in generic words', () => {
+  const readme = readFileSync(new URL('../scripts/swarm/README.md', import.meta.url), 'utf8');
+  assert.match(readme, /dedicated git worktree/i);
+  assert.match(readme, /never the\s+human['’]s checkout/i);
+  assert.match(readme, /origin\/main`?\s+before every cycle/i, 'the worktree is reset before every cycle');
+  assert.match(readme, /HEAD sentinel/i);
+  assert.match(readme, /between the cycle['’]s checkout line\s+and its push line/i, '…and the driver runs one around the cycle');
+  assert.doesNotMatch(readme, /\/Users\/|\/home\/|[A-Za-z]:\\\\/, 'no machine-specific absolute path');
+  assert.ok(!readme.includes('No worktree isolation (cycles are sequential)'), 'the stale "No worktree isolation" claim is gone');
 });

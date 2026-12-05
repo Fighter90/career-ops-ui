@@ -180,6 +180,35 @@ export function developCheckout(branch, salvageCount) {
     : `git checkout -q ${branch}`;
 }
 
+// assertOnBranch — the HEAD sentinel every phase of a cycle passes first. CAR-294
+// (2026-12-04): an interactive session in the SAME checkout cherry-picked another task's
+// commits into the task branch and switched the checkout to swarm/car-287. The
+// orchestrator counts and gates HEAD, so the tester reported green on the foreign tree and
+// the reviewer was handed a diff reverting v1.271.25 — a manual stop kept it from the push.
+// Each phase that trusts the tree (and the rescue's cherry-pick, which writes onto whatever
+// is checked out) first reads `git symbolic-ref --short HEAD` and throws unless it names
+// the task branch — ahead of every push, PR and tag. A detached HEAD prints nothing and
+// exits 128: no branch name is a mismatch, never a pass. `exec` is the shell runner; the
+// tests hand in a scripted one.
+export async function assertOnBranch(branch, phase, exec = sh) {
+  const head = await exec('git symbolic-ref --short HEAD');
+  const on = String(head.out || '').trim();
+  if (head.code === 0 && on === branch) {
+    log(`  HEAD sentinel (${phase}): on ${branch}`);
+    return;
+  }
+  // No output: a detached HEAD (git exits 128) — or a checkout git cannot read at all.
+  // Git's own last line tells the operator which.
+  const where = on
+    ? `HEAD is on "${on}"`
+    : `HEAD is detached or unreadable ("git symbolic-ref --short HEAD" exited ${head.code}${head.err ? `: ${short(head.err, 100)}` : ''})`;
+  const why = on === branch
+    ? `"git symbolic-ref --short HEAD" exited ${head.code} (printed "${on}")`
+    : `${where}, not on the task branch "${branch}"`;
+  log(`  HEAD sentinel (${phase}): ${why} — aborting before the ${phase} phase; nothing is pushed, opened or tagged`);
+  throw new Error(`HEAD sentinel (${phase}): ${why} — aborted before the ${phase} phase ran`);
+}
+
 // changelogInsert — the release-manager's entry insertion. The locale mirrors
 // carry a title + `>` preamble ABOVE the release entries; a blind prepend put
 // every new `## [ver]` above that preamble and re-broke the ×18 layouts on
@@ -417,6 +446,48 @@ export function priorVerification(dir, identifier) {
   try { return readFileSync(resolve(dir, `verified-${identifier}.md`), 'utf8').trim().slice(0, 1500); } catch { return ''; }
 }
 
+// taskOfSubject — the task a commit subject names as its owner, or null when it names none.
+// The swarm writes an owner in two places: the executor's commits END with the identifier
+// (`fix(x): what (parent #7478) — CAR-293`, under GitHub's squash marker once merged:
+// `… — CAR-293 (#678)`), and the PR title the orchestrator opens STARTS with it
+// (`CAR-287: title (#668)`). An identifier anywhere else is a mention, not an owner:
+// `release: v1.271.25 (swarm CAR-293)` names the task and is still not its work.
+// Identifiers follow the clerk's grammar (parsePickOutput): upper case.
+export function taskOfSubject(subject) {
+  const s = String(subject ?? '').trim().replace(/\s*\(#\d+\)$/, '');
+  const end = s.match(/(?:^|[^A-Za-z0-9-])([A-Z][A-Z0-9]*-\d+)$/);
+  if (end) return end[1];
+  const start = s.match(/^([A-Z][A-Z0-9]*-\d+)(?![A-Za-z0-9-])/);
+  return start ? start[1] : null;
+}
+
+// salvageDecision — the reflog rescue's verdict on the commits that mention the issue (the
+// `--all` window plus origin/main's own PR merges), newest first; each carries its sha, its
+// subject and whether it is already an ancestor of origin/main. Two commits are never
+// re-applied (CAR-366):
+//   - another task's: its subject names that task as the owner, however loudly the body
+//     mentions this issue. It is no evidence of this task's work either.
+//   - any commit of a task that is already RELEASED: its own squash is on origin/main, so
+//     the commits still mentioning it are stale copies, not lost work. CAR-287's four sit
+//     ABOVE its squash in the `--all` window (stale local branches, an un-pruned
+//     remote-tracking ref and a backup branch keep its pre-squash commits reachable);
+//     cherry-picked, they re-ship — or revert — a released change.
+// `merged` is what the Done path may take as evidence: the task's squash when there is one,
+// else the newest already-merged commit that is not another task's — the CAR-269 guard
+// there still demands the PR marker.
+export function salvageDecision(cands, identifier) {
+  const foreign = [];
+  let fresh = '', merged = null, squash = null;
+  for (const c of cands) {
+    const owner = taskOfSubject(c.subject);
+    if (owner && owner !== identifier) { foreign.push({ ...c, owner }); continue; }
+    if (!c.merged) { if (!fresh) fresh = c.sha; continue; } // newest own unmerged match
+    if (!merged) merged = c;
+    if (!squash && owner === identifier && /\(#\d+\)\s*$/.test(c.subject)) squash = c;
+  }
+  return { rescue: squash ? '' : fresh, merged: squash || merged, released: !!squash, foreign };
+}
+
 // runForShaCommand — the workflow run of exactly the given commit on main, or a
 // failure. `gh run list --limit 1` after a fixed sleep can still name the
 // previous commit's run, and the train would go on without this commit's CI.
@@ -508,6 +579,10 @@ async function main() {
             DESCRIPTION: `(fetch the full issue BODY of EXACTLY ${issue.identifier} — the issue named in this prompt's ISSUE header; never fetch or implement any other issue's body, even if a Linear search surfaces one; never read or judge the issue STATE — the orchestrator owns the lifecycle)`,
             REVIEW_NOTES: (reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '') + priorBlock,
           }, { timeoutMs: EXEC_MS });
+          // The executor's round is over, and everything below measures HEAD — the commit
+          // count, the rescue's cherry-pick (which writes onto whatever is checked out) —
+          // so the checkout must still be the task branch.
+          await assertOnBranch(branch, 'salvage');
           const commits = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
           const dev1 = extractDev(dev.tail);
           // The tree is the truth: a committed branch goes to the gates even if the
@@ -520,13 +595,26 @@ async function main() {
           // commit survived only in the reflog. Rescue it instead of canceling.
           if (devStatus !== 'done' && dev1.status !== 'not-reproducible') {
             const found = await sh(`git log --all --grep="${issue.identifier}" --pretty=%H -5`, { timeoutMs: 60_000 });
-            let sha = '', mergedSha = '';
+            // CAR-366: origin/main is asked on its own for the task's PR merges. The `--all`
+            // window is the five newest matches across every ref, and a released task's
+            // squash sits BELOW the stale copies of its own commits there (CAR-287: 5th of 20).
+            const shipped = await sh(`git log origin/main --fixed-strings --grep="${issue.identifier}" --grep="(#" --all-match --pretty=%H -50`, { timeoutMs: 60_000 });
+            const subjectOf = async (sha) => (await sh(`git log -1 --format=%s ${sha}`)).out.trim();
+            const cands = [];
             for (const cand of found.out.trim().split('\n')) {
               if (!/^[0-9a-f]{7,40}$/.test(cand)) continue;
               const anc = await sh(`git merge-base --is-ancestor ${cand} origin/main && echo ancestor || echo fresh`);
-              if (anc.out.includes('fresh')) { sha = cand; break; } // newest non-merged match
-              if (!mergedSha) mergedSha = cand; // newest already-merged match
+              cands.push({ sha: cand, merged: !anc.out.includes('fresh'), subject: await subjectOf(cand) });
             }
+            for (const cand of shipped.out.trim().split('\n')) {
+              if (!/^[0-9a-f]{7,40}$/.test(cand) || cands.some((c) => c.sha === cand)) continue;
+              cands.push({ sha: cand, merged: true, subject: await subjectOf(cand) });
+            }
+            const pick = salvageDecision(cands, issue.identifier);
+            for (const c of pick.foreign) log(`  salvage candidate ${c.sha.slice(0, 9)} is ${c.owner}'s ("${c.subject.slice(0, 60)}") — another task's commit is never re-applied`);
+            const sha = pick.rescue;
+            const mergedSha = pick.merged ? pick.merged.sha : '';
+            if (pick.released) log(`  ${issue.identifier} is already released — its squash ${mergedSha.slice(0, 9)} is on origin/main; no commit is re-applied`);
             if (!sha && mergedSha) {
               // Run-6 truth: the executor's work is ALREADY merged to main — the task is
               // done, not blocked. Close it with evidence instead of failing.
@@ -535,7 +623,7 @@ async function main() {
               // `(#NNN)` — swarm work always lands through a PR, while infra/doc
               // commits that merely MENTION the identifier ("… CAR-269 tracks …")
               // are direct pushes without one.
-              const subj = (await sh(`git log -1 --format=%s ${mergedSha}`)).out.trim();
+              const subj = pick.merged.subject;
               if (!/\(#\d+\)\s*$/.test(subj)) {
                 log(`  salvage candidate ${mergedSha.slice(0, 9)} lacks a PR marker ("${subj.slice(0, 60)}") — not merged work, continuing`);
               } else {
@@ -560,6 +648,7 @@ async function main() {
           if (devStatus !== 'done') break;
 
           log('-- tester: deterministic gates (npm run test:ci)');
+          await assertOnBranch(branch, 'tester');
           const gates = await sh('npm run test:ci', { timeoutMs: 30 * 60_000 });
           gatesOutput = `${gates.all || ''}\n${gates.tail || ''}`;
           // v1.7: the gate verdict is the EXIT CODE. node --test exits non-zero on any
@@ -578,6 +667,7 @@ async function main() {
           log('  gates green (exit 0)');
 
           log(`-- round ${round + 1}: review`);
+          await assertOnBranch(branch, 'reviewer');
           const diff = await sh(`git diff origin/main HEAD`);
           const rev = await worker('reviewer', {
             IDENTIFIER: issue.identifier, TITLE: issue.title,
@@ -617,6 +707,7 @@ async function main() {
 
         // ---- document (артист)
         log('-- documenter');
+        await assertOnBranch(branch, 'documenter');
         const stat = await sh(`git diff --stat origin/main HEAD`);
         const doc = await worker('documenter', {
           IDENTIFIER: issue.identifier, TITLE: issue.title,
@@ -632,6 +723,8 @@ async function main() {
 
         // ---- release manager
         log('-- release manager: PR');
+        // The first side effect of the cycle: the branch push, then the PR, then the tag.
+        await assertOnBranch(branch, 'release');
         // v2.0: the dev loop commits the branch but never pushes — gh pr create
         // with --head needs the branch ON ORIGIN (all three run-15 cycles died here).
         const pushBr = await sh(`git push -u origin ${branch}`, { timeoutMs: 300_000 });
