@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, parsePorcelain, declaresWork, commitLeftovers, assertCleanTree } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -1204,4 +1204,410 @@ test('orchestrator source: the janitor runs after Linear Done — on both exits 
   assert.ok(alreadyMerged < at("log('finished: work already merged"), '…after the Done of that exit, before it is logged');
   assert.ok(at('await doneIssue(issue, evidence)') < shipped, 'the release tail runs it after Linear Done');
   assert.ok(shipped < at('=== DONE:'), '…and before the cycle is logged as DONE');
+});
+
+// ── The tree sentinel (CAR-370 — the CAR-294 cycle, round 2, 2026-12-05 00:22:55Z). The
+// executor ended its round `blocked` with six modified files uncommitted. The orchestrator
+// counts commits (`rev-list origin/main..HEAD`), so it went "using done", and the tester ran
+// the gates on the WORKING TREE — the leftovers included — while the reviewer's
+// `git diff origin/main HEAD` and the push saw the commits alone: one tree was tested,
+// another was reviewed and shipped. The HEAD sentinel did not see it: the checkout was on
+// the task branch throughout.
+//
+// Invariant: the gates, the review and the push see ONE tree — the commits on the branch.
+// Two sentinels hold it, siblings of the HEAD sentinel:
+//   - commitLeftovers, once per executor round, before anything reads HEAD. A round that
+//     DECLARES its tree the task's work (it committed something, or reported `done` —
+//     declaresWork) has every leftover committed under a deterministic message. The commit
+//     is the chosen remedy; the other candidate, a return round, spends the dearest phase
+//     of a cycle on asking the same model again, and has no round to return to on the last
+//     one. A round that declares nothing leaves its edits where they are: the cycle stops
+//     for a human as before, and nothing of them is tested, reviewed or pushed.
+//   - assertCleanTree, before the tester, reviewer, documenter and release phases: the
+//     working tree must BE HEAD's, or the cycle aborts. Nothing legitimate dirties the tree
+//     there, so a commit would only ship edits the gates never ran on.
+// The git calls are intercepted by a scripted shell (SCRIPTED, above); the facts the
+// commands rest on are re-proven against a real git in a temporary repository; the wiring
+// is pinned on the source, like the HEAD sentinel. ──
+
+test('parsePorcelain: one entry per line — the two status columns and the path; a rename keeps both names', () => {
+  assert.deepEqual(parsePorcelain(''), []);
+  assert.deepEqual(parsePorcelain(undefined), []);
+  assert.deepEqual(parsePorcelain(' M a.mjs\n\n?? b/c.mjs\nD  d.mjs\n'), [
+    { code: ' M', path: 'a.mjs' },
+    { code: '??', path: 'b/c.mjs' },
+    { code: 'D ', path: 'd.mjs' },
+  ], 'a blank line is no entry; a directory inside a path is kept');
+  assert.deepEqual(parsePorcelain('R  old.js -> new.js\n?? "we \\"ird.txt"\nUU conflicted.mjs\n'), [
+    { code: 'R ', path: 'old.js -> new.js' },
+    { code: '??', path: '"we \\"ird.txt"' },
+    { code: 'UU', path: 'conflicted.mjs' },
+  ], 'the shapes git prints: a rename, a quoted path, an unmerged path');
+});
+
+test('declaresWork: the rounds whose working tree IS the task’s work — they committed something, or they reported done', () => {
+  assert.equal(declaresWork(0, 'done'), true, 'everything still uncommitted, but reported done: the round says the tree is the work');
+  assert.equal(declaresWork(2, 'blocked'), true, 'the incident: an earlier round committed, this one ended blocked with edits left behind');
+  assert.equal(declaresWork(3, 'already-implemented'), true, 'the branch already carries the work — the tree is the truth');
+  assert.equal(declaresWork(0, 'blocked'), false, 'blocked with nothing committed: the cycle stops for a human, the edits stay visible');
+  assert.equal(declaresWork(0, 'already-implemented'), false, 'rule 6: that round makes no change, so it has none to commit');
+  assert.equal(declaresWork(0, 'not-reproducible'), false);
+});
+
+// The one read of the tree. The untracked-files mode is git's default, pinned on the
+// command: under `status.showUntrackedFiles=no` the plain command hides a new file.
+const STATUS = 'git status --porcelain --untracked-files=normal';
+const TREE_CLEAN = { code: 0, out: '', err: '' };
+// The incident's shape, as `git status --porcelain` prints it: six modified tracked files.
+const SIX_PATHS = ['a.mjs', 'b.mjs', 'c.mjs', 'd.mjs', 'e.mjs', 'f.mjs'];
+const TREE_DIRTY = { code: 0, out: `${SIX_PATHS.map((p) => ` M ${p}`).join('\n')}\n`, err: '' };
+const TREE_UNMERGED = { code: 0, out: 'UU conflicted.mjs\n', err: '' };
+// What `git status --porcelain` answers outside a repository: no output, exit 128.
+const READ_FAILED = { code: 128, out: '', err: 'fatal: not a git repository (or any of the parent directories): .git\n' };
+// The deterministic message: a conventional subject that ENDS with the task identifier —
+// the executor's own convention — so the reflog rescue (taskOfSubject) reads the commit as
+// this task's work and never re-applies it onto another branch.
+const LEFTOVER_SUBJECT = "chore(swarm): commit the executor's uncommitted edits — CAR-370";
+const COMMIT_PREFIX = 'git add -A && git commit -m ';
+const COMMITTED = {
+  code: 0, err: '',
+  out: `[swarm/car-370 abc1234] ${LEFTOVER_SUBJECT}\n 6 files changed, 310 insertions(+), 26 deletions(-)\n`,
+};
+// A pre-commit hook that refuses (the deterministic floor: a secret in the staged diff).
+const COMMIT_REFUSED = { code: 1, out: '', err: 'pre-commit: a secret is staged\n' };
+
+test('commitLeftovers: a clean tree is already what HEAD holds — one read, nothing committed', async () => {
+  const shell = SCRIPTED(TREE_CLEAN);
+  assert.equal(await commitLeftovers('CAR-370', { exec: shell.exec }), null);
+  assert.deepEqual(shell.ran, [STATUS], 'nothing is added, nothing is committed');
+});
+
+test('commitLeftovers: the incident — edits left uncommitted are committed under the deterministic message, and the tree is read again', async () => {
+  const shell = SCRIPTED(TREE_DIRTY, COMMITTED, TREE_CLEAN);
+  const left = await commitLeftovers('CAR-370', { exec: shell.exec });
+  assert.equal(shell.ran.length, 3, 'status, commit, status');
+  assert.equal(shell.ran[0], STATUS);
+  assert.equal(shell.ran[2], STATUS, 'the tree is read again before the sentinel passes it on');
+  const commit = shell.ran[1];
+  assert.ok(
+    commit.startsWith(`${COMMIT_PREFIX}${JSON.stringify(LEFTOVER_SUBJECT)} -m "`),
+    `add everything, then ONE commit under the deterministic subject: ${commit}`,
+  );
+  assert.ok(LEFTOVER_SUBJECT.length <= 72, `a conventional subject stays within 72 characters (${LEFTOVER_SUBJECT.length})`);
+  assert.equal(taskOfSubject(LEFTOVER_SUBJECT), 'CAR-370', 'the subject names the task as the commit’s owner');
+  assert.doesNotMatch(commit, /--no-verify|--no-gpg-sign/, 'the pre-commit hook is never bypassed');
+  // …and the real shell reads that argument back as the same subject, the apostrophe included.
+  const quoted = commit.slice(COMMIT_PREFIX.length).split(' -m ')[0];
+  assert.equal(spawnSync('bash', ['-c', `printf '%s' ${quoted}`], { encoding: 'utf8' }).stdout, LEFTOVER_SUBJECT);
+  assert.deepEqual(left, { count: 6, paths: SIX_PATHS });
+});
+
+test('commitLeftovers: a round that declares no work — blocked, nothing committed — leaves its edits in the tree', async () => {
+  const shell = SCRIPTED(TREE_DIRTY, COMMITTED);
+  assert.equal(await commitLeftovers('CAR-370', { declared: false, exec: shell.exec }), null);
+  assert.deepEqual(
+    shell.ran, [STATUS],
+    'the tree is looked at and nothing is committed: the cycle stops for a human, the edits stay visible in the working tree',
+  );
+});
+
+test('commitLeftovers: an unfinished merge is refused BEFORE `git add` — a commit would bake the conflict markers in', async () => {
+  const shell = SCRIPTED(TREE_UNMERGED, COMMITTED);
+  await assert.rejects(() => commitLeftovers('CAR-370', { exec: shell.exec }), (e) => {
+    assert.match(String(e), /tree sentinel \(executor\)/);
+    assert.match(String(e), /unfinished merge/i);
+    assert.match(String(e), /UU conflicted\.mjs/, 'the unmerged path is named');
+    assert.match(String(e), /aborted before the gates ran/);
+    return true;
+  });
+  assert.deepEqual(shell.ran, [STATUS], 'git add never ran: the markers are not staged, let alone committed');
+});
+
+test('commitLeftovers: a commit git or the pre-commit hook refuses is the failure — the sentinel never goes around it', async () => {
+  const shell = SCRIPTED(TREE_DIRTY, COMMIT_REFUSED);
+  await assert.rejects(() => commitLeftovers('CAR-370', { exec: shell.exec }), (e) => {
+    assert.match(String(e), /tree sentinel \(executor\)/);
+    assert.match(String(e), /6 uncommitted change\(s\)/);
+    assert.match(String(e), /git exited 1/);
+    assert.match(String(e), /a secret is staged/, 'git’s own words travel into the failure');
+    assert.match(String(e), /aborted before the gates ran/);
+    return true;
+  });
+  assert.equal(shell.ran.length, 2, 'status, the commit — and no second read: a refused commit is already the verdict');
+  assert.equal(shell.ran[0], STATUS);
+  assert.ok(shell.ran[1].startsWith(`${COMMIT_PREFIX}${JSON.stringify(LEFTOVER_SUBJECT)} -m "`), 'the commit was attempted under the deterministic subject');
+});
+
+test('commitLeftovers: a tree still dirty after the commit is not passed on', async () => {
+  const shell = SCRIPTED(TREE_DIRTY, COMMITTED, { code: 0, out: '?? late-comer.txt\n', err: '' });
+  await assert.rejects(
+    () => commitLeftovers('CAR-370', { exec: shell.exec }),
+    (e) => /still differ from HEAD/.test(String(e)) && /\?\? late-comer\.txt/.test(String(e)) && /aborted before the gates ran/.test(String(e)),
+  );
+  assert.equal(shell.ran.length, 3, 'the second read is what caught it');
+});
+
+test('commitLeftovers: the exit code is part of the verdict — a failed read is never a clean tree', async () => {
+  const shell = SCRIPTED(READ_FAILED, COMMITTED);
+  await assert.rejects(
+    () => commitLeftovers('CAR-370', { exec: shell.exec }),
+    (e) => /tree sentinel \(executor\).*could not be read/.test(String(e)) && /exited 128/.test(String(e)) && /not a git repository/.test(String(e)),
+  );
+  assert.deepEqual(shell.ran, [STATUS], 'a tree that could not be read is not committed to either');
+});
+
+test('commitLeftovers: an identifier outside the clerk’s grammar reaches no shell — it would ride in the commit message', async () => {
+  for (const bad of ['', 'CAR-', 'car-370', 'CAR-370"; echo pwned', undefined]) {
+    const shell = SCRIPTED(TREE_DIRTY, COMMITTED);
+    await assert.rejects(() => commitLeftovers(bad, { exec: shell.exec }), /not a task identifier/, JSON.stringify(bad));
+    assert.deepEqual(shell.ran, [], JSON.stringify(bad));
+  }
+});
+
+test('assertCleanTree: a clean tree passes — the phase runs', async () => {
+  const shell = SCRIPTED(TREE_CLEAN, { code: 0, out: 'pushed' });
+  const release = async () => {
+    await assertCleanTree('release', shell.exec);
+    return shell.exec('git push -u origin swarm/car-370');
+  };
+  assert.equal((await release()).out, 'pushed');
+  assert.deepEqual(shell.ran, [STATUS, 'git push -u origin swarm/car-370'], 'the sentinel is the phase’s first command');
+});
+
+test('assertCleanTree: a dirty tree aborts before the phase runs — the push never reaches the shell', async () => {
+  const shell = SCRIPTED(TREE_DIRTY, { code: 0, out: 'pushed' });
+  const release = async () => {
+    await assertCleanTree('release', shell.exec);
+    return shell.exec('git push -u origin swarm/car-370');
+  };
+  await assert.rejects(release, (e) => {
+    assert.match(String(e), /tree sentinel \(release\)/, 'the error names the phase');
+    assert.match(String(e), /6 path\(s\) differ/, '…the number of paths that differ');
+    assert.match(String(e), /M f\.mjs/, '…the paths, with their status');
+    assert.match(String(e), /aborted before the release phase ran/);
+    return true;
+  });
+  assert.deepEqual(shell.ran, [STATUS], 'the push never reached the shell');
+});
+
+test('assertCleanTree: the exit code is part of the verdict — a failed read is never a clean tree', async () => {
+  const shell = SCRIPTED(READ_FAILED);
+  await assert.rejects(
+    () => assertCleanTree('documenter', shell.exec),
+    (e) => /tree sentinel \(documenter\).*could not be read/.test(String(e)) && /exited 128/.test(String(e)) && /not a git repository/.test(String(e)),
+  );
+  assert.deepEqual(shell.ran, [STATUS]);
+});
+
+test('assertCleanTree: every phase is guarded under its own name, and a long list of paths stays bounded', async () => {
+  for (const phase of ['tester', 'reviewer', 'documenter', 'release']) {
+    // assert.rejects matches a RegExp against String(error) — "Error: " included — so the
+    // message is pinned from its first word to its last, not from the string's start.
+    await assert.rejects(
+      () => assertCleanTree(phase, SCRIPTED(TREE_DIRTY).exec),
+      new RegExp(`tree sentinel \\(${phase}\\): .*aborted before the ${phase} phase ran$`),
+    );
+  }
+  const many = { code: 0, out: `${Array.from({ length: 60 }, (_, i) => ` M src/file-${i}.mjs`).join('\n')}\n`, err: '' };
+  const msg = await assertCleanTree('reviewer', SCRIPTED(many).exec).then(() => '', (e) => String(e));
+  assert.match(msg, /60 path\(s\) differ/, 'the count is the truth');
+  assert.match(msg, /M src\/file-0\.mjs/, '…the first paths are named');
+  assert.doesNotMatch(msg, /file-59/, '…not all sixty');
+  assert.ok(msg.length < 600, `bounded: ${msg.length} characters`);
+});
+
+// The facts the commands rest on, on a real git in a temporary repository — CI-isolated: a
+// temp dir, a local identity and hooks path, no network, no dependency on the developer's
+// global git config.
+const GIT_IDENTITY = {
+  GIT_AUTHOR_NAME: 'swarm-test', GIT_AUTHOR_EMAIL: 'swarm@test',
+  GIT_COMMITTER_NAME: 'swarm-test', GIT_COMMITTER_EMAIL: 'swarm@test',
+};
+const gitEnv = { ...process.env, ...GIT_IDENTITY };
+const tempRepo = (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'swarm-tree-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => {
+    const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: gitEnv });
+    assert.equal(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  git('init', '-q', '-b', 'trunk');
+  // Under .git/, never in the working tree: a hooks directory of its own would otherwise
+  // show up in the very status these tests read.
+  const hooks = join(root, '.git', 'swarm-hooks');
+  mkdirSync(hooks);
+  for (const [key, value] of [['user.name', 'swarm-test'], ['user.email', 'swarm@test'], ['commit.gpgsign', 'false'], ['core.hooksPath', hooks]]) {
+    git('config', key, value);
+  }
+  return { root, hooks, git };
+};
+// The orchestrator's shell runner, for real: the command through bash in the repository.
+const shellIn = (cwd) => async (cmd) => {
+  const r = spawnSync('bash', ['-c', cmd], { cwd, encoding: 'utf8', env: gitEnv });
+  return { code: r.status, out: r.stdout || '', err: r.stderr || '', all: (r.stdout || '') + (r.stderr || '') };
+};
+const recording = (exec) => {
+  const ran = [];
+  return { ran, exec: async (cmd) => { ran.push(cmd); return exec(cmd); } };
+};
+// The incident's branch: a base commit, then the round-1 work — both committed. Round 2 is
+// what the tests make of it.
+const repoWithWork = (t) => {
+  const repo = tempRepo(t);
+  const { root, git } = repo;
+  writeFileSync(join(root, 'a.txt'), 'base\n');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'base');
+  writeFileSync(join(root, 'b.txt'), 'round 1\n');
+  git('add', '-A');
+  git('commit', '-q', '-m', 'fix(x): the round-1 work — CAR-370');
+  return { ...repo, round1: git('rev-parse', 'HEAD') };
+};
+
+test('commitLeftovers, real git — the incident: a round leaves edits behind; they are committed, and the review’s diff now carries them', async (t) => {
+  const { root, git, round1 } = repoWithWork(t);
+  assert.equal(await commitLeftovers('CAR-370', { exec: shellIn(root) }), null, 'a clean tree: nothing to do');
+  assert.equal(git('rev-parse', 'HEAD'), round1, '…and HEAD did not move');
+
+  // Round 2 ends `blocked` with two edits uncommitted: one in a tracked file, one a new file.
+  writeFileSync(join(root, 'a.txt'), 'base\nleftover edit\n');
+  writeFileSync(join(root, 'c.txt'), 'leftover file\n');
+  // The defect, as the reviewer and the push see it: the commits alone do not carry the edits.
+  assert.equal(git('diff', round1, 'HEAD').includes('leftover'), false);
+  assert.equal(git('status', '--porcelain').split('\n').length, 2, '…while the working tree holds them — the tree the gates would run on');
+
+  const left = await commitLeftovers('CAR-370', { exec: shellIn(root) });
+
+  assert.deepEqual(left, { count: 2, paths: ['a.txt', 'c.txt'] });
+  assert.equal(git('status', '--porcelain'), '', 'the working tree is HEAD’s: the gates run on exactly what will be pushed');
+  assert.equal(git('log', '-1', '--format=%s'), LEFTOVER_SUBJECT, 'the deterministic subject');
+  assert.equal(git('rev-list', '--count', `${round1}..HEAD`), '1', 'one commit, nothing else moved');
+  assert.ok(git('show', '--name-only', '--format=', 'HEAD').includes('c.txt'), 'a new file is part of the change');
+  assert.ok(git('diff', round1, 'HEAD').includes('leftover'), 'the review’s diff carries the edits');
+  assert.equal(readFileSync(join(root, 'a.txt'), 'utf8'), `${git('show', 'HEAD:a.txt')}\n`, 'tested == shipped: the file on disk is the committed blob');
+  await assertCleanTree('reviewer', shellIn(root));
+});
+
+test('commitLeftovers, real git — a pre-commit hook that refuses is the failure: nothing is committed, nothing is bypassed, nothing is lost', async (t) => {
+  const { root, hooks, git } = repoWithWork(t);
+  writeFileSync(join(hooks, 'pre-commit'), '#!/bin/sh\necho "pre-commit: a secret is staged"\nexit 1\n', { mode: 0o755 });
+  writeFileSync(join(root, 'a.txt'), 'base\nleftover edit\n');
+  await assert.rejects(
+    () => commitLeftovers('CAR-370', { exec: shellIn(root) }),
+    (e) => /could not be committed/.test(String(e)) && /git exited 1/.test(String(e)) && /a secret is staged/.test(String(e)),
+  );
+  assert.equal(git('log', '-1', '--format=%s'), 'fix(x): the round-1 work — CAR-370', 'HEAD did not move');
+  assert.equal(git('status', '--porcelain'), 'M  a.txt', 'the edit is still there — staged, kept for whoever looks next');
+});
+
+test('commitLeftovers, real git — an unfinished merge is refused before `git add`: conflict markers never reach a commit', async (t) => {
+  const { root, git } = tempRepo(t);
+  writeFileSync(join(root, 'a.txt'), 'base\n');
+  git('add', '-A'); git('commit', '-q', '-m', 'base');
+  git('branch', 'side');
+  git('checkout', '-q', 'side');
+  writeFileSync(join(root, 'a.txt'), 'side\n');
+  git('commit', '-q', '-am', 'side');
+  git('checkout', '-q', 'trunk');
+  writeFileSync(join(root, 'a.txt'), 'trunk\n');
+  git('commit', '-q', '-am', 'trunk');
+  // Rule 9 tells the executor to merge origin/main when main moved on. A conflict it did
+  // not finish is left in the tree — and the HEAD sentinel passes it: the branch is right.
+  const merge = spawnSync('git', ['merge', 'side'], { cwd: root, encoding: 'utf8', env: gitEnv });
+  assert.equal(merge.status, 1, 'the merge conflicts and stays in progress');
+  assert.equal(git('status', '--porcelain'), 'UU a.txt', 'the real shape of an unmerged path');
+  assert.equal(git('symbolic-ref', '--short', 'HEAD'), 'trunk');
+
+  const shell = recording(shellIn(root));
+  await assert.rejects(
+    () => commitLeftovers('CAR-370', { exec: shell.exec }),
+    (e) => /unfinished merge/i.test(String(e)) && /UU a\.txt/.test(String(e)),
+  );
+  assert.ok(!shell.ran.some((c) => c.startsWith('git add')), 'git add never ran');
+  assert.equal(git('status', '--porcelain'), 'UU a.txt', 'the merge is left exactly as the executor left it');
+  assert.equal(git('log', '-1', '--format=%s'), 'trunk', 'no merge commit was made');
+  assert.equal(git('show', 'HEAD:a.txt'), 'trunk', '…so no markers are on HEAD');
+});
+
+test('commitLeftovers, real git — a config that hides untracked files cannot hide the executor’s new file', async (t) => {
+  const { root, git } = repoWithWork(t);
+  git('config', 'status.showUntrackedFiles', 'no');
+  writeFileSync(join(root, 'new.test.mjs'), 'a file the executor created and never committed\n');
+  assert.equal(git('status', '--porcelain'), '', 'reproduced: the plain command is blind here — the tree reads clean');
+  const left = await commitLeftovers('CAR-370', { exec: shellIn(root) });
+  assert.deepEqual(left, { count: 1, paths: ['new.test.mjs'] });
+  assert.ok(git('show', '--name-only', '--format=', 'HEAD').includes('new.test.mjs'), 'the new file is on the branch — it will be reviewed and shipped');
+});
+
+test('assertCleanTree, real git — a stray file that appears after the gates stops the release', async (t) => {
+  const { root, git } = tempRepo(t);
+  writeFileSync(join(root, 'a.txt'), 'base\n');
+  git('add', '-A'); git('commit', '-q', '-m', 'base');
+  await assertCleanTree('tester', shellIn(root));
+  // Whatever dirties the tree between the gates and the push — a tool, a test, a stray file.
+  writeFileSync(join(root, 'stray.txt'), 'appears after the gates\n');
+  await assert.rejects(
+    () => assertCleanTree('release', shellIn(root)),
+    (e) => /tree sentinel \(release\)/.test(String(e)) && /\?\? stray\.txt/.test(String(e)),
+  );
+});
+
+test('orchestrator source: the tree sentinel stands after every executor round and before every phase that trusts the tree', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  const at = (needle) => {
+    const i = src.indexOf(needle);
+    assert.ok(i !== -1, `the orchestrator must still contain: ${needle}`);
+    return i;
+  };
+  const commit = at('await commitLeftovers(issue.identifier, { declared: declaresWork(');
+  assert.ok(at("worker('executor'") < commit, 'the sentinel runs once the executor’s round is over');
+  assert.ok(at("assertOnBranch(branch, 'salvage')") < commit, '…and after the HEAD sentinel: nothing is committed onto a foreign branch');
+  assert.ok(at('const ahead = await countAhead();') < commit, 'what declares the tree — the branch’s own commit count — is read before it');
+  assert.ok(commit < at('git cherry-pick ${sha}'), '…before the rescue writes onto the tree');
+  assert.ok(commit < at("sh('npm run test:ci'"), '…before the gates');
+  // The count that decides "done" is read again when the leftovers have joined the branch.
+  const recount = at('const commits = leftovers ? await countAhead() : ahead;');
+  assert.ok(commit < recount && recount < at('devStatus = commits > 0'), 'the commits a round is judged by are counted after the leftovers joined them');
+  assert.ok(src.includes('declaresWork(ahead, dev1.status)'), 'what declares the tree is the branch’s own commit count and the executor’s status');
+  assert.ok(src.includes("devSummary = (leftovers ? `(the orchestrator committed ${leftovers.count} uncommitted change(s) the executor left) ` : '') + dev1.summary;"), 'the summary the documenter reads names the commit the round did not make itself');
+  assert.equal([...src.matchAll(/await commitLeftovers\(/g)].length, 1, 'exactly one commit site — the round’s, nowhere else');
+  // phase → the phase's first command, which must not run on a tree that is not HEAD's.
+  for (const [phase, first] of [
+    ['tester', "sh('npm run test:ci'"],
+    ['reviewer', 'git diff origin/main HEAD'],
+    ['documenter', 'git diff --stat origin/main HEAD'],
+    ['release', 'git push -u origin ${branch}'],
+  ]) {
+    const guard = at(`assertCleanTree('${phase}')`);
+    assert.ok(at(`assertOnBranch(branch, '${phase}')`) < guard, `the ${phase} tree sentinel runs after its HEAD sentinel`);
+    assert.ok(guard < at(first), `the ${phase} tree sentinel runs before ${first}`);
+  }
+  assert.equal([...src.matchAll(/await assertCleanTree\('/g)].length, 4, 'tester, reviewer, documenter, release — and no commit at any of these doors');
+  const release = at("assertCleanTree('release')");
+  assert.ok(release < at('gh pr create --head'), 'the tree sentinel precedes the PR');
+  assert.ok(release < at('git tag v${ver} && git push origin v${ver}'), '…and the tag');
+});
+
+test('executor role prompt: rule 10 — uncommitted edits reach neither the review nor the release; "done" is printed on an empty `git status --porcelain`', () => {
+  const role = readFileSync(new URL('../scripts/swarm/roles/executor.md', import.meta.url), 'utf8');
+  const start = role.indexOf('\n10. ');
+  assert.ok(start !== -1, 'HARD RULES carry a rule 10');
+  const rule = role.slice(start + 1, role.indexOf('\n\n', start));
+  assert.match(rule, /Uncommitted edits reach neither the review nor the release/, 'the rule, in the issue’s words');
+  assert.match(rule, /`git status --porcelain`/, '…and the check that proves it');
+  assert.match(rule, /empty/i, 'an empty output is part of "done"');
+  assert.match(rule, /rule 5/, 'the edits are still the executor’s to commit — the sentinel is a net, not a licence');
+  assert.ok(start < role.indexOf('PROGRESS JOURNAL'), 'a HARD RULE, not a footnote after the journal');
+});
+
+test('the swarm README documents the tree sentinel — the invariant, both sentinels and the choice of a commit over a return round, in generic words', () => {
+  const readme = readFileSync(new URL('../scripts/swarm/README.md', import.meta.url), 'utf8');
+  assert.match(readme, /tree sentinel/i);
+  assert.match(readme, /one tree/i, 'the invariant, stated');
+  assert.match(readme, /commitLeftovers/);
+  assert.match(readme, /assertCleanTree/);
+  assert.match(readme, /`git status --porcelain`/);
+  assert.match(readme, /return round/i, 'the remedy that was NOT chosen is named with its reason');
+  assert.doesNotMatch(readme, /\/Users\/|\/home\/|[A-Za-z]:\\\\/, 'no machine-specific absolute path');
 });

@@ -37,6 +37,14 @@ HARD RULES
    (never `git pull`), so the review diff stays this task's own changes: a branch left
    behind main hands the reviewer the inverse of every newer release. Name the merge in your
    summary.
+10. Uncommitted edits reach neither the review nor the release. The reviewer judges the
+    branch's commits (`git diff origin/main HEAD`) and the release pushes them — a change
+    left in the working tree is in neither. Before you print the summary, run
+    `git status --porcelain`: an empty output is part of "done", and whatever it lists is
+    still yours to commit under rule 5. A round that reports `done` has its leftovers
+    committed for it by the orchestrator under a message that explains nothing; a round that
+    reports anything else with nothing committed leaves them in the working tree — untested,
+    unreviewed, unshipped.
 
 PROGRESS JOURNAL — `.swarm/progress.md`, the memory that travels between your rounds.
 A later round of this task starts from a fresh context (a timeout, a failed gate, a reviewer
