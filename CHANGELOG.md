@@ -1,3 +1,12 @@
+## [1.271.27] — 2026-12-05
+
+### Fixed
+- **Fix**: the swarm cycle now runs in an isolated worktree, and a guard between phases checks that HEAD is still the task branch, so no phase can quietly run against the wrong branch.
+
+### Notes
+- Deliberately NOT changed: the other role prompts (only the executor's is updated) and the application code itself — this is swarm tooling only, with no new dependency.
+
+
 ## [1.271.26] — 2026-12-05
 
 ### Fixed
