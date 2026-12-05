@@ -7,10 +7,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, prodProbeOrigin, pingProbe, pingVerdict, awaitProdSettled, qaSettleRace, qaRunIdCommand, remoteQa, qaEvidenceLines } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -1204,4 +1205,414 @@ test('orchestrator source: the janitor runs after Linear Done — on both exits 
   assert.ok(alreadyMerged < at("log('finished: work already merged"), '…after the Done of that exit, before it is logged');
   assert.ok(at('await doneIssue(issue, evidence)') < shipped, 'the release tail runs it after Linear Done');
   assert.ok(shipped < at('=== DONE:'), '…and before the cycle is logged as DONE');
+});
+
+// ── Prod settle wait and the QA retry (CAR-373). The prod tester dispatched remote QA the
+// moment the deploy answered ok=true. Run 47476381150 (v1.271.28, 2026-12-05): the «prod —
+// all routes × all locales» job collected 502s on every route for eight and a half minutes
+// and went red, while the same job was green on the releases before and after — a race
+// with the production settle, not a defect of the task. The prod tester (remoteQa) now
+// waits for the production to answer healthy before every dispatch, retries the race once
+// and only once, and the evidence names the attempt. ──
+
+// What `gh run view <id> --log-failed` prints for the red runs of 2026-12-05: the
+// Regression step's report, every line prefixed with the job, the step and a timestamp.
+// The 502s sit in http / http-error / console-error rows …
+const PROD_LOG = 'prod — all routes × all locales\tUNKNOWN STEP\t2026-12-05T04:11:10.';
+const prodRow = (ms, row) => `${PROD_LOG}${ms} ${row}`;
+const SHELL_502 = '| pt-BR | / | http | shell returned 502 |';
+const HTTP_ERROR_502 = '| ja | health | http-error | 502 /api/status/providers |';
+const CONSOLE_502 = '| it | tracker | console-error | Error: HTTP 502 (GET /api/tracker?… · HTTP 502)     at call (<prod>/js/bundle.js?…     at async Promise.all (index 0)     at async <prod>/js/bundle.js?…     at async Object.render  |';
+const CONSOLE_FETCH = '| ko | activity | console-error | Error: 네트워크 오류: Failed to fetch (GET /api/dashboard) — 서버가 응답하지 않습니다.     at call (<prod>/js/bundle.js?…     at async Promise.all (index 0)     at async <prod>/js/bundle.js?…     a |';
+// … and no-title / lang rows are what a page that never loaded leaves behind.
+const NO_TITLE = '| it | tracker | no-title | no h1 rendered |';
+const WRONG_LANG = '| es | usage | lang | html lang=en |';
+const RACE_LOG_47476381150 = [
+  prodRow('1418219', '| kind | count |'), prodRow('1418497', '|---|---|'),
+  prodRow('1418772', '| no-title | 5 |'), prodRow('1419048', '| console-error | 2 |'), prodRow('1419302', '| http-error | 44 |'), prodRow('1419525', '| lang | 4 |'),
+  prodRow('1420388', NO_TITLE), prodRow('1421345', CONSOLE_502), prodRow('1423762', WRONG_LANG),
+  prodRow('1424542', '| es | usage | http-error | 502 /css/v2-pipeline.css |'), prodRow('1446284', CONSOLE_FETCH),
+].join('\n');
+// Red runs that are NOT the race. Run 47439644554: the live-LLM job's table carries a
+// provider's own 502 in a cell of its own — in none of the three kinds above.
+const PROVIDER_502 = 'prod — live scan + LLM × all locales\tUNKNOWN STEP\t2026-12-04T22:42:18.6727241Z | ar | 502 · openrouter · 7s · 0 ch · lang ✗ | 200 · - · 2s · 0 ch · lang ✗ · A–G ✓ | — |';
+// Run 45117341651: a runner image the browser does not support — and «502» inside a timestamp.
+const RUNNER_ERROR = [
+  'prod — all routes × all locales\tUNKNOWN STEP\t2026-11-23T05:22:29.5028276Z git version 2.56.1',
+  'prod — all routes × all locales\tUNKNOWN STEP\t2026-11-23T05:22:29.3714408Z Error: ERROR: Playwright does not support chromium on ubuntu26.04-x64',
+].join('\n');
+
+test('qaSettleRace: a red run is the settle race when its report carries a 502 or a Failed-to-fetch finding — in any of the three transport kinds', () => {
+  assert.equal(qaSettleRace(RACE_LOG_47476381150), true, 'the run of the issue');
+  for (const row of [SHELL_502, HTTP_ERROR_502, CONSOLE_502, CONSOLE_FETCH]) {
+    assert.equal(qaSettleRace(`${prodRow('0000001', row)}\n`), true, row.slice(0, 60));
+  }
+  // the report escapes a pipe inside a cell as \| — that must not cut the detail short
+  assert.equal(qaSettleRace(prodRow('1', '| en | x | console-error | Error: a \\| b HTTP 502 |')), true);
+  assert.equal(qaSettleRace(prodRow('1', '| http | 502 |')), true, 'the kinds table alone, when it counts 502 findings of kind http');
+});
+
+test('qaSettleRace: a red run without that finding is not the race — consequences, another status, another table, a bare number, no log', () => {
+  assert.equal(qaSettleRace([prodRow('1', NO_TITLE), prodRow('2', WRONG_LANG)].join('\n')), false, 'no-title / lang alone');
+  assert.equal(qaSettleRace([prodRow('1', '| kind | count |'), prodRow('2', '| no-title | 5 |'), prodRow('3', '| http-error | 44 |')].join('\n')), false, 'the kinds table of a report');
+  assert.equal(qaSettleRace(prodRow('1', '| locale | route | kind | detail |')), false);
+  assert.equal(qaSettleRace(prodRow('1', '| en | / | http | shell returned 500 |')), false, 'a real 500 is not retried on a guess');
+  assert.equal(qaSettleRace(prodRow('1', '| en | /api/health | http-error | 404 /api/health |')), false);
+  assert.equal(qaSettleRace(PROVIDER_502), false, 'the provider’s 502 in the live-LLM table');
+  assert.equal(qaSettleRace(RUNNER_ERROR), false, '«502» inside a timestamp is not a finding');
+  assert.equal(qaSettleRace(''), false, 'no failed-step log');
+  assert.equal(qaSettleRace(undefined), false);
+});
+
+test('prodProbeOrigin: the https origin the environment names — nothing else is ever probed', () => {
+  assert.equal(prodProbeOrigin({}), null, 'unset → no wait');
+  assert.equal(prodProbeOrigin({ PROD_URL: 'https://example.org' }), 'https://example.org');
+  assert.equal(prodProbeOrigin({ PROD_URL: ' https://example.org/ \n' }), 'https://example.org', 'a trailing slash and whitespace are trimmed');
+  for (const bad of ['http://example.org', 'https://user:pw@example.org', 'https://example.org/app', 'https://example.org?x=1', 'example.org', 'not a url', '/']) {
+    assert.equal(prodProbeOrigin({ PROD_URL: bad }), null, bad);
+  }
+});
+
+test('pingVerdict: healthy is HTTP 200 + ok:true + the released version — anything else names itself', () => {
+  const ok = (version) => ({ status: 200, body: JSON.stringify({ ok: true, version }) });
+  assert.equal(pingVerdict(ok('1.271.32'), '1.271.32'), 'ok');
+  assert.equal(pingVerdict(ok('1.271.31'), '1.271.32'), 'version 1.271.31, expected 1.271.32', 'a process still serving the previous release');
+  assert.equal(pingVerdict({ status: 502, body: 'Bad Gateway' }, '1.271.32'), 'http 502');
+  assert.equal(pingVerdict({ status: 401, body: '' }, '1.271.32'), 'http 401');
+  assert.equal(pingVerdict({ status: 200, body: '<html>Basic auth</html>' }, '1.271.32'), 'http 200 with a non-JSON body');
+  assert.equal(pingVerdict({ status: 200, body: '{"ok":false}' }, '1.271.32'), 'http 200 without ok:true');
+  assert.equal(pingVerdict({ status: 0, error: 'ECONNREFUSED' }, '1.271.32'), 'no answer (ECONNREFUSED)');
+  assert.equal(pingVerdict(undefined, '1.271.32'), 'no answer (request failed)');
+});
+
+test('pingProbe: one GET answers the status and the body — a refused or a hung endpoint is an observation, never a throw', async (t) => {
+  const server = createServer((req, res) => {
+    if (req.url === '/down') { res.writeHead(502); res.end('Bad Gateway'); return; }
+    if (req.url === '/hang') return; // never answers
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, version: '1.271.32' }));
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  t.after(() => { server.closeAllConnections(); return new Promise((r) => server.close(r)); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  assert.deepEqual(await pingProbe(`${base}/api/ping`), { status: 200, body: '{"ok":true,"version":"1.271.32"}' });
+  assert.deepEqual(await pingProbe(`${base}/down`), { status: 502, body: 'Bad Gateway' });
+  // A port that listened a moment ago: a true refusal. (Port 1 is not one — the fetch spec
+  // forbids the low ports, and the answer is a bare TypeError, not ECONNREFUSED.)
+  const reserved = createServer();
+  await new Promise((r) => reserved.listen(0, '127.0.0.1', r));
+  const closedPort = reserved.address().port;
+  await new Promise((r) => reserved.close(r));
+  const refused = await pingProbe(`http://127.0.0.1:${closedPort}/api/ping`);
+  assert.equal(refused.status, 0);
+  assert.match(refused.error, /ECONNREFUSED/);
+  const hung = await pingProbe(`${base}/hang`, { timeoutMs: 200 });
+  assert.equal(hung.status, 0);
+  assert.match(hung.error, /Timeout/);
+});
+
+const ORIGIN = 'https://example.org';
+const VER = '1.271.32';
+const PING_OK = () => ({ status: 200, body: JSON.stringify({ ok: true, version: VER }) });
+const PING_502 = () => ({ status: 502, body: 'Bad Gateway' });
+
+// A settle wait with everything observable replaced: the probe answers from a list, the
+// sleep records itself and moves a clock.
+function prodClock(answers) {
+  const seen = [], waits = [];
+  let clock = 0;
+  return {
+    seen, waits,
+    probe: async (url) => { seen.push(url); return answers[seen.length - 1]; },
+    sleep: async (ms) => { waits.push(ms); clock += ms; },
+    now: () => clock,
+  };
+}
+
+test('awaitProdSettled: 3 healthy probes in a row, 20 s apart — a 502 in between starts the row again', async () => {
+  const c = prodClock([PING_502(), PING_OK(), PING_OK(), PING_502(), PING_OK(), PING_OK(), PING_OK()]);
+  const settled = await awaitProdSettled({ origin: ORIGIN, version: VER, probe: c.probe, sleep: c.sleep, now: c.now });
+  assert.deepEqual(settled, { skipped: false, needed: 3, probes: 7, healthy: 5, elapsedMs: 120_000 });
+  assert.deepEqual(c.waits, Array(6).fill(20_000), 'a wait before each probe after the first');
+  assert.ok(c.seen.every((u) => u === `${ORIGIN}/api/ping`), 'the credential-free liveness route, and nothing else');
+});
+
+test('awaitProdSettled: a production already serving the release costs two waits — and the version must be the released one', async () => {
+  const c = prodClock([PING_OK(), PING_OK(), PING_OK()]);
+  assert.deepEqual(await awaitProdSettled({ origin: ORIGIN, version: VER, probe: c.probe, sleep: c.sleep, now: c.now }), { skipped: false, needed: 3, probes: 3, healthy: 3, elapsedMs: 40_000 });
+  // The previous release still loaded: every probe is a 200, and it still never settles.
+  const old = prodClock(Array(10).fill({ status: 200, body: JSON.stringify({ ok: true, version: '1.271.31' }) }));
+  await assert.rejects(
+    () => awaitProdSettled({ origin: ORIGIN, version: VER, probe: old.probe, sleep: old.sleep, now: old.now, maxWaitMs: 60_000 }),
+    (e) => /prod did not settle within 1 min after the deploy/.test(String(e)) && /last answer: version 1\.271\.31, expected 1\.271\.32/.test(String(e)),
+  );
+});
+
+test('awaitProdSettled: a production that never settles is given up at 20 min, the last answer named — never polled forever', async () => {
+  const c = prodClock(Array(100).fill(PING_502()));
+  await assert.rejects(
+    () => awaitProdSettled({ origin: ORIGIN, version: VER, probe: c.probe, sleep: c.sleep, now: c.now }),
+    (e) => /prod did not settle within 20 min after the deploy — 61 probe\(s\) of \/api\/ping, last answer: http 502/.test(String(e)),
+  );
+  assert.equal(c.seen.length, 61, 'probed at 0, 20, … 1200 s');
+  assert.equal(c.waits.length, 60);
+});
+
+test('awaitProdSettled: no origin configured — skipped and said so; nothing is probed, nothing is waited', async () => {
+  const c = prodClock([PING_OK()]);
+  assert.deepEqual(await awaitProdSettled({ origin: null, version: VER, probe: c.probe, sleep: c.sleep, now: c.now }), { skipped: "PROD_URL is not set (or is not an https origin) in the orchestrator's environment", probes: 0 });
+  assert.deepEqual(c.seen, []);
+  assert.deepEqual(c.waits, []);
+});
+
+// A scripted gh for the run-id lookup: `run list` answers the next script line — one run
+// id, or EMPTY — unless the command's own jq filter excludes it, applied the way gh + jq
+// apply `select(.databaseId != N)`. Calls are logged.
+const RUN_STUB = `#!/bin/bash
+echo "$@" >> "$RUN_STUB_CALLS"
+line=$(head -n 1 "$RUN_STUB_SCRIPT"); tail -n +2 "$RUN_STUB_SCRIPT" > "$RUN_STUB_SCRIPT.tmp"; mv "$RUN_STUB_SCRIPT.tmp" "$RUN_STUB_SCRIPT"
+for a in "$@"; do
+  case "$a" in
+    *"select(.databaseId != "*) n=\${a#*select(.databaseId != }; n=\${n%%)*}; [ "$line" = "$n" ] && line=EMPTY ;;
+  esac
+done
+[ "$line" != "EMPTY" ] || exit 0
+echo "$line"
+`;
+function runLookup(script, exclude = '', opts = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'qa-run-'));
+  mkdirSync(join(dir, 'bin'));
+  writeFileSync(join(dir, 'bin', 'gh'), RUN_STUB, { mode: 0o755 });
+  writeFileSync(join(dir, 'script'), script.map((l) => `${l}\n`).join(''));
+  const r = spawnSync('bash', ['-c', qaRunIdCommand(exclude, { sleepSec: 0, ...opts })], {
+    encoding: 'utf8',
+    env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, RUN_STUB_SCRIPT: join(dir, 'script'), RUN_STUB_CALLS: join(dir, 'calls') },
+  });
+  const calls = readFileSync(join(dir, 'calls'), 'utf8');
+  rmSync(dir, { recursive: true, force: true });
+  return { code: r.status, out: `${r.stdout}${r.stderr}`, calls };
+}
+
+test('qaRunIdCommand: the run a dispatch created is the newest one that is not the previous — polled until it is registered', () => {
+  // The previous run is still the newest at the first poll; the new one is listed at the third.
+  const r = runLookup(['47476381150', 'EMPTY', '47501758592'], '47476381150');
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.out.trim(), '47501758592');
+  assert.equal(r.calls.trim().split('\n').length, 3, 'polled until the new run was listed');
+  assert.match(r.calls, /select\(\.databaseId != 47476381150\)/, 'the previous run is excluded by its id');
+  // Nothing to exclude (no run existed before): the first listed run is the new one.
+  const first = runLookup(['47501758592'], '');
+  assert.equal(first.out.trim(), '47501758592');
+  assert.doesNotMatch(first.calls, /select\(/, 'no exclusion without a previous run');
+});
+
+test('qaRunIdCommand: a dispatch that never registers a run is a failure — never an older run', () => {
+  const stale = runLookup(['47476381150', '47476381150'], '47476381150', { attempts: 2 });
+  assert.equal(stale.code, 1);
+  assert.match(stale.out, /no remote-qa\.yml run was registered/);
+  const none = runLookup(['EMPTY', 'EMPTY'], '', { attempts: 2 });
+  assert.equal(none.code, 1);
+});
+
+test('qaRunIdCommand: a run id is digits, or nothing, before it reaches the shell', () => {
+  assert.throws(() => qaRunIdCommand('47476381150; rm -rf /'), /run id/);
+  assert.throws(() => qaRunIdCommand('null'), /run id/);
+  assert.throws(() => qaRunIdCommand('', { attempts: 1.5 }), /attempts/);
+});
+
+const NEWEST = "gh run list --workflow=remote-qa.yml --limit 1 --json databaseId --jq '.[0].databaseId'";
+const DISPATCH = 'gh workflow run remote-qa.yml --ref main -f perf=true';
+const WATCH = (id) => `gh run watch ${id} --exit-status`;
+const JOBS = (id) => `gh run view ${id} --json jobs --jq '.jobs[] | "\\(.name): \\(.conclusion)"'`;
+const FAILED_LOG = (id) => `gh run view ${id} --log-failed`;
+const RED_RUN = '47476381150';
+const GREEN_RUN = '47501758592';
+const NO_RUNS = { code: 0, out: 'null\n', err: '' }; // jq '.[0]' of an empty list
+const LISTED = (id) => ({ code: 0, out: `${id}\n`, err: '' });
+const ANSWER = (out) => ({ code: 0, out, err: '', all: out }); // the real runner's shape
+const GREEN_JOBS = 'prod — all routes × all locales: success\nprod — perf probe (hot endpoints): success\nsite — all pages × all locales: success\nlinks — README ×17 + wiki: success';
+const RED_JOBS = GREEN_JOBS.replace('prod — all routes × all locales: success', 'prod — all routes × all locales: failure');
+// The first dispatch of a cycle: no run was ever listed. Then attempt 1 (the red run), then
+// attempt 2 (the green one) — the second lookup must not be answered by the finished red run.
+const RACE_THEN_GREEN = [NO_RUNS, OK, LISTED(RED_RUN), OK, ANSWER(RED_JOBS), ANSWER(RACE_LOG_47476381150), LISTED(RED_RUN), OK, LISTED(GREEN_RUN), OK, ANSWER(GREEN_JOBS)];
+const RACE_THEN_RED = [NO_RUNS, OK, LISTED(RED_RUN), OK, ANSWER(RED_JOBS), ANSWER(RACE_LOG_47476381150), LISTED(RED_RUN), OK, LISTED(GREEN_RUN), OK, ANSWER(RED_JOBS)];
+
+// The prod tester with everything observable replaced: a scripted shell (SCRIPTED), a
+// scripted probe, a sleep that records and moves the clock. `order` is one timeline of
+// probes, waits and shell commands — what ran before what.
+function prodTester({ shell = [], answers = [], ...opts } = {}) {
+  const s = SCRIPTED(...shell);
+  const order = [];
+  let clock = 0, k = 0;
+  const deps = {
+    exec: async (cmd) => { order.push(cmd); return s.exec(cmd); },
+    probe: async (url) => { order.push(`probe ${answers[k]?.status}`); return answers[k++]; },
+    sleep: async (ms) => { order.push(`sleep ${ms}`); clock += ms; },
+    now: () => clock,
+  };
+  return { ...s, order, deps: { ...deps, ...opts } };
+}
+const SETTLED = (probes, healthy = probes, elapsedMs = (probes - 1) * 20_000) => ({ skipped: false, needed: 3, probes, healthy, elapsedMs });
+
+test('remoteQa: QA is dispatched only after the production settled — 502 first, then 200 three times in a row', async () => {
+  const t = prodTester({ shell: [NO_RUNS, OK, LISTED(GREEN_RUN), OK, ANSWER(GREEN_JOBS)], answers: [PING_502(), PING_OK(), PING_OK(), PING_OK()] });
+  const qa = await remoteQa({ version: VER, origin: ORIGIN, ...t.deps });
+  assert.deepEqual(t.order.slice(0, 7), ['probe 502', 'sleep 20000', 'probe 200', 'sleep 20000', 'probe 200', 'sleep 20000', 'probe 200']);
+  assert.equal(t.ran[0], NEWEST, 'the first shell command comes after the settle wait — the dispatch no longer goes out at once');
+  assert.equal(t.ran[1], DISPATCH);
+  assert.deepEqual({ attempt: qa.attempt, of: qa.of, id: qa.id, jobs: qa.jobs, green: qa.green }, { attempt: 1, of: 1, id: GREEN_RUN, jobs: GREEN_JOBS, green: true });
+  assert.deepEqual(qa.settled, SETTLED(4, 3));
+});
+
+test('remoteQa: a green first run is the verdict — attempt 1 of 1, no failed-log read, no retry', async () => {
+  const t = prodTester({ shell: [NO_RUNS, OK, LISTED(GREEN_RUN), OK, ANSWER(GREEN_JOBS)], answers: [PING_OK(), PING_OK(), PING_OK()] });
+  const qa = await remoteQa({ version: VER, origin: ORIGIN, ...t.deps });
+  assert.deepEqual(t.ran, [NEWEST, DISPATCH, qaRunIdCommand(''), WATCH(GREEN_RUN), JOBS(GREEN_RUN)]);
+  assert.deepEqual(qa.settled, SETTLED(3));
+  assert.equal(qa.runs.length, 1);
+});
+
+test('remoteQa: a first run red by the 502 / Failed-to-fetch race gets ONE retry after the pause — the second result is the verdict', async () => {
+  const t = prodTester({ shell: RACE_THEN_GREEN, answers: [PING_OK(), PING_OK(), PING_OK(), PING_502(), PING_OK(), PING_OK(), PING_OK()] });
+  const qa = await remoteQa({ version: VER, origin: ORIGIN, ...t.deps });
+  assert.deepEqual(t.ran, [
+    NEWEST, DISPATCH, qaRunIdCommand(''), WATCH(RED_RUN), JOBS(RED_RUN), FAILED_LOG(RED_RUN),
+    NEWEST, DISPATCH, qaRunIdCommand(RED_RUN), WATCH(GREEN_RUN), JOBS(GREEN_RUN),
+  ], 'the second lookup excludes the red run, and nothing is read from the second run but its verdict');
+  const settled = ['probe 200', 'sleep 20000', 'probe 200', 'sleep 20000', 'probe 200'];
+  assert.deepEqual(t.order, [
+    ...settled, NEWEST, DISPATCH, qaRunIdCommand(''), WATCH(RED_RUN), JOBS(RED_RUN), FAILED_LOG(RED_RUN),
+    'sleep 180000', 'probe 502', 'sleep 20000', 'probe 200', 'sleep 20000', 'probe 200', 'sleep 20000', 'probe 200',
+    NEWEST, DISPATCH, qaRunIdCommand(RED_RUN), WATCH(GREEN_RUN), JOBS(GREEN_RUN),
+  ], 'the pause, then a fresh settle wait, before the second dispatch');
+  assert.deepEqual({ attempt: qa.attempt, of: qa.of, id: qa.id, jobs: qa.jobs, green: qa.green }, { attempt: 2, of: 2, id: GREEN_RUN, jobs: GREEN_JOBS, green: true });
+  assert.deepEqual(qa.runs.map((r) => [r.id, r.green]), [[RED_RUN, false], [GREEN_RUN, true]]);
+  assert.deepEqual(qa.settled, SETTLED(4, 3), 'the settle wait of the attempt that passed');
+});
+
+test('remoteQa: a red second run is the verdict — there is no third attempt', async () => {
+  const t = prodTester({ shell: RACE_THEN_RED, answers: Array(10).fill(PING_OK()) });
+  await assert.rejects(
+    () => remoteQa({ version: VER, origin: ORIGIN, ...t.deps }),
+    (e) => /remote QA is not green \(attempt 2 of 2, run 47501758592\)/.test(String(e)) && /prod — all routes × all locales: failure/.test(String(e)),
+  );
+  assert.equal(t.ran.filter((c) => c === DISPATCH).length, 2);
+  assert.deepEqual(t.ran.filter((c) => c.includes('--log-failed')), [FAILED_LOG(RED_RUN)], 'the second run is not read for the race again');
+});
+
+test('remoteQa: a red run without the race signature is the verdict at once — no retry on a guess', async () => {
+  for (const log of [PROVIDER_502, RUNNER_ERROR, '']) {
+    const t = prodTester({ shell: [NO_RUNS, OK, LISTED(RED_RUN), OK, ANSWER(RED_JOBS), ANSWER(log)], answers: [PING_OK(), PING_OK(), PING_OK()] });
+    await assert.rejects(
+      () => remoteQa({ version: VER, origin: ORIGIN, ...t.deps }),
+      (e) => /remote QA is not green \(attempt 1 of 1, run 47476381150\)/.test(String(e)) && /no retry/.test(String(e)),
+      JSON.stringify(log).slice(0, 60),
+    );
+    assert.deepEqual(t.ran, [NEWEST, DISPATCH, qaRunIdCommand(''), WATCH(RED_RUN), JOBS(RED_RUN), FAILED_LOG(RED_RUN)], 'exactly one dispatch');
+  }
+  // A failed-step log that cannot be read is no signature either.
+  const unreadable = prodTester({ shell: [NO_RUNS, OK, LISTED(RED_RUN), OK, ANSWER(RED_JOBS), { code: 1, out: '', err: 'gh: log not found' }], answers: [PING_OK(), PING_OK(), PING_OK()] });
+  await assert.rejects(() => remoteQa({ version: VER, origin: ORIGIN, ...unreadable.deps }), /could not be read/);
+  assert.equal(unreadable.ran.filter((c) => c === DISPATCH).length, 1);
+});
+
+test('remoteQa: without PROD_URL the settle wait is skipped and said so — QA still runs, with its retry', async () => {
+  const t = prodTester({ shell: RACE_THEN_GREEN });
+  const qa = await remoteQa({ version: VER, origin: null, ...t.deps });
+  assert.equal(t.ran[0], NEWEST, 'nothing is probed first');
+  assert.deepEqual(t.order.filter((o) => /^(probe|sleep)/.test(o)), ['sleep 180000'], 'no probe at all — only the retry pause');
+  assert.match(qa.settled.skipped, /PROD_URL is not set/);
+  assert.equal(qa.attempt, 2);
+});
+
+test('remoteQa: a production that never settles dispatches nothing', async () => {
+  const t = prodTester({ answers: Array(10).fill(PING_502()) });
+  await assert.rejects(
+    () => remoteQa({ version: VER, origin: ORIGIN, ...t.deps, maxWaitMs: 60_000 }),
+    /prod did not settle within 1 min after the deploy — 4 probe\(s\)/,
+  );
+  assert.deepEqual(t.ran, []);
+});
+
+test('remoteQa: the live flag rides every dispatch; an unreadable run list or an unregistered run stops the tester', async () => {
+  const t = prodTester({ shell: RACE_THEN_GREEN, answers: Array(10).fill(PING_OK()) });
+  await remoteQa({ version: VER, origin: null, live: true, ...t.deps });
+  assert.deepEqual(t.ran.filter((c) => c.startsWith('gh workflow run')), [`${DISPATCH} -f live=true`, `${DISPATCH} -f live=true`]);
+
+  const unreadable = prodTester({ shell: [{ code: 1, out: '', err: 'gh: HTTP 502' }], answers: [PING_OK(), PING_OK(), PING_OK()] });
+  await assert.rejects(() => remoteQa({ version: VER, origin: ORIGIN, ...unreadable.deps }), /cannot read the newest remote-qa run/);
+  assert.deepEqual(unreadable.ran, [NEWEST], 'nothing is dispatched on a guess');
+
+  const unregistered = prodTester({ shell: [NO_RUNS, OK, { code: 1, out: 'no remote-qa.yml run was registered\n' }], answers: [PING_OK(), PING_OK(), PING_OK()] });
+  await assert.rejects(() => remoteQa({ version: VER, origin: ORIGIN, ...unregistered.deps }), /no remote-qa run was registered for attempt 1/);
+  assert.equal(unregistered.ran.filter((c) => c === DISPATCH).length, 1);
+
+  // A run id that is not digits never reaches `gh run watch`.
+  const odd = prodTester({ shell: [NO_RUNS, OK, { code: 0, out: 'abc\n' }], answers: [PING_OK(), PING_OK(), PING_OK()] });
+  await assert.rejects(() => remoteQa({ version: VER, origin: ORIGIN, ...odd.deps }), /cannot identify the remote-qa run of attempt 1/);
+  assert.equal(odd.ran.filter((c) => c.startsWith('gh run watch')).length, 0);
+});
+
+test('qaEvidenceLines: the release summary names the attempt the QA passed on, the red first run, and what the settle wait saw', () => {
+  const one = { version: VER, attempt: 1, of: 1, id: GREEN_RUN, settled: SETTLED(3), retryPauseMs: 180_000, runs: [{ id: GREEN_RUN, green: true, settled: SETTLED(3) }] };
+  assert.deepEqual(qaEvidenceLines(one), [
+    'Prod settle wait: 3 healthy probes in a row at version 1.271.32 — 3 probe(s) over 40 s',
+    'Prod QA (remote-qa perf): attempt 1 of 1, run 47501758592',
+  ]);
+  const two = { ...one, attempt: 2, of: 2, settled: SETTLED(7, 6, 140_000), runs: [{ id: RED_RUN, green: false, settled: SETTLED(3) }, { id: GREEN_RUN, green: true, settled: SETTLED(7, 6, 140_000) }] };
+  assert.deepEqual(qaEvidenceLines(two), [
+    'Prod settle wait (attempt 2): 3 healthy probes in a row at version 1.271.32 — 7 probe(s) over 140 s',
+    'Prod QA (remote-qa perf): attempt 2 of 2, run 47501758592 — attempt 1 (run 47476381150) was red by the 502 / Failed-to-fetch race and was retried once after a 3 min pause',
+  ]);
+  const skipped = { ...one, settled: { skipped: "PROD_URL is not set (or is not an https origin) in the orchestrator's environment", probes: 0 } };
+  assert.equal(qaEvidenceLines(skipped)[0], "Prod settle wait: skipped — PROD_URL is not set (or is not an https origin) in the orchestrator's environment");
+});
+
+test('orchestrator source: the prod tester runs through remoteQa() after the deploy, and the Done evidence names the attempt', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  const call = src.indexOf('await remoteQa(');
+  const evidence = src.indexOf('qaEvidenceLines(qa)');
+  assert.ok(call !== -1, 'the prod tester is remoteQa()');
+  assert.ok(src.indexOf('deploy did not report ok=true') < call, '…after the deploy');
+  assert.ok(call < evidence && evidence < src.indexOf('await doneIssue(issue, evidence)'), '…and the Linear evidence is built from its result');
+  assert.equal([...src.matchAll(/gh workflow run remote-qa\.yml/g)].length, 1, 'remote QA is dispatched in one place only — no path around the settle wait');
+});
+
+test('the swarm README documents the prod settle wait and the QA retry, in generic words', () => {
+  const readme = readFileSync(new URL('../scripts/swarm/README.md', import.meta.url), 'utf8');
+  const at = readme.indexOf('## Prod settle wait and the QA retry');
+  assert.ok(at !== -1, 'the rule has a section of its own');
+  const end = readme.indexOf('\n## ', at + 1);
+  const section = readme.slice(at, end === -1 ? undefined : end);
+  assert.match(section, /\/api\/ping/);
+  assert.match(section, /3 (?:times|probes) in a row, 20 s apart/i);
+  assert.match(section, /20 min/);
+  assert.match(section, /502/);
+  assert.match(section, /Failed to fetch/);
+  assert.match(section, /\bonce\b/);
+  assert.match(section, /attempt 1 of 1/);
+  assert.match(section, /attempt 2 of 2/);
+  assert.match(section, /PROD_URL/);
+  assert.match(section, /skipped/i);
+  assert.doesNotMatch(section, /\/Users\/|\/home\/|[A-Za-z]:\\\\/, 'no machine-specific absolute path');
+});
+
+// The report escapes a backslash as \\ (md() in the remote-QA scripts), so a stack-trace row
+// carries plenty. In a cell pattern where a backslash can be consumed EITHER as an escape
+// pair OR as a single character, a row with no closing pipe has two ways to advance at every
+// backslash — exponential backtracking (measured on the first pattern: 22 ms at 28
+// backslashes, 234 ms at 36), and the tester stalls on one malformed line. A synchronous
+// stall blocks the timers too, so node:test's own timeout cannot fire: the call runs in a
+// child process under a wall-clock budget, and a stall is a clean failure.
+test('qaSettleRace: a malformed row — backslashes and no closing pipe — cannot stall the tester', () => {
+  const script = [
+    `import { qaSettleRace } from ${JSON.stringify(ORCHESTRATOR.href)};`,
+    "const row = (kind, tail) => `| ${kind} | ${'\\\\'.repeat(200)}${tail}`;",
+    "console.log(qaSettleRace(row('console-error', ' no pipe on this line')), qaSettleRace(row('http-error', ' 502 and no closing pipe')));",
+  ].join('\n');
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8', timeout: 5000 });
+  assert.equal(child.error, undefined, 'the tester must answer within the budget');
+  assert.equal(child.signal, null, 'killed by the budget');
+  assert.equal(child.status, 0, child.stderr);
+  assert.equal(child.stdout.trim(), 'false false', 'a malformed row is no finding — answered, not stalled');
 });
