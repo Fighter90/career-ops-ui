@@ -27,7 +27,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, readFileSync, rmSync, readdirSync, existsSync, statSync, utimesSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, readFileSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,12 +39,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // whole mirrors directory; the root CHANGELOG.*.md stay tracked). A fresh checkout
 // therefore has no mirrors directory at all — CI's test:ci included — so the
 // disk-dependent count cross-check below is skipped loudly there and runs for real
-// where the pages describe the tree under test: right after a site sync. Pages left
-// behind by a build of ANOTHER tree (the checkout has moved to another branch since)
-// are skipped the same way — see mirrorDrift below. The splitter/writer contract
+// in the site postbuild gate, where the pages exist. The splitter/writer contract
 // tests below run everywhere and pin the same invariant.
 const MIRRORS_DIR = join(ROOT, 'site', 'src', 'content', 'changelog');
-const PAGE_RE = /-p\d+\.md$/;
+const NO_PAGINATED_MIRRORS = !existsSync(MIRRORS_DIR) ||
+  !readdirSync(MIRRORS_DIR).some((f) => /-p\d+\.md$/.test(f));
 const SYNC = join(ROOT, 'site', 'scripts', 'sync-assets.mjs');
 const CHECK_PARITY = join(ROOT, 'scripts', 'check-changelog-parity.mjs');
 const BACKFILL = join(ROOT, 'scripts', 'backfill-changelog-locales.mjs');
@@ -129,107 +128,23 @@ test('CAR-131 root: the six rewritten preambles no longer claim a start version'
   }
 });
 
-// rootChangelog — the tracked source of the `<lang>-pNN.md` pages.
-const rootChangelog = (lang) => (lang === 'en' ? 'CHANGELOG.md' : `CHANGELOG.${lang}.md`);
-
-// mirrorDrift — the cross-check of the paginated pages under mirrorsDir against the root
-// changelogs under rootDir. The pages are BUILD OUTPUT: the site's sync-assets clears the
-// directory and rewrites it from the root files of the tree it runs on, refereeing its own
-// pages before it exits. What is on disk therefore describes the tree that was built last,
-// which is not always this one — a checkout that has since moved to another branch rewrites
-// the root changelogs under the pages. So:
-//   'absent'  — no paginated pages (a fresh checkout, CI included);
-//   'stale'   — a root changelog is newer than every page: a build of another tree, and
-//               comparing it is no verdict about the splitter;
-//   'checked' — the pages are at least as new as the root; `bad` lists every drift.
-function mirrorDrift(rootDir, mirrorsDir) {
-  const pageFiles = existsSync(mirrorsDir) ? readdirSync(mirrorsDir).filter((f) => PAGE_RE.test(f)) : [];
-  if (pageFiles.length === 0) return { state: 'absent', bad: [] };
-  const langs = ['en', ...LOCALES];
-  const newest = (dir, files) => Math.max(...files.map((f) => statSync(join(dir, f)).mtimeMs));
-  if (newest(rootDir, langs.map(rootChangelog)) > newest(mirrorsDir, pageFiles)) return { state: 'stale', bad: [] };
+test('CAR-131 site (CAR-132 pagination): the split pages carry the release count of their root source', { skip: NO_PAGINATED_MIRRORS }, () => {
+  const mirrors = join(ROOT, 'site', 'src', 'content', 'changelog');
   const bad = [];
-  for (const lang of langs) {
-    const pages = pageFiles.filter((f) => f.startsWith(`${lang}-p`)).sort();
+  for (const lang of ['en', ...LOCALES]) {
+    const src = join(ROOT, lang === 'en' ? 'CHANGELOG.md' : `CHANGELOG.${lang}.md`);
+    const pages = readdirSync(mirrors)
+      .filter((f) => f.startsWith(`${lang}-p`) && f.endsWith('.md'))
+      .sort();
     if (pages.length === 0) {
       bad.push(`${lang}: no paginated mirrors (<lang>-pNN.md) on disk — run the site sync`);
       continue;
     }
-    const nSrc = countReleases(readFileSync(join(rootDir, rootChangelog(lang)), 'utf8'));
-    const nPages = pages.reduce((sum, f) => sum + countReleases(readFileSync(join(mirrorsDir, f), 'utf8')), 0);
+    const nSrc = countReleases(readFileSync(src, 'utf8'));
+    const nPages = pages.reduce((sum, f) => sum + countReleases(readFileSync(join(mirrors, f), 'utf8')), 0);
     if (nPages !== nSrc) bad.push(`${lang}: ${pages.length} pages carry ${nPages} vs root ${nSrc}`);
   }
-  return { state: 'checked', bad };
-}
-
-test('CAR-131 site (CAR-132 pagination): the split pages carry the release count of their root source', (t) => {
-  // Absent or stale pages are skipped, never failed: a leftover build must not red an
-  // unrelated `npm test` (tests/site-dist-headings.test.mjs, review finding #5). The check
-  // runs where the pages describe this tree — right after the site sync wrote them.
-  const drift = mirrorDrift(ROOT, MIRRORS_DIR);
-  if (drift.state === 'absent') {
-    t.skip('no paginated mirrors (<lang>-pNN.md) on disk — run the site sync');
-    return;
-  }
-  if (drift.state === 'stale') {
-    t.skip('the paginated mirrors on disk are older than the root CHANGELOG files — a build of another tree; the next site sync rewrites them');
-    return;
-  }
-  assert.deepEqual(drift.bad, [], `paginated mirrors out of sync with root: ${drift.bad.join(', ')}`);
-});
-
-// The pages are build output, and build output outlives the checkout that built it: the
-// gitignored mirrors of a worktree that shipped a release stay behind when the checkout
-// moves to a task branch cut from the previous release — and `npm run test:ci` went red on
-// "10 pages carry 518 vs root 517" for a change that touched no changelog at all.
-test('CAR-131 site: pages older than the root changelogs are another tree’s build — skipped; the same over-count on current pages is a drift', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'car131-mirrors-'));
-  fixtures.push(dir);
-  const mirrors = join(dir, 'site', 'src', 'content', 'changelog');
-  mkdirSync(mirrors, { recursive: true });
-  const langs = ['en', ...LOCALES];
-  const rootFiles = langs.map(rootChangelog);
-  const pageFiles = langs.map((lang) => `${lang}-p01.md`);
-  const root = '## [1.0.0] — 2026-01-01\n\nThe release.\n\n';
-  // One release too many in every page: a drift for as long as the pages are current.
-  const page = '## [1.1.0] — 2026-01-02\n\nAnother tree’s release.\n\n' + root;
-  for (const f of rootFiles) writeFileSync(join(dir, f), root);
-  for (const f of pageFiles) writeFileSync(join(mirrors, f), page);
-  const writtenAt = (d, files, seconds) => {
-    for (const f of files) utimesSync(join(d, f), seconds, seconds);
-  };
-  const T = 1_700_000_000;
-
-  // The checkout moved on after the build: every root changelog is newer than every page.
-  writtenAt(mirrors, pageFiles, T);
-  writtenAt(dir, rootFiles, T + 60);
-  assert.deepEqual(mirrorDrift(dir, mirrors), { state: 'stale', bad: [] }, 'older pages are not this tree’s');
-
-  // The site sync ran on this tree: the pages are newer, and the same over-count is a drift.
-  writtenAt(mirrors, pageFiles, T + 120);
-  const drift = mirrorDrift(dir, mirrors);
-  assert.equal(drift.state, 'checked');
-  assert.equal(drift.bad.length, langs.length, 'every locale’s over-count is reported');
-  assert.equal(drift.bad[0], 'en: 1 pages carry 2 vs root 1');
-
-  // In step with the root: clean — a same-second write on a coarse-mtime filesystem is in step too.
-  for (const f of pageFiles) writeFileSync(join(mirrors, f), root);
-  writtenAt(dir, rootFiles, T + 180);
-  writtenAt(mirrors, pageFiles, T + 180);
-  assert.deepEqual(mirrorDrift(dir, mirrors), { state: 'checked', bad: [] });
-
-  // One locale without pages is a drift: the pages are current, the sync lost a locale.
-  const last = langs.at(-1);
-  rmSync(join(mirrors, `${last}-p01.md`));
-  assert.deepEqual(mirrorDrift(dir, mirrors).bad, [`${last}: no paginated mirrors (<lang>-pNN.md) on disk — run the site sync`]);
-
-  // No pages at all: nothing to compare.
-  assert.equal(mirrorDrift(dir, join(dir, 'nowhere')).state, 'absent');
-});
-
-test('CAR-131 site: right after the real sync wrote them, the pages are current — checked, and clean', () => {
-  const mirrors = join(completeRun.dir, 'site', 'src', 'content', 'changelog');
-  assert.deepEqual(mirrorDrift(completeRun.dir, mirrors), { state: 'checked', bad: [] });
+  assert.deepEqual(bad, [], `paginated mirrors out of sync with root: ${bad.join(', ')}`);
 });
 
 // --- splitter contract ------------------------------------------------------
