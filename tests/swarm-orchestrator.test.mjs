@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -530,16 +530,145 @@ test('orchestrator source: a red main CI, a failed tag push or a non-green remot
   assert.ok(src.includes('remote QA is not green'), 'a failed prod QA is an error');
 });
 
+const REVIEWER = new URL('../scripts/swarm/roles/reviewer.md', import.meta.url);
+
 // The reviewer's diff. The template SAYS "the diff is provided below between <DIFF>
 // tags" — but carried no {{DIFF}} placeholder, so the orchestrator's DIFF variable was
 // substituted into nothing and every reviewer in every cycle judged the issue text
 // without ever seeing a line of the diff (found live: two RETURNs that complain
 // "no diff was included", and ACCEPTs that could not have been diff-based).
 test('orchestrator source: the reviewer template actually embeds the diff', () => {
-  const tpl = readFileSync(new URL('../scripts/swarm/roles/reviewer.md', import.meta.url), 'utf8');
+  const tpl = readFileSync(REVIEWER, 'utf8');
   assert.match(tpl, /<DIFF>\s*\n\{\{DIFF\}\}\s*\n<\/DIFF>/, 'the template must embed {{DIFF}} inside the <DIFF> tags');
   const src = readFileSync(ORCHESTRATOR, 'utf8');
-  assert.match(src, /DIFF: `<DIFF>\\n\$\{diff\.all/, 'the orchestrator must pass the diff into the template');
+  // The call site hands its diff to the one assembly the test below exercises: a value
+  // built anywhere else — inline, wrapped — is invisible to that test.
+  assert.match(src, /worker\('reviewer', reviewerVars\(\{[\s\S]*?\bdiff: diff\.all\b/, 'the orchestrator must pass the diff into the template through reviewerVars()');
+  assert.match(src, /const prompt = fillTemplate\(ROLES\[role\], vars\)/, 'every role prompt is filled by the one fillTemplate()');
+});
+
+// ── The review contract (CAR-362). A review in a fresh context exists to refute the
+// author's assumptions, not to confirm them: CAR-287 and CAR-293 each spent a cycle on a
+// RETURN that carried no counterexample. The template IS the deliverable, so the gate
+// reads it — one assertion per clause of the issue, phrased before the template was
+// written — and the assembly that hands the reviewer its diff is exercised, not grepped. ──
+
+// One blank-line-separated paragraph of a text: the one containing `needle`.
+const paragraph = (text, needle) => {
+  const at = text.indexOf(needle);
+  assert.ok(at !== -1, `the reviewer prompt must still say: ${needle}`);
+  const from = Math.max(0, text.lastIndexOf('\n\n', at) + 2);
+  const to = text.indexOf('\n\n', at);
+  return text.slice(from, to === -1 ? undefined : to);
+};
+
+// A phrase as a case-insensitive match that survives the template's line wrapping and
+// punctuation: the gate pins wording, not layout.
+const phrase = (s) => new RegExp(s.replace(/[ ,]+/g, '[\\s,]+'), 'i');
+
+// A diff of the reviewer template itself carries the tag text as CONTENT (`+<DIFF>`
+// below). The pin therefore counts the STRUCTURAL tags only: whole lines that are exactly
+// a tag, which no added, removed or context line of a unified diff can ever be.
+const TAGGING_DIFF = [
+  'diff --git a/scripts/swarm/roles/reviewer.md b/scripts/swarm/roles/reviewer.md',
+  '--- a/scripts/swarm/roles/reviewer.md',
+  '+++ b/scripts/swarm/roles/reviewer.md',
+  '@@ -11,6 +11,10 @@',
+  '+<DIFF>',
+  '+{{DIFF}}',
+  '+</DIFF>',
+  ' The commit message is the first line inside the diff header.',
+].join('\n');
+
+test('reviewer prompt: the diff sits once, between a single <DIFF> pair — through the real template and the real variables', () => {
+  const prompt = fillTemplate(readFileSync(REVIEWER, 'utf8'), reviewerVars({
+    identifier: 'CAR-362', title: 'the review contract', description: '(judge the diff below)', diff: TAGGING_DIFF,
+  }));
+  assert.match(prompt, /^ISSUE: CAR-362 — the review contract\n\(judge the diff below\)$/m, 'the header is filled too');
+  const lines = prompt.split('\n');
+  const open = lines.indexOf('<DIFF>');
+  const close = lines.indexOf('</DIFF>');
+  assert.ok(open !== -1 && close > open, 'the structural pair is there, opener first');
+  assert.equal(lines.lastIndexOf('<DIFF>'), open, 'exactly one structural opener — the CAR-294 log showed two');
+  assert.equal(lines.lastIndexOf('</DIFF>'), close, '…and exactly one structural closer');
+  assert.deepEqual(lines.slice(open + 1, close), TAGGING_DIFF.split('\n'), 'and nothing between them but the diff itself');
+});
+
+test('reviewer prompt: every placeholder of the template is fed, none is left unfilled', () => {
+  const prompt = fillTemplate(readFileSync(REVIEWER, 'utf8'), reviewerVars({
+    identifier: 'CAR-362', title: 'T', description: 'D', diff: 'diff --git a/f b/f\n',
+  }));
+  assert.doesNotMatch(prompt, /\{\{[A-Za-z_]+\}\}/, 'no placeholder survives the fill');
+  assert.match(prompt, /^ISSUE: CAR-362 — T\nD$/m, '…each is replaced by its own variable');
+  assert.ok(prompt.includes('diff --git a/f b/f'), '…and the diff is in');
+});
+
+test('reviewerVars: the diff is bounded at 60 KB; no diff is an empty one', () => {
+  const vars = reviewerVars({ identifier: 'CAR-362', title: 'T', description: 'D', diff: 'x'.repeat(70_000) });
+  assert.equal(vars.DIFF.length, 60_000, 'the reviewer prompt stays bounded');
+  assert.equal(reviewerVars({ identifier: 'CAR-362', title: 'T', description: 'D', diff: null }).DIFF, '');
+});
+
+// The fill must take a value as it is. The sequences are built from character codes on
+// purpose: written literally they would sit in the diff of this very test, and the fill
+// they pin is the one that hands that diff to a reviewer.
+test('fillTemplate: a value reaches the prompt verbatim — dollar replacement patterns included', () => {
+  const D = String.fromCharCode(36);
+  const value = [
+    `+  esc(re, "${D}&")`,
+    `+  head = '${D}\`'; tail = "${D}'"; dollar = '${D}${D}'`,
+  ].join('\n');
+  assert.equal(fillTemplate('HEAD\n{{DIFF}}\nTAIL', { DIFF: value }), `HEAD\n${value}\nTAIL`);
+  assert.equal(fillTemplate('{{A}} {{B}} {{A}}', { A: `${D}&`, B: null }), `${D}&  ${D}&`, 'a null variable is an empty string');
+});
+
+test('reviewer prompt: for critical logic the reviewer hunts a counterexample — a concrete input that breaks the requirement, with the sequence of operations', () => {
+  const hunt = paragraph(readFileSync(REVIEWER, 'utf8'), 'COUNTEREXAMPLE');
+  assert.match(hunt, /refute/i, 'the fresh context is there to refute the author, not to confirm them');
+  for (const clause of ['critical logic', 'concrete input', 'requirement breaks', 'sequence of operations'].map(phrase)) {
+    assert.match(hunt, clause, `the hunt states its ${clause}`);
+  }
+});
+
+test('reviewer prompt: a finding is a defect + the condition that shows it + the proof', () => {
+  const findings = paragraph(readFileSync(REVIEWER, 'utf8'), 'A finding is three parts');
+  for (const part of [/\bDEFECT\b/, /\bCONDITION\b/, /\bPROOF\b/]) {
+    assert.match(findings, part, `every finding names its ${part}`);
+  }
+  assert.match(findings, /file:line/, '…the proof is a line of the diff');
+  assert.match(findings, /\btest\b/, '…or a test that demonstrates it');
+  assert.match(findings, phrase('leave it out'), 'a remark without all three parts is not reported');
+});
+
+test('reviewer prompt: style remarks are a separate, non-blocking list', () => {
+  const tpl = readFileSync(REVIEWER, 'utf8');
+  const block = tpl.slice(tpl.indexOf('Print EXACTLY this block'));
+  assert.match(block, /^VERDICT: RETURN\nnotes:/m, 'the findings follow the RETURN line');
+  assert.ok(block.indexOf('notes:') < block.indexOf('style:'), '…and style is its own list after them');
+  const rule = paragraph(tpl, 'Style remarks');
+  assert.match(rule, phrase('NOT findings'), 'a style remark is not a finding');
+  assert.match(rule, phrase('never decide the verdict'), '…so it never decides the verdict');
+  assert.match(rule, phrase('is an ACCEPT'), 'a diff whose only remarks are style remarks is accepted');
+});
+
+test('reviewer prompt: zero findings is a complete verdict — no quota to fill', () => {
+  const rule = paragraph(readFileSync(REVIEWER, 'utf8'), 'Zero findings');
+  assert.match(rule, phrase('complete, legitimate verdict'), '…said to be legitimate');
+  assert.match(rule, phrase('no minimum number of remarks'), '…with no minimum');
+  assert.match(rule, phrase('never invent a finding'), '…and nothing invented to fill one');
+});
+
+test('reviewer prompt: the tautological oracle is a review axis of its own, and a RETURN', () => {
+  const tpl = readFileSync(REVIEWER, 'utf8');
+  const at = tpl.indexOf('REVIEW CHECKLIST');
+  assert.ok(at !== -1, 'the template carries the checklist');
+  const items = tpl.slice(at).split(/^(?=\d+\. )/m).slice(1);
+  const own = items.filter((item) => /tautological/i.test(item));
+  assert.equal(own.length, 1, 'the tautological check lives in ONE checklist item, not as a clause of another');
+  assert.match(own[0], /^\d+\. Tautological oracle/i, '…a numbered item of its own');
+  assert.match(own[0], phrase('own axis'), '…and it says so');
+  assert.match(own[0], phrase('expectations are derived from the implementation'), 'naming what makes an oracle tautological');
+  assert.match(own[0], /\bRETURN\b/, '…and its consequence');
 });
 
 // The salvage must consult ORIGIN, not only the local branch. The task branch is pushed

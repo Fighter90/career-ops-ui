@@ -45,7 +45,7 @@
 | **Clerk** | GLM (`opencode run`) | The only role that touches Linear: pick, claim → In Progress, Done/Canceled + evidence comment | `roles/clerk.md` |
 | **Executor** | GLM | Implements the issue red-first on branch `swarm/<id>`; keeps the [progress journal](#progress-journal) (`.swarm/progress.md`) between rounds; commits; prints `DEV_SUMMARY: status: done\|already-implemented\|…` | `roles/executor.md` |
 | **Tester** | **no LLM** | Deterministic gates `npm run test:ci`; a red run feeds its output tail back to the executor | — |
-| **Reviewer** | GLM, **fresh context** | Sees ONLY the diff and the issue (never the executor's reasoning). Verdict `VERDICT: ACCEPT` / `VERDICT: RETURN: notes` | `roles/reviewer.md` |
+| **Reviewer** | GLM, **fresh context** | Sees ONLY the diff and the issue (never the executor's reasoning). Verdict `VERDICT: ACCEPT` / `VERDICT: RETURN: notes`, plus a non-blocking `style:` list — see [the review contract](#the-review-contract) | `roles/reviewer.md` |
 | **Documenter** | GLM | The human story: changelog bullet + a Notes bullet with the deliberate non-goal + 3-sentence `STORY:` | `roles/documenter.md` |
 | **Release manager** | no LLM | PR → CI → squash-merge → `npm version patch` → changelog ×19 (label-stub entries) → QA-prompt rotation → tag → Release → publish → Pages → deploy → `ok=true` | orchestrator code |
 | **Prod tester** | no LLM | `remote-qa.yml -f perf=true` (live via `SWARM_REMOTE_QA_LIVE=1`) → job verdicts | orchestrator code |
@@ -55,6 +55,27 @@ because of the **fresh context**: the reviewer receives only the task and the di
 the executor's reasoning. (The talk's ideal "reviewer from another model family" degrades
 honestly: a second authenticated CLI would restore it — codex/claude/qwen are unavailable
 on this machine today.)
+
+## The review contract
+
+The review exists to refute the author's assumptions, not to confirm them — CAR-287 and
+CAR-293 each spent a cycle on a RETURN that carried no counterexample (`roles/reviewer.md`;
+the template and its assembly are pinned in `tests/swarm-orchestrator.test.mjs`):
+
+- For the critical logic the diff touches, the reviewer hunts a **counterexample**: a
+  concrete input on which the requirement breaks, with the sequence of operations that
+  reaches it.
+- Every finding is three parts — the **defect**, the **condition** under which it shows,
+  the **proof** (a diff line as `file:line`, or a test). A remark without all three is not
+  reported.
+- **Style remarks are a separate list** (`style:` in the verdict block) and never decide
+  the verdict.
+- **Zero findings is a legitimate verdict**: there is no minimum number of remarks.
+- Its own axis: a **tautological oracle** — a test whose expectations are derived from the
+  implementation it tests — is a RETURN.
+- The diff reaches the reviewer once, between a single structural `<DIFF>` pair: the
+  template owns the tags, `reviewerVars()` supplies the bare diff (capped at 60 KB), and
+  `fillTemplate()` inserts every value verbatim.
 
 ## Cycle, step by step
 

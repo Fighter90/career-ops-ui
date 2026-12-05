@@ -81,9 +81,33 @@ const sh = async (cmd, opts) => {
   return r;
 };
 
+// fillTemplate — a role prompt with its `{{KEY}}` placeholders replaced by the worker's
+// variables, each value taken as it is. The replacement is a FUNCTION on purpose. A
+// string replacement reads the dollar-prefixed replacement patterns of
+// String.prototype.replace in the VALUE — and a diff touches shell scripts and regex
+// escapes routinely — then re-writes the prompt around them: the matched placeholder
+// where the value's text stood, or the prompt's own head or tail spliced into the middle
+// of a diff. A function's return value is inserted verbatim.
+export function fillTemplate(template, vars) {
+  let prompt = template;
+  for (const [k, v] of Object.entries(vars)) prompt = prompt.replaceAll(`{{${k}}}`, () => String(v ?? ''));
+  return prompt;
+}
+
+// reviewerVars — the variables of the reviewer's prompt. The template carries the ONE
+// structural <DIFF> pair (it is the template that promises "between <DIFF> tags"); the
+// value is the diff text alone, bounded at 60 KB. Wrapped here as well — the shape the
+// orchestrator used before CAR-362 — the opening tag reached the reviewer twice before
+// every diff (the CAR-294 cycle log).
+export function reviewerVars({ identifier, title, description, diff }) {
+  return {
+    IDENTIFIER: identifier, TITLE: title, DESCRIPTION: description,
+    DIFF: String(diff ?? '').slice(0, 60_000),
+  };
+}
+
 async function worker(role, vars, { timeoutMs = 25 * 60_000 } = {}) {
-  let prompt = ROLES[role];
-  for (const [k, v] of Object.entries(vars)) prompt = prompt.replaceAll(`{{${k}}}`, v ?? '');
+  const prompt = fillTemplate(ROLES[role], vars);
   log(`  [${role}] GLM worker started (timeout ${Math.round(timeoutMs / 60000)}m)`);
   const r = await run('opencode', ['run', prompt], { timeoutMs });
   const tail = r.all.slice(-4000);
@@ -706,11 +730,11 @@ async function main() {
           log(`-- round ${round + 1}: review`);
           await assertOnBranch(branch, 'reviewer');
           const diff = await sh(`git diff origin/main HEAD`);
-          const rev = await worker('reviewer', {
-            IDENTIFIER: issue.identifier, TITLE: issue.title,
-            DESCRIPTION: '(the executor fetched the issue body; judge the diff below)',
-            DIFF: `<DIFF>\n${diff.all.slice(0, 60_000)}\n</DIFF>`,
-          }, { timeoutMs: 12 * 60_000 });
+          const rev = await worker('reviewer', reviewerVars({
+            identifier: issue.identifier, title: issue.title,
+            description: '(the executor fetched the issue body; judge the diff below)',
+            diff: diff.all,
+          }), { timeoutMs: 12 * 60_000 });
           let v = extractVerdict(rev.all || rev.tail);
           if (v.verdict === 'RETURN' && /no verdict/.test(v.notes)) {
             // v1.9 meta-verdict: the reviewer analyzed but skipped the template —
