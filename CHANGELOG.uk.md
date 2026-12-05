@@ -4,6 +4,15 @@
 > ⏳ **Примітка щодо охоплення** — файл містить тепер повну історію випусків; записи, опубліковані до додання української, наведені нижче англійською оригіналу (переклад триває).
 > _Записи, починаючи з [1.271.3], очікують на переклад — англійський оригінал нижче._
 
+## [1.271.33] — 2026-12-05
+
+### Виправлено
+- **Fix**: a reviewer timeout in the swarm is no longer treated as approval — an unreviewed change can no longer proceed to release without a verdict (as CAR-366 did).
+
+### Примітки
+- Deliberately NOT changed: the reviewer's own criteria and prompts, and the manual (non-swarm) ship train — only how the orchestrator handles a timed-out review.
+
+
 ## [1.271.32] — 2026-12-05
 
 ### Виправлено
