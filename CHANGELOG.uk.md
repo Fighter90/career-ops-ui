@@ -4,6 +4,15 @@
 > ⏳ **Примітка щодо охоплення** — файл містить тепер повну історію випусків; записи, опубліковані до додання української, наведені нижче англійською оригіналу (переклад триває).
 > _Записи, починаючи з [1.271.3], очікують на переклад — англійський оригінал нижче._
 
+## [1.271.32] — 2026-12-05
+
+### Виправлено
+- **Fix**: the swarm orchestrator no longer launches remote QA while production is still settling after a deploy, which produced 502s on every route; it now waits for the server to stabilise first.
+
+### Примітки
+- Deliberately NOT changed: the deploy workflow and the remote QA checks themselves; only the moment the orchestrator starts remote QA moved.
+
+
 ## [1.271.31] — 2026-12-05
 
 ### Виправлено

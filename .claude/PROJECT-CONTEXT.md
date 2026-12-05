@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.31 (2026-12-05 — 8924 → 8996 tests: **v1.271.31** — evals: траекторные градеры — скоуп изменённых путей и обязательные команды, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.32 (2026-12-05 — 8996 → 9021 tests: **v1.271.32** — swarm: remote QA стартует раньше, чем прод устоится после деплоя — 502 по всем маршрутам, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-05 — 8924 → 8996 tests: **v1.271.31** — evals: траекторные градеры — скоуп изменённых путей и обязательные команды, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 8915 → 8924 tests: **v1.271.30** — swarm: гигиена worktree и ветвей после релиза (anti «endless worktrees»), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 8906 → 8915 tests: **v1.271.29** — swarm: ревьюер — контрпримеры, доказуемые находки и проверка тестов-«подгонок», shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 8899 → 8906 tests: **v1.271.28** — swarm: прогресс-журнал раундов — .swarm/progress.md между раундами исполнителя, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
