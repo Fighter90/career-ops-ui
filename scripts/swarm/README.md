@@ -43,7 +43,7 @@
 |---|---|---|---|
 | **Orchestrator** | Node, no LLM | The state machine: picks the task, checks out a branch, drives workers, parses markers, runs git/gh | `orchestrator.mjs` |
 | **Clerk** | GLM (`opencode run`) | The only role that touches Linear: pick, claim → In Progress, Done/Canceled + evidence comment | `roles/clerk.md` |
-| **Executor** | GLM | Implements the issue red-first on branch `swarm/<id>`; commits; prints `DEV_SUMMARY: status: done\|already-implemented\|…` | `roles/executor.md` |
+| **Executor** | GLM | Implements the issue red-first on branch `swarm/<id>`; keeps the [progress journal](#progress-journal) (`.swarm/progress.md`) between rounds; commits; prints `DEV_SUMMARY: status: done\|already-implemented\|…` | `roles/executor.md` |
 | **Tester** | **no LLM** | Deterministic gates `npm run test:ci`; a red run feeds its output tail back to the executor | — |
 | **Reviewer** | GLM, **fresh context** | Sees ONLY the diff and the issue (never the executor's reasoning). Verdict `VERDICT: ACCEPT` / `VERDICT: RETURN: notes` | `roles/reviewer.md` |
 | **Documenter** | GLM | The human story: changelog bullet + a Notes bullet with the deliberate non-goal + 3-sentence `STORY:` | `roles/documenter.md` |
@@ -112,6 +112,18 @@ branch; another task's commits in the diff is an automatic review RETURN; a bran
 the review diff is two-dot and would otherwise show the inverse of every newer release), and
 the reflog rescue never re-applies another task's commits, nor anything of a task that is
 already released (`salvageDecision` in `orchestrator.mjs`).
+
+## Progress journal
+
+Between the executor's rounds the task keeps a memory: `.swarm/progress.md` in the task
+branch's checkout — state, next step, known problems, rejected approaches. Round 2/3 and a
+reviewer RETURN start from a fresh context, and an executor without that record repeats the
+experiments an earlier round had already rejected (CAR-287, attempts 2 and 3). The executor
+reads the journal at the start of a round and rewrites it before it finishes
+(`roles/executor.md`); from round 2 on the orchestrator also pastes it into the prompt next
+to the RETURN notes (`roundContext` in `orchestrator.mjs`) — and only when it names the task:
+the worktree outlives a cycle, so the file present may be the previous task's
+(`progressJournal`). `.swarm/` is gitignored: the journal never reaches a diff or `main`.
 
 ## Deliberate v1 simplifications
 

@@ -446,6 +446,41 @@ export function priorVerification(dir, identifier) {
   try { return readFileSync(resolve(dir, `verified-${identifier}.md`), 'utf8').trim().slice(0, 1500); } catch { return ''; }
 }
 
+// progressJournal — the executor's round journal (.swarm/progress.md in the task branch's
+// checkout): state, next step, known problems, rejected approaches. CAR-354: round 2/3 and a
+// reviewer RETURN start from a fresh context, and an executor that had lost it repeated the
+// experiments an earlier round had already rejected (CAR-287, attempts 2 and 3). The journal
+// is the executor's own record, so it is passed on only when it names THIS task: the worktree
+// outlives a cycle and an ignored file survives its reset, so the file present may be the
+// previous task's. Absent, blank or foreign → nothing, and the caller passes no block.
+// Bounded: the journal rides in the prompt, next to the RETURN notes.
+export function progressJournal(root, identifier) {
+  const id = String(identifier ?? '');
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(id)) return '';
+  let text = '';
+  try { text = readFileSync(resolve(root, '.swarm', 'progress.md'), 'utf8').trim(); } catch { return ''; }
+  if (!text) return '';
+  return new RegExp(`(^|[^A-Za-z0-9])${id}(?![A-Za-z0-9])`).test(text) ? text.slice(0, 4000) : '';
+}
+
+// roundContext — what the executor is told beyond the issue: the block appended to "This is
+// development round N." in roles/executor.md, assembled in the order the executor needs it.
+//   - the gates' tail or the reviewer's notes — every round that has them;
+//   - the progress journal — rounds ≥ 2 only (CAR-354): round 1 of a fresh task has no
+//     earlier round to remember, and a restarted cycle reads the file itself (the role
+//     prompt has the executor read it at the start of every round);
+//   - the parallel verification note — round 1 only, see priorVerification.
+export function roundContext({ round, reviewNotes = '', journal = '', prior = '' }) {
+  let out = reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '';
+  if (round >= 2 && journal) {
+    out += `\n\nPROGRESS JOURNAL — your own record from an earlier round of this task, pasted in by the orchestrator. It is what was already tried: do not repeat a rejected approach and do not reopen a known problem unless what you see now disproves it.\n${journal}`;
+  }
+  if (prior) {
+    out += `\n\nPRIOR VERIFICATION OF THIS BRANCH — done earlier with the executor's rules by a parallel agent; its commits are on the branch:\n${prior}\nConfirm it instead of rediscovering it: check what it says it verified and pinned, run the tests it names, and look only for gaps it does not cover. A concrete gap is still yours to fix.`;
+  }
+  return out;
+}
+
 // taskOfSubject — the task a commit subject names as its owner, or null when it names none.
 // The swarm writes an owner in two places: the executor's commits END with the identifier
 // (`fix(x): what (parent #7478) — CAR-293`, under GitHub's squash marker once merged:
@@ -573,11 +608,13 @@ async function main() {
           if (salvage > 0) log(`  branch ${branch} carries ${salvage} salvaged commit(s) — continuing`);
           // round 1 only: the note a parallel verification round left on this branch (priorVerification)
           const prior = round === 0 ? priorVerification(STATE, issue.identifier) : '';
-          const priorBlock = prior ? `\n\nPRIOR VERIFICATION OF THIS BRANCH — done earlier with the executor's rules by a parallel agent; its commits are on the branch:\n${prior}\nConfirm it instead of rediscovering it: check what it says it verified and pinned, run the tests it names, and look only for gaps it does not cover. A concrete gap is still yours to fix.` : '';
+          // The journal lives in the task branch's checkout, so it is read after the checkout.
+          const journal = progressJournal(ROOT, issue.identifier);
+          if (round > 0) log(journal ? `  progress journal handed to the executor (${journal.length} chars)` : '  no progress journal from an earlier round');
           const dev = await worker('executor', {
             IDENTIFIER: issue.identifier, TITLE: issue.title, ROUND: String(round + 1),
             DESCRIPTION: `(fetch the full issue BODY of EXACTLY ${issue.identifier} — the issue named in this prompt's ISSUE header; never fetch or implement any other issue's body, even if a Linear search surfaces one; never read or judge the issue STATE — the orchestrator owns the lifecycle)`,
-            REVIEW_NOTES: (reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '') + priorBlock,
+            REVIEW_NOTES: roundContext({ round: round + 1, reviewNotes, journal, prior }),
           }, { timeoutMs: EXEC_MS });
           // The executor's round is over, and everything below measures HEAD — the commit
           // count, the rescue's cherry-pick (which writes onto whatever is checked out) —

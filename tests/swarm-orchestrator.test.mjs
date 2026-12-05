@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -824,4 +824,120 @@ test('the swarm README documents the isolated worktree and the HEAD sentinel, in
   assert.match(readme, /between the cycle['’]s checkout line\s+and its push line/i, '…and the driver runs one around the cycle');
   assert.doesNotMatch(readme, /\/Users\/|\/home\/|[A-Za-z]:\\\\/, 'no machine-specific absolute path');
   assert.ok(!readme.includes('No worktree isolation (cycles are sequential)'), 'the stale "No worktree isolation" claim is gone');
+});
+
+// ── The progress journal (CAR-354) — the memory that travels between the executor's rounds.
+// Round 2/3 and a reviewer RETURN start from a fresh context: with no record of the branch,
+// the next round repeated the experiments an earlier round had already rejected (CAR-287,
+// attempts 2 and 3). The executor keeps `.swarm/progress.md` in the task branch's checkout and
+// the orchestrator pastes it into the round ≥2 prompt next to the RETURN notes. ──
+
+test('executor role prompt: the journal is described — read at the start of the round, rewritten before the finish, never committed', () => {
+  const role = readFileSync(new URL('../scripts/swarm/roles/executor.md', import.meta.url), 'utf8');
+  const at = role.indexOf('PROGRESS JOURNAL');
+  assert.ok(at !== -1, 'the role prompt carries a PROGRESS JOURNAL section');
+  const section = role.slice(at);
+  assert.match(section, /`\.swarm\/progress\.md`/, 'the section names the journal file');
+  assert.match(section, /\{\{IDENTIFIER\}\}/, '…and whose it is: the task identifier is templated per run');
+  for (const part of ['State', 'Next step', 'Known problems', 'Rejected approaches']) {
+    assert.ok(section.includes(`## ${part}`), `the journal shape names ## ${part}`);
+  }
+  const start = section.indexOf('START of the round');
+  const finish = section.indexOf('BEFORE you finish');
+  assert.ok(start !== -1 && finish > start, 'the round opens by reading the journal and closes by rewriting it');
+  assert.match(section.slice(start, finish), /\bread\b/i, '…the opening reads it');
+  assert.match(section.slice(finish), /\brewrite\b/i, '…the closing rewrites it');
+  assert.match(section, /gitignored/, 'the journal is swarm scratch, never part of the change');
+  assert.ok(at < role.indexOf('DEV_SUMMARY:'), 'the summary block stays the last thing the prompt asks for');
+});
+
+test('.gitignore: the journal directory is swarm scratch — ignored like .task-board/, never part of a change', () => {
+  const gitignore = readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');
+  assert.match(gitignore, /^\.swarm\/$/m);
+});
+
+// A journal as roles/executor.md asks the executor to write it.
+const JOURNAL = [
+  '# Progress journal — CAR-354',
+  '',
+  '## State',
+  '- progressJournal() + roundContext() exported, tests red-first (a1b2c3d).',
+  '',
+  '## Next step',
+  '- wire roundContext() into the develop loop.',
+  '',
+  '## Known problems',
+  '- none',
+  '',
+  '## Rejected approaches',
+  '- a per-task file name: the issue names .swarm/progress.md.',
+].join('\n');
+const NOTES = '1. tests/swarm-orchestrator.test.mjs: the round-1 case is missing.';
+
+// The file present in the worktree is not necessarily this task's: the worktree outlives a
+// cycle and an ignored file survives its reset, so the previous task's journal may still be
+// there when the next one starts. Only a journal that names THIS task is passed on.
+test('progressJournal: the journal of THIS task, or nothing', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'swarm-journal-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  assert.equal(progressJournal(root, 'CAR-354'), '', 'no journal → nothing');
+  mkdirSync(join(root, '.swarm'));
+  writeFileSync(join(root, '.swarm', 'progress.md'), `  ${JOURNAL}  \n`);
+  assert.equal(progressJournal(root, 'CAR-354'), JOURNAL, 'trimmed, otherwise as written');
+  assert.equal(progressJournal(root, 'CAR-287'), '', 'another task’s journal is never passed on');
+  assert.equal(progressJournal(root, 'CAR-35'), '', '…and the identifier is matched whole: CAR-35 is not CAR-354');
+  assert.equal(progressJournal(root, ''), '', 'no task → nothing');
+  writeFileSync(join(root, '.swarm', 'progress.md'), `# Progress journal — CAR-354\n${'x'.repeat(5000)}`);
+  assert.equal(progressJournal(root, 'CAR-354').length, 4000, 'bounded: the journal rides in the prompt');
+  writeFileSync(join(root, '.swarm', 'progress.md'), '   \n');
+  assert.equal(progressJournal(root, 'CAR-354'), '', 'a blank journal is no journal');
+});
+
+// The assembly behind `This is development round N.{{REVIEW_NOTES}}` in roles/executor.md.
+test('roundContext: round 1 carries only what there is — the journal is a round ≥2 thing', () => {
+  assert.equal(roundContext({ round: 1, reviewNotes: '', journal: JOURNAL, prior: '' }), '', 'a clean round 1 appends nothing');
+  const prior = 'verified E1–E4 against the parent; added 5 red-on-base tests (491d5634)';
+  const out = roundContext({ round: 1, reviewNotes: '', journal: JOURNAL, prior });
+  assert.match(out, /^\n\nPRIOR VERIFICATION OF THIS BRANCH — /, 'the verification note still reaches round 1');
+  assert.ok(out.includes(prior), '…whole');
+  assert.doesNotMatch(out, /PROGRESS JOURNAL/, '…and the journal does not');
+});
+
+test('roundContext: a RETURN hands the executor the notes AND the journal, notes first', () => {
+  const out = roundContext({ round: 2, reviewNotes: NOTES, journal: JOURNAL });
+  assert.match(out, /^\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n1\. tests\/swarm-orchestrator\.test\.mjs/);
+  const notesAt = out.indexOf(NOTES);
+  const journalAt = out.indexOf('PROGRESS JOURNAL');
+  assert.ok(notesAt !== -1 && journalAt > notesAt, 'the notes come first, the journal follows');
+  assert.ok(out.includes(JOURNAL), 'the journal travels whole');
+  assert.match(out, /do not repeat a rejected approach/i, 'the executor is told what the journal is for');
+});
+
+test('roundContext: without a journal there is no journal block — on any round', () => {
+  assert.equal(roundContext({ round: 3, reviewNotes: NOTES, journal: '' }), `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${NOTES}`);
+  assert.equal(roundContext({ round: 3, reviewNotes: '', journal: '' }), '');
+  const withPrior = roundContext({ round: 2, reviewNotes: NOTES, journal: '', prior: 'note' });
+  assert.ok(
+    withPrior.startsWith(`\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${NOTES}\n\nPRIOR VERIFICATION OF THIS BRANCH — `),
+    'the notes, then the verification note — no journal block in between',
+  );
+  assert.ok(
+    withPrior.includes('its commits are on the branch:\nnote\nConfirm it instead of rediscovering it: '),
+    '…and the note travels whole, inside the prior-verification block as it was',
+  );
+});
+
+test('orchestrator source: the develop loop reads the journal of the task and builds the executor’s round context through roundContext()', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  const checkout = src.indexOf('await sh(developCheckout(branch, salvage))');
+  const read = src.indexOf('progressJournal(ROOT, issue.identifier)');
+  const build = src.indexOf('REVIEW_NOTES: roundContext(');
+  assert.ok(read !== -1, 'the journal is read from the task branch’s checkout');
+  assert.ok(checkout < read, '…after the checkout that put the branch in the working tree');
+  assert.ok(read < build, '…and before the executor’s prompt is built');
+  assert.ok(
+    src.includes('REVIEW_NOTES: roundContext({ round: round + 1, reviewNotes, journal, prior })'),
+    'the round number, the RETURN notes, the journal and the verification note go through the one assembly',
+  );
+  assert.ok(!src.includes("REVIEW_NOTES: (reviewNotes ?"), 'the inline assembly must not return');
 });
