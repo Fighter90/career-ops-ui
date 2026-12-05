@@ -48,7 +48,7 @@
 | **Reviewer** | GLM, **fresh context** | Sees ONLY the diff and the issue (never the executor's reasoning). Verdict `VERDICT: ACCEPT` / `VERDICT: RETURN: notes`, plus a non-blocking `style:` list — see [the review contract](#the-review-contract) | `roles/reviewer.md` |
 | **Documenter** | GLM | The human story: changelog bullet + a Notes bullet with the deliberate non-goal + 3-sentence `STORY:` | `roles/documenter.md` |
 | **Release manager** | no LLM | PR → CI → squash-merge → `npm version patch` → changelog ×19 (label-stub entries) → QA-prompt rotation → tag → Release → publish → Pages → deploy → `ok=true` | orchestrator code |
-| **Prod tester** | no LLM | `remote-qa.yml -f perf=true` (live via `SWARM_REMOTE_QA_LIVE=1`) → job verdicts | orchestrator code |
+| **Prod tester** | no LLM | the prod settle wait, then `remote-qa.yml -f perf=true` (live via `SWARM_REMOTE_QA_LIVE=1`) — one retry on the 502 race → job verdicts + the attempt | orchestrator code |
 
 **All LLM roles run on one model, GLM-5.3** (owner directive). The review is independent
 because of the **fresh context**: the reviewer receives only the task and the diff, never
@@ -86,7 +86,7 @@ the template and its assembly are pinned in `tests/swarm-orchestrator.test.mjs`)
 5. **Review** — the reviewer judges the diff. `ACCEPT` → continue; `RETURN` → notes → the executor (max 3 rounds, then blocked).
 6. **Document** — the documenter writes the changelog bullets + `STORY:`.
 7. **Release** — PR → CI → squash → `npm version patch` → changelog ×19 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
-8. **Prod test** — `remote-qa.yml -f perf=true` → all job verdicts.
+8. **Prod test** — the [prod settle wait](#prod-settle-wait-and-the-qa-retry), then `remote-qa.yml -f perf=true` → all job verdicts; a run that is red by the 502 / `Failed-to-fetch` race is retried once.
 9. **Done** — the clerk: Linear Done + an evidence comment (PR, version, runs, story). Branch deleted, then the [worktree hygiene](#worktree-hygiene-after-done) step removes what the pre-development left behind.
 
 ## Feeding tasks to the swarm
@@ -153,6 +153,43 @@ queue's own disk gate stayed; the train cleans up from its side (`cleanupWorktre
 - The main checkout is never a target, whatever branch it is on. A refusal is reported in
   the cycle log, never thrown: the issue is already Done, and the pipeline's failure comment
   on a shipped task would be false.
+
+## Prod settle wait and the QA retry
+
+Remote QA used to be dispatched the moment the deploy answered `ok=true` (CAR-373). On
+2026-12-05 (v1.271.28, run 47476381150) the «prod — all routes × all locales» job then
+collected 502s on every route for eight and a half minutes and went red, while the same
+job was green on the releases before and after — a race between the dispatch and the
+production settle, not a defect of the task. The cycle failed after the release had
+already shipped. The prod tester (`remoteQa` in `orchestrator.mjs`, pinned in
+`tests/swarm-orchestrator.test.mjs`) does three things about it:
+
+- **Settle wait before every dispatch.** `GET <origin>/api/ping` — the liveness route the
+  edge serves without credentials: `{ ok, version }`, where `version` is what the process
+  loaded at boot, so a deploy that copied files without restarting answers the previous
+  release — is polled until it answers healthy **3 times in a row, 20 s apart**: HTTP 200,
+  `ok: true` and exactly the released version. Anything else (a 502, a timeout, the
+  previous release) starts the row again. The wait is bounded at **20 min**: a production
+  that does not settle is an error (`prod did not settle …`) and nothing is dispatched.
+- **One retry on the race.** A red run whose failed-step log carries a `502` or a
+  `Failed to fetch` **finding** of the regression report — an `http`, `http-error` or
+  `console-error` row; `no-title` / `lang` rows may sit beside them, because that is what
+  a page that never loaded leaves behind — is dispatched **once more** after a 3 min pause
+  and a fresh settle wait. Only the second result is the verdict: a red second run is an
+  error, and a red run without that finding (another status, the live-LLM table, a runner
+  failure) is an error at once — never a retry on a guess.
+- **The attempt is in the release summary.** The Linear evidence says which attempt the
+  QA passed on — `attempt 1 of 1`, or `attempt 2 of 2` with the red first run's id — and
+  what the settle wait saw.
+
+`PROD_URL` is read from the orchestrator's own environment: the same name as the
+workflow's secret, an `https://` origin and nothing else. Without it the settle wait is
+**skipped and said so** in the evidence (`PROD_URL is not set …`) — the retry and the
+attempt line still apply, and a cycle is never blocked on a missing variable. The hostname
+is never written into this repository.
+
+What the wait cannot see: a production that keeps answering `/api/ping` while it is still
+busy passes as settled. The single retry is what covers that case.
 
 ## Progress journal
 

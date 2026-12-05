@@ -640,6 +640,210 @@ export async function cleanupWorktrees(identifier, exec = sh) {
   return summary;
 }
 
+// ---------- prod tester ----------
+// CAR-373: remote QA was dispatched the moment the deploy answered ok=true. Run
+// 47476381150 (v1.271.28, 2026-12-05) then collected 502s on every route for eight and a
+// half minutes and went red, while the same job was green on the releases before and
+// after — a race with the production settle, not a defect of the task. The prod tester
+// waits for the production now (awaitProdSettled), retries the race once (remoteQa) and
+// names the attempt in the evidence (qaEvidenceLines).
+
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+// What the evidence says when there is no origin to ask — the one signal the owner gets.
+const PROD_ORIGIN_MISSING = "PROD_URL is not set (or is not an https origin) in the orchestrator's environment";
+
+// prodProbeOrigin — the deployed web-ui's origin the settle probe polls: `PROD_URL` from
+// the orchestrator's own environment (the workflow's own name for it), an https origin
+// and nothing else ("https://example.org"). Unset, or anything else → null, and the wait
+// is skipped with a notice. The hostname is deliberately not this repository's to know —
+// CI keeps it a secret and every remote-QA script redacts it — so it is never defaulted.
+export function prodProbeOrigin(env = process.env) {
+  const origin = String(env.PROD_URL ?? '').trim().replace(/\/+$/, '');
+  if (!origin) return null;
+  try {
+    const u = new URL(origin);
+    if (u.protocol === 'https:' && u.pathname === '/' && !u.username && !u.password && !u.search && !u.hash) return origin;
+  } catch { /* not a URL */ }
+  return null;
+}
+
+// pingProbe — one GET of `<origin>/api/ping`, the route the edge serves without
+// credentials: `{ ok: true, version }`, where version is what the PROCESS loaded at boot
+// (routes/health.mjs) — a deploy that copied files without restarting answers the
+// previous release. An observation, never a throw: a timeout, a reset or a refused
+// connection is `{ status: 0, error }`, for pingVerdict to name.
+export async function pingProbe(url, { timeoutMs = 15_000, fetchImpl = globalThis.fetch } = {}) {
+  try {
+    const res = await fetchImpl(url, { headers: { accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(timeoutMs) });
+    return { status: res.status, body: (await res.text()).slice(0, 2048) };
+  } catch (e) {
+    // The cause's code says the most (ECONNREFUSED, ENOTFOUND, ECONNRESET); a DOMException
+    // is its name (TimeoutError); fetch's own bare TypeError says nothing, its message does.
+    const why = e?.cause?.code || (e?.name === 'TypeError' ? e?.message : e?.name) || e;
+    return { status: 0, error: short(why, 80) };
+  }
+}
+
+// pingVerdict — what one probe answer means for the release: 'ok' only for HTTP 200,
+// ok:true and exactly the released version. Anything else is the reason it was not.
+export function pingVerdict(probe, version) {
+  const status = probe?.status ?? 0;
+  if (!status) return `no answer (${probe?.error || 'request failed'})`;
+  if (status !== 200) return `http ${status}`;
+  let body;
+  try { body = JSON.parse(probe.body); } catch { return 'http 200 with a non-JSON body'; }
+  if (body?.ok !== true) return 'http 200 without ok:true';
+  if (body.version !== version) return `version ${body.version ?? '?'}, expected ${version}`;
+  return 'ok';
+}
+
+// awaitProdSettled — the wait before every remote-QA dispatch. `/api/ping` is polled until
+// it answers healthy `needed` times in a row, `intervalMs` apart — HTTP 200, ok:true and
+// exactly the released version; anything else (a 502, a timeout, the previous release
+// still loaded) starts the row again. Bounded at `maxWaitMs`: a production that does not
+// settle is an error, and nothing is dispatched. Without an origin there is nothing to
+// ask — the wait is skipped and says so: never a guessed host, and never a cycle blocked
+// on a missing variable. `probe`, `sleep` and `now` are injectable; the defaults are the
+// real ones. The origin never reaches a log line or an error: /api/ping is all they name.
+export async function awaitProdSettled({ origin, version, probe = pingProbe, sleep = sleepMs, now = Date.now, needed = 3, intervalMs = 20_000, maxWaitMs = 20 * 60_000, timeoutMs = 15_000 }) {
+  if (!origin) {
+    log(`  prod settle wait: skipped — ${PROD_ORIGIN_MISSING}`);
+    return { skipped: PROD_ORIGIN_MISSING, probes: 0 };
+  }
+  const started = now();
+  let row = 0, probes = 0, healthy = 0, last = '';
+  for (;;) {
+    const verdict = pingVerdict(await probe(`${origin}/api/ping`, { timeoutMs }), version);
+    probes++;
+    if (verdict === 'ok') healthy++, row++;
+    else row = 0, last = verdict;
+    log(`  prod probe ${probes} (/api/ping): ${verdict}${verdict === 'ok' ? ` — ${row}/${needed}` : ''}`);
+    if (row >= needed) {
+      log(`  prod settled: ${needed} healthy probes in a row at version ${version}`);
+      return { skipped: false, needed, probes, healthy, elapsedMs: now() - started };
+    }
+    if (now() - started + intervalMs > maxWaitMs) {
+      throw new Error(`prod did not settle within ${Math.round(maxWaitMs / 60_000)} min after the deploy — ${probes} probe(s) of /api/ping, last answer: ${last}`);
+    }
+    await sleep(intervalMs);
+  }
+}
+
+// qaSettleRace — whether a RED run failed by the settle race: its failed-step log carries
+// a 502 or a `Failed to fetch` FINDING of the regression report — an `http` /
+// `http-error` / `console-error` row (`| ja | health | http-error | 502 /api/health |`,
+// `| pt-BR | / | http | shell returned 502 |`). Presence, not "every finding": the three
+// real red runs also carry `no-title` / `lang` rows, which is what a page that never
+// loaded leaves behind. Anchored on the kind cell on purpose — a provider's own `502` in
+// the live-LLM table (run 47439644554) and `502` inside a timestamp (run 45117341651) are
+// not the race. The report escapes a pipe inside a cell as `\|` and a backslash as `\\`,
+// so a detail is escape pairs and plain characters: a backslash is ONLY the first half of
+// a pair — the one way to advance keeps the scan linear (a class that also took a lone
+// backslash had two, and stalled on a malformed row).
+export function qaSettleRace(failedLog) {
+  for (const row of String(failedLog ?? '').matchAll(/\|\s*(?:http|http-error|console-error)\s*\|((?:\\.|[^|\\\n])*)\|/g)) {
+    if (/\b502\b|Failed to fetch/.test(row[1])) return true;
+  }
+  return false;
+}
+
+// NEWEST_QA_RUN — the newest `workflow_dispatch` run of remote-qa.yml, or nothing when there
+// is none. `workflow_dispatch` is the only event `gh workflow run` creates; `--event` keeps a
+// push to claude/** (the same workflow runs its site and link jobs for those) and the weekly
+// schedule out of the answer — neither is a dispatch, and either can register while a poll waits.
+const NEWEST_QA_RUN = "gh run list --workflow=remote-qa.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty'";
+
+// qaRunIdCommand — the run a `gh workflow run` dispatch just created, or a failure. gh
+// 2.98 prints no id for a dispatch, so the run is identified by what changed: the NEWEST
+// dispatch run — the same read remoteQa takes right before the dispatch (`previous`, ''
+// when there was none) — is polled until it is another run than that one. A dispatch is not
+// listed the instant it is made, so the first polls normally still name `previous`; for
+// the QA retry `previous` is the red run this cycle has just watched, and answering the
+// second dispatch with it would read its verdict twice. The newest run is compared, never
+// a list filtered and then read: what sits behind the newest is OLDER runs, and a dispatch
+// not listed yet would be answered by the one just behind (the first version did exactly
+// that — CAR-373 review — and on a workflow of hundreds of runs that is every dispatch).
+export function qaRunIdCommand(previous = '', { attempts = 18, sleepSec = 10 } = {}) {
+  if (!/^\d*$/.test(String(previous))) throw new Error(`run id must be digits or empty, got "${String(previous).slice(0, 40)}"`);
+  for (const [name, value] of Object.entries({ attempts, sleepSec })) {
+    if (!/^\d+$/.test(String(value))) throw new Error(`${name} must be a non-negative integer, got "${String(value).slice(0, 20)}"`);
+  }
+  return `prev='${previous}'
+id=
+for i in $(seq 1 ${attempts}); do
+  id=$(${NEWEST_QA_RUN})
+  if [ -n "$id" ] && [ "$id" != "$prev" ]; then break; fi
+  id=
+  sleep ${sleepSec}
+done
+[ -n "$id" ] || { echo "no remote-qa.yml run was registered"; exit 1; }
+echo "$id"`;
+}
+
+// remoteQa — the prod tester: the settle wait, the dispatch, the verdict — and, when the
+// first run is red by the settle race, ONE retry whose result is the verdict.
+//   - before every dispatch: awaitProdSettled;
+//   - the run is identified by qaRunIdCommand (the newest dispatch run, once it is not the
+//     one that was newest right before the dispatch), watched, and its jobs read; green only
+//     when the watch exited 0 AND every job succeeded or was skipped (jobsAllGreen);
+//   - a red run is read once (`--log-failed`): the race signature (qaSettleRace) earns a
+//     pause and a second dispatch, nothing else does — a red second run, a red run without
+//     the signature, or a log that cannot be read are the verdict at once;
+//   - the result names the attempt, and qaEvidenceLines writes it into the Done evidence.
+// `exec` is the shell runner; the tests hand in a scripted one, with a scripted probe,
+// sleep and clock.
+export async function remoteQa({ exec = sh, live = false, version, origin = prodProbeOrigin(), probe, sleep = sleepMs, now = Date.now,
+  needed, intervalMs, maxWaitMs, timeoutMs, retryPauseMs = 3 * 60_000 } = {}) {
+  const dispatch = `gh workflow run remote-qa.yml --ref main -f perf=true${live ? ' -f live=true' : ''}`;
+  const runs = [];
+  for (let attempt = 1; ; attempt++) {
+    const settled = await awaitProdSettled({ origin, version, probe, sleep, now, needed, intervalMs, maxWaitMs, timeoutMs });
+    // What is newest RIGHT BEFORE the dispatch — not before the wait, which can take minutes.
+    const before = await exec(NEWEST_QA_RUN);
+    if (before.code !== 0) throw new Error(`cannot read the newest remote-qa run (exit ${before.code}): ${short(before.err || before.all || before.out, 200)}`);
+    const previous = before.out.trim();
+    if (previous && !/^\d+$/.test(previous)) throw new Error(`cannot identify the newest remote-qa run ("${short(previous, 60)}") — nothing dispatched`);
+    const sent = await exec(dispatch);
+    if (sent.code !== 0) throw new Error(`remote QA could not be dispatched (exit ${sent.code}): ${short(sent.err || sent.all || sent.out, 300)}`);
+    const found = await exec(qaRunIdCommand(previous));
+    if (found.code !== 0) throw new Error(`no remote-qa run was registered for attempt ${attempt}: ${short(found.all || found.out, 300)}`);
+    const id = found.out.trim().split('\n').filter(Boolean).pop();
+    if (!/^\d+$/.test(id ?? '')) throw new Error(`cannot identify the remote-qa run of attempt ${attempt} ("${short(id, 60)}") — nothing watched`);
+    const watch = await exec(`gh run watch ${id} --exit-status`, { timeoutMs: 90 * 60_000 });
+    const jobs = (await exec(`gh run view ${id} --json jobs --jq '.jobs[] | "\\(.name): \\(.conclusion)"'`)).out.trim();
+    const green = watch.code === 0 && jobsAllGreen(jobs);
+    runs.push({ attempt, id, jobs, green, settled });
+    if (green) {
+      log(`  remote QA green — attempt ${attempt} of ${runs.length} (run ${id})`);
+      return { version, attempt, of: runs.length, id, jobs, green, settled, retryPauseMs, runs };
+    }
+    log(`  remote QA red — attempt ${attempt} (run ${id}): ${short(jobs, 300)}`);
+    const final = `remote QA is not green (attempt ${attempt} of ${attempt}, run ${id}): ${short(jobs, 600)}`;
+    if (attempt > 1) throw new Error(final);
+    const failedLog = await exec(`gh run view ${id} --log-failed`);
+    if (failedLog.code !== 0) throw new Error(`${final} — no retry: its failed-step log could not be read (exit ${failedLog.code})`);
+    if (!qaSettleRace(failedLog.all)) throw new Error(`${final} — no retry: its failed-step log carries no 502 / Failed-to-fetch finding`);
+    log(`  attempt ${attempt} was red by the 502 / Failed-to-fetch race — one retry after a ${Math.round(retryPauseMs / 60_000)} min pause`);
+    await sleep(retryPauseMs);
+  }
+}
+
+// qaEvidenceLines — the two bullets the Linear Done evidence carries about the prod test:
+// what the settle wait saw, and which attempt the QA passed on — `attempt 1 of 1`, or
+// `attempt 2 of 2` with the red first run named.
+export function qaEvidenceLines({ version, attempt, of, id, settled, retryPauseMs, runs }) {
+  const wait = settled.skipped
+    ? `skipped — ${settled.skipped}`
+    : `${settled.needed} healthy probes in a row at version ${version} — ${settled.probes} probe(s) over ${Math.round(settled.elapsedMs / 1000)} s`;
+  const retried = attempt === 1
+    ? ''
+    : ` — attempt 1 (run ${runs[0].id}) was red by the 502 / Failed-to-fetch race and was retried once after a ${Math.round(retryPauseMs / 60_000)} min pause`;
+  return [
+    `Prod settle wait${attempt === 1 ? '' : ` (attempt ${attempt})`}: ${wait}`,
+    `Prod QA (remote-qa perf): attempt ${attempt} of ${of}, run ${id}${retried}`,
+  ];
+}
+
 async function main() {
   if (!existsSync(resolve(ROOT, 'package.json'))) throw new Error('run from the web-ui repo root');
   mkdirSync(LOGS, { recursive: true });
@@ -1018,15 +1222,10 @@ async function main() {
         const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
         if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
 
-        log('-- prod tester: remote-qa (perf)');
-        await sh(`gh workflow run remote-qa.yml --ref main -f perf=true${PROD_LIVE ? ' -f live=true' : ''}`);
-        await sh('sleep 15');
-        const rqId = (await sh(`gh run list --workflow=remote-qa.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const rqWatch = await sh(`gh run watch ${rqId} --exit-status`, { timeoutMs: 90 * 60_000 });
-        const rqJobs = (await sh(`gh run view ${rqId} --json jobs --jq '.jobs[] | "\\(.name): \\(.conclusion)"'`)).out.trim();
-        if (rqWatch.code !== 0 || !jobsAllGreen(rqJobs)) throw new Error(`remote QA is not green (run ${rqId}): ${short(rqJobs, 600)}`);
+        log('-- prod tester: remote-qa (perf) — settle wait, one retry on the 502 race');
+        const qa = await remoteQa({ version: ver, live: PROD_LIVE });
 
-        const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n- Prod QA (remote-qa perf):\n${rqJobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
+        const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n${qaEvidenceLines(qa).map((l) => `- ${l}`).join('\n')}\n${qa.jobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
         await doneIssue(issue, evidence);
         await sh(`git branch -D ${branch}`);
         await cleanupWorktrees(issue.identifier);
