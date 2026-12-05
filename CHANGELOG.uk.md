@@ -4,6 +4,15 @@
 > ⏳ **Примітка щодо охоплення** — файл містить тепер повну історію випусків; записи, опубліковані до додання української, наведені нижче англійською оригіналу (переклад триває).
 > _Записи, починаючи з [1.271.3], очікують на переклад — англійський оригінал нижче._
 
+## [1.271.28] — 2026-12-05
+
+### Виправлено
+- **Added**: a round progress journal at `.swarm/progress.md`, written by the swarm orchestrator between executor rounds, so the run leaves a readable record of its progress instead of console output alone.
+
+### Примітки
+- Deliberately NOT changed: how executor rounds themselves are dispatched (worktrees, branches, gates) and the Linear status flow; the journal only records progress and is not a new gate.
+
+
 ## [1.271.27] — 2026-12-05
 
 ### Виправлено
