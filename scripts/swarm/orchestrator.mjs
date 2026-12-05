@@ -571,6 +571,75 @@ export function jobsAllGreen(jobsText) {
   return lines.every((l) => /: (success|skipped)$/.test(l));
 }
 
+// taskWorktreePaths — the worktrees that are the pre-development of THIS task, as
+// `git worktree list --porcelain` names them. The develop queue (outside this repository)
+// checks every task out in its own worktree on `dev/<task>`, in a directory named
+// `develop/wt/<task>`; an agent that wandered off the branch still leaves that directory
+// behind, so both name the task. The main worktree is listed first and is never answered:
+// the janitor below must not aim `worktree remove` at the human's checkout, whatever
+// branch it is on (git refuses that too). Nothing matches → [].
+export function taskWorktreePaths(porcelain, identifier) {
+  const id = String(identifier ?? '');
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(id)) return [];
+  const task = id.toLowerCase();
+  const found = [];
+  let first = true, path = null, mine = false;
+  for (const line of String(porcelain ?? '').split('\n')) {
+    if (line.startsWith('worktree ')) {
+      if (mine) found.push(path);
+      path = first ? null : line.slice('worktree '.length);
+      mine = path !== null && path.endsWith(`/develop/wt/${task}`);
+      first = false;
+    } else if (path && line === `branch refs/heads/dev/${task}`) {
+      mine = true;
+    }
+  }
+  if (mine) found.push(path);
+  return found;
+}
+
+// cleanupWorktrees — the janitor at the tail of a SUCCESSFUL cycle (CAR-364). On
+// 2026-12-04 nine worktrees of the parallel pre-development filled the disk to 100%:
+// five agents died on ENOSPC and the train stopped at a release tail — nothing removed a
+// task's worktree and its `dev/<task>` branch once the task was Done. After Linear Done
+// this removes what is left of THIS task, each step only on what exists, so a second run
+// finds nothing and still ends well: the worktree (`--force`: an interrupted agent leaves
+// untracked files, which a clean-only removal refuses; a locked one is git's to keep), the
+// stale registrations of every worktree, the local branch. A refusal is reported, never
+// thrown — the issue is already Done, and the pipeline's catch would comment "swarm
+// failed" on a shipped task. `exec` is the shell runner; the tests hand in a scripted one.
+// Returns the one-line summary it logs, or null for something that is not a task identifier.
+export async function cleanupWorktrees(identifier, exec = sh) {
+  const id = String(identifier ?? '');
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(id)) return null;
+  const dev = `dev/${id.toLowerCase()}`;
+  const why = (r) => short(r.err || r.all || r.out || `exit ${r.code}`, 160);
+  const parts = [];
+  try {
+    const wts = taskWorktreePaths((await exec('git worktree list --porcelain')).out, id);
+    if (!wts.length) parts.push('no worktree');
+    for (const wt of wts) {
+      // One shell argument, whatever the path holds: a quote is written as '\''.
+      const r = await exec(`git worktree remove --force '${wt.replace(/'/g, `'\\''`)}'`);
+      parts.push(r.code === 0 ? `worktree ${wt} removed` : `worktree ${wt} NOT removed (${why(r)})`);
+    }
+    const prune = await exec('git worktree prune');
+    parts.push(prune.code === 0 ? 'pruned' : `prune FAILED (${why(prune)})`);
+    // show-ref --verify --quiet: exit 0 for an existing branch, 1 for a missing one.
+    if ((await exec(`git show-ref --verify --quiet refs/heads/${dev}`)).code === 0) {
+      const del = await exec(`git branch -D ${dev}`);
+      parts.push(del.code === 0 ? `${dev} deleted` : `${dev} NOT deleted (${why(del)})`);
+    } else {
+      parts.push(`no ${dev} branch`);
+    }
+  } catch (e) {
+    parts.push(`FAILED (${short(String(e), 160)})`);
+  }
+  const summary = parts.join(' · ');
+  log(`  worktree hygiene: ${summary}`);
+  return summary;
+}
+
 async function main() {
   if (!existsSync(resolve(ROOT, 'package.json'))) throw new Error('run from the web-ui repo root');
   mkdirSync(LOGS, { recursive: true });
@@ -752,7 +821,10 @@ async function main() {
           reviewNotes = v.notes;
           log(`  verdict: RETURN — ${short(v.notes, 160)}`);
         }
-        if (mergedDone) { log('finished: work already merged — issue closed as Done'); continue; }
+        if (mergedDone) {
+          await cleanupWorktrees(issue.identifier);
+          log('finished: work already merged — issue closed as Done'); continue;
+        }
         if (devStatus !== 'done') {
           if (devStatus === 'blocked') {
             await failIssue(issue, 'executor', 'reported blocked — the branch and the board are left for human review');
@@ -957,6 +1029,7 @@ async function main() {
         const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n- Prod QA (remote-qa perf):\n${rqJobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
         await doneIssue(issue, evidence);
         await sh(`git branch -D ${branch}`);
+        await cleanupWorktrees(issue.identifier);
         log(`=== DONE: ${issue.identifier} shipped as v${ver} ===`);
       } catch (e) {
         await failIssue(issue, 'pipeline', String(e));
