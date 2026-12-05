@@ -747,23 +747,33 @@ export function qaSettleRace(failedLog) {
   return false;
 }
 
+// NEWEST_QA_RUN — the newest `workflow_dispatch` run of remote-qa.yml, or nothing when there
+// is none. `workflow_dispatch` is the only event `gh workflow run` creates; `--event` keeps a
+// push to claude/** (the same workflow runs its site and link jobs for those) and the weekly
+// schedule out of the answer — neither is a dispatch, and either can register while a poll waits.
+const NEWEST_QA_RUN = "gh run list --workflow=remote-qa.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty'";
+
 // qaRunIdCommand — the run a `gh workflow run` dispatch just created, or a failure. gh
-// 2.98 prints no id for a dispatch, so the run is identified by what changed: the newest
-// run of the workflow that is NOT the one that was newest before the dispatch
-// (`previous` is that id, or '' when there was none). Polled, because a dispatch is not
-// listed the instant it is made — and for the QA retry the previous run is the red one
-// this cycle has just watched: answering the second dispatch with it would watch a
-// finished run and read its verdict twice.
+// 2.98 prints no id for a dispatch, so the run is identified by what changed: the NEWEST
+// dispatch run — the same read remoteQa takes right before the dispatch (`previous`, ''
+// when there was none) — is polled until it is another run than that one. A dispatch is not
+// listed the instant it is made, so the first polls normally still name `previous`; for
+// the QA retry `previous` is the red run this cycle has just watched, and answering the
+// second dispatch with it would read its verdict twice. The newest run is compared, never
+// a list filtered and then read: what sits behind the newest is OLDER runs, and a dispatch
+// not listed yet would be answered by the one just behind (the first version did exactly
+// that — CAR-373 review — and on a workflow of hundreds of runs that is every dispatch).
 export function qaRunIdCommand(previous = '', { attempts = 18, sleepSec = 10 } = {}) {
   if (!/^\d*$/.test(String(previous))) throw new Error(`run id must be digits or empty, got "${String(previous).slice(0, 40)}"`);
   for (const [name, value] of Object.entries({ attempts, sleepSec })) {
     if (!/^\d+$/.test(String(value))) throw new Error(`${name} must be a non-negative integer, got "${String(value).slice(0, 20)}"`);
   }
-  const exclude = previous ? `select(.databaseId != ${previous}) | ` : '';
-  return `id=
+  return `prev='${previous}'
+id=
 for i in $(seq 1 ${attempts}); do
-  id=$(gh run list --workflow=remote-qa.yml --limit 10 --json databaseId --jq '.[] | ${exclude}.databaseId' | head -1)
-  [ -n "$id" ] && break
+  id=$(${NEWEST_QA_RUN})
+  if [ -n "$id" ] && [ "$id" != "$prev" ]; then break; fi
+  id=
   sleep ${sleepSec}
 done
 [ -n "$id" ] || { echo "no remote-qa.yml run was registered"; exit 1; }
@@ -773,8 +783,9 @@ echo "$id"`;
 // remoteQa — the prod tester: the settle wait, the dispatch, the verdict — and, when the
 // first run is red by the settle race, ONE retry whose result is the verdict.
 //   - before every dispatch: awaitProdSettled;
-//   - the run is identified by qaRunIdCommand, watched, and its jobs read; green only when
-//     the watch exited 0 AND every job succeeded or was skipped (jobsAllGreen);
+//   - the run is identified by qaRunIdCommand (the newest dispatch run, once it is not the
+//     one that was newest right before the dispatch), watched, and its jobs read; green only
+//     when the watch exited 0 AND every job succeeded or was skipped (jobsAllGreen);
 //   - a red run is read once (`--log-failed`): the race signature (qaSettleRace) earns a
 //     pause and a second dispatch, nothing else does — a red second run, a red run without
 //     the signature, or a log that cannot be read are the verdict at once;
@@ -784,18 +795,17 @@ echo "$id"`;
 export async function remoteQa({ exec = sh, live = false, version, origin = prodProbeOrigin(), probe, sleep = sleepMs, now = Date.now,
   needed, intervalMs, maxWaitMs, timeoutMs, retryPauseMs = 3 * 60_000 } = {}) {
   const dispatch = `gh workflow run remote-qa.yml --ref main -f perf=true${live ? ' -f live=true' : ''}`;
-  const newest = "gh run list --workflow=remote-qa.yml --limit 1 --json databaseId --jq '.[0].databaseId'";
   const runs = [];
   for (let attempt = 1; ; attempt++) {
     const settled = await awaitProdSettled({ origin, version, probe, sleep, now, needed, intervalMs, maxWaitMs, timeoutMs });
     // What is newest RIGHT BEFORE the dispatch — not before the wait, which can take minutes.
-    const before = await exec(newest);
+    const before = await exec(NEWEST_QA_RUN);
     if (before.code !== 0) throw new Error(`cannot read the newest remote-qa run (exit ${before.code}): ${short(before.err || before.all || before.out, 200)}`);
-    const listed = before.out.trim();
-    // jq '.[0]' of an empty list prints null: no run existed before this one.
-    if (listed && listed !== 'null' && !/^\d+$/.test(listed)) throw new Error(`cannot identify the newest remote-qa run ("${short(listed, 60)}") — nothing dispatched`);
-    await exec(dispatch);
-    const found = await exec(qaRunIdCommand(listed === 'null' ? '' : listed));
+    const previous = before.out.trim();
+    if (previous && !/^\d+$/.test(previous)) throw new Error(`cannot identify the newest remote-qa run ("${short(previous, 60)}") — nothing dispatched`);
+    const sent = await exec(dispatch);
+    if (sent.code !== 0) throw new Error(`remote QA could not be dispatched (exit ${sent.code}): ${short(sent.err || sent.all || sent.out, 300)}`);
+    const found = await exec(qaRunIdCommand(previous));
     if (found.code !== 0) throw new Error(`no remote-qa run was registered for attempt ${attempt}: ${short(found.all || found.out, 300)}`);
     const id = found.out.trim().split('\n').filter(Boolean).pop();
     if (!/^\d+$/.test(id ?? '')) throw new Error(`cannot identify the remote-qa run of attempt ${attempt} ("${short(id, 60)}") — nothing watched`);

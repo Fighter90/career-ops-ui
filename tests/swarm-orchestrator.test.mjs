@@ -1365,26 +1365,39 @@ test('awaitProdSettled: no origin configured — skipped and said so; nothing is
   assert.deepEqual(c.waits, []);
 });
 
-// A scripted gh for the run-id lookup: `run list` answers the next script line — one run
-// id, or EMPTY — unless the command's own jq filter excludes it, applied the way gh + jq
-// apply `select(.databaseId != N)`. Calls are logged.
+// A scripted gh for the run-id lookup, faithful about the one thing its first version got
+// wrong — the run LIST. `gh run list` answers with the next scripted list: the JSON array
+// `--json databaseId,event` prints, several runs, newest first. It is narrowed by the
+// command's own `--event` the way the API narrows it, then printed through the command's
+// own `--jq` expression by the real jq. (The first stub answered ONE id per call and
+// emptied it when the command's filter excluded that id — so "the list without the previous
+// run" could never hold an OLDER run, which on a workflow of hundreds of runs is all it
+// holds until the dispatch registers. The reviewer's counterexample slipped through it.)
+// Calls are logged.
 const RUN_STUB = `#!/bin/bash
 echo "$@" >> "$RUN_STUB_CALLS"
 line=$(head -n 1 "$RUN_STUB_SCRIPT"); tail -n +2 "$RUN_STUB_SCRIPT" > "$RUN_STUB_SCRIPT.tmp"; mv "$RUN_STUB_SCRIPT.tmp" "$RUN_STUB_SCRIPT"
+event= take=
 for a in "$@"; do
-  case "$a" in
-    *"select(.databaseId != "*) n=\${a#*select(.databaseId != }; n=\${n%%)*}; [ "$line" = "$n" ] && line=EMPTY ;;
-  esac
+  if [ -n "$take" ]; then printf -v "$take" '%s' "$a"; take=; continue; fi
+  case "$a" in --event) take=event;; --jq) take=filter;; esac
 done
-[ "$line" != "EMPTY" ] || exit 0
-echo "$line"
+[ -z "$event" ] || line=$(printf '%s' "$line" | jq -c --arg e "$event" '[.[] | select(.event == $e)]')
+printf '%s' "$line" | jq -r "\${filter:-.}"
 `;
-function runLookup(script, exclude = '', opts = {}) {
+const HAS_JQ = spawnSync('jq', ['--version'], { encoding: 'utf8' }).status === 0;
+const needJq = (t) => { if (!HAS_JQ) t.skip('jq is not on PATH — the emulation of gh --jq needs it'); };
+const RUN = (databaseId, event = 'workflow_dispatch') => ({ databaseId, event });
+// What the list really holds before a dispatch registers: the previous run, and older ones.
+const OLDER = [RUN(47439644554), RUN(45117341651)];
+const PREVIOUS = [RUN(47476381150), ...OLDER];
+const REGISTERED = [RUN(47501758592), ...PREVIOUS];
+function runLookup(script, previous = '', opts = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'qa-run-'));
   mkdirSync(join(dir, 'bin'));
   writeFileSync(join(dir, 'bin', 'gh'), RUN_STUB, { mode: 0o755 });
-  writeFileSync(join(dir, 'script'), script.map((l) => `${l}\n`).join(''));
-  const r = spawnSync('bash', ['-c', qaRunIdCommand(exclude, { sleepSec: 0, ...opts })], {
+  writeFileSync(join(dir, 'script'), script.map((l) => `${JSON.stringify(l)}\n`).join(''));
+  const r = spawnSync('bash', ['-c', qaRunIdCommand(previous, { sleepSec: 0, ...opts })], {
     encoding: 'utf8',
     env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, RUN_STUB_SCRIPT: join(dir, 'script'), RUN_STUB_CALLS: join(dir, 'calls') },
   });
@@ -1393,25 +1406,41 @@ function runLookup(script, exclude = '', opts = {}) {
   return { code: r.status, out: `${r.stdout}${r.stderr}`, calls };
 }
 
-test('qaRunIdCommand: the run a dispatch created is the newest one that is not the previous — polled until it is registered', () => {
-  // The previous run is still the newest at the first poll; the new one is listed at the third.
-  const r = runLookup(['47476381150', 'EMPTY', '47501758592'], '47476381150');
+test('qaRunIdCommand: the dispatch is not listed at once while older runs exist — the answer is the new run, never an older one', (t) => {
+  needJq(t);
+  // The reviewer's sequence: `before` = 47476381150; the dispatch is not listed at the first two
+  // polls and the list behind it is two older runs; it is on top at the third.
+  const r = runLookup([PREVIOUS, PREVIOUS, REGISTERED], '47476381150');
   assert.equal(r.code, 0, r.out);
-  assert.equal(r.out.trim(), '47501758592');
+  assert.equal(r.out.trim(), '47501758592', 'the run the dispatch created');
   assert.equal(r.calls.trim().split('\n').length, 3, 'polled until the new run was listed');
-  assert.match(r.calls, /select\(\.databaseId != 47476381150\)/, 'the previous run is excluded by its id');
-  // Nothing to exclude (no run existed before): the first listed run is the new one.
-  const first = runLookup(['47501758592'], '');
+  assert.match(r.calls, /--event workflow_dispatch/, 'only a dispatch can be the answer');
+  assert.doesNotMatch(r.calls, /select\(\.databaseId !=/, 'the list is never filtered and then read');
+  // Nothing was newest before (no dispatch run existed): the first listed run is the new one.
+  const first = runLookup([[], REGISTERED], '');
   assert.equal(first.out.trim(), '47501758592');
-  assert.doesNotMatch(first.calls, /select\(/, 'no exclusion without a previous run');
+  assert.equal(first.calls.trim().split('\n').length, 2);
 });
 
-test('qaRunIdCommand: a dispatch that never registers a run is a failure — never an older run', () => {
-  const stale = runLookup(['47476381150', '47476381150'], '47476381150', { attempts: 2 });
-  assert.equal(stale.code, 1);
+test('qaRunIdCommand: a dispatch that never registers a run is a failure — never an older run', (t) => {
+  needJq(t);
+  const stale = runLookup([PREVIOUS, PREVIOUS], '47476381150', { attempts: 2 });
+  assert.equal(stale.code, 1, `answered "${stale.out.trim()}"`);
   assert.match(stale.out, /no remote-qa\.yml run was registered/);
-  const none = runLookup(['EMPTY', 'EMPTY'], '', { attempts: 2 });
+  const none = runLookup([[], []], '', { attempts: 2 });
   assert.equal(none.code, 1);
+});
+
+test('qaRunIdCommand: a push to claude/** or the weekly schedule registering meanwhile is not the dispatch', (t) => {
+  needJq(t);
+  // Same workflow, other events: the site-and-links run of an agent branch, then the scheduled
+  // one — on top of the list at the first two polls, before the dispatch registers.
+  const pushed = [RUN(47600000001, 'push'), ...PREVIOUS];
+  const scheduled = [RUN(47600000002, 'schedule'), ...PREVIOUS];
+  const r = runLookup([pushed, scheduled, REGISTERED], '47476381150');
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.out.trim(), '47501758592');
+  assert.equal(r.calls.trim().split('\n').length, 3);
 });
 
 test('qaRunIdCommand: a run id is digits, or nothing, before it reaches the shell', () => {
@@ -1420,14 +1449,14 @@ test('qaRunIdCommand: a run id is digits, or nothing, before it reaches the shel
   assert.throws(() => qaRunIdCommand('', { attempts: 1.5 }), /attempts/);
 });
 
-const NEWEST = "gh run list --workflow=remote-qa.yml --limit 1 --json databaseId --jq '.[0].databaseId'";
+const NEWEST = "gh run list --workflow=remote-qa.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty'";
 const DISPATCH = 'gh workflow run remote-qa.yml --ref main -f perf=true';
 const WATCH = (id) => `gh run watch ${id} --exit-status`;
 const JOBS = (id) => `gh run view ${id} --json jobs --jq '.jobs[] | "\\(.name): \\(.conclusion)"'`;
 const FAILED_LOG = (id) => `gh run view ${id} --log-failed`;
 const RED_RUN = '47476381150';
 const GREEN_RUN = '47501758592';
-const NO_RUNS = { code: 0, out: 'null\n', err: '' }; // jq '.[0]' of an empty list
+const NO_RUNS = { code: 0, out: '', err: '' }; // jq `// empty`: no dispatch run existed
 const LISTED = (id) => ({ code: 0, out: `${id}\n`, err: '' });
 const ANSWER = (out) => ({ code: 0, out, err: '', all: out }); // the real runner's shape
 const GREEN_JOBS = 'prod — all routes × all locales: success\nprod — perf probe (hot endpoints): success\nsite — all pages × all locales: success\nlinks — README ×17 + wiki: success';
@@ -1534,7 +1563,7 @@ test('remoteQa: a production that never settles dispatches nothing', async () =>
   assert.deepEqual(t.ran, []);
 });
 
-test('remoteQa: the live flag rides every dispatch; an unreadable run list or an unregistered run stops the tester', async () => {
+test('remoteQa: the live flag rides every dispatch; an unreadable run list, a refused dispatch or an unregistered run stops the tester', async () => {
   const t = prodTester({ shell: RACE_THEN_GREEN, answers: Array(10).fill(PING_OK()) });
   await remoteQa({ version: VER, origin: null, live: true, ...t.deps });
   assert.deepEqual(t.ran.filter((c) => c.startsWith('gh workflow run')), [`${DISPATCH} -f live=true`, `${DISPATCH} -f live=true`]);
@@ -1542,6 +1571,11 @@ test('remoteQa: the live flag rides every dispatch; an unreadable run list or an
   const unreadable = prodTester({ shell: [{ code: 1, out: '', err: 'gh: HTTP 502' }], answers: [PING_OK(), PING_OK(), PING_OK()] });
   await assert.rejects(() => remoteQa({ version: VER, origin: ORIGIN, ...unreadable.deps }), /cannot read the newest remote-qa run/);
   assert.deepEqual(unreadable.ran, [NEWEST], 'nothing is dispatched on a guess');
+
+  // The dispatch's own failure is named — not a three-minute poll for a run that was never created.
+  const refused = prodTester({ shell: [LISTED(RED_RUN), { code: 1, out: '', err: 'gh: could not find workflow' }], answers: [PING_OK(), PING_OK(), PING_OK()] });
+  await assert.rejects(() => remoteQa({ version: VER, origin: ORIGIN, ...refused.deps }), /remote QA could not be dispatched \(exit 1\): gh: could not find workflow/);
+  assert.deepEqual(refused.ran, [NEWEST, DISPATCH], 'no run is looked up after a refused dispatch');
 
   const unregistered = prodTester({ shell: [NO_RUNS, OK, { code: 1, out: 'no remote-qa.yml run was registered\n' }], answers: [PING_OK(), PING_OK(), PING_OK()] });
   await assert.rejects(() => remoteQa({ version: VER, origin: ORIGIN, ...unregistered.deps }), /no remote-qa run was registered for attempt 1/);
