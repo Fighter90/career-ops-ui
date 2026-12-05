@@ -28,9 +28,12 @@ const PRIVATE = [
   '64:ff9b::c0a8:101',     // → 192.168.1.1
   '64:ff9b:0:0:0:0:7f00:1' // fully expanded
   ,
-  // CAR-286 (#7367) — the whole of 64:ff9b::/16 is translation-only space,
-  // refused without unwrapping: even a public embedded IPv4 is refused.
-  '64:ff9b::c000:201',
+  // CAR-351 (#7367 follow-up) — the well-known 64:ff9b::/96 is judged by its
+  // embedded IPv4, like the parent; the REST of 64:ff9b::/16 embeds the IPv4
+  // at an operator-dependent position, so it is still refused unwrapped —
+  // even when a public IPv4 sits where the /96 would keep it.
+  '64:ff9b:0:0:1::808:808', // inside /16, outside the /96
+  '64:ff9b:1::1.2.3.4',     // local-use 64:ff9b:1::/48 (RFC 8215)
   // 6to4 — embedded IPv4 in hextets 2-3
   '2002:7f00:1::',         // → 127.0.0.1
   '2002:7f00::',           // → 127.0.0.0 (trailing hextet omitted)
@@ -49,8 +52,14 @@ const PRIVATE = [
 ];
 
 const PUBLIC = [
-  // 6to4 judged by its embedded IPv4 (a public host stays public) — CAR-286:
-  // only NAT64 is refused wholesale, a 6to4 tunnel keeps working
+  // NAT64 well-known 64:ff9b::/96 judged by its embedded IPv4 — CAR-351: on an
+  // IPv6-only network with DNS64 the resolver synthesizes this prefix for
+  // every IPv4-only board, so a public embedded IPv4 must stay reachable
+  '64:ff9b::c000:201',         // → 192.0.2.1 (TEST-NET-1)
+  '64:ff9b::808:808',          // → 8.8.8.8
+  '64:ff9b::8.8.8.8',          // the same, dotted tail
+  '0064:ff9b:0:0:0:0:808:808', // the same, written out
+  // 6to4 judged by its embedded IPv4 (a public host stays public) — CAR-286
   '2002:c000:201::',    // 6to4 wrapping 192.0.2.1 (TEST-NET-1)
   '2002:0808:808::',    // 6to4 wrapping 8.8.8.8
   '198.17.255.255',     // just below the benchmark block
@@ -72,4 +81,11 @@ test('public addresses (incl. public-embedded NAT64/6to4) stay public', () => {
 
 test('isValidJobUrl rejects a NAT64-wrapped loopback URL', () => {
   assert.equal(security.isValidJobUrl('http://[64:ff9b::7f00:1]/jobs/1'), false);
+});
+
+test('isValidJobUrl passes a NAT64-wrapped PUBLIC address, refuses the rest of /16 (CAR-351)', () => {
+  assert.equal(security.isValidJobUrl('http://[64:ff9b::c000:201]/jobs/1'), true);
+  assert.equal(security.isValidJobUrl('http://[64:ff9b::8.8.8.8]/jobs/1'), true);
+  // ...the rest of 64:ff9b::/16 stays refused whatever IPv4 sits in its tail
+  assert.equal(security.isValidJobUrl('http://[64:ff9b:1::c000:201]/jobs/1'), false);
 });
