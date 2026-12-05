@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.28 (2026-12-05 — 8899 → 8906 tests: **v1.271.28** — swarm: прогресс-журнал раундов — .swarm/progress.md между раундами исполнителя, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.29 (2026-12-05 — 8906 → 8915 tests: **v1.271.29** — swarm: ревьюер — контрпримеры, доказуемые находки и проверка тестов-«подгонок», shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-05 — 8899 → 8906 tests: **v1.271.28** — swarm: прогресс-журнал раундов — .swarm/progress.md между раундами исполнителя, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 8879 → 8899 tests: **v1.271.27** — swarm: цикл в изолированном worktree + guard «HEAD = ветка задачи» между фазами, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 8869 → 8879 tests: **v1.271.26** — greenhouse: весь текст вакансии для content_filter, метка descriptions-omitted, офиса; формулировка в сводке (parent #7837, #7051, #6911), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-04 — 8815 → 8869 tests: **v1.271.25** — rippling: свёртка многолокационных строк, страна в location (parent #7478), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
