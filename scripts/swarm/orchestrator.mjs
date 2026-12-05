@@ -122,8 +122,8 @@ const after = (text, marker, until) => {
   return text.slice(i + marker.length, j > 0 ? j : undefined).trim();
 };
 
-async function clerk(op) {
-  const r = await worker('clerk', { OP: op }, { timeoutMs: 6 * 60_000 });
+async function clerk(op, run = worker) {
+  const r = await run('clerk', { OP: op }, { timeoutMs: 6 * 60_000 });
   if (!r.tail.includes('CLERK_OK')) throw new Error(`clerk failed: ${short(r.tail)}`);
   return r.tail;
 }
@@ -183,6 +183,93 @@ const extractVerdict = (all) => {
   return { verdict: 'RETURN', notes: 'reviewer produced no verdict — treat as RETURN' };
 };
 
+// REVIEW_MS — the reviewer's clock.
+const REVIEW_MS = 12 * 60_000;
+// …and the code on the error a review timeout raises: reportCycleFailure tells it by this
+// from a defect of the task.
+const REVIEW_TIMEOUT = 'SWARM_REVIEW_TIMEOUT';
+
+// killedByClock — a worker that never finished because its clock ran out: `close` reported
+// no exit code (the process was signalled — the CAR-366 cycle log reads
+// `[reviewer] finished code=null`), or run()'s own fallback did (-999: orphaned
+// grandchildren still held the pipes).
+const killedByClock = (r) => r.code === null || r.code === -999;
+const minutes = (ms) => `${Math.round(ms / 60_000)}m`;
+const reviewTimeout = (why) => Object.assign(new Error(`review timeout — ${why}`), { code: REVIEW_TIMEOUT });
+
+// reviewVerdict — one round's review: the reviewer's verdict on the diff, or the error that
+// ends the cycle. A review nobody finished is not an approval. CAR-366 (2026-12-05): the
+// round-3 reviewer was killed by its 12-minute clock; its output was empty, so the verdict
+// was "missing", the verdict clerk was asked about an analysis that did not exist, answered
+// ACCEPT, and the release tail opened the PR. Since then:
+//   - a killed review is never read — not parsed for a verdict (a killed worker's partial
+//     text can restate the template's own VERDICT line), never handed to the verdict clerk;
+//   - it is retried ONCE, with a doubled clock, and the retry is judged like any finished
+//     review;
+//   - no verdict after the retry — killed again, or finished without one — ends the cycle
+//     with `review timeout`: nothing is pushed, opened or tagged, and the issue goes back to
+//     Todo (reportCycleFailure).
+// A review that finished is judged as before: its own verdict line, else (it analyzed but
+// skipped the template — v1.9) the verdict clerk's reading of its analysis. A review that
+// printed nothing has no analysis to approve, so the clerk is not consulted.
+// `run` is the worker runner; the tests hand in a scripted one.
+export async function reviewVerdict(vars, { timeoutMs = REVIEW_MS, run = worker } = {}) {
+  const judge = async (rev) => {
+    let v = extractVerdict(rev.all || rev.tail);
+    if (v.verdict === 'RETURN' && /no verdict/.test(v.notes) && (rev.out || '').trim()) {
+      // v1.9 meta-verdict: the reviewer analyzed but skipped the template —
+      // a tiny verdict-only worker turns the analysis into a machine verdict.
+      log('  verdict missing from the review — running the meta-verdict pass');
+      const meta = await run('clerk', {
+        OP: `You are a VERDICT CLERK, not a reviewer. Another agent reviewed a code diff and produced this analysis:\n---\n${short(rev.all, 2200)}\n---\nThe deterministic test gates are GREEN. Decide: does the analysis name merge-blocking defects (logic errors, security, scope violations, broken tests), or does it read as an approving review?\nPrint EXACTLY one line as the last line:\nVERDICT: ACCEPT  (analysis is approving / no blocking defects)\nor\nVERDICT: RETURN  (analysis names blocking defects)\nNothing else after that line.`,
+      }, { timeoutMs: 6 * 60_000 });
+      const mv = extractVerdict(meta.all || meta.tail);
+      if (mv.verdict === 'ACCEPT') { v = { verdict: 'ACCEPT', notes: '' }; log('  meta-verdict: ACCEPT'); }
+      else if (!/no verdict/.test(mv.notes)) { v = mv; log('  meta-verdict: RETURN'); }
+    }
+    return v;
+  };
+  const first = await run('reviewer', vars, { timeoutMs });
+  if (!killedByClock(first)) return judge(first);
+  log(`  reviewer killed by its clock (${minutes(timeoutMs)}) — no verdict; one retry with a doubled timeout (${minutes(2 * timeoutMs)})`);
+  const retry = await run('reviewer', vars, { timeoutMs: 2 * timeoutMs });
+  if (killedByClock(retry)) {
+    log('  the retry was killed too — the cycle stops here: nothing is pushed, opened or tagged');
+    throw reviewTimeout(`the reviewer gave no verdict in two runs (${minutes(timeoutMs)}, then ${minutes(2 * timeoutMs)})`);
+  }
+  const v = await judge(retry);
+  if (v.verdict !== 'ACCEPT' && /no verdict/.test(v.notes)) {
+    log('  the retry finished without a verdict — the cycle stops here: nothing is pushed, opened or tagged');
+    throw reviewTimeout('the retry finished but gave no verdict');
+  }
+  return v;
+}
+
+// requeueIssue — the one failure that sends an issue BACK to Todo instead of leaving it In
+// Progress for a human: a review timeout is the infrastructure's failure, not the task's.
+// The label stays, so the next run picks the issue up again and the round salvage restores
+// its branch. `run` is the worker runner; the tests hand in a scripted one.
+export const requeueIssue = (i, why, run) => clerk(
+  `Operation: for issue ${i.identifier} set state "Todo" and add comment: "↩️ Swarm: ${why} — returned to Todo; the branch is kept, the next run continues it."\nResult line: SWARM_TODO::<identifier>`,
+  run,
+);
+
+// reportCycleFailure — how a failed cycle is reported on its issue. A review timeout returns
+// it to Todo; should the clerk be unreachable, the timeout is still reported as a failed
+// step — never lost. Every other failure keeps its `⚠️ Swarm failed at <step>` comment, and
+// the issue stays In Progress. `requeue` and `fail` are the two clerk operations; the tests
+// hand in scripted ones.
+export async function reportCycleFailure(issue, error, { requeue = requeueIssue, fail = failIssue } = {}) {
+  if (!(error && error.code === REVIEW_TIMEOUT)) return fail(issue, 'pipeline', String(error));
+  try {
+    await requeue(issue, error.message);
+    log(`  ${issue.identifier} returned to Todo — the branch is kept, the next run continues it`);
+  } catch (e) {
+    log(`  (could not return ${issue.identifier} to Todo: ${short(String(e))})`);
+    await fail(issue, 'review', error.message);
+  }
+}
+
 /**
  * Single-instance lock with stale-holder takeover (live-run regression ×2: a
  * SIGKILLed orchestrator never runs its cleanup unlink, and every next launch
@@ -231,6 +318,18 @@ export async function assertOnBranch(branch, phase, exec = sh) {
     : `${where}, not on the task branch "${branch}"`;
   log(`  HEAD sentinel (${phase}): ${why} — aborting before the ${phase} phase; nothing is pushed, opened or tagged`);
   throw new Error(`HEAD sentinel (${phase}): ${why} — aborted before the ${phase} phase ran`);
+}
+
+// assertReviewed — the review sentinel of the release tail. The develop loop records a
+// verdict only for an ACCEPT and its own exit already refuses to leave without one; this is
+// the tail's check, the way assertOnBranch is the tree's: the first side effect of the cycle
+// — the branch push — happens only with an ACCEPT verdict in hand, whatever the loop's
+// bookkeeping says. CAR-366 reached its PR on a verdict the clerk invented for a review that
+// never finished.
+export function assertReviewed(verdict) {
+  if (!verdict || verdict.verdict !== 'ACCEPT') {
+    throw new Error(`release refused: no ACCEPT review verdict (${verdict ? `the review says ${verdict.verdict}` : 'no review verdict was recorded'}) — nothing is pushed, opened or tagged`);
+  }
 }
 
 // changelogInsert — the release-manager's entry insertion. The locale mirrors
@@ -660,7 +759,7 @@ async function main() {
       if (DRY) { log('dry-run: would claim → develop → gates → review → document → release → prod-QA → Done.'); break; }
 
       const branch = `swarm/${issue.identifier.toLowerCase()}`;
-      let accepted = null, devStatus = null, devSummary = '', story = null, mergedDone = false;
+      let verdict = null, devStatus = null, devSummary = '', story = null, mergedDone = false;
 
       try {
         await claimIssue(issue);
@@ -799,25 +898,12 @@ async function main() {
           log(`-- round ${round + 1}: review`);
           await assertOnBranch(branch, 'reviewer');
           const diff = await sh(`git diff origin/main HEAD`);
-          const rev = await worker('reviewer', reviewerVars({
+          const v = await reviewVerdict(reviewerVars({
             identifier: issue.identifier, title: issue.title,
             description: '(the executor fetched the issue body; judge the diff below)',
             diff: diff.all,
-          }), { timeoutMs: 12 * 60_000 });
-          let v = extractVerdict(rev.all || rev.tail);
-          if (v.verdict === 'RETURN' && /no verdict/.test(v.notes)) {
-            // v1.9 meta-verdict: the reviewer analyzed but skipped the template —
-            // a tiny verdict-only worker turns the analysis into a machine verdict.
-            log('  verdict missing from the review — running the meta-verdict pass');
-            const meta = await worker('clerk', {
-              OP: `You are a VERDICT CLERK, not a reviewer. Another agent reviewed a code diff and produced this analysis:\n---\n${short(rev.all, 2200)}\n---\nThe deterministic test gates are GREEN. Decide: does the analysis name merge-blocking defects (logic errors, security, scope violations, broken tests), or does it read as an approving review?\nPrint EXACTLY one line as the last line:\nVERDICT: ACCEPT  (analysis is approving / no blocking defects)\nor\nVERDICT: RETURN  (analysis names blocking defects)\nNothing else after that line.`,
-            }, { timeoutMs: 6 * 60_000 });
-            const mv = extractVerdict(meta.all || meta.tail);
-            if (mv.verdict === 'ACCEPT') { v = { verdict: 'ACCEPT', notes: '' }; log('  meta-verdict: ACCEPT'); }
-            else if (!/no verdict/.test(mv.notes)) { v = mv; log('  meta-verdict: RETURN'); }
-          }
-          if (v.verdict === 'ACCEPT') { accepted = true; log('  verdict: ACCEPT'); break; }
-          accepted = false;
+          }));
+          if (v.verdict === 'ACCEPT') { verdict = v; log('  verdict: ACCEPT'); break; }
           reviewNotes = v.notes;
           log(`  verdict: RETURN — ${short(v.notes, 160)}`);
         }
@@ -833,7 +919,7 @@ async function main() {
           await cancelIssue(issue, `executor reported "${devStatus}"`);
           log(`finished: ${devStatus} — issue canceled`); continue;
         }
-        if (!accepted) {
+        if (!verdict) {
           await failIssue(issue, 'review', `no ACCEPT in ${MAX_ROUNDS} rounds; branch ${branch} kept for human review`);
           throw new Error(`review: no ACCEPT in ${MAX_ROUNDS} rounds`);
         }
@@ -858,6 +944,7 @@ async function main() {
         log('-- release manager: PR');
         // The first side effect of the cycle: the branch push, then the PR, then the tag.
         await assertOnBranch(branch, 'release');
+        assertReviewed(verdict);
         // v2.0: the dev loop commits the branch but never pushes — gh pr create
         // with --head needs the branch ON ORIGIN (all three run-15 cycles died here).
         const pushBr = await sh(`git push -u origin ${branch}`, { timeoutMs: 300_000 });
@@ -1032,7 +1119,7 @@ async function main() {
         await cleanupWorktrees(issue.identifier);
         log(`=== DONE: ${issue.identifier} shipped as v${ver} ===`);
       } catch (e) {
-        await failIssue(issue, 'pipeline', String(e));
+        await reportCycleFailure(issue, e);
         throw e;
       }
     }
@@ -1042,10 +1129,21 @@ async function main() {
 }
 
 
+// swarmErrorLine — the line a failed run ends with: the error's own message, not
+// `Error: message` between the marker and its cause (`SWARM ERROR: review timeout` is what
+// the cycle log is searched for).
+export const swarmErrorLine = (e) => `SWARM ERROR: ${String((e && e.message) || e).slice(0, 500)}`;
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === decodeURIComponent(new URL(import.meta.url).pathname);
 if (isMain) {
   main().then(
     () => process.exit(0),
-    (e) => { console.error(`SWARM ERROR: ${String(e).slice(0, 500)}`); process.exit(1); },
+    (e) => {
+      const line = swarmErrorLine(e);
+      console.error(line);
+      // The cycle log keeps the reason the run ended, not only the lines before it.
+      if (logFile) { try { appendFileSync(logFile, `[${ts()}] ${line}\n`); } catch {} }
+      process.exit(1);
+    },
   );
 }
