@@ -62,3 +62,5 @@ For deeper architecture: `docs/architecture/OVERVIEW.md`.
 ## Working practice
 
 This project follows [Agentic Coding Design Patterns](https://mokevnin.github.io/agentic-coding-design-patterns/en/) ([ru](https://mokevnin.github.io/agentic-coding-design-patterns/ru/)) — executable guardrails, packaged workflows, a domain dictionary, ADRs, a progress log and workflow evals. Read `CONTEXT.md` for the vocabulary, `PROGRESS.md` for state and abandoned approaches, and `docs/adr/` for standing decisions before changing anything they cover. The wiki's *Agentic Practices* page audits which patterns are actually in place.
+
+**Terms — `docs/DOMAIN.md`.** The vocabulary an executor and a reviewer share: one accepted name per concept, the synonyms to avoid, and the file that defines each term (`CONTEXT.md` remains where the registry pairs are settled).
