@@ -87,7 +87,7 @@ the template and its assembly are pinned in `tests/swarm-orchestrator.test.mjs`)
 6. **Document** — the documenter writes the changelog bullets + `STORY:`.
 7. **Release** — PR → CI → squash → `npm version patch` → changelog ×19 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
 8. **Prod test** — `remote-qa.yml -f perf=true` → all job verdicts.
-9. **Done** — the clerk: Linear Done + an evidence comment (PR, version, runs, story). Branch deleted.
+9. **Done** — the clerk: Linear Done + an evidence comment (PR, version, runs, story). Branch deleted, then the [worktree hygiene](#worktree-hygiene-after-done) step removes what the pre-development left behind.
 
 ## Feeding tasks to the swarm
 
@@ -134,6 +134,26 @@ the review diff is two-dot and would otherwise show the inverse of every newer r
 the reflog rescue never re-applies another task's commits, nor anything of a task that is
 already released (`salvageDecision` in `orchestrator.mjs`).
 
+## Worktree hygiene after Done
+
+The pre-development of a task — the operator's develop queue, outside this repository —
+checks the task out in its own worktree on `dev/<task>`. Nothing removed that worktree or
+that branch once the task was Done: on 2026-12-04 nine worktrees of 140–370 MB filled the
+disk to 100%, five agents died on `ENOSPC` and the train stopped at a release tail. The
+queue's own disk gate stayed; the train cleans up from its side (`cleanupWorktrees` in
+`orchestrator.mjs`, pinned in `tests/swarm-orchestrator.test.mjs`):
+
+- After Linear Done — on both exits that close an issue as Done, the release tail and the
+  already-merged one — the orchestrator removes the task's worktree (the linked one on its
+  `dev/<task>` branch, or in the queue's `develop/wt/<task>` directory; `--force`, because
+  an interrupted agent leaves untracked files and a clean-only removal refuses them), runs
+  `git worktree prune` for the stale registrations of every worktree, and deletes the local
+  `dev/<task>` branch.
+- Each step runs only on what exists, so a second run finds nothing and still ends well.
+- The main checkout is never a target, whatever branch it is on. A refusal is reported in
+  the cycle log, never thrown: the issue is already Done, and the pipeline's failure comment
+  on a shipped task would be false.
+
 ## Progress journal
 
 Between the executor's rounds the task keeps a memory: `.swarm/progress.md` in the task
@@ -152,7 +172,8 @@ the worktree outlives a cycle, so the file present may be the previous task's
   remains a separate human step).
 - No worktree isolation inside the orchestrator — cycles are sequential, and parallelism is
   a follow-up. The isolation from the human's checkout is the driver's dedicated worktree
-  (see *Isolated worktree and the HEAD sentinel* above).
+  (see *Isolated worktree and the HEAD sentinel* above). The orchestrator creates no
+  worktree, and removes only the task's own after Done (see *Worktree hygiene after Done*).
 
 ## What the release step does (v1.5+)
 

@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -1069,4 +1069,139 @@ test('orchestrator source: the develop loop reads the journal of the task and bu
     'the round number, the RETURN notes, the journal and the verification note go through the one assembly',
   );
   assert.ok(!src.includes("REVIEW_NOTES: (reviewNotes ?"), 'the inline assembly must not return');
+});
+
+// ── Worktree hygiene (CAR-364) — the janitor at the tail of a successful cycle. The
+// parallel pre-development (the operator's develop queue, outside this repository) checks
+// every task out in its own worktree on `dev/<task>`, and nothing removed that worktree or
+// that branch once the task was Done: on 2026-12-04 nine worktrees of 140–370 MB filled the
+// disk to 100%, five agents died on ENOSPC and the train stopped at a release tail. After
+// Linear Done the orchestrator removes what is left of THIS task — its worktree, the stale
+// registrations of every worktree, its local branch — each only when it exists, so a second
+// run finds nothing and still ends well. The git calls are intercepted by a scripted shell
+// (SCRIPTED, above); the wiring is pinned on the source, like the sentinel. ──
+
+const HUMAN = '/sandbox/human/web-ui';
+const TRAIN = '/sandbox/scratch/train/parent/web-ui';
+const WT_DEV = '/sandbox/scratch/develop/wt/car-366';
+// `git worktree list --porcelain` as git 2.36 prints it: the main worktree first, then the
+// linked ones, a blank line after each record, no `branch` line on a detached worktree.
+const listing = (mainBranch, ...linked) => [
+  `worktree ${HUMAN}`, `HEAD ${'a'.repeat(40)}`, `branch refs/heads/${mainBranch}`, '',
+  ...linked.flatMap(([path, branch, extra]) => [
+    `worktree ${path}`, `HEAD ${'b'.repeat(40)}`, ...(branch ? [`branch refs/heads/${branch}`] : []), ...(extra ? [extra] : []), '',
+  ]),
+].join('\n');
+
+test('taskWorktreePaths: the task’s develop worktree is the linked one on its dev branch — never the main checkout', () => {
+  const full = listing('swarm/car-287', [WT_DEV, 'dev/car-366'], [TRAIN, 'swarm/car-364']);
+  assert.deepEqual(taskWorktreePaths(full, 'CAR-366'), [WT_DEV]);
+  // By the branch alone: a worktree on it that does not follow the queue's directories.
+  assert.deepEqual(taskWorktreePaths(listing('main', ['/sandbox/elsewhere/car-366', 'dev/car-366']), 'CAR-366'), ['/sandbox/elsewhere/car-366']);
+  assert.deepEqual(taskWorktreePaths(full, 'CAR-36'), [], 'the identifier is matched whole: CAR-36 is not CAR-366');
+  assert.deepEqual(taskWorktreePaths(full, 'CAR-364'), [], 'the train’s own worktree is nobody’s develop worktree');
+  // The human's checkout sitting on the dev branch is not a target: `git worktree remove`
+  // would be aimed at the main working tree.
+  assert.deepEqual(taskWorktreePaths(listing('dev/car-366', [TRAIN, 'swarm/car-364']), 'CAR-366'), []);
+});
+
+test('taskWorktreePaths: a stale registration, a worktree that wandered off its branch, another task’s — each answered by what it is', () => {
+  const stale = listing('main', [WT_DEV, 'dev/car-366', 'prunable: gitdir file points to non-existent location'], [TRAIN, 'swarm/car-364']);
+  assert.deepEqual(taskWorktreePaths(stale, 'CAR-366'), [WT_DEV], 'a registration whose directory is gone is still named: remove, then prune');
+  // An agent that left the branch (detached, or on a branch of its own making) still leaves
+  // the queue's directory behind: the directory names the task as well as the branch does.
+  assert.deepEqual(taskWorktreePaths(listing('main', [WT_DEV, ''], [TRAIN, 'swarm/car-364']), 'CAR-366'), [WT_DEV]);
+  assert.deepEqual(taskWorktreePaths(listing('main', [WT_DEV, 'fix/of-its-own'], [TRAIN, 'swarm/car-364']), 'CAR-366'), [WT_DEV]);
+  // Both signals on one worktree name it once.
+  assert.deepEqual(taskWorktreePaths(listing('main', [WT_DEV, 'dev/car-366']), 'CAR-366'), [WT_DEV]);
+  // Another task's develop worktree is never taken — by branch or by directory.
+  const foreign = listing('main', ['/sandbox/scratch/develop/wt/car-36', 'dev/car-36'], [TRAIN, 'swarm/car-364']);
+  assert.deepEqual(taskWorktreePaths(foreign, 'CAR-366'), []);
+  assert.deepEqual(taskWorktreePaths(foreign, 'CAR-3'), []);
+});
+
+test('taskWorktreePaths: nothing listed, nothing matched', () => {
+  assert.deepEqual(taskWorktreePaths('', 'CAR-366'), []);
+  assert.deepEqual(taskWorktreePaths(undefined, 'CAR-366'), []);
+  assert.deepEqual(taskWorktreePaths(listing('main'), 'CAR-366'), []);
+  const dev = listing('main', [WT_DEV, 'dev/car-366']);
+  assert.deepEqual(taskWorktreePaths(dev, ''), []);
+  assert.deepEqual(taskWorktreePaths(dev, 'car-366'), [], 'identifiers follow the clerk’s grammar: upper case');
+  assert.deepEqual(taskWorktreePaths(dev, 'CAR-366; rm -rf /'), []);
+});
+
+const OK = { code: 0, out: '', err: '' };
+const LIST = 'git worktree list --porcelain';
+const PRUNE = 'git worktree prune';
+const SHOW_REF = 'git show-ref --verify --quiet refs/heads/dev/car-366';
+const DELETE = 'git branch -D dev/car-366';
+const WITH_DEV = listing('swarm/car-287', [WT_DEV, 'dev/car-366'], [TRAIN, 'swarm/car-364']);
+const WITHOUT_DEV = listing('swarm/car-287', [TRAIN, 'swarm/car-364']);
+// What `git show-ref --verify --quiet` answers for a missing branch: no output, exit 1.
+const MISSING = { code: 1, out: '', err: '' };
+
+test('cleanupWorktrees: a worktree left behind is removed, the registrations pruned, the local branch deleted — in that order', async () => {
+  const shell = SCRIPTED({ code: 0, out: WITH_DEV, err: '' }, OK, OK, OK, OK);
+  const summary = await cleanupWorktrees('CAR-366', shell.exec);
+  assert.deepEqual(shell.ran, [LIST, `git worktree remove --force '${WT_DEV}'`, PRUNE, SHOW_REF, DELETE]);
+  assert.equal(summary, `worktree ${WT_DEV} removed · pruned · dev/car-366 deleted`);
+});
+
+test('cleanupWorktrees: a second run finds no worktree and no branch — both steps are skipped and nothing fails', async () => {
+  const shell = SCRIPTED({ code: 0, out: WITHOUT_DEV, err: '' }, OK, MISSING);
+  const summary = await cleanupWorktrees('CAR-366', shell.exec);
+  assert.deepEqual(shell.ran, [LIST, PRUNE, SHOW_REF], 'no removal, no deletion — the prune still runs');
+  assert.equal(summary, 'no worktree · pruned · no dev/car-366 branch');
+});
+
+test('cleanupWorktrees: a refusal is reported and the run goes on — never thrown on an issue that is already Done', async () => {
+  const refused = { code: 1, out: '', err: `fatal: '${WT_DEV}' contains submodules` };
+  const checkedOut = { code: 1, out: '', err: `error: Cannot delete branch 'dev/car-366' checked out at '${HUMAN}'` };
+  const shell = SCRIPTED({ code: 0, out: WITH_DEV, err: '' }, refused, OK, OK, checkedOut);
+  const summary = await cleanupWorktrees('CAR-366', shell.exec);
+  assert.deepEqual(shell.ran, [LIST, `git worktree remove --force '${WT_DEV}'`, PRUNE, SHOW_REF, DELETE], 'a refused removal stops neither the prune nor the branch');
+  assert.equal(
+    summary,
+    `worktree ${WT_DEV} NOT removed (fatal: '${WT_DEV}' contains submodules) · pruned · dev/car-366 NOT deleted (error: Cannot delete branch 'dev/car-366' checked out at '${HUMAN}')`,
+    'git’s own words travel into the summary',
+  );
+  // A shell that itself throws (the real one never does) is caught the same way.
+  const broken = async () => { throw new Error('spawn bash ENOENT'); };
+  assert.match(await cleanupWorktrees('CAR-366', broken), /ENOENT/);
+});
+
+test('cleanupWorktrees: an identifier outside the clerk’s grammar reaches no shell', async () => {
+  for (const bad of ['', 'CAR-', 'car-366', 'CAR-366; rm -rf /', 'CAR-36 6', undefined]) {
+    const shell = SCRIPTED();
+    assert.equal(await cleanupWorktrees(bad, shell.exec), null, JSON.stringify(bad));
+    assert.deepEqual(shell.ran, [], JSON.stringify(bad));
+  }
+});
+
+test('cleanupWorktrees: the worktree path reaches the shell as ONE argument — a space and a quote included', async () => {
+  const odd = "/sandbox/scratch/develop/wt/od d'sk/car-366";
+  const shell = SCRIPTED({ code: 0, out: listing('main', [odd, 'dev/car-366']), err: '' }, OK, OK, MISSING);
+  await cleanupWorktrees('CAR-366', shell.exec);
+  assert.equal(shell.ran[1], `git worktree remove --force '/sandbox/scratch/develop/wt/od d'\\''sk/car-366'`);
+  // …and the real shell reads that argument back as the same path.
+  const quoted = shell.ran[1].slice('git worktree remove --force '.length);
+  const back = spawnSync('bash', ['-c', `printf '%s' ${quoted}`], { encoding: 'utf8' });
+  assert.equal(back.stdout, odd);
+});
+
+test('orchestrator source: the janitor runs after Linear Done — on both exits that close an issue as Done — and nowhere else', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  const at = (needle) => {
+    const i = src.indexOf(needle);
+    assert.ok(i !== -1, `the orchestrator must still contain: ${needle}`);
+    return i;
+  };
+  const calls = [...src.matchAll(/await cleanupWorktrees\(issue\.identifier\)/g)].map((m) => m.index);
+  assert.equal(calls.length, 2, 'exactly two call sites');
+  // Source order: the develop loop's already-merged exit comes before the release tail.
+  const [alreadyMerged, shipped] = calls;
+  assert.ok(at('if (mergedDone) {') < alreadyMerged, 'the already-merged exit runs it');
+  assert.ok(alreadyMerged < at("log('finished: work already merged"), '…after the Done of that exit, before it is logged');
+  assert.ok(at('await doneIssue(issue, evidence)') < shipped, 'the release tail runs it after Linear Done');
+  assert.ok(shipped < at('=== DONE:'), '…and before the cycle is logged as DONE');
 });
