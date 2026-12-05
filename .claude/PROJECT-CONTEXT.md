@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.25 (2026-12-04 — 8815 → 8869 tests: **v1.271.25** — rippling: свёртка многолокационных строк, страна в location (parent #7478), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.26 (2026-12-05 — 8869 → 8879 tests: **v1.271.26** — greenhouse: весь текст вакансии для content_filter, метка descriptions-omitted, офиса; формулировка в сводке (parent #7837, #7051, #6911), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-04 — 8815 → 8869 tests: **v1.271.25** — rippling: свёртка многолокационных строк, страна в location (parent #7478), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-04 — 8788 → 8815 tests: **v1.271.24** — teamtailor: обход всего фида (больше 100 вакансий), локации и Remote, метки (parent #7340, #7810), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-04 — 8754 → 8788 tests: **v1.271.23** — фильтры скана: свой title_filter у записи #7354, серверный workplace_filter #7008, Washington DC #7296, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-04 — 8706 → 8754 tests: **v1.271.22** — detect-reposts: minSpan и пропуск агрегаторов (преддиапазонный дрейф P-R1), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
