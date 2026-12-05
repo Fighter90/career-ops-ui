@@ -221,8 +221,10 @@ function gradeEvaluateDeterminism() {
  */
 function reportTrajectory() {
   const tasks = yaml.load(read('evals/workflow/tasks.yml'));
-  const file = process.argv.includes('--trajectory') ? process.argv[process.argv.indexOf('--trajectory') + 1] : null;
-  const session = file ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  const at = process.argv.indexOf('--trajectory');
+  // The flag with no record behind it would grade nothing live and still print green.
+  if (at > -1 && !process.argv[at + 1]) throw new Error('--trajectory needs a recorded session: --trajectory <record.json>');
+  const session = at > -1 ? JSON.parse(readFileSync(process.argv[at + 1], 'utf8')) : null;
   for (const row of gradeTrajectory(tasks, { dir: __dirname, record: session })) results.push(row);
   const pending = pendingTrajectory(tasks);
   record('(trajectory)', 'command-path graders', 'SKIP',
