@@ -107,9 +107,11 @@ keep that from happening again:
   and the failure is commented on the issue.
 
 The executor is held to the same rule (`roles/executor.md`, rule 9: work only on the current
-branch; another task's commits in the diff is an automatic review RETURN), and the reflog
-rescue never re-applies another task's commits, nor anything of a task that is already
-released (`salvageDecision` in `orchestrator.mjs`).
+branch; another task's commits in the diff is an automatic review RETURN; a branch left behind
+`origin/main` is merged forward by name — `git merge origin/main`, never `git pull` — because
+the review diff is two-dot and would otherwise show the inverse of every newer release), and
+the reflog rescue never re-applies another task's commits, nor anything of a task that is
+already released (`salvageDecision` in `orchestrator.mjs`).
 
 ## Deliberate v1 simplifications
 

@@ -674,6 +674,25 @@ test('executor role prompt: rule 9 pins the branch — another task’s commits 
   assert.match(rule, /another task['’]s commits in the diff is an automatic review\s+RETURN/i);
 });
 
+// Round 3 of the live cycle: the task branch was cut from v1.271.25, another cycle shipped
+// v1.271.26 meanwhile, and the reviewer's two-dot diff (origin/main..HEAD) was the inverse
+// of that release — 196k chars, so its 60k budget ran out before this task's own changes.
+// The prohibition's object is another TASK's branch, not every branch: a rule that also
+// forbids bringing in the trunk deadlocks the cycle (RETURN → RETURN → blocked), while the
+// merge is what makes the two-dot diff this task's own changes again.
+test('executor role prompt: rule 9 names the trunk — a branch left behind main is merged forward by its explicit name, never pulled', () => {
+  const role = readFileSync(new URL('../scripts/swarm/roles/executor.md', import.meta.url), 'utf8');
+  const start = role.indexOf('\n9. ');
+  assert.ok(start !== -1, 'HARD RULES carry a rule 9');
+  const rule = role.slice(start + 1, role.indexOf('\n\n', start));
+  assert.match(rule, /`git merge` another\s+task['’]s branch/i, 'what is forbidden to merge is another task’s branch');
+  assert.match(rule, /`git fetch origin`/, 'the trunk is fetched explicitly');
+  assert.match(rule, /`git rev-list --count HEAD\.\.origin\/main`/, 'the rule says how to tell that main moved on');
+  assert.match(rule, /`git merge origin\/main`/, '…and merges the trunk by its explicit name');
+  const ban = rule.slice(0, rule.search(/The trunk/i));
+  assert.match(ban, /never `git pull`/, 'git pull stays forbidden in the prohibition itself');
+});
+
 // ── The reflog rescue's verdict (CAR-366). The rescue cherry-picks the commits that mention
 // the issue (`git log --all --grep=<issue>`) and are not on origin/main. Two kinds of commit
 // must never be re-applied:

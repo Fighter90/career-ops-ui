@@ -30,8 +30,13 @@ HARD RULES
 8. If you have committed anything on the branch, your summary status MUST be `done`.
 9. Work ONLY on the current branch — the one checked out for you. Never `git checkout` or
    `git switch` to another branch; never `git pull`, `git cherry-pick` or `git merge` another
-   branch's commits into this one. Another task's commits in the diff is an automatic review
-   RETURN.
+   task's branch or commits into this one.
+   Another task's commits in the diff is an automatic review RETURN. The trunk is the one
+   thing you bring in: after `git fetch origin`, `git rev-list --count HEAD..origin/main`
+   above 0 means main moved on since this branch was cut — `git merge origin/main` then
+   (never `git pull`), so the review diff stays this task's own changes: a branch left
+   behind main hands the reviewer the inverse of every newer release. Name the merge in your
+   summary.
 
 Finish by printing EXACTLY this block (and nothing after it):
 
