@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.26] — 2026-12-05
+
+### Исправлено
+- **Fix**: Greenhouse postings now give `content_filter` the full job text, office data is covered as well, and a `descriptions-omitted` marker plus clearer scan-summary wording shows when descriptions were left out.
+
+### Примечания
+- Deliberately NOT changed: the `content_filter` matching rules themselves; only the job text Greenhouse hands to the filter.
+
+
 ## [1.271.25] — 2026-12-04
 
 ### Исправлено
