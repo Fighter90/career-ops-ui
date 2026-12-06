@@ -29,9 +29,9 @@ _Nieoficjalny interfejs — niepowiązany z career-ops / santifer ani przez nich
 >
 > 📜 Pełna historia wydań: **[CHANGELOG.pl.md](CHANGELOG.pl.md)**.
 
-[![career-ops-ui](./images/dashboard-pl.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui](./images/dashboard-pl.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ Zobacz zapowiedź](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ Zobacz zapowiedź](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ Nowość: każda oferta na mapie
 

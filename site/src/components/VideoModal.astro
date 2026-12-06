@@ -3,7 +3,7 @@
  * VideoModal — a lightweight YouTube lightbox for the demo preview.
  *
  * Rendered ONCE per page (from Landing). Any element with `data-video-modal`
- * opens it; the YouTube iframe is injected only on open (and removed on close,
+ * opens it (an optional `data-video-id` on the trigger overrides the default video); the YouTube iframe is injected only on open (and removed on close,
  * which stops playback), so nothing loads from youtube-nocookie.com until the user asks.
  * The site has no CSP, so the embed loads directly.
  */
@@ -13,7 +13,8 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const VIDEO_ID = 'LcVPUg9IsDk';
+// The promo tour: Russian pages play the Russian cut, every other locale the English one.
+const VIDEO_ID = locale.code === 'ru' ? 'S7HsY_8oofM' : 'beenLmUsVZg';
 ---
 
 <div
@@ -121,11 +122,13 @@ const VIDEO_ID = 'LcVPUg9IsDk';
   const modal = document.getElementById('video-modal');
   if (modal) {
     const frame = document.getElementById('video-modal-frame');
-    const id = modal.getAttribute('data-video-id');
+    const defaultId = modal.getAttribute('data-video-id');
     let lastFocus: HTMLElement | null = null;
 
     const open = (trigger?: EventTarget | null) => {
       lastFocus = (trigger as HTMLElement) || (document.activeElement as HTMLElement);
+      // A trigger may name its own video (the promo tour); otherwise the demo preview plays.
+      const id = (trigger as HTMLElement | null)?.getAttribute?.('data-video-id') || defaultId;
       if (frame) {
         frame.innerHTML =
           `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" ` +

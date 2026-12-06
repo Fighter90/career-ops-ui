@@ -792,8 +792,17 @@ export function pingVerdict(probe, version) {
   let body;
   try { body = JSON.parse(probe.body); } catch { return 'http 200 with a non-JSON body'; }
   if (body?.ok !== true) return 'http 200 without ok:true';
-  if (body.version !== version) return `version ${body.version ?? '?'}, expected ${version}`;
+  if (body.version !== version) return `version ${loggableVersion(body.version)}, expected ${version}`;
   return 'ok';
+}
+
+// loggableVersion — the version a probe answered, as it may be written to the cycle log: the
+// body is network data (CodeQL js/http-to-file-access #829/#830), so only a plain x.y.z is
+// carried over, rebuilt from its numbers; anything else is '?'. The log never stores a byte
+// of the response body itself.
+export function loggableVersion(v) {
+  const m = /^(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/.exec(typeof v === 'string' ? v : '');
+  return m ? `${Number(m[1])}.${Number(m[2])}.${Number(m[3])}` : '?';
 }
 
 // awaitProdSettled — the wait before every remote-QA dispatch. `/api/ping` is polled until

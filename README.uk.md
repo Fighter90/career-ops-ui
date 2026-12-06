@@ -29,9 +29,9 @@ _Неофіційний інтерфейс — не пов'язаний із car
 >
 > 📜 Повна історія релізів: **[CHANGELOG.uk.md](CHANGELOG.uk.md)**.
 
-[![career-ops-ui](./images/dashboard-uk.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui](./images/dashboard-uk.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ Дивитися прев'ю](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ Дивитися прев'ю](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ Нове: усі вакансії на мапі
 
