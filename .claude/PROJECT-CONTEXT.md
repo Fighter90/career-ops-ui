@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.33 (2026-12-05 — 9021 → 9034 tests: **v1.271.33** — swarm: таймаут ревьюера не должен засчитываться как одобрение — CAR-366 ушёл в релиз без вердикта, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.34 (2026-12-06 — 9034 → 9035 tests: **v1.271.34** — prod: /api/scan-results разбирает last-scan.json заново на каждый запрос — OOM кучи и 502 во время Remote QA; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-05 — 9021 → 9034 tests: **v1.271.33** — swarm: таймаут ревьюера не должен засчитываться как одобрение — CAR-366 ушёл в релиз без вердикта, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 8996 → 9021 tests: **v1.271.32** — swarm: remote QA стартует раньше, чем прод устоится после деплоя — 502 по всем маршрутам, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 8924 → 8996 tests: **v1.271.31** — evals: траекторные градеры — скоуп изменённых путей и обязательные команды, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 8915 → 8924 tests: **v1.271.30** — swarm: гигиена worktree и ветвей после релиза (anti «endless worktrees»), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
