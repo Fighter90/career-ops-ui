@@ -29,9 +29,9 @@ _واجهة غير رسمية — لا علاقة لها بـ career-ops / santi
 >
 > 📜 سجل الإصدارات الكامل: **[CHANGELOG.ar.md](CHANGELOG.ar.md)**.
 
-[![career-ops-ui](./images/dashboard-ar.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui](./images/dashboard-ar.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ مشاهدة المعاينة](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ مشاهدة المعاينة](https://youtu.be/beenLmUsVZg)**
 
 <div dir="rtl">
 

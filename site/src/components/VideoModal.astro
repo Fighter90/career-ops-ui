@@ -13,7 +13,8 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const VIDEO_ID = 'LcVPUg9IsDk';
+// The promo tour: Russian pages play the Russian cut, every other locale the English one.
+const VIDEO_ID = locale.code === 'ru' ? 'S7HsY_8oofM' : 'beenLmUsVZg';
 ---
 
 <div

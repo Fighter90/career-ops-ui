@@ -26,9 +26,9 @@ _Interface non officielle — sans affiliation ni approbation de career-ops / sa
 >
 > 📜 Historique complet des versions : **[CHANGELOG.fr.md](CHANGELOG.fr.md)**.
 
-[![career-ops-ui — Centre de commande](./images/dashboard-fr.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui — Centre de commande](./images/dashboard-fr.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ Voir l'aperçu](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ Voir l'aperçu](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ Nouveau : toutes les offres sur une carte
 
