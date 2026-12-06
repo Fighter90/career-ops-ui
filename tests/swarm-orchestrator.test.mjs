@@ -11,7 +11,7 @@ import { createServer } from 'node:http';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, prodProbeOrigin, pingProbe, pingVerdict, loggableVersion, awaitProdSettled, qaSettleRace, qaRunIdCommand, remoteQa, qaEvidenceLines } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, prodProbeOrigin, pingProbe, pingVerdict, loggableVersion, fromAlphabet, awaitProdSettled, qaSettleRace, qaRunIdCommand, remoteQa, qaEvidenceLines } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -1283,6 +1283,14 @@ test('loggableVersion: only a plain x.y.z, rebuilt from its numbers', () => {
   assert.equal(loggableVersion(undefined), '?');
 });
 
+test('fromAlphabet: every character is copied from the alphabet — anything else is ?', () => {
+  assert.equal(fromAlphabet('ECONNREFUSED', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 80), 'ECONNREFUSED');
+  assert.equal(fromAlphabet(502, '0123456789', 3), '502');
+  assert.equal(fromAlphabet('a\nb', 'ab', 10), 'a?b');
+  assert.equal(fromAlphabet('abcdef', 'abcdef', 3), 'abc');
+  assert.equal(fromAlphabet(undefined, 'ab', 3), '');
+});
+
 test('pingVerdict: healthy is HTTP 200 + ok:true + the released version — anything else names itself', () => {
   const ok = (version) => ({ status: 200, body: JSON.stringify({ ok: true, version }) });
   assert.equal(pingVerdict(ok('1.271.32'), '1.271.32'), 'ok');
@@ -1297,6 +1305,9 @@ test('pingVerdict: healthy is HTTP 200 + ok:true + the released version — anyt
   assert.equal(pingVerdict(ok('1.271.31\u001b[2J'), '1.271.32'), 'version ?, expected 1.271.32');
   assert.equal(pingVerdict({ status: 200, body: '{"ok":true,"version":{"x":1}}' }, '1.271.32'), 'version ?, expected 1.271.32');
   assert.equal(pingVerdict({ status: 200, body: '{"ok":true}' }, '1.271.32'), 'version ?, expected 1.271.32');
+  // …and neither does an error text or a status outside the alphabet it is rebuilt from.
+  assert.equal(pingVerdict({ status: 0, error: 'fetch failed\n[2026-01-01] fake' }, '1.271.32'), 'no answer (fetch failed??2026-01-01? fake)');
+  assert.equal(pingVerdict({ status: '5x2' }, '1.271.32'), 'http 5?2');
 });
 
 test('pingProbe: one GET answers the status and the body — a refused or a hung endpoint is an observation, never a throw', async (t) => {
