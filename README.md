@@ -34,6 +34,12 @@ _Unofficial UI — not affiliated with or endorsed by career-ops / santifer._
 
 **[▶ Watch the preview](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
 
+### 🎬 Video overview (4 min)
+
+[![career-ops-ui — video overview](./images/video-preview-en.jpg)](https://youtu.be/beenLmUsVZg)
+
+**[▶ Watch the overview on YouTube](https://youtu.be/beenLmUsVZg)**
+
 ### 🗺️ New: every posting on a map
 
 Scan results, the pipeline and the tracker on one relevance-first world map (`#/map`) — high-fit jobs lead in teal while weak jobs recede to grey. Filter by score and commute, keep unknown/unevaluated jobs independently, and share commute filtering with the tracker. On phones the map stays full-height and the first marker tap opens a company + title / score / commute peek before navigation. Postings use commute-plugin coordinates when available, then the company address or city centre (OpenStreetMap geocoding, no keys).
