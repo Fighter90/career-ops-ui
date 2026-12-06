@@ -11,7 +11,7 @@ import { createServer } from 'node:http';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, prodProbeOrigin, pingProbe, pingVerdict, awaitProdSettled, qaSettleRace, qaRunIdCommand, remoteQa, qaEvidenceLines } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, prodProbeOrigin, pingProbe, pingVerdict, loggableVersion, awaitProdSettled, qaSettleRace, qaRunIdCommand, remoteQa, qaEvidenceLines } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -1275,6 +1275,14 @@ test('prodProbeOrigin: the https origin the environment names — nothing else i
   }
 });
 
+test('loggableVersion: only a plain x.y.z, rebuilt from its numbers', () => {
+  assert.equal(loggableVersion('1.271.32'), '1.271.32');
+  assert.equal(loggableVersion('v1.2.3'), '?');
+  assert.equal(loggableVersion('1.2.3\n[fake] line'), '?');
+  assert.equal(loggableVersion(1.2), '?');
+  assert.equal(loggableVersion(undefined), '?');
+});
+
 test('pingVerdict: healthy is HTTP 200 + ok:true + the released version — anything else names itself', () => {
   const ok = (version) => ({ status: 200, body: JSON.stringify({ ok: true, version }) });
   assert.equal(pingVerdict(ok('1.271.32'), '1.271.32'), 'ok');
@@ -1285,6 +1293,10 @@ test('pingVerdict: healthy is HTTP 200 + ok:true + the released version — anyt
   assert.equal(pingVerdict({ status: 200, body: '{"ok":false}' }, '1.271.32'), 'http 200 without ok:true');
   assert.equal(pingVerdict({ status: 0, error: 'ECONNREFUSED' }, '1.271.32'), 'no answer (ECONNREFUSED)');
   assert.equal(pingVerdict(undefined, '1.271.32'), 'no answer (request failed)');
+  // CodeQL #829/#830: the body is network data — a version that is not a plain x.y.z never reaches the log.
+  assert.equal(pingVerdict(ok('1.271.31\u001b[2J'), '1.271.32'), 'version ?, expected 1.271.32');
+  assert.equal(pingVerdict({ status: 200, body: '{"ok":true,"version":{"x":1}}' }, '1.271.32'), 'version ?, expected 1.271.32');
+  assert.equal(pingVerdict({ status: 200, body: '{"ok":true}' }, '1.271.32'), 'version ?, expected 1.271.32');
 });
 
 test('pingProbe: one GET answers the status and the body — a refused or a hung endpoint is an observation, never a throw', async (t) => {
