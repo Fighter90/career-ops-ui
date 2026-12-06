@@ -787,8 +787,8 @@ export async function pingProbe(url, { timeoutMs = 15_000, fetchImpl = globalThi
 // ok:true and exactly the released version. Anything else is the reason it was not.
 export function pingVerdict(probe, version) {
   const status = probe?.status ?? 0;
-  if (!status) return `no answer (${probe?.error || 'request failed'})`;
-  if (status !== 200) return `http ${status}`;
+  if (!status) return `no answer (${probe?.error ? fromAlphabet(probe.error, ERROR_CHARS, 80) : 'request failed'})`;
+  if (status !== 200) return `http ${fromAlphabet(status, DIGITS, 3)}`;
   let body;
   try { body = JSON.parse(probe.body); } catch { return 'http 200 with a non-JSON body'; }
   if (body?.ok !== true) return 'http 200 without ok:true';
@@ -796,13 +796,29 @@ export function pingVerdict(probe, version) {
   return 'ok';
 }
 
-// loggableVersion — the version a probe answered, as it may be written to the cycle log: the
-// body is network data (CodeQL js/http-to-file-access #829/#830), so only a plain x.y.z is
-// carried over, rebuilt from its numbers; anything else is '?'. The log never stores a byte
-// of the response body itself.
+// fromAlphabet — network text as it may reach the cycle log (CodeQL js/http-to-file-access
+// #829/#830): every character is COPIED FROM the constant alphabet, never from the answer —
+// a character the alphabet lacks becomes '?'. So the log line carries no byte of the response
+// (status, body or error text), only characters this file itself spells.
+const DIGITS = '0123456789';
+const ERROR_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ._:-';
+export function fromAlphabet(value, alphabet, max) {
+  const text = String(value ?? '').slice(0, max);
+  let out = '';
+  for (const ch of text) {
+    let copy = '?';
+    for (const allowed of alphabet) if (allowed === ch) { copy = allowed; break; }
+    out += copy;
+  }
+  return out;
+}
+
+// loggableVersion — the version a probe answered, as it may be written to the cycle log:
+// only a plain x.y.z is carried over, its characters copied from DIGITS and '.'; anything
+// else is '?'.
 export function loggableVersion(v) {
-  const m = /^(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/.exec(typeof v === 'string' ? v : '');
-  return m ? `${Number(m[1])}.${Number(m[2])}.${Number(m[3])}` : '?';
+  if (typeof v !== 'string' || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(v)) return '?';
+  return fromAlphabet(v, `${DIGITS}.`, 20);
 }
 
 // awaitProdSettled — the wait before every remote-QA dispatch. `/api/ping` is polled until
