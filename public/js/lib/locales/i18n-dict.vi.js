@@ -543,7 +543,6 @@ window.__I18N_DICT_VI = {
   'scan.chip.dynamic': "Từ khóa",
   'scan.dryRun': "Chạy thử (không ghi)",
   'scan.companyLbl': "Công ty (không bắt buộc)",
-  'scan.boosted': "được tăng",
   'batch-prompt.deprecated': "Route này đã lỗi thời. Trang Đánh giá hàng loạt chính thức hiện là #/batch (trình soạn TSV + runner song song). Trình tạo prompt cũ này sẽ bị xóa trong v1.17.0.",
   'batch-prompt.goCanonical': "Mở #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",

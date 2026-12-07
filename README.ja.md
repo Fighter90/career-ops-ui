@@ -3,23 +3,23 @@
 > [career-ops](https://github.com/Fighter90/career-ops) — AI 駆動の求職パイプラインに、docs スタイルの洗練された Web インターフェースを与えるプロジェクトです。
 > Claude Code、ターミナル、Markdown ファイルを行き来する代わりに、検索・評価・ディープリサーチ・応募・トラッキングを 1 つのブラウザタブから完結できます。
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | **🇯🇵 日本語** | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | **🇯🇵 日本語** | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
 _非公式 UI — career-ops / santifer とは提携しておらず、承認も受けていません。_
 
-[![tests](https://img.shields.io/badge/tests-9035%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-9046%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.34-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.34)
+[![release](https://img.shields.io/badge/release-v1.271.35-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.35)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 最新リリース — v1.271.34 — v1.271.16** — **6エージェントのスウェームが送信したparent-syncウェーブ**: 新しいスキャンソース**rexx-systems**（rexxのCNAMEによる雇主ブランドホスト上のキャリアサイト — 明示的な`provider: rexx`ピン、レジストリ**141 = 136 EN + 5 RU · 136アダプター**）；**Leverの給与**は`salaryRange`からAshbyベースで年換算して読み込み（時給 ×2080、週給 ×52、月給 ×12）；**workable**と**bamboohr**の求人はATSネイティブのlistingIdentityを持つ（ショートコード/テナント + id、opaque-idルール、URL重複排除へのフォールバック）；**avature**は`javascript:`/`data:`/`mailto:`リンクを除外し、リンクがすべて除外されたページでウォークを終えなくなりました；**gupy**はプレースホルダーロゴと`confidencia`テナントサブドメインによって機密キャリアページも除外します。テスト 9035。
+> **🆕 最新リリース — v1.271.35 — v1.271.16** — **6エージェントのスウェームが送信したparent-syncウェーブ**: 新しいスキャンソース**rexx-systems**（rexxのCNAMEによる雇主ブランドホスト上のキャリアサイト — 明示的な`provider: rexx`ピン、レジストリ**141 = 136 EN + 5 RU · 136アダプター**）；**Leverの給与**は`salaryRange`からAshbyベースで年換算して読み込み（時給 ×2080、週給 ×52、月給 ×12）；**workable**と**bamboohr**の求人はATSネイティブのlistingIdentityを持つ（ショートコード/テナント + id、opaque-idルール、URL重複排除へのフォールバック）；**avature**は`javascript:`/`data:`/`mailto:`リンクを除外し、リンクがすべて除外されたページでウォークを終えなくなりました；**gupy**はプレースホルダーロゴと`confidencia`テナントサブドメインによって機密キャリアページも除外します。テスト 9046。
 >
-> **前バージョン — v1.271.33 — v1.271.15** — **CAR-269クローズ: カバレッジの負債を完済**。以前除外されていた各ファイルは実際にしきい値を上回りました — jd-parse 78.77→98.62 %ブランチ、talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — そして除外リストにはプロダクトソースが含まれていません（+39テスト；死んだ防御ブランチへの3つの`node:coverage ignore`マーカー）。スウェームのサルベージパスは、作業をDoneと呼ぶ前にPRスクワッシュマーカーを要求するようになりました（CAR-269は識別子に言及しただけのインフラコミットによって2回Doneと誤ってクローズされました）。
+> **前バージョン — v1.271.34 — v1.271.15** — **CAR-269クローズ: カバレッジの負債を完済**。以前除外されていた各ファイルは実際にしきい値を上回りました — jd-parse 78.77→98.62 %ブランチ、talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — そして除外リストにはプロダクトソースが含まれていません（+39テスト；死んだ防御ブランチへの3つの`node:coverage ignore`マーカー）。スウェームのサルベージパスは、作業をDoneと呼ぶ前にPRスクワッシュマーカーを要求するようになりました（CAR-269は識別子に言及しただけのインフラコミットによって2回Doneと誤ってクローズされました）。
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -261,7 +261,7 @@ http://127.0.0.1:4317 を開きます。Pipeline カウンタが `0 件待機中
 | **Profile**      | `config/profile.yml` とアーキタイプの読み取り専用ビュー。UI フレンドリーなサマリーを表示します。 |
 | **App settings** | 親 `.env` キー用の UI 内エディタ。`ANTHROPIC_API_KEY`、`GEMINI_API_KEY`、モデルのオーバーライド、ポートとホストを編集できます。シークレットは読み取り時にマスクされます。 |
 | **Health**       | すべてのセットアップチェックを OK / OPTIONAL / FAIL バッジで表示し、`doctor.mjs` と `verify-pipeline.mjs` を実行するボタンを備えます。 |
-| **Help**         | アプリ内 Markdown ユーザーガイド(`/#/help`)。サポート対象の 19 言語すべてにローカライズ済みです(en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / uk / da / ar / de / it / tr / hi / ta / vi)。 |
+| **Help**         | アプリ内 Markdown ユーザーガイド(`/#/help`)。サポート対象の 18 言語すべてにローカライズ済みです(en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / da / ar / de / it / tr / hi / ta / vi)。 |
 | **Activity log** | すべての状態変更リクエスト(書き込み・実行・スキャン)の監査証跡。シークレットはマスク済みです。 |
 | **通知** 🔔 *(v1.58.34 / v1.58.35)* | トップバーのベル + 赤い未読バッジ。クリック → 右ドロワーが最新 50 件のトースト(タブ単位/セッション単位)を表示 — 成功 / エラー / 情報-進行、それぞれにローカル時刻・メッセージ・必要に応じて `(METHOD /path · HTTP NNN)` 末尾を `<details>` で表示。ヘルプ **§18** が各カテゴリを説明。ドロワーは **ベルのクリック時にのみ** 開く(キーボード Enter / Space 含む)。× / Esc / ベル再クリックで閉じる。|
 | **キャリアタスク** | `#/tasks` — 成長グループの個人カンバン。面接準備・学習・ネットワーキングといった自分のキャリア作業を応募トラッカーとは別に管理: **Backlog / In Progress / Done** の3列で、ドラッグがそのままステータス変更(正規API 1回の移動、楽観的保存 + 取り消し)、キーボード ←/→ + Enter、モバイルのカード別ステータス選択、列ごとのクイック追加、詳細モーダル(メモ / 優先度 / タグ)。`data/career-tasks.json` にローカル優先で保存。 |
@@ -408,7 +408,7 @@ career-ops-ui/
    ├─ url-validation.test.mjs    # SSRF reject sweep(FIX-M3 + M6 + M7)
    ├─ cv-xss.test.mjs        # stripDangerousMarkdown ラウンドトリップ(エンティティ対応)
    ├─ jd-sanitize.test.mjs   # sanitizeJobDescription
-   ├─ help.test.mjs / help-ui.test.mjs    # 全 19 ロケールの i18n parity
+   ├─ help.test.mjs / help-ui.test.mjs    # 全 18 ロケールの i18n parity
    ├─ playwright-smoke.mjs   # 22 ブラウザフロー(CV 保存、tracker、pipeline、evaluate、config など)
    └─ e2e{,-comprehensive}.mjs   # Playwright による完全な walkthrough
 ```
@@ -624,7 +624,7 @@ production-readiness アセスメント(デプロイメントゲート、リス�
 
 career-ops は **常時稼働** が最適です — 就寝中もスキャンし、どのブラウザからも到達できます。スタック全体を小さなサーバーに載せるには — 親の **career-ops** パイプライン、この **career-ops-ui** ビューアー、そして AI を動かす **エンジン**(Claude Code CLI 経由の **Claude サブスクリプション**、ローカルの **Hermes** ゲートウェイ、またはプロバイダー API キー)—— VPS(Node ≥ 18)を用意し、親 + このリポジトリを入れ、エンジンを選び、**認証付き HTTPS リバースプロキシ** の背後にビューアーを公開しつつ、セキュリティ不変条件(CSP、SSRF ガード、XSS 境界、ログに秘密を残さない)を保ちます。
 
-📖 アプリ内 **ヘルプ §31**(「スタック全体をクラウドで動かす」)が 19 言語で手順を案内します。運用チェックリストは [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md)、[クラウドデプロイの Wiki ページ](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) に参照テーブルがあります。
+📖 アプリ内 **ヘルプ §31**(「スタック全体をクラウドで動かす」)が 18 言語で手順を案内します。運用チェックリストは [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md)、[クラウドデプロイの Wiki ページ](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) に参照テーブルがあります。
 
 ---
 
@@ -641,9 +641,9 @@ career-ops は **常時稼働** が最適です — 就寝中もスキャンし�
 
 ## ローカライズ (Localization)
 
-UI は **19 言語** を提供します — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`。**v1.60.0 (I18N-SPLIT)** 以降、翻訳は [`public/js/lib/locales/`](public/js/lib/locales/) 配下の **言語ごとに 1 ファイル**（`i18n-dict.<lang>.js`、フラットな `キー → 文字列` テーブル）と共通の `i18n-dict.aliases.js` にあります。[`i18n-dict.js`](public/js/lib/i18n-dict.js) がそれらを `window.__I18N_DICT` に組み立て、[`i18n.js`](public/js/lib/i18n.js) が `t('キー', 'fallback')` を解決します。ビルドも fetch もなし — 翻訳者は 1 つの言語ファイルだけを編集します。
+UI は **18 言語** を提供します — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`。**v1.60.0 (I18N-SPLIT)** 以降、翻訳は [`public/js/lib/locales/`](public/js/lib/locales/) 配下の **言語ごとに 1 ファイル**（`i18n-dict.<lang>.js`、フラットな `キー → 文字列` テーブル）と共通の `i18n-dict.aliases.js` にあります。[`i18n-dict.js`](public/js/lib/i18n-dict.js) がそれらを `window.__I18N_DICT` に組み立て、[`i18n.js`](public/js/lib/i18n.js) が `t('キー', 'fallback')` を解決します。ビルドも fetch もなし — 翻訳者は 1 つの言語ファイルだけを編集します。
 
-**文字列の追加・変更:** 同じキーを 19 個の言語ファイルすべてに追加し（パリティはテストで強制）、`data-i18n="scan.newButton"` または `t('scan.newButton')` で使い、`npm test` を実行します。
+**文字列の追加・変更:** 同じキーを 18 個の言語ファイルすべてに追加し（パリティはテストで強制）、`data-i18n="scan.newButton"` または `t('scan.newButton')` で使い、`npm test` を実行します。
 
 ```js
 // public/js/lib/locales/i18n-dict.en.js   →   'scan.newButton': 'Run scan',
@@ -764,7 +764,7 @@ Health ページをリロードして、必須チェックがすべてグリー�
 5. レポートは `reports/`、トラッカーは `data/applications.md`、ライブの deep-research は `interview-prep/` に配置されます。すべて UI 上から確認できます。
 
 > 本ガイドの翻訳は、各言語固有の README に存在します:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 ---
 

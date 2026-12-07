@@ -3,23 +3,23 @@
 > Лаконичный веб-интерфейс в стиле технической документации для AI-конвейера поиска работы [career-ops](https://github.com/Fighter90/career-ops).
 > Ищите вакансии, оценивайте их, проводите углублённое исследование, подавайте заявки и ведите учёт офферов из одной вкладки браузера — без постоянных переключений между Claude Code, терминалом и markdown-файлами.
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | **🇷🇺 Русский** | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | **🇷🇺 Русский** | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
 _Неофициальный интерфейс — не аффилирован с career-ops / santifer и не одобрен ими._
 
-[![tests](https://img.shields.io/badge/tests-9035%20passed-brightgreen)](#тесты)
+[![tests](https://img.shields.io/badge/tests-9046%20passed-brightgreen)](#тесты)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#тесты)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#требования)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.34-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.34)
+[![release](https://img.shields.io/badge/release-v1.271.35-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.35)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Последний релиз — v1.271.34 — v1.271.16** — **волна parent-sync, отправленная роем из 6 агентов**: новый источник сканирования **rexx-systems** (карьерные сайты на брендированном хосте работодателя через CNAME rexx — явный пин `provider: rexx`, реестр **141 = 136 EN + 5 RU · 136 адаптеров**); **зарплаты Lever** читаются из `salaryRange` с годовым базисом Ashby (часовая ×2080, недельная ×52, месячная ×12); постинги **workable** и **bamboohr** несут ATS-нативный listingIdentity (shortcode/тенант + id, правила opaque-id, фолбэк на дедуп по URL); **avature** отбрасывает ссылки `javascript:`/`data:`/`mailto:` и больше не завершает обход на странице, все ссылки которой были отброшены; **gupy** также отбрасывает конфиденциальные карьерные страницы по плейсхолдер-логотипу и тенант-субдомену `confidencia`. Тесты: 9035.
+> **🆕 Последний релиз — v1.271.35 — v1.271.16** — **волна parent-sync, отправленная роем из 6 агентов**: новый источник сканирования **rexx-systems** (карьерные сайты на брендированном хосте работодателя через CNAME rexx — явный пин `provider: rexx`, реестр **141 = 136 EN + 5 RU · 136 адаптеров**); **зарплаты Lever** читаются из `salaryRange` с годовым базисом Ashby (часовая ×2080, недельная ×52, месячная ×12); постинги **workable** и **bamboohr** несут ATS-нативный listingIdentity (shortcode/тенант + id, правила opaque-id, фолбэк на дедуп по URL); **avature** отбрасывает ссылки `javascript:`/`data:`/`mailto:` и больше не завершает обход на странице, все ссылки которой были отброшены; **gupy** также отбрасывает конфиденциальные карьерные страницы по плейсхолдер-логотипу и тенант-субдомену `confidencia`. Тесты: 9046.
 >
-> **Предыдущий релиз — v1.271.33 — v1.271.15** — **CAR-269 закрыт: долг по покрытию выплачен**. Каждый ранее освобождённый файл теперь реально измеряется выше порога — jd-parse 78.77→98.62 % ветвей, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — а exempt-лист не содержит продуктовых исходников (+39 тестов; три маркера `node:coverage ignore` на мёртвые защитные ветки). Salvage-путь роя теперь требует PR-squash-маркер, прежде чем считать работу выполненной (CAR-269 дважды ложно закрывался инфра-коммитами, лишь упоминавшими идентификатор).
+> **Предыдущий релиз — v1.271.34 — v1.271.15** — **CAR-269 закрыт: долг по покрытию выплачен**. Каждый ранее освобождённый файл теперь реально измеряется выше порога — jd-parse 78.77→98.62 % ветвей, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — а exempt-лист не содержит продуктовых исходников (+39 тестов; три маркера `node:coverage ignore` на мёртвые защитные ветки). Salvage-путь роя теперь требует PR-squash-маркер, прежде чем считать работу выполненной (CAR-269 дважды ложно закрывался инфра-коммитами, лишь упоминавшими идентификатор).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -265,7 +265,7 @@ npm start
 | **Профиль**      | Доступная только для чтения витрина `config/profile.yml` и архетипов — компактная сводка для UI. |
 | **App settings** | Встроенный редактор ключей из родительского `.env`: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, переопределение моделей, порт и хост. Секреты маскируются при чтении. |
 | **Health**       | Все проверки конфигурации в виде badge OK / OPTIONAL / FAIL и кнопки для запуска `doctor.mjs` и `verify-pipeline.mjs`. |
-| **Help**         | Встроенное руководство пользователя в Markdown (`/#/help`), переведённое на все 19 поддерживаемых языков (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / uk / da / ar / de / it / tr / hi / ta / vi). |
+| **Help**         | Встроенное руководство пользователя в Markdown (`/#/help`), переведённое на все 18 поддерживаемых языков (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / da / ar / de / it / tr / hi / ta / vi). |
 | **Журнал активности** | Аудит-журнал всех изменяющих состояние запросов (writes, runs, scans). Секреты редактируются. |
 | **Уведомления** 🔔 *(v1.58.34 / v1.58.35)* | Колокольчик в верхней панели с красным badge непрочитанных. Клик → правый drawer показывает последние 50 toast (per-tab, per-session) — Success / Error / Info-progress, у каждой локальное время, текст и, если есть, технический хвост `(METHOD /path · HTTP NNN)` в `<details>`. Справка **§18** документирует каждую категорию. Drawer открывается **только** по клику на колокольчик (или клавиатура Enter / Space); закрывается ×, Esc или повторным кликом по колокольчику. |
 | **Карьерные задачи** | `#/tasks` — личный канбан в группе Рост для вашей собственной карьерной работы (подготовка к собеседованиям, обучение, нетворкинг), отдельно от трекера откликов: колонки **Backlog / In Progress / Done**, где перетаскивание и есть смена статуса (один канонический перенос через API, оптимистично с откатом), клавиатура ←/→ + Enter, селектор статуса на карточке в мобильном, быстрое добавление в каждой колонке и окно деталей (заметки / приоритет / теги). Данные лежат локально, в `data/career-tasks.json`. |
@@ -410,7 +410,7 @@ career-ops-ui/
    ├─ url-validation.test.mjs    # SSRF-reject sweep (FIX-M3 + M6 + M7)
    ├─ cv-xss.test.mjs        # round-trip stripDangerousMarkdown (включая entity-aware кейсы)
    ├─ jd-sanitize.test.mjs   # sanitizeJobDescription
-   ├─ help.test.mjs / help-ui.test.mjs    # паритет i18n по всем 19 локалям
+   ├─ help.test.mjs / help-ui.test.mjs    # паритет i18n по всем 18 локалям
    ├─ playwright-smoke.mjs   # 22 browser-сценария (CV save, tracker, pipeline, evaluate, config и т. д.)
    └─ e2e{,-comprehensive}.mjs   # полный Playwright-walkthrough
 ```
@@ -626,7 +626,7 @@ russian_portals:
 
 career-ops лучше всего работает **постоянно включённым** — сканирует, пока вы спите, доступен из любого браузера. Чтобы разместить весь стек на небольшом сервере — родительский пайплайн **career-ops**, этот вьюер **career-ops-ui** и **движок**, выполняющий ИИ (ваша **подписка Claude** через CLI Claude Code, локальный **Hermes**-шлюз или ключи API провайдеров) — поднимите VPS (Node ≥ 18), установите родителя + этот репозиторий, выберите движок и выставьте вьюер за **HTTPS обратным прокси с аутентификацией**, сохранив инварианты безопасности (CSP, SSRF-guard, граница XSS, никаких секретов в логах).
 
-📖 Встроенная **Справка §31** («Запуск всего стека в облаке») проводит по шагам на всех 19 языках; чек-лист оператора — [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), а на [вики-странице облачного развёртывания](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) есть справочные таблицы.
+📖 Встроенная **Справка §31** («Запуск всего стека в облаке») проводит по шагам на всех 18 языках; чек-лист оператора — [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), а на [вики-странице облачного развёртывания](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) есть справочные таблицы.
 
 ---
 
@@ -643,9 +643,9 @@ career-ops лучше всего работает **постоянно вклю�
 
 ## Локализация
 
-Интерфейс поддерживает **19 локалей** — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. С **v1.60.0 (I18N-SPLIT)** переводы хранятся **по одному файлу на язык** в [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, плоская таблица `ключ → строка` — плюс общий `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) собирает их в `window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) разрешает `t('ключ', 'fallback')`. Без сборки и без fetch — переводчик правит один файл языка.
+Интерфейс поддерживает **18 локалей** — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. С **v1.60.0 (I18N-SPLIT)** переводы хранятся **по одному файлу на язык** в [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, плоская таблица `ключ → строка` — плюс общий `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) собирает их в `window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) разрешает `t('ключ', 'fallback')`. Без сборки и без fetch — переводчик правит один файл языка.
 
-**Добавить или изменить строку:** добавьте один и тот же ключ во все 19 файлов локалей (паритет проверяется тестами), используйте через `data-i18n="scan.newButton"` или `t('scan.newButton')` и запустите `npm test`.
+**Добавить или изменить строку:** добавьте один и тот же ключ во все 18 файлов локалей (паритет проверяется тестами), используйте через `data-i18n="scan.newButton"` или `t('scan.newButton')` и запустите `npm test`.
 
 ```js
 // public/js/lib/locales/i18n-dict.en.js   →   'scan.newButton': 'Run scan',
@@ -797,7 +797,7 @@ echo "GEMINI_API_KEY=AIza..." >> career-ops/.env
    результаты deep-research — в `interview-prep/`. Всё доступно в UI.
 
 > Переводы этого руководства живут в README на каждом языке:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 ---
 

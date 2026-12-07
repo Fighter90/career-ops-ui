@@ -549,7 +549,6 @@ window.__I18N_DICT_FR = {
   'scan.chip.dynamic': "Mots-clés",
   'scan.dryRun': "Essai sec (aucun écrit)",
   'scan.companyLbl': "Entreprise (facultatif)",
-  'scan.boosted': "boosté",
   'batch-prompt.deprecated': "Ce chemin est obsolète. La page canonique Batch d\'évaluation se trouve maintenant à #/batch (éditeur TSV + exécuteur parallèle). Ce générateur de prompts hérité sera supprimé dans la version v1.17.0.",
   'batch-prompt.goCanonical': "Ouvrir #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",

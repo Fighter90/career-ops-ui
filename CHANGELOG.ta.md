@@ -3,6 +3,16 @@
 > இந்த மாற்றப் பதிவு இப்போது முழு வெளியீட்டு வரலாற்றையும் கொண்டுள்ளது. தமிழ் மொழியாக்கம் (v1.245.0) சேர்க்கப்படுவதற்கு முன் வெளியிடப்பட்ட பதிவுகள் கீழே ஆங்கில அசல் வடிவில் உள்ளன — மொழிபெயர்ப்பு நிலுவையில் உள்ளது; அதிகாரப்பூர்வ ஆவணம் [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 > _[1.271.3] முதல் பதிவுகள் மொழிபெயர்ப்பு நிலுவையில் உள்ளன — ஆங்கில அசல் கீழே._
 
+## [1.271.35] — 2026-12-07
+
+### சரி செய்யப்பட்டது
+- **நீக்கப்பட்டது**: உக்ரேனிய மொழி (uk) முழு திட்டத்திலிருந்தும் நீக்கப்பட்டது — செயலி (மொழித் தேர்வி, அகராதி, உதவி வழிகாட்டி, LLM பதில் மொழி), cvstart.org இறங்குபக்கம் (/uk/ பக்கங்கள், hreflang, sitemap பதிவுகள் இல்லை), README.uk.md, CHANGELOG.uk.md மற்றும் ஒவ்வொரு README, CHANGELOG-இலும் உள்ள மொழிபெயர்ப்பு இணைப்புகள், மற்றும் விக்கி. திட்டம் இப்போது 18 மொழிகளில் உள்ளது.
+
+### குறிப்புகள்
+- உக்ரேனிய மொழிக்கு அமைக்கப்பட்ட உலாவி அல்லது சேமித்த `uk` தேர்வு இப்போது ஆங்கிலத்தில் திறக்கும். உக்ரேனிய தொகுதி எண்ணிடலுடன் (А–Ж, «Оцінка») உள்ள பழைய அறிக்கைகள் இன்னும் சரியாகப் படிக்கப்படுகின்றன.
+- வேண்டுமென்றே மாற்றப்படவில்லை: பழைய CHANGELOG பதிவுகள் மற்றும் ஐக்கிய இராச்சியம் (`UK`) நாடு/இடம் கையாளுதல்.
+
+
 ## [1.271.34] — 2026-12-06
 
 ### சரி செய்யப்பட்டது
@@ -312,7 +322,7 @@
 
 
 
-மொழிபெயர்ப்புகள்: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇺🇦 Українська](CHANGELOG.uk.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
+மொழிபெயர்ப்புகள்: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
 
 ---
 

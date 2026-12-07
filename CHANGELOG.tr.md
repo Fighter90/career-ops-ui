@@ -3,6 +3,16 @@
 > Bu changelog artık tüm sürüm geçmişini içerir. Türkçe yerelleştirmenin eklenmesinden (v1.85.0) önce yayınlanan girdiler aşağıda İngilizce özgün hâliyle yer alır — çeviri bekliyor; asıl kaynak [🇬🇧 CHANGELOG.md](CHANGELOG.md)'dir.
 > _[1.271.3]'ten itibaren girdiler çeviri bekliyor — İngilizce orijinal aşağıda._
 
+## [1.271.35] — 2026-12-07
+
+### Düzeltildi
+- **Kaldırıldı**: Ukraynaca (uk) projenin tamamından kaldırıldı — uygulama (dil seçici, sözlük, yardım kılavuzu, LLM yanıt dili), cvstart.org açılış sayfası (artık /uk/ sayfası, hreflang veya site haritası girdisi yok), README.uk.md ve CHANGELOG.uk.md ile her README ve CHANGELOG'daki çeviri bağlantıları ve wiki. Proje artık 18 dil sunuyor.
+
+### Notlar
+- Ukraynaca ayarlı bir tarayıcı veya kayıtlı `uk` seçimi artık İngilizce açılır. Ukraynaca blok numaralandırmalı (А–Ж, «Оцінка») mevcut raporlar hâlâ doğru okunur.
+- Bilerek DEĞİŞTİRİLMEDİ: geçmiş CHANGELOG girdileri ve Birleşik Krallık (`UK`) ülke/konum işleme.
+
+
 ## [1.271.34] — 2026-12-06
 
 ### Düzeltildi

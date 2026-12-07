@@ -549,7 +549,6 @@ window.__I18N_DICT_PT_BR = {
   'scan.chip.dynamic': "Palavras-chave",
   'scan.dryRun': "Dry run (sem escrever)",
   'scan.companyLbl': "Empresa (opcional)",
-  'scan.boosted': "boost",
   'batch-prompt.deprecated': "Esta rota está obsoleta. A página canônica de Batch evaluate agora está em #/batch (editor TSV + executor paralelo). Este construtor de prompt legacy será removido em v1.17.0.",
   'batch-prompt.goCanonical': "Abrir #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",

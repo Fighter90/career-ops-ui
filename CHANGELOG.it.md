@@ -3,6 +3,16 @@
 
 > Questo changelog contiene ora la cronologia completa delle versioni. Le voci pubblicate prima della localizzazione italiana (v1.85.0) compaiono sotto nell'originale inglese — traduzione in attesa; il riferimento resta [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.35] — 2026-12-07
+
+### Corretto
+- **Rimosso**: la lingua ucraina (uk) è stata eliminata da tutto il progetto — l'app (selettore lingua, dizionario, guida, lingua di risposta dell'LLM), la landing cvstart.org (nessuna pagina /uk/, hreflang o voce di sitemap), README.uk.md e CHANGELOG.uk.md con i link di traduzione in ogni README e CHANGELOG, e la wiki. Il progetto ora supporta 18 lingue.
+
+### Note
+- Un browser impostato in ucraino, o una scelta `uk` salvata, ora apre in inglese. I report esistenti con numerazione ucraina dei blocchi (А–Ж, «Оцінка») vengono ancora letti correttamente.
+- Volutamente NON modificato: le voci storiche del CHANGELOG e la gestione del paese/località Regno Unito (`UK`).
+
+
 ## [1.271.34] — 2026-12-06
 
 ### Corretto

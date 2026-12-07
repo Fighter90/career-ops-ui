@@ -550,7 +550,6 @@ window.__I18N_DICT_HI = {
   'scan.chip.dynamic': "कीवर्ड",
   'scan.dryRun': "ड्राई रन (कोई लेखन नहीं)",
   'scan.companyLbl': "कंपनी (वैकल्पिक)",
-  'scan.boosted': "बूस्टेड",
   'batch-prompt.deprecated': "यह रूट पदावनत है। कैनोनिकल बैच मूल्यांकन पेज अब #/batch पर है (TSV एडिटर + समानांतर रनर)। यह लीगेसी प्रॉम्प्ट-बिल्डर v1.17.0 में हटा दिया जाएगा।",
   'batch-prompt.goCanonical': "#/batch खोलें",
   'batch.inputTitle': "batch/batch-input.tsv",

@@ -549,7 +549,6 @@ window.__I18N_DICT_DE = {
   'scan.chip.dynamic': "Schlüsselwörter",
   'scan.dryRun': "Testlauf (kein Schreiben)",
   'scan.companyLbl': "Unternehmen (optional)",
-  'scan.boosted': "hervorgehoben",
   'batch-prompt.deprecated': "Diese Route ist veraltet. Die kanonische Batch-Bewertungsseite befindet sich jetzt unter #/batch (TSV-Editor + Parallel-Runner). Dieser veraltete Prompt-Baukasten wird in v1.17.0 entfernt.",
   'batch-prompt.goCanonical': "#/batch öffnen",
   'batch.inputTitle': "batch/batch-input.tsv",

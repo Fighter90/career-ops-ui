@@ -3,23 +3,23 @@
 > [career-ops](https://github.com/Fighter90/career-ops) AI 구직 파이프라인을 위한 깔끔한 docs-style 웹 인터페이스입니다.
 > Claude Code, 터미널, 마크다운 파일 사이를 오갈 필요 없이 — 단일 브라우저 탭에서 모든 채용 공고를 검색하고, 평가하고, 심층 조사하고, 지원하고, 추적할 수 있습니다.
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | **🇰🇷 한국어** | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | **🇰🇷 한국어** | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
 _비공식 UI — career-ops / santifer와 제휴하거나 보증받지 않았습니다._
 
-[![tests](https://img.shields.io/badge/tests-9035%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-9046%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.34-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.34)
+[![release](https://img.shields.io/badge/release-v1.271.35-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.35)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 최신 릴리스 — v1.271.34** — 6-에이전트 스웜이 출시한 **parent-sync 웨이브**: 새로운 **rexx-systems** 스캔 소스(rexx CNAME 위에서 운영되는 고용주 브랜드 커리어 사이트 — 명시적 `provider: rexx` 핀, 레지스트리 **141 = 136 EN + 5 RU · 136 adapters**); **Lever 급여**가 `salaryRange`에서 Ashby 기준 연율화로 읽힙니다(시간당 ×2080, 주당 ×52, 월당 ×12); **workable**과 **bamboohr** 공고는 ATS 고유의 listingIdentity(쇼트코드/테넌트 + id, 불투명 id 규칙, URL 중복 제거 폴백)를 전달합니다; **avature**는 `javascript:`/`data:`/`mailto:` 링크를 버리고 링크가 모두 버려진 페이지에서 더는 탐색을 끝내지 않습니다; **gupy**도 자리표시자 로고와 `confidencia` 테넌트 서브도메인으로 기밀 커리어 페이지를 버립니다. 테스트 9035.
+> **🆕 최신 릴리스 — v1.271.35** — 6-에이전트 스웜이 출시한 **parent-sync 웨이브**: 새로운 **rexx-systems** 스캔 소스(rexx CNAME 위에서 운영되는 고용주 브랜드 커리어 사이트 — 명시적 `provider: rexx` 핀, 레지스트리 **141 = 136 EN + 5 RU · 136 adapters**); **Lever 급여**가 `salaryRange`에서 Ashby 기준 연율화로 읽힙니다(시간당 ×2080, 주당 ×52, 월당 ×12); **workable**과 **bamboohr** 공고는 ATS 고유의 listingIdentity(쇼트코드/테넌트 + id, 불투명 id 규칙, URL 중복 제거 폴백)를 전달합니다; **avature**는 `javascript:`/`data:`/`mailto:` 링크를 버리고 링크가 모두 버려진 페이지에서 더는 탐색을 끝내지 않습니다; **gupy**도 자리표시자 로고와 `confidencia` 테넌트 서브도메인으로 기밀 커리어 페이지를 버립니다. 테스트 9046.
 >
-> **이전 버전 — v1.271.33** — **CAR-269 종료: 커버리지 부채 상환**. 이전에 예외였던 모든 파일이 이제 실제로 기준선 위로 측정됩니다 — jd-parse 78.77→98.62 % 분기, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — 그리고 예외 목록에는 제품 소스가 하나도 없습니다(+39 테스트; 구조적으로 죽은 방어 분기에 붙은 세 개의 `node:coverage ignore` 마커). 이제 스웜의 salvage 경로는 작업을 Done이라 부르기 전에 PR-스쿼시 마커를 요구합니다(CAR-269는 식별자만 언급한 인프라 커밋에 의해 두 번이나 Done으로 닫혔었습니다).
+> **이전 버전 — v1.271.34** — **CAR-269 종료: 커버리지 부채 상환**. 이전에 예외였던 모든 파일이 이제 실제로 기준선 위로 측정됩니다 — jd-parse 78.77→98.62 % 분기, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — 그리고 예외 목록에는 제품 소스가 하나도 없습니다(+39 테스트; 구조적으로 죽은 방어 분기에 붙은 세 개의 `node:coverage ignore` 마커). 이제 스웜의 salvage 경로는 작업을 Done이라 부르기 전에 PR-스쿼시 마커를 요구합니다(CAR-269는 식별자만 언급한 인프라 커밋에 의해 두 번이나 Done으로 닫혔었습니다).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -261,7 +261,7 @@ http://127.0.0.1:4317 를 엽니다. Pipeline 카운터가 `0 대기 중` 으로
 | **Profile**      | `config/profile.yml` + archetypes의 읽기 전용 뷰 — UI 친화적인 요약 화면입니다.                                         |
 | **App settings** | 부모 `.env` 키를 UI 내부에서 편집합니다: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, 모델 오버라이드, port / host. 시크릿은 읽을 때 마스킹됩니다. |
 | **Health**       | 모든 setup 체크를 OK / OPTIONAL / FAIL 배지로 보여 주며, `doctor.mjs`와 `verify-pipeline.mjs` 실행 버튼을 제공합니다.           |
-| **Help**         | 인앱 마크다운 사용자 가이드(`/#/help`). 지원되는 19개 언어(en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / uk / da / ar / de / it / tr / hi / ta / vi)로 현지화되어 있습니다. |
+| **Help**         | 인앱 마크다운 사용자 가이드(`/#/help`). 지원되는 18개 언어(en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / da / ar / de / it / tr / hi / ta / vi)로 현지화되어 있습니다. |
 | **Activity log** | 상태를 변경하는 모든 요청(writes, runs, scans)에 대한 감사 추적. 시크릿은 redact 처리됩니다. |
 | **알림** 🔔 *(v1.58.34 / v1.58.35)* | 상단바 벨 + 빨간 안 읽음 배지. 클릭 → 우측 드로어가 최근 50 개의 토스트(탭별/세션별) 표시 — 성공 / 오류 / 정보-진행, 각 항목에 현지화된 시각·메시지·필요 시 `(METHOD /path · HTTP NNN)` 후미가 `<details>` 안에 포함. 도움말 **§18** 가 모든 카테고리 설명. 드로어는 **벨 클릭에서만** 열림(키보드 Enter / Space 포함); ×, Esc, 또는 벨 재클릭으로 닫힘. |
 | **커리어 작업** | `#/tasks` — 성장 그룹의 개인 칸반으로, 면접 준비·학습·네트워킹 같은 당신 자신의 커리어 작업을 지원 트래커와 별도로 관리: **Backlog / In Progress / Done** 열에서 드래그가 곧 상태 변경(단일 정식 API 이동, 낙관적 저장 + 되돌림), 키보드 ←/→ + Enter, 모바일의 카드별 상태 선택, 열별 빠른 추가, 상세 모달(메모 / 우선순위 / 태그). `data/career-tasks.json`에 로컬 우선 저장. |
@@ -406,7 +406,7 @@ career-ops-ui/
    ├─ url-validation.test.mjs    # SSRF 거부 스윕 (FIX-M3 + M6 + M7)
    ├─ cv-xss.test.mjs        # stripDangerousMarkdown 라운드트립 (entity-aware, v1.22.0)
    ├─ jd-sanitize.test.mjs   # sanitizeJobDescription
-   ├─ help.test.mjs / help-ui.test.mjs    # 19개 로케일 i18n 패리티
+   ├─ help.test.mjs / help-ui.test.mjs    # 18개 로케일 i18n 패리티
    ├─ playwright-smoke.mjs   # 22개 브라우저 플로우
    └─ e2e{,-comprehensive}.mjs   # 전체 Playwright 워크스루
 ```
@@ -622,7 +622,7 @@ production-readiness 평가(배포 게이트, 리스크 등록부, 보류된 작
 
 career-ops는 **항상 켜져 있을 때** 가장 좋습니다 — 자는 동안 스캔하고, 어느 브라우저에서든 접근 가능합니다. 전체 스택을 작은 서버에 올리려면 — 부모 **career-ops** 파이프라인, 이 **career-ops-ui** 뷰어, 그리고 AI를 실행하는 **엔진**(Claude Code CLI를 통한 **Claude 구독**, 로컬 **Hermes** 게이트웨이, 또는 제공자 API 키) — VPS(Node ≥ 18)를 프로비저닝하고, 부모 + 이 저장소를 설치하고, 엔진을 고르고, **인증이 있는 HTTPS 리버스 프록시** 뒤에 뷰어를 노출하되 보안 불변식(CSP, SSRF 가드, XSS 경계, 로그에 비밀 없음)을 그대로 유지합니다.
 
-📖 인앱 **도움말 §31**("클라우드에서 전체 스택 실행")이 19개 언어로 단계별로 안내합니다; 운영자 체크리스트는 [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), [클라우드 배포 위키 페이지](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment)에 참조 표가 있습니다.
+📖 인앱 **도움말 §31**("클라우드에서 전체 스택 실행")이 18개 언어로 단계별로 안내합니다; 운영자 체크리스트는 [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), [클라우드 배포 위키 페이지](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment)에 참조 표가 있습니다.
 
 ---
 
@@ -639,9 +639,9 @@ career-ops는 **항상 켜져 있을 때** 가장 좋습니다 — 자는 동안
 
 ## 현지화 (Localization)
 
-UI는 **19개 언어**를 제공합니다 — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. **v1.60.0 (I18N-SPLIT)**부터 번역은 [`public/js/lib/locales/`](public/js/lib/locales/) 아래 **언어당 한 파일**(`i18n-dict.<lang>.js`, 평면 `키 → 문자열` 테이블) + 공용 `i18n-dict.aliases.js`에 있습니다. [`i18n-dict.js`](public/js/lib/i18n-dict.js)가 이를 `window.__I18N_DICT`로 조립하고, [`i18n.js`](public/js/lib/i18n.js)가 `t('키', 'fallback')`을 해석합니다. 빌드·fetch 없음 — 번역가는 단일 언어 파일만 편집합니다.
+UI는 **18개 언어**를 제공합니다 — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. **v1.60.0 (I18N-SPLIT)**부터 번역은 [`public/js/lib/locales/`](public/js/lib/locales/) 아래 **언어당 한 파일**(`i18n-dict.<lang>.js`, 평면 `키 → 문자열` 테이블) + 공용 `i18n-dict.aliases.js`에 있습니다. [`i18n-dict.js`](public/js/lib/i18n-dict.js)가 이를 `window.__I18N_DICT`로 조립하고, [`i18n.js`](public/js/lib/i18n.js)가 `t('키', 'fallback')`을 해석합니다. 빌드·fetch 없음 — 번역가는 단일 언어 파일만 편집합니다.
 
-**문자열 추가/수정:** 동일한 키를 19개 언어 파일 모두에 추가하고(파리티는 테스트로 강제), `data-i18n="scan.newButton"` 또는 `t('scan.newButton')`로 사용한 뒤 `npm test`를 실행하세요.
+**문자열 추가/수정:** 동일한 키를 18개 언어 파일 모두에 추가하고(파리티는 테스트로 강제), `data-i18n="scan.newButton"` 또는 `t('scan.newButton')`로 사용한 뒤 `npm test`를 실행하세요.
 
 ```js
 // public/js/lib/locales/i18n-dict.en.js   →   'scan.newButton': 'Run scan',
@@ -788,7 +788,7 @@ Health 페이지를 새로고침합니다. 필수 체크가 모두 녹색이어�
    모두 UI에서 확인할 수 있습니다.
 
 > 이 가이드의 번역본은 각 언어별 README에 포함되어 있습니다:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · **🇰🇷 한국어** · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · **🇰🇷 한국어** · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 ---
 

@@ -3,6 +3,16 @@
 > Nhật ký này nay chứa đầy đủ lịch sử các bản phát hành. Các mục phát hành trước khi có bản địa hóa tiếng Việt (v1.254.0) xuất hiện bên dưới bằng bản gốc tiếng Anh — bản dịch còn đang chờ; bản chính thức là [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 > _Các mục từ [1.271.3] đang chờ dịch — bản gốc tiếng Anh bên dưới._
 
+## [1.271.35] — 2026-12-07
+
+### Đã sửa
+- **Đã gỡ bỏ**: tiếng Ukraina (uk) đã được gỡ khỏi toàn bộ dự án — ứng dụng (bộ chọn ngôn ngữ, từ điển, hướng dẫn trợ giúp, ngôn ngữ trả lời của LLM), trang cvstart.org (không còn trang /uk/, hreflang hay mục sitemap), README.uk.md và CHANGELOG.uk.md cùng các liên kết bản dịch trong mọi README và CHANGELOG, và wiki. Dự án giờ có 18 ngôn ngữ.
+
+### Ghi chú
+- Trình duyệt đặt tiếng Ukraina hoặc lựa chọn `uk` đã lưu giờ mở bằng tiếng Anh. Các báo cáo hiện có dùng cách đánh số khối tiếng Ukraina (А–Ж, «Оцінка») vẫn được đọc đúng.
+- Cố ý KHÔNG thay đổi: các mục CHANGELOG cũ và cách xử lý quốc gia/địa điểm Vương quốc Anh (`UK`).
+
+
 ## [1.271.34] — 2026-12-06
 
 ### Đã sửa
@@ -312,7 +322,7 @@
 
 
 
-Bản dịch: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇺🇦 Українська](CHANGELOG.uk.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇱🇰 தமிழ்](CHANGELOG.ta.md)
+Bản dịch: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇱🇰 தமிழ்](CHANGELOG.ta.md)
 
 ---
 

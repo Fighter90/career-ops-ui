@@ -108,7 +108,7 @@ test('FIX-1: scoreStringToNum tolerates locale numeric forms', () => {
 });
 
 test('FIX-1: locale label table covers all 17 UI locales', () => {
-  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi'];
+  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi'];
   for (const l of LOCALES) {
     assert.ok(REPORT_LABELS[l], `REPORT_LABELS missing locale ${l}`);
     assert.ok(REPORT_LABELS[l].score?.length, `no score label for ${l}`);

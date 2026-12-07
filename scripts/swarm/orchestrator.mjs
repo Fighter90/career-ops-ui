@@ -39,7 +39,7 @@ const LOCALES = {
   'CHANGELOG.ko-KR.md': ['수정', '참고'], 'CHANGELOG.ja.md': ['修正', 'メモ'],
   'CHANGELOG.ru.md': ['Исправлено', 'Примечания'], 'CHANGELOG.zh-CN.md': ['修复', '备注'],
   'CHANGELOG.zh-TW.md': ['修復', '備註'], 'CHANGELOG.fr.md': ['Corrigé', 'Notes'],
-  'CHANGELOG.pl.md': ['Naprawiono', 'Uwagi'], 'CHANGELOG.uk.md': ['Виправлено', 'Примітки'],
+  'CHANGELOG.pl.md': ['Naprawiono', 'Uwagi'],
   'CHANGELOG.da.md': ['Rettet', 'Noter'], 'CHANGELOG.ar.md': ['أُصلح', 'ملاحظات'],
   'CHANGELOG.de.md': ['Behoben', 'Hinweise'], 'CHANGELOG.it.md': ['Corretto', 'Note'],
   'CHANGELOG.tr.md': ['Düzeltildi', 'Notlar'], 'CHANGELOG.hi.md': ['ठीक किया गया', 'नोट्स'],
@@ -1208,7 +1208,7 @@ async function main() {
         // with a stale EN lead before the manual sweeps caught up). oldVersion
         // is the version this bump moved away from; testsCount comes from the
         // gated tree.
-        log(`-- release manager: v${ver} (changelog ×19 + QA prompt)`);
+        log(`-- release manager: v${ver} (changelog ×18 + QA prompt)`);
         // Baselines: the no-blanket-version-sweep grader reds every release
         // commit whose SDD baselines still name the previous version (the
         // v1.271.9/v1.271.10 class). Bump CONVENTIONS from the gated tree's

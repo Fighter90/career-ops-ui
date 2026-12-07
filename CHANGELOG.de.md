@@ -3,6 +3,16 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.35] — 2026-12-07
+
+### Behoben
+- **Entfernt**: Die ukrainische Sprache (uk) ist aus dem gesamten Projekt entfernt — die App (Sprachumschalter, Wörterbuch, Hilfeleitfaden, Antwortsprache des LLM), die Landingpage cvstart.org (keine /uk/-Seiten, hreflang- oder Sitemap-Einträge), README.uk.md und CHANGELOG.uk.md samt Übersetzungslinks in jeder README und jedem CHANGELOG sowie das Wiki. Das Projekt unterstützt jetzt 18 Sprachen.
+
+### Hinweise
+- Ein auf Ukrainisch eingestellter Browser oder eine gespeicherte `uk`-Auswahl öffnet jetzt auf Englisch. Bestehende Berichte mit ukrainischer Blocknummerierung (А–Ж, «Оцінка») werden weiterhin korrekt gelesen.
+- Bewusst NICHT geändert: historische CHANGELOG-Einträge und die Behandlung des Landes/Standorts Vereinigtes Königreich (`UK`).
+
+
 ## [1.271.34] — 2026-12-06
 
 ### Behoben

@@ -34,7 +34,7 @@ REVIEW CHECKLIST (judge only what the diff touches)
    whatever else is right with the diff.
 4. Blast radius: anything outside the issue's scope? Security regressions (CSP, sanitizers,
    SSRF guards, rate limits) are automatic RETURN.
-5. Repo conventions: ESM `.mjs`, no inline event handlers, i18n keys in all 19 locales if a
+5. Repo conventions: ESM `.mjs`, no inline event handlers, i18n keys in all 18 locales if a
    user-visible string was added, CI-isolated tests.
 6. Honesty: does the summary claim things the diff does not do?
 

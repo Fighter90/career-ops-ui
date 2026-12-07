@@ -124,7 +124,7 @@ function gradeNoBlanketSweep() {
 function gradeLocaleFanout() {
   const t = 'locale-fanout-integrity';
   const v = currentVersion();
-  const locales = ['es','pt-BR','ko-KR','ja','ru','zh-CN','zh-TW','fr','pl','uk','da','ar','de','it','tr','hi'];
+  const locales = ['es','pt-BR','ko-KR','ja','ru','zh-CN','zh-TW','fr','pl','da','ar','de','it','tr','hi'];
   const bad = locales.filter((l) => {
     const f = join(ROOT, `CHANGELOG.${l}.md`);
     if (!existsSync(f)) return true;
@@ -197,7 +197,7 @@ function gradeNoPortRecorded() {
 function gradeEvaluateDeterminism() {
   const t = 'evaluate-determinism-gates';
   for (const [script, grader] of [
-    ['evals/evaluate-locale-parity/run.mjs', '1 JD × 19 locales → spread ≤ 0.5 (stub)'],
+    ['evals/evaluate-locale-parity/run.mjs', '1 JD × 18 locales → spread ≤ 0.5 (stub)'],
     ['evals/evaluate-repeatability/run.mjs', 'en/ru/de × 3 repeats → spread ≤ 0.2 (stub)'],
   ]) {
     try {

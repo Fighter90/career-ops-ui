@@ -29,15 +29,6 @@ const PAIRS = [
   ['ru', 'config.pfProofPoints'],
   ['ru', 'track.histFollowups'],
   ['ru', 'batch.dryRun'],
-  // uk — labels left in English
-  ['uk', 'top.doctor'],
-  ['uk', 'scan.boosted'],
-  ['uk', 'scan.boostedBy'],
-  ['uk', 'config.tabModes'],
-  ['uk', 'config.modesTargetRoles'],
-  ['uk', 'config.modesCompTargets'],
-  ['uk', 'config.pfExitStory'],
-  ['uk', 'track.histFollowups'],
   // es — labels left in English
   ['es', 'batch.dryRun'],
 ];
@@ -51,7 +42,7 @@ test('every listed (locale, key) pair carries a real translation, not the en str
     const v = DICT[key][lang];
     assert.ok(v, `${key} missing for ${lang}`);
     if (v === en) missing.push(`${lang}.${key} = "${v}" (byte-identical to en)`);
-    if (lang === 'ru' || lang === 'uk') {
+    if (lang === 'ru') {
       if (!CYRILLIC.test(v)) missing.push(`${lang}.${key} = "${v}" (no Cyrillic — still English)`);
     }
   }

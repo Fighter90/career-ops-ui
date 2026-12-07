@@ -549,7 +549,6 @@ window.__I18N_DICT_IT = {
   'scan.chip.dynamic': "Parole chiave",
   'scan.dryRun': "Prova a vuoto (nessuna scrittura)",
   'scan.companyLbl': "Azienda (opzionale)",
-  'scan.boosted': "potenziato",
   'batch-prompt.deprecated': "Questa route è deprecata. La pagina canonica di Valutazione batch è ora su #/batch (editor TSV + runner parallelo). Questo generatore di prompt legacy sarà rimosso nella v1.17.0.",
   'batch-prompt.goCanonical': "Apri #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",

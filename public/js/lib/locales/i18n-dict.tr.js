@@ -549,7 +549,6 @@ window.__I18N_DICT_TR = {
   'scan.chip.dynamic': "Anahtar kelimeler",
   'scan.dryRun': "Kuru çalıştırma (yazma yok)",
   'scan.companyLbl': "Şirket (isteğe bağlı)",
-  'scan.boosted': "artırıldı",
   'batch-prompt.deprecated': "Bu yol kullanımdan kaldırıldı. Kanonik Toplu değerlendirme sayfası artık #/batch adresindedir (TSV düzenleyici + paralel çalıştırıcı). Bu eski prompt oluşturucu v1.17.0'da kaldırılacaktır.",
   'batch-prompt.goCanonical': "#/batch'i aç",
   'batch.inputTitle': "batch/batch-input.tsv",

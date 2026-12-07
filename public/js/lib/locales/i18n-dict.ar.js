@@ -548,7 +548,6 @@ window.__I18N_DICT_AR = {
   'scan.chip.dynamic': "الكلمات المفتاحية",
   'scan.dryRun': "تشغيل جاف (بدون كتابة)",
   'scan.companyLbl': "الشركة (اختياري)",
-  'scan.boosted': "معزّز",
   'batch-prompt.deprecated': "هذا المسار مهمل. صفحة التقييم الدُفعي القانونية الآن في #/batch (محرر TSV + مشغّل متوازٍ). سيُزال منشئ الأوامر القديم هذا في v1.17.0.",
   'batch-prompt.goCanonical': "فتح #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",

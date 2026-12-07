@@ -26,7 +26,7 @@ const RENDER_MARKER = 'SCORING JSON (canonical';
 const BLOCKS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
 /** All 19 UI locales — the same canonical list the i18n gates use. */
-export const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+export const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
 
 /** The synthetic probe JD (≥50 chars — the /api/evaluate floor). */
 export const PROBE_JD = [

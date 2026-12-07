@@ -549,7 +549,6 @@ window.__I18N_DICT_ZH_CN = {
   'scan.chip.dynamic': "关键词",
   'scan.dryRun': "干运行 (不写入)",
   'scan.companyLbl': "公司 (可选)",
-  'scan.boosted': "提升",
   'batch-prompt.deprecated': "此路由已弃用。规范的 Batch evaluate 页面现在位于 #/batch (TSV 编辑器 + 并行运行器)。此旧版 prompt-builder 将在 v1.17.0 中移除。",
   'batch-prompt.goCanonical': "打开 #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",

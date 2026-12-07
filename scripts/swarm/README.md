@@ -47,7 +47,7 @@
 | **Tester** | **no LLM** | Deterministic gates `npm run test:ci`; a red run feeds its output tail back to the executor | — |
 | **Reviewer** | GLM, **fresh context** | Sees ONLY the diff and the issue (never the executor's reasoning). Verdict `VERDICT: ACCEPT` / `VERDICT: RETURN: notes`, plus a non-blocking `style:` list — see [the review contract](#the-review-contract) | `roles/reviewer.md` |
 | **Documenter** | GLM | The human story: changelog bullet + a Notes bullet with the deliberate non-goal + 3-sentence `STORY:` | `roles/documenter.md` |
-| **Release manager** | no LLM | PR → CI → squash-merge → `npm version patch` → changelog ×19 (label-stub entries) → QA-prompt rotation → tag → Release → publish → Pages → deploy → `ok=true` | orchestrator code |
+| **Release manager** | no LLM | PR → CI → squash-merge → `npm version patch` → changelog ×18 (label-stub entries) → QA-prompt rotation → tag → Release → publish → Pages → deploy → `ok=true` | orchestrator code |
 | **Prod tester** | no LLM | the prod settle wait, then `remote-qa.yml -f perf=true` (live via `SWARM_REMOTE_QA_LIVE=1`) — one retry on the 502 race → job verdicts + the attempt | orchestrator code |
 
 **All LLM roles run on one model, GLM-5.3** (owner directive). The review is independent
@@ -113,7 +113,7 @@ no review verdict at all. The rules since (`reviewVerdict` in `orchestrator.mjs`
 4. **Tester** — `npm run test:ci`; green → continue, red → the output tail goes back to the executor.
 5. **Review** — the reviewer judges the diff. `ACCEPT` → continue; `RETURN` → notes → the executor (max 3 rounds, then blocked). A reviewer killed by its clock is not a verdict: one retry with a doubled timeout, then `SWARM ERROR: review timeout` and the issue returns to Todo — see [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval).
 6. **Document** — the documenter writes the changelog bullets + `STORY:`.
-7. **Release** — PR → CI → squash → `npm version patch` → changelog ×19 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
+7. **Release** — PR → CI → squash → `npm version patch` → changelog ×18 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
 8. **Prod test** — the [prod settle wait](#prod-settle-wait-and-the-qa-retry), then `remote-qa.yml -f perf=true` → all job verdicts; a run that is red by the 502 / `Failed-to-fetch` race is retried once.
 9. **Done** — the clerk: Linear Done + an evidence comment (PR, version, runs, story). Branch deleted, then the [worktree hygiene](#worktree-hygiene-after-done) step removes what the pre-development left behind.
 
@@ -236,7 +236,7 @@ the worktree outlives a cycle, so the file present may be the previous task's
 
 ## Deliberate v1 simplifications
 
-- Changelog ×19 locales are **label-stubbed EN entries** (CI parity passes; translation
+- Changelog ×18 locales are **label-stubbed EN entries** (CI parity passes; translation
   remains a separate human step).
 - No worktree isolation inside the orchestrator — cycles are sequential, and parallelism is
   a follow-up. The isolation from the human's checkout is the driver's dedicated worktree
@@ -248,10 +248,10 @@ the worktree outlives a cycle, so the file present may be the previous task's
 The release phase is deterministic code in `orchestrator.mjs`, executed by the release
 manager after ACCEPT:
 
-- `npm version patch`, then CHANGELOG ×19 (the entry lands **below** each locale's
+- `npm version patch`, then CHANGELOG ×18 (the entry lands **below** each locale's
   preamble — the `changelogInsert` guard), QA prompt for the new version (the previous
   one moves to `qa/archive/superseded-prompts/`).
-- **README ×19 banner rotation** (`rotateReadmeRelease`): the 🆕 lead takes the new
+- **README ×18 banner rotation** (`rotateReadmeRelease`): the 🆕 lead takes the new
   version, the old lead is demoted into the trail line, the release/tests badges and the
   lead's trailing localized test count follow. The user directive «при каждом пуше
   актуализировать Readme» is also enforced out-of-band by

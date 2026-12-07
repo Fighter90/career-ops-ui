@@ -57,7 +57,6 @@ test('buildEvaluationPrompt: ko output uses localized role + readFiles', () => {
 const LOCALE_DIRECTIVE = {
   fr: /Respond in French \(locale: fr\)/,
   pl: /Respond in Polish \(locale: pl\)/,
-  uk: /Respond in Ukrainian \(locale: uk\)/,
   ar: /Respond in Arabic \(locale: ar\)/,
   da: /Respond in Danish \(locale: da\)/,
   hi: /Respond in Hindi \(locale: hi\)/,
@@ -65,12 +64,11 @@ const LOCALE_DIRECTIVE = {
 const ROLE_MARKER = {
   fr: /career-ops en mode project/,
   pl: /career-ops w trybie project/,
-  uk: /career-ops у режимі project/,
   ar: /career-ops في وضع project/,
   da: /career-ops i project-tilstand/,
   hi: /project मोड में career-ops/,
 };
-for (const lang of ['fr', 'pl', 'uk', 'ar', 'da', 'hi']) {
+for (const lang of ['fr', 'pl', 'ar', 'da', 'hi']) {
   test(`buildModePrompt: ${lang} gets a locale directive + localized role line`, () => {
     const p = buildModePrompt('TEMPLATE BODY', 'project', { company: 'Acme' }, lang);
     assert.match(p, LOCALE_DIRECTIVE[lang], `${lang} must emit its locale directive`);
@@ -105,10 +103,9 @@ test('buildModePrompt: artifact reminder is per-mode (contacto / project / train
   assert.match(buildModePrompt('X', 'training', {}, 'en'), /output ONLY the course\/certification evaluation/);
 });
 
-test('scaffold: fr/pl/uk/ar/da/hi readFiles are localized (not the English fallback)', () => {
+test('scaffold: fr/pl/ar/da/hi readFiles are localized (not the English fallback)', () => {
   assert.match(scaffold('readFiles', 'fr'), /Lisez/);
   assert.match(scaffold('readFiles', 'pl'), /przeczytaj/);
-  assert.match(scaffold('readFiles', 'uk'), /прочитай/);
   assert.match(scaffold('readFiles', 'ar'), /اقرأ/);
   assert.match(scaffold('readFiles', 'da'), /Læs/);
   assert.match(scaffold('readFiles', 'hi'), /फ़ाइलें/);

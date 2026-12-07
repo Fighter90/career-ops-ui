@@ -549,7 +549,6 @@ window.__I18N_DICT_KO = {
   'scan.chip.dynamic': "키워드",
   'scan.dryRun': "Dry run (기록 없음)",
   'scan.companyLbl': "회사 (선택사항)",
-  'scan.boosted': "부스트",
   'batch-prompt.deprecated': "이 경로는 더 이상 사용되지 않습니다. 표준 Batch evaluate 페이지는 이제 #/batch에 있습니다(TSV 편집기 + 병렬 실행기). 이 레거시 prompt-builder는 v1.17.0에서 제거됩니다.",
   'batch-prompt.goCanonical': "#/batch 열기",
   'batch.inputTitle': "batch/batch-input.tsv",

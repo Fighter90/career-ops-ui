@@ -548,7 +548,6 @@ window.__I18N_DICT_DA = {
   'scan.chip.dynamic': "Nøgleord",
   'scan.dryRun': "Tør kørsel (ingen skrivning)",
   'scan.companyLbl': "Virksomhed (valgfrit)",
-  'scan.boosted': "fremhævet",
   'batch-prompt.deprecated': "Denne rute er forældet. Den kanoniske Batch-vurderingsside findes nu på #/batch (TSV-editor + parallel runner). Denne ældre prompt-bygger fjernes i v1.17.0.",
   'batch-prompt.goCanonical': "Åbn #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",

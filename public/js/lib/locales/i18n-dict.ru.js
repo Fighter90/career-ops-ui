@@ -549,7 +549,6 @@ window.__I18N_DICT_RU = {
   'scan.chip.dynamic': "Ключевые слова",
   'scan.dryRun': "Dry run (без записи)",
   'scan.companyLbl': "Компания (опционально)",
-  'scan.boosted': "буст",
   'batch-prompt.deprecated': "Этот роут устарел. Канонический Batch evaluate теперь на #/batch (TSV редактор + параллельный раннер). Этот legacy prompt-builder будет удалён в v1.17.0.",
   'batch-prompt.goCanonical': "Открыть #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",
