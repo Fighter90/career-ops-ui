@@ -1,0 +1,514 @@
+<!DOCTYPE html><html lang="hi" dir="ltr" data-locale="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>चेंजलॉग · career-ops-ui · पृष्ठ 8</title><meta name="description" content="हर career-ops-ui रिलीज़, दस्तावेज़ीकृत: फ़ीचर्स, फ़िक्स, और मूल career-ops प्रोजेक्ट के साथ समानता नोट्स।"><link rel="canonical" href="https://cvstart.org/hi/changelog/8/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="चेंजलॉग · career-ops-ui · पृष्ठ 8"><meta property="og:description" content="हर career-ops-ui रिलीज़, दस्तावेज़ीकृत: फ़ीचर्स, फ़िक्स, और मूल career-ops प्रोजेक्ट के साथ समानता नोट्स।"><meta property="og:url" content="https://cvstart.org/hi/changelog/8/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="hi_IN"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="चेंजलॉग · career-ops-ui · पृष्ठ 8"><meta name="twitter:description" content="हर career-ops-ui रिलीज़, दस्तावेज़ीकृत: फ़ीचर्स, फ़िक्स, और मूल career-ops प्रोजेक्ट के साथ समानता नोट्स।"><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"चेंजलॉग · career-ops-ui · पृष्ठ 8","description":"हर career-ops-ui रिलीज़, दस्तावेज़ीकृत: फ़ीचर्स, फ़िक्स, और मूल career-ops प्रोजेक्ट के साथ समानता नोट्स।","inLanguage":"hi","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">सामग्री पर जाएं</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="यह पेज {lang} में भी उपलब्ध है" role="region" aria-label="भाषा बदलें"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">बदलें</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">बंद करें</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/hi/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/hi/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">यह कैसे काम करता है</a><a href="/hi/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">फ़ीचर्स</a><a href="/hi/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">स्क्रीनशॉट्स</a><a href="/hi/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">स्रोत</a><a href="/hi/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">तुलना करें</a><a href="/hi/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">कार्यप्रणाली</a><a href="/hi/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">सहायता</a><a href="/hi/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">सामान्य प्रश्न</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="भाषा बदलें"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇮🇳 हिन्दी</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="भाषा बदलें" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/hi/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">शुरू करें</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="मेनू खोलें"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/hi/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">यह कैसे काम करता है</a><a href="/hi/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">फ़ीचर्स</a><a href="/hi/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">स्क्रीनशॉट्स</a><a href="/hi/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">स्रोत</a><a href="/hi/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">तुलना करें</a><a href="/hi/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">कार्यप्रणाली</a><a href="/hi/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">सहायता</a><a href="/hi/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">सामान्य प्रश्न</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="भाषा बदलें"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇮🇳 हिन्दी</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="भाषा बदलें" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/hi/" class="hover:underline">होम</a><span class="mx-1.5 text-ink-faint">/</span><a href="/hi/changelog/" class="hover:underline">चेंजलॉग</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">पृष्ठ 8</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">चेंजलॉग</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.hi.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">हर उल्लेखनीय बदलाव, रिलीज़ दर रिलीज़। यही फ़ाइल रिपॉज़िटरी में मौजूद है और सभी 18 भाषाओं में अनूदित है।</p><div class="prose-help"><h2 id="11680--2026-08-13">[1.168.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (LOW, a11y) — चेकबॉक्स पंक्तियाँ अब WCAG 2.5.8 के 24×24 न्यूनतम लक्ष्य आकार को पूरा करती हैं (D-2)।</strong> <code>#/scan</code>, <code>#/config</code>, <code>#/evaluate</code> और <code>#/cv-studio</code> पर चेकबॉक्स/रेडियो लेबल ~22 px बैंड में थे।</p>
+<h3 id="ठीक-किया-गया">ठीक किया गया</h3>
+<ul>
+<li>सीमित नियम <code>label:has(&gt; input[type="checkbox"/"radio"]) { min-height: 24px }</code> ≥24 px बैंड की गारंटी देता है। केवल <code>min-height</code> — लेबल पहले से flex हैं, कुछ नहीं खिसकता; <code>.apply-checklist</code> (32 px) पहले से अनुरूप था।</li>
+</ul>
+<h3 id="टिप्पणियाँ">टिप्पणियाँ</h3>
+<ul>
+<li>केवल CSS; व्यवहार/JS/i18n/रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। <code>tests/checkbox-target-size.test.mjs</code> (+1)। सूट: <strong>2429</strong> (+1)।</li>
+</ul>
+<h2 id="11670--2026-08-13">[1.167.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (LOW, डिज़ाइन सिस्टम) — उठी हुई सतहें अब हेयरलाइन से अलग दिखती हैं (D-3)।</strong> <code>--panel-2</code> / <code>--surface-elev1</code> टोकन <code>--slate</code> में हल होते थे — वही मान जो हेयरलाइन <code>--line</code> / <code>--border</code> का है — बिना दृश्य पृथक्करण के।</p>
+<h3 id="ठीक-किया-गया-1">ठीक किया गया</h3>
+<ul>
+<li>एक समर्पित थीम-सजग टोकन <strong><code>--elev</code></strong> (लाइट <code>#eef1f6</code> / डार्क <code>#1e232e</code>, दोनों थीम में <code>--slate</code> से भिन्न) अब उठी सतहों को सहारा देता है; हेयरलाइन <code>--slate</code> पर रहती हैं। शेष निष्कर्ष (D-2, D-4, D-5, P4-ETA) <code>docs/UX-ROADMAP.md</code> में बैकलॉग।</li>
+</ul>
+<h3 id="टिप्पणियाँ-1">टिप्पणियाँ</h3>
+<ul>
+<li>केवल CSS टोकन; व्यवहार/JS/i18n/रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। <code>tests/elevation-token.test.mjs</code> (+2)। सूट: <strong>2428</strong> (+2)।</li>
+</ul>
+<h2 id="11660--2026-08-13">[1.166.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (LOW) — रूब्रिक शब्दावली अब कैनोनिकल डॉक्स से मेल खाती है।</strong> career-ops.org/docs “पाँच आयाम और एक समग्र वैश्विक स्कोर” बताता है, पर वेब UI, cvstart.org और विकी सभी “छह-आयामी रूब्रिक” कहते थे (5 + 1 = 6, पर शब्दावली भिन्न थी)।</p>
+<h3 id="ठीक-किया-गया-2">ठीक किया गया</h3>
+<ul>
+<li>डॉक्स की शब्दावली — <strong>“पाँच आयाम और एक समग्र वैश्विक स्कोर”</strong> — README ×17, cvstart.org साइट ×17, हेल्प गाइड ×17, <code>docs/career-ops-canonical.md</code> और विकी (Home ×17 + Features) में एकसमान अपनाई गई।</li>
+</ul>
+<h3 id="टिप्पणियाँ-2">टिप्पणियाँ</h3>
+<ul>
+<li>केवल docs/मार्केटिंग; कोड/i18n कुंजी/रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। <code>tests/rubric-terminology.test.mjs</code> (+2)। सूट: <strong>2426</strong> (+2)।</li>
+</ul>
+<h2 id="11650--2026-08-13">[1.165.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (LOW) — “Two-pager” शब्द अब हर लोकेल के भीतर संगत है।</strong> अरबी में साइडबार लैटिन “Two-pager” दिखाता था जबकि <code>&lt;h1&gt;</code> पूरी तरह स्थानीयकृत था — अन्यथा मिरर की गई RTL नेविगेशन में एकमात्र लैटिन स्ट्रिंग।</p>
+<h3 id="ठीक-किया-गया-3">ठीक किया गया</h3>
+<ul>
+<li><strong>निर्णय लागू:</strong> प्रति लोकेल, <code>nav.twoPager</code> और <code>twoPager.title</code> शब्द पर सहमत हैं (दोनों लैटिन या दोनों स्थानीयकृत)। केवल अरबी बँटी थी; उसका नेव लेबल अब स्थानीयकृत (“الصفحتان”) है। कोई लोकेल दोबारा उन्हें बाँटे तो नया कैनरी विफल होता है।</li>
+</ul>
+<h3 id="टिप्पणियाँ-3">टिप्पणियाँ</h3>
+<ul>
+<li>केवल पाठ; रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। 1 i18n मान बदला (ar); कोई नई कुंजी नहीं (स्नैपशॉट 1219)। <code>tests/two-pager-term-consistency.test.mjs</code> (+2)। सूट: <strong>2424</strong> (+2)।</li>
+</ul>
+<h2 id="11640--2026-08-13">[1.164.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (LOW) — शीर्ष-बार खोज प्लेसहोल्डर अब किसी भी लोकेल में ओवरफ़्लो नहीं होता।</strong> सर्चबार सिकुड़ने पर “Find a company, role or URL…” कट जाता था; “…or URL” वाला हिस्सा कभी नहीं दिखता था।</p>
+<h3 id="ठीक-किया-गया-4">ठीक किया गया</h3>
+<ul>
+<li><code>top.search</code> (×17) अब छोटा <strong>“खोजें या URL चिपकाएँ”</strong> (हर लोकेल में ≤24 अक्षर) है, संकरी बार में भी समाता है और URL संकेत बनाए रखता है। <code>index.html</code> फ़ॉलबैक मेल खाता है; <code>aria-label</code> पूरा विवरण रखता है।</li>
+</ul>
+<h3 id="टिप्पणियाँ-4">टिप्पणियाँ</h3>
+<ul>
+<li>केवल पाठ; रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। एक मौजूदा i18n कुंजी ×17 पुनर्लिखित (कोई नई नहीं; स्नैपशॉट 1219)। <code>tests/search-placeholder-fit.test.mjs</code> (+2)। सूट: <strong>2422</strong> (+2)।</li>
+</ul>
+<h2 id="11630--2026-08-13">[1.163.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (LOW) — इन-ऐप “डॉक्स से पूछें” सहायक अब रिपोर्ट को PDF में निर्यात करना कवर करता है।</strong> <code>#/reports/:slug</code> पर काम करने वाला 📄 Generate PDF नियंत्रण होने के बावजूद यह उत्तर देता था कि गाइड इसे कवर नहीं करता।</p>
+<h3 id="ठीक-किया-गया-5">ठीक किया गया</h3>
+<ul>
+<li><strong>सभी 17 हेल्प बंडलों</strong> में §10 Reports के अंतर्गत <strong>“रिपोर्ट को PDF में निर्यात करें”</strong> H3 जोड़ा गया (बटन कहाँ है, फ़ाइल <code>output/*.pdf</code> में जाती है, Playwright चाहिए, भेजने से पहले समीक्षा)। सहायक की पुनर्प्राप्ति अब Reports अनुभाग दिखाती है।</li>
+</ul>
+<h3 id="टिप्पणियाँ-5">टिप्पणियाँ</h3>
+<ul>
+<li>केवल docs/हेल्प; कोड/रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। हेल्प गेट <strong>112 → 113 H3</strong> (31 H2 अपरिवर्तित)। <code>tests/help-reports-pdf-section.test.mjs</code> (+2)। सूट: <strong>2420</strong> (+2)।</li>
+</ul>
+<h2 id="11620--2026-08-13">[1.162.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (MEDIUM) — मदद “?” अब ≥24×24 पॉइंटर लक्ष्य है (WCAG 2.5.8)।</strong> <code>.help-hint</code> हर शीर्षक पर <code>padding:0</code> के साथ 18×18 px था, न्यूनतम से कम।</p>
+<h3 id="ठीक-किया-गया-6">ठीक किया गया</h3>
+<ul>
+<li><code>.help-hint</code> बॉक्स अब <strong>24×24</strong> (मापने योग्य लक्ष्य) है जबकि <strong>दृश्य वलय 18px बना रहता है</strong> — केंद्रित <code>::before</code> से खींचा जाता है, इसलिए ग्लिफ़ और <code>&lt;h1&gt;</code> बेसलाइन अपरिवर्तित। hover/सक्रिय/फोकस स्थितियाँ वलय के साथ चलती हैं; मार्जिन 6→3px अंतर बनाए रखता है।</li>
+</ul>
+<h3 id="टिप्पणियाँ-6">टिप्पणियाँ</h3>
+<ul>
+<li>केवल CSS; JS/i18n/रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। <code>tests/help-hint-target-size.test.mjs</code> (+2)। सूट: <strong>2418</strong> (+2)।</li>
+</ul>
+<h2 id="11610--2026-08-13">[1.161.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (MEDIUM) — <code>#/reports</code> खाली जगह के बजाय “स्कोर नहीं मिला” चिप दिखाता है।</strong> v1.159.0 के लोकेल-सजग पार्सर के बाद भी जिस रिपोर्ट का स्कोर पार्स नहीं होता, वह खाली क्षेत्र दिखाती थी — विफलता से अप्रभेद्य।</p>
+<h3 id="ठीक-किया-गया-7">ठीक किया गया</h3>
+<ul>
+<li>स्कोर सेल अब शाखा करता है: स्कोर हो → टोन पिल; न हो → धीमा <strong><code>.score-muted</code></strong> चिप (“स्कोर नहीं मिला”, ×17) और “रिपोर्ट खोलें…” संकेत। कार्ड कीबोर्ड-संचालित <code>role="link"</code> बना रहता है और तिथि दिखती है।</li>
+<li>मौजूदा तटस्थ टोकन पुनः उपयोग; कोई नया रंग नहीं।</li>
+</ul>
+<h3 id="टिप्पणियाँ-7">टिप्पणियाँ</h3>
+<ul>
+<li>केवल क्लाइंट; रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। +2 i18n कुंजियाँ ×17 (स्नैपशॉट 1217 → 1219)। सूट: <strong>2416</strong> (+3)।</li>
+</ul>
+<h2 id="11600--2026-08-13">[1.160.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (HIGH) — प्रदाता संबंधी पाठ अब 7-प्रदाता वादे का खंडन नहीं करता।</strong> <code>#/config</code> कहता था कि लाइव मूल्यांकन “आपकी Anthropic या Gemini कुंजी का उपयोग करता है” और OpenAI कुंजी “वेब UI द्वारा उपयोग नहीं होती”; डैशबोर्ड “Anthropic-first scoring” दिखाता था — 7-प्रदाता कैस्केड (v1.157.0) के बाद से गलत।</p>
+<h3 id="ठीक-किया-गया-8">ठीक किया गया</h3>
+<ul>
+<li><code>config.providerModelNote</code> (×17): अब बताता है कि ⚡ लाइव मूल्यांकन आपकी सात कुंजियों (Anthropic · Gemini · OpenAI · Qwen · OpenRouter · GitHub Models · Hermes) में से किसी एक के साथ हेडलेस चलता है, स्वतः क्रमबद्ध और फ़ॉलबैक सहित। गलत OpenAI वाक्य हटाया गया।</li>
+<li><code>dash.quick.evaluateSub</code> (×17): प्रदाता-तटस्थ (“0–5 फ़िट स्कोर”)। <code>Keys: N / 5</code> → <code>N / 7</code>।</li>
+</ul>
+<h3 id="टिप्पणियाँ-8">टिप्पणियाँ</h3>
+<ul>
+<li>केवल पाठ; रूट/CSP/SSRF/लेखन में कोई बदलाव नहीं। कोई नई i18n कुंजी नहीं (स्नैपशॉट 1217)। सूट: <strong>2413</strong> (+3)।</li>
+</ul>
+<h2 id="11590--2026-08-13">[1.159.0] — 2026-08-13</h2>
+<p><strong>ठीक किया गया (HIGH) — रिपोर्ट मेटाडेटा अब भाषा से बंधा नहीं है।</strong> अंग्रेज़ी के अलावा किसी लोकेल में बनी रिपोर्टें <code>#/reports</code> पर खाली मेटाडेटा पट्टी दिखाती थीं, क्योंकि <code>parseReportHeader</code> केवल अंग्रेज़ी बोल्ड लेबल पहचानता था।</p>
+<h3 id="ठीक-किया-गया-9">ठीक किया गया</h3>
+<ul>
+<li><code>parseReportHeader</code> अब भाषा-अपरिवर्तनीय <code>## Machine Summary</code> YAML ब्लॉक (<code>score:</code> / <code>legitimacy:</code> / <code>date:</code> — वही स्रोत जिसे <code>auto-pipeline</code> पहले से पढ़ता है) पार्स करता है। प्राथमिकता: अंग्रेज़ी लेबल → Machine Summary → स्थानीय लेबल (<code>REPORT_LABELS</code>, 17 लोकेल)। अंग्रेज़ी रिपोर्टें बाइट-दर-बाइट समान रहती हैं।</li>
+<li>सहनशील संख्या पार्सिंग (<code>1.5/5</code>, <code>1,5/5</code>, <code>1.5 из 5</code>, <code>4.5 out of 5</code>); मुख्य भाग में तिथि न हो तो फ़ाइल mtime पर लौटता है।</li>
+</ul>
+<h3 id="टिप्पणियाँ-9">टिप्पणियाँ</h3>
+<ul>
+<li>केवल पठन/पार्सिंग; रूट, CSP, SSRF या पैरेंट-लेखन में कोई बदलाव नहीं। कोई नई i18n कुंजी नहीं। सूट: <strong>2410</strong> (+8)।</li>
+</ul>
+<h2 id="11580--2026-08-12">[1.158.0] — 2026-08-12</h2>
+<p><strong>ठीक किया गया — दो कॉस्मेटिक प्रदर्शन बग (टैब शीर्षक में लीक हुआ «?» और लैंडिंग पर गलत प्रदाता संख्या)।</strong> केवल प्रदर्शन; व्यवहार, सुरक्षा या डेटा-प्रवाह में कोई बदलाव नहीं।</p>
+<h3 id="ठीक-किया-गया-10">ठीक किया गया</h3>
+<ul>
+<li>HelpHint का «?» अब <code>document.title</code> में लीक नहीं होता। राउटर कच्चे <code>h1.textContent</code> से टैब शीर्षक बनाता था, इसलिए टैब «Vacancy search» के बजाय «Vacancy search?» दिखाता था। अब <code>router.js::focusNewView</code> शीर्षक को क्लोन करता है, <code>.help-hint</code> हटाता है, फिर टेक्स्ट पढ़ता है; दृश्यमान «?» अछूता रहता है।</li>
+<li>cvstart.org «7» के बजाय «17 AI providers» दिखा रहा था। <code>Features.astro</code> का <code>sub()</code> हेल्पर प्रति-कार्ड प्रतिस्थापन से पहले हर <code>{n}</code> को भाषा-संख्या (17) से बदल देता था; अब <code>{n}</code> प्रति-कार्ड हल होता है (प्रदाता → 7, भाषाएँ → 17)।</li>
+</ul>
+<h3 id="टिप्पणियाँ-10">टिप्पणियाँ</h3>
+<ul>
+<li>सर्वर, रूट, CSP, SSRF या i18n कुंजी में कोई बदलाव नहीं; <code>facts.json</code> की संरचना अपरिवर्तित। सूट: <strong>2402</strong> परीक्षण (+1)।</li>
+</ul>
+<h2 id="11570--2026-08-12">[1.157.0] — 2026-08-12</h2>
+<p><strong>ठीक किया गया — लाइव इवैल्स अब केवल Anthropic/Gemini नहीं, बल्कि किसी भी कॉन्फ़िगर किए प्रदाता पर चलते हैं।</strong> केवल <code>OPENROUTER_API_KEY</code> सेट करने वाला उपयोगकर्ता गलती से मैनुअल मोड में बाध्य हो जाता था।</p>
+<h3 id="ठीक-किया-गया-11">ठीक किया गया</h3>
+<ul>
+<li><strong>मूल कारण:</strong> बिना कुंजी वाला <code>LLM_PROVIDER</code> पिन (जैसे <code>init</code> से <code>LLM_PROVIDER=claude</code>) मृत-अंत तक पहुँचता था; अब यह कॉन्फ़िगर किए प्रदाताओं के बीच auto क्रम पर वापस चला जाता है (<code>selectActiveProvider</code> + दोनों डिस्पैच कैस्केड में)।</li>
+<li>क्लाइंट गेटिंग (<code>#/deep</code> + mode-page व्यू) अब पुराने Anthropic/Gemini प्रोब के बजाय <code>window.ProviderStatus</code> (<code>/api/status/providers</code>, सभी 7) उपयोग करता है; पुनर्लिखित टेक्स्ट (deep/eval × 17) + डैशबोर्ड «लाइव इवैल्स» बैज + <code>config.llmProviderHint</code>।</li>
+</ul>
+<h3 id="टिप्पणियाँ-11">टिप्पणियाँ</h3>
+<ul>
+<li>कोई सुरक्षा बदलाव नहीं। सूट: <strong>2401</strong> परीक्षण (+5)।</li>
+</ul>
+<h2 id="11560--2026-08-12">[1.156.0] — 2026-08-12</h2>
+<p><strong>रिफैक्टर — <code>scan.js</code> को आकार सीमा के नीचे विभाजित करें (P-16) + एक CodeQL फ़िक्स।</strong> <code>scan.js</code> <strong>906 पंक्तियों</strong> का था; व्यवहार-संरक्षी दो फ़ैक्टरियाँ निकालकर <strong>648</strong> पर लाया गया। P-15/P-16 व्यू-विभाजन जोड़ी पूर्ण।</p>
+<h3 id="बदला-गया">बदला गया</h3>
+<ul>
+<li>नए <code>scan/runner.js</code> (स्कैन निष्पादन इंजन) और <code>scan/filters.js</code> (फ़िल्टर स्टेट मशीन) <code>ctx</code>/<code>refs</code> बैग के माध्यम से; <code>scan.js</code> दोनों को जोड़ता है।</li>
+</ul>
+<h3 id="ठीक-किया-गया-12">ठीक किया गया</h3>
+<ul>
+<li>CodeQL <code>js/useless-assignment-to-local</code> (#428) <code>config/tab-controller.js</code> में: <code>let n = i;</code> → <code>let n;</code>।</li>
+</ul>
+<h3 id="टिप्पणियाँ-12">टिप्पणियाँ</h3>
+<ul>
+<li>शुद्ध रिफैक्टर, व्यवहार में बदलाव नहीं; स्रोत पढ़ने वाले 4 परीक्षण पुनः-निर्देशित। दोनों बड़े व्यू अब 800 से नीचे (P-15/P-16 पूर्ण)। सूट: <strong>2396</strong> परीक्षण।</li>
+</ul>
+<h2 id="11550--2026-08-12">[1.155.0] — 2026-08-12</h2>
+<p><strong>रिफैक्टर — <code>config.js</code> को आकार सीमा के नीचे विभाजित करें (P-15).</strong> <code>config.js</code> <strong>1030 पंक्तियों</strong> का था (800 सीमा से ऊपर); व्यवहार-संरक्षी दो मॉड्यूल निकाले गए, इसे <strong>783</strong> पर लाया गया।</p>
+<h3 id="बदला-गया-1">बदला गया</h3>
+<ul>
+<li>नए <code>config/field-specs.js</code> (फ़ील्ड डेटा + मॉडल सूचियाँ) और <code>config/tab-controller.js</code> (टैब-बार फ़ैक्टरी); <code>config.js</code> इन्हें संदर्भित करता है, रेंडर लॉजिक अपरिवर्तित।</li>
+</ul>
+<h3 id="टिप्पणियाँ-13">टिप्पणियाँ</h3>
+<ul>
+<li>शुद्ध रिफैक्टर, व्यवहार में बदलाव नहीं; स्रोत पढ़ने वाले 6 परीक्षण पुनः-निर्देशित किए गए। <code>scan.js</code> (906) यथावत (पहले ही आंशिक रूप से विभाजित; कोर बहुत युग्मित, स्वच्छ यांत्रिक विभाजन कठिन)। सूट: <strong>2396</strong> परीक्षण।</li>
+</ul>
+<h2 id="11540--2026-08-12">[1.154.0] — 2026-08-12</h2>
+<p><strong>नई गाइड — “पूरे स्टैक को क्लाउड में चलाएँ।”</strong> career-ops के पास अपनी क्लाउड/सर्वर कहानी नहीं है, इसलिए एक जोड़ी गई: पैरेंट <strong>career-ops</strong> पाइपलाइन, इस <strong>career-ops-ui</strong> व्यूअर और AI <strong>इंजन</strong> (Claude Code के माध्यम से <strong>Claude सदस्यता</strong>, स्थानीय <strong>Hermes</strong>, या API कुंजियाँ) को एक छोटे हमेशा-चालू सर्वर पर रखने की चरण-दर-चरण विधि। 17 भाषाओं में <strong>सहायता §31</strong>, एक README अनुभाग और एक wiki पृष्ठ के रूप में।</p>
+<h3 id="जोड़ा-गया">जोड़ा गया</h3>
+<ul>
+<li><strong>सहायता §31 “पूरे स्टैक को क्लाउड में चलाएँ”</strong> (× 17) — तीन भाग, प्रावधान + इंस्टॉल, इंजन चुनें, सुरक्षित रूप से प्रकट करें (HTTPS रिवर्स प्रॉक्सी + प्रमाणीकरण + CSP/SSRF/XSS/कोई-रहस्य-नहीं अपरिवर्तनीयताएँ)। सहायता बंडल <strong>31 H2 / 112 H3</strong> तक बढ़ता है।</li>
+<li><strong>README</strong> — “पूरे स्टैक को क्लाउड में चलाएँ” अनुभाग (× 17) + wiki में <strong>Cloud-Deployment</strong> पृष्ठ।</li>
+</ul>
+<h3 id="टिप्पणियाँ-14">टिप्पणियाँ</h3>
+<ul>
+<li><strong>केवल दस्तावेज़</strong> — कोई रूट, सर्वर या क्लाइंट बदलाव नहीं; कोई नई i18n कुंजी नहीं। 4 सहायता परीक्षण 31 H2 / 112 H3 अनुबंध पर जाते हैं। सूट: <strong>2396</strong> परीक्षण (अपरिवर्तित)।</li>
+</ul>
+<h2 id="11530--2026-08-12">[1.153.0] — 2026-08-12</h2>
+<p><strong>Jobvite स्कैनर सार्वजनिक XML फ़ीड पर स्थानांतरित (पैरेंट-सिंक).</strong> पैरेंट ने Jobvite JSON API सेवानिवृत्त कर दी (अब शून्य नौकरियाँ लौटाती है); web-ui का source उसी मृत एंडपॉइंट का उपयोग करता था, इसलिए कोई भी ट्रैक की गई Jobvite कंपनी चुपचाप खाली स्कैन होती थी। पैरेंट फ़िक्स (<code>#2623</code>) को पोर्ट किया: source अब <code>companyEId</code> से कुंजीबद्ध सार्वजनिक प्रति-टेनेंट <strong>XML फ़ीड</strong> पढ़ता है।</p>
+<h3 id="ठीक-किया-गया-13">ठीक किया गया</h3>
+<ul>
+<li>source सेवानिवृत्त JSON API कॉल करके शून्य नौकरियाँ लौटाता था; अब यह <code>https://app.jobvite.com/CompanyJobs/Xml.aspx?c={companyEId}</code> कॉल करता है और XML <code>&lt;result&gt;&lt;job&gt;…</code> पार्स करता है (CDATA + एंटिटी, <code>apply-url</code> से पहले <code>detail-url</code>)।</li>
+</ul>
+<h3 id="बदला-गया-2">बदला गया</h3>
+<ul>
+<li><code>companyEId</code> समाधान: (1) पोर्टल पर <code>company_eid:</code>, (2) स्पष्ट <code>api:</code> का <code>c=</code> पैरामीटर, (3) बोर्ड-पेज डिस्कवरी। <code>fetchText</code> (<code>http-json.mjs</code>) non-ok त्रुटि पर <code>.location</code>/<code>.retryAfter</code> संलग्न करता है (केवल-पढ़ने, पश्च-संगत)।</li>
+</ul>
+<h3 id="टिप्पणियाँ-15">टिप्पणियाँ</h3>
+<ul>
+<li><strong>सुरक्षा</strong> — दो होस्ट (<code>jobs.jobvite.com</code>, <code>app.jobvite.com</code>) प्रत्येक अनुरोध से पहले <code>assertJobviteUrl</code> द्वारा पिन: केवल https, सख्त allowlist, <strong>कोई रीडायरेक्ट नहीं अनुसरण किया जाता</strong>। <code>companyEId</code> केवल एक <code>?c=</code> मान है; source संख्या अपरिवर्तित।</li>
+<li>सूट: <strong>2396</strong> परीक्षण (+4)।</li>
+</ul>
+<h2 id="11520--2026-08-12">[1.152.0] — 2026-08-12</h2>
+<p><strong>Hermes प्रदाता — वायरिंग पूर्ण + दस्तावेज़ अद्यतन.</strong> v1.151.0 के Hermes एकीकरण की कोड समीक्षा में दो वास्तविक कमियाँ और चार पूर्णता-आइटम मिले; सभी यहाँ ठीक किए गए, और पूरे ऐप की LLM प्रदाता सूची सभी दस्तावेज़-सतहों और 17 भाषाओं में पूरे सात तक लाई गई।</p>
+<h3 id="ठीक-किया-गया-14">ठीक किया गया</h3>
+<ul>
+<li><strong><code>#/config</code> Hermes को बाध्य नहीं कर सका</strong> — <code>LLM_PROVIDER</code> ड्रॉपडाउन केवल छह प्रदाता दिखाता था, इसलिए <code>HERMES_API_KEY</code> सेट तो हो सकती थी पर UI से Hermes बाध्य नहीं। अब <code>hermes</code> 8वाँ विकल्प है, और एक नया समानता-परीक्षण ड्रॉपडाउन को <code>LLM_PROVIDERS</code> से फिर भटकने नहीं देता।</li>
+<li><strong>छोटी सेल्फ-होस्टेड कुंजियाँ चुपचाप अस्वीकृत होती थीं</strong> — <code>isUsableKey</code> की 20-अक्षर सीमा क्लाउड कुंजियों के लिए थी; <code>hasHermesKey</code> अब शिथिल 8-अक्षर सीमा उपयोग करता है (Hermes दस्तावेज़ का उदाहरण 19 अक्षर का है)।</li>
+</ul>
+<h3 id="बदला-गया-3">बदला गया</h3>
+<ul>
+<li>प्रदाता सूची को README (× 17), इन-ऐप सहायता (× 17), <code>config.llmProviderHint</code> शब्दकोश (× 17) और <code>docs/sdd</code> में पूरे सात तक सामान्यीकृत किया गया; <code>hermesChatUrl</code> बिना पथ वाले होस्ट को पूरा करता है; मैनुअल फ़ॉलबैक टेक्स्ट Hermes का नाम लेता है।</li>
+</ul>
+<h3 id="टिप्पणियाँ-16">टिप्पणियाँ</h3>
+<ul>
+<li><strong>सुरक्षा अपरिवर्तित</strong> — कोई नया रूट या SSRF/CSP बदलाव नहीं; health/doctor को एक <code>HERMES_API_KEY</code> पंक्ति मिलती है।</li>
+<li>सूट: <strong>2392</strong> परीक्षण (+2)।</li>
+</ul>
+<h2 id="11510--2026-08-12">[1.151.0] — 2026-08-12</h2>
+<p><strong>Hermes अब एक जुड़ा हुआ LLM प्रोवाइडर है (Phase 5)</strong> — Phase 5 स्कोपिंग ने पुष्टि की कि Nous Research का Hermes एक <strong>OpenAI-संगत API Server</strong> (<code>hermes gateway</code> → <code>POST /v1/chat/completions</code>) देता है, इसलिए career-ops-ui अब OpenAI/Qwen की तरह ही स्थानीय Hermes के माध्यम से लाइव मूल्यांकन चलाता है। <strong>App settings</strong> में <code>HERMES_API_KEY</code> सेट करें और यह auto क्रम में शामिल हो जाता है (अंतिम)। रोडमैप का अंतिम खुला बिंदु — <strong>Phase 5, Shape A</strong> — पूरा करता है।</p>
+<h3 id="जोड़ा-गया-1">जोड़ा गया</h3>
+<ul>
+<li><strong>Hermes LLM प्रोवाइडर (Shape A)</strong> — साझा <code>runOpenAICompatible</code> क्लाइंट पर <code>runHermes</code> (<code>server/lib/openai.mjs</code>), <strong>दोनों</strong> कैस्केड (<code>llm-dispatch.mjs</code> + <code>routes/llm.mjs</code>) में, auto क्रम की पूँछ में + <code>LLM_PROVIDER=hermes</code> पिन, <code>/api/status/providers</code>, और <code>llm-pricing.mjs</code>। यह Bearer auth के साथ एक कॉन्फ़िगर-योग्य स्थानीय base URL (डिफ़ॉल्ट <code>http://127.0.0.1:8642/v1</code>) तक पहुँचता है — यह एक कॉन्फ़िगर किया गया प्रोवाइडर endpoint है (OpenRouter/Qwen की तरह), उपयोगकर्ता द्वारा दिया गया जॉब URL नहीं, इसलिए यह SSRF गार्ड से नहीं गुज़रता।</li>
+<li><strong><code>#/config</code> फ़ील्ड</strong> — <code>HERMES_API_KEY</code> (गुप्त) + <code>HERMES_BASE_URL</code> + <code>HERMES_MODEL</code> (डिफ़ॉल्ट <code>hermes-agent</code>), 6 नई i18n कुंजियाँ × <strong>17 भाषाएँ</strong> (स्नैपशॉट 1208 → 1214)।</li>
+</ul>
+<h3 id="बदला-गया-4">बदला गया</h3>
+<ul>
+<li>स्कोपिंग स्पाइक हल हुआ: <code>docs/integrations/HERMES.md</code>, इन-ऐप सहायता §30 (× 17), README टीज़र (× 14), <code>hermes-bridge</code> स्किल, और रोडमैप “योजनाबद्ध / अभी तक न जुड़ा” से <strong>जुड़ा हुआ (Shape A)</strong> में बदलते हैं। Shape B (एक कस्टम एजेंट-रनटाइम relay) की ज़रूरत नहीं पड़ी।</li>
+</ul>
+<h3 id="टिप्पणियाँ-17">टिप्पणियाँ</h3>
+<ul>
+<li><strong>सुरक्षा:</strong> प्रोवाइडर fetch एक कॉन्फ़िगर किया गया endpoint है, अन्य OpenAI-संगत प्रोवाइडरों की तरह ही श्रेणी — कोई नई SSRF सतह नहीं, कोई CSP/सैनिटाइज़र बदलाव नहीं। <code>HERMES_API_KEY</code> एक <code>SECRET_KEY</code> है (कभी प्रदर्शित नहीं)।</li>
+<li>परीक्षण (CI-पृथक, स्टब ट्रांसपोर्ट): <code>tests/hermes-provider.test.mjs</code> (+5); v1.146.0 का “कोई Hermes शाखा नहीं” कैनरी इसे जुड़ा हुआ बताने के लिए <strong>उलटा</strong> किया गया; प्रोवाइडर-सतह परीक्षण 7-प्रोवाइडर क्रम में अपडेट।</li>
+<li>सूट: <strong>2390</strong> परीक्षण (+5)।</li>
+</ul>
+<h2 id="11500--2026-08-12">[1.150.0] — 2026-08-12</h2>
+<p><strong>एकसमान खाली अवस्थाएँ (Phase 4 निखार)</strong> — हर “अभी कुछ नहीं” पैनल अब एकमात्र साझा <code>.empty</code> स्टाइल से रेंडर होता है, बजाय इसके कि कुछ व्यू जादुई <code>40px</code> के साथ इनलाइन रूप-रंग दोबारा घोषित करें। एक छोटा दृश्य-संगति सुधार; <code>#/activity</code>, <code>#/cv-studio</code>, <code>#/stats</code> और <code>#/usage</code> की खाली अवस्थाएँ अब बाकी सबसे मेल खाती हैं (टोकनयुक्त 48px पैडिंग + धराशायी बॉर्डर)।</p>
+<h3 id="बदला-गया-5">बदला गया</h3>
+<ul>
+<li><strong><code>#/activity</code>, <code>#/cv-studio</code>, <code>#/stats</code>, <code>#/usage</code></strong> ने खाली पैनलों पर अपना इनलाइन <code>style: { padding: '40px', textAlign: 'center', color: 'var(--foggy)' }</code> हटाया — तीनों गुण पहले से ही साझा <code>.empty</code> क्लास देती है (<code>--space-7</code> = 48px, केंद्रित, धुँधला, धराशायी बॉर्डर)। इसलिए ये चारों बाकी ~25 <code>.empty</code> पैनलों के समान रेंडर होते हैं।</li>
+<li>प्रति-व्यू वैध ओवरराइड (<code>#/dashboard</code> <code>width:100%</code>, <code>#/pipeline</code> <code>border:none</code>) अछूते हैं — केवल विशुद्ध अनावश्यक पुनर्घोषणाएँ हटाई गईं।</li>
+</ul>
+<h3 id="टिप्पणियाँ-18">टिप्पणियाँ</h3>
+<ul>
+<li><strong>केवल क्लाइंट CSS-उपयोग की सफ़ाई</strong> — कोई रूट, सर्वर, i18n कुंजी या CSS नियम बदलाव नहीं (<code>.empty</code> क्लास स्वयं अपरिवर्तित); डिक्शनरी स्नैपशॉट 1208। ब्राउज़र में सत्यापित (<code>#/usage</code> का खाली पैनल 48px पैडिंग + धराशायी बॉर्डर गणना करता है, 0 कंसोल त्रुटियाँ)।</li>
+<li>नया कैनरी <code>tests/empty-state-consistency.test.mjs</code> <code>.empty</code> को एकमात्र सत्य-स्रोत बनाए रखता है। Phase 5 (Hermes प्रोवाइडर) अवरुद्ध बनी हुई है।</li>
+<li>सूट: <strong>2385</strong> परीक्षण (+2: <code>tests/empty-state-consistency.test.mjs</code>)।</li>
+</ul>
+<h2 id="11490--2026-08-12">[1.149.0] — 2026-08-12</h2>
+<p><strong>पोर्टल्स सेटिंग्स में ले जाए गए (Phase 4)</strong> — <code>#/portals</code> अब <em>Sourcing</em> के नीचे नहीं, बल्कि <em>ऐप सेटिंग्स</em> के पास <strong>Setup</strong> नेविगेशन समूह में है। v1.144.0 से यह एक सेटिंग सतह है (ट्रैक की गई कंपनियाँ सक्षम/अक्षम करना + ATS हेल्थ जाँच), sourcing क्रिया नहीं — इसलिए इसका सही स्थान यही है। केवल नेविगेशन बदलाव; पेज और उसका रूट अपरिवर्तित।</p>
+<h3 id="बदला-गया-6">बदला गया</h3>
+<ul>
+<li><strong><code>#/portals</code> नेविगेशन आइटम → Setup समूह</strong> (<code>public/index.html</code> में), <em>ऐप सेटिंग्स</em> के ठीक बाद रखा गया। <em>Sourcing</em> समूह से हटाया गया (जो Scan / Pipeline / Auto-pipeline / वित्त-पोषित कंपनियाँ रखता है)। <code>#/portals</code> रूट, व्यू और <code>nav.portals</code> लेबल अपरिवर्तित — केवल साइडबार स्थिति बदली।</li>
+</ul>
+<h3 id="टिप्पणियाँ-19">टिप्पणियाँ</h3>
+<ul>
+<li><strong>केवल नेविगेशन मार्कअप</strong> — कोई रूट, व्यू, i18n कुंजी या सर्वर बदलाव नहीं। ब्राउज़र में सत्यापित (0 कंसोल त्रुटियाँ); <code>tests/portals-nav-placement.test.mjs</code> द्वारा सुरक्षित।</li>
+<li>सूट: <strong>2383</strong> परीक्षण (+2: <code>tests/portals-nav-placement.test.mjs</code>)।</li>
+</ul>
+<h2 id="11480--2026-08-12">[1.148.0] — 2026-08-12</h2>
+<p><strong>साफ़-सुथरे स्कैन फ़िल्टर (Phase 4) — फ़िल्टर पैनल अब एक व्यवस्थित ग्रिड है</strong> — <code>#/scan</code> का फ़िल्टर पैनल परिवर्ती-चौड़ाई वाले कठोर बॉक्सों के असमान flex-wrap से एक रिस्पॉन्सिव ग्रिड में बदल गया, और लागू करें / रीसेट क्रियाएँ अब अपनी अलग, दाईं ओर संरेखित पंक्ति में हैं। वही फ़िल्टर, वही व्यवहार — बस पढ़ने में आसान। एक डिज़ाइन निखार (parent-sync नहीं)।</p>
+<h3 id="बदला-गया-7">बदला गया</h3>
+<ul>
+<li><strong><code>#/scan</code> फ़िल्टर पैनल → रिस्पॉन्सिव ग्रिड</strong> — <code>.scan-filters</code> अब <code>repeat(auto-fill, minmax(180px, 1fr))</code> कॉलम और समान अंतराल के साथ <code>display: grid</code> है, ताकि 11 लेबल वाले फ़िल्टर किसी भी चौड़ाई पर असमान पंक्ति में लिपटने के बजाय व्यवस्थित कॉलमों में संरेखित हों।</li>
+<li><strong>लागू करें / रीसेट क्रियाएँ</strong> अपनी पंक्ति में पूरे ग्रिड में फैलती हैं, एक पतली रेखा से अलग और दाईं ओर संरेखित। <code>scan.js</code> में पुराना छिपा-लेबल तरीका + आंतरिक flex रैपर हटाया गया।</li>
+</ul>
+<h3 id="टिप्पणियाँ-20">टिप्पणियाँ</h3>
+<ul>
+<li><strong>केवल CSS + थोड़ी DOM सफ़ाई</strong> — हर फ़िल्टर id (<code>#scan-filter-*</code>, <code>#scan-apply</code>) और <code>SR.render()</code> की वायरिंग अपरिवर्तित है, इसलिए Playwright प्रवाह अछूता रहता है। कोई नई i18n कुंजी नहीं।</li>
+<li>ब्राउज़र में सत्यापित (0 कंसोल त्रुटियाँ); <code>tests/scan-filters-grid.test.mjs</code> द्वारा सुरक्षित।</li>
+<li>सूट: <strong>2381</strong> परीक्षण (+3: <code>tests/scan-filters-grid.test.mjs</code>)।</li>
+</ul>
+<h2 id="11470--2026-08-12">[1.147.0] — 2026-08-12</h2>
+<p><strong>Hermes &amp; Telegram — इन-ऐप सहायता अनुभाग + cvstart.org सतह (Phase 5b, भाग 2)</strong> — Hermes दस्तावेज़ीकरण कार्य का दूसरा और अंतिम हिस्सा: तरीका अब सभी 17 भाषाओं में ऐप की अपनी सहायता गाइड के भीतर रहता है, और इन-ऐप डॉक्स सहायक इसी से Hermes संबंधी सवालों के जवाब देता है। यह अभी भी केवल दस्तावेज़ीकरण है — Hermes LLM-प्रोवाइडर पथ <strong>योजनाबद्ध / अभी तक न जोड़ा गया</strong> बना हुआ है (Phase 5)।</p>
+<h3 id="जोड़ा-गया-2">जोड़ा गया</h3>
+<ul>
+<li><strong>इन-ऐप सहायता §30 “Hermes &amp; Telegram” × 17 भाषाएँ</strong> — एक नया गाइड अनुभाग (Hermes क्या है + दो इंटीग्रेशन रूप; क्लाउड सर्वर पर चलाना; Hermes के ज़रिए Telegram + “क्या उजागर न करें” नियम), <code>#/help</code> से पहुँच योग्य। <code>docs-assistant</code> / <code>DocsFab</code> का grounding इसे स्वतः उठा लेता है, क्योंकि दोनों <code>docs/help/&lt;lang&gt;.md</code> पढ़ते हैं।</li>
+<li><strong>cvstart.org — Hermes गाइड का एक लिंक</strong> जो GitHub दस्तावेज़ की ओर इशारा करता है।</li>
+</ul>
+<h3 id="बदला-गया-8">बदला गया</h3>
+<ul>
+<li>सहायता बंडल गेट <strong>29 → 30 H2 / 105 → 108 H3</strong> तक बढ़ाया गया (<code>canonical-docs-coverage</code>, <code>help-ui</code>, <code>help-ru-config-section</code>); §30 तीन H3 जोड़ता है।</li>
+</ul>
+<h3 id="टिप्पणियाँ-21">टिप्पणियाँ</h3>
+<ul>
+<li><strong>अभी भी कुछ भी Hermes को कॉल नहीं करता।</strong> नया कैनरी <code>tests/help-hermes-section.test.mjs</code> पुष्टि करता है कि हर भाषा में §30 अपने भाषा-निरपेक्ष एंकर (<code>docs/integrations/HERMES.md</code>, <code>hermes-bridge</code>, <code>#/help</code>, <code>127.0.0.1</code>, Telegram) के साथ मौजूद है। प्रोवाइडर Phase 5 API-कॉन्ट्रैक्ट तक अवरुद्ध रहता है।</li>
+<li>यह Phase 5b का <strong>दस्तावेज़ + skill</strong> डिलीवरेबल पूरा करता है; प्रोवाइडर इंटीग्रेशन (Phase 5) एक अलग, अवरुद्ध मद बना रहता है।</li>
+<li>सूट: <strong>2378</strong> परीक्षण (+2: <code>tests/help-hermes-section.test.mjs</code>)।</li>
+</ul>
+<h2 id="11460--2026-08-12">[1.146.0] — 2026-08-12</h2>
+<p><strong>Hermes एजेंट + Telegram — इंटीग्रेशन गाइड + एक skill (Phase 5b, भाग 1)</strong> — आप career-ops-ui को किसी क्लाउड सर्वर पर चला सकते हैं और इसके इवेंट्स (एक पूरा हुआ स्कैन, एक नई रिपोर्ट, एक अत्यावश्यक फॉलो-अप) को Nous Research के Hermes एजेंट के माध्यम से Telegram से जोड़ सकते हैं। यह रिलीज़ डिज़ाइन + डिप्लॉयमेंट दस्तावेज़ और एक hermes-bridge skill लाता है; Hermes LLM-प्रोवाइडर पथ अभी भी योजनाबद्ध / अभी-तक-न-जुड़ा हुआ है (Phase 5 के API-कॉन्ट्रैक्ट स्पाइक पर अटका हुआ)। जानबूझकर कोड से पहले दस्तावेज़।</p>
+<h3 id="जोड़ा-गया-3">जोड़ा गया</h3>
+<ul>
+<li><strong><code>docs/integrations/HERMES.md</code></strong> — गहन विवरण: दो इंटीग्रेशन रूप (OpenAI-संगत endpoint बनाम एजेंट रनटाइम), क्लाउड-सर्वर डिप्लॉयमेंट (reverse proxy + HTTPS + systemd, हेडलेस मशीन पर read-only parent अनुबंध), Hermes-के-माध्यम-से Telegram, और एक थ्रेट-मॉडल «क्या उजागर न करें» सूची (चैनल को कोई CV / वेतन / रिपोर्ट सामग्री / कीज़ नहीं)।</li>
+<li>README में <strong><code>## Hermes agent + Telegram</code></strong> टीज़र — अंग्रेज़ी README में एक संक्षिप्त संकेत + लिंक, जो हर भाषा के पूरी तरह अनुवादित README में भी दिखाया गया है।</li>
+<li>गाइड को व्यावहारिक बनाने वाला एक <strong><code>hermes-bridge</code> skill</strong> (<code>.claude/skills/hermes-bridge/</code>) — पूर्वापेक्षा + दायरा-जाँच (Node ≥ 18, कीज़ मौजूद हैं, SSRF-सुरक्षित पथ से endpoint की पहुँच), कभी भी सीक्रेट्स को डिस्क/लॉग में नहीं लिखता, और Hermes endpoint बनाने या प्रोवाइडर के जुड़े होने का दावा करने से इनकार करता है।</li>
+<li><code>docs/architecture/OVERVIEW.md</code> में एक <strong>Integrations</strong> सेक्शन गाइड को लिंक करता है।</li>
+</ul>
+<h3 id="टिप्पणियाँ-22">टिप्पणियाँ</h3>
+<ul>
+<li><strong>अभी तक कुछ भी Hermes को कॉल नहीं करता।</strong> एक कैनरी टेस्ट (<code>tests/hermes-docs.test.mjs</code>) «योजनाबद्ध / अभी-तक-न-जुड़ा» ईमानदारी मार्करों की पुष्टि करता है और यह कि <code>llm-dispatch.mjs</code> में कोई Hermes/Nous शाखा नहीं है — इसलिए बाद में प्रोवाइडर जोड़ने पर उसी बदलाव में दस्तावेज़ + रोडमैप भी अपडेट करना होगा।</li>
+<li><strong>v1.147.0 तक टाला गया</strong> (Phase 5b, भाग 2): इन-ऐप सहायता में «Hermes &amp; Telegram» H2 × 17 भाषाएँ, और cvstart.org मार्केटिंग सतह।</li>
+<li>सूट: <strong>2376</strong> परीक्षण (+4: <code>tests/hermes-docs.test.mjs</code>)।</li>
+</ul>
+<h2 id="11450--2026-08-12">[1.145.0] — 2026-08-12</h2>
+<p><strong>अंतर्दृष्टिपूर्ण आँकड़े (जारी): पुनर्निर्माण-योग्य चार्ट</strong> — <code>#/stats</code> के “लक्षित-भूमिका रुझान” टैब में अब एक <strong>चार्ट बनाएँ</strong> विजेट है: एक मीट्रिक × आयाम चुनें और यह लाइव फिर से बनता है। उपयोगकर्ता का UX अनुरोध (parent-sync के बिना)।</p>
+<h3 id="जोड़ा-गया-4">जोड़ा गया</h3>
+<ul>
+<li><strong>मीट्रिक × आयाम पुनर्निर्माण-योग्य चार्ट</strong> — एक <strong>मीट्रिक</strong> (रिक्तियाँ / माध्यिका वेतन / औसत वेतन) और एक <strong>आयाम</strong> (देश अनुसार / भूमिका अनुसार) चुनें, और बार चार्ट तुरंत फिर से बन जाता है। वेतन मीट्रिक मुद्रा + प्रति वर्ष ⇄ प्रति माह टॉगल का पालन करते हैं; रिक्तियाँ एक साधारण गणना हैं।</li>
+<li>8 नई i18n कुंजियाँ × <strong>17 भाषाएँ</strong>; स्नैपशॉट 1200 → 1208।</li>
+</ul>
+<h3 id="टिप्पणियाँ-23">टिप्पणियाँ</h3>
+<ul>
+<li>ब्राउज़र में सत्यापित (0 कंसोल त्रुटियाँ)। सूट: <strong>2372</strong> परीक्षण (+2)।</li>
+</ul>
+<h2 id="11440--2026-08-12">[1.144.0] — 2026-08-12</h2>
+<p><strong>सेटिंग्स और फ़िल्टर (चरण 4, भाग 1): ट्रैक किए गए पोर्टल सक्षम/अक्षम करें</strong> — अब आप <code>#/portals</code> से किसी निगरानी वाली कंपनी को चालू या बंद कर सकते हैं, और स्कैनर इसका पालन करता है। उपयोगकर्ता का UX अनुरोध (parent-sync के बिना)।</p>
+<h3 id="जोड़ा-गया-5">जोड़ा गया</h3>
+<ul>
+<li><strong><code>#/portals</code> पर प्रति-कंपनी सक्षम/अक्षम टॉगल</strong> — एक क्लिक से पोर्टल बंद हो जाता है (EN स्कैनर पहले से <code>enabled: false</code> कंपनियों को छोड़ देता है, इसलिए अक्षम पोर्टल आगे के सभी स्कैन से हट जाता है) या फिर से चालू हो जाता है, एक आशावादी टोस्ट के साथ।</li>
+<li><strong><code>POST /api/portals/toggle</code></strong> — एक स्पष्ट उपयोगकर्ता लेखन जो <code>portals.yml</code> में किसी कंपनी के <code>enabled</code> फ़्लैग को शल्यचिकित्सकीय रूप से और पार्स-सत्यापन के साथ बदलता है (टिप्पणियाँ, क्रम और बाकी फ़ील्ड सुरक्षित)। 5 नई i18n कुंजियाँ × <strong>17 भाषाएँ</strong>; स्नैपशॉट 1195 → 1200।</li>
+</ul>
+<h3 id="टिप्पणियाँ-24">टिप्पणियाँ</h3>
+<ul>
+<li>स्कैनर में बदलाव <strong>शून्य</strong> रहा — <code>en-scanner.mjs</code> पहले से <code>enabled !== false</code> फ़िल्टर करता है। सूट: <strong>2370</strong> परीक्षण (+3)।</li>
+</ul>
+<h2 id="11430--2026-08-12">[1.143.0] — 2026-08-12</h2>
+<p><strong>समझने में आसान (जारी): मुख्य वर्कफ़्लो व्यू पर <code>?</code> संकेत</strong> — सहायता <code>?</code> अब सभी भाषाओं में नौ प्रमुख कार्य पृष्ठों को कवर करता है। उपयोगकर्ता-रिपोर्टेड UX सुधार (parent-sync के बिना)।</p>
+<h3 id="जोड़ा-गया-6">जोड़ा गया</h3>
+<ul>
+<li><strong>9 और व्यू शीर्षकों पर <code>?</code> सहायता संकेत</strong> — <code>#/scan</code>, <code>#/evaluate</code>, <code>#/cv-studio</code>, <code>#/tracker</code>, <code>#/config</code>, <code>#/deep</code>, <code>#/batch</code>, <code>#/auto</code>, <code>#/apply</code> को इनलाइन <code>?</code> (<code>HelpHint.title</code> के माध्यम से) मिलता है जो स्थानीयकृत «यह क्या करता है / कैसे उपयोग करें / क्या अपेक्षा करें» पॉपओवर खोलता है — v1.139.0 वाला वही CSP-सुरक्षित घटक।</li>
+<li>9 नई i18n कुंजियाँ × <strong>17 भाषाएँ</strong> (<code>help.hint.scan</code>/…/<code>apply</code>); स्नैपशॉट 1186 → 1195।</li>
+</ul>
+<h3 id="टिप्पणियाँ-25">टिप्पणियाँ</h3>
+<ul>
+<li>ब्राउज़र में सत्यापित (0 कंसोल त्रुटियाँ)। सूट: <strong>2365</strong> परीक्षण (+1)।</li>
+</ul>
+<h2 id="11420--2026-08-12">[1.142.0] — 2026-08-12</h2>
+<p><strong>सुधार: अब कोई “Unknown” करियर आर्किटाइप नहीं</strong> — <code>#/orientation</code> अब कभी-कभी “Unknown” उत्तर देकर उस पर “दांव बढ़ाने” की सलाह देने के बजाय, हमेशा आठ नामित करियर वेक्टरों में से रैंक करता है। उपयोगकर्ता-रिपोर्टेड सुधार (parent-sync के बिना)।</p>
+<h3 id="ठीक-किया-गया-15">ठीक किया गया</h3>
+<ul>
+<li><strong><code>#/orientation</code> — AI प्रॉम्प्ट अब सेट-से-बाहर आर्किटाइप को मना करता है।</strong> मॉडल को शीर्ष तीन को ठीक आठ नामित वेक्टरों में से रैंक करना ही होगा और वह <strong>कभी</strong> “Unknown”/“N/A”/“अपर्याप्त डेटा” उत्तर नहीं दे सकता या नया लेबल नहीं गढ़ सकता। सीवी पतला हो तो भी वह निकटतम तीन को कम विश्वास के साथ नामित करता है और बताता है कि कौन-से प्रमाण अनुपस्थित हैं।</li>
+</ul>
+<h3 id="टिप्पणियाँ-26">टिप्पणियाँ</h3>
+<ul>
+<li>केवल सर्वर प्रॉम्प्ट परिवर्तन (<code>buildOrientationPrompt</code>); कोई i18n/स्कीमा परिवर्तन नहीं। सूट: <strong>2364</strong> परीक्षण (+1)।</li>
+</ul>
+<h2 id="11410--2026-08-12">[1.141.0] — 2026-08-12</h2>
+<p><strong>अंतर्दृष्टिपूर्ण आँकड़े (जारी): फंडिंग पाई कंपनियों का संवर्धन</strong> — <code>#/funded</code> अब अधिक दृश्यात्मक है: कंपनी लोगो, फंडिंग राशि के अनुसार चार्ट, और राउंड / राशि / डिस्कवरी स्कोर / सुझाई गई कार्रवाई वाले कार्ड। उपयोगकर्ता-रिपोर्टेड UX सुधार (parent-sync के बिना)।</p>
+<h3 id="बदला-गया-9">बदला गया</h3>
+<ul>
+<li><strong><code>#/funded</code> — सपाट तालिका → कार्ड ग्रिड।</strong> हाल में फंडिंग पाई प्रत्येक कंपनी अब एक कार्ड है जिसमें <strong>लोगो</strong> (नाम से <code>CompanyLogo</code> द्वारा व्युत्पन्न, विफल होने पर अक्षर अवतार), <strong>राउंड</strong> + <strong>राशि</strong> चिप्स, पैरेंट प्रोजेक्ट का <strong>डिस्कवरी स्कोर</strong> और <strong>सुझाई गई कार्रवाई</strong>, साथ ही फंडिंग समाचार लिंक व तारीख होती है।</li>
+<li><strong>फंडिंग राशि का विज़ुअलाइज़ेशन</strong> — प्रकट राशि के अनुसार शीर्ष कंपनियों का क्षैतिज बार चार्ट; “$120M”/“€1.5B” जैसी मुक्त-पाठ राशियाँ नए <code>parseAmount</code> द्वारा परिमाण में पार्स होती हैं। 3 नई i18n कुंजियाँ × <strong>17 भाषाएँ</strong>।</li>
+</ul>
+<h3 id="टिप्पणियाँ-27">टिप्पणियाँ</h3>
+<ul>
+<li>अब भी <code>GET /api/company-funded</code> पर <strong>केवल पढ़ने योग्य</strong>; विवरण और वेतन सीमा फंडिंग स्रोत में नहीं हैं। सूट: <strong>2363</strong> परीक्षण (+2)।</li>
+</ul>
+<h2 id="11400--2026-08-12">[1.140.0] — 2026-08-12</h2>
+<p><strong>अंतर्दृष्टिपूर्ण आँकड़े: समृद्ध वेतन संख्याएँ</strong> — <code>#/stats</code> में “मेरा पाइपलाइन” वेतन विश्लेषण अब (केवल माध्यिका ही नहीं) <strong>औसत</strong>, <strong>प्रति वर्ष ⇄ प्रति माह</strong> टॉगल, और देश-वार <strong>न्यूनतम · औसत · माध्यिका · अधिकतम</strong> तालिका दिखाता है। Phase 3 का पहला हिस्सा। उपयोगकर्ता-रिपोर्टेड UX सुधार (parent-sync के बिना)।</p>
+<h3 id="जोड़ा-गया-7">जोड़ा गया</h3>
+<ul>
+<li><strong>औसत वेतन</strong> — <code>RoleStats.salaryStats</code> अब <code>minUsd</code>/<code>medianUsd</code>/<code>maxUsd</code> के साथ <code>avgUsd</code> लौटाता है। माध्यिका बाह्य मानों का प्रतिरोध करती है, औसत झुकाव दिखाता है — दोनों मिलकर एक वितरण की तरह पढ़े जाते हैं।</li>
+<li>वेतन अनुभाग में <strong>प्रति वर्ष ⇄ प्रति माह टॉगल</strong> और देश-वार <strong>न्यूनतम · औसत · माध्यिका · अधिकतम तालिका</strong> (मुद्रा व अवधि चयनकर्ताओं से संचालित)। 8 नई i18n कुंजियाँ × <strong>17 भाषाएँ</strong>।</li>
+</ul>
+<h3 id="टिप्पणियाँ-28">टिप्पणियाँ</h3>
+<ul>
+<li>संख्याएँ अब भी केवल पठनीय वेतन वाले विज्ञापनों से ली जाती हैं और USD में सामान्यीकृत होती हैं (संकेतात्मक)। सूट: <strong>2361</strong> परीक्षण (+1)।</li>
+</ul>
+<h2 id="11390--2026-08-12">[1.139.0] — 2026-08-12</h2>
+<p><strong>समझने में आसान: <code>?</code> सहायता संकेत</strong> — एक पुन: प्रयोज्य, CSP-सुरक्षित <code>?</code> बटन जो क्लिक करने पर «यह क्या करता है / कैसे काम करता है / क्या अपेक्षा करें» आपकी भाषा में समझाता है। उपयोगकर्ता-रिपोर्टेड UX सुधार (parent-sync के बिना)।</p>
+<h3 id="जोड़ा-गया-8">जोड़ा गया</h3>
+<ul>
+<li><strong><code>?</code> सहायता संकेत पॉपओवर</strong> (<code>window.HelpHint</code>) — शीर्षक के बगल में एक गोल <code>?</code> एक हल्का, थीम-अनुरूप और RTL में प्रतिबिंबित पॉपओवर खोलता है जो <code>UI.md()</code> के माध्यम से स्थानीयकृत व्याख्या दिखाता है; सुलभ (<code>role="tooltip"</code>, <code>aria-expanded</code>, Escape/बाहर क्लिक से बंद, फोकस पुनर्स्थापित) और CSP-सुरक्षित।</li>
+<li><strong><code>#/stats</code> के 5 टैब</strong> और <strong>8 AI/एनालिटिक्स व्यू शीर्षकों</strong> (career-plan, ओरिएंटेशन, two-pager, नेटवर्किंग, मॉक इंटरव्यू, मेमोरी, funded, साप्ताहिक सारांश) पर <code>?</code> जोड़ा गया — 14 नई i18n कुंजियाँ × <strong>17 भाषाएँ</strong>।</li>
+</ul>
+<h3 id="टिप्पणियाँ-29">टिप्पणियाँ</h3>
+<ul>
+<li>सभी व्यू में पहले से एक-पंक्ति उपशीर्षक था; <code>?</code> माँग पर गहरी व्याख्या जोड़ता है और खाली अवस्थाओं को स्वयं-व्याख्यात्मक बनाता है। सूट: <strong>2360</strong> परीक्षण (+4)।</li>
+</ul>
+<h2 id="11380--2026-08-12">[1.138.0] — 2026-08-12</h2>
+<p><strong>आपकी इंटरफ़ेस भाषा में जनरेशन</strong> — हर AI जनरेशन अब UI में चुनी गई भाषा में उत्तर देता है, साथ ही समीक्षा-प्रेरित परीक्षण सुदृढ़ीकरण। उपयोगकर्ता-रिपोर्टेड UX सुधार (parent-sync के बिना)।</p>
+<h3 id="बदला-गया-10">बदला गया</h3>
+<ul>
+<li><strong>AI जनरेशन अब UI भाषा का सम्मान करते हैं।</strong> इंटरफ़ेस रूसी, स्पेनिश, जापानी … पर सेट होने पर जनरेट किया गया टेक्स्ट हमेशा अंग्रेज़ी के बजाय <strong>उसी</strong> भाषा में लौटता है। आउटपुट-भाषा निर्देश अब <strong>सभी</strong> जनरेशन एंडपॉइंट्स से होकर गुज़रता है — करियर प्लान, ओरिएंटेशन, मार्केट रिपोर्ट, मॉक इंटरव्यू, नेटवर्किंग प्लान, «डॉक्स से पूछें», मेमोरी-नोट सुझाव और two-pager ड्राफ़्ट। कोड और आइडेंटिफ़ायर अंग्रेज़ी में ही रहते हैं (जैसे two-pager के YAML की-कीज़); केवल गद्य, शीर्षक और बुलेट स्थानीयकृत होते हैं।</li>
+</ul>
+<h3 id="ठीक-किया-गया-16">ठीक किया गया</h3>
+<ul>
+<li><strong>CSS रंग-भूमिका गार्ड</strong> (<code>tests/css-role-tokens.test.mjs</code>) — एक स्थिर कैनरी जो पुष्टि करता है कि v1.137.0 डार्क-मोड एलियास टोकन कभी भूमिका नहीं पलटते: टेक्स्ट-भूमिका टोकन (<code>--fg</code>/<code>--danger</code>/<code>--ok</code>/…) कभी <code>background</code> के रूप में नहीं, और सतह टोकन (<code>--card</code>/<code>--panel</code>/<code>--line</code>/…) कभी टेक्स्ट <code>color</code> के रूप में नहीं — समस्त CSS और SPA इनलाइन शैलियों में।</li>
+<li><strong><code>UI.md()</code> XSS लोडर स्व-जाँच</strong> — <code>api.js</code> से <code>md()</code> लोड करने वाला परीक्षण अब निष्कर्षण के तुरंत बाद <code>md('&lt;script&gt;…')</code> की जाँच करता है और एस्केप गायब होने पर त्रुटि फेंकता है, ताकि भविष्य का कोई ग़लत स्लाइस सुरक्षा सूट को कटे-फटे फ़ंक्शन पर हरा करने के बजाय <strong>ज़ोर से</strong> विफल हो।</li>
+<li><strong><code>#/career-plan</code> स्क्रॉल गार्ड</strong> — जनरेशन के बाद <code>scrollIntoView</code> तभी चलता है जब प्रीव्यू अभी भी दस्तावेज़ से जुड़ा हो।</li>
+</ul>
+<h3 id="टिप्पणियाँ-30">टिप्पणियाँ</h3>
+<ul>
+<li><code>docs/UX-ROADMAP.md</code> अपडेट: <code>?</code> सहायता संकेत + पेज विवरण + खाली अवस्थाएँ अब <strong>v1.139.0</strong>; एक <strong>Nous Research / Hermes</strong> प्रोवाइडर — क्लाउड सर्वर + Telegram डिप्लॉयमेंट गाइड और एक Hermes स्किल सहित — <strong>चरण 5 / 5b</strong> के रूप में ट्रैक किया गया।</li>
+<li>सूट: <strong>2356</strong> परीक्षण (+5)।</li>
+</ul>
+<h2 id="11370--2026-08-11">[1.137.0] — 2026-08-11</h2>
+<p><strong>पढ़नीयता और रेंडरिंग सुधार</strong> — डार्क-मोड कंट्रास्ट, चार्ट लेबल्स, और करियर प्लान। एक यूज़र-रिपोर्टेड UX पास (कोई parent-sync नहीं)।</p>
+<h3 id="सुधारा-गया">सुधारा गया</h3>
+<ul>
+<li><strong>डार्क-मोड में कई स्क्रीन्स पर व्हाइट-ऑन-व्हाइट / ब्लैक-ऑन-ब्लैक</strong> — पंद्रह CSS कस्टम प्रॉपर्टीज़ जिन्हें कई व्यूज़ रेफ़रेंस करते थे (<code>--fg</code>, <code>--panel</code>, <code>--panel-2</code>, <code>--ok</code>, <code>--danger</code>, <code>--card</code>, …) कभी डिक्लेयर नहीं की गई थीं, इसलिए वे हार्डकोडेड लाइट/ब्लैक वैल्यूज़ पर फ़ॉलबैक करती थीं: लाइट मोड में ठीक, डार्क में अपठनीय (<code>#/pipeline</code> ओवरव्यू चिप्स, <code>#/stats</code> एक्टिव टैब, <code>#/config</code> “Active / Keys” + “✓ set”, <code>#/two-pager</code> सेक्शन्स, <code>#/mock-interview</code> प्रश्न बबल, एरर टेक्स्ट)। अब उन्हें असली थीम-अवेयर टोकन्स से alias किया गया है, इसलिए वे थीम को स्वचालित रूप से फ़ॉलो करते हैं — एक ऑटोमेटेड ऑडिटर द्वारा सत्यापित, <strong>सभी 29 व्यूज़ में 0 WCAG-AA कंट्रास्ट विफलताएँ</strong>; <code>#/config</code> एक्टिव टैब एक पठनीय टिन्टेड स्टाइल में बदल दिया गया। एक रिग्रेशन गार्ड (<code>tests/dark-theme-tokens.test.mjs</code>) उन्हें alias बनाए रखता है।</li>
+<li><strong><code>#/stats</code> चार्ट लेबल्स बीच शब्द में कट जाते थे</strong> (“Senior Backend Engineer” → “…Enginee”) — अब वे “…” से संक्षिप्त होते हैं और पूरा लेबल एक hover टूलटिप के रूप में बना रहता है।</li>
+<li><strong><code>#/career-plan</code> जनरेट किए गए प्लान को raw Markdown के रूप में दिखाता था</strong> — अब यह स्वचालित रूप से फ़ॉर्मैटेड, पठनीय टेक्स्ट के रूप में रेंडर होता है (एडिटेबल Markdown textarea में बना रहता है; Preview इसे टॉगल करता है)।</li>
+</ul>
+<h3 id="टिप्पणियाँ-31">टिप्पणियाँ</h3>
+<ul>
+<li><code>#/career-plan</code>, <code>#/two-pager</code>, <code>#/stats</code>, और साप्ताहिक इंटरव्यू डाइजेस्ट ख़राब नहीं हैं — जब तक आप कोई प्लान जनरेट नहीं करते / डेटा नहीं होता, वे ख़ाली स्टेट दिखाते हैं। स्पष्ट ऑन-पेज गाइडेंस और <code>?</code> हेल्प हिंट्स आगे प्लान किए गए हैं (<code>docs/UX-ROADMAP.md</code>)।</li>
+</ul>
+<h2 id="11360--2026-08-11">[1.136.0] — 2026-08-11</h2>
+<p>पैरेंट career-ops <strong>v1.26.x</strong> पैरिटी (v1.26.0 मेननलाइन के बाद) — एक नया ज़ीरो-ऑथ स्रोत, साथ ही web-ui के मिरर कोड में क्वालिटी व रोबस्टनेस पोर्ट्स की एक लहर। रजिस्ट्री अब <strong>79 स्रोत = 74 EN + 5 RU</strong> (<code>ALL_ADAPTERS</code> 74)।</p>
+<h3 id="जोड़ा-गया-9">जोड़ा गया</h3>
+<ul>
+<li><strong><code>eightfold</code></strong> (Eightfold AI, #2684) — ज़ीरो-ऑथ <code>https://&lt;tenant&gt;.eightfold.ai/api/apply/v2/jobs</code> API के ज़रिए टैलेंट-एक्विज़िशन बोर्ड्स, <code>*.eightfold.ai</code> पर होस्ट-पिन्ड (ब्रांडेड <code>careers.&lt;company&gt;.com</code> CNAME को जानबूझकर रिजेक्ट किया गया है); एक सेफ़्टी कैप, dead-board-throw, url-dedup के साथ पेजिनेटेड। स्रोत + अडैप्टर + CI-आइसोलेटेड सुइट; <code>#/scan</code> सोर्स फ़िल्टर में और लैंडिंग पर दिखता है।</li>
+</ul>
+<h3 id="सुधारा-गया-1">सुधारा गया</h3>
+<ul>
+<li><strong>Unicode-अवेयर डीडुप और role कीज़</strong> (#2569 / #2587 / #2667) — एक नई साझा <code>normalizeTextKey</code> (NFKC, किसी भी स्क्रिप्ट के letters/marks/digits बनाए रखती है) ASCII-ओनली कीज़ की जगह लेती है: <code>detect-reposts</code> अब width/punctuation कंपनी वेरिएंट्स को क्लस्टर करता है (“Acme, Inc.” ≡ “Acme Inc”) और अलग-अलग non-Latin नियोक्ताओं को कभी नहीं समेटता, जबकि <code>role-matcher</code> फ़ुल-विड्थ टाइटल्स को फ़ोल्ड करता है और non-Latin role टोकन्स को मिटाने के बजाय बनाए रखता है।</li>
+<li><strong><code>fetchJsonWithRetry</code> अब एक रिजेक्टेड रीडायरेक्ट पर रीट्राई नहीं करता</strong> (#2657) — एक 3xx से मिलने वाला <code>redirect:'error'</code> गार्ड डेटर्मिनिस्टिक है, इसलिए यह अब नॉन-रीट्राएबल है और रीट्राई बजट जलाने के बजाय तेज़ी से विफल होता है।</li>
+<li><strong><code>title_filter.positive</code> AND-groups</strong> (#2552) — एक positive एंट्री के भीतर एक व्हाइटस्पेस-डिलिमिटेड <code>+</code> अब हर टर्म को टाइटल में मौजूद होने की माँग करता है, किसी भी क्रम में।</li>
+<li><strong><code>oraclecloud</code> नंबरयुक्त tenant apexes स्वीकार करता है</strong> <code>oraclecloud1.com … oraclecloud99.com</code> (#2683) — एक बाउंडेड फ़ैमिली (कोई लीडिंग ज़ीरो नहीं, ≤ 2 अंक), कभी वाइल्डकार्ड apex नहीं।</li>
+<li><strong><code>workable</code> हार्डन किया गया</strong> (#2675) — Cloudflare-फ़्रंटेड होस्ट के मुक़ाबले रीट्राई, ब्राउज़र-जैसे हेडर्स, और रिक्वेस्ट सीरियलाइज़ेशन।</li>
+<li><strong><code>personio</code> XML फ़ीड डिसेबल होने पर एक HTML स्क्रेप पर फ़ॉलबैक करता है</strong>, कुछ भी न लौटाने के बजाय।</li>
+<li><strong><code>states</code> FALLBACK उपनाम पैरेंट के साथ फिर से सिंक किए गए</strong> (#2615)।</li>
+</ul>
+<h3 id="टिप्पणियाँ-32">टिप्पणियाँ</h3>
+<ul>
+<li>पोर्ट नहीं किया गया (web-ui द्वारा मिरर्ड नहीं, या केवल CLI-विशिष्ट): reply-matcher (#2672), jd-similarity (#2661), jd-skill-gap (#2686), scan env-path (#2568) / <code>--flag=value</code> (#2589) पार्सिंग, और cover-letter / CV-template / doctor / ollama / generate-pdf परिवर्तन। वेब <code>js-yaml</code>/<code>nanoid</code> HIGH एडवाइज़रीज़ web-ui v1.135.0 में पहले ही पैच की जा चुकी थीं।</li>
+</ul>
+<h2 id="11350--2026-08-11">[1.135.0] — 2026-08-11</h2>
+<p>पैरेंट career-ops <strong>v1.26.0</strong> पैरिटी — पाँच नए ज़ीरो-ऑथ स्कैन स्रोत, साथ ही चार बोर्ड्स में सुधार जो web-ui पहले से रखता है। रजिस्ट्री अब <strong>78 स्रोत = 73 EN + 5 RU</strong> (<code>ALL_ADAPTERS</code> 73)।</p>
+<h3 id="जोड़ा-गया-10">जोड़ा गया</h3>
+<ul>
+<li><strong>पाँच नए स्कैन स्रोत</strong> (हर एक एक स्रोत + अडैप्टर + एक CI-आइसोलेटेड सुइट; ये <code>#/scan</code> सोर्स फ़िल्टर में और cvstart.org लैंडिंग पर दिखते हैं):
+<ul>
+<li><strong><code>join</code></strong> (JOIN) — <code>join.com/companies/&lt;slug&gt;</code> में Next.js <code>__NEXT_DATA__</code> से किसी कंपनी का JOIN बोर्ड (होस्ट-पिन्ड, पेज-कैप्ड)।</li>
+<li><strong><code>getro</code></strong> (Getro) — सार्वजनिक <code>api.getro.com</code> POST API के ज़रिए VC “टैलेंट-नेटवर्क” पोर्टफ़ोलियो बोर्ड, नवीनतम-पहले पेजिनेटेड; हर जॉब पोर्टफ़ोलियो नियोक्ता को अट्रिब्यूटेड होती है, न कि फ़ंड को।</li>
+<li><strong><code>consider</code></strong> (Consider) — getconsider.com VC पोर्टफ़ोलियो बोर्ड, एक सेम-ओरिजिन POST के ज़रिए; कॉन्फ़िग-ड्रिवन होस्ट को एक स्ट्रक्चरल SSRF गार्ड द्वारा पिन किया गया है (केवल सार्वजनिक HTTPS होस्ट)।</li>
+<li><strong><code>joinup</code></strong> (JOINUP) — स्विस बोर्ड joinup.ch, SSR किए गए नवीनतम पेज को पढ़ते हुए; स्क्रेपर टूटने पर fail-closed।</li>
+<li><strong><code>remotli</code></strong> (Remotli) — remotli.ch, स्विस कंपनियों में रिमोट भूमिकाएँ (CHF सैलरी); नियोक्ता का अपना ATS apply URL देता है ताकि क्रॉस-लिस्टिंग्स डीडुप हो सकें।</li>
+</ul>
+</li>
+</ul>
+<h3 id="सुधारा-गया-2">सुधारा गया</h3>
+<ul>
+<li><strong>a16z Speedrun</strong> अब एक क्षणिक ब्लिप पर पूरे बोर्ड को अबॉर्ट नहीं करता — पेज fetches अब एक साझा <code>fetchJsonWithRetry</code> से गुज़रते हैं (क्षणिक 429/5xx/timeout पर सीमित रीट्राई, कभी स्थायी 4xx पर नहीं), और पेज बजट को 50-जॉब पेज के लिए फिर से आकार दिया गया है।</li>
+<li><strong>arbeitsagentur</strong> v6 Jobsuche API (<code>/pc/v6/jobs</code>) पर स्थानांतरित — पुराना v4 एंडपॉइंट 404 देता है; प्रतिक्रिया शेप का नाम बदला गया और रिमोट फ़िल्टरिंग अब सर्वर-साइड पर संकुचित होती है।</li>
+<li><strong>thehub</strong> v2 <code>jobsandfeatured</code> API पर स्थानांतरित; पंक्तियों में कोई पोस्टेड डेट नहीं होती और वे एज फ़िल्टर से मुक्त हैं।</li>
+<li><strong>hackernews</strong> मासिक “Who is hiring?” थ्रेड को अब भरोसेमंद तरीक़े से खोजता है, फ़्री-टेक्स्ट क्वेरी के बजाय Algolia लुकअप को <code>author_whoishiring</code> अकाउंट टैग तक सीमित करके।</li>
+</ul>
+<h3 id="टिप्पणियाँ-33">टिप्पणियाँ</h3>
+<ul>
+<li>पोर्ट नहीं किया गया (web-ui पहले से सुरक्षित, रिले-अब्ज़ॉर्ब्ड, या केवल CLI-विशिष्ट है): Unicode role-dedup / company-matching कुंजियाँ (web-ui का रीपोस्ट ग्रुपिंग पहले से ही कंपनी को एक सादे lowercase पर की करता है, इसलिए अलग-अलग non-Latin नियोक्ता कभी नहीं मिलते); followup rejection-latency सिग्नल + company-funded टच-अप्स (रिले किया गया, रीड-ओनली, fail-soft); scan env-overridable पाथ्स और <code>--flag=value</code> पार्सिंग (web-ui स्कैनर्स को इन-प्रोसेस चलाता है); User-Agent consolidation रीफ़ैक्टर (web-ui पहले से इसे केंद्रीकृत करता है); और केवल-CLI आइटम्स (untrusted-content रोस्टर, oferta/offer-prep, doctor, cover/CV टेम्पलेट परिवर्तन)।</li>
+</ul>
+<h2 id="11341--2026-08-05">[1.134.1] — 2026-08-05</h2>
+<p>वैलिडेशन-हार्डनिंग — एक पूर्ण-प्रोजेक्ट ऑडिट से सामने आए सुधार।</p>
+<h3 id="सुधारा-गया-3">सुधारा गया</h3>
+<ul>
+<li><strong><code>successfactors</code> अब मिड-स्कैन विफलता पर स्क्रैप किए गए जॉब्स को नहीं छोड़ता</strong> (v1.134.0 के dead-board-throw पोर्ट में एक रिग्रेशन) — इसके पेजिनेशन लूप में कोई <code>try/catch</code> नहीं था, इसलिए पेज 2+ पर विफलता (पेज 1 सफल होने के बाद) थ्रो कर देती थी और पहले से इकट्ठा किया गया सब कुछ छोड़ देती थी; और यदि वह विफलता एक <code>404</code> (एक रेंज-से-बाहर <code>startrow</code>) थी, तो <code>en-scanner</code> एक लाइव टेनेंट को दिनों तक मृत मानकर क्वारंटीन कर देता था। अब यह <code>phenom</code>/<code>radancy</code> जैसा व्यवहार करता है: पेज-0 विफलता अब भी थ्रो करती है (मृत बोर्ड), लेकिन बाद के पेज की विफलता आंशिक परिणाम बनाए रखती है।</li>
+<li><strong><code>#/scan</code> फ़िल्टर चिप्स अब कीबोर्ड-ऑपरेबल हैं</strong> (WCAG 2.1.1) — फ़ेसेट चिप्स (और “clear” चिप) क्लिक हैंडलर वाले स्पैन थे, लेकिन उनमें कोई <code>tabindex</code>/role नहीं था, इसलिए कीबोर्ड और स्क्रीन-रीडर उपयोगकर्ता उन तक न तो पहुँच सकते थे, न ही उन्हें टॉगल कर सकते थे। अब वे <code>role="button"</code>, <code>tabindex="0"</code>, <code>aria-pressed</code>, और Enter/Space एक्टिवेशन के साथ आते हैं।</li>
+<li><strong>तीन हार्डकोडेड अंग्रेज़ी स्ट्रिंग्स अब स्थानीयकृत हैं</strong> — <code>#/scan</code> ट्रस्ट-बैज टूलटिप, <code>#/scan</code> रीलोकेशन कॉलम हेडर, और <code>#/dashboard</code> स्कोर हेडर बेयर लिटरल थे जिन्हें i18n पैरिटी गेट नहीं देख सकता था (वे कभी कुंजियाँ नहीं थीं), इसलिए वे हर ग़ैर-अंग्रेज़ी लोकेल में अंग्रेज़ी में ही रह गए। अब <code>scan.trustTip</code> + <code>scan.col.reloc</code> (2 नई कुंजियाँ) + <code>track.col.score</code> का पुनःप्रयोग, एक सोर्स-स्टैटिक गार्ड के साथ।</li>
+</ul>
+<h2 id="11340--2026-08-05">[1.134.0] — 2026-08-05</h2>
+<p>पैरेंट career-ops <strong>v1.25.0</strong> पैरिटी।</p>
+<h3 id="जोड़ा-गया-11">जोड़ा गया</h3>
+<ul>
+<li><strong>नया स्कैन स्रोत: getManfred</strong> (<code>manfred</code>) — प्रकाशित सैलरी के साथ स्पेनिश/EU टेक भूमिकाओं का एक बोर्ड-वाइड फ़ीड, <code>www.getmanfred.com/api/v2/public/offers</code> से (ज़ीरो-ऑथ, होस्ट-पिन्ड + HTTPS-ओनली, सिंगल-रिक्वेस्ट पूरा कैटलॉग)। स्रोत + अडैप्टर + एक CI-आइसोलेटेड सुइट (<code>tests/sources-manfred.test.mjs</code>); रजिस्ट्री अब 73 स्रोत = 68 EN + 5 RU (<code>ALL_ADAPTERS</code> 68)। <code>#/scan</code> सोर्स फ़िल्टर में और cvstart.org लैंडिंग पर दिखता है।</li>
+</ul>
+<h3 id="सुधारा-गया-4">सुधारा गया</h3>
+<ul>
+<li><strong>a16z Speedrun फ़ीड चुपचाप 50 जॉब्स तक सीमित हो रही थी</strong> (#2404) — फ़ीड एक पेज को 50 पर सीमित करती है, लेकिन स्रोत <code>PER_PAGE = 100</code> का अनुरोध करता था, इसलिए पेजिनेशन पेज 1 के बाद रुक जाता था। इसे 50 पर सही किया गया।</li>
+<li><strong>मृत बोर्ड्स अब “लाइव लेकिन खाली” के रूप में पढ़े जाने के बजाय एरर थ्रो करते हैं</strong> (#2379) — <code>cryptocurrencyjobs</code>, <code>phenom</code>, <code>radancy</code>, <code>successfactors</code>: एक फ़ेच विफलता जहाँ कोई भी अनुरोध कभी रिज़ॉल्व नहीं होता, अब थ्रो करती है (ताकि <code>#/portals</code> हेल्थ और स्कैन एक वास्तविक विफलता दर्ज करें), उसे ख़ाली सूची में समेटने के बजाय; कम-से-कम एक सफलता के बाद स्कैन के बीच में हुई विफलता आंशिक परिणाम बनाए रखती है।</li>
+<li><strong>workable अब सार्वजनिक विजेट API का उपयोग करता है</strong> (#5ab8425) — <code>apply.workable.com/api/v1/widget/accounts/&lt;slug&gt;</code> पर स्विच किया गया, जो एक बड़े अकाउंट की पूरी पोस्टिंग सूची एक ही अनुरोध में लौटाता है, इसलिए बड़े अकाउंट अब सीमित नहीं होते।</li>
+</ul>
+<h3 id="टिप्पणियाँ-34">टिप्पणियाँ</h3>
+<ul>
+<li>पोर्ट नहीं किया गया (केवल CLI-विशिष्ट या web-ui द्वारा मिरर नहीं किया गया): detect-reposts #2389 टाइटल-बकेटिंग परफ़ॉर्मेंस रीराइट; Unicode कंपनी-कुंजी फ़िक्स (web-ui का अपना ट्रैकर डीडुप पहले से ही non-Latin-सुरक्षित है); <code>scan --since</code>; <code>cv-facts</code>; CV टेम्पलेट / PDF ऑडिट पास; <code>doctor</code>; modes untrusted-content निर्देश।</li>
+</ul>
+<h2 id="11331--2026-08-02">[1.133.1] — 2026-08-02</h2>
+<h3 id="सुधारा-गया-5">सुधारा गया</h3>
+<ul>
+<li><strong><code>#/funded</code> (फ़ंडेड कंपनियां) अब परिणाम दिखाता है</strong> — दो बग्स के कारण तालिका हमेशा “कोई फ़ंडेड कंपनी नहीं” दिखाती थी, तब भी जब पैरेंट की <code>company-funded.mjs</code> एक पूरी सूची लौटाती थी। (1) व्यू परिणामों को <code>res.candidates</code> के अंतर्गत पढ़ता था, लेकिन पैरेंट उन्हें <code>companies</code> के अंतर्गत भेजता है (हर एक <code>{ company, amount, round, funding: { sources: [{ source, url, observed_date }] } }</code>); क्लाइंट अब सही कुंजी पढ़ता है और असली एविडेंस शेप को मैप करता है। (2) परिणाम तालिका अपनी सेल्स को <code>UI.el('tr', {}, …)</code> में varargs के रूप में भेजती थी, लेकिन <code>UI.el(tag, attrs, children)</code> <code>children</code> को एक ही नोड या एक ऐरे के रूप में लेता है, इसलिए केवल पहला कॉलम (Company) रेंडर होता था — अब सेल्स को एक ऐरे के रूप में भेजा जाता है। एक वास्तविक ब्राउज़र में सत्यापित: चारों फ़ीड्स में 11 कंपनियां Company / Funding signal / Source / Date कॉलम्स के साथ और काम करने वाले एविडेंस लिंक्स के साथ रेंडर होती हैं, ज़ीरो कंसोल एरर्स। एक ख़ाली पास अब प्रति-स्रोत डायग्नोस्टिक्स भी दिखाता है, ताकि एक शांत न्यूज़ डे को ब्लॉक्ड फ़ीड से अलग पहचाना जा सके।</li>
+<li><code>tests/parity-routes-v1133.test.mjs</code> में रिग्रेशन गार्ड्स: फ़ेक पैरेंट स्क्रिप्ट अब असली <code>companies</code> आउटपुट शेप भेजती है (मूल फ़िक्स्चर ग़लत <code>candidates</code> शेप को दर्शाता था — यही वजह है कि यह बग ग्रीन शिप हो गया था), साथ ही सोर्स-स्टैटिक कैनरीज़ जो पुष्टि करती हैं कि <code>funded.js</code> <code>res.companies</code> पढ़ता है (कभी <code>res.candidates</code> नहीं) और तालिका पंक्तियों को ऐरे चिल्ड्रन के साथ बनाता है (+1 → 2144)।</li>
+</ul>
+<h2 id="11330--2026-08-01">[1.133.0] — 2026-08-01</h2>
+<h3 id="जोड़ा-गया-12">जोड़ा गया</h3>
+<ul>
+<li><strong>फ़ंडेड-कंपनी खोज (<code>#/funded</code>, पैरेंट पैरिटी #2117)</strong> — एक नया रीड-ओनली व्यू जो पैरेंट career-ops की <code>company-funded.mjs</code> को <code>GET /api/company-funded</code> के ज़रिए रिले करता है: सार्वजनिक, होस्ट-पिन्ड फ़ंडिंग फ़ीड्स (TechCrunch, PR Newswire, The Guardian, Hacker News) से खोजी गई हाल ही में फ़ंडेड कंपनियों की एक समीक्षा-पहले सूची। यह रिले स्क्रिप्ट को <code>--json --dry-run</code> के साथ चलाता है (stdout पर JSON, कोई फ़ाइल राइट नहीं), उपयोगकर्ता इनपुट को कभी <code>--sources</code> में थ्रेड नहीं करता, रेट लिमिटिंग रखता है, और उपयोगकर्ता-ट्रिगर्ड है (एक Discover बटन, माउंट पर कभी नहीं)। नया रूट मॉड्यूल <code>server/lib/routes/funded.mjs</code> + <code>public/js/views/funded.js</code>, Sourcing के अंतर्गत।</li>
+<li><strong>साप्ताहिक इंटरव्यू डाइजेस्ट (<code>#/interview-digest</code>, पैरेंट पैरिटी #2129/#2130)</strong> — एक नया रीड-ओनली व्यू जो पैरेंट के ज़ीरो-LLM <code>weekly-digest.mjs</code> को <code>GET /api/interview/weekly-digest</code> के ज़रिए रिले करता है: इंटरव्यू सेशन नोट्स का एक यांत्रिक रोल-अप — इस हफ़्ते आपने किन कंपनियों और राउंड्स के साथ इंटरव्यू दिया, बार-बार आने वाली दक्षताएँ, और सर्वश्रेष्ठ-प्रयास खुले गैप्स। वैकल्पिक <code>?from=&amp;to=</code> रेंज तभी थ्रेड की जाती है जब दोनों वैध <code>YYYY-MM-DD</code> हों; एक खाली रेंज एक वैध <code>available:true</code> डाइजेस्ट है। <code>server/lib/routes/interview.mjs</code> + <code>public/js/views/interview-digest.js</code> में जोड़ा गया, Analytics के अंतर्गत।</li>
+<li>दोनों रिले पैरेंट स्क्रिप्ट के अनुपलब्ध होने पर (CI, स्टैंडअलोन इंस्टॉल) स्थापित fail-soft <code>available:false</code> अनुबंध का पालन करते हैं। 26 नई i18n कुंजियाँ ×17 लोकेल्स; CI-आइसोलेटेड सुइट <code>tests/parity-routes-v1133.test.mjs</code> (+5 → 2143)।</li>
+</ul>
+<h3 id="टिप्पणियाँ-35">टिप्पणियाँ</h3>
+<ul>
+<li>पैरेंट career-ops v1.24.0 से आगे बढ़ गया है, Next.js web/ ऐप के Follow-up Tracker पेज (#1422) और बैकएंड PDF रेंडर (#2182) के साथ — पोर्ट नहीं किया गया: web-ui के पास पहले से अपना फ़ॉलो-अप रिले और PDF रनर हैं, और अंतर्निहित <code>followup-cadence.mjs</code> हार्डनिंग शेल-आउट रिले के ज़रिए मुफ़्त में मिल जाती है। <code>set-status.mjs</code> / <code>tracker-utils.mjs</code> परिवर्तन CLI-आंतरिक हैं और मिरर नहीं किए गए हैं।</li>
+</ul>
+<h2 id="11320--2026-07-31">[1.132.0] — 2026-07-31</h2>
+<h3 id="बदला-गया-11">बदला गया</h3>
+<ul>
+<li><strong><code>#/scan</code> परिणाम-रेंडरिंग उपप्रणाली को <code>public/js/lib/scan-results.js</code> में निकाला गया</strong> (फ़ाइल-आकार-अनुबंध ऋण — <code>public/js/views/scan.js</code> बढ़कर लगभग 1254 LOC हो गई थी)। उपप्रणाली (<code>renderResults</code>, <code>buildChipRow</code>, <code>getRows</code>, पंक्ति/facet बिल्डर्स, विकल्प पेंटर्स, और <code>FALLBACK_SOURCES</code> रजिस्ट्री मिरर) एक <code>window.ScanResults.create(ctx)</code> फ़ैक्ट्री में स्थानांतरित हो गई, जो व्यू द्वारा दिए गए संदर्भ ऑब्जेक्ट पर क्लोज़ करती है। <strong>कोई व्यवहार परिवर्तन नहीं</strong> — फ़ंक्शन ज्यों-के-त्यों स्थानांतरित किए गए, क्लोज़र वेरिएबल्स को <code>ctx.*</code> में यांत्रिक रूप से पुनः-वायर किया गया; <code>scan.js</code> अब लगभग 906 LOC है (800-LOC लक्ष्य की ओर दूसरा निष्कर्षण पास योजनाबद्ध है)।</li>
+<li>स्रोत-स्टैटिक परीक्षण अब दोनों फ़ाइलों को <code>tests/helpers/scan-src.mjs::loadScanSrc()</code> के माध्यम से पढ़ते हैं; <code>tests/scan-fallback-sources.test.mjs</code> अब रजिस्ट्री मिरर को <code>scan-results.js</code> से पढ़ता है।</li>
+<li><strong>नया इन-ब्राउज़र रिग्रेशन गेट</strong> — <code>tests/playwright-scan-filters.mjs</code> एक तैयार <code>data/last-scan.json</code> सीड करता है और हर <code>#/scan</code> फ़िल्टर को चलाता है, सटीक पंक्ति-गिनती की पुष्टि करते हुए (<code>npm run test:e2e:browser</code>); स्थिर फ़िल्टर आईडी (<code>#scan-filter-*</code>, <code>#scan-apply</code>) जोड़ी गईं।</li>
+<li>README का “नवीनतम रिलीज़” बैनर एक-पंक्ति सारांश + पूर्ण परिवर्तन-सूची के लिंक तक सीमित कर दिया गया है (लंबी बहु-संस्करण कथा-दीवार को हटा दिया गया है)। सभी 17 लोकेल्स पर लागू।</li>
+</ul>
+<h2 id="11312--2026-07-31">[1.131.2] — 2026-07-31</h2>
+<h3 id="बदला-गया-12">बदला गया</h3>
+<ul>
+<li><strong><code>app.css</code> को तीन क्रमबद्ध स्टाइलशीट्स में विभाजित किया गया</strong> (फ़ाइल-आकार-अनुबंध ऋण — एकल फ़ाइल बढ़कर लगभग 1990 LOC हो गई थी, जो 800-LOC कठोर सीमा से काफ़ी आगे थी)। अब यह <code>app.css</code> (~672 — a11y, डिज़ाइन टोकन/थीम, sidebar, main, buttons, content-shell), <strong><code>components.css</code></strong> (~595 — cards, grids, paginator, badges, tables, forms, log/console, markdown, भाषा स्विचर, chip filter, connection banner), और <strong><code>overlays.css</code></strong> (~737 — toast, notifications drawer, modal, misc/responsive, <code>[dir="rtl"]</code> मिरर, docs-fab, usage-hud) है, प्रत्येक कठोर सीमा के भीतर।
+<ul>
+<li>यह विभाजन <strong>सतत और क्रमबद्ध</strong> है, इसलिए कैस्केड विभाजन-पूर्व फ़ाइल के समान <strong>बाइट-फ़ॉर-बाइट समान</strong> है; <code>index.html</code> तीनों को क्रमबद्ध <code>&lt;link&gt;</code> के रूप में लोड करता है। <strong>कोई व्यवहार, मार्कअप, या i18n परिवर्तन नहीं।</strong></li>
+<li>CSS-जाँचने वाले परीक्षण अब साझा <code>tests/helpers/css.mjs::loadAppCss()</code> हेल्पर के माध्यम से संयोजन पढ़ते हैं। नया <code>tests/css-modularization.test.mjs</code> विभाजन को लॉक करता है (फ़ाइलें मौजूद हैं · प्रत्येक ≤ 800 LOC · index.html लिंक क्रम) → सुइट <strong>2138</strong>। ब्राउज़र में सत्यापित: तीनों स्टाइलशीट्स पार्स होती हैं और उनके नियम लागू होते हैं।</li>
+</ul>
+</li>
+</ul>
+<h2 id="11311--2026-07-31">[1.131.1] — 2026-07-31</h2>
+<h3 id="सुधारा-गया-6">सुधारा गया</h3>
+<ul>
+<li><strong>दो v1.130.0 स्रोतों पर अडैप्टर होस्ट-पिनिंग स्थिरता</strong> (कोड-समीक्षा फ़ॉलो-अप, डिफ़ेंस-इन-डेप्थ; वैध इनपुट के लिए कोई व्यवहार परिवर्तन नहीं):
+<ul>
+<li><strong><code>a16z-speedrun-talent</code> अडैप्टर</strong> अब <code>buildEndpoint</code> पर <code>api:</code> / <code>a16z-speedrun-talent:</code> ओवरराइड को पुनः-सत्यापित करता है (HTTPS + सटीक होस्ट <code>speedrun-talent-network.com</code>) और असफल होने पर कैननिकल फ़ीड पर वापस लौटता है — <code>cryptocurrencyjobs</code> अडैप्टर के समान, ताकि कोई ऑफ़-होस्ट मान कभी फ़ेच स्लॉट तक न पहुँचे (पहले यह केवल फ़ेच-टाइम <code>assertSpeedrunUrl</code> गार्ड पर निर्भर था)। सटीक-होस्ट जाँच अब एक ही एक्सपोर्टेड <code>SPEEDRUN_TALENT_HOST_RE</code> है जिसे गार्ड और अडैप्टर दोनों साझा करते हैं।</li>
+<li><strong><code>cryptocurrencyjobs</code> पार्सर</strong> — <code>cleanUrl</code> अब <code>assertCryptocurrencyJobsUrl</code> और अडैप्टर ओवरराइड के समान सटीक-मिलान होस्ट गार्ड इस्तेमाल करता है (पहले <code>endsWith</code> था, जो सबडोमेन स्वीकार कर लेता था)। पार्सर कभी भी SSRF गार्ड से अधिक अनुमोदक नहीं होता: एक <code>sub.cryptocurrencyjobs.co</code> आइटम लिंक हटा दिया जाता है।</li>
+<li>+2 परीक्षण → सुइट <strong>2135</strong>।</li>
+</ul>
+</li>
+</ul>
+<h2 id="11310--2026-07-31">[1.131.0] — 2026-07-31</h2>
+<h3 id="जोड़ा-गया-13">जोड़ा गया</h3>
+<ul>
+<li><strong><code>#/tracker</code> CRM स्टेज-टैब बोर्ड</strong> (पैरेंट वेब ऐप के <code>/pipeline</code> व्यू से पोर्ट किया गया)। ट्रैकर की फ़नल-चिप बार + स्टेटस ड्रॉपडाउन को एक <strong>स्टेज-टैब स्ट्रिप</strong> से बदला गया है: एक <strong>All</strong> टैब प्लस हर कैननिकल स्टेटस के लिए एक टैब — <strong>Evaluated · Applied · Responded · Interview · Offer · Rejected · Discarded · SKIP · Hired</strong> — हर एक लाइव संपूर्ण-इतिहास गिनती दिखाता है, <strong>शून्य-गिनती वाले स्टेज सहित</strong> ताकि पूरा फ़नल हमेशा दृश्यमान रहे (CRM लुक)। सक्रिय टैब फ़िल्टर चलाता है; उसे फिर से क्लिक करने पर All पर वापस साफ़ हो जाता है। पंक्तियाँ अपना स्कोर-टोन, वैधता, PDF और रिपोर्ट सुविधाएँ बनाए रखती हैं, और कंपनी सेल अब लोगो सक्षम होने पर एक ब्रांड लोगो दिखाती है (डिफ़ॉल्ट रूप से बंद → कोई अतिरिक्त रिक्वेस्ट नहीं)।
+<ul>
+<li>नया रीड-ओनली रूट <strong><code>GET /api/tracker/stages</code></strong> कैननिकल फ़नल (क्रम में लेबल) + एक उपनाम-फ़ोल्ड मैप लौटाता है, जो <code>server/lib/states.mjs</code> (<code>templates/states.yml</code>, बिल्ट-इन fallback सहित) से लिया गया है — ताकि क्लाइंट <strong>कभी भी स्टेटस व्हाइटलिस्ट हार्डकोड न करे</strong>। लेगेसी बिना-पैरामीटर <code>GET /api/tracker</code> प्रतिक्रिया अपरिवर्तित है (केवल <code>{ rows }</code>)।</li>
+<li>नई शुद्ध, यूनिट-टेस्टेड क्लाइंट लाइब्रेरी <strong><code>public/js/lib/tracker-stages.js</code></strong> पंक्तियों को सर्वर के स्टेजेज़ के अनुसार बकेट करती है, आवारा मार्कडाउन बोल्ड और स्थानीयकृत उपनामों (जैसे <code>aplicado</code> → <code>Applied</code>) को सहन करते हुए। टैब्स सुलभ हैं (role tablist/tab, aria-selected, ≥44 px हिट एरिया, हर टैब के accessible नाम में गिनती)। कोई नई i18n कुंजियाँ नहीं। सुइट <strong>2133</strong>।</li>
+</ul>
+</li>
+</ul>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 8/14 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="बदलाव-लॉग पृष्ठ"><a href="/hi/changelog/" aria-label="पृष्ठ 1" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/hi/changelog/2/" aria-label="पृष्ठ 2" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/hi/changelog/3/" aria-label="पृष्ठ 3" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/hi/changelog/4/" aria-label="पृष्ठ 4" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/hi/changelog/5/" aria-label="पृष्ठ 5" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/hi/changelog/6/" aria-label="पृष्ठ 6" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/hi/changelog/7/" aria-label="पृष्ठ 7" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/hi/changelog/8/" aria-label="पृष्ठ 8" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">8</a><a href="/hi/changelog/9/" aria-label="पृष्ठ 9" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a><a href="/hi/changelog/10/" aria-label="पृष्ठ 10" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">10</a><a href="/hi/changelog/11/" aria-label="पृष्ठ 11" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">11</a><a href="/hi/changelog/12/" aria-label="पृष्ठ 12" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">12</a><a href="/hi/changelog/13/" aria-label="पृष्ठ 13" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">13</a><a href="/hi/changelog/14/" aria-label="पृष्ठ 14" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">14</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="प्रोडक्ट"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">प्रोडक्ट</h2><ul class="space-y-2"><li><a href="/hi/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">यह कैसे काम करता है</a></li><li><a href="/hi/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">फ़ीचर्स</a></li><li><a href="/hi/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">स्क्रीनशॉट्स</a></li><li><a href="/hi/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">तुलना करें</a></li><li><a href="/hi/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">सामान्य प्रश्न</a></li></ul></nav><nav aria-label="संसाधन"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">संसाधन</h2><ul class="space-y-2"><li><a href="/hi/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">सहायता और यूज़र गाइड</a></li><li><a href="/hi/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">कार्यप्रणाली</a></li><li><a href="/hi/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">चेंजलॉग</a></li><li><a href="/hi/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">MIT लाइसेंस</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">रिलीज़</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops डॉक्स</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops कार्यप्रणाली</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="समुदाय"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">समुदाय</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">इशूज़</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">योगदान</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">CareerOps घोषणापत्र</a></li></ul></nav><nav aria-label="भाषाएं"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">भाषाएं</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/hi/license/" class="underline underline-offset-2">MIT लाइसेंस</a></p><p>द्वारा बनाया गया <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>अनौपचारिक UI — career-ops / santifer से संबद्ध या अनुमोदित नहीं है।</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

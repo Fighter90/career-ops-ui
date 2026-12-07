@@ -1,0 +1,828 @@
+<!DOCTYPE html><html lang="zh-TW" dir="ltr" data-locale="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>更新日誌 · career-ops-ui · 第 2 頁</title><meta name="description" content="career-ops-ui 每一次發布的完整記錄:新功能、修正，以及與父專案 career-ops 的同步備註。"><link rel="canonical" href="https://cvstart.org/zh-tw/changelog/2/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="更新日誌 · career-ops-ui · 第 2 頁"><meta property="og:description" content="career-ops-ui 每一次發布的完整記錄:新功能、修正，以及與父專案 career-ops 的同步備註。"><meta property="og:url" content="https://cvstart.org/zh-tw/changelog/2/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_TW"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="更新日誌 · career-ops-ui · 第 2 頁"><meta name="twitter:description" content="career-ops-ui 每一次發布的完整記錄:新功能、修正，以及與父專案 career-ops 的同步備註。"><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"更新日誌 · career-ops-ui · 第 2 頁","description":"career-ops-ui 每一次發布的完整記錄:新功能、修正，以及與父專案 career-ops 的同步備註。","inLanguage":"zh-TW","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">跳至內容</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="本頁面也提供{lang}版本" role="region" aria-label="切換語言"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">切換</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">關閉</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/zh-tw/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/zh-tw/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">運作方式</a><a href="/zh-tw/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">功能</a><a href="/zh-tw/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">截圖</a><a href="/zh-tw/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">來源</a><a href="/zh-tw/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">比較</a><a href="/zh-tw/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">方法論</a><a href="/zh-tw/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">說明</a><a href="/zh-tw/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">常見問題</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="切換語言"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇹🇼 繁體中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="切換語言" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇹🇼 繁體中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/zh-tw/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">開始使用</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="開啟選單"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/zh-tw/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">運作方式</a><a href="/zh-tw/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">功能</a><a href="/zh-tw/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">截圖</a><a href="/zh-tw/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">來源</a><a href="/zh-tw/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">比較</a><a href="/zh-tw/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">方法論</a><a href="/zh-tw/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">說明</a><a href="/zh-tw/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">常見問題</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="切換語言"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇹🇼 繁體中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="切換語言" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇹🇼 繁體中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/zh-tw/" class="hover:underline">首頁</a><span class="mx-1.5 text-ink-faint">/</span><a href="/zh-tw/changelog/" class="hover:underline">更新日誌</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">第 2 頁</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">更新日誌</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.zh-TW.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">每一項重大變更，逐版記錄。同一份檔案隨儲存庫發布，並已翻譯為全部 18 種語言。</p><div class="prose-help"><h2 id="12611--2026-10-28">[1.261.1] — 2026-10-28</h2>
+<p><strong>prod-QA 客戶端修補：<code>#/two-pager</code> 的 P1 當機修復、Ctrl+K 在非 QWERTY 鍵盤佈局上恢復可用、390px 行動浪潮（docs-assistant 溢位、地圖晶片重疊、39 條路由的巡檢）、CAR-137 收尾（具體錯誤、v2empty ×5、提示 ×13 + 模式頁），以及 CAR-140 讓真實的 v2 截圖在各處落地。</strong></p>
+<h3 id="修復">修復</h3>
+<ul>
+<li><strong>two-pager TDZ（CAR-170，P1，#554）</strong>：<code>Cannot access 'previewTimer' before initialization</code> — 已儲存標籤的編輯器在建構期間就對每個還原的晶片觸發 <code>onChange</code>，而建構迴圈在詞法順序上位於 <code>let previewTimer</code> 之上，於是整個 <code>#/two-pager</code> 渲染當機（沒有 h1，×19 語系）。排程器 + 綁定現已移到迴圈之上；一支行為面測試直接執行真實的檢視模組 — 修復前重現確切的正式環境錯誤、修復後渲染出頁面 — 另加一道詞法順序漂移閘門。</li>
+<li><strong>Ctrl+K 在非 QWERTY 鍵盤佈局上（CAR-172，#554）</strong>：兩個組合鍵處理器原本只比對 <code>e.key</code> — 在俄語佈局下組合鍵以 <code>key='л' code='KeyK'</code> 抵達，因此毫無作用。nav-v2.js 與 app.js 改以 <code>e.code === 'KeyK'</code> 比對；並在真實瀏覽器中以合成的 ‘л’/KeyK 組合鍵重現。CAR-122 契約已重述（見備註）。</li>
+<li><strong>docs-assistant 390px 溢位（CAR-172，#554）</strong>：CAR-136 的入門晶片是 <code>.btn</code>（nowrap、<code>flex-shrink: 0</code>）— 一個不可折行的 418px 項目把 <code>#/docs-assistant</code> 推出 390px 視窗外 56px；CAR-146 的收縮模式（位於 v2-llm.css，800-LOC CSS 閘門未動）把它歸零。</li>
+<li><strong>地圖晶片在 390px 下重疊（#552）</strong>：在 390px 視窗上，地圖的中繼晶片與 CTA 列重疊（map.css）。</li>
+<li><strong>CAR-137 — 具體錯誤 + v2empty ×5（#550）</strong>：五個籠統的錯誤回退（‘Error’ / ‘failed’）換成具體可行動的鍵 — evaluate POST 失敗、auto-pipeline 串流缺少終止事件、scan→pipeline 加入、repost 叢集載入、pipeline 復原；最後五個平淡的空狀態（<code>#/reports</code>、<code>#/usage</code>、<code>#/portals</code>、<code>#/activity</code>、<code>#/dashboard</code>）加入 CAR-124 的 v2empty 模式（說明 + 標記 aria-hidden 的範例 + 預先接線的動作；15 個新的 <code>v2empty.*</code> 鍵、移除四個死去的一行式鍵）— 全部 ×19 字典，快照重新產生。</li>
+<li><strong>CAR-137 — HelpHint ×13 + 模式頁套件（#550）</strong>：情境式 «?» 提示現在坐落於其餘每個頁面的 H1 上（pipeline、reports、dashboard、cv、portals、usage、activity、assessments、map、health、docs-assistant、settings），並透過套件覆蓋 8 個模式頁（每筆 MODES 設定攜帶一個 <code>hintKey</code>，經 <code>HelpHint.title</code> 渲染）。</li>
+</ul>
+<h3 id="新增">新增</h3>
+<ul>
+<li><strong>Mobile-390 巡檢（#552）</strong>：以 Playwright 走訪每條 SPA 路由（31 個規範路由 + 8 個模式頁 = 39 個 hash），在 390×844 下搭配植入的語料 — 逐路由的水平溢位檢查（scrollWidth 對 clientWidth、1px 容差、點名最寬的元兇）外加 CTA 命中檢查（任何吸附列/抽屜/FAB 都不得遮住主要 CTA）；選擇性執行、無瀏覽器二進位檔時優雅跳過、無網路。</li>
+<li><strong>全新 v2 截圖 ×48（CAR-140 phase A，#551）</strong>：來自植入式 CI 隔離 fixture 的真實 v2 UI 截圖 — dashboard ×19 + job-map ×19（job-map-ta 首次出現、job-map-vi 新增）+ scan/pipeline/tracker/reports × en/ru — 供 README、說明與落地頁取用。</li>
+<li><strong>cvstart.org 真實截圖（CAR-140 phase B，#553）</strong>：CAR-140 的預留位已成歷史 — 落地頁展示實際的 v2 截圖（job-map 展示區 + 截圖列，×19 個落地頁語系）。</li>
+<li><strong>CAR-137 提示（#550）</strong>：21 個新的已翻譯鍵 ×19（<code>help.hint.*</code> ×20 + 模式頁的 <code>hintKey</code>）— 每個頁面現在都能就地自我說明。</li>
+</ul>
+<h3 id="備註">備註</h3>
+<ul>
+<li><strong>Ctrl+K 契約（CAR-122）</strong>：組合鍵開啟的是<strong>命令面板</strong> — 它並不直接聚焦搜尋框；搜尋是從面板內聚焦。v1.261.0 QA 清單中的 «Ctrl+K фокусит поиск» 一行已被取代；v1.261.1 的 QA 提示攜帶更新後的檢查。</li>
+<li><strong>CodeQL 真實修復（#547）</strong>：關閉 4 個警報（content.mjs 的字面量鍵迭代改為結構化、lint 清掃）— 在本修補之前已於發佈後落在 v1.261.0 的 main 上；為完整性一併列出。</li>
+<li>測試 6582（+51）；瀏覽器套件 171–172 通過 / 0 失敗 / 1 選擇性跳過；mobile-390 巡檢可獨立執行（<code>node tests/playwright-mobile-390.mjs</code>）。未觸碰任何掃描器來源（註冊表 121 = 116 EN + 5 RU · 116 配接器）。</li>
+</ul>
+<h2 id="12610--2026-10-28">[1.261.0] — 2026-10-28</h2>
+<p><strong>完整評審浪潮收官（所有 HIGH + MEDIUM 發現全數落地）、擁有者回報的語言切換修復、評估品質修復、說明 ×18 展開、cvstart.org 落地頁 v2 — 另有 4 份記錄這波浪潮的 SDD/OpenSpec 規格。每一項修復都以紅→綠的 fix-forward 與一次 GLM-5.3-Flash 全新上下文評審落地。</strong></p>
+<h3 id="安全">安全</h3>
+<ul>
+<li><strong>FULL-R1 — CSRF acting-GET 閘門 + 上鎖的原子 pipeline 寫入（#519）</strong>：<code>/api/stream/*</code>、<code>/api/run/*</code>、<code>/api/geocode</code> 上的 <code>Sec-Fetch-Site</code>/Origin/Referer 閘門（匯出 <code>ACTING_GET</code>、靜態覆蓋閘門）；<code>data/pipeline.md</code> / <code>data/last-scan.json</code> 的每一處讀取-修改-寫入都在 <code>withFileLock</code> 底下，搭配新的 <code>atomicWrite</code>（同目錄暫存檔 → rename → 失敗即 unlink）。</li>
+<li><strong>FULL-R2 — 來源中的 SSRF 叢集（#514）</strong>：rss.mjs 改為 https 並拒絕私有位址；約 25 個裸 <code>fetchImpl</code> 來源改走受守衛的傳輸層；鏡射來源釘選主機；habr/hh/geekjob/getmatch 加入重新導向驗證；共用的 <code>delay(ms, signal)</code>。</li>
+<li><strong>FULL-R4 — stripDangerousMarkdown 的散文損毀（#513/#518）</strong>：scheme 剝除只在連結／屬性語境執行；實體解碼改在僅供偵測的副本上進行（«JavaScript: React, Node» 與 «R&amp;D» 得以存活）。</li>
+<li><strong>FULL-M2 — 傳輸層強化（#520）</strong>：<code>safeGet</code> 遵循 <code>timeoutMs</code> 並接受呼叫端的 signal（bridge 控制器）；<code>guardResolvedHost</code> 在 DNS 錯誤時 fail-CLOSED。#525 再補上跨來源重新導向時剝除憑證標頭、每一條 settle 路徑都卸除傳輸監聽器，以及預先中止 signal 的當機修復。</li>
+<li><strong>FULL-M4 — logo/batch（#523）</strong>：logo 在每一條路徑上都釘住 magic bytes（謊報的 <code>image/png</code> 不再能攜帶 SVG）、在儲存時把 content-type 收斂到 <code>image/*</code>、私有快取 + nosniff；batch：<code>--parallel</code> 收斂到 1–8、<code>--min-score</code> 經過驗證、BATCH_BUSY single-flight、config/batch 的變更加上 <code>llmRateLimit</code>。</li>
+</ul>
+<h3 id="新增-1">新增</h3>
+<ul>
+<li><strong>CAR-147 — 語系感知的評估上限（#524）</strong>：<code>evalTimeoutMs(lang)</code> — ta/hi 改為 480 秒而非 300 秒（印度系文字每個音節會切成多個 token；舊的時限只會產出 502 與空報告）；remote-QA 客戶端等待 540 秒。</li>
+<li><strong>CAR-133 — cvstart.org 落地頁 v2（#532）</strong>：受 reduced-motion 節制的視差 hero、一個明確標示為「模擬」的 scan→evaluate→tracker 流程展示、帶即時驗證計數的 scroll-reveal 區塊、CAR-140 截圖預留位。</li>
+<li><strong>CAR-135 — 為 UI v2 重寫說明，×18 展開完成（#533、#540、#541、#542）</strong>：全部 19 份說明檔描述 v2 外殼（可收合導覽、Cmd/Ctrl+K 面板、骨架、範例+動作的空狀態、scan v2 介面、pipeline 分組+復原、reports v2、看板）；UI 標籤引用各自的 i18n 鍵；121 個來源的句子直接取自註冊表。</li>
+<li><strong>SDD/OpenSpec 規格（#535）</strong>：oct27 wave-two 補記 + 三份前瞻規格（說明展開、寫入交接、語言切換不變量）。</li>
+</ul>
+<h3 id="修復-1">修復</h3>
+<ul>
+<li><strong>語言切換不再清空 #/scan（#534）</strong> — 擁有者回報：檢視本地的掃描狀態（結果、facet 晶片）現在是 module-level；行為面的 Playwright 測試附 4 秒延遲重新抓取（在舊結構上呈紅）。</li>
+<li><strong>CAR-148/149 — ru 報告 «缺少 Block G»（#530）</strong>：提示曾教了三份互相矛盾的 A–G 映射；骨架 + 清單 + 範例現在與 oferta.md 一致（G = Posting Legitimacy）；行為漂移閘門。</li>
+<li><strong>CAR-150 — pipeline 復原保留 comp 中繼資料（#537）</strong>：DELETE 回應 <code>comp</code>、POST 接受受閘門管控的選用 <code>comp</code>，檢視在所有回退分支中都攜帶 <code>{token, comp}</code>。</li>
+<li><strong>FULL-M3 — 死來源回報誠實的看板（#522）</strong>：getro/mycareersfuture/meituan/mokahr/glints 在格式錯誤的 page-1 上直接拋出（死的 API 不再被讀成 «健康，0 個職缺»）；<code>pinnedOverride</code> 釘住 18 個配接器的 <code>company.api</code> 覆寫。</li>
+<li><strong>FULL-M5 — 單一供應方串接（#521）</strong>：routes/llm.mjs 改走 <code>runActiveProvider</code>（+<code>cachePrefix</code>、signal）；Gemini 子程序攔截；回應契約逐位元組相同。</li>
+<li><strong>FULL-M1 — 共用檔案寫入上鎖（#526、#539）</strong>：<code>runTrackedScript</code> + <code>TRACKER_MUTATING</code> 名單；outcome/followup 的 spawn 持有鎖；tracker.mjs 經 <code>atomicWrite</code> 寫入；PUT 儲存改為鎖定+原子。</li>
+<li><strong>FULL-M6 — 伺服器 + 客戶端整合（#531、#536、#525）</strong>：dotenv 空值原型 + 拒絕 <code>__proto__</code>；isPrivateOrLoopback 涵蓋 NAT64/6to4/benchmark/保留位址；env-config mtime 快取；file-lock 真正的槽位 GC；safeGet timeout+signal；DNS 守衛 fail-closed；SSE ×4 → <code>API.postStream</code>；焦點／標籤／狀態共用程式庫；clipboard 改為等待完成；儀表板 Hired 著色。</li>
+<li><strong>R3 — CSS token 漂移（#527）</strong>：<code>--accent</code> 已解析（地圖焦點環一直默默失效）；11 個偏離 token 的時長收編；漂移閘門。</li>
+<li><strong>R4 — 載入遺漏（#538）</strong>：assessments/mode-page/pipeline 預覽改渲染 CAR-112 骨架。</li>
+<li><strong>CodeQL + CI 批次（#517、#539 修復）</strong>：未使用的 import、ACTING_GET 閘門改為 import 真正的正則、lifecycle 切片重新錨定。</li>
+</ul>
+<h3 id="備註-1">備註</h3>
+<ul>
+<li>刻意不做：連線當下的 DNS 釘選（需要 undici — 不在相依之內，殘餘風險已記錄）；CAR-140 截圖（需要已部署的 v2 UI）；CAR-137/138/141（下一輪文件）；<code>js/missing-rate-limiting</code> 這一 CodeQL 類別是已記錄的誤報（自訂 limiter 未被採計）。</li>
+<li>說明 ×18 展開：es/de 的 wave-1 跳過了導論註記與活動公司卡片的差異（de 已補上自己的導論；es 會以一行後續跟進）。</li>
+</ul>
+<h2 id="12600--2026-10-26">[1.260.0] — 2026-10-26</h2>
+<p><strong>評審強化列車，八次合併（#491–#498）落在 v1.259.0 艦隊之上，出自 opus-5-5 與 AI 評審輪：薪資正規化、報告日期範圍限定、地理編碼穩健性、bundle 快取破壞 r2+r3、deep 溢位修復 — 外加兩個 UI v2（pipeline、reports）。每一項修復都以紅→綠的 fix-forward 落地。</strong></p>
+<h3 id="修復-2">修復</h3>
+<ul>
+<li><strong>薪資比較正規化（CAR-143 rev-2）</strong>：期間標記只在其所屬數字附近才會被辨識 — «6 month contract, $120k» 不再被年化 ×12，而僅以緊貼形式出現的 RU/ES 期間寫法（數字旁的 «за месяц»）壓過偶然出現的詞語；<code>$</code>/<code>¥</code> 符號家族會被辨識，但除非同一行有明確的 ISO 代碼，否則不予映射（AUD/CA/SG dollars 不再被當成 USD 計價；¥ RMB 的形態會得到明確的告註，而不是偏差約 20 倍的 JPY 換算）；裸的 19xx/20xx 數字一律視為年份；區間數字繼承配對方的期間；設定檔的 <code>minimum</code> 與 <code>target_range</code> 絕不被拼接成單一區間。</li>
+<li><strong>fixReportDate 的適用範圍（CAR-144 rev-2）</strong>：由伺服器端釘住的日期修正只套用於第一個 <code>## </code> 標題之前的序言（標題即 H2 的報告得到保守的無操作 — 日期過舊可以接受，捏造的日期則不行）；序言之內：有唯一候選則修正，否則找唯一的粗體 <code>**Date:**</code>，再否則什麼都不動（兩個粗體或兩個純文字候選一律不改寫）。FIX-5 PDF 標籤閘門現在讀取真正組裝好的字典 — 缺少的語系會直接拋出錯誤，而不是靠英文回退默默通過。</li>
+<li><strong>Habr 地點標籤 + 地理編碼穩健性（CAR-142 rev-2）</strong>：Habr 的 meta 標籤只有在具備結構性證據（城市篩選連結或地點圖示）時才會變成城市 — 搬遷通知（«Возможна релокация»）與僱用型態絕不會冒充地點；地理編碼快取現在能在重啟後存活（在 <code>beforeExit</code>/<code>exit</code>/SIGTERM+SIGINT 時沖寫快取並重新拋出訊號，dirty 旗標只在寫入落地後清除），關閉流程有邊界（exit 迴圈閂鎖、世代計數器、recency LRU），而耗盡的地理編碼預算會以 503 + Retry-After 回應，而不是籠統的 502。</li>
+<li><strong>Bundle 快取破壞（CAR-145 r2+r3）</strong>：外殼改為引用 <code>/js/bundle.js?v=&lt;content-hash&gt;</code> — 相符時 immutable、不相符時 no-store — 終結了新外殼配上快取舊 bundle 的 5 分鐘部署窗口。雜湊與串流共用同一個檔案描述子（不會有撕裂讀取）；短讀取回答 null，而不是可能毒化整次部署的 stat 回退雜湊；<code>make-bundle</code> 以點前綴的暫存檔 + rename 寫入識別資訊與 .br/.gz 伴隨檔案，因此被中斷的建置既無法提供寫到一半的位元組，也不會洩漏其暫存檔。</li>
+<li><strong>Deep 溢位（CAR-146）</strong>：一份光是檔名就超過手機視窗寬度的已儲存研究簡報，再也無法把 <code>#/deep</code> 撐過 390px — 卡片在其列內封頂、標題換行、日期維持單行；窄視窗巡檢現在會以一支超長的植入 fixture 走訪 <code>#/deep</code>（兩次 remote-QA 執行的唯一發現，已結案）。</li>
+<li><strong>Pipeline v2 強化（CAR-116 評審）</strong>：刪除需要確認且可復原（復原文案誠實）、卡片不再虛構主機公司、FNV-1a 列 id、真實的批次計數，以及批次操作上的重入防護。</li>
+</ul>
+<h3 id="新增-2">新增</h3>
+<ul>
+<li><strong>Pipeline v2（CAR-116）</strong>：豐富化的卡片、分組檢視，以及可復原的批次捨棄；17 個新的 <code>pipe.*</code> 鍵已翻譯，隨全部 19 個字典出貨。</li>
+<li><strong>Reports v2（CAR-118）</strong>：即時搜尋，搭配分數區間/合法性/公司/日期篩選器、可排序表頭（<code>aria-sort</code>）、具每區間動作按鈕的持久化卡片檢視、可點擊即篩選的分數直方圖，以及統一的 «Company — Role» / «x.x/5» 呈現（<code>window.ReportOps</code>）；31 個 <code>rep2.*</code> 鍵已翻譯，隨全部 19 個字典出貨。</li>
+</ul>
+<h3 id="備註-2">備註</h3>
+<ul>
+<li>每一項修復都經過附紅→綠證據的評審輪；第一輪 bundle r2 的兩個 AI 評審 HIGH 發現（短讀取雜湊、伴隨檔案原子性）由 r3 結案，而 CAR-143/CAR-144/CAR-142 各輪也都重新驗證了其前一輪的未決發現。</li>
+<li>刻意不做：地圖叢集檢視仍留在 CAR-125（排隊中）；伺服器端的 pipeline 中繼資料還原是另一張票；不對以 rev-2 之前的 v1.259.0 狀態儲存的內容做追溯性修復。</li>
+<li>測試 5988（+165）。瀏覽器套件 152 通過 / 0 失敗 / 1 選擇性跳過。未觸碰任何掃描器來源（註冊表 121 = 116 EN + 5 RU · 116 配接器）；48 個新的 i18n 鍵連同其 ×19 展開在功能 PR 內一併落地。</li>
+</ul>
+<h2 id="12590--2026-10-25">[1.259.0] — 2026-10-25</h2>
+<p><strong>第二趟 agent 艦隊列車，六項修復：報告日期由伺服器端釘住、地圖地理編碼器快取並讀取俄語城市、說明 ×18 引用本地化的按鈕標籤、UI 句子不再混雜語言、薪資比較改為伺服器端計算 — 而 JS bundle 以預先壓縮形式出貨（冷載入 3.1 MB → 598 KB）。</strong></p>
+<h3 id="修復-3">修復</h3>
+<ul>
+<li><strong>捏造的報告日期（CAR-101）</strong>：評估提示現在於伺服器端釘住今天的日期（「<strong>Date:</strong> 欄位必須完全等於 <date> — 逐字複製，絕不捏造」），且 <code>fixReportDate</code> 會在每一個接受點（Anthropic 分支、Gemini 子程序、OpenAI 相容尾段、/api/deep、auto-pipeline）把漂移的日期改寫為今天，並附上警告 + 活動記錄 — 這是修正，絕不是拒絕。正式環境有 349/789 篇報告帶著捏造的日期；新的不會再有。</li>
+<li><strong>地圖地理編碼（CAR-105）</strong>：hh.ru/Habr 列的西里爾字母城市字串現在能送達地理編碼器；一個持久且有界的快取（<code>data/geocode-cache.json</code>，withFileLock）讓已解析的城市絕不會向供應商重複請求；地理編碼呼叫按每個請求編列預算，地圖因此漸進填入，而不是阻塞 13.9 秒。</li>
+<li><strong>混合語言的 UI（CAR-108）</strong>：19 個字典中的 17 個修復了 23 個鍵值洩漏（85 個值）— «все matching»、«только remote»、«Открыть Scan»、漏斗 «Evaluated → Applied…» 等等，全部換成完整的本地化句子，重用各語言自己的產品詞彙。<code>i18n-no-latin-leaks</code> 擴充了片段表 + 漏斗探針（紅→綠）。</li>
+<li><strong>幣別判決翻轉（CAR-109）</strong>：薪資比較改為在伺服器端的 <code>comp-compare.mjs</code> 中計算，並以規範形式嵌入（<code>Candidate minimum: … per YEAR (raw: …)</code> 對照 <code>JD offer: …</code>）；月薪 ×12、k/к/тыс/萬 與小數逗號等格式在比較前正規化；不確定的換算絕不會單憑自身翻轉判決（zh-TW 的 «€80–100k ниже минимума» 案例已死）。模型絕不做乘法。</li>
+<li><strong>說明 ×18 按鈕標籤（CAR-107）</strong>：本地化說明包引用了 UI 已不再顯示的英文標籤（«⚡ Run live»、«Save»、«Scan now»）— 從檢視原始碼映射出、橫跨 18 個語言的 263 處替換；docs-assistant 一併繼承此修復。</li>
+</ul>
+<h3 id="新增-3">新增</h3>
+<ul>
+<li><strong>預先壓縮的 bundle + 可快取的冷載入（CAR-104）</strong>：<code>make-bundle.mjs</code> 在發佈時產出 <code>bundle.js.br</code>（brotli q11）+ <code>.gz</code>；一個 bundle 專屬的 middleware 以 <code>Vary: Accept-Encoding</code>、<code>public, max-age=300, must-revalidate</code> + ETag/304 協商 br &gt; gz；帶新鮮度防護（伴隨檔案絕不會提供比本體 bundle 更舊的內容）、直接抓取產物回傳 404、CSP 逐位元組相同。冷載入：3.1 MB → ~0.6 MB 傳輸量（−80%）；5 分鐘內的重複造訪傳輸 ≈0 位元組。</li>
+</ul>
+<h3 id="備註-3">備註</h3>
+<ul>
+<li>所有修復皆來自 agent 艦隊，附紅→綠證據（各測試套件共 13 + 28 + 1 + 30 + 7 個新案例），並經評審輪修整（CodeQL #579/#580/#584 直接在程式碼中修掉 — 測試 stub 的 URL 改以 <code>new URL().host</code> 解析，一個已無用的提示字串移除）。</li>
+<li>v1.258.0 的分數回填數字現已記錄於 CAR-129（<code>updated: 22</code>、<code>reportScoreless: 159</code>）。</li>
+<li>刻意不做：不為 349 篇歷史報告做追溯性日期修正（回填屬於需擁有者核准的維運操作）、不做地圖叢集檢視（CAR-125 繼續排在這項地理編碼修復之後）。</li>
+<li>測試 5823（+74）。未觸碰任何掃描器來源（註冊表 121 = 116 EN + 5 RU · 116 配接器）；無 i18n 鍵（CAR-108 僅修改既有鍵的值）。</li>
+</ul>
+<h2 id="12580--2026-10-25">[1.258.0] — 2026-10-25</h2>
+<p><strong>agent 艦隊的六項修復，一趟發佈列車：#/scan 的公司計數器不再混合兩個世界、深度研究必須註明來源、表單錯誤讓欄位亮起、載入狀態迎來骨架與即時的 h1，而評估則快取其 37k-token 的提示前綴。</strong></p>
+<h3 id="修復-4">修復</h3>
+<ul>
+<li><strong>#/scan 的 «活動公司» 計數器（CAR-100）</strong>：分子統計的是所有結果列中的不重複公司數（正式環境為 1554 — 光是 hh.ru 就貢獻了數百家），分母統計的卻是 API 支援的追蹤公司數（約 90）— 兩個不同的世界混進了同一個分數。配對選項 (a)：分子現在只統計 API 支援的追蹤掃描自行抓回的列之中的公司（以 <code>_entry ?? company</code> 配對；hh.ru/telegram 的雇主列會被剔除）；掃描前的回退也移進了同一個世界（它可能顯示 «104/90»）。</li>
+<li><strong>深度研究的捏造（CAR-110）</strong>：deep 提示現在帶有硬性契約 — 每一項事實陳述都以 <code>[source: domain.com]</code> 結尾（叫不出來源名稱就不要陳述；捏造標記比寫下「unknown」更糟），未知的事實一律寫成 <code>unknown</code>，且報告必須以 <code>## Data freshness</code> 章節作結。新鮮度錨點：今天的 UTC 日期，加上 <code>POST /api/deep</code> 上可選的公司 <code>url</code>（有邊界，伺服器端絕不會去抓取）。</li>
+<li><strong>表單錯誤標亮欄位（CAR-130）</strong>：POST 失敗時，第一個表單欄位會被標上 <code>aria-invalid</code> + <code>.is-error</code> 並取得焦點（WCAG 3.3.1）；編輯時即清除。網路錯誤提示現在能分辨部署型態 — loopback 保留開發指令提示，已部署的來源則顯示「伺服器沒有回應」而不是 <code>bash web-ui/bin/start.md</code> 的建議（連線橫幅原本也有同樣的寫死內容）。</li>
+<li><strong>載入狀態（CAR-112）</strong>：#/map 與 #/tracker 即時渲染 h1（路由器的焦點目標在資料抵達之前並不存在），並以共用的骨架輔助（<code>Skeleton.rows</code> — <code>role="status"</code> 區域內的 aria-hidden 微光列，重用 <code>common.loading</code>）取代 tracker、掃描結果與地圖外殼上光禿禿的「載入中…」文字；<code>prefers-reduced-motion</code> 會停止脈動。</li>
+<li><strong>評估提示快取（CAR-111）</strong>：<code>buildEvaluationPromptParts</code> 把約 37k-token 的提示切為位元組穩定的前綴（CV + 設定檔 + mode 檔案 + 指令）與 JD 尾段；Anthropic 路徑送出 <code>[prefix + cache_control: ephemeral] + [JD]</code> — 首次呼叫之後，前綴每次都以快取讀取費率計價（≈10× 更便宜）。前綴缺失或不相符時，開放式退回與舊請求逐位元組相同的請求；OpenAI 相容的串聯不受影響（那邊是伺服器端快取）。</li>
+</ul>
+<h3 id="備註-4">備註</h3>
+<ul>
+<li>六項修復皆來自 agent 艦隊，附紅→綠證據（5 + 7 + 7 + 7 + 8 個新案例）與評審輪；CAR-111 最早的 CodeQL 警示（#579/#580）直接在程式碼中修掉 — 測試 stub 改為解析 URL 主機而非子字串比對，一個已無用的完整提示字串也一併移除。</li>
+<li><strong>分數回填已在正式環境執行</strong>（v1.256.0 端點，經擁有者同意）：<code>updated: 22</code>、<code>missingReport: 0</code>、<code>reportScoreless: 159</code> — 159 筆無分數列指向的報告，其標頭早於機器區塊，或帶有無法解析的分數格式；只能靠重新評估或更寬的解析器通道取回（已記錄於 CAR-129）。</li>
+<li>刻意不做：不更動通勤欄的 nulls-last（既有的 <code>Infinity</code>-on-desc 怪癖）、不對舊用量記錄做追溯性重新計價、不為掃描篩選表單加上 <code>.is-error</code> 式的標亮（CAR-130 的範圍限定於共用的 mode 頁面送出輔助 + api.js 提示）。</li>
+<li>測試 5749（+36）。未觸碰任何掃描器來源（註冊表 121 = 116 EN + 5 RU · 116 配接器）；無 i18n 鍵（CAR-130 的提示重用 <code>conn.down</code>；骨架區域重用 <code>common.loading</code>）。</li>
+</ul>
+<h2 id="12570--2026-10-25">[1.257.0] — 2026-10-25</h2>
+<p><strong>兩項 agent 艦隊修復：應用程式內的說明助理現在能理解天城文與坦米爾文，用量頁面也會顯示 Hermes 實際的成本。</strong></p>
+<h3 id="修復-5">修復</h3>
+<ul>
+<li><strong>hi/ta 的說明助理檢索（CAR-103）</strong>：<code>docs-assistant</code> 關鍵字分詞器的字元類別是 <code>[\p{L}\p{N}\u30fc]+</code> — 不含組合記號。每個天城文 matra（ा ै ्…）與坦米爾文母音符號（ே ை ்…）都會把一個詞切成碎片；長度規則丟棄短碎片（一則印地語查詢比對到 0 個章節），較長的詞則被砍去字首、變成與不相關章節誤撞的垃圾。字元類別現在保留 <code>\p{M}</code>；CJK bigram 路徑不受影響。hi 的 «मैं स्कैन कैसे चलाऊं?» 與 ta 的 «ஸ்கேன் எப்படி இயக்குவது?» 現在能從隨版本出貨的說明包中檢索到正確的章節。</li>
+<li><strong>Hermes 的用量成本（CAR-106）</strong>：<code>normalizeUsage()</code> 把供應商用量壓縮成 <code>{in, out}</code>，並默默丟棄了閘道器回報的 <code>cost</code> — <code>#/usage</code> 在 9.5 M 個 Hermes 權杖上顯示 $0.0000（它在定價表中的那一列是 0/0）。用量記錄的結構新增一個可選且向下相容的 <code>cost?</code>；彙總器優先採用每筆記錄中供應商回報的成本，僅在缺失時才退回定價表估算；垃圾／負值一律丟棄，絕不捏造。</li>
+</ul>
+<h3 id="備註-5">備註</h3>
+<ul>
+<li>兩項修復皆來自 agent 艦隊，並附紅→綠證據（3 + 5 個新案例；14/14 與 10/10 全綠；鄰近測試 78/78 與 61/61）。最早的兩個 PR（#470/#471）帶著過期的 worktree 基底，與已 squash 合併的 v1.256.0 衝突 — 由乾淨的 cherry-pick（#472/#473）取代。</li>
+<li>刻意不做：不對歷史的 <code>data/llm-usage.jsonl</code> 列做追溯性重新計價（它們不帶 cost 欄位；只有新記錄受益）。</li>
+<li>測試 5713（+8：docs-assistant ×3、usage ×5）。未觸碰任何掃描器來源（註冊表 121 = 116 EN + 5 RU · 116 配接器）；無 i18n 鍵。</li>
+</ul>
+<h2 id="12560--2026-10-25">[1.256.0] — 2026-10-25</h2>
+<p><strong>追蹤器資料品質：職稱絕不會被記錄成公司、職缺看板絕不會被記錄成雇主、未評分列不再浮現在最前面 — 並新增一個一次性端點，直接從報告本身回填缺失的分數。</strong></p>
+<h3 id="新增-4">新增</h3>
+<ul>
+<li><strong>分數回填（CAR-129）</strong>：<code>POST /api/tracker/backfill-scores</code> 為連結報告帶有可解析分數的列填入 Score 儲存格（181 個已評估列有報告卻無分數）。已評分列、明確哨兵值（<code>N/A</code>）、無報告的列與無分數的報告一律不動；只在檔案鎖下改寫 Score 儲存格；分數形狀在寫入點驗證並規範化為追蹤器的 <code>X.X/5</code> 慣例；執行是冪等的，並回傳 <code>{ok, updated, missingReport, reportScoreless}</code>。</li>
+</ul>
+<h3 id="修復-6">修復</h3>
+<ul>
+<li><strong>職稱絕不會是公司（CAR-128）</strong>：<code>guessCompanyRole</code> 把破折號標題行的左側當成公司，但看板兩種順序都會寫 — «Senior Frontend Engineer - Grafana Labs» 就把職稱當成公司記錄了（13 列：Grafana、CircleCI…）。現在改以帶詞邊界的職稱關鍵字啟發式挑選職稱那一側，且僱用型態絕不會變成雇主（«Senior Engineer - Remote (EU)» 什麼都不記錄，而不是記錄成 «Remote (EU)»）。</li>
+<li><strong>職缺看板絕不會是雇主（CAR-127）</strong>：網域 slug 回退把 hh.ru 的列記錄為 «hh»（120 列）。<code>hh</code>/<code>habr</code> slug 加入非雇主清單；句中雇主推斷（«в компании X»、«X ищет»）現在也對職缺看板主機（hh.ru/kz/uz/by、habr.com）執行 — 這些頁面的文字會寫出真實雇主。過程中找到的根本原因：那些推斷模式中的 ASCII <code>\b</code>/<code>\w</code> 從頭到尾匹配不了西里爾字母 — 自 v1.248.4 起便默默失效；改以 Unicode lookbehind 與 <code>\p{L}</code> 類別取代。</li>
+<li><strong>未評分列排最後（CAR-129）</strong>：追蹤器的分數排序使用 <code>-1</code> 哨兵值，因此在預設升冪排序下，每一列未評分列都排在所有已評分列之前。Null 現在在兩個方向都排最後（分數「篩選器」保留其 <code>-1</code> — 「未評分未過 ≥4 篩選」在該處是正確語義）。</li>
+</ul>
+<h3 id="備註-6">備註</h3>
+<ul>
+<li>本版本「不」遷移歷史列：解析器修復只適用於新評估；分數可透過回填端點取回，而那 120 個 «hh» 雇主儲存格需要的是重新評估，而非改寫。</li>
+<li>併入一輪 opus-5-5 評審：無錨點的 «X ищет» 模式在發布前被移除（動詞前任何大寫開頭的字串都會被記錄成雇主 — 這違反無虛構不變量），加入句首 «В…» 錨點；回填寫入器會重新檢查目標儲存格（手動編輯後存在重複的 <code>#</code> 列）、保留手寫殘缺短列的欄數，並在第一個非表格行處停止。帶點名稱中的點（«Сбер. IT»）對 «в компании» 錨點而言與句點無法區分 — 記錄保守的前綴（«Сбер»）；動詞錨定的模式則能捕捉完整形式。</li>
+<li>刻意不做：不把比較器從 <code>tracker.js</code> 抽取成可單元測試的函式庫（來源靜態閘門保留；已記錄於 CAR-129 作為後續）、不調整通勤欄的 nulls-last（既有的 <code>Infinity</code>-on-desc 怪癖）、不為 «hh» 列做資料遷移。</li>
+<li>測試 5705（+10：<code>auto-pipeline-jd-gate</code> 中 5 個 identity 案例、2 個 CAR-128、CAR-129 排序閘門、4 個回填（含 hostile-path 釘選）— 減去被替換的 v1.248.x 案例）。未觸碰任何掃描器來源（註冊表 121 = 116 EN + 5 RU · 116 配接器）；無 i18n 鍵。</li>
+</ul>
+<h2 id="12552--2026-10-24">[1.255.2] — 2026-10-24</h2>
+<p><strong>來自線上迴歸與一次正式環境崩潰報告的三項使用者可見修復：#/scan 渲染崩潰、失明的越南語語言檢查，以及反覆出現的 zh-TW 摘要區塊丟失。</strong></p>
+<h3 id="修復-7">修復</h3>
+<ul>
+<li><strong>#/scan 崩潰（CAR-99）</strong>：自 v1.253.0 起的計數閘門再生在 <code>FALLBACK_SOURCES</code> 字面量的每個條目後都多寫了一個逗號 — 共 120 個陣列空洞。掃描檢視中的 <code>new Set(FALLBACK_SOURCES.map((s) =&gt; s.value))</code> 因此裝著 <code>undefined</code>，公司分類器的 <code>id.length</code> 在每次頁面渲染時都拋出 <code>TypeError: Cannot read properties of undefined (reading 'length')</code>（正式環境由 logbuf 捕捉）。空洞已移除，新增一道閘門（4 個規格，紅測試驗證）會執行該檔案，並對配接器 id Set 中的任何空洞、不可用條目或 <code>undefined</code> 判為失敗 — 只看文字的漂移閘門看不見這一類問題。</li>
+<li><strong>失明的 vi 語言檢查（CAR-97）</strong>：越南語是拉丁文字，線上 QA 停用詞表中沒有它的條目，因此「vi 停用詞」統計到的是英文命中，一篇越南語回答被讀成 <code>report not in vi</code>（線上迴歸：vi 2、en 2）。越南語現在擁有自己的十個功能詞詞表 — 純 vi 報告通過，英文報告仍然失敗。</li>
+<li><strong>zh-TW 遺失 SCORE_SUMMARY 區塊（CAR-98）</strong>：收尾語言提醒只說機器格式不得翻譯，從未說明摘要區塊必須存在 — 一篇簡短的 zh-TW 報告（5,983 字元）帶有 A–G 各區塊卻完全省略了該區塊（v1.239.2 等級的復發）。開頭的指令與收尾提醒現在都聲明該區塊為強制，缺少它報告即無效。</li>
+</ul>
+<h3 id="備註-7">備註</h3>
+<ul>
+<li>本版本刻意不更動任何掃描器來源、註冊表計數（121 = 116 EN + 5 RU · 116 配接器）或供應商接線 — 它是純修復版本，因此計數閘門原封不動。</li>
+<li>測試 5695（+9：<code>car99-fallback-holes</code> ×4、<code>car97-vi-lang-check</code> ×4、CAR-98 提示語不變式 ×1）。瀏覽器 143/143。vi/zh-TW 的線上複檢隨部署後迴歸進行。</li>
+</ul>
+<h2 id="12551--2026-10-24">[1.255.1] — 2026-10-24</h2>
+<p><strong>兩輪評審修復：越南語的 Opus 評審（9 項發現）與 CAR-91/92 修復的第二輪評審（5 個必修項）— 兩輪均以紅→綠測試收尾。</strong></p>
+<h3 id="修復-8">修復</h3>
+<ul>
+<li><strong>vi 語言評審輪（CAR-88 後續）</strong>：洩漏進 <code>project.subtitle</code> / <code>project.roleHint</code> 的韓文字母（<code>신</code>）已修正為 <code>độ khớp tín hiệu</code>，並新增一道閘門 — vi 值中只要出現 EN 詞典未攜帶的任何 CJK/Kana 字元即告失敗；docs/help/vi.md 中六個含空格的 markdown URL（<code>what-is career-ops</code>、<code>apply for a job</code>、<code>set up playwright</code> 等另外三個）已加連字號改為真實的指南 slug，並新增 URL 不得含空格的閘門。</li>
+<li><strong>評估標題邊界（CAR-92 r2 H1）</strong>：<code>&amp;</code>、<code>.</code>、<code>/</code>、<code>'</code> 現在是區塊字母左邊界中的組成字元 — <code>## Q&amp;A</code>、<code>## Plan B</code>、<code>## Ph.D. requirement</code>、<code>## E-commerce</code> 不再被登記為區塊 A/B/D/E；裸的行尾終結符只在區塊詞 token（Block/блок/블록/…）之後才被接受；ASCII <code>-</code> 已退出拼字終結符類別，<code>E-commerce</code>/<code>ई-मेल</code> 標題因此得以存活。</li>
+<li><strong>烏克蘭/俄文字母編號報告（CAR-92 r2 H2）</strong>：А Б В Г Д Є Ж 序列偵測器現在是共用輔助函式；當它在某個標題層級找到 3 個以上序列字母時，該層級即成為切割器的參考層級 — 帶字母的 <code>### A.</code> 子節不再使報告在區塊 Б 處被截斷。</li>
+<li><strong>攜帶列生命週期（CAR-92 r2 M1）</strong>：失敗來源攜入下一次掃描的列現在會蓋上 <code>carriedSince</code> 戳記，在 30 天後或連續攜帶 5 次後移除，並附加在新鮮列之後，而不是永遠默默重新累積。</li>
+<li>**Gemini synthesis 分母 + 合法性（CAR-92 r2 M2）**與子進程 body-score 路徑（M3）：改由 findings 檔案讀取，均以紅色測試先行修復。</li>
+<li><strong>冷載 bundle 漂移閘門</strong>已為 vi 詞典更新（90 個 script 標籤 / 87 個可打包），其未使用的測試綁定已移除（CodeQL 572）。</li>
+</ul>
+<h3 id="備註-8">備註</h3>
+<ul>
+<li>評審指出的 README.vi「Latest」橫幅配接器計數措辭位於<strong>前一版本</strong>橫幅內，且已與 EN README 逐位元組一致 — 為維持 EN↔vi 一致性而保持原樣（已記錄於 commit 正文）。</li>
+<li>測試總數 5686（+26：<code>eval-validate-opus-r2</code>、<code>scanner-carryover-r2</code>、vi 閘門斷言）。註冊表不變：<strong>121 來源 = 116 EN + 5 RU · 116 配接器</strong>。</li>
+</ul>
+<h2 id="12550--2026-10-24">[1.255.0] — 2026-10-24</h2>
+<p><strong>越南語（Tiếng Việt）成為第19個介面語言 — 一個與 EN 完全對齊的 1525 鍵詞典、vi/vi-VN 偵測、完整說明包、README 與 CHANGELOG 鏡像、cvstart.org 落地頁整合，以及語言切換器中的 🇻🇳。</strong></p>
+<h3 id="新增-5">新增</h3>
+<ul>
+<li><strong>越南語(<code>vi</code>) — 1525/1525 鍵</strong>，與 <code>en</code> 完全對齊；<code>detect()</code> 接受 <code>vi</code> 與 <code>vi-VN</code>；越南語為 LTR(不加入 <code>RTL_LANGS</code>)。‘Pipeline’ 維持 ‘Pipeline’ — 標準技術外來詞，已列入白名單。</li>
+<li><strong>完整 docs/help/vi.md</strong>(33 H2 / 125 H3)，外加 README.vi.md 與 CHANGELOG.vi.md 鏡像，以及 <code>prompts.mjs</code> 中的越南語鷹架字串(<code>LOCALE_NAMES</code> + <code>SCAFFOLD_STRINGS</code>)— 越南語 LLM 輸出開箱即用。</li>
+<li><strong>cvstart.org 落地頁越南語版</strong> — <code>site/src/i18n/vi.json</code>、sitemap 的 locale 項目與 <code>dashboard-vi.png</code> 截圖；語言切換器新增 🇻🇳(19 個位置)。</li>
+<li><strong>列舉閘門 18 → 19</strong> — LANGS、detect 探針、i18n 稽核、changelog 對齊、README 翻譯區塊、locale 掃描 — 外加 red-first 的 <code>tests/i18n-vi-locale.test.mjs</code>(139 行)。</li>
+</ul>
+<h3 id="備註-9">備註</h3>
+<ul>
+<li>cvstart.org 落地頁新增 vi — 對 ta 前例的一次有意偏離(該版本刻意維持落地頁為 17 種)；已記錄於發布規格。</li>
+<li>vi 是拉丁文字，不適用 no-latin-leaks 閘門(它守護非拉丁語言)；拉丁技術詞彙在此是常態。</li>
+<li>測試下限：5634 → <strong>5642</strong>(1 項跳過 = 可選的版面截圖瀏覽器測試，未變)。</li>
+</ul>
+<h2 id="12540--2026-10-24">[1.254.0] — 2026-10-24</h2>
+<p><strong>來自最大模型評審輪的強化版本：掃描器快照不再遺失列，LLM 層的 11 個不變量違規已修復，23 個 SPA 必修項落地，Paylocity ATS 加入掃描器 — 註冊表現在提供 121 個來源(116 EN + 5 RU)與 116 個配接器。</strong></p>
+<h3 id="新增-6">新增</h3>
+<ul>
+<li><strong>Paylocity ATS</strong>（父 #5687）：按租戶的 <code>recruiting.paylocity.com</code> 板塊，死板塊 302 → JobNotFound 映射為 404 使檢疫退場該條目，<code>max_jobs</code> 上限與截斷標誌。註冊表：<strong>121 來源 = 116 EN + 5 RU · 116 配接器</strong>；計數閘重新生成。</li>
+</ul>
+<h3 id="修復-9">修復</h3>
+<ul>
+<li><strong>掃描器快照安全（R-12）</strong>：什麼都不嘗試的掃描現在保留快照（<code>nothing scanned</code>）；整體替換會攜帶失敗來源的舊列 — 按條目蓋章 — 重新通過當前過濾器，只落入 <code>filtered</code>。</li>
+<li><strong>LLM 層 11 個不變量</strong>：語言指令打開並關閉 deep/mode 提示；Gemini 子進程轉發 <code>--lang</code>、非零退出 → 502、不向客戶端漏 stderr、300 秒逾時並記錄 usage；manual fallback 攜帶職缺 URL；<code>/api/mode</code> 浮現截斷；spend tier 不再被客戶端覆蓋；客戶端斷線中止進行中的供應商呼叫；重複標題切割器不再摧毀有效報告；score/legitimacy 提取器與驗證器一致；烏克蘭序列和阿拉伯語 و 的假接受收緊。</li>
+<li><strong>對修復本身的 Opus 5-5 評審輪</strong>（8 個必修）：切割器的多字母註冊、更寬的標題終結符、Gemini 子進程中止佈線、按條目蓋章的攜帶歸屬、攜帶列重過當前過濾器、按不同字母數定的參考層級。</li>
+<li><strong>23 個 SPA 必修</strong>：sourcing 視圖（單頁 pager append、pipeline 列鍵盤、saved-search 過濾器恢復、source select 重置、config 預設值回退、監聽器洩漏、SSE 終態關閉、掃描 runner teardown、裸 fetch、失敗載入看起來像空、window 衝突、焦點保留）與 assist 視圖（失效的 help 深鏈、help 監聽器洩漏、two-pager 空白覆蓋的重新武裝、付費執行的 single-flight、靜默流結束、永久轉圈的錯誤路徑、失敗過濾器的幽靈列、docs-fab 重複 + 語言）。</li>
+</ul>
+<h3 id="備註-10">備註</h3>
+<ul>
+<li>整個回合都經受 Opus 5-5 最大嚴格度的評審 — 合併前的移植（21 項發現、13 項修復）和修復本身的事後評審（8 個必修、全部帶紅→綠測試落地於此）。</li>
+<li>測試底線：5262 → <strong>5634</strong>（來源、掃描器、LLM 層與 SPA 共 372 個新規格）。</li>
+</ul>
+<h2 id="12531--2026-10-24">[1.253.1] — 2026-10-24</h2>
+<p><strong>最大模型評審的兩項 HIGH 安全發現已修復：IPv6 字面量 URL 不再繞過掃描器的 SSRF 守衛，CV markdown 的轉義正則也不再二次回溯。</strong></p>
+<h3 id="修復-10">修復</h3>
+<ul>
+<li><strong>IPv6 字面量繞過 SSRF 守衛</strong>（<code>http-json.mjs</code>）：括號 IPv6 字面量使 <code>dns.lookup</code> 拋異常、守衛 fail-open。現在去括號後經 <code>isIP</code> 直接分類 — 無 DNS、無 fail-open。</li>
+<li><strong>CV markdown 轉義的 ReDoS</strong>（<code>security.mjs</code>）：模式二次回溯 — <code>&lt;</code> + ~10萬空格耗時 ~16 秒；現在用扁平有界類 ~1 毫秒。舊有轉義全部保留。</li>
+</ul>
+<h3 id="備註-11">備註</h3>
+<ul>
+<li>兩處修復均帶紅→綠回歸測試（3 個新 IPv6 用例 + 時間邊界的 ReDoS；共 5511 測試，+7）。</li>
+<li>掃描器源檔不受影響 — 守衛位於兩個掃描器共用的傳輸層。</li>
+</ul>
+<h2 id="12530--2026-10-24">[1.253.0] — 2026-10-24</h2>
+<p><strong>十個新的職缺來源加入掃描器 — Atlassian、BWI、Computrabajo、Dover、Google、Kalibrr、Magneto365、Platsbanken、Tech in Asia 和 Zoho Recruit — 註冊表現在提供 120 個來源(115 EN + 5 RU)與 115 個配接器，且角色匹配器不再把僅差一個短大寫代碼的職缺名稱當作同一職缺。</strong></p>
+<h3 id="新增-7">新增</h3>
+<ul>
+<li><strong>10 個來源移植自父 1.38.0</strong>，各帶 fetch-walk 配接器與 CI 隔離套件（假 fetchImpl、零網路）：<strong>Atlassian</strong>(單一免認證 JSON 源、iCIMS URL、https+icims.com allowlist)、<strong>BWI</strong>(JSON-LD ItemList、JSON.parse 優先)、<strong>Computrabajo</strong>(拉美、實體解碼、西語 «remoto» 識別 remote)、<strong>Dover</strong>(按租戶 DRF 分頁、<code>Remote (International)</code> 渲染、UUID 驗證板塊)、<strong>Google Careers</strong>(按短語首頁、卡片雇主優先、查詢間去重)、<strong>Kalibrr</strong>(SEA 聚合、feed id 作列 id)、<strong>Magneto365</strong>(拉美、固定翻頁節奏)、<strong>Platsbanken</strong>(瑞典 JobTech API、按關鍵字視窗)、<strong>Tech in Asia</strong>(從網站建置發現 Algolia 金鑰)、<strong>Zoho Recruit</strong>(隱藏輸入板塊、受限 detail 增强、僅 ISO-4217 幣別解析)。</li>
+<li>註冊表計數：<strong>120 來源 = 115 EN + 5 RU · 115 配接器</strong>；五個計數閘從活註冊表再生成；<code>#/scan</code> 下拉回退、cvstart.org 來源連結與 help §17 ×18 跟隨。</li>
+</ul>
+<h3 id="修復-11">修復</h3>
+<ul>
+<li><strong>角色匹配器（#5688 移植）</strong>：僅差一個短大寫代碼的職缺名稱（«HR BP» vs «HR GP»、«AWS» vs «GCP»、包括混合文字）不再被模糊匹配為同一職缺；代碼從原始標題讀取並排除噪音詞，守衛放在 Jaccard 比率之前。</li>
+<li><strong>移植通過了最嚴格的 Opus 5-5 評審</strong>（21 項發現）：標記漂移時的靜默空板塊改為 throw（google/bwi），預中止的掃描 throw 而非返回 <code>[]</code>，拉美爬蟲的 decode-then-strip 順序（strip-then-decode XSS 形態），atlassian 列 URL 的 https+allowlist，拒絕連接埠的主機斷言，後段頁面 parse 移入 try（部分結果存活），以及測試誠實度（預算精確斷言、強制契約如實釘死）。13 項已修，[spec] 尾巴單獨追蹤。</li>
+</ul>
+<h3 id="備註-12">備註</h3>
+<ul>
+<li>五個 RU 來源保持 web-ui 專屬（上游無配接器 — 有意為之）；每個 EN 來源都有配接器。</li>
+<li>覆蓋率棘輪：六個最大的移植檔案提升至 ≥95 % branch（27 個新用例）；防禦性死代碼餘項按檔案記錄。</li>
+<li>新來源透過 portals.yml 的 <code>provider: &lt;slug&gt;</code> 選擇 — 對現有配置無任何變化。</li>
+</ul>
+<h2 id="12521--2026-10-17">[1.252.1] — 2026-10-17</h2>
+<p><strong>Wiki 的版本橫幅現在由腳本把關而非手動掃描 — v1.252.0 回歸只能靠人工發現 — 且 locale 指令明確覆蓋個人資料的 language.output 和職缺發布語言。</strong></p>
+<h3 id="新增-8">新增</h3>
+<ul>
+<li><strong><code>scripts/wiki-banner-check.mjs</code></strong> — 回歸所要求的閘門：讀取 wiki 克隆中的每個 <code>Home*.md</code>，將橫幅與 <code>package.json</code> 及註冊表的即時計數器（入口註冊表的 scanner adapters — 105，而非橫幅裡過期的 109；<code>server/lib/routes/</code> 的 route modules；CHANGELOG 集合的 UI locales）比對。橫幅正則按形狀而非詞語實現語言無關：本地化的 Home 頁面翻譯了標籤和計數器（«Текущий релиз»、«Aktuel udgivelse»、«адаптеров сканера»、«enhedstests»），其數字比英文頁（5245）偏離得更遠（5177）。<code>--tests N</code> 接收剛執行的 <code>test:ci</code> 列印的數字；<code>--check-only</code> 禁止隱式克隆以便離線使用。離線夾具測試在 <code>tests/wiki-banner-check.test.mjs</code>。</li>
+</ul>
+<h3 id="修復-12">修復</h3>
+<ul>
+<li><strong>Wiki Home ×18 橫幅重新同步</strong>（隨本版本一起推送）：v1.252.0 的掃描只換徽章和連結，從不碰橫幅行，也沒有任何機械手段標記它。上面的閘門使其成為發布阻塞檢查。</li>
+<li><strong>Locale 指令確定語言優先級</strong>（<code>buildLocaleDirective</code>）：«This UI locale overrides the profile’s <code>language.output</code> setting and the job posting’s own language»。父端自己的規則 6 要求用 <code>language.output</code> 寫作 — 沒有優先級句子時，模型按 locale 不一致地解決兩條矛盾指令，這正是 v1.252.0 語言欄的散亂。由 <code>tests/locale-directive-language-output.test.mjs</code> 以指令文本釘死（17 個非 EN locale + 空 EN）。</li>
+</ul>
+<h3 id="備註-13">備註</h3>
+<ul>
+<li><strong>ta evaluate 形態觀察（§3，盯着）</strong>：v1.252.0 的首次實況執行產出了 48 336 字元、無 Block G、無 SCORE_SUMMARY 的 evaluate — 是循環形態，不是語言形態（CAR-70 是語言）。下個版本再犯，就單開 Linear issue，與 CAR-70 分開。</li>
+<li>按 FIX-提示：父端保持唯讀；覆蓋完全活在 UI 指令裡。</li>
+</ul>
+<h2 id="12520--2026-10-17">[1.252.0] — 2026-10-17</h2>
+<p><strong>父分支已與 career-ops-hq/career-ops 同步 — 上游 264 個提交，父版本 1.36.0 → 1.37.0 — 兩處 fork 差異均獲保留，部署將執行中的父版本重新固定到該基線。</strong></p>
+<h3 id="新增-9">新增</h3>
+<ul>
+<li><strong>越南語（vi）市場模式</strong>來自上游（<code>modes/vi/</code>、<code>tuyen-dung</code> / <code>ung-tuyen</code>）：BHXH/BHYT/BHTN、thử việc、lương tháng 13、trợ cấp thôi việc — 父模式表中的第 21 個市場。</li>
+<li><strong>Tech in Asia 板塊提供者</strong>（上游）：讀取 techinasia.com 招聘 UI 自己查詢的公開 Algolia <code>job_postings</code> 索引 — SEA 初創公司板塊，抽樣時約 300 條在招職缺，其中 273 條在印尼。金鑰每次執行都從網站建置重新發現，雇主自己的應徵連結優先於板塊頁面，且刻意不附加薪資（索引的薪資欄位是旗標，不是金額）。</li>
+<li>新增八份 Block G 發布合法性信號文件（<code>modes/oferta-signals/08–17</code>）：福利/僱傭術語國家不匹配、第三方平台位置標籤不匹配、仲介牌照、移民身分要求越權、管轄區禁止內容、pay-transparency 區間寬度、最低工資律師問題、AI 篩選揭露、定期契約揭露、搬遷購買力。</li>
+</ul>
+<h3 id="更改">更改</h3>
+<ul>
+<li><strong>隨基線上車的父端強化</strong>：story-provenance 檢查按單位和句子工作，並把 <code>user-cannot-confirm</code> 數字擋在談判、ATS 和面試輸出之外；CV fact-gate 在每個渲染器上執行並讀取改寫和結構化聲明；LaTeX 在寫入前拒絕過期的提取槽位；follow-ups 關閉時跳過 launchd 掃描；update-system 把本地編輯掃描保持在 argv 限制內。</li>
+<li><strong>叉的分叉差異在合併中存活</strong>：<code>providers/telegram.mjs</code>（僅叉有的解析器，ADR-0001）和 <code>telegram-channel.mjs</code> 中的 Unicode 環視 <code>LOCATIONISH_RE</code>（ADR-0002）。板塊文件現在列出上游改進的 <code>telegram-channel</code> 行、僅叉有的 <code>telegram</code> 行、Tech in Asia，以及提升至 20 → 100 的 Tencent 預設 <code>max_pages</code>。</li>
+</ul>
+<h3 id="備註-14">備註</h3>
+<ul>
+<li><strong>本版本無 SPA 行為變化</strong>：這是文件列車加父版本重新固定。部署現在執行父 1.37.0；規範狀態表不受父版本增量影響 — 追蹤器狀態渲染與之前完全一致。</li>
+<li>上游合併解決了兩個衝突：<code>docs/SUPPORTED_JOB_BOARDS.md</code>（兩行 telegram 均保留）和 <code>test-all.mjs</code>（上游基於 walkTree 的 <code>copyDirSync</code> 吸收了叉的 <code>.git</code> 巢狀檢出手動守衛；匯入列表為聯集）。</li>
+</ul>
+<h2 id="12511--2026-10-12">[1.251.1] — 2026-10-12</h2>
+<p><strong>地圖的專業篩選現在只匹配角色的特有詞 — 資歷和泛型職位名詞不再自行匹配職缺 — 且 remote-qa 將形狀與語言分離，語言漂移不會標紅 A–G。</strong></p>
+<h3 id="修復-13">修復</h3>
+<ul>
+<li><strong>專業篩選只保留區分性 token</strong>：«Senior PHP Developer» 曾透過共用的 Senior/Developer 匹配到 «Senior Java Developer»。匹配器只保留區分性 token（PHP、Go、Platform、SRE、Backend…）；沒有區分性 token 的角色（«Software Engineer»）回退到整短語匹配。詞邊界保留：«Go» 永不匹配 «Golang»/«Google»。</li>
+<li><strong>remote-qa 分離形狀與語言</strong>：A–G 僅按塊/SCORE_SUMMARY/looping 代碼判定；<code>report not in &lt;locale&gt;</code> 漂移移到自己的標誌和 warnings 欄（表格補上缺失的第 4 欄；代碼按行儲存）。</li>
+<li><strong>地圖工具列在 390px 為真正的 50/50</strong>（58/42 分割使搜尋框只剩 124px 並截斷佔位符），死代碼 <code>.job-map-job-select</code> CSS 規則刪除。</li>
+<li><strong>CodeQL 552</strong> — design-qa 測試中未使用的 <code>OVERLAYS</code> 變數已刪除。</li>
+</ul>
+<h3 id="備註-15">備註</h3>
+<ul>
+<li>英里仍由所有者推遲。ta 語言漂移保留為 hermes 後端的已記錄限制（各次執行散文佔比 2–26%；A–G 保持）：remote-qa 將其報告為預期發現。泛型 token 清單刻意保持最小 — 擴充只需每個語言一行。</li>
+</ul>
+<h2 id="12510--2026-10-12">[1.251.0] — 2026-10-12</h2>
+<p><strong>地圖的下拉現在按設定中的專業方向篩選（config/profile.yml → target_roles.primary）：選擇 «Product Manager» 或 «Backend Engineer (Go / PHP)» 後，地圖只保留標題帶有該角色詞語的職缺。v1.250.0 的職缺列表定位器已移除 — 那是錯誤的工具（所有者修正）。</strong></p>
+<h3 id="新增-10">新增</h3>
+<ul>
+<li><strong>專業方向篩選</strong>：下拉列出設定中的專業方向（target_roles.primary）；選擇一個後，只保留標題帶有該角色區分詞的職缺（詞邊界、不分大小寫 — «Go» 不會匹配 «Google»）；Reset 恢復全部。</li>
+<li><strong>移除 v1.250.0 的職缺列表定位器</strong> — 替代：按專業方向篩選，而非職缺列表（所有者修正）。</li>
+</ul>
+<h3 id="更改-1">更改</h3>
+<ul>
+<li>Two mobile-map height specs: the floor moves 600 -&gt; 540 px (the toolbar takes ~90 px of the viewport).</li>
+</ul>
+<h3 id="--英里仍由所有者推遲匹配刻意僅按標題使用設定中的詞對公司名或描述匹配會把無關職缺拉進專業方向未配置角色之外的職缺在-all-下仍然可見">- 英里仍由所有者推遲。匹配刻意僅按標題（使用設定中的詞）：對公司名或描述匹配會把無關職缺拉進專業方向。未配置角色之外的職缺在 «All» 下仍然可見。</h3>
+<h2 id="12500--2026-10-12">[1.250.0] — 2026-10-12</h2>
+<p><strong>地圖頁面變得可用：地圖上方的職位定位器飛向任意可見職位並開啟其預覽卡（包括桌面端），文字搜尋按公司或職位收窄地圖 — 兩者都能在重新載入後保留。</strong></p>
+<h3 id="新增-11">新增</h3>
+<ul>
+<li><strong>職位定位器</strong>：地圖上方的下拉列出可見（通過篩選）的職位，按公司+職位排序；選擇後飛向圓點並開啟其預覽卡 — 桌面端同樣。</li>
+<li><strong>文字搜尋</strong>：按公司+職位子字串收窄地圖（不分大小寫比對；輸入框保留輸入的大小寫），存入 map-prefs，Reset 清除。</li>
+<li><strong>FAB 不再遮擋 <code>#/map</code> 的版權標示</strong>（所有寬度）。</li>
+</ul>
+<h3 id="修復-14">修復</h3>
+<ul>
+<li>兩個行動裝置地圖高度 spec：下限調整為 540px（工具列佔視口約 90px）。</li>
+</ul>
+<h3 id="備註-16">備註</h3>
+<ul>
+<li>英里推遲到下一版本。4 個新 i18n 鍵進入全部 18 個字典，組裝快照重新生成。定位器總是開啟預覽（導航會違背其目的）；圓點透過 __job 反向引用定位 — 非 L.Circle 已佔用的 _point。</li>
+</ul>
+<h2 id="12490--2026-10-11">[1.249.0] — 2026-10-11</h2>
+<p><strong>職缺地圖現在以相關性為先：平靜的藍綠色到灰色刻度突顯最佳職缺，評分和車程篩選會保留；行動版使用全高地圖並支援點按預覽，Tracker 也共用車程篩選和排序。</strong></p>
+<h2 id="12488--2026-10-11">[1.248.8] — 2026-10-11</h2>
+<p><strong>父專案對齊：fork 和 web-ui 同步上游的 115 個提交 — 新的 PageUp 來源、追蹤器 URL 儲存格解析為 markdown 連結、Assessment 狀態 — 加上 ta/ja 語言工作：循環的報告會被切斷並命名，標題骨架保持 A–G 穩定，文字佔比只按散文計算。</strong></p>
+<h3 id="新增-12">新增</h3>
+<h3 id="修復-15">修復</h3>
+<ul>
+<li><strong>新 PageUp 來源</strong>（EN 轉接器 105 / 來源 110）；追蹤器 URL 儲存格按 markdown 連結解析（href 是去重鍵）；Assessment 狀態經 states.yml 到達。</li>
+<li><strong>循環報告被切斷並命名</strong>（<code>report looping (block B repeated)</code>），非英語標題骨架 <code>## A) … ## G)</code>。</li>
+<li><strong>文字佔比只按散文</strong>（表格、SCORE_SUMMARY、程式碼、URL 除外）— 帶拉丁表格的日語報告不再抖動。</li>
+<li><strong>/api/evaluate 加入 <code>report not in &lt;locale&gt;</code> 警告</strong>，remote-qa 把代碼印成一欄。</li>
+</ul>
+<h3 id="-">-</h3>
+<h2 id="12487--2026-10-11">[1.248.7] — 2026-10-11</h2>
+<p><strong>報告頁首的角色現在讀取父專案的真實約定 — <code># Evaluation: {Company} — {Role}</code> — 而非假定 <code># &lt;角色&gt; — &lt;公司&gt;</code>，追蹤器不再把 «Evaluation: &lt;公司&gt;» 當作角色；語言錯誤的報告會警告而非靜默保存；H1 之前的模型閒聊會從保存的報告中剔除。</strong></p>
+<h3 id="修復-16">修復</h3>
+<ul>
+<li><strong>先剝掉本地化標籤</strong>（<code>Evaluation:</code>、<code>Оценка вакансии:</code> 等 16 種變體）；標籤後 <code>Company — Role</code> → 角色取右側；無標籤 <code>Role — Company</code> → 左側；指名公司的部分說了算；角色絕不等於公司或標籤詞 — 後備是清理過的帖子行。</li>
+<li><strong>cleanup-plan 累加行的 N</strong>（<code>— N dirty-URL line(s)</code>），不再數檔案 — 含 5 條髒 URL 的檔案此前報 1 而非 5。</li>
+<li><strong>語言錯誤的報告會警告</strong>：提示詞以語言指令開頭並收尾（整個報告含表格），管線校驗所存報告的語言 — 漂移以 <code>report not in &lt;locale&gt;</code> 警告浮出。</li>
+<li><strong>H1 前無模型閒聊</strong> — 報告從標題行開始。</li>
+</ul>
+<h3 id="備註-17">備註</h3>
+<ul>
+<li>未移植、未改動（已在 v1.248.6 回歸中驗證）：embed-抓取、帖子行結構（«Компания : X»）、«## Rejected» 去重、fetch 前拒絕網域根、recon/link-check 的誠實性、cleanup 模式。語言校驗是警告 — （內容 A–G + 分數已驗證的）報告仍會保存；維運者看到漂移後可重新評估。</li>
+</ul>
+<h2 id="12486--2026-10-10">[1.248.6] — 2026-10-10</h2>
+<p><strong>回歸後對 Telegram 鏈路的打磨：真實帖子保留行結構（«Компания : X» 標籤和角色行在其真實所在處被找到），追蹤器角色來自報告頁首而非原始帖子行，維運面（recon、cleanup-plan、link-check）報告它們所聲稱的內容。</strong></p>
+<h3 id="修復-17">修復</h3>
+<ul>
+<li><strong>t.me 帖子不再黏成一行</strong>：去標籤前 <code>&lt;br&gt;</code> 變為換行，數字 HTML 實體被解碼；公司標籤模式接受冒號前帶空格的形式。</li>
+<li><strong>追蹤器角色來自報告頁首</strong>（H1 <code># &lt;角色&gt; — &lt;公司&gt;</code>）；後備行會清理 — 無井號標籤、無 emoji、≤80 字元。</li>
+<li><strong><code>## Rejected</code> 不再重複</strong>：分區只建立一次，每次拒絕在其內追加自己的行。</li>
+<li><strong>網域根在請求前被拒絕</strong> — 垃圾 URL 不再花費任何下載。</li>
+<li><strong>Recon 計算契約訊號而非斷言</strong>（檢查已部署程式碼中的 <code>markPipelineRejected</code>）；marks 計數不再印出兩次 0。</li>
+<li><strong>cleanup-plan 按類別報告數字</strong>（待移動的 t-role、dirty-URL 行、test-row 行），替代把自身成功行也計數的單一 <code>grep -c</code>。</li>
+<li><strong>link-check 把 github.com 5xx 視為未驗證</strong> — 計入機器人牆之後，不算壞鏈。</li>
+</ul>
+<h3 id="備註-18">備註</h3>
+<ul>
+<li>未移植、未改動（已在 v1.248.5 回歸中驗證）：embed-抓取本身、pipeline 跳過契約、_setLookup 離線測試、uk 序數接受、角色過濾的詞邊界、cleanup-apply 模式。cleanup-plan 的分類計數讀取清理腳本自身的輸出標籤 — 重新命名這些標籤會悄悄破壞計數。</li>
+</ul>
+<h2 id="12485--2026-10-10">[1.248.5] — 2026-10-10</h2>
+<p><strong>回歸後加固：t.me 單帖條目現在會抓取帖子文字本身（embed 形式），被拒絕的條目在伺服器端退出評估計時器的候選池，烏克蘭語報告的原生區塊編號被接受 — 此外，一個偷偷存取真實網路的測試從此永久離線。</strong></p>
+<h3 id="修復-18">修復</h3>
+<ul>
+<li><strong>t.me 條目終於能被評估</strong>：單帖頁面在純 HTML 中只提供頻道頁首（約 0.2 KB — 只有 «View in Telegram»），模型收到空描述，每條 Telegram 條目都在評估時死掉。抓取現在把 <code>t.me/&lt;頻道&gt;/&lt;id&gt;</code>（以及 <code>t.me/s/…</code> 訂閱形式）重寫為 embed 形式（<code>?embed=1&amp;mode=tme</code>）— 同一主機，SSRF 驗證不變 — 並從 <code>.tgme_widget_message_text</code> 讀取帖子（後備：<code>og:description</code>）。沒有元件文字 → 在 fetch 步驟拒絕（<code>telegram post has no text</code>，<code>rejected: true</code>），不浪費任何 LLM token。</li>
+<li><strong>評估計時器不再為被拒絕的條目重複付費（伺服器端契約）</strong>：被拒絕的條目現在在 <code>data/pipeline.md</code> 中標記 — 它的行離開 URL 圍欄，進入帶有簡短原因的 <code>## Rejected</code> 部分（冪等，永不重複）。計時器從圍欄中選取裸 URL，因此被標記的條目自然被跳過 — 不依賴計時器腳本的內部實作。Recon 印出 <code>pipeline rejected marks: N</code> + <code>honours rejected: yes (server-side)</code>，而不是 grep 計時器腳本。</li>
+<li><strong>烏克蘭語報告再次通過 A–G 驗證</strong>：uk 模型按自己字母表的順序給區塊編號（А Б В Г Д Є Ж），而相似字形通道只統計了 А/В/Е — 正好是區塊 C、D、F、G 在生產中缺失（2/2 重現）。當標題按順序出現時，驗證器現在接受烏克蘭語序數序列（與 ar 的 abjad 和 hi 的天城文相同的紀律），並且每個 locale 的評估提示現在明確要求拉丁 <code>A</code>–<code>G</code>。</li>
+<li><strong>角色關鍵字門檻按詞而非子字串觸發</strong>：<code>linkedin.com/</code> 和 <code>x.com/</code> 根路徑通過了門檻，因為 <code>lead</code>/<code>it</code> 藏在頁面無關的介面文字中。關鍵字現在按 Unicode 詞邊界匹配，沒有路徑的網域根在 LLM 呼叫前被拒絕。</li>
+<li><strong>單元測試不再需要真實網路</strong>：no-hints 測試（<code>tests/auto-pipeline-jd-gate.test.mjs</code>）替換了 HTTP 傳輸，但仍執行真實的 DNS 查詢 — 只因 runner 有網路連線才在 CI 中變綠。safe-fetch 增加了 <code>_setLookup()</code> 掛鉤（測試中可替換解析器本身；生產程式碼從不覆蓋它），測試離線解析。</li>
+</ul>
+<h3 id="新增-13">新增</h3>
+<ul>
+<li><strong>deploy.yml 中的 <code>cleanup-plan</code> / <code>cleanup-apply</code> 工作流模式</strong>：生產環境 QA 垃圾清理（post-qa-cleanup）在伺服器端執行，無需從筆記型電腦 SSH。日誌只包含數字 — 沒有檔案名或行預覽，因為日誌是公開的，而檔案名包含公司名稱。Verify 步驟對清理模式跳過。</li>
+</ul>
+<h3 id="備註-19">備註</h3>
+<ul>
+<li>未移植：父專案的詞邊界位置編譯器和 USPS 州表（自 v1.248.1 起已記錄）。被拒絕條目的跳過契約位於伺服器端（data/pipeline.md 中的標記），而不是計時器腳本 — 該腳本在儲存庫之外，有意不做修改。</li>
+</ul>
+<h2 id="12484--2026-10-10">[1.248.4] — 2026-10-10</h2>
+<p><strong>回歸輪續篇：Telegram 條目的角色解析鏈——帶真實職缺的西里爾貼文現在產出有名有姓的報告，而不是被拒的 <code>unknown-role</code> 檔案——且 LLM 呼叫只為值得評估的條目觸發。</strong></p>
+<h3 id="修復-19">修復</h3>
+<ul>
+<li><strong>角色鏈對西里爾貼文生效</strong>：關鍵字清單加入 разработчик/программист/инженер/аналитик/менеджер/руководитель/тимлид/лид/дизайнер/тестировщик/QA/архитектор/специалист/директор/DevOps/SRE（舊清單只有英文：40 篇真實貼文中 0 篇得到角色），查詢報告頭（<code>parseReportHeader</code>——模型把角色寫在 H1），貼文首行有意義時作為最後手段。</li>
+<li><strong>身分閘移至 LLM 呼叫之前</strong>：既無公司也無角色線索的條目在 fetch 步驟即失敗（<code>rejected: true</code>）——不再為注定被拒的評估燒 token。</li>
+<li><strong><code>t.me/s/&lt;channel&gt;/&lt;id&gt;</code> 不再把公司命名為「S」</strong>——跳過預覽段；兩種連結形式都解析到頻道。</li>
+<li><strong>Telegram 貼文的「Компания: X」自標籤被尊重</strong>（即時通訊主機的句中「…в компании X」亦然）。</li>
+</ul>
+<h3 id="新增-14">新增</h3>
+<ul>
+<li><strong>auto-pipeline 失敗在 SSE 錯誤中帶 <code>rejected: true</code></strong>——伺服器端評估計時器用該旗標跳過 pipeline 條目，而不是每 2 小時重試。</li>
+</ul>
+<h3 id="備註-20">備註</h3>
+<ul>
+<li>未移植：父級的詞邊界位置編譯器與 USPS 表（自 v1.248.1 起記錄在案）。</li>
+<li>README 的「Translations」區塊現在從單一正典清單生成，CI 增加對等測試（每檔案 17 個連結，自身永不連結）——ar/pl/uk 獲得區塊；<code>|</code>/<code>·</code> 分隔符漂移已消除。</li>
+</ul>
+<h2 id="12483--2026-10-10">[1.248.3] — 2026-10-10</h2>
+<p><strong>回歸輪續篇：評估計時器在任何情況下都無法把無名 Telegram 垃圾存為報告，QA 清理不再刪除真實 Telegram 職缺，地圖署名重新可見，儀表板晶片對比 ≥ 4.5:1。</strong></p>
+<h3 id="修復-20">修復</h3>
+<ul>
+<li><strong>auto-pipeline 在儲存前驗證</strong>：沒有 0–5 分數或缺 A–G 區塊的報告在 evaluate 步驟終止執行（SSE 載荷帶 <code>rejected: true</code>）——不寫報告檔案、不加 tracker 列。通過 v1.248.2 長度閘的 t.me 條目在那版之後又產生兩個垃圾；現在無名條目以 <code>company/role not identifiable</code> 拒絕。</li>
+<li><strong><code>guessCompanyRole</code> 不再從即時通訊主機捏造公司</strong>——<code>t.me</code>、<code>telegram.me</code>、<code>vk.com</code>、<code>linkedin.com</code> 等在 EMPTY_DOMAINS：Telegram 貼文回退到頻道名，無名條目被拒絕而非存為 <code>unknown-role</code>。</li>
+<li><strong><code>post-qa-cleanup</code> 先讀標頭分數</strong>：auto-pipeline 儲存前會剝除 SCORE_SUMMARY 區塊，因此舊的僅-summary 檢查把每份已存的 Telegram 職缺判為垃圾——生產 41 份中 8 份標頭有分數，<code>--apply</code> 本會刪除它們。標頭分數（經 <code>parseReportHeader</code>）現在是主信號；區塊作為後備。dry-run 逐檔案列印原因。</li>
+<li><strong>#/map 的 Leaflet 署名可見</strong>——docs FAB 曾遮住它（違反 OSM 授權）；角落抬高 96px。</li>
+<li><strong>儀表板晶片 ≥ 4.5:1</strong>——<code>dash-chip</code> 標籤與 <code>--manual</code> 變體改用 <code>--foggy-strong</code>（先前 4.31:1）。</li>
+</ul>
+<h3 id="新增-15">新增</h3>
+<ul>
+<li><strong>auto-pipeline 失敗在 SSE 錯誤中帶 <code>rejected: true</code></strong>——伺服器端評估計時器用該旗標跳過 pipeline 條目，而非每 2 小時重試。</li>
+</ul>
+<h3 id="備註-21">備註</h3>
+<ul>
+<li>ar/ja 漂移在重跑中<strong>未再現</strong>（見 v1.248.2）。</li>
+<li>生產清理仍等待使用者明確「是」（CAR-61c）；本次修復後清理已無法刪除真實 Telegram 職缺。</li>
+</ul>
+<h2 id="12482--2026-10-10">[1.248.2] — 2026-10-10</h2>
+<p><strong>回歸輪：評估計時器不再把 pipeline 垃圾變成「Last evaluation」，SCORE 解析扛得住真實格式，追蹤器終於說你的語言。</strong></p>
+<h3 id="修復-21">修復</h3>
+<ul>
+<li><strong>空 JD 報告不再被寫入。</strong> auto-pipeline 的 JD 閘在 LLM 呼叫前從 50 提到 200 字元——佔位頁（<code>example.com/qa-v167-…</code>）以 SSE 錯誤 + 主控台警告結束，而不是被儀表板顯示為「Last evaluation」的 <code>…-t-role-&lt;ts&gt;.md</code> 報告（生產環境已有 42 個）。</li>
+<li><strong>SCORE_SUMMARY 解析扛得住真實格式</strong>：「4,2/5」「4.2 / 5」「<strong>4.2</strong>」「SCORE :」全部有效；逗號後 1–2 位是小數，3 位是千分位（舊程式把「4,200」讀成 4.2 並通過 0–5 閘）。失敗只記錄 <code>SCORE:</code> 行——絕不記錄報告內容（CI 日誌公開）。</li>
+</ul>
+<h3 id="新增-16">新增</h3>
+<ul>
+<li><strong><code>scripts/post-qa-cleanup.mjs</code></strong>：預設 dry-run，<code>--apply</code> 帶自動備份（<code>*.bak-&lt;ts&gt;</code>，報告移入 <code>qa/cleanup-backup-&lt;ts&gt;/</code>）：tracker 的 ZZ-QA-TEST 列、無有效 SCORE 的 <code>*-t-role-*</code> 報告、pipeline 的 <code>example.com</code> 條目。</li>
+</ul>
+<h3 id="備註-22">備註</h3>
+<ul>
+<li>回歸輪的 ar/ja 漂移在重跑中<strong>未再現</strong>（兩者 lang ✓ + A–G ✓）——language-check 的 ta 條目與強化的 SCORE 解析作為縱深防禦發布。</li>
+<li>生產清理等待用戶明確「是」：先 dry-run 計劃，後 <code>--apply</code>。</li>
+</ul>
+<h2 id="12481--2026-10-09">[1.248.1] — 2026-10-09</h2>
+<p><strong><code>location_filter</code> 獲得父級的 <code>always_allow</code> 與 <code>block_hard</code> 層級（CAR-60）——多國位置字串挺過兄弟封鎖清單，而明確硬封鎖不再能被救回。</strong></p>
+<h3 id="修復-22">修復</h3>
+<ul>
+<li><code>always_allow</code> 勝過 <code>block</code>：在 <code>block: [romania, poland, croatia]</code> 與 <code>always_allow: [united kingdom]</code> 下，workable 的合併儲存格「London, United Kingdom · Romania · Poland · Croatia」通過——家鄉地區是選項（workable #4806 的消費者案例，現為父級形式）。</li>
+<li><code>block_hard</code> 勝過 <code>always_allow</code>：絕不允許被字串他處的 always_allow 命中救回的國家級詞彙。</li>
+<li><code>strict: true</code> 現在將 <code>block_hard</code> 計為限制性層級；docs/help 的 location_filter 小節以 ×18 記錄兩個層級。</li>
+</ul>
+<h3 id="備註-23">備註</h3>
+<ul>
+<li>本次刻意未移植：父級的詞邊界位置關鍵字編譯器與 USPS 州名表（web-ui 保持子字串匹配；該表服務於以美國為中心的設定——如需請歸檔至 CAR-60）。workable 消費者測試的過渡 allow-list 形式作為第二判定保留，與新的父級形式並列。</li>
+</ul>
+<h2 id="12480--2026-10-09">[1.248.0] — 2026-10-09</h2>
+<p><strong>父級對齊：移植五個上游 provider/liveness 修復——遷移了 API 的招聘版繼續運作，獨立一行的關閉橫幅不再被漏讀。</strong></p>
+<h3 id="修復-23">修復</h3>
+<ul>
+<li><strong>Gupy 跟隨 API 遷至 <code>portal.gupy.io</code></strong>，並發送 API 真正讀取的過濾參數名（<code>workplaceType</code>/<code>type</code>）——舊的複數名稱被靜默忽略；<code>country</code> 不再發送（配置的國家會以條目名繪製警告）。機密雇主按精確標籤匹配丟棄（「Confidencial Seguros」存活），<code>max_pages</code> 上限 100——API 在 offset 10,000 之後回傳 400，截斷警告現在建議收窄關鍵字。</li>
+<li><strong>Workable 保留多國職缺的所有國家</strong>：同一職缺 URL 下的兄弟條目摺疊為一行（「London, United Kingdom · Romania · Poland · Croatia」），不再由第一個國家獲勝。</li>
+<li><strong>Liveness：獨立一行的橫幅不屬於上一行</strong>——職缺下方的「Sign in if you want to apply」/「Get notified when this position is filled」被讀作它本來的關閉子句，而跨行的真正「until filled」仍讀為活躍。</li>
+<li><strong>Radancy 讀取舊版卡片標記中的兄弟 <code>job-location</code> 元素</strong>（Barclays 家族佈局把地點放在 <code>&lt;/a&gt;</code> 之後）——沒有自己地點的列保持為空，而非借用鄰居的。</li>
+<li><strong>SmartRecruiters 後備職缺連結保留配置的 slug</strong>——缺少/不可信 <code>ref</code> 的職缺從租戶 slug 合成公開 URL，絕不用顯示名稱。</li>
+</ul>
+<h3 id="新增-17">新增</h3>
+<ul>
+<li>記錄在案的 no-port：上游 <code>_http</code> 代理 <code>fetchImpl</code> 修復（web-ui 沒有代理分支——移植會使 DNS-rebinding 守衛的身分檢查失效，並加入本儲存庫刻意避開的 undici 依賴）；上游 <code>verify-ats</code>（+226 行）與 <code>cv-facts</code>（web-ui 實作自己的 ATS 評分與 CV 解析）；父級儀表板 Go TUI 與 CLI 腳本；Teamtailor 的 import 重排（表面性）。</li>
+</ul>
+<h3 id="備註-24">備註</h3>
+<ul>
+<li>已知缺口列為後續：父級 location 過濾器的 <code>always_allow</code> 層級（workable 的消費者測試靠它挺過 UK 封鎖）在 web-ui 中不存在；移植以 allow-list 測試表達了相同的消費者結論。已立案為單獨變更。</li>
+</ul>
+<h2 id="12470--2026-10-09">[1.247.0] — 2026-10-09</h2>
+<p><strong>CAR-49…58 設計巡檢的收尾完成——剩餘所有次要與打磨項，加上上一版刻意延後的深色地圖。</strong></p>
+<h3 id="修復-24">修復</h3>
+<ul>
+<li><strong>地圖渲染真正的深色主題。</strong> 縮放/圖層/歸屬已在 v1.246.0 變暗；現在圖磚也跟隨：深色模式繪製 CSS 反轉的 OSM 圖層（無需供應商金鑰），並可透過 <code>MAP_TILE_DARK_URL</code> 使用帶金鑰的 Carto-dark 預設（其主機已加入 CSP <code>img-src</code> 許可）。切換主題時圖層即時重掛。</li>
+<li><strong>黃色提示條獲得深色變體</strong>（<code>config</code>、<code>batch</code>、hero 警告）——使用 v1.246.0 的代幣機制；順帶捕獲一處回歸：<code>.callout a</code> 蓋過 <code>.btn-primary</code>，現已限定 <code>:not(.btn)</code>。</li>
+<li><strong>Apply 資訊卡 URL 不再於詞中截斷</strong>。</li>
+<li><strong>CV 標頭按鈕統一圖示體系</strong>（文字；📁/📄/💾 混用移除）。</li>
+<li><strong>Tracker 狀態分頁大小寫統一</strong>——句首大寫，並按語言適配（CJK/ar/hi/ta 無性數變化）。</li>
+<li><strong>頂欄圖示統一為描邊 SVG 套裝</strong>——🔔/🌙/🩺 混用移除；主題按鈕的日/月由 CSS 繪製。</li>
+<li><strong>儀表板 Pipeline 卡片移除多餘粉色高亮</strong>（圓環僅 hover/focus）。</li>
+<li><strong>刪除已存搜尋呈現破壞性樣式</strong>（<code>.btn-danger</code>，而非中性幽靈按鈕）。</li>
+<li><strong>Pipeline 預覽擁有真正的空狀態</strong>（標題 + 提示 + CTA，tracker 模式）。</li>
+<li><strong>時間/成本元資訊統一</strong>：<code>UI.pageMeta</code> 在視圖標題下以一行繪製 ⏱ + 成本（evaluate/deep/auto/mode-page/orientation）。</li>
+<li><strong>Auto-pipeline 去除 ✨</strong>——全應用唯一帶裝飾的 h1 回歸共同的左緣。</li>
+<li><strong>Batch 文件 URL 為內嵌連結</strong>。</li>
+<li><strong>interview-digest / orientation 擁有設計過的空狀態</strong>（標題 + 提示 + CTA）。</li>
+<li><strong>無計畫時 career-plan 匯出停用</strong>，操作收進一行。</li>
+<li><strong>stats：移除重複的「Market report」標題</strong>，地區佔位符可完整顯示（×18 縮短文案，固定寬度）。</li>
+<li><strong>Config 不再洩漏絕對檔案路徑</strong>——伺服器端 <code>displayPath()</code> 顯示 <code>~/…</code> 或裸檔名。</li>
+<li><strong>LLM_PROVIDER 說明拆成三短行</strong>（×18 + <code>pre-line</code>），不再是 150 字元的等寬牆。</li>
+<li><strong>Profile EMAIL 卡片地址保持單行</strong>（省略號；僅 ≤480px 才換行）。</li>
+<li><strong>Health 文案不再詞中斷行</strong>（「Run buttons」完整；overflow-wrap anywhere）。</li>
+<li><strong>Help 內嵌代碼在 RTL 下不破碎</strong>（LTR 隔離、nowrap、可捲動）。</li>
+<li><strong>Hero「Live evals」膠囊在 ru/ar 下不再碰撞</strong>（flex-wrap、不可收縮圖示）。</li>
+</ul>
+<h3 id="新增-18">新增</h3>
+<ul>
+<li><strong>深色圖磚預設</strong>（<code>MAP_TILE_DARK_URL</code> + attribution）已在程式碼內文件化；CSP <code>img-src</code> 的擴充涵蓋其 Carto 主機。</li>
+</ul>
+<h3 id="備註-25">備註</h3>
+<ul>
+<li>深色圖磚預設為 OSM 的 CSS 反轉——無金鑰的 Carto 已把底圖關進 API 金鑰之後（經請求驗證），帶金鑰預設為可選而非預設。</li>
+</ul>
+<h2 id="12460--2026-10-09">[1.246.0] — 2026-10-09</h2>
+<p><strong>CAR-48 資深設計巡檢的十大發現全部修復——含 1 個阻塞級與全部 7 個重要級。</strong></p>
+<h3 id="修復-25">修復</h3>
+<ul>
+<li><strong>Apply 深色模式：資訊卡連結重新可見。</strong> 卡片在深色下仍保持淺色表面，「Need Playwright? See …」連結對比僅 ≈1.0:1。主題感知的 <code>.callout--info</code>（surface/border/text/link 代幣）把深色下的連結提升到 ≈7.3:1。</li>
+<li><strong>RTL 不再翻轉數字組合。</strong> 分數膠囊（「1.5 / 5」）、報告檔位（「≥ 4.5」「&lt; 3.5」）與儀表板的「/ 5.0」獲得方向隔離（LTR span）；ar 詞典在散文更自然處把數字區間改寫為文字。</li>
+<li><strong>CV Markdown 保持 LTR。</strong> 阿拉伯語下 textarea 與預覽以 <code>dir="ltr"</code> 渲染，周邊框架仍為 RTL。</li>
+<li><strong>報告 DATE 欄不再折斷 ISO 日期</strong>（nowrap + 表格數字）。</li>
+<li><strong>側邊欄止於用量 HUD 之上</strong>（捲動埠保留 + 淡出）——最後一個導航項不再滾到面板下方；RTL 已鏡像處理。</li>
+<li><strong>行動版 scan @390：「Save search」完整可見</strong>——控制列換行並壓縮，不再於視窗邊緣被裁切。</li>
+<li><strong>地圖控制項跟隨深色主題</strong>（縮放、圖層、歸屬）。圖磚刻意維持不變：圖磚來源由伺服器端 CSP <code>img-src</code> 固定。</li>
+<li><strong>聊天 FAB 不再遮蔽互動內容</strong>——頁面捲動內距為其留白（Portals 的 Disable 按鈕、Reports 的分數膠囊、two-pager 輸入框、Leaflet 歸屬行）。</li>
+<li><strong>活動日誌說介面語言</strong>：22 個動作 slug ×18 語言本地化（未知者回退到原始 id），篩選晶片已翻譯；TARGET 欄保留——由 auto-pipeline 填充。</li>
+<li><strong>Assessments 表單擁有真實標籤</strong>（句首大寫、<code>htmlFor</code>/<code>id</code> 綁定），不再只有佔位符。</li>
+</ul>
+<h3 id="備註-26">備註</h3>
+<ul>
+<li>本版本未包含：深色地圖圖磚（需擴充 CSP <code>img-src</code>——屬伺服器端變更，刻意未在客戶端實施）；黃色提示條（<code>config</code>、<code>batch</code>）的深色變體——callout 代幣機制已為後續就緒。</li>
+</ul>
+<h2 id="12450--2026-10-09">[1.245.0] — 2026-10-09</h2>
+<p><strong>坦米爾語（தமிழ்）以第 18 個介面語言加入——這是 17 語言浪潮後的第一個新語言，鍵值完全對齊。</strong></p>
+<h3 id="新增-19">新增</h3>
+<ul>
+<li><strong>坦米爾語（<code>ta</code>）：1449/1449 個鍵值</strong>，與 <code>en</code> 完全對齊，無佔位符遺漏，沿用 hi 風格的印度系技術慣例（供應商、模型名稱、路徑與指令保留拉丁字母）。<code>detect()</code> 接受 <code>ta</code>、<code>ta-IN</code>、<code>ta-LK</code>；坦米爾語為 LTR（由測試鎖定）。</li>
+<li><strong>完整的 docs/help/ta.md</strong>（33 個 H2 / 125 個 H3，來源計數與線上註冊表核對，Hermes 金絲雀錨點，逐字 YAML），並附 README.ta.md 與 CHANGELOG.ta.md 鏡像。</li>
+<li><strong>列舉關卡 17 → 18</strong>：LANGS、detect 探針、i18n 稽核、更新日誌對齊、RTL 守衛、CI <code>langs</code>——同時補上先前 CI 清單缺席的 <code>hi</code>。</li>
+</ul>
+<h3 id="備註-27">備註</h3>
+<ul>
+<li>cvstart.org 落地頁暫維持 17 個語言——翻譯落地頁是獨立任務；網站內容同步已發布 docs/help/ta.md 與 ta 更新日誌。</li>
+<li><code>report-header.js</code> 的 REPORT_LABELS 維持 17——坦米爾語報告解析將隨父儲存庫的坦米爾語報告生成一併到來。</li>
+</ul>
+<h2 id="12442--2026-10-08">[1.244.2] — 2026-10-08</h2>
+<p><strong>掃描頁面打磨：啟動器、狀態列、轉發面板與篩選器重構為一致的外觀——結果表格不再會被看板資料撐開。</strong></p>
+<h3 id="修復-26">修復</h3>
+<ul>
+<li><strong>薪資儲存格只顯示金額區間。</strong> 有些看板把整段福利說明塞進薪資欄位——可見儲存格現在只顯示金額部分，說明文字移入提示框（此前：6 行高的儲存格撐開每一列）。</li>
+<li><strong>空標題的列顯示公司名</strong>（再退化為中性破折號），而不是巨大的空白儲存格。</li>
+<li><strong>資歷徽章在固定寬度欄中不再換行</strong>。</li>
+<li><strong>無評分的列顯示淡化的「◎ —」</strong>，提示框說明兩頁紙比對未找到匹配關鍵字（此前：空白，在有評分的列旁邊顯得像壞掉）。</li>
+</ul>
+<h3 id="新增-20">新增</h3>
+<ul>
+<li><strong>外觀重構：啟動卡片（對齊的控件列、主導按鈕）、帶狀態點的終端機狀態列（閒置/執行中/完成/錯誤）支援 reduced-motion、轉發面板有高度上限與固定表頭（1,560 個集群曾渲染出 155,000 px 的面板）、篩選器塊為均勻響應式網格並對齊頁腳。</strong></li>
+</ul>
+<h3 id="說明">說明</h3>
+<ul>
+<li>#/scan 的其餘部分與 v1.244.1 完全相同——僅變更了外觀拋光與上述四個修復。測試 5045 → 5068 unit。</li>
+</ul>
+<h2 id="12441--2026-10-08">[1.244.1] — 2026-10-08</h2>
+<h3 id="修復-27">修復</h3>
+<ul>
+<li><strong>Scan icons announce real values.</strong> The boost/fit/score icons’ accessible names leaked the raw dict templates (“Fit: {band}”, “Boosted by {by}”) — <code>{band}</code>/<code>{by}</code>/<code>{score}</code> are now substituted (band word, booster keyword, numeric score). [HIGH a11y, caught live in the v1.244.0 regression round]</li>
+<li><strong>Title pipes split correctly.</strong> A 4-segment title like «C++ | Rust | Go Developer | Onsite» no longer lifts “Go Developer” out as a “country” — the split demands the segment resolves to a real country (conservative <code>Countries.detectCountry</code>).</li>
+<li><strong>Meta dates render for every row.</strong> <code>daysSince</code> accepted date-only ISO, but the API serves full timestamps for ~83% of dated rows — those rows showed no date segment.</li>
+</ul>
+<h3 id="說明-1">說明</h3>
+<ul>
+<li>#/scan 的其餘部分與 v1.244.0 完全相同——僅變更了上述三個修復。</li>
+<li>刻意不做：URL 雜湊篩選狀態、鍵盤列導覽與 <code>5 lakhs INR</code> 解析（皆為既有後續）。</li>
+</ul>
+<h2 id="12440--2026-10-08">[1.244.0] — 2026-10-08</h2>
+<p><strong>掃描結果讀起來像一份清單，而不是一面牆：一個職缺＝兩行，訊號化為圖示，700 筆的掃描變成分頁表格，而不是 37,000 px 的長頁面。</strong></p>
+<h3 id="修復-28">修復</h3>
+<ul>
+<li><strong>列的結構。</strong> 每個職缺都渲染為一個有邊界的兩行列：第 1 行是職稱，第 2 行是 <code>company · location · source · date · work-type</code>。提升徽章、職稱契合度色帶與契合度得分改為圖示，並附上在地化的無障礙名稱與工具提示（螢幕閱讀器讀出的是 «Соответствие: сильное» / “Fit: strong”，而不是一整面文字牆）；信任與搬遷徽章也併入同一側欄。級別與薪資仍保留為僅桌面版顯示的輔助欄位。</li>
+<li><strong>職稱清理。</strong> 結尾的 <code>| Germany | Remote</code> 片段會從職稱中拆出、併入 meta 行——具 Unicode 感知，僅當結尾是真正的工作型態標記、且中間片段呈地名形狀時才拆分（像 “C++ | Rust | Go Developer” 這種正當的豎線永不拆分）。</li>
+<li><strong>不再橫向蔓延。</strong> 固定表格版面、<code>min-width: 0</code>、單行職稱／meta 以省略號截斷、完整文字放進工具提示：在 1440 px 與 390 px 寬度下，頁面零溢出、表格內部零捲動（舊版頁面在手機寬度會溢出 675 px）。</li>
+<li><strong>分頁。</strong> 結果每頁渲染 50 筆（可選 25/50/100/200）——700 筆的掃描現在高度為 ~4,600 px，而不是 ~37,000 px，DOM 節點約 ~1,000 個，而不是 5,500+ 個。</li>
+</ul>
+<h3 id="新增-21">新增</h3>
+<ul>
+<li>版面契約測試：兩行列結構、圖示的無障礙名稱（en + ru）、分頁的節點數預算，以及職稱契合度的數量／順序守衛，都在瀏覽器測試套件中執行——這次重新設計不可能再無聲地回歸。</li>
+</ul>
+<h3 id="說明-2">說明</h3>
+<ul>
+<li>單元測試 <strong>5036 → 5045</strong>（瀏覽器套件新增了版面契約），覆蓋率平均 <strong>98.14 % 行 / 89.34 % 分支</strong>（下限 96/86）。</li>
+<li>掃描器找到的內容、評分公式與 <code>last-scan.json</code> 都未更動——職稱契合度仍只是一項註記。</li>
+<li>本版未包含：URL-hash 篩選狀態與鍵盤列導航（後續跟進）；<code>5 lakhs INR</code> 的解析（既有問題）。</li>
+</ul>
+<h2 id="12432--2026-10-08">[1.243.2] — 2026-10-08</h2>
+<h3 id="修復-29">修復</h3>
+<ul>
+<li><strong>可部署版本切為 v1.243.2。</strong> v1.243.1 的 git 標籤在發佈後被重新指向，伺服器的 <code>git fetch --tags</code> 正確拒絕覆蓋已有標籤——因此 v1.243.1 從未能部署。此標籤攜帶完全相同的程式碼樹（基於 v1.243.0 的彈窗 window-監聽修復）加此次版本號提升。沒有其他變更；已發佈的 npm 1.243.1 壓縮檔已包含該修復。</li>
+</ul>
+<h3 id="說明-3">說明</h3>
+<ul>
+<li>應用程式碼與 v1.243.1 完全相同——只是部署用的標籤是新的（伺服器的 <code>git fetch --tags</code> 拒絕了重新指向的 v1.243.1）。</li>
+<li>刻意不做：強制更新伺服器端標籤（已發佈的標籤永不移動）。</li>
+</ul>
+<h2 id="12431--2026-10-08">[1.243.1] — 2026-10-08</h2>
+<h3 id="修復-30">修復</h3>
+<ul>
+<li><strong>「記錄結果」對話框現在真的會在導航時關閉。</strong> v1.243.0 的守衛在 <code>document</code> 上監聽 <code>hashchange</code>，而該事件從不在那裡觸發——修復以死代碼的形式上線，對話框仍會擋住下一個視圖（v1.243.1 回歸輪在 正式環境 現場發現）。守衛改為監聽 <code>window</code>；測試也向那裡派發事件，並針對壞代碼驗證過紅色。</li>
+</ul>
+<h2 id="12430--2026-10-08">[1.243.0] — 2026-10-08</h2>
+<p><strong>瀏覽器層守護你的工作成果，也說你的語言：未儲存的編輯不再遺失、失敗不再無聲無息、翻譯後的介面裡不再悄悄出現英文、對比處處達到 AA 等級。</strong></p>
+<h3 id="修復-31">修復</h3>
+<ul>
+<li><strong>未儲存的編輯可在重新渲染後留存。</strong> CV 編輯器會保留 dirty buffer，並在每次渲染時還原——取消、切換語言或前往 CV Studio 時，現在會先提示而不是直接捨棄；職涯計畫（career plan）也以同樣方式保留其產生的文字。Config／CV Studio／career-plan／memory／two-pager 載入失敗時會顯示錯誤並停用「儲存」，而不是悄悄以空白內容覆寫檔案。</li>
+<li><strong>「記錄結果」（Record outcome）對話框不再跨越導航存活。</strong> 在 <code>#/tracker</code> 上開啟它再點擊另一個視圖，它會擋住整個頁面（在 v1.242.1 的 two-stand 回歸測試中發現）——現在切換路由時會關閉；它的 scan-view 兄弟視圖同樣會在導航時停止 SSE 串流並解除事件監聽器。</li>
+<li><strong>薪資與關鍵字解析能讀懂每一種文字。</strong> 關鍵字標籤改用 Unicode 詞邊界（西里爾文、<code>c++</code>、<code>.net</code> 現在能正確篩選，而不是被篩成 0 筆）；單一共用的薪資解析器修正了 <code>$182.9K - $240K</code>、<code>от 100 000 руб</code>、<code>100 тыс. руб.</code>、<code>50 000 Kč</code>（過去被讀成 5,000 萬美元）與區間語義（<code>$100-150K</code>）；必備條件「Germany or Netherlands」不再同時被算作符合又違反。</li>
+<li><strong>串流只收斂一次。</strong> SSE 連線中斷時，錯誤會被送達兩次，並可能讓 Generate 按鈕永久停用；每一種終態（done/error/close/throw，包括子程序被終止）都只走一條路徑收斂，並重新啟用按鈕。auto-pipeline 會送出最後一個緩衝的幀，而不是將它丟棄。</li>
+<li><strong>小路徑上的隱私與正確性。</strong> 錯誤回報（bug-report）的內文不再攜帶被評估職缺的 URL 或報告 slug；CV 隱私遮罩會處理裸露的 <code>linkedin.com/in/…</code> 連結與全大寫姓名，並不再破壞 EU 日期格式；國家判定採用最長匹配，當同時出現兩個國家名時拒絕猜測（「Cambridge, MA」不再被判成英國）；檔案下載會保留西里爾文檔名。</li>
+<li><strong>路由與無障礙（a11y）。</strong> skip link 不再 404 到 <code>ontent</code>；作用中的導航項目帶有 <code>aria-current="page"</code>；單一 <code>&lt;main&gt;</code>／單一 <code>&lt;nav&gt;</code>；Escape 會關閉行動版抽屜（關閉時也真正離開 tab 順序）；<code>scroll-padding-top</code> 讓焦點在黏性列之後仍然可見；黏性橫幅不再蓋住頂欄。</li>
+<li><strong>兩種主題的對比都達到 AA</strong>——深色 toast 過去是白底白字（1.10:1）：toast、按鈕、橫幅以及 <code>--rausch</code> 上的連結，現在都透過主題無關的 token 解析，並由計算式的 WCAG 契約測試（≥ 4.5:1）護航。</li>
+<li><strong>本輪的其他一切</strong>：evaluate 會渲染截斷警告；memory／config／two-pager 拒絕在載入失敗的檔案上執行「儲存」；scan 不再遺棄它的 SSE；掃描結果改由伺服器註冊表分類 API 型職缺板，而不是依賴已漂移的正規表示式；追蹤表的「Proceed with Caution」是警告，而不是 badge-red；統計會彙整在地化的狀態；長條圖在 RTL 下閱讀正確；docs FAB 不再遮住手機上的內容；<code>GET /app.js</code> 回應 404，而不是回傳 index 外殼；<code>GET /api/runners</code> 會列出其動作。</li>
+</ul>
+<h3 id="新增-22">新增</h3>
+<ul>
+<li><strong>丹麥語加入自動偵測</strong>——<code>da-DK</code> 的瀏覽器現在會取得丹麥語介面（字典本就齊全，缺的是偵測）；<code>zh-Hant*</code> 會對應到繁體中文。<code>cv-diagnostics</code>——履歷檢查清單——已完整在地化（28 個 <code>diag.*</code> 鍵 × 17 種語言）。新增 26 個 field-spec 標籤；移除 31 個失效的鍵；供應商清單不再宣稱 Hermes「位於 auto 順序的最後」；docs-fab／選單的 aria-label 也已在地化。</li>
+</ul>
+<h3 id="說明-4">說明</h3>
+<ul>
+<li>單元測試 <strong>4812 → 5036</strong>，瀏覽器測試 <strong>118 + 新增的導航／對比契約</strong>，覆蓋率平均 <strong>行 98.15 % / 分支 89.34 %</strong>（下限 96/86）。</li>
+<li>本版本未包含：<code>#/scan</code> 的重新設計（Phase 4 —— v1.244.0，規格已起草）；專屬的 <code>export.docxFailed</code> 字典鍵（失敗時沿用 <code>common.error</code>）；<code>5 lakhs INR</code> 仍被解析為 5（既有問題）。</li>
+</ul>
+<h2 id="12421--2026-10-08">[1.242.1] — 2026-10-08</h2>
+<h3 id="修復-32">修復</h3>
+<ul>
+<li><strong>發佈歸檔再次不含 <code>node_modules</code> 符號連結。</strong> v1.242.0 的 git 標籤帶有根目錄的 <code>node_modules</code> 符號連結與 <code>site/node_modules</code>（一次全域 <code>git add -A</code> 讓它們繞過了帶尾部斜線的 ignore 模式），導致伺服器部署的 tar 解包失敗——部署安全回滾，正式環境停留在 1.241.1。兩個符號連結均已取消追蹤，ignore 模式已加寬；npm 壓縮包從未受影響（打包時 npm 會排除 <code>node_modules</code>）。</li>
+</ul>
+<h3 id="說明-5">說明</h3>
+<ul>
+<li>應用程式碼與 v1.242.0 完全相同——僅打包修復。來源正確性的內容隨本次部署上線（v1.242.0 從未抵達正式環境：其伺服器部署因 tar 失敗而回滾）。</li>
+<li>刻意不做：重新打 v1.242.0 標籤（npm 已發佈 1.242.0；登錄庫的壓縮包是乾淨的——打包時 npm 會排除 <code>node_modules</code>）。</li>
+</ul>
+<h2 id="12420--2026-10-07">[1.242.0] — 2026-10-07</h2>
+<p><strong>掃描器的資料層重新值得信賴：失效的來源恢復運作，格式錯誤的回應不再能冒充空的職缺板，惡意的職缺板 URL 也不再能把掃描重新導向。</strong></p>
+<h3 id="修復-33">修復</h3>
+<ul>
+<li><strong>失效的來源恢復運作。</strong> justjoin（API 回應的外層結構改為 <code>{data, meta.next.cursor}</code>）透過游標走訪讀取完整目錄，並帶入新的薪資欄位；nofluffjobs 在沒有 <code>salaryCurrency</code> 時會回應 400——因此現在會送出父專案要求的必帶查詢參數，並讓結果分頁（<code>pageTo</code>）。himalayas 與 jobicy 過去在 10 萬多筆職缺中只能看到最新的約 20 筆——兩者現在都會走訪完整目錄（offset / 游標分頁，並設有頁數上限）。</li>
+<li><strong>結構錯誤的 200 回應會在第 1 頁就拋出例外。</strong> 約 40 個來源過去把格式錯誤或挑戰頁的回應讀成「0 筆職缺」，掃描也悄悄地「成功」了。新的 <code>server/lib/sources/_shape.mjs</code> 防護（<code>requireArray</code> / <code>requireContainer</code> / <code>requireObject</code>）讓每個來源家族的失敗都大聲顯現；後續頁面失敗時，已收集的頁面會保留；分頁以原始頁面長度作為停止依據，而不是篩選後的數量。</li>
+<li><strong>SSRF：子字串式的廠商檢查改為解析後的精確主機釘選。</strong> lever（<code>clever.com</code> 內含 <code>lever.co</code>）、greenhouse（5 個主機 + 舊版 <code>boards[.eu].greenhouse.io</code> 路徑別名主機）、ashby、smartrecruiters、workable、gem REST、ibm、arbeitsagentur、hecklerkoch（僅 www）、workingnomads（<code>http://169.254.169.254</code> 過去能穿過 DNS 防護被存取）、remoteok、remotive、rss、successfactors。全面使用 <code>redirect:'error'</code>；職缺 URL 必須是釘選主機上的 <code>https:</code>（<code>javascript:</code> / <code>data:</code> / 非釘選主機的連結一律丟棄）。</li>
+<li><strong>單一個設定錯誤的 portals 項目不再能中止整個掃描。</strong> <code>resolveAdapter</code> 會接住轉接器拋出的例外，<code>detectApi</code> 逐公司包裝，拋例外的轉接器回傳 <code>null</code>；comeet 的擷取錯誤在進入日誌或隔離區記錄之前，會先遮蔽 <code>?token=</code>。</li>
+<li><strong>分頁與新鮮度。</strong> workday 對超過 100 筆職缺的租戶會持續走訪（offset 分頁，<code>MAX_PAGES</code>）；telegram 保留最新的貼文並以 <code>?before=</code> 分頁，而不是悄悄保留最舊的；tencent 在缺少 <code>Count</code> 時也會繼續走訪；taleo 能解析法文表頭的表格；avature 以原始頁面長度停止；UTC 日期戳記（amazon 在 UTC 以東的差一天錯誤、torre、workingnomads、trudvsem）；HTML 實體會被解碼（geekjob、getmatch、hh）；mycareersfuture 產出完整的 12 欄位職缺結構。</li>
+<li><strong>遠端判定收緊。</strong> arbeitsagentur、vdab、rippling、teamtailor：合約百分比（「Verpleegkundige (100%)」、<code>bundesweit</code>）與「distributed」一詞（「Distributed Systems Engineer」）不再把現場職缺標記為遠端。</li>
+</ul>
+<h3 id="新增-23">新增</h3>
+<ul>
+<li><code>tests/adapters-pin-coverage.test.mjs</code> 補齊這些主機釘選所引入的分支覆蓋率。</li>
+</ul>
+<h3 id="說明-6">說明</h3>
+<ul>
+<li>測試數 <strong>4419 → 4812</strong>，瀏覽器測試 <strong>118</strong>。覆蓋率平均 <strong>行 98.15 % / 分支 89.36 %</strong>（閘門下限 96 / 86）。</li>
+<li>本版本未包含：同一輪審查中的用戶端發現（Phase 3 —— views、libs、CSS/a11y、i18n）；<code>sources/habr.mjs</code> 仍缺少專屬的測試檔（棘輪豁免）。</li>
+</ul>
+<h2 id="12411--2026-10-07">[1.241.1] — 2026-10-07</h2>
+<p><strong>即時評估在每個語系都能端到端運作，職缺地圖能標示含多個地點的長篇職缺，而且部署不再中斷正在執行的掃描。</strong></p>
+<h3 id="修復-34">修復</h3>
+<ul>
+<li><strong>評估能看到完整的方法。</strong> 內嵌履歷與個人檔案之後，上下文預算（144 KB）仍會截掉 <code>modes/oferta.md</code> 的結尾，因此每次即時評估都缺少最後幾個區塊。預算現在是 192 KB，提示詞軟上限為 256 KB，並統一定義於 <code>llm-dispatch.mjs</code>。</li>
+<li><strong>報告使用所選語言。</strong> 語言指示現在除了結尾，也放在提示詞開頭；一般詞彙（職位、團隊、設計……）會以報告的語言書寫，只有名稱、技術與逐字引文保留英文。修正了印地語與日語報告大多是英文的問題。</li>
+<li><strong>緩慢的評估不再以 HTTP 502 結束。</strong> 評估逾時為 300 秒（原本是服務商預設的 180 秒）。</li>
+<li><strong>印地語區塊字母。</strong> 以天城文書寫 A–G 字母的報告（<code>## ए)</code>、<code>## बी)</code> … <code>## जी)</code>）現在能被辨識，<code>SCORE:</code> 也接受本地數字（<code>३.८</code>、<code>٣٫٨</code>、<code>３．８</code>）與小數逗號。</li>
+<li><strong>職缺地圖：長地點。</strong> 像「Berlin Office · Berlin · Germany · Bosnia · …」這樣的儲存格（300 多個字元）過去會以 HTTP 400 被拒絕，該職缺也就沒有標記。現在改用第一個真實地點（以 <code>·</code>、<code>;</code>、<code>|</code>、<code>/</code>、換行分隔；「Remote …」片段、「(HQ)」與「Office」會被略過）；只有超過 2000 個字元的查詢才會被拒絕。</li>
+<li><strong>部署與每小時掃描。</strong> 部署會暫停掃描與自動評估的計時器，等待執行中的作業完成（最長 15 分鐘），重新啟動後一律恢復計時器——包含回滾的情況。</li>
+</ul>
+<h3 id="新增-24">新增</h3>
+<ul>
+<li><strong><a href="https://cvstart.org/#job-map">cvstart.org</a> 上的職缺地圖</strong>，涵蓋全部 17 種語言，英文與俄文 README 也一併加入。</li>
+<li><strong>所有語言的地圖截圖</strong>：每種語言一張（<code>scripts/capture-map-screenshots.mjs</code>），收錄於全部 17 個 README、cvstart.org 以及說明中新增的小節「如何使用地圖」（§33，×17）。</li>
+</ul>
+<h3 id="說明-7">說明</h3>
+<ul>
+<li>測試數 <strong>4404 → 4419</strong>，瀏覽器測試 <strong>118</strong>。遠端 QA（所有路由、網站、連結，以及 17 個語系的即時 LLM）在正式環境全數通過。</li>
+<li>本版本未包含：串流評估——300 秒逾時仍是硬性上限（較慢的本機模型仍可能觸及），Hermes 橋接仍使用非串流呼叫。</li>
+</ul>
+<h2 id="12410--2026-10-07">[1.241.0] — 2026-10-07</h2>
+<p><strong>來自 28 個代理程式程式碼審查（約 190 項已驗證的發現）的強化版本：安全性、程序當機與資料遺失這幾類問題均已封堵，另有由 @bullitt186 貢獻的職缺地圖。</strong></p>
+<h3 id="新增-25">新增</h3>
+<ul>
+<li><strong>職缺地圖（<code>#/map</code>）</strong> —— 把來自 pipeline、最近一次掃描與追蹤表的職缺顯示在 OpenStreetMap 地圖上，透過 Nominatim 進行地理編碼，附帶可識別身分的 User-Agent、每秒 1 次請求的佇列、退避機制與磁碟快取。Leaflet 由本伺服器提供（不使用 CDN）；CSP 只在 <code>img-src</code> 中新增圖磚來源。由 <strong>@bullitt186</strong> 貢獻（#381）。</li>
+<li><strong>請求防護</strong> —— 伺服器會拒絕它未提供服務的 <code>Host</code>（DNS 重新綁定），並拒絕跨站寫入與帶有副作用的 GET（<code>/api/stream/*</code>、<code>/api/run/*</code>、<code>/api/geocode</code>）。轉送公開網域名稱的反向代理需把它列入 <code>ALLOWED_HOSTS</code>；部署工作流程會依公開網址寫入該 systemd drop-in。</li>
+<li><strong>覆蓋率閘門</strong> —— <code>npm run test:coverage:gate</code>（<code>scripts/coverage-report.mjs</code>）會印出每個檔案的行／分支覆蓋率，並在低於逐步上調的基準線時失敗。</li>
+</ul>
+<h3 id="修復-35">修復</h3>
+<ul>
+<li><strong>格式錯誤的請求不再讓伺服器停止。</strong> Express 4 會忽略被拒絕的非同步處理常式，因此 <code>/api/deep</code>、<code>/api/auto-pipeline</code>、<code>/api/career-plan</code>、<code>/api/tracker</code> 中型別錯誤的欄位，或 <code>/api/stats</code> 中的 NUL 位元組，都會讓程序結束；現在這些情況會回傳 JSON 400，其他任何被拒絕的情況則變成 500。</li>
+<li><strong>被中止或失敗的掃描不再清空上一次的結果。</strong> 掃描被停止或所有來源都失敗時，會保留 <code>last-scan.json</code>，而單一公司的掃描會合併而不是取代。一個設定錯誤的 <code>portals.yml</code> 項目不再讓整個掃描中止。</li>
+<li><strong>評估能看到完整的方法。</strong> 模式檔案過去在 16 KB 處被截斷，因此 <code>oferta.md</code>（92 KB）遺失了 C–G 區塊；現在每個檔案的上限為：模式 128 KB、履歷 64 KB，且截斷會被回報。空白或被截斷的回答會失敗，而不是寫出空的報告。</li>
+<li><strong>SSRF：</strong> 重新導向的每一跳都會重新檢查是否指向私有目標，每一筆 DNS 回應都會被檢查，掃描期限涵蓋回應本文，<code>*_BASE_URL</code> 金鑰只會送往該廠商的主機（Hermes/Ollama：迴路位址或區域網路），pandoc 以 <code>--sandbox</code> 執行。</li>
+<li><strong>事件迴圈停滯：</strong> 兩個二次方複雜度的正規表示式（HTML 剝除、markdown 淨化）已改為線性掃描器。</li>
+<li><strong>資料遺失：</strong> 刪除 pipeline 的一列時，其他列的薪資資訊被保留下來；URL 中的 <code>$&amp;</code> 會損毀 <code>pipeline.md</code>；模擬面試、人脈經營與深度研究的儲存會覆蓋先前的檔案；面試歷史保留的是前 40 輪，而不是最後 40 輪。</li>
+<li><strong>LLM 層：</strong> auto-pipeline 與深度研究現在會遵循 <code>LLM_PROVIDER</code>，並透過共用的分派機制支援所有服務商，記錄用量並回報截斷；Gemini 的 evaluate/test 不再儲存報告；OpenAI 使用 <code>max_completion_tokens</code>，僅限 Codex 的 <code>OPENAI_MODEL</code> 會以 <code>gpt-5</code> 送出；職缺描述會被圍起來視為不受信任的資料。</li>
+<li><strong>報告、深度與內嵌 PDF</strong> 會傳入 <code>--skip-fact-check</code>（履歷事實查核會擋下任何含有數字的報告）；個人檔案的頁面格式不再被覆寫。</li>
+<li><strong>掃描器：</strong> 隔離區改以 URL 為鍵（修正了 URL 的重試），單次執行內的去重改以正規化 URL 為準，空白的清單項目不再比對到所有內容，寫入為原子操作，<code>skipped_*</code> 歷史列不再算作「已見過」。</li>
+<li><strong>程序控制：</strong> SIGKILL 的升級機制過去從未觸發；批次執行在中斷連線時會終止其整個程序群組。</li>
+<li><strong>CI 與發布：</strong> CI 現在會執行 changelog 一致性、工作流程與 i18n 閘門；工作流程權限採最小權限原則；正式環境的機密只存在於 <code>production</code> 環境之下；npm 套件現在會附帶 <code>docs/help/</code>。</li>
+<li><strong>測試：</strong> 現在沒有任何測試會碰到網路或真正的父專案（明確指定的 <code>CAREER_OPS_ROOT</code> 一律會被採用）；複製來的演算法已換成正式環境的程式碼。</li>
+</ul>
+<h3 id="說明-8">說明</h3>
+<ul>
+<li>測試數 <strong>4056 → 4404</strong>，瀏覽器測試 <strong>118</strong>。伺服器覆蓋率基準線：行 96.7 %，分支 86.3 %（<code>scripts/coverage-baseline.json</code>）。</li>
+<li>規格現在集中放在同一個資料夾 <code>docs/sdd/specs/</code>；計畫書為 <code>docs/sdd/PLAN.md</code>，不變式→閘門對照表為 <code>docs/sdd/TRACEABILITY.md</code>。</li>
+<li><strong>維運注意事項：</strong> 在反向代理後方請設定 <code>ALLOWED_HOSTS=&lt;公開主機&gt;</code>；位於公開主機上的 Ollama/Hermes 基底 URL 現在會被拒絕。</li>
+</ul>
+<h2 id="12400--2026-10-06">[1.240.0] — 2026-10-06</h2>
+<p><strong>父專案對齊 —— career-ops <code>main</code> @ <code>62905981</code>（<code>VERSION</code> 為 1.35.0，自 <code>b39931e</code> 以來共 177 個上游提交）。六項新來源（103 → 109，104 EN + 5 RU）、鏡射進八個既有服務商的修復，以及由 @bullitt186 貢獻的檢查清單式 pipeline 格式。</strong></p>
+<h3 id="新增-26">新增</h3>
+<ul>
+<li><strong>六項新來源 —— 103 → 109（104 EN + 5 RU），98 → 104 個 EN 轉接器。</strong>
+<ul>
+<li><strong>ADP Workforce Now</strong>（<code>workforcenow.adp.com</code>，帶 <code>cid</code> + <code>ccId</code>）—— <code>$skip</code> 分頁依實際回傳的列數推進；若回應既沒有 <code>jobRequisitions</code> 也沒有 <code>meta</code>，會拋出例外，而不是被當成空的職缺板；明細頁擷取為選擇性加入（<code>adpWorkforcenow.fetchDetails</code>，預設 25，上限 100）。</li>
+<li><strong>Gupy</strong>（<code>employability-portal.gupy.io</code>）—— 全站關鍵字掃描，最新優先，並依 <code>since_days</code> 提前停止；<code>workplaceType</code> 以單數的 pt-BR 字串讀取，因此混合辦公職缺不會遺失；保密的職涯頁面會被捨棄。</li>
+<li><strong>JazzHR</strong>（<code>*.applytojob.com</code>）—— 卡片解析器帶有純錨點連結的後備方案，因此頁面部分改版後仍能產出職缺；頁面上有職缺連結卻解析出零張卡片時會拋出例外，真正空的職缺板則回傳 <code>[]</code>。</li>
+<li><strong>Startup Jobs</strong>（<code>startup.jobs/feeds/jobs</code>）—— RSS，單次請求；格式錯誤、HTML 或被截斷的回應本文會拋出例外，而不是回傳 <code>[]</code>（父專案合併後審查的修復，<code>08fe5d06</code>）；在比對項目之前會先遮蔽 CDATA 與註解。</li>
+<li><strong>Taleo</strong>（<code>&lt;tenant&gt;.taleo.net</code>，<code>tre.taleo.net</code> 會被拒絕）—— 先對外殼頁面發出 GET，再對 <code>searchjobs</code> 發出 POST；外殼頁面沒有入口 id 時，會視為私有職缺板而拋出例外；欄位依表頭比對。</li>
+<li><strong>UKG Pro / UltiPro</strong>（<code>recruiting[N].ultipro.{com,ca}</code>）—— <code>Top=50</code> + <code>Skip</code>，絕不採信 <code>totalCount</code> 作為停止條件，頁數上限 100（限制在 1500 以內），選擇性加入的明細頁以能辨識字串的大括號走訪法解析。</li>
+</ul>
+</li>
+</ul>
+<h3 id="修復-36">修復</h3>
+<ul>
+<li><strong>以父專案的檢查清單格式讀寫 pipeline</strong> —— 上游 career-ops 會把 <code>data/pipeline.md</code> 寫成 <code>## Pending</code> / <code>## Processed</code> 區段，內含 <code>- [ ] url | …</code> 列；UI 過去把它讀成 <strong>0 筆待處理</strong>，寫入時還會在檔案末端追加一個圍欄區塊，而父專案從不看那裡。<code>parsePipeline</code>、<code>addPipelineUrl</code> 與 <code>removePipelineUrl</code> 現在讀寫的都是這種格式（也會對已處理的列去重；薪資以帶標籤的 <code>note: comp …</code> 片段表示）；圍欄式格式維持不變。由 <strong>@bullitt186</strong> 貢獻（#380）。</li>
+<li><strong>國家併入所在地</strong> —— Ashby（主要的 <code>address.postalAddress</code>）、Breezy（<code>country.name</code>）與 Recruitee（扁平的 <code>location</code>）會附加國家，除非名稱中已將該國家作為完整單字包含，因此主要所在地為英國、次要為美國的遠端職缺，不會再被所在地篩選器丟掉。</li>
+<li><strong>MokaHR</strong> —— 接受 <code>hire-r1.mokahr.com</code> 區域主機（允許清單恰好是 <code>app.mokahr.com</code> + <code>hire-r1.mokahr.com</code>），API POST 與職缺連結使用該職缺板自己的主機，回應本文中的 <code>success:false</code> 現在會拋出例外，而不是被當成空的職缺板。</li>
+<li><strong>Avature</strong> —— 可解析 <code>article--jobs</code> 卡片（標題取自標頭錨點，所在地取自 <code>icon-address</code> span）。</li>
+<li><strong>SAP SuccessFactors</strong> —— <code>/go/&lt;Category&gt;/&lt;id&gt;[/&lt;offset&gt;]/</code> 形式的已儲存搜尋網址現在會解析到租戶根路徑；先前它會請求 <code>…/tile-search-results/</code>，該路徑回應 200 卻沒有任何磚塊。</li>
+<li><strong>Deutsche Bahn</strong> —— db.jobs 會把含有它無法呈現之職缺的任何結果頁整頁清空；現在的走訪改以 <code>pubExternalDate_tdt</code> 排序，每頁 1000 筆（最多 5 頁），以原始命中錨點數作為停止依據，而且遇到缺少結果標頭或未能解析的職缺連結時會拋出例外，而不是回傳一個偏短的職缺板。</li>
+<li><strong>HigherEdJobs</strong> —— 以 HTTP 200 回應的 Incapsula 挑戰頁面，過去會被解析成零筆項目並被當成空的職缺板；現在會拋出例外。</li>
+<li><strong>有一項測試在開發者機器上讀到了真正的父專案</strong> —— <code>tests/reports-list-cache.test.mjs</code> 把 <code>CAREER_OPS_ROOT</code> 設為沒有 <code>cv.md</code>/<code>portals.yml</code> 的暫存目錄，而 <code>paths.mjs</code> 會忽略這種目錄，因此在本機上它統計到的是父專案的報告（6 份，而不是 3 份），而旁邊沒有父專案的 CI 則通過。</li>
+</ul>
+<h3 id="說明-9">說明</h3>
+<ul>
+<li>測試數 <strong>3782 → 4056</strong>。新增測試套件：<code>sources-adp-workforcenow</code>、<code>sources-gupy</code>、<code>sources-jazzhr</code>、<code>sources-startup-jobs</code>、<code>sources-taleo</code>、<code>sources-ultipro</code>、<code>sources-location-country-fold</code>、<code>sources-deutschebahn-blanked-page</code>、<code>sources-higheredjobs-challenge-page</code>，另有來自 #380 的 <code>parsers-pipeline-checklist</code>。</li>
+<li><strong>父專案：</strong> 本分支已追上上游 <code>main</code>（落後 144 → 0 個提交），四項 ADR-0002 的分歧均確認完好；上游對西里爾字母 <code>LOCATIONISH_RE</code> 的還原<strong>沒有</strong>帶進來。</li>
+<li><strong>已在 v1.239.0 發布，不再重複：</strong> AppliTrack、NEOGOV、Red Rover、SchoolSpring、OCC Mundial、Greenhouse 嵌入式職缺板、Workday <code>myworkdaysite.com</code>。</li>
+</ul>
+<h2 id="12394--2026-09-29">[1.239.4] — 2026-09-29</h2>
+<p><strong>針對 v1.239.3 線上回歸測試的修補。</strong></p>
+<h3 id="修復-37">修復</h3>
+<ul>
+<li><strong>韓文與繁體中文評估回報缺少評分摘要。</strong> 這些報告長達 1 萬至 1.1 萬字,而摘要位於最後,因此超出了 8192 個輸出 token 的上限。評估(以及自動流程)現在允許 16384 個 token;若供應商仍截斷回答,第一則警告會直接說明,而不是列出缺少的區塊。</li>
+<li><strong>線上檢查把一段簡短的德文回答判為非德文</strong>(德文停用詞 3 個,英文 0 個)。列表式回答的停用詞可能很少;在完全沒有英文停用詞時,現在 3 個即可。</li>
+<li>測試 3778 → 3782。</li>
+</ul>
+<h3 id="說明-10">說明</h3>
+<ul>
+<li>深度研究與模式路由維持 8192 token 上限:線上執行中它們的回答<strong>沒有</strong>達到該上限。</li>
+</ul>
+<h2 id="12393--2026-09-29">[1.239.3] — 2026-09-29</h2>
+<p><strong>針對 v1.239.2 線上回歸測試的修補。</strong></p>
+<h3 id="修復-38">修復</h3>
+<ul>
+<li><strong>在 v1.239.2 修正日文與印地文之後,阿拉伯文評估仍未通過 A–G 檢查。</strong> 一份遮蔽後的標題骨架(日誌中不含報告正文)揭示了原因:無論提示詞如何要求,阿拉伯文報告都會依阿布賈德順序以阿拉伯字母書寫區塊字母。現在當 أ ب ج د هـ و ز 單獨出現在標題開頭附近時,檢查會將其計為 A–G,與已接受的西里爾形近字母相同;阿拉伯文單字中的同一字母不計。</li>
+<li>線上檢查在 A–G 檢查失敗時會輸出這份遮蔽後的骨架,便於從日誌診斷下一例。</li>
+<li>測試 3776 → 3778。</li>
+</ul>
+<h3 id="說明-11">說明</h3>
+<ul>
+<li>v1.239.2 的說明稱檢查<strong>不會</strong>放寬;對阿拉伯文現在放寬了,因為三次線上執行顯示僅靠提示詞無法保住拉丁字母。</li>
+</ul>
+<h2 id="12392--2026-09-29">[1.239.2] — 2026-09-29</h2>
+<p><strong>針對 v1.239.1 線上回歸測試的修補。</strong></p>
+<h3 id="修復-39">修復</h3>
+<ul>
+<li><strong>阿拉伯文評估翻譯了區塊字母,日文評估遺漏了評分摘要。</strong> v1.239.1 只在提示詞最後一行重複語言。該行現在也說明每個標題中的拉丁字母 A–G 以及 <code>---SCORE_SUMMARY---</code> 區塊(標記與鍵為英文)不得翻譯,並要求使用該語言自己的文字。</li>
+<li>測試 3775 → 3776。</li>
+</ul>
+<h3 id="說明-12">說明</h3>
+<ul>
+<li>報告檢查<strong>沒有</strong>放寬為接受翻譯後的字母或標記:格式的穩定由提示詞維持。</li>
+</ul>
+<h2 id="12391--2026-09-29">[1.239.1] — 2026-09-29</h2>
+<p><strong>針對 v1.239.0 線上回歸測試的修補。</strong></p>
+<h3 id="修復-40">修復</h3>
+<ul>
+<li><strong>日文與烏克蘭文評估幾乎全是英文。</strong> 語言指令位於提示詞開頭,其後是數十 KB 的英文專案檔案與職缺描述。現在提示詞會在最後一行再次指定語言。</li>
+<li><strong>伺服器已在執行另一個掃描時,線上檢查會把掃描回報為失敗</strong>(部署後立即重試的每小時掃描)。伺服器拒絕第二個掃描是正確行為;檢查現在會等待並重試,最長 30 分鐘。</li>
+<li>測試 3774 → 3775。</li>
+</ul>
+<h3 id="說明-13">說明</h3>
+<ul>
+<li>伺服器的單次掃描限制<strong>沒有</strong>放寬:第二個掃描仍會以 <code>SCAN_BUSY</code> 拒絕。只有檢查有所變更。</li>
+</ul>
+<h2 id="12390--2026-09-29">[1.239.0] — 2026-09-29</h2>
+<p><strong>與 career-ops @ b39931e 同步:五個新來源與三項移植的修正。</strong></p>
+<h3 id="新增-27">新增</h3>
+<ul>
+<li><strong>五個新來源(98 → 103;英文轉接器 93 → 98):</strong> 針對學校與公部門招募的 AppliTrack(<code>applitrack.com/&lt;學區&gt;</code>)、NEOGOV(SchoolJobs / GovernmentJobs)、Red Rover(<code>jobs.redroverk12.com/org/&lt;id&gt;</code>)與 SchoolSpring(<code>&lt;學區&gt;.schoolspring.com</code>),以及墨西哥最大的求職網站 OCC Mundial(帶搜尋關鍵字的明確 <code>provider: occ</code>)。每個來源都固定在自己的主機,只用 HTTPS,並拒絕重新導向。</li>
+<li>測試 3500 → 3774。</li>
+</ul>
+<h3 id="修復-41">修復</h3>
+<ul>
+<li><strong>Greenhouse 嵌入式職缺板</strong>(<code>job-boards.greenhouse.io/embed/job_board?for=&lt;職缺板&gt;</code>)會指向名為 “embed” 的職缺板而失敗;現在職缺板取自 <code>?for=</code>,且只在真正的 Greenhouse 主機上生效。</li>
+<li><strong><code>myworkdaysite.com</code> 上的 Workday 職缺板</strong>(<code>/recruiting/&lt;tenant&gt;/&lt;site&gt;</code>)無法辨識;現在可以掃描,職缺連結也指向同一主機。</li>
+<li><strong>含括號的報告檔名</strong>(<code>042-acme-(berlin)-….md</code>)在追蹤表中會在第一個 <code>)</code> 被截斷;現在會保留完整名稱。</li>
+</ul>
+<h3 id="說明-14">說明</h3>
+<ul>
+<li>僅限 CLI 的上游變更<strong>未</strong>移植 — PDF 與 CV 範本、scaffolder、批次執行器、career-profile 匯入、ATS 關鍵字涵蓋、面試模式翻譯、CLI 主機 <code>pi</code>:web-ui 不會執行它們。</li>
+<li>要從追蹤表開啟這類報告,報告路由還需要接受檔名中的括號;本版本<strong>未</strong>修改該路由。</li>
+</ul>
+<h2 id="12383--2026-09-27">[1.238.3] — 2026-09-27</h2>
+<p><strong>掃描期間頁面仍能回應,遠端 QA 日誌也不再洩漏正式環境主機。</strong></p>
+<h3 id="修復-42">修復</h3>
+<ul>
+<li><strong>儀表板與報告載入需要數秒,掃描期間還會逾時。</strong> <code>/api/reports</code> 與 <code>/api/dashboard</code> 每次請求都會讀取並解析所有報告——在正式環境伺服器上約 3.7 秒,期間其他請求全部被阻塞;掃描進行時,頁面載入會觸發 30 秒逾時。現在解析後的報告標頭會依檔案快取,檔案變動時才重新整理,因此列出報告只需對每份報告檢查一次檔案(500 份報告:本機 430 ms → 3 ms)。</li>
+<li><strong>遠端 QA 的發現可能把正式環境主機名稱的一部分印到公開日誌中。</strong> GitHub 只會遮蔽完整出現的密鑰,而截斷為 180 個字元的錯誤訊息剛好在主機名稱中間結束。現在發現與整份報告都會在截斷前先遮蔽。</li>
+<li><strong>每一份 AI 評估都被標記為格式錯誤。</strong> 提示詞從未要求報告檢查所需的 <code>---SCORE_SUMMARY---</code> 區塊(上游專案的評估腳本會要求),而翻譯後的報告連 “Block” 一詞也翻譯了,導致檢查找不到各個部分。現在提示詞會要求摘要區塊並在每個標題中保留區塊字母,檢查也接受字母前的譯詞,摘要區塊會在報告顯示或儲存之前移除。</li>
+</ul>
+<h3 id="新增-28">新增</h3>
+<ul>
+<li>測試 3488 → 3500。</li>
+</ul>
+<h3 id="說明-15">說明</h3>
+<ul>
+<li>掃描器仍在伺服器行程<strong>內部</strong>執行;本版本移除了另一個主要阻塞點,但<strong>不會</strong>把掃描移到 worker 中。</li>
+</ul>
+<h2 id="12382--2026-09-27">[1.238.2] — 2026-09-27</h2>
+<p><strong>修正正式環境伺服器在每小時掃描期間仍會出現的 502。</strong></p>
+<h3 id="修復-43">修復</h3>
+<ul>
+<li><strong>掃描期間頁面與資源回傳 502。</strong> Node 在 5 秒後關閉閒置的 keep-alive 連線,而 Caddy 會重複使用閒置連線長達 2 分鐘。行程內掃描讓伺服器忙碌時,Node 關閉了 Caddy 剛送出請求的 socket,Caddy 因而回傳 502 <em>connection reset by peer</em>(一次掃描中 62 次,伺服器本身正常)。現在伺服器會將閒置連線保留 125 秒——比代理更久——因此一律由代理先關閉。</li>
+</ul>
+<h3 id="新增-29">新增</h3>
+<ul>
+<li><code>deploy.yml</code> → <code>verify</code> 會顯示代理回傳 502 的原因(錯誤類型,位址已遮蔽)、自上次重啟以來每分鐘的 502 數,以及每小時掃描的結果。</li>
+<li><code>release.yml</code> 手動執行時可建立缺少的標籤,因此在無法推送標籤的環境中也能發佈版本。</li>
+<li>測試 3486 → 3488。</li>
+</ul>
+<h3 id="說明-16">說明</h3>
+<ul>
+<li>掃描仍在伺服器行程<strong>內部</strong>執行,可能讓伺服器忙碌數秒;將其移到 worker <strong>不</strong>屬於本修補。</li>
+</ul>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 2/9 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="更新日誌頁碼"><a href="/zh-tw/changelog/" aria-label="第 1 頁" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/zh-tw/changelog/2/" aria-label="第 2 頁" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">2</a><a href="/zh-tw/changelog/3/" aria-label="第 3 頁" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/zh-tw/changelog/4/" aria-label="第 4 頁" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/zh-tw/changelog/5/" aria-label="第 5 頁" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/zh-tw/changelog/6/" aria-label="第 6 頁" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/zh-tw/changelog/7/" aria-label="第 7 頁" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/zh-tw/changelog/8/" aria-label="第 8 頁" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/zh-tw/changelog/9/" aria-label="第 9 頁" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="產品"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">產品</h2><ul class="space-y-2"><li><a href="/zh-tw/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">運作方式</a></li><li><a href="/zh-tw/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">功能</a></li><li><a href="/zh-tw/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">截圖</a></li><li><a href="/zh-tw/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">比較</a></li><li><a href="/zh-tw/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">常見問題</a></li></ul></nav><nav aria-label="資源"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">資源</h2><ul class="space-y-2"><li><a href="/zh-tw/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">說明與使用者指南</a></li><li><a href="/zh-tw/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">方法論</a></li><li><a href="/zh-tw/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">更新紀錄</a></li><li><a href="/zh-tw/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">MIT 授權</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">發佈</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops 文件</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops 方法論</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="社群"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">社群</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issues</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">貢獻</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">CareerOps 宣言</a></li></ul></nav><nav aria-label="語言"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">語言</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/zh-tw/license/" class="underline underline-offset-2">MIT 授權</a></p><p>創建者: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>非官方 UI — 與 career-ops / santifer 無關聯,亦未獲其背書。</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

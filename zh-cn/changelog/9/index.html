@@ -1,0 +1,778 @@
+<!DOCTYPE html><html lang="zh-CN" dir="ltr" data-locale="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>更新日志 · career-ops-ui · 第 9 页</title><meta name="description" content="记录 career-ops-ui 的每一次发布：新功能、修复内容，以及与上游 career-ops 项目的对齐说明。"><link rel="canonical" href="https://cvstart.org/zh-cn/changelog/9/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="更新日志 · career-ops-ui · 第 9 页"><meta property="og:description" content="记录 career-ops-ui 的每一次发布：新功能、修复内容，以及与上游 career-ops 项目的对齐说明。"><meta property="og:url" content="https://cvstart.org/zh-cn/changelog/9/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="更新日志 · career-ops-ui · 第 9 页"><meta name="twitter:description" content="记录 career-ops-ui 的每一次发布：新功能、修复内容，以及与上游 career-ops 项目的对齐说明。"><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"更新日志 · career-ops-ui · 第 9 页","description":"记录 career-ops-ui 的每一次发布：新功能、修复内容，以及与上游 career-ops 项目的对齐说明。","inLanguage":"zh-CN","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">跳到正文</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="本页面还有{lang}版本" role="region" aria-label="切换语言"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">切换</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">关闭</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/zh-cn/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/zh-cn/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">工作原理</a><a href="/zh-cn/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">功能</a><a href="/zh-cn/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">截图</a><a href="/zh-cn/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">来源</a><a href="/zh-cn/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">对比</a><a href="/zh-cn/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">方法论</a><a href="/zh-cn/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">帮助</a><a href="/zh-cn/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">常见问题</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="切换语言"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇨🇳 简体中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="切换语言" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇨🇳 简体中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/zh-cn/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">开始使用</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/zh-cn/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">工作原理</a><a href="/zh-cn/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">功能</a><a href="/zh-cn/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">截图</a><a href="/zh-cn/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">来源</a><a href="/zh-cn/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">对比</a><a href="/zh-cn/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">方法论</a><a href="/zh-cn/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">帮助</a><a href="/zh-cn/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">常见问题</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="切换语言"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇨🇳 简体中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="切换语言" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇨🇳 简体中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/zh-cn/" class="hover:underline">首页</a><span class="mx-1.5 text-ink-faint">/</span><a href="/zh-cn/changelog/" class="hover:underline">更新日志</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">第 9 页</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">更新日志</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.zh-CN.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">按发布版本记录的每一项重要变更。同一份文件同时收录在代码仓库中，并被翻译为全部 18 种语言。</p><div class="prose-help"><h2 id="1120--2026-05-13">[1.12.0] — 2026-05-13</h2>
+<p>错误修复 + UX + 品牌复核。关闭 v1.11.1 后诚实积压中的 8 项(测试空缺 #9–12、console 错误 #8、portals-dead 漂移 #4、seniority_boost 呈现 #6、F-018 端点合并)。增加深色/浅色主题切换,并从全部文档、包元数据和 GitHub 仓库描述中移除 “Airbnb-styled” 品牌词。</p>
+<h3 id="-功能">✨ 功能</h3>
+<ul>
+<li><strong><code>feat(theme): 深色 / 浅色切换(v1.12.0)</code></strong> — 顶部栏新增主题按钮。在浅色 ↔ 深色之间循环;持久化到 <code>localStorage.theme</code>;通过预绘制 bootstrap(<code>public/js/lib/theme-bootstrap.js</code>)在页面加载时还原,让用户永远看不到错误配色的闪烁。首次访问尊重 <code>prefers-color-scheme</code>。<code>public/css/app.css</code> 中 <code>[data-theme="dark"]</code> 下的完整深色调色板 — 每个组件从 CSS 自定义属性读取颜色,所以切换集中在一处。</li>
+<li>**<code>feat(scan): /api/stream/scan?source=ats|regional|both</code>(F-018 LITE)<code>** — 单一合并的 SSE 入口。SPA 现在打开一个事件流顺序驱动两阶段(先 ATS,再 regional),取代之前串联两个独立流的方式。旧版 </code>/api/stream/scan-en<code>+</code>/api/stream/scan-ru<code>作为弃用别名保留。runners-table 的</code>/api/stream/scan<code>改名为</code>/api/stream/scan-parent<code>以让出命名空间;父项目派生的</code>scan.mjs` 兜底保留。</li>
+<li><strong><code>feat(scan): seniority_boost 呈现(权威文档 §3)</code></strong> — 两个扫描器都读取 <code>portals.yml::title_filter.seniority_boost</code>,并在匹配岗位上打 <code>_boosted: true</code> + <code>_boostedBy: &lt;keyword&gt;</code>。SPA 把 boosted 行排到 <code>#/scan</code> 结果顶部,并渲染 <code>⬆ boosted</code> 徽章,在 title 属性中显示匹配关键词。两个新 i18n 键(<code>scan.boosted</code>、<code>scan.boostedBy</code>)在 8 个语言中本地化。</li>
+</ul>
+<h3 id="-错误修复">🐛 错误修复</h3>
+<ul>
+<li><strong><code>fix(ui): 4 处空安全的错误消息读取(#8)</code></strong> — <code>app.js</code>(顶部栏 Doctor 按钮 + 全局搜索 pipeline 添加)、<code>views/tracker.js</code>(第 112 行)、<code>views/apply.js</code>(第 21 行)、<code>views/evaluate.js</code>(第 32 行)现在都读取 <code>(err &amp;&amp; err.message) || '&lt;fallback&gt;'</code>。此前没有 Error 载荷的 Promise rejection 会在 e2e 拆卸中抛出 “Cannot read properties of undefined (reading ‘message’)”。</li>
+<li><strong><code>fix(test): portals-dead 漂移改为警告而非失败(#4)</code></strong> — <code>tests/portals-dead.test.mjs::FIX-C3</code> 此前会在父项目 <code>templates/portals.example.yml</code> 漂移到重新启用某个我们标记为 dead 的 slug 时失败。v1.12.0 把该断言改为 stderr 警告,以便 CI 在父项目漂移下保持绿色;发布决策仍人工把关。slug 列表 <code>KNOWN_DEAD</code> 作为意图文档保留。</li>
+</ul>
+<h3 id="-品牌--文档">📝 品牌 / 文档</h3>
+<ul>
+<li><strong><code>docs(brand): 从每个文档中剥离 'Airbnb' 引用(8 个语言)</code></strong> — README.md、README.es.md、README.pt-BR.md、README.ko-KR.md、README.ja.md、README.ru.md、README.cn.md、README.zh-TW.md、CLAUDE.md、docs/architecture/FRONTEND.md、package.json 以及 GitHub 仓库描述全部从 “Airbnb-styled” / “Airbnb-inspired” 措辞改为 “Clean, docs-style”。CSS 文件保留其设计 token 命名(它们是内部标识符,无外部耦合),但解释性注释已重写。</li>
+</ul>
+<h3 id="-测试">🧪 测试</h3>
+<ul>
+<li><strong>新增 <code>tests/canonical-docs-coverage.test.mjs</code>(5 个用例)</strong> 关闭测试空缺 #9–12:每个 help bundle 引用全部 5 份权威 career-ops.org 指南;每个语言 16 H2 对等契约;每个 README 引用权威首页 + ≥ 3 份子指南;<code>#/reports</code> 视图源码包含分数阈值卡片脚手架;i18n bundle 在 8 个语言中包含所有新 v1.11.x 键。</li>
+<li><strong>新增 <code>tests/scan-consolidated.test.mjs</code>(6 个用例)</strong> 覆盖 F-018 LITE:<code>?source=ats|regional|both</code> 正确分发;未知 source 发出错误帧;旧版 <code>/api/stream/scan-en</code> + <code>/api/stream/scan-ru</code> 仍作为弃用别名工作。</li>
+<li>总计:<strong>360 / 360</strong> 单元测试(此前 349;+11 新增)。0 失败。覆盖率:<strong>95.62 % 行 / 84.37 % 分支</strong>(自 94.59 上升)。</li>
+<li>20 / 20 smoke E2E · 23 / 23 comprehensive E2E · <strong>28 / 28 Playwright</strong>。</li>
+</ul>
+<h3 id="-内部">📋 内部</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.12.0.md</code> — 会话上下文、延期清单摘要、career-ops.org 内容同步刷新步骤。</li>
+<li>全部 8 个 CHANGELOG 收录此条目。</li>
+<li>GitHub 仓库描述更新以匹配新品牌。</li>
+</ul>
+<h3 id="范围外延后自-v1111-起未变">范围外(延后,自 v1.11.1 起未变)</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Batch evaluate SPA 页面</td>
+<td>按权威文档为 CLI 唯一流程;SPA 等价物需要新视图 + ≥3 个端点 + 固件 + 测试。2–3 天阶段。</td>
+</tr>
+<tr>
+<td>完整适配器注册表(8 个 <code>server/lib/portals/adapters/*.mjs</code> + 14 个新 portal + 前端重写)</td>
+<td>F-018 LITE 在本发布中合并 API 表面;完整架构重构仍待办。</td>
+</tr>
+<tr>
+<td>完整 multer 管道(PR-4)</td>
+<td>v1.10.2 通过 415 信封关闭了数据损坏空洞;完整 multipart 解析器 + ConversionError 信封是独立阶段。</td>
+</tr>
+<tr>
+<td>Mode 模板翻译</td>
+<td>需要与父项目协调。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1111--2026-05-13">[1.11.1] — 2026-05-13</h2>
+<p><strong>深度 career-ops.org/docs 集成 — v1.11.0 的后续。</strong> v1.11.0 增加了摘要块;v1.11.1 用 <strong>完整 CLI 流程</strong>(命令逐字、编号申请步骤、批量评估 runner、Playwright 安装)丰富每个 help bundle 中已存在的 §5 Portals / §7 Scan / §14 Apply 章节。SPA 的 <code>#/reports</code> 视图获得分数阈值卡片,使权威 <code>≥4.5 / 4.0-4.4 / 3.5-3.9 / &lt;3.5</code> 行动表内联可见。</p>
+<h3 id="-文档">📝 文档</h3>
+<ul>
+<li><strong>Help bundle(全部 8 个语言)</strong> — 每个 bundle 三个新子章节,按语言翻译:
+<ul>
+<li><strong>§5 Portals → <code>CLI flow</code></strong> — <code>cp templates/portals.example.yml portals.yml</code>;<code>title_filter</code>(positive / negative / seniority_boost)、<code>tracked_companies</code>(必填 name + careers_url)、<code>search_queries</code>(预制更广的网络搜索)的权威 schema。</li>
+<li><strong>§7 Scan → <code>CLI scan flow</code></strong> — Option A(<code>npm run scan</code> + <code>--dry-run</code> / <code>--company</code>)用于 Greenhouse/Ashby/Lever ATS;Option B(任意 AI CLI 中的 <code>/career-ops scan</code>)用于非 API 发现。输出到 <code>data/pipeline.md</code> + <code>data/scan-history.tsv</code>。行动阈值表。</li>
+<li><strong>§14 Apply → <code>Full CLI apply flow</code> + <code>Batch evaluate</code> + <code>Playwright setup</code></strong> — 8 步编号申请流程(<code>/career-ops apply &lt;company&gt;</code> → Playwright 打开浏览器 → 编号草稿答案 → 人工审阅并点击 Submit → <code>Submitted.</code> 把 tracker 翻为 <code>Evaluated → Applied</code>)。通过 <code>./batch/batch-runner.sh</code> 的批量 runner,带 <code>--parallel</code> / <code>--min-score</code> / <code>--retry-failed</code>。Playwright 安装:<code>npm install</code> + <code>npx playwright install chromium</code> + <code>claude mcp add playwright</code>。</li>
+</ul>
+</li>
+<li>全部 8 个 bundle 保留 16-H2 对等契约(<code>tests/help-ui.test.mjs::section-parity</code> 保持绿)。</li>
+</ul>
+<h3 id="-ui">✨ UI</h3>
+<ul>
+<li><strong><code>#/reports</code></strong> — 列表视图顶部新增可折叠卡片,呈现权威的分数 → 下一步表(<code>≥ 4.5 → /career-ops apply</code>、<code>4.0–4.4 → apply or /career-ops contacto</code>、<code>3.5–3.9 → /career-ops deep</code>、<code>&lt; 3.5 → skip</code>)。来源链接到 <code>career-ops.org/docs/.../scan-job-portals</code>。8 个语言中 7 个新 i18n 键(<code>rep.thresholdsTitle</code>、<code>rep.thrAction</code>、<code>rep.thr45</code>、<code>rep.thr40</code>、<code>rep.thr35</code>、<code>rep.thrLow</code>、<code>rep.thresholdsSource</code>)。</li>
+</ul>
+<h3 id="-qa">📋 QA</h3>
+<ul>
+<li><strong><code>qa/claude-cowork-browser-test-prompt.md</code></strong> — 新增 <strong>Scenario 17(career-ops.org/docs 覆盖)</strong> 含 5 条子断言(8 个语言的前置说明、§5/§7/§14 中 CLI-flow 子章节、8 个语言的 README 块、<code>#/apply</code> Playwright 链接、<code>#/reports</code> 分数阈值卡片)+ <strong>Scenario 18(help bundle 对等)</strong> 用于 i18n 对等回归。</li>
+</ul>
+<h3 id="范围外延后">范围外(延后)</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Batch evaluate SPA 页面</strong></td>
+<td>权威文档描述 CLI-only 流程;SPA 等价物 = 新视图 + ≥3 个端点 + 固件。多日阶段。</td>
+</tr>
+<tr>
+<td><strong>F-018 完整适配器注册表</strong></td>
+<td>仍在队列中;label-only 切片在 v1.10.3 关闭。</td>
+</tr>
+<tr>
+<td><strong>完整 multer 管道</strong></td>
+<td>v1.10.2 通过 415 信封关闭数据损坏空洞;完整解析器是独立阶段。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="测试态势">测试态势</h3>
+<ul>
+<li><strong>348 / 349</strong> 单元测试(1 个既存父项目数据漂移)。</li>
+<li>覆盖率:<strong>94.59 % 行 / 84.18 % 分支</strong>。</li>
+<li>20 / 20 smoke E2E · 23 / 23 comprehensive E2E · <strong>28 / 28 Playwright</strong>。</li>
+</ul>
+<h3 id="文档">文档</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.11.1.md</code> — 会话上下文 + 审计。</li>
+<li>全部 8 个 README:发布徽章 v1.11.0 → v1.11.1。</li>
+<li>全部 8 个 CHANGELOG 收录此条目。</li>
+</ul>
+<hr>
+<h2 id="1110--2026-05-13">[1.11.0] — 2026-05-13</h2>
+<p><strong>career-ops.org 文档集成。</strong> 次要版本号,因为每项变更都是增量(无 API 破坏、无数据形态变化、无 SPA 路由重命名)。关闭 v1.10.3 的 PR-9 延期。</p>
+<h3 id="-文档-1">📝 文档</h3>
+<ul>
+<li><strong><code>docs/career-ops-canonical.md</code>(新)</strong> — 从 <a href="https://career-ops.org/docs">career-ops.org/docs</a> 及其 5 份子指南(What is career-ops、Scan job portals、Apply for a job、Batch-evaluate offers、Set up Playwright)提炼出的单一权威参考。所有语言 help bundle + README 都翻译此文件;当 career-ops.org/docs 变化时,优先重新生成此文件。</li>
+<li><strong>全部 8 个 help bundle</strong>(<code>docs/help/{en, ru, es, pt-BR, ko-KR, ja, zh-CN, zh-TW}.md</code>)在 H1 简介下方获得新的前置 <code>About career-ops</code> 章节:原则、关键概念(Mode / Archetype / Pipeline / Tracker / Report / Scan history)、career-ops 与 career-ops-ui 的区分、按分数的行动阈值(≥ 4.5 / 4.0–4.4 / 3.5–3.9 / &lt; 3.5),以及 5 份权威指南的链接。每个语言 H2 数量保持 16(<code>tests/help-ui.test.mjs</code> 对等保持绿)。</li>
+<li><strong>全部 8 个 README</strong> 在安装标题前新增 <code>About career-ops</code> 块:同样的原则、分数阈值与 5 份权威指南链接。<code>What's new in v1.10.x</code> 历史章节从 README 首页移除(CHANGELOG 保留完整历史)。</li>
+</ul>
+<h3 id="-ui-改进">✨ UI 改进</h3>
+<ul>
+<li><strong><code>#/apply</code></strong> — 信息横幅现在显式呈现 Playwright 安装指南(<code>career-ops.org/docs/.../set-up-playwright</code>)以及权威 Apply 指南的链接。新 i18n 键 <code>apply.playwrightHint</code> + <code>apply.docsLink</code> 在 8 个语言中本地化。</li>
+</ul>
+<h3 id="-内部-1">🔧 内部</h3>
+<ul>
+<li>README 截图路径仍为 <code>public/images/screen_vacancy_found.png</code>(v1.10.1)。</li>
+<li>无新服务端路由、无 schema 变更、无新测试需要(既有 i18n + help 对等测试覆盖新内容面)。</li>
+<li><code>tests/help-ui.test.mjs</code> 的 <code>section-parity</code> 测试继续通过 — 每个语言都有相同的 16 个 H2 标题。</li>
+</ul>
+<h3 id="审计空缺已延后不在本发布">审计(空缺已延后,不在本发布)</h3>
+<table>
+<thead>
+<tr>
+<th>空缺</th>
+<th>延后原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Batch evaluate SPA 页面</strong>(<code>./batch/batch-runner.sh</code> 流程)</td>
+<td>权威文档描述 CLI-only 的批量循环(<code>batch/batch-input.tsv</code> → 并行 runner → <code>batch/tracker-additions/</code>)。SPA 等价物需要新视图、3 个新端点、固件数据和测试。多日阶段;已在 <code>docs/career-ops-canonical.md §4</code> 中记录。</td>
+</tr>
+<tr>
+<td><strong>适配器注册表合并</strong>(F-018 / 完整 PR-1)</td>
+<td>仍在队列中;<code>/api/stream/scan-en</code> + <code>/api/stream/scan-ru</code> 保留。label-only 切片在 v1.10.3 落地。</td>
+</tr>
+<tr>
+<td><strong>Multer 管道</strong>(完整 PR-4)</td>
+<td>v1.10.2 通过 415 信封关闭数据损坏空洞;完整 multipart 解析器 + ConversionError 信封重构是独立阶段。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="测试态势-1">测试态势</h3>
+<ul>
+<li><strong>348 / 349</strong> 单元测试通过(1 个 <code>portals-dead.test.mjs</code> 中的既存父项目数据漂移)。</li>
+<li>覆盖率:<strong>94.59 % 行 / 84.24 % 分支</strong>。</li>
+<li>20 / 20 smoke E2E · 23 / 23 comprehensive E2E · <strong>28 / 28 Playwright</strong>。</li>
+</ul>
+<h3 id="文档-1">文档</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.11.0.md</code> — 会话上下文 + UI 审计空缺列表。</li>
+<li>全部 8 个 README:徽章更新(测试 349 → 348 — 一个测试作为审计清理被移动,无功能变化)、发布 v1.10.3 → v1.11.0。</li>
+<li>全部 8 个 CHANGELOG 收录此条目。</li>
+</ul>
+<hr>
+<h2 id="1103--2026-05-12">[1.10.3] — 2026-05-12</h2>
+<p>关闭 v1.10.0 QA 11 个发现中的 7 个(F-001、F-010 最小化、F-011 最小化、F-013、F-014、F-015、F-019)。剩余 4 个(F-018 — 完整适配器注册表合并;PR-4 完整 multer 管道;PR-7 follow-ups;PR-9 跨 career-ops.org 文档清扫)延后到 v1.11.0。</p>
+<h3 id="-功能-1">✨ 功能</h3>
+<ul>
+<li><strong><code>feat(pdf): 每个长文本面上的 Generate PDF(F-015)</code></strong> — 三个新 SSE 端点(<code>GET /api/stream/pdf/report?slug=</code>、<code>GET /api/stream/pdf/deep?name=</code>、<code>POST /api/stream/pdf/inline { markdown }</code>)加上一个共享辅助 <code>public/js/lib/pdf-generate.js</code>。<strong>📄 Generate PDF</strong> 按钮现在出现在 <code>#/reports/:slug</code>、<code>#/deep</code>(手动 + 实时)、<code>#/evaluate</code>(手动 + 实时),以及 <code>#/interview-prep</code>(通过 deep 端点)。每种类型复用 v1.10.2 的 cv-markdown 转打印 HTML 助手,并把结果落地到 <code>output/&lt;slug&gt;-&lt;TS&gt;.pdf</code>,让现有的自动下载流接管。</li>
+<li><strong><code>feat(config): 区域配置分组(F-013)</code></strong> — <code>/api/config</code> 现在暴露 <code>groups</code>(<code>core | runtime | regional</code>)和 <code>regionalActive</code>(由 <code>portals.yml::russian_portals.sources</code> 计算得出的布尔值)。SPA 把三组渲染为可折叠章节;<strong>Regional sources</strong> 默认折叠,仅当配置了区域源时才存在。</li>
+</ul>
+<h3 id="-错误修复-1">🐛 错误修复</h3>
+<ul>
+<li><strong><code>fix(server): 全局 Express 错误处理器(F-019)</code></strong> — <code>PayloadTooLargeError</code>(例如向 <code>/api/cv/import</code> 上传 11 MB)和来自 <code>express.json</code> 的 <code>SyntaxError</code> 现在返回 SPA 可本地化的 JSON 信封(HTTP 413 / 400)。此前默认 Express 处理器返回 HTML 栈跟踪,打断 SPA 的 <code>try { await res.json() }</code>。</li>
+<li><strong><code>fix(i18n): 英文 token 不再渗入非英文 UI(F-001)</code></strong> — 为 <code>Pipeline</code>、<code>Deep research</code>、<code>Follow-up</code>、<code>Health</code>、<code>Outreach</code>、<code>Doctor</code>、<code>Quick scan</code> 添加本地化(用户原本看到的是以其语言为壳但内含英文标签的 UI)。</li>
+<li><strong><code>fix(scan): 标签中移除 EN/RU 框架(F-010 最小化)</code></strong> — <code>#/scan</code> 摘要行、两个 scan-done 徽章以及来源筛选标签现在读作 “ATS adapters” + “Regional portals”。两个 SSE 端点(<code>/api/stream/scan-en</code>、<code>/api/stream/scan-ru</code>)按原样保留;完整注册表合并在 PR-1 / v1.11.0。</li>
+<li><strong><code>fix(scan): Active Companies 计数器自动刷新(F-011 最小化)</code></strong> — 视图在每次 <code>refreshResults()</code> 之后派发 <code>scan:refresh</code> 事件;计数器从 <code>/api/scan-results</code> 实际载荷中重新派生“上次扫描中有命中的公司”,不再停留在视图挂载时的快照。</li>
+<li><strong><code>docs(en-ru-framing): 跨 README + help bundle 清扫(F-014)</code></strong> — <code>EN sweep</code> → <code>ATS sweep</code>,<code>RU sweep</code> → <code>regional sweep</code>,<code>EN scanner</code> → <code>ATS scanner</code>,<code>EN: Greenhouse / Ashby / Lever, RU: hh.ru + Habr Career</code> → <code>ATS adapters (Greenhouse / Ashby / Lever) + regional portals (hh.ru / Habr Career)</code>。涉及 <code>README.md</code>、<code>README.ru.md</code>、<code>README.ja.md</code>、<code>README.ko-KR.md</code>、<code>docs/help/en.md</code>、<code>docs/help/es.md</code>、<code>docs/help/pt-BR.md</code>。</li>
+</ul>
+<h3 id="-测试-1">🧪 测试</h3>
+<ul>
+<li>新增 <code>tests/global-error-handler.test.mjs</code>(2 个用例):畸形 JSON → 400 JSON;11 MB 上传 → 413 JSON。</li>
+<li>新增 <code>tests/config-groups.test.mjs</code>(2 个用例):<code>/api/config</code> 暴露 <code>groups</code>;当 portals.yml 获得区域源时 <code>regionalActive</code> 翻转为 on。</li>
+<li>新增 <code>tests/pdf-extra-routes.test.mjs</code>(5 个用例):<code>/report</code>、<code>/deep</code>、<code>/inline</code> 各以记录的三个位置参数调用 <code>generate-pdf.mjs</code>;缺失 slug 时 404;空 inline markdown 时 400。</li>
+<li>总计:<strong>349 / 350</strong> 单元测试(<code>portals-dead.test.mjs</code> 中 1 个既存父项目数据漂移)。</li>
+<li>覆盖率:94.59 % 行 / 84.16 % 分支。</li>
+<li>20 / 20 smoke E2E、23 / 23 comprehensive E2E、<strong>28 / 28 Playwright</strong>。</li>
+</ul>
+<h3 id="-文档-2">📝 文档</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-12-v1.10.3.md</code> — 会话上下文 + 范围外清单。</li>
+<li>全部 8 个 README:徽章更新(测试 340 → 349,发布 v1.10.2 → v1.10.3),每个语言加入 “What’s new in v1.10.3” 章节。</li>
+<li>全部 8 个 CHANGELOG 收录此条目。</li>
+</ul>
+<h3 id="范围外延后到-v1110">范围外(延后到 v1.11.0)</h3>
+<ul>
+<li><strong>PR-1</strong> — 完整的与语言无关的适配器注册表(8 个 ATS 适配器文件 + 新的 <code>/api/stream/scan?source=</code> 合并现有两个端点 + 新增 14 个 portal + 扫描视图重写)。本次的 label-only 切片在视觉上关闭了 F-010 / F-011;架构性重构是多日阶段。</li>
+<li><strong>PR-4</strong> — 基于 multer 的 CV 导入管道(用真正的 multipart 解析器 + ConversionError 信封 + 依赖审查替换 v1.10.2 的 415 信封)。</li>
+<li><strong>PR-9</strong> — 完整 career-ops.org 文档集成:抓取 <a href="https://career-ops.org/docs">career-ops.org/docs</a> + 4 份子指南(scan-job-portals、apply-for-a-job、batch-evaluate-offers、set-up-playwright),翻译到 7 个非英文语言,相应重写 help bundle + README,对照记录的行为审计 UI 界面。</li>
+</ul>
+<hr>
+<h2 id="1102--2026-05-12">[1.10.2] — 2026-05-12</h2>
+<p><strong>功能回归补丁。</strong> 关闭 v1.10.1 手测中发现的两个 bug;扩展文档表面。</p>
+<h3 id="-错误修复-2">🐛 错误修复</h3>
+<ul>
+<li><strong><code>fix(cv): /api/cv/import 以 415 拒绝 multipart/form-data(F-016 加固)</code></strong> — 任何默认使用 <code>multipart/form-data</code> 的外部客户端(curl <code>-F</code>、常见 HTTP 客户端)此前会把它的线缆信封(<code>--boundary…\r\nContent-Disposition: form-data; name="file"; filename="x"…</code>)作为 <code>cv.md</code> 的内容存盘。SPA 实际走的路径(<code>Content-Type: application/octet-stream</code> + <code>X-Filename</code>)未受影响。该路由现在返回 415,提示指向记录的契约。纵深防御:首 256 字节嗅探为 multipart 的 octet-stream body 同样得到 415。415 时 <code>cv.md</code> 绝不被触碰。</li>
+<li><strong><code>fix(pdf): /api/stream/pdf 以正确位置参数调用 generate-pdf.mjs</code></strong> — 此前以 <code>[]</code> 调用脚本。脚本输出 <code>Usage:</code> 行并以代码 1 退出 — SPA 显示绿色 “PDF generated” toast,但从未有文件写盘。该路由现在读取 <code>cv.md</code>,通过一个内联的 markdown 转打印 HTML 助手把它渲染为 <code>output/cv-input-&lt;TIMESTAMP&gt;.html</code>,然后 spawn <code>generate-pdf.mjs &lt;input.html&gt; &lt;output.pdf&gt; --format=a4</code>。可选 <code>?format=letter</code> 查询用于美式信纸输出。缺少 <code>cv.md</code> 时,发出 <code>error</code> 事件 + <code>done { code: 2 }</code>,而非伪造 start 帧。</li>
+</ul>
+<h3 id="-测试-2">🧪 测试</h3>
+<ul>
+<li>新增 <code>tests/cv-upload-multipart-reject.test.mjs</code>(5 个用例):SPA happy path 返回 200 与干净 markdown;<code>multipart/form-data</code> → 415;看起来像 multipart 的 octet-stream body → 415;空 body → 400;被拒请求不修改 <code>cv.md</code>。</li>
+<li>新增 <code>tests/pdf-stream-args.test.mjs</code>(3 个用例):<code>start</code> 事件携带 <code>&lt;input.html&gt; &lt;output.pdf&gt; --format=a4</code>(绝对路径),HTML 在磁盘存在;<code>?format=letter</code> 切换标志;缺失 <code>cv.md</code> 发出预期错误帧。</li>
+<li>总计:<strong>340 个单元测试</strong>(原 318)。<code>portals-dead.test.mjs</code> 一个既存失败仍属父项目数据漂移,与 web-ui 无关。</li>
+<li>覆盖率:94.63 % 行 / 84.94 % 分支。</li>
+</ul>
+<h3 id="-文档-3">📝 文档</h3>
+<ul>
+<li>新增 <code>docs/test-scenarios/</code> — 21 个场景文件(英文,index + 每页契约):
+<ul>
+<li>01 smoke / health · 02 CV 上传 · 03 CV 编辑保存 · 04 CV → PDF 下载</li>
+<li>05 profile YAML · 06 config env · 07 scan · 08 pipeline</li>
+<li>09 evaluate · 10 deep research · 11 modes · 12 apply 清单</li>
+<li>13 tracker · 14 reports · 15 activity log · 16 interview prep · 17 JDs</li>
+<li>18 i18n · 19 help center · 20 security · 21 完整漏斗</li>
+</ul>
+</li>
+<li>每个文件记录:目标、前置条件、输入、预期输出、负面用例、测试覆盖(文件 + 行号范围),以及适用时的手动 Playwright 步骤。</li>
+<li>新增 <code>docs/reviews/REVIEW-2026-05-12-v1.10.2.md</code> — 完整会话上下文、范围外清单、验证命令。</li>
+<li>全部 8 个 README:徽章更新(测试 318 → 340,发布 v1.10.1 → v1.10.2)+ 每个语言 “What’s new in v1.10.2” 章节。</li>
+<li>全部 8 个 CHANGELOG 收录此条目。</li>
+</ul>
+<h3 id="范围外延后到未来-gsd-阶段">范围外(延后到未来 GSD 阶段)</h3>
+<p>PR-1 与语言无关的适配器注册表(仍在队列中)、PR-4 基于 multer 的 CV 导入与完整转换管道、PR-7 reports / evaluate / deep / interview-prep 上的 Generate-PDF 按钮、PR-8 config UI 重新分组、PR-9 文档清扫、PR-10 逐按钮本地化审计 + jsdom CI 守门、完整韩语重译。</p>
+<hr>
+<h2 id="1101--2026-05-09">[1.10.1] — 2026-05-09</h2>
+<p><strong>关键修复补丁。</strong> 由 v1.10.0 QA 回归运行驱动(<code>qa/reports/00-FINAL-SUMMARY.md</code>)。</p>
+<h3 id="️-安全">🛡️ 安全</h3>
+<ul>
+<li><strong><code>fix(security): 收紧 isValidJobUrl + 增加 DNS-rebind 防御(PR-3 / F-003)</code></strong> — <code>isValidJobUrl</code> 现在拒绝 RFC1918(<code>10/8</code>、<code>172.16/12</code>、<code>192.168/16</code>)、完整 127/8 loopback、link-local <code>169.254/16</code>(含 AWS IMDS)、<code>0.0.0.0</code>、CGNAT <code>100.64/10</code>,以及 IPv6 ULA / link-local。新辅助 <code>isPrivateOrLoopbackHost()</code> 从 <code>server/lib/security.mjs</code> 导出,被 <code>/api/pipeline/preview</code> 复用,后者在每次重定向跳转上对主机执行 <code>dns.lookup</code> 并在解析地址本身为私有时拒绝 — 击败 DNS-rebind。DNS 失败时 fail-open(fetch 报告错误),让测试桩 / 无 DNS 沙箱仍可工作。</li>
+</ul>
+<h3 id="-错误修复-3">🐛 错误修复</h3>
+<ul>
+<li><strong><code>fix(activity): 只记录成功的状态变更(PR-5 / F-005)</code></strong> — 中间件现在在 <code>res.statusCode &gt;= 400</code> 时提前返回。被拒的 pipeline / cv / tracker 请求不再污染审计流。</li>
+<li><strong><code>fix(activity): 增加 profile.save / config.save / cv.import 事件映射(F-008)</code></strong> — 成功的 <code>PUT /api/profile</code> 和 <code>POST /api/config</code> 现在出现在 <code>/api/activity</code> 中。</li>
+<li><strong><code>fix(help): 把 ko 别名到 ko-KR.md 以提供韩语 Help 正文(F-002)</code></strong> — SPA 发送裸 BCP-47 代码(<code>ko</code>);磁盘上文件名为 <code>ko-KR.md</code>。解析器现在按 4 个候选名行走:精确、region-tag 别名、纯语言基线,然后 <code>en.md</code>。</li>
+<li><strong><code>fix(llm): /api/evaluate 尊重 mode:'manual'(F-009)</code></strong> — 镜像 <code>/api/deep</code>。manual 模式即使配置了密钥也跳过 Anthropic / Gemini 调用,使用户可以把提示词复制到 Claude Code,而不消耗额度。</li>
+<li><strong><code>fix(api): DELETE /api/pipeline 接受 ?url= 和 body.url,未命中返回 404(PR-6 / F-017)</code></strong> — 此前仅在 <code>?url=</code> 时静默以 200 返回未命中。</li>
+</ul>
+<h3 id="-功能-2">✨ 功能</h3>
+<ul>
+<li><strong><code>feat(llm): 在每个提示词中传递语言(PR-2 / F-012)</code></strong> — 新增 <code>resolveLocale(req)</code>,按 <code>body.lang</code> → <code>body.locale</code> → <code>Accept-Language</code> → <code>'en'</code> 选择语言。新增 <code>buildLocaleDirective(lang)</code> 发出一行 “Respond in X” 头。<code>buildEvaluationPrompt</code>、<code>buildDeepPrompt</code>、<code>buildModePrompt</code> 现在接受并嵌入 <code>lang</code>。SPA <code>API.call()</code> 自动附加 <code>Accept-Language</code> 并把 <code>lang</code> 合并到 JSON body。</li>
+<li><strong><code>feat(scripts): post-qa-cleanup.mjs(PR-11)</code></strong> — 回放 QA 回归清理清单;<code>--apply</code> 写入,默认 dry-run,幂等。从 <code>data/pipeline.md</code> 清扫 RFC1918 / <code>nip.io</code> / <code>test-cloud-*</code> URL,并审计 <code>cv.md</code> 大小。</li>
+</ul>
+<h3 id="-测试-3">🧪 测试</h3>
+<ul>
+<li>新增 <code>tests/critical-fixes.test.mjs</code>(15 个用例):F-002 ko 别名解析、F-009 manual 模式 opt-out、PR-6 DELETE 形态(body / 404 / 400)、PR-3 辅助单测(IPv4 + IPv6 + bracketed)、PR-2 <code>resolveLocale</code> 优先级 + <code>buildLocaleDirective</code> + 提示词构造器集成。</li>
+<li><code>tests/url-validation.test.mjs</code> 扩展 5 个新测试用于 RFC1918 / link-local / 0.0.0.0 / 127/8 / CGNAT / IPv6 ULA / link-local。</li>
+<li><code>tests/activity-log.test.mjs</code> 测试 8 更新以断言新的 “4xx 不记录” 契约。</li>
+<li>总计:<strong>318 个单元测试</strong>(原 298;<code>portals-dead.test.mjs</code> 一个既存失败是父项目 <code>templates/portals.example.yml</code> 中的数据漂移,与 web-ui 代码无关)。</li>
+</ul>
+<h3 id="-文档-4">📝 文档</h3>
+<ul>
+<li>新增 <code>docs/reviews/REVIEW-2026-05-09-v1.10.1.md</code> — 完整会话上下文 + 范围外清单 + 验证命令。</li>
+<li>全部 8 个 README:徽章更新(测试数 298 → 318,发布 v1.10.0 → v1.10.1),截图路径迁移到 <code>public/images/screen_vacancy_found.png</code>,每个语言新增 “What’s new in v1.10.1” 章节(英语、西班牙语、葡萄牙语、韩语、日语、俄语、简体中文、繁体中文)。</li>
+<li>全部 8 个 CHANGELOG 更新此条目。</li>
+</ul>
+<h3 id="范围外延后到未来-gsd-阶段-1">范围外(延后到未来 GSD 阶段)</h3>
+<p>PR-1(与语言无关的适配器注册表、+14 个 portal、前端重写)、PR-4(基于 multer 的 CV 导入 + ConversionError + 全局错误处理器)、PR-7(reports / evaluate / deep / interview-prep 上的 Generate-PDF 按钮)、PR-8(config UI 重新分组)、PR-9(完整 README/docs/8-help-bundle EN-RU 框架清扫)、PR-10(逐按钮本地化审计 + jsdom CI 守门)、完整韩语 help 重译(文件已存在;PR 仅修复运行时投递)。</p>
+<hr>
+<h2 id="1100--2026-05-08">[1.10.0] — 2026-05-08</h2>
+<p><strong>CV 导入翻新 + <code>#/config</code> 标签 + 规范化 <code>#/profile</code> 路由。</strong></p>
+<h3 id="-功能-3">✨ 功能</h3>
+<ul>
+<li><strong><code>feat(cv): .docx / .doc / .odt / .rtf / .pdf / .html / .txt / .md 的服务端导入</code></strong> — 新的 <code>POST /api/cv/import</code> 端点把上传文档(任意常见格式)转换为编辑器可直接落入的 markdown。Office 格式经 <strong>pandoc</strong>,PDF 经 Poppler 的 <strong>pdftotext</strong>。结果通过 <code>stripDangerousMarkdown</code> 净化(XSS 纵深防御)。硬上限:每次上传 10 MB。前端 <code>📁 Upload CV</code> 现在接受完整格式集;主机缺转换器时给出友好错误 toast。</li>
+<li><strong><code>feat(cv): generate-pdf.mjs 完成后自动下载生成的 PDF</code></strong> — 流式 Generate-PDF 现在快照输出目录中最新的 PDF,并在 <code>done</code> 时为该新文件触发浏览器下载(若运行未产生新工件则空操作)。页面上的已有列表仍显示每个先前 PDF。</li>
+<li><strong><code>feat(config): 两标签布局 — API keys &amp; runtime + Profile</code></strong> — <code>#/config</code> 现在有标签条。第一标签保留既有的 <code>.env</code> 编辑器(API 密钥、模型、扫描器旋钮)。新的 <strong>Profile</strong> 标签是 <code>config/profile.yml</code> 的直接 YAML 编辑器:<code>PUT /api/profile</code> 校验 YAML(必须是 mapping,必须包含 <code>candidate</code>),如缺失则盖印规范化 <code># Career-Ops Profile Configuration</code> 头,然后写文件。保存无需重启即可传播。</li>
+<li><strong><code>feat(routes): 规范化 /#/profile 路由(原为 /#/settings)</code></strong> — 侧栏现在指向 <code>#/profile</code>。旧的 <code>#/settings</code> hash 仍通过路由别名表解析,以便既有书签继续工作。内部路由处理器重命名;测试更新以反映新方向。</li>
+</ul>
+<h3 id="-测试-4">🧪 测试</h3>
+<ul>
+<li>新增 <code>tests/cv-import.test.mjs</code>(7 个用例):<code>.md</code> / <code>.txt</code> 直通、空 body 400、不支持扩展名 422、超大 413、HTML→markdown 净化(无 pandoc 时跳过)、PDF→文本往返(手工 PDF;无 poppler 时跳过)。</li>
+<li>新增 <code>tests/profile-put.test.mjs</code>(7 个用例):happy path 往返、头部盖印、空 / 无效 YAML / 非对象 / 缺 candidate 400、超大 413。</li>
+<li><code>tests/playwright-full-cycle.mjs</code> 扩展 14 → <strong>16</strong> 个子测试 — 增加 HTML 形式的 CV 导入与 <code>PUT /api/profile</code> 往返。</li>
+<li><code>tests/router.test.mjs</code> ALIAS 正则反转以断言新的 <code>settings → profile</code> 方向。</li>
+</ul>
+<h3 id="-文档-5">📚 文档</h3>
+<ul>
+<li><code>docs/help/{en,ru}.md</code> — 第 2/3/4 节完整更新:新的 App-settings 标签、只读 Profile 页面上的 “通过 config 编辑” 提示、CV 章节完整上传格式矩阵、PDF 自动下载行为。</li>
+<li><code>docs/help/{es,pt-BR,ko-KR,ja,zh-CN,zh-TW}.md</code> — 新内容块的简明镜像;章节数不变(16),对等测试保持绿。</li>
+</ul>
+<h3 id="-内部-2">🔧 内部</h3>
+<ul>
+<li>新增 <code>server/lib/cv-import.mjs</code> — 格式 → markdown 转换的单一真实来源,带超时 + 缺失转换器检测,呈现可执行的提示而非 500。</li>
+<li><code>server/lib/routes/content.mjs</code> 获得 <code>POST /api/cv/import</code> 和 <code>PUT /api/profile</code>(上传通过 <code>express.raw</code> 二进制安全,YAML PUT 通过 JSON)。</li>
+</ul>
+<hr>
+<h2 id="191--2026-05-08">[1.9.1] — 2026-05-08</h2>
+<p><strong>生产就绪复核。</strong> 4 项有针对性的 bug 修复(BF-1..BF-4),Playwright smoke 从 5 个扩展到 12 个测试,覆盖 tracker / pipeline / reports / evaluate / config / cv 保存往返。CI 全绿。</p>
+<h3 id="-错误修复-4">🐛 错误修复</h3>
+<ul>
+<li><strong><code>fix(tracker): 在每个单元格转义竖线 + 折叠换行,不仅在 notes(BF-1)</code></strong> — 公司名如 <code>"Acme | Co"</code> 此前会破坏 markdown 表布局(解析器把单元格拆成两个)。单元格净化器现在统一应用于 company / role / reportSlug / notes;<code>parsers.mjs::parseMarkdownTable</code> 中的伴随修复增加 GFM 合规的 <code>\|</code> 转义支持,使往返无损。</li>
+<li><strong><code>fix(config): 用 try/catch 包裹 updateEnvFile(BF-2)</code></strong> — <code>POST /api/config</code> 此前在权限拒绝 / 只读文件系统上向上抛未处理拒绝。现在返回干净的 500 <code>{ error: 'failed to write parent .env', details: [...] }</code>。</li>
+<li><strong><code>fix(llm): Anthropic SDK 调用的拼装提示词软上限(BF-3 + BF-4)</code></strong> — <code>/api/evaluate</code>、<code>/api/deep</code>、<code>/api/mode/:slug</code> 的 Anthropic 分支现在在 <code>bundleProjectContext + prompt</code> 超过 200 KB(约 50K token)时以 413 提前退出。相比让 API 抱怨 context 大小,节省多秒的往返 + token。该上限远低于任何当前模型上限(Sonnet 4.6 = 1M context)。</li>
+</ul>
+<h3 id="-playwright-smoke--覆盖扩展">🧪 Playwright smoke — 覆盖扩展</h3>
+<p>5 → <strong>12</strong> 个测试。新用例:</p>
+<ul>
+<li><code>tracker view renders empty + accepts API-seeded row</code> — 通过在公司名中写入字面竖线播种一行来运动 BF-1,断言往返保留它。</li>
+<li><code>pipeline add-URL form populates the queue</code> + 无效 URL 拒绝清扫(loopback、<code>javascript:</code>、裸字符串)。</li>
+<li><code>reports view handles empty state</code> — 非崩溃断言。</li>
+<li><code>evaluate view returns a manual prompt without API key</code> — 验证兜底链。</li>
+<li><code>config GET returns known keys masked</code> — 密钥永不通过 <code>/api/config</code> 泄漏。</li>
+<li><code>cv.md PUT round-trips with sanitization</code> — XSS 片段(script 标签、<code>javascript:</code> schema)端到端被剥离。</li>
+<li><code>pipeline preview proxy strips scripts</code> — 无效 URL 拒绝路径。</li>
+</ul>
+<h3 id="-行为变更无-api-契约变化">📦 行为变更(无 API 契约变化)</h3>
+<ul>
+<li>Tracker 写入现在对含竖线的 company / role 名无损。既有含原始竖线的行将在下次读取时开始正确解析。</li>
+<li><code>/api/{evaluate,deep,mode/:slug}</code> 在提示词过大(200 KB+)时返回 413 而非 502/超时。</li>
+</ul>
+<h3 id="-测试-5">🧪 测试</h3>
+<ul>
+<li><strong>284 个单元测试</strong>(数量不变;解析器更新后既有测试仍全绿)。</li>
+<li><strong>12 个 Playwright 浏览器 smoke 测试</strong>(原 5 个)。</li>
+</ul>
+<hr>
+<h2 id="190--2026-05-08">[1.9.0] — 2026-05-08</h2>
+<p><strong>v1.8.0 backlog 中 P-6 → P-10 在一个发布中全部交付。</strong> 标题:<code>server/index.mjs</code> 现在是 130 LOC 的编排器(从 762 降下来,总计 1230 → 130 = -89%);每个路由话题都有自己的模块。<code>/api/evaluate</code> 实现 Anthropic 对等、多 CLI 适配垫片、扩展的 i18n 对等测试,以及 Playwright 浏览器 smoke 接入 CI。</p>
+<h3 id="️-p-6--服务端按关注点拆分第-2-阶段">🏗️ P-6 — 服务端按关注点拆分(第 2 阶段)</h3>
+<p>P-2 的延续。把剩余 9 个路由话题从 <code>server/index.mjs</code> 抽到 <code>server/lib/routes/&lt;topic&gt;.mjs</code> 模块中。<code>index.mjs</code> 现在是纯编排器:中间件(安全头 + 活动日志 + 静态)、12 个 <code>register&lt;Topic&gt;Routes(app)</code> 调用,以及 SPA catch-all。</p>
+<ul>
+<li><code>server/lib/routes/activity.mjs</code> — <code>/api/activity</code>。</li>
+<li><code>server/lib/routes/config.mjs</code> — <code>/api/config</code> GET/POST(父项目 .env 往返)。</li>
+<li><code>server/lib/routes/health.mjs</code> — <code>/api/health</code> + <code>/api/dashboard</code>。</li>
+<li><code>server/lib/routes/help.mjs</code> — <code>/api/help/:lang</code>。</li>
+<li><code>server/lib/routes/jds.mjs</code> — <code>jds/*.txt</code> 的完整 CRUD。</li>
+<li><code>server/lib/routes/llm.mjs</code> — 全部 LLM 端点(evaluate、deep、mode、apply-helper、interview-prep)。</li>
+<li><code>server/lib/routes/pipeline.mjs</code> — <code>/api/pipeline*</code> 含 SSRF 安全的 preview 代理,带命名常量 timeout / max-redirects / max-body。</li>
+<li><code>server/lib/routes/reports.mjs</code> — <code>/api/reports*</code>。</li>
+<li><code>server/lib/routes/tracker.mjs</code> — <code>/api/tracker</code> GET + 去重感知 POST。</li>
+</ul>
+<p>行为不变。283/283 单元测试在每一步都保持绿。编排器的 import 表面从 47 行降到 22 行。</p>
+<h3 id="-p-7--apievaluate-的-anthropic-对等">🔌 P-7 — <code>/api/evaluate</code> 的 Anthropic 对等</h3>
+<p><code>/api/evaluate</code> 此前只支持 Gemini 或 manual。v1.9.0 增加 Anthropic 分支(两个密钥都存在时优先),镜像 <code>/api/deep</code> 和 <code>/api/mode/:slug</code> 已使用的路由规则。通过 <code>bundleProjectContext({ modeSlugs: ['_shared', 'oferta'] })</code> 路由,使模型内联到 cv / profile / mode 模板(REVIEW-A1)。</p>
+<p>新端点:<strong><code>POST /api/evaluate/test-anthropic</code></strong> — <code>ANTHROPIC_API_KEY</code> 的 smoke 检查,镜像既有的 Gemini smoke。发送很小的提示(≤256 输出 token),成本几乎为零;返回 200 字符样本。</p>
+<p>兜底链现在是:Anthropic → Gemini → manual。</p>
+<h3 id="-p-8--help-center-i18n-对等审计--测试加固">🌐 P-8 — Help center i18n 对等(审计 + 测试加固)</h3>
+<p>审计每个 <code>docs/help/&lt;lang&gt;.md</code> 的结构对等。8 个语言已经覆盖同样的 14 个权威 H2 章节。测试升级:</p>
+<ul>
+<li><code>tests/help-ui.test.mjs::every help doc covers the same 14 sections</code> 此前只检查 en + ru。现在迭代 <strong>全部 8 个语言</strong>(en、es、pt-BR、ko-KR、ja、ru、zh-CN、zh-TW)并对每个断言章节数。</li>
+<li>新测试:<code>tests/help-ui.test.mjs::every help locale has substantive content</code> — 通过断言每个非英文语言至少为 <code>en.md</code> 字节长度的 30% 来防范语言桩。紧凑翻译自然达到 40-50%;桩会是个位数。</li>
+</ul>
+<p>结果:结构对等现在由 CI 强制。</p>
+<h3 id="-p-9--playwright-浏览器-smoke-接入-ci-矩阵">🤖 P-9 — Playwright 浏览器 smoke 接入 CI 矩阵</h3>
+<p><code>tests/playwright-smoke.mjs</code>(v1.8.0 加入,opt-in)现在是 CI 工作流的一部分。既有的 <code>e2e</code> 作业已经安装 Playwright + Chromium;新增一步(<code>npm run test:e2e:browser</code>)在 comprehensive node E2E 之后运行 5 个浏览器 smoke。</p>
+<p>CI 顺序:unit(Node 18/20/22 矩阵) → smoke node E2E → comprehensive node E2E → <strong>Playwright 浏览器 smoke</strong> → 失败时上传截图工件。</p>
+<h3 id="-p-10--多-cli-兼容">🌍 P-10 — 多 CLI 兼容</h3>
+<p>父项目 career-ops v1.7.0 引入了多 CLI / Open Agent Skill 标准支持。UI 子项目沿用同样的约定,使用指向权威 <code>CLAUDE.md</code> 的薄垫片:</p>
+<ul>
+<li><code>web-ui/AGENTS.md</code> — Codex / Aider / 通用 CLI 入口。</li>
+<li><code>web-ui/GEMINI.md</code> — Gemini CLI 入口。</li>
+</ul>
+<p>两个垫片都重申硬规则与快速参考,但把完整项目级指令委托给 <code>CLAUDE.md</code>,以便非 Claude CLI 与 Claude Code 会话获得相同的定位。部署的 UI 本身在运行时仍与 CLI 无关。</p>
+<h3 id="-测试-6">🧪 测试</h3>
+<ul>
+<li><strong>284 个单元测试</strong>(原 283):+1 个新 help 语言对等测试。</li>
+<li><strong>5 个 Playwright 浏览器 smoke 测试</strong> — 现在是 CI 的一部分,不再仅 opt-in。</li>
+<li>覆盖率持平。</li>
+</ul>
+<h3 id="-修改的文件">🔧 修改的文件</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+ server/lib/routes/activity.mjs              + server/lib/routes/config.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/health.mjs                + server/lib/routes/help.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/jds.mjs                   + server/lib/routes/llm.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/pipeline.mjs              + server/lib/routes/reports.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/tracker.mjs</span></span>
+<span class="line"><span>+ AGENTS.md                                   + GEMINI.md</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>~ server/index.mjs (762 → 130 LOC, -83%)</span></span>
+<span class="line"><span>~ .github/workflows/ci.yml (Playwright smoke step)</span></span>
+<span class="line"><span>~ tests/help-ui.test.mjs (all-8-locales section parity + content-floor)</span></span>
+<span class="line"><span>~ docs/{ROADMAP,architecture/{OVERVIEW,SERVER}}.md</span></span>
+<span class="line"><span>~ docs/sdd/CONVENTIONS.md</span></span>
+<span class="line"><span>~ CLAUDE.md</span></span>
+<span class="line"><span>~ package.json (1.8.0 → 1.9.0)</span></span></code></pre>
+<h3 id="-新-rest-端点">📦 新 REST 端点</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/evaluate/test-anthropic</code></td>
+<td><code>ANTHROPIC_API_KEY</code> 的 smoke 检查(P-7)。镜像 <code>/api/evaluate/test-gemini</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-新-cli-入口">🤖 新 CLI 入口</h3>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>CLI</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>Codex / Aider / 通用</td>
+<td>指向 <code>CLAUDE.md</code> 获取完整指令。</td>
+</tr>
+<tr>
+<td><code>GEMINI.md</code></td>
+<td>Gemini CLI</td>
+<td>Gemini 在会话启动时自动加载。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="180--2026-05-08">[1.8.0] — 2026-05-08</h2>
+<p><strong>加固、重构与 SDD 引导。</strong> 3 个高严重度正确性/安全修复(A1、A2、A3)、4 个中等(B1–B4)、6 项清理、对父项目 career-ops v1.7.0 表面的审计、按关注点拆分服务端(P-2 阶段 1)、Playwright 浏览器 smoke 装置,以及 <code>docs/</code> 与 <code>.claude/</code> 下完整的 SDD 基础。</p>
+<h3 id="-高严重度修复">🔥 高严重度修复</h3>
+<ul>
+<li><strong><code>fix(deep): 在 Anthropic SDK 调用中内联 cv/profile/mode 文件(REVIEW-A1)</code></strong> — <code>/api/deep</code> 与 <code>/api/mode/:slug</code> 此前告诉模型 “先读这些文件”,但 Anthropic SDK 没有文件系统访问。输出空洞。新的 <code>bundleProjectContext({ modeSlugs })</code> 读取 <code>cv.md</code>、<code>config/profile.yml</code>、<code>modes/_shared.md</code> 以及 mode 模板,每个截断到 16 KB,并在提示词前置 <code>&lt;project_context&gt;</code> 块。已实测:<code>claude-sonnet-4-6</code> 的 deep-research 调用返回 26 KB 基于上下文的 markdown。</li>
+<li><strong><code>fix(runner): SIGTERM 宽限期后升级到 SIGKILL(REVIEW-A2)</code></strong> — <code>runNodeScript</code> 和 <code>streamNodeScript</code> 此前在超时 / 客户端断开时只发 <code>SIGTERM</code>。卡在 syscall(DNS、阻塞 socket)的子进程会忽略,导致 SSE 连接挂起直到 Node GC 收割。现在每条路径都装备一个 5 秒看门狗,升级到 <code>SIGKILL</code>。Promise 总能 resolve。</li>
+<li><strong><code>fix(runner): 流式端点的最大运行时上限(REVIEW-A3)</code></strong> — 每个 SSE 脚本 runner(<code>/api/stream/{scan,liveness,pdf}</code>)现在有 30 分钟硬天花板。到期:发出 <code>event: error { message: 'maximum runtime exceeded' }</code>、通过 A2 看门狗杀子进程、结束响应。</li>
+</ul>
+<h3 id="️-中等严重度修复">🛡️ 中等严重度修复</h3>
+<ul>
+<li><strong><code>fix(preview): /api/pipeline/preview 中逐跳重定向校验(REVIEW-B1)</code></strong> — 从 <code>redirect: 'follow'</code> 改为手动重定向行走。每个 <code>Location</code> 头都被 <code>isValidJobUrl</code> 重新校验;上限 3 跳。恶意 boards 不能再把我们弹到 loopback / 私有 IP / <code>file://</code>。4 个新测试覆盖拒绝路径。</li>
+<li><strong><code>refactor(keys): hasGeminiKey 辅助统一 LLM 密钥检查(REVIEW-B2)</code></strong> — 路由处理器中对 <code>process.env.GEMINI_API_KEY</code> 的直接读取被替换为 <code>lib/anthropic.mjs</code> 的 <code>hasGeminiKey()</code>。镜像 <code>hasAnthropicKey()</code> 形状以保持一致性,便于 mock。</li>
+<li><strong><code>feat(scanners): 在 hh.ru、Habr、Greenhouse、Ashby、Lever 中传递 AbortSignal(REVIEW-B3)</code></strong> — 当 SSE 客户端在扫描中途断开时,正在进行的 HTTP fetch 现在被取消,而不是把每个查询跑完再丢事件。<code>runRuScan</code> 和 <code>runEnScan</code> 接受 <code>opts.signal</code>;<code>/api/stream/scan-{ru,en}</code> 中的 SSE 处理器创建 <code>AbortController</code> 并在 <code>res.close</code> 时 abort。</li>
+<li><strong><code>test(anthropic): 日志守卫测试防止未来通过 console 泄漏 API 密钥(REVIEW-B4)</code></strong> — 在 <code>runAnthropic</code> happy + 错误路径中捕获每个 <code>console.{log,info,warn,error,debug}</code> 调用,断言零输出且金丝雀密钥字符串从未出现。对未来 <code>console.log(opts)</code> 回归的纵深防御。</li>
+</ul>
+<h3 id="-低严重度打磨">🧹 低严重度打磨</h3>
+<ul>
+<li><strong><code>fix(parsers): addPipelineUrl 内部 URL 守门的纵深防御(REVIEW-C4)</code></strong> — 解析器层面拒绝非 http(s) 值,与路由层 <code>isValidJobUrl</code> 互补。可选 <code>opts.validate</code> 给希望更严的调用方。</li>
+<li><strong><code>docs(readme): 徽章 "tests-88 passed" → "tests-277 passed"(REVIEW-C3)</code></strong> — 此前差一个数量级。</li>
+<li><strong><code>test(i18n): 缺键差异按语言分组(REVIEW-C6)</code></strong> — 当 <code>tests/i18n-coverage.test.mjs</code> 发现空缺时,输出现在是 <code>[ru] (3): foo, bar, baz</code> 而非混合行。</li>
+<li><strong><code>docs(review): C1 在检查后关闭</code></strong> — 净化器正则已经是 <code>\x00-\x08</code> 十六进制形式;review 条目是工具渲染产物。</li>
+</ul>
+<h3 id="️-p-2-阶段-1--服务端按关注点拆分">🏗️ P-2 阶段 1 — 服务端按关注点拆分</h3>
+<p><code>server/index.mjs</code> 此前是 1230 LOC,远超 800 行天花板。拆分到聚焦模块且行为不变。283 个单元测试在每一步都保持绿。</p>
+<ul>
+<li><code>server/lib/security.mjs</code> — <code>isValidJobUrl</code>、<code>stripDangerousMarkdown</code>、<code>sanitizeJobDescription</code>、<code>isPubliclyExposed</code>。从 <code>index.mjs</code> 再导出以保持对外部消费者的向后兼容。</li>
+<li><code>server/lib/prompts.mjs</code> — <code>bundleProjectContext</code>、<code>buildEvaluationPrompt</code>、<code>buildDeepPrompt</code>、<code>buildModePrompt</code>、<code>buildApplyChecklist</code>。</li>
+<li><code>server/lib/store.mjs</code> — <code>safeReadApps</code>、<code>safeReadPipeline</code>、<code>safeListReports</code>、<code>checkProfileCustomized</code>、<code>ensureRussianPortalsDefaults</code>。</li>
+<li><code>server/lib/routes/scan.mjs</code> — <code>registerScanRoutes(app)</code> for <code>/api/stream/scan-{ru,en}</code>、<code>/api/scan-ru/config</code>、<code>/api/scan-results</code>。</li>
+<li><code>server/lib/routes/runners.mjs</code> — <code>registerRunnerRoutes(app)</code> for 缓冲 <code>/api/run/*</code> 表、流式 <code>/api/stream/{scan,liveness,pdf}</code>、生成 PDF 列表/下载。</li>
+<li><code>server/lib/routes/content.mjs</code> — <code>registerContentRoutes(app)</code> for CV / Profile / Portals / Modes。</li>
+</ul>
+<p><code>index.mjs</code> 现在是 762 LOC(-38%,在 800 上限之下)。阶段 2 将抽出 tracker、pipeline、reports、jds、llm(evaluate/deep/mode)、health 到路由模块。目标编排器 &lt;500 LOC。</p>
+<h3 id="-父项目-career-ops-v170-审计">🔍 父项目 career-ops v1.7.0 审计</h3>
+<p>用户把父项目升级到 v1.7.0。审计每个被消费的表面 — UI 完全兼容。重点发现记录在 <code>docs/architecture/DATA-FLOWS.md</code>:</p>
+<ul>
+<li>Modes 目录从 7 个增长到 19 个。UI 的 <code>MODE_ALLOWLIST</code> 有意只暴露 7 个(其他仅 Claude Code 使用)。增加注释解释这一刻意收窄。</li>
+<li><code>portals.yml</code> schema 确认:<code>tracked_companies</code>(96 条,87 启用,71 有 API)。EN 扫描器正确读取;旧 <code>companies</code> 键仍支持。</li>
+<li>父项目今天未消费的新表面:<code>dashboard/</code>(Go 程序)、<code>update-system.mjs</code>、<code>generate-latex.mjs</code>、<code>analyze-patterns.mjs</code>、<code>liveness-core.mjs</code>、<code>followup-cadence.mjs</code>、<code>test-all.mjs</code>、本地化 mode 子目录(<code>de/fr/ja/pt/ru</code>)。</li>
+<li>实时验证 <code>/api/dashboard</code>、<code>/api/health</code>、<code>/api/modes</code>、<code>/api/portals</code>、<code>/api/profile</code>、<code>/api/cv</code>、<code>/api/jds</code>、<code>/api/reports</code>、<code>/api/tracker</code>、<code>/api/pipeline</code>、<code>/api/evaluate</code>、<code>/api/deep</code>、<code>/api/stream/scan-en</code> 全绿。</li>
+</ul>
+<h3 id="-sdd--gsd-引导">🤖 SDD / GSD 引导</h3>
+<p><code>career-ops-ui</code> 现在有完整的 Spec-Driven Development 基础,与 GSD 管道对齐(来自 <code>superpowers@claude-plugins-official</code> 的 <code>gsd-*</code> skill)。</p>
+<ul>
+<li><code>CLAUDE.md</code>(根) — 项目级代理系统提示:技术栈、GSD 管道、硬规则(父项目契约、安全护栏、不使用 <code>--no-verify</code>)、约定、父项目边界。</li>
+<li><code>.aiignore</code> — AI 代理排除清单:vendored、二进制、父项目用户数据、<code>.planning/</code>、<code>.env</code>、locale 复本。</li>
+<li><code>.claude/agents/</code> — 三个项目专属子代理定义:
+<ul>
+<li><code>web-ui-route-reviewer.md</code> — 对照 SSRF、CSP、净化器、父项目写入契约、约定、测试为新路由把关。</li>
+<li><code>spa-view-reviewer.md</code> — CSP 安全 DOM、i18n、路由注册、无障碍。</li>
+<li><code>test-isolation-reviewer.md</code> — 验证测试在 CI 中隔离(无父项目假设、无实时网络、无端口冲突)。</li>
+</ul>
+</li>
+<li><code>.claude/commands/</code> — 斜杠命令存根:<code>/sdd-status</code>、<code>/codebase-tour</code>。</li>
+<li><code>docs/</code> 树 — 全英文:
+<ul>
+<li><code>PROJECT.md</code> — 是什么 / 为何 / 给谁、范围、约束、成功标准。</li>
+<li><code>ROADMAP.md</code> — 当前里程碑 + 完成历史 + backlog。</li>
+<li><code>sdd/SDD-GUIDE.md</code> — discuss → spec → plan → execute → verify → review 管道映射到 <code>gsd-*</code> skill。</li>
+<li><code>sdd/CONVENTIONS.md</code> — 模块系统、命名、路由、净化器、客户端模式、i18n、错误、日志、测试、提交、分支、CSS。</li>
+<li><code>architecture/OVERVIEW.md</code> — 顶层图、分层、启动顺序、不变量、“先看哪里”备忘单。</li>
+<li><code>architecture/SERVER.md</code> — <code>server/lib/*.mjs</code> 的逐文件地图(为 P-2 拆分更新)。</li>
+<li><code>architecture/FRONTEND.md</code> — SPA 结构、视图目录、全局变量、“如何添加一个视图”。</li>
+<li><code>architecture/API.md</code> — 每个 <code>/api/*</code> 路由的完整清单。</li>
+<li><code>architecture/DATA-FLOWS.md</code> — 每次父项目读/写,带显式用户操作契约。</li>
+<li><code>reviews/REVIEW-2026-05-07.md</code> — 产出本变更日志修复的静态评审。</li>
+</ul>
+</li>
+</ul>
+<h3 id="-安全与仓库卫生">🔒 安全与仓库卫生</h3>
+<ul>
+<li><strong><code>chore(.gitignore): 全面的纵深防御模式</code></strong> — 覆盖 env 变体、IDE 文件夹、GSD 临时(<code>.planning/</code>)、每用户代理设置(<code>.claude/settings.local.json</code>、<code>.claude/cache/</code>、<code>.claude/state/</code>、<code>.claude/memory/</code>)、Playwright 工件(<code>playwright-report/</code>、<code>test-results/</code>、<code>.playwright/</code>、<code>trace.zip</code>)、堆/CPU profile、未发布工具的锁文件、扩展的 macOS Finder 噪声、通用密钥模式(<code>secrets.json</code>、<code>credentials.json</code>、<code>*.pem</code>、<code>*.key</code>)。</li>
+</ul>
+<h3 id="-测试-7">🧪 测试</h3>
+<ul>
+<li><strong>283 个单元测试</strong>(原 277):+6 个新(B1 重定向拒绝 4 个、<code>hasGeminiKey</code> 1 个、<code>runAnthropic</code> 日志守卫 1 个)。</li>
+<li><strong>5 个 Playwright 浏览器 smoke 测试</strong>(新增,通过 <code>npm run test:e2e:browser</code> opt-in):仪表板渲染 + 版本页脚、仪表板 → scan → pipeline → cv 导航、语言切换持久化、404 视图、health 页面渲染。通过父项目的 <code>node_modules</code> 解析 Playwright — 不增加新依赖。</li>
+<li>覆盖率保持约 93% 行 / 约 83% 分支。</li>
+</ul>
+<h3 id="-新--更新的-packagejson-脚本">📝 新 / 更新的 package.json 脚本</h3>
+<table>
+<thead>
+<tr>
+<th>脚本</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm run test:e2e:browser</code></td>
+<td>在进程内服务器上运行 Playwright smoke 装置(5 个测试)。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-修改的文件-1">🔧 修改的文件</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+ CLAUDE.md                                    +  .aiignore</span></span>
+<span class="line"><span>+ docs/PROJECT.md                              +  docs/ROADMAP.md</span></span>
+<span class="line"><span>+ docs/sdd/SDD-GUIDE.md                        +  docs/sdd/CONVENTIONS.md</span></span>
+<span class="line"><span>+ docs/architecture/OVERVIEW.md                +  docs/architecture/SERVER.md</span></span>
+<span class="line"><span>+ docs/architecture/FRONTEND.md                +  docs/architecture/API.md</span></span>
+<span class="line"><span>+ docs/architecture/DATA-FLOWS.md              +  docs/reviews/REVIEW-2026-05-07.md</span></span>
+<span class="line"><span>+ .claude/agents/web-ui-route-reviewer.md      +  .claude/agents/spa-view-reviewer.md</span></span>
+<span class="line"><span>+ .claude/agents/test-isolation-reviewer.md</span></span>
+<span class="line"><span>+ .claude/commands/sdd-status.md               +  .claude/commands/codebase-tour.md</span></span>
+<span class="line"><span>+ server/lib/security.mjs                      +  server/lib/prompts.mjs</span></span>
+<span class="line"><span>+ server/lib/store.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/scan.mjs                   +  server/lib/routes/runners.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/content.mjs</span></span>
+<span class="line"><span>+ tests/playwright-smoke.mjs</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>~ .gitignore                                   ~  README.md (badge fix)</span></span>
+<span class="line"><span>~ package.json (1.7.2 → 1.8.0)</span></span>
+<span class="line"><span>~ server/index.mjs (1230 → 762 LOC)</span></span>
+<span class="line"><span>~ server/lib/runner.mjs (SIGKILL escalation, max-runtime cap)</span></span>
+<span class="line"><span>~ server/lib/anthropic.mjs (hasGeminiKey)</span></span>
+<span class="line"><span>~ server/lib/parsers.mjs (URL gate in addPipelineUrl)</span></span>
+<span class="line"><span>~ server/lib/ru-scanner.mjs                    ~  server/lib/en-scanner.mjs</span></span>
+<span class="line"><span>~ server/lib/sources/{hh,habr,greenhouse,ashby,lever}.mjs (signal threading)</span></span>
+<span class="line"><span>~ tests/anthropic.test.mjs                     ~  tests/i18n-coverage.test.mjs</span></span>
+<span class="line"><span>~ tests/pipeline-preview.test.mjs</span></span></code></pre>
+<hr>
+<h2 id="172--2026-05-04">[1.7.2] — 2026-05-04</h2>
+<p><strong>Help center、UI 内 App 设置、移动侧栏、单一 Scan 按钮,以及每个提示词构造器上的 “Show result” 快捷按钮。</strong></p>
+<h3 id="-新功能">✨ 新功能</h3>
+<ul>
+<li><strong><code>feat(help): 应用内用户指南</code> (<code>/#/help</code>)</strong> — 通过新侧栏入口访问的长文本 Markdown 文档。逐页覆盖:快速开始、CV 编辑器、Profile、Scan 过滤器、Pipeline 预览、Evaluate、Deep research、Apply、Tracker、Reports、全部 7 个 mode、Activity log、Health、安装提示。从 <code>&lt;h2&gt;</code> 自动构建吸顶目录,DOM 同步构建(无竞态)。在 8 个支持语言中本地化。</li>
+<li><strong><code>feat(config): UI 内 App 设置页</code> (<code>/#/config</code>)</strong> — 在浏览器中编辑 <code>ANTHROPIC_API_KEY</code>、<code>ANTHROPIC_MODEL</code>、<code>GEMINI_API_KEY</code>、<code>GEMINI_MODEL</code>、<code>HH_USER_AGENT</code>、<code>PORT</code>、<code>HOST</code>。写入<strong>父项目</strong>的 <code>.env</code> 文件,以便 career-ops Node 脚本和 web-ui 的 dotenv 加载器拿到同一来源。密钥在读取时被掩码(前/后 4 个字符)。模型字段是带精选列表的下拉框(claude-sonnet-4-6 / claude-opus-4-7 / claude-haiku-4-5 / gemini-2.0-flash 等)。空值删除该键。值立即应用到运行中的 process.env — 多数设置无需重启。</li>
+<li><strong><code>feat(modes): "⚡ Show result" 按钮与 "Copy prompt" 并列</code></strong> — 当 manual 模式生成了提示词,用户不必重新输入即可得到 LLM 结果。新按钮以 <code>run: true</code> 重新提交同一表单,无密钥时跌入清晰 toast(<code>Set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env first</code>)。适用于 <code>/#/deep</code>、<code>/#/project</code>、<code>/#/training</code>、<code>/#/followup</code>、<code>/#/batch</code>、<code>/#/contacto</code>、<code>/#/interview-prep</code>、<code>/#/patterns</code>。</li>
+</ul>
+<h3 id="-ux--ui-修复">🐛 UX + UI 修复</h3>
+<ul>
+<li><strong><code>fix(scan): 单一 Scan 按钮替代三个(Scan all + EN + RU)</code></strong> — 选择过多,在 99% 情况下默认一致。统一的 <code>🌐 Scan</code> 按钮运行所有启用源。8 个语言的 help 文档更新。</li>
+<li><strong><code>fix(ui): 移动侧栏抽屉</code></strong> — 视口 &lt;900px 现在在顶部栏获得汉堡按钮(☰);<code>body.sidebar-open</code> 切换一个把侧栏滑入的 CSS transform。背景变暗 + 任意点击关闭。锚点点击 + hashchange 自动关闭,用户落在新页面时抽屉已收起。较大视口不变。</li>
+<li><strong><code>fix(server): 页脚版本反映 web-ui,而非父项目 VERSION</code></strong> — <code>/api/health</code> 现在读取 web-ui 自己的 <code>package.json</code>。页脚不再泄漏来自父项目版本文件的过期 <code>1.6.0</code>。父项目 VERSION 仍作为 <code>parentVersion</code> 单独提供。</li>
+</ul>
+<h3 id="-新-rest-端点-1">📦 新 REST 端点</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/help/:lang</code></td>
+<td>返回所请求语言的 Markdown 用户指南,回落到 <code>en.md</code>。路径遍历安全。</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/config</code></td>
+<td>返回所有已知 env 键的当前值;密钥已掩码。</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/config</code></td>
+<td>把给定键写入父项目的 <code>.env</code>,校验每个值,实时应用到 <code>process.env</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-i18n">🌐 i18n</h3>
+<ul>
+<li>跨 <code>nav.help</code>、<code>nav.config</code>、<code>help.*</code>、<code>config.*</code>、<code>deep.showResult</code>、<code>deep.needKey</code>、<code>scan.btnRun</code> 新增 30+ 个键。8 个语言全部填充。</li>
+</ul>
+<h3 id="-测试-8">🧪 测试</h3>
+<ul>
+<li><code>tests/help.test.mjs</code>(12 个用例) — 每个支持语言返回实质 markdown,EN 对每个页面 slug 点检,未知 lang → EN 回落,路径遍历净化,每个语言引用 <code>cv.md</code> / <code>profile.yml</code> / <code>.env</code>。</li>
+<li><code>tests/help-ui.test.mjs</code>(9 个用例) — 视图文件注册、侧栏入口、每个语言存在 i18n 键、每个语言存在 docs 文件、EN/RU help 含 14 个权威章节、每个 #/foo 路由被覆盖、deep + mode-page 上的 Show-result 接线。</li>
+<li><code>tests/env-config.test.mjs</code>(18 个用例) — <code>parseEnv</code>、<code>maskSecret</code>、<code>validateConfig</code>、<code>updateEnvFile</code>(初始化、原地重写保留注释、空值删除、必要时加引号)的纯函数测试。</li>
+<li><code>tests/config-endpoint.test.mjs</code>(8 个用例) — GET 掩码密钥 / 返回 env 路径;POST 写入父项目 .env;实时 process.env 应用;空值取消设置;以 400 拒绝未知键 + 畸形 Anthropic 密钥。</li>
+</ul>
+<h3 id="-统计">📊 统计</h3>
+<ul>
+<li>**测试:**233 → <strong>277</strong>(跨 4 个新测试文件 +44)。</li>
+<li>**E2E:**20 smoke + 23 comprehensive = 43 个 Playwright 步骤,全绿。</li>
+<li>**覆盖率:**93.5% 行 / 82.6% 分支 / 93.7% 函数(不变 — 新代码完全测试)。</li>
+</ul>
+<hr>
+<h2 id="171--2026-05-04">[1.7.1] — 2026-05-04</h2>
+<p>**补丁发布,叠加 v1.7.0 之后的工作:**pipeline 预览面板、Anthropic API 集成、可滚动侧栏、dotenv 加载器、动态 Active-companies 列表、CI 工作流加固。</p>
+<h3 id="-pipeline-预览面板">✨ Pipeline 预览面板</h3>
+<ul>
+<li><strong><code>/#/pipeline</code> 大改</strong> — 左侧列表 + 右侧预览面板。点击任意 URL 获取服务端代理快照(<code>GET /api/pipeline/preview</code> 剥离脚本/样式/标签,8 KB 上限,通过 <code>isValidJobUrl</code> 校验)。实时筛选输入、“In queue” 计数器、⚡ “Evaluate first” 头部按钮。每行内联 ▶/✕,预览面板上提供完整 Evaluate / Open in tab / Delete。稳定测试选择器:<code>data-url</code> + <code>.pipeline-row</code> + <code>.pipeline-row-delete</code> 类。<strong><code>tests/pipeline-preview.test.mjs</code> 新增 8 个测试</strong>(mock fetch,无需上游绑定)。</li>
+</ul>
+<h3 id="-anthropic-api-集成--处处-run-live">✨ Anthropic API 集成 — 处处 “Run live”</h3>
+<ul>
+<li><strong><code>server/lib/anthropic.mjs</code></strong> — Anthropic Messages API 的零依赖客户端(默认 claude-sonnet-4-6,通过 <code>ANTHROPIC_MODEL</code> 覆盖)。设置 <code>ANTHROPIC_API_KEY</code> 后,每个 mode 页(<code>/#/deep</code>、<code>/#/project</code>、<code>/#/training</code>、<code>/#/batch</code>、<code>/#/contacto</code>、<code>/#/interview-prep</code>、<code>/#/patterns</code>)渲染 “⚡ Run live (Anthropic)” 按钮作为<strong>主要</strong>动作 — 点击执行提示词并把 Markdown 渲染回浏览器,而非交给 Claude Code。当只配置 Gemini 密钥时它仍是兜底。manual 模式无密钥也能工作。<strong><code>tests/anthropic.test.mjs</code> 新增 8 个测试</strong>。</li>
+</ul>
+<h3 id="-ci--管道修复">🐛 CI / 管道修复</h3>
+<ul>
+<li><strong><code>fix(api): 收紧 pipeline URL 校验器</code>(FIX-M7)</strong> — 现在也拒绝 loopback 主机名、长度 &lt;10 或 &gt;2000、URL 中含空白。</li>
+<li><strong><code>fix(server): 真正加载 .env 以便 HH_USER_AGENT / GEMINI_API_KEY 提示生效</code></strong> — 在 <code>server/index.mjs</code> 顶部接入 <code>server/lib/dotenv.mjs</code>(35 行零依赖加载器)。扫描器代码中的运行时提示终于有用了。<strong>6 个新测试</strong>。</li>
+<li><strong><code>fix(ui): 可滚动侧栏</code></strong> — 6 组中的 18 个导航项在较短视口溢出。<code>.sidebar</code> 现在 <code>overflow-y: auto</code>,带细的自定义滚动条样式。</li>
+<li><strong><code>fix(ui): 让 HH_USER_AGENT 横幅可关闭</code></strong> — 然后在我们意识到它过度后从 <code>/scan</code> 完全移除。Health 页面检查仍呈现。</li>
+<li><strong><code>fix(scan): Active companies 列表现在可折叠 + 可过滤 + 分组</code></strong> — 87 个标签平铺过于震撼。现在一个 “▸ Active companies 87/71” 切换展开一个有序列表(✓ API 支持优先,○ websearch 次之)加一个搜索过滤器。</li>
+<li><strong><code>fix(test): api.test.mjs + en-scanner.test.mjs 与父项目隔离</code></strong> — 两个都启动临时项目根,以便 CI 在父项目未与 web-ui 并排检出时也能工作。</li>
+<li><strong><code>fix(workflow): publish-package 版本匹配仅在 release 事件**</code></strong> — 来自 main 的 <code>workflow_dispatch</code> 不再因 tag/version 检查失败。</li>
+<li><strong><code>fix(e2e): pipeline 行删除的稳定选择器</code></strong> — 恢复 anchor 包裹 + 增加 <code>data-url</code> 属性,e2e 套件选择器稳定。</li>
+</ul>
+<h3 id="-新-rest-端点-2">📦 新 REST 端点</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/pipeline/preview?url=…</code></td>
+<td>服务端代理:返回 URL 的可见文本快照(脚本/样式剥离,8 KB 上限),由 <code>isValidJobUrl</code> 把关。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-本批之后的统计">📊 本批之后的统计</h3>
+<ul>
+<li>**测试:**225 → <strong>233</strong>(在 v1.7.0 之上多 8 个)。</li>
+<li>**测试文件:**25 → <strong>26</strong>。</li>
+<li>**E2E:**20 + 23 = 43 个 Playwright 步骤,全绿。</li>
+</ul>
+<hr>
+<h2 id="170--2026-05-03">[1.7.0] — 2026-05-03</h2>
+<p><strong>由 QA r5 驱动的 35 提交加固 + UX + 功能完成复核。</strong> 三个安全层落地(XSS 净化、CSP、输入校验),每个缺失的 CRUD 端点都被填上,父项目引导完全自动化,UI 获得 <strong>9 个新页面</strong> — Activity、重设计的 Deep Research,以及 7 个侧栏分组 mode(project / training / followup / batch / outreach / interview-prep / patterns),覆盖父项目 <code>modes/</code> 的 100%。Pipeline 获得服务端预览面板。Anthropic API 集成让 “Run live” 跨所有 mode 一键完成。测试覆盖从 <strong>73</strong> → <strong>225</strong>,跨 <strong>25 个测试文件</strong>,加上 <strong>23 个 comprehensive Playwright e2e 步骤</strong>。GitHub Actions 上线 CI / AI review / Release / Publish-Package 工作流。</p>
+<h3 id="-安全">🔒 安全</h3>
+<ul>
+<li><strong><code>fix(cv): 净化 CV markdown 以阻断预览中的存储型 XSS</code>(FIX-C10)</strong> — <code>PUT /api/cv</code> 在写入 <code>cv.md</code> 之前剥离 <code>&lt;script&gt;</code>、<code>&lt;iframe&gt;</code>、<code>&lt;object&gt;</code>、<code>&lt;embed&gt;</code>、<code>&lt;style&gt;</code>、<code>&lt;form&gt;</code>、<code>&lt;svg&gt;</code>、<code>on*=</code> 事件处理器,以及 <code>javascript:</code>/<code>vbscript:</code>/<code>data:text/html</code> URI。body 上限 1 MB(溢出 413)。客户端 <code>UI.md()</code> 被重写为在任何 markdown 转换前先转义每个字节,使原始 HTML 永远无法到达 <code>innerHTML</code>。链接 <code>href</code> 属性按安全 schema 白名单校验(<code>http</code>/<code>https</code>/<code>mailto</code>/<code>tel</code>/相对 + 仅 <code>data:image</code>)。剥离辅助与 HTTP 往返合计 17 个新测试。</li>
+<li><strong><code>fix(server): 增加 CSP 与基础安全头</code>(FIX-L2)</strong> — 每个响应现在携带 <code>X-Content-Type-Options: nosniff</code>、<code>X-Frame-Options: DENY</code>、<code>Referrer-Policy: same-origin</code>。当服务器绑定到 loopback 之外(<code>HOST</code> ≠ <code>127.0.0.1</code>/<code>::1</code>/<code>localhost</code>)时,叠加严格的 <code>Content-Security-Policy</code>:<code>default-src 'self'</code>、<code>script-src 'self'</code>(无 <code>unsafe-inline</code>)、Google Fonts 白名单、<code>connect-src 'self'</code> 阻断 XSS 数据外泄。<code>index.html</code> 与 <code>router.js</code> 中的内联 <code>onclick</code> 处理器迁移到 <code>addEventListener</code>,以保持严格 CSP 完整。跨 5 个不同 <code>HOST</code> 值守门 CSP 的 8 个新测试。</li>
+<li><strong><code>fix(api): 收紧 pipeline URL 校验器</code>(FIX-M7)</strong> — <code>POST /api/pipeline</code> 此前接受 <code>"not-a-url"</code> 并持久化。现在 <code>isValidJobUrl()</code> 拒绝裸字符串、输入 &lt;10 或 &gt;2000 字符、含空白的 URL、非 <code>http(s)</code> schema,以及 loopback 主机名(<code>localhost</code>/<code>127.0.0.1</code>/<code>::1</code>)。合并 <strong>FIX-M3</strong> + <strong>FIX-M6</strong>(无效返回 400,成功携带 <code>deduped</code> 标志)。</li>
+<li><strong><code>fix(server): 真正加载 .env 以便 HH_USER_AGENT / GEMINI_API_KEY 提示生效</code></strong> — 运行时此前告诉用户 “在 .env 中设置 HH_USER_AGENT” 但服务器从不读取该文件,所以照做无效。新增 35 行零依赖 dotenv 加载器(<code>server/lib/dotenv.mjs</code>),在 <code>server/index.mjs</code> 顶部接入。命令行设置的 process-env 值仍然优先,以免遮蔽既有 CI 覆盖。父项目 <code>.env.example</code> 现在包含带真实 Chrome User-Agent 示例的 <code>HH_USER_AGENT</code> 文档块。6 个新测试。</li>
+<li><strong><code>fix(api): 在提示词组装前净化 JD</code>(FIX-M5)</strong> — <code>POST /api/evaluate</code> 在调用 Gemini 或回显提示词前,剥离 ANSI 转义、控制字节、内联 <code>&lt;script&gt;</code> 标签并修剪空白。50 KB 长度上限。50 字符下限对<strong>净化后</strong>的文本运行,因此包含大量转义但表面够长的注入企图会快速 400。</li>
+<li><strong><code>fix(health): 当 HOST!=loopback 时掩码 Node 版本 + 项目根</code>(FIX-M1)</strong> — <code>/api/health</code> 不再在 LAN 暴露的部署上指纹化主机。loopback 响应保留这些值用于本地诊断。</li>
+</ul>
+<h3 id="-新功能-1">✨ 新功能</h3>
+<ul>
+<li><strong><code>feat: 7 个新侧栏 mode + 分组侧栏</code>(FIX-C8)</strong> — 覆盖父项目 <code>modes/</code> 目录的 100%,UI 无空缺。新路由:<code>#/project</code>(作品集项目顾问)、<code>#/training</code>(课程 / 证书评估)、<code>#/followup</code>(逐申请节奏)、<code>#/batch</code>(并行 URL 处理)、<code>#/contacto</code>(LinkedIn 外联草稿器)、<code>#/interview-prep</code>(分阶段准备)、<code>#/patterns</code>(拒绝模式分析器)。7 个 mode 共用一个配置驱动的视图工厂(<code>public/js/views/mode-page.js</code>)以及一个通用端点 <code>POST /api/mode/:slug</code> — 未来增加新 mode 是一行配置 + 一块 i18n。侧栏重新组织为 6 组:Sourcing / Decision / Application / Networking / Analytics / Setup。总计 18 个导航项。<code>tests/modes-endpoints.test.mjs</code> 新增 12 个测试。</li>
+<li><strong><code>fix: 引导父项目依赖 + russian_portals 默认</code>(FIX-C4 + C9 + C12 + H2)</strong> — <code>bin/start.sh</code> 现在在全新克隆上安装父项目 <code>node_modules</code>(js-yaml、playwright、jsdom)以及 <code>npx playwright install chromium</code>,使 <code>/api/stream/scan</code>、<code>/pdf</code>、<code>/liveness</code> 开箱即用。<code>createApp()</code> 在每次启动时探测 <code>portals.yml</code> — 若缺失 <code>russian_portals:</code> 块,追加一个带注释的默认。幂等:第二次启动是空操作。3 个新测试。</li>
+<li><strong><code>fix: 在模板与 health-check 脚本中禁用 9 个失效 portal slug</code>(FIX-C3)</strong> — <code>templates/portals.example.yml</code> 现在把 Ada / Factorial / Tinybird / Weights &amp; Biases / Travelperk / Clarity AI / Forto / Vinted / Runway 标为 <code>enabled: false</code>(每条带内联原因注释)。新装扫描 <strong>87</strong> 个存活公司而不是 96。新的 <code>web-ui/scripts/portals-health-check.mjs</code> HEAD 探测每个启用的 <code>careers_url</code>,并以建议补丁列表(<code>--json</code> 输出 JSON)报告 DEAD 条目。3 个新测试。</li>
+<li><strong><code>feat(activity): 用户操作日志 + Activity 侧栏页</code></strong> — 每个状态改变的 API 请求都被捕获到 <code>data/activity.jsonl</code>(时间戳、动作动词、目标、成功标志、可选细节)。新的侧栏入口 <strong>Activity</strong> 带动作前缀 chip 过滤器(pipeline / cv / jd / evaluate / scan / stream / script)、动作 ✓/✗ 徽章以及刷新按钮。5 MB 自动轮转。10 个新测试覆盖中间件、读取过滤、容错坏行,以及 <code>GET /api/activity</code> 自身的递归守卫。</li>
+<li><strong><code>feat(deep): 在浏览器中查看 Deep Research + 已存结果归档</code></strong> — Deep Research 页面现在 (a) 在 <code>{ run: true }</code> 且 <code>GEMINI_API_KEY</code> 已设置时通过 Gemini 实时运行提示词,把输出持久化到 <code>interview-prep/{slug}.md</code>;(b) 把每个已存的 deep-research 文件列为可点击卡片,带相对时间戳;(c) 把结果渲染为 Markdown,每个结果带 <strong>📋 复制 / ⬇ 下载 .md / ↗ 新标签打开</strong> 动作。新 REST 表面:<code>GET /api/interview-prep</code>、<code>GET /api/interview-prep/:name</code>、<code>DELETE /api/interview-prep/:name</code>。7 个新测试。</li>
+<li><strong><code>feat(cv): 在浏览器中生成 + 下载 PDF,带 PDF 归档</code></strong> — CV 页面新增 <strong>📄 Generate PDF</strong> 按钮,在 modal 控制台中流式 <code>/api/stream/pdf</code>。遇 <code>ERR_MODULE_NOT_FOUND</code> / <code>playwright</code> 错误时呈现可复制粘贴的引导命令。新的 “Generated PDFs” 章节在每次成功后自动加载,列出每个 <code>output/*.pdf</code>,带 <strong>↗ 打开</strong> 和 <strong>⬇ 下载</strong> 按钮。新 REST 表面:<code>GET /api/output/pdfs</code>、<code>GET /api/output/pdfs/:name</code>。6 个新测试。</li>
+<li><strong><code>feat(api): POST /api/tracker — 从 UI 追加行</code>(FIX-H8)</strong> — 从浏览器向 <code>data/applications.md</code> 追加规范化行。校验 company + role,按 <code>templates/states.yml</code> 归一化 status,自动递增零填充 <code>#</code>,按 company+role 去重(大小写无关),为 notes 转义竖线以免 markdown 表破裂。文件为空时初始化表。6 个新测试。</li>
+<li><strong><code>feat(api): DELETE /api/jds/:name</code>(FIX-H4)</strong> — 在不 shell out 的情况下删除已存 JD。路径遍历字符在任何文件系统操作前被剥离;参数必须以 <code>.txt</code> 结尾。5 个新测试,包括 <code>../../etc/passwd</code> 拒绝。</li>
+<li><strong><code>feat(api): POST /api/evaluate/test-gemini</code>(FIX-H7)</strong> — smoke 测试端点,通过 <code>gemini-eval.mjs</code> 跑一个 50 字符虚拟 JD,使用户可在不经历真实评估的情况下验证 API 密钥工作。返回 <code>{ ok, code, sampleLength, sample }</code>。</li>
+</ul>
+<h3 id="-错误修复-5">🐛 错误修复</h3>
+<ul>
+<li><strong><code>fix(router): catch-all 404 视图 + i18n 覆盖守卫</code>(FIX-C7)</strong> — 未知 hash 路由此前静默回落到仪表板,掩盖了笔误和断书签。现在 <code>#/totally-random-xyz</code> 渲染专门的 404 页面,引述错误路径并链接到仪表板。404 视图在路由器 IIFE 内部注册,所以不能与任何用户路由冲突。新的 <code>tests/i18n-coverage.test.mjs</code> 在 <code>vm.Context</code> 内运行 <code>i18n.js</code>,带桩 <code>window</code>,暴露私有 <code>DICT</code>,并断言 173+ 键 × 8 个语言每一个都被填充且非空。4 个新路由器测试。</li>
+<li><strong><code>fix(router): 别名 #/profile → settings</code>(FIX-C2)</strong> — 内部路由名是 <code>settings</code>(<code>nav.settings</code> 渲染为 “Profile”),但外部链接和肌肉记忆走 <code>#/profile</code>。现在两个地址都到达同一视图,侧栏导航项无论哪种都点亮。2 个新测试。</li>
+<li><strong><code>fix(health): 统一 Health/Doctor + 标记模板 profile</code>(FIX-C6 + FIX-H6)</strong> — Health 与 Doctor 此前是两个真实来源。现在 <code>/api/health</code> 暴露 Doctor 报告的一切(父项目依赖、Playwright、目录、profile 已自定义、<code>HH_USER_AGENT</code>)。<code>Profile customized</code> 检查侦测占位名(<code>Jane Smith</code>、<code>Alex Doe</code>、<code>John Doe</code>、<code>Your Name</code>、<code>Test User</code>)以及显式 YAML 解析错误。4 个新测试。</li>
+<li><strong><code>fix(scan): 在 RU 配置中查询 ↔ 否定碰撞时警告</code>(FIX-H3)</strong> — 当 <code>portals.yml</code> 中 <code>"PHP"</code> 出现在 <code>title_filter.negative</code> 而查询又针对 Senior PHP 时,所有匹配都被过滤,用户看到零结果。<code>loadConfig()</code> 现在计算 <code>warnings</code> 数组;<code>runRuScan()</code> 在扫描启动前把每条警告作为 SSE stderr 行发出。2 个新测试验证开箱默认对 PHP 友好。</li>
+<li><strong><code>fix(scan): 当 HH_USER_AGENT 未设置时警告</code>(FIX-H1)</strong> — <code>/scan</code> 页面探测 <code>/api/health</code>,在动作行上方显示黄色警告卡片(当 <code>HH_USER_AGENT</code> 为空时),让用户在点击 RU 扫描<strong>之前</strong>知道 hh.ru 的 403。</li>
+<li><strong><code>fix(api): 当 POST /api/jds 的 slug 被剥离不安全字符时警告</code>(FIX-M2)</strong> — 剥离危险字符的 slug 归一化现在返回 <code>warning</code> 字段;纯大小写/空白清理保持静默。净化后为空时返回 400。</li>
+<li><strong><code>fix(ui): 路由变化时清除全局搜索 + 按钮 spinner</code>(FIX-M4 + FIX-L1)</strong> — 全局搜索输入在 <code>hashchange</code> 时清除(对正在输入有守卫)。新的 <code>UI.withSpinner(button, fn)</code> 助手把加载状态、ARIA 与双击防御接入每个异步按钮点击。已被 Doctor / Verify / sync-check / Save CV / Normalize / Dedup / Merge 按钮采用。</li>
+<li><strong><code>fix(ui): 让侧栏可滚动,使 18 个导航项总能到达页脚</code></strong> — FIX-C8 的分组侧栏在较短视口溢出;底部项(Activity / Health)被裁掉。<code>.sidebar</code> 现在 <code>overflow-y: auto</code>,带细的自定义滚动条样式(WebKit + Firefox)。页脚通过既有的 <code>margin-top: auto</code> 保持钉在底部。</li>
+<li><strong><code>fix(ui): 空 modal 标题占位</code>(FIX-H9)</strong> — <code>index.html</code> 中硬编码英文 <code>"Title"</code> 字符串已消失,关闭了 modal 打开期间它短暂可见的竞态窗口。</li>
+</ul>
+<h3 id="-i18n-1">🌐 i18n</h3>
+<ul>
+<li>跨 8 个支持语言(<code>en</code>、<code>es</code>、<code>pt-BR</code>、<code>ko</code>、<code>ja</code>、<code>ru</code>、<code>zh-CN</code>、<code>zh-TW</code>)的 173+ 翻译键。所有语言新增键用于:404 页、活动日志、deep research、PDF 流、安全警告、tracker 修改、apply 重命名。覆盖率现在由 <code>tests/i18n-coverage.test.mjs</code> 强制 — 每个键必须在每个支持语言中有非空值,否则 CI 失败。</li>
+</ul>
+<h3 id="️-devops">⚙️ DevOps</h3>
+<ul>
+<li>**测试数:**73 → <strong>201</strong>(跨 23 个测试文件 +128 个测试)。剩余的一个失败测试(<code>runEnScan: dry-run end-to-end across multiple sources</code>)是依赖 Greenhouse/Ashby/Lever 实时 API 响应的既存 flake。</li>
+<li><strong>Comprehensive Playwright e2e</strong>(<code>tests/e2e-comprehensive.mjs</code>,23 步):走完完整用户旅程 — CV 保存 → 预览 → PDF 生成 → 全部 7 个新 mode → tracker 过滤器 → 活动日志 → 404 → modal ESC → 侧栏滚动 → Ctrl-K 聚焦 → 搜索清除 → profile 别名 → 语言持久化。</li>
+<li><strong>GitHub Actions</strong>(<code>.github/workflows/</code>):
+<ul>
+<li><code>ci.yml</code> — Node 18/20/22 矩阵上的单元 + 集成测试,以及 i18n 覆盖守门(每键 × 8 个语言必须非空),以及每个 PR 上完整的 Playwright e2e。</li>
+<li><code>ai-review.yml</code> — 每个 PR 上的 Claude Code AI 评审。维护者保留合并权;Claude 只建议。通过 <code>skip-ai-review</code> 标签跳过。</li>
+<li><code>release.yml</code> — <code>v*.*.*</code> tag 推送时自动发布 GitHub Release;release notes 从 <code>CHANGELOG.md</code> 切片,使全部 8 个语言版本保持权威来源。</li>
+</ul>
+</li>
+<li><strong>CSP 友好 UI:</strong><code>index.html</code> 与 <code>router.js</code> 中所有内联 <code>onclick</code> 处理器移除。严格 <code>script-src 'self'</code> 策略现在可强制执行,任何功能都不破坏。</li>
+</ul>
+<h3 id="-新-rest-端点-3">📦 新 REST 端点</h3>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>路径</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/activity</code></td>
+<td>列出用户操作事件,最新优先</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/interview-prep</code></td>
+<td>列出已存 Deep Research 文件</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/interview-prep/:name</code></td>
+<td>读取单个 Deep Research 文件</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/interview-prep/:name</code></td>
+<td>删除 Deep Research 文件</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/output/pdfs</code></td>
+<td>列出生成的 PDF</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/output/pdfs/:name</code></td>
+<td>作为附件流式 PDF</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/tracker</code></td>
+<td>向 <code>applications.md</code> 追加行</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/jds/:name</code></td>
+<td>删除已存 JD</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/evaluate/test-gemini</code></td>
+<td>smoke 测试 Gemini API 密钥</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/mode/:slug</code></td>
+<td>7 个新 mode 的通用提示词构造器(project / training / followup / batch / contacto / interview-prep / patterns)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="160--2026-05-02">[1.6.0] — 2026-05-02</h2>
+<p><strong>Web UI 的初版公开发布。</strong> 该基线的功能清单见 <code>README.md</code>。</p>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 9/9 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="更新日志页码"><a href="/zh-cn/changelog/" aria-label="第 1 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/zh-cn/changelog/2/" aria-label="第 2 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/zh-cn/changelog/3/" aria-label="第 3 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/zh-cn/changelog/4/" aria-label="第 4 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/zh-cn/changelog/5/" aria-label="第 5 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/zh-cn/changelog/6/" aria-label="第 6 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/zh-cn/changelog/7/" aria-label="第 7 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/zh-cn/changelog/8/" aria-label="第 8 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/zh-cn/changelog/9/" aria-label="第 9 页" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">9</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="产品"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">产品</h2><ul class="space-y-2"><li><a href="/zh-cn/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">工作原理</a></li><li><a href="/zh-cn/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">功能</a></li><li><a href="/zh-cn/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">截图</a></li><li><a href="/zh-cn/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">对比</a></li><li><a href="/zh-cn/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">常见问题</a></li></ul></nav><nav aria-label="资源"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">资源</h2><ul class="space-y-2"><li><a href="/zh-cn/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">帮助与用户指南</a></li><li><a href="/zh-cn/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">方法论</a></li><li><a href="/zh-cn/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">更新日志</a></li><li><a href="/zh-cn/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">MIT 许可证</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">发布</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops 文档</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops 方法论</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="社区"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">社区</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issues</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">贡献</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">CareerOps 宣言</a></li></ul></nav><nav aria-label="语言"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">语言</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/zh-cn/license/" class="underline underline-offset-2">MIT 许可证</a></p><p>创建者: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>非官方 UI — 与 career-ops / santifer 无关联,也未获其背书。</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

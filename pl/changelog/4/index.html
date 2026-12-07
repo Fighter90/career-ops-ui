@@ -1,0 +1,866 @@
+<!DOCTYPE html><html lang="pl" dir="ltr" data-locale="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dziennik zmian · career-ops-ui · Strona 4</title><meta name="description" content="Każde wydanie career-ops-ui udokumentowane: nowe funkcje, poprawki i informacje o zgodności z projektem nadrzędnym career-ops."><link rel="canonical" href="https://cvstart.org/pl/changelog/4/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="Dziennik zmian · career-ops-ui · Strona 4"><meta property="og:description" content="Każde wydanie career-ops-ui udokumentowane: nowe funkcje, poprawki i informacje o zgodności z projektem nadrzędnym career-ops."><meta property="og:url" content="https://cvstart.org/pl/changelog/4/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pl_PL"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Dziennik zmian · career-ops-ui · Strona 4"><meta name="twitter:description" content="Każde wydanie career-ops-ui udokumentowane: nowe funkcje, poprawki i informacje o zgodności z projektem nadrzędnym career-ops."><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Dziennik zmian · career-ops-ui · Strona 4","description":"Każde wydanie career-ops-ui udokumentowane: nowe funkcje, poprawki i informacje o zgodności z projektem nadrzędnym career-ops.","inLanguage":"pl","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">Przejdź do treści</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="Ta strona jest dostępna także w języku: {lang}" role="region" aria-label="Zmień język"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">Przełącz</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">Odrzuć</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/pl/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/pl/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Jak to działa</a><a href="/pl/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Funkcje</a><a href="/pl/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Zrzuty ekranu</a><a href="/pl/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Źródła</a><a href="/pl/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Porównanie</a><a href="/pl/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Metodologia</a><a href="/pl/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Pomoc</a><a href="/pl/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">FAQ</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="Zmień język"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇵🇱 Polski</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="Zmień język" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇵🇱 Polski</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/pl/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">Zacznij</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="Otwórz menu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/pl/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Jak to działa</a><a href="/pl/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Funkcje</a><a href="/pl/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Zrzuty ekranu</a><a href="/pl/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Źródła</a><a href="/pl/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Porównanie</a><a href="/pl/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Metodologia</a><a href="/pl/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Pomoc</a><a href="/pl/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">FAQ</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="Zmień język"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇵🇱 Polski</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="Zmień język" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇵🇱 Polski</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/pl/" class="hover:underline">Strona główna</a><span class="mx-1.5 text-ink-faint">/</span><a href="/pl/changelog/" class="hover:underline">Dziennik zmian</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">Strona 4</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">Dziennik zmian</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.pl.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">Każda istotna zmiana, wydanie po wydaniu. Ten sam plik jest dostępny w repozytorium i przetłumaczony na wszystkie 18 języków.</p><div class="prose-help"><h2 id="12272--2026-08-29">[1.227.2] — 2026-08-29</h2>
+<p><strong>Naprawiono — <code>#/config</code> przewijał się w bok na wąskich telefonach.</strong></p>
+<h3 id="naprawiono">Naprawiono</h3>
+<ul>
+<li><strong>MOBILE-1: <code>#/config</code> wychodził poza ekran w poziomie przy viewportach ≤ 352 px.</strong> Każde pole typu select niosło <strong>inline’owy</strong> <code>min-width: 300px</code>. Styl inline wygrywa z arkuszem stylów, więc kontrolka nie mogła skurczyć się razem z kontenerem: przy viewporcie 320 px prawa krawędź selecta lądowała na 353 px, strona dostawała poziomy pasek przewijania, a kontrolki wypychało poza prawą krawędź. Dotyczyło wszystkich 18 selectów dostawcy/modelu (<code>cfg-llm-provider</code> i każdy <code>cfg-*-model</code>). Teraz <code>min-width: min(300px, 100%)</code> + <code>max-width: 100%</code>, więc wygodne 300 px obowiązuje tylko, gdy jest miejsce. Urządzenia na progu i poniżej: iPhone SE (1. gen., 320 px), starsze Androidy, zewnętrzny ekran Galaxy Fold.</li>
+</ul>
+<h3 id="uwagi">Uwagi</h3>
+<ul>
+<li><strong>Dlaczego wszystkie wcześniejsze przebiegi mobilne to przeoczyły.</strong> 360 px i 375 px mają dokładnie tyle luzu, by ukryć przepełnienie, a zestawy Playwright działają w oknie 1280 px. Nic w CI nigdy nie zmierzyło viewportu węższego niż 375 px. Nowy <code>tests/playwright-narrow-viewport.mjs</code> przechodzi trasy z formularzami przy <strong>320 px</strong> i failuje przy każdym poziomym przepełnieniu, wskazując w komunikacie najszerszy element; drugi przypadek przypina, że żaden select <code>#/config</code> nie wychodzi poza viewport. Najpierw sprawdzono, że odtwarza błąd (<code>scrollWidth 353 &gt; clientWidth 320</code>, 18 selectów z prawą krawędzią 353). Playwright: <strong>99 → 101</strong>.</li>
+<li><strong>Znane i celowo jeszcze bez bramki: 280 px</strong> (zewnętrzny ekran Galaxy Fold) nadal przepełnia się o ~5 px, ale z innej przyczyny — długa treść w blokach <code>&lt;details&gt;</code> karty konfiguracji oraz 256-pikselowy sidebar wobec viewportu 280 px, a nie inline’owy <code>min-width</code>, który naprawia to wydanie. Przelewanie treści przy szerokości, której nie zgłasza żaden popularny telefon, to osobna praca; lista <code>WIDTHS</code> w zestawie jest na to gotowa.</li>
+<li>Poprawiono też prompt QA z v1.227.1, który nazywał trasę follow-upu <code>#/modes/followup</code>. Strony mode rejestrują goły slug (<code>Router.register(cfg.slug)</code>), więc trasa to <code>#/followup</code>, a <code>#/modes/followup</code> poprawnie zwraca 404. Tylko dokumentacja.</li>
+<li>Zestaw jednostkowy bez zmian — <strong>2846</strong> (nowe pokrycie jest na poziomie przeglądarki).</li>
+</ul>
+<h2 id="12271--2026-08-29">[1.227.1] — 2026-08-29</h2>
+<p><strong>Naprawiono — rozbicie źródeł w pomocy nie zgadzało się samo ze sobą, a baner GitHuba był drukowany w aplikacji jako surowy znacznik.</strong></p>
+<h3 id="naprawiono-1">Naprawiono</h3>
+<ul>
+<li><strong>§17 podawał sumę i rozbicie, które się nie sumowały.</strong> Wszystkie pakiety pomocy głosiły „rejestr <code>server/lib/sources/</code> dostarcza <strong>85</strong> adapterów — <strong>78 angielskich + 5 rosyjskich</strong>”. 78 + 5 = 83, a nie 85; w ja/ko dryf sięgał 77 (= 82). Każde nowe źródło podnosiło sumę i zostawiało składnik, więc obie liczby rozjeżdżały się od kilku wydań. Rozbicie to teraz <strong>80 EN + 5 RU</strong> we wszystkich 17 lokalizacjach. To więcej niż kosmetyka: <code>docs/help/&lt;lang&gt;.md</code> to JEDYNY korpus, na którym opiera się „Ask the docs”, więc pytający o liczbę źródeł dostawał dwie sprzeczne liczby z jednego zdania.</li>
+<li><strong>To samo zdanie przypinało nieaktualną kotwicę wersji.</strong> „Od <strong>v1.213.0</strong> rejestr …” przetrwało w 16 lokalizacjach, podczas gdy licznik zmieniał się dwukrotnie (83 w v1.219.0, 85 w v1.226.0). Kotwicę naprawiano już ręcznie w v1.210.1 i po prostu znów odjechała. Została usunięta na rzecz sformułowania bez wersji — sam licznik jest weryfikowany względem żywego rejestru, który nie może się zdezaktualizować.</li>
+<li><strong>Baner dostawców był drukowany jako zescapowany znacznik na górze <code>#/help</code>.</strong> v1.225.0/v1.225.1 zapisały, że jest „usuwany w aplikacji przez <code>UI.md()</code> (brak obsługi obrazów)”. To myli dwie rzeczy: <code>UI.md()</code> escapuje najpierw — escapuje każdy bajt źródła przed jakąkolwiek transformacją markdown, co jest właściwą granicą XSS, ale przeciwieństwem usuwania. Nikt nie usuwał banera, bo nikt nie próbował, i wszystkie 17 lokalizacji otwierało <code>#/help</code> 268 znakami dosłownego <code>&lt;p align="center"&gt;&lt;img src="https://…</code>. Nowe wspólne wejście (<code>server/lib/help-markdown.mjs::stripGithubOnlyBlocks</code>) odrzuca przy odczycie samodzielne bloki HTML z obrazem — zarówno dla <code>GET /api/help/:lang</code>, jak i dla korpusu docs-assistant. Pliki zachowują baner, więc GitHub nadal renderuje witrynę.</li>
+<li><strong>Kolumna „#” na tablicy kadencji była pusta od v1.117.0.</strong> Czytała <code>entry.appNum</code>, podczas gdy <code>followup-cadence.mjs</code> zwraca <code>num</code> — <code>appNum</code> nigdy nie istniało w ładunku. Teraz czytane są oba. Wiersz „Next up” z v1.227.0 odziedziczył ten sam błąd i jest poprawiony razem z nim.</li>
+</ul>
+<h3 id="uwagi-1">Uwagi</h3>
+<ul>
+<li><strong>Wszystkie cztery przeszły niezauważone, bo nic ich nie pilnowało.</strong> Bramki pomocy (<code>canonical-docs-coverage</code>, <code>help-ui</code>, <code>help-ru-config-section</code>) liczą NAGŁÓWKI — 32 H2 / 121 H3 — i żaden test nigdy nie czytał liczby wewnątrz akapitu ani nie sprawdzał, co naprawdę serwuje wejście pomocy. Zamykają to dwa nowe zestawy: <code>tests/help-source-counts.test.mjs</code> (deklarowana suma równa <code>SOURCES.length</code>; składniki równe żywemu podziałowi EN/RU i sumujące się do sumy; akapit nie przypina wersji) oraz <code>tests/help-banner-strip.test.mjs</code> (baner zostaje na dysku dla GitHuba, nigdy nie przeżywa filtrowania, pierwsza renderowana linia każdego pakietu to jego nagłówek, filtrowanie pozostaje wąskie, a obaj konsumenci przez nie przechodzą). Oba sprawdzono na czerwono względem dokładnie tych błędów przed commitem. Testy: <strong>2837 → 2846</strong>.</li>
+<li>Bez zmian w rejestrze, skanerze i kontraktach tras; źródeł nadal <strong>85</strong> (80 EN + 5 RU), <code>ALL_ADAPTERS</code> <strong>80</strong>.</li>
+</ul>
+<h2 id="12270--2026-08-28">[1.227.0] — 2026-08-28</h2>
+<p><strong>Dodano — SEEK Hongkong (JobsDB), filtr tylko wymagających dla follow-upów oraz poufni pracodawcy pokazujący agencję, która ich reprezentowała.</strong></p>
+<h3 id="dodano">Dodano</h3>
+<ul>
+<li><strong>JobsDB Hongkong przez istniejące źródło Jobstreet/SEEK.</strong> Hongkong działa pod marką JobsDB, ale stoi na tej samej platformie SEEK za tym samym punktem końcowym v5, więc nie potrzebuje osobnego źródła — wystarczy <code>hk.jobsdb.com</code> na liście dozwolonych hostów i <code>siteKey: HK-Main</code>. Rejestr bez zmian: <strong>85 źródeł</strong> (80 EN + 5 RU), <code>ALL_ADAPTERS</code> <strong>80</strong> — to nowy RYNEK na istniejącym adapterze, a nie nowy adapter.</li>
+<li><strong>Filtr tylko wymagających na tablicy kadencji</strong> (<code>#/modes/followup</code>). Nowy checkbox zawęża tablicę do tego, co wymaga działania <em>teraz</em>. Termin czyta się z <code>urgency</code> wyliczonej już przez rodzicielski <code>followup-cadence.mjs</code> (<code>urgent</code> / <code>overdue</code>), nigdy z <code>status</code> trackera — tam są <code>applied</code>/<code>responded</code>/<code>interview</code>, co nie dopasowałoby się do niczego. Gdy nic nie jest wymagalne, tablica wskazuje najbliższy zaplanowany follow-up zamiast pustego ekranu. Logika mieszka w czystym module <code>public/js/lib/followup-view.js</code>, lustrze rodzicielskiego <code>followup-view.mjs</code>.</li>
+<li><strong>Poufni pracodawcy są przypisywani agencji, która ich reprezentowała.</strong> Ogłoszenie z ukrytym pracodawcą zapisuje się w trackerze jako <code>?</code>, a rekruter trafia do kolumny <code>Via</code>. <code>#/tracker</code> pokazywał gołe <code>?</code>, więc kilka poufnych wierszy było nie do odróżnienia, a resolver logo nie miał czego szukać. Taki wiersz czyta się teraz <strong>„Poufny · przez &lt;agencja&gt;”</strong>, logo rozwiązuje się po nazwie agencji, a wiersz da się znaleźć po tej nazwie w wyszukiwarce. Wyłącznie prezentacja — kanoniczne pole <code>company</code> nigdy nie jest nadpisywane rekruterem. Nowy czysty moduł <code>public/js/lib/company-presentation.js</code>, lustro rodzicielskiego <code>company-presentation.mjs</code>.</li>
+</ul>
+<h3 id="naprawiono-2">Naprawiono</h3>
+<ul>
+<li><strong>Jobstreet/SEEK wołał wycofany punkt końcowy.</strong> Źródło wciąż wskazywało chalice-search v4 (<code>/api/chalice-search/v4/search</code>), wyłączony przez SEEK; rodzic przeszedł na <code>/api/jobsearch/v5/search</code>, a web-ui nigdy za nim nie poszedł. Teraz każdy wpis Jobstreet/SEEK odpytuje v5. Kształt elementu v5 czytany jest natywnie (URL budowany z <code>id</code>, <code>locations[0].label</code>, <code>advertiser.description</code>, <code>salaryLabel</code>), parametr projekcji <code>solrFields</code> z v4 znika, a wpis, którego <code>portals.yml</code> wciąż przypina martwą ścieżkę v4, zachowuje hosta swojego rynku, podczas gdy ścieżka jest przebudowywana na v5 — bez edycji ze strony użytkownika.</li>
+</ul>
+<h3 id="uwagi-2">Uwagi</h3>
+<ul>
+<li>Parytet z career-ops 1.30.0 (HEAD rodzica <code>8d64f65</code> → <code>6cc46a4</code>; jego <code>VERSION</code> wciąż wskazuje 1.30.0 — release-please jest w tyle za <code>main</code>). Nieprzeniesione, z uzasadnieniem: <strong>uzupełnianie lokalizacji z JSON-LD w iCIMS</strong> — źródło iCIMS w web-ui nie ma żadnego haka <code>enrichDate()</code> (tylko strony listy), więc nie ma czego naprawiać; <strong>niekrytyczny stderr CLI (#1974)</strong> — runner web-ui rozstrzyga porażkę wyłącznie kodem wyjścia i nigdy nie miał tej heurystyki; <strong>śledzenie ścieżek Turbopack</strong> — web-ui nie ma bundlera; <strong>poprawki <code>cv-sync-check</code></strong> — przekazywane tylko do odczytu i fail-soft; <strong>sekwencyjny Playwright w <code>scan.mjs</code>, odpowiedzi Block H, zabezpieczenia updater/doctor/<code>update-system</code>, rekurencyjna kontrola składni, dashboard w Go oraz dodane autotesty <code>jd-skill-gap</code>/<code>verify-cv-facts</code></strong> — powierzchnie wyłącznie CLI, w które web-ui nie wchodzi, albo autotesty bez zmiany zachowania. Testy: <strong>2818 → 2837</strong>.</li>
+</ul>
+<h2 id="12260--2026-08-27">[1.226.0] — 2026-08-27</h2>
+<p><strong>Dodano — dwa wietnamskie źródła ofert: ITviec i CareerViet.</strong></p>
+<h3 id="dodano-1">Dodano</h3>
+<ul>
+<li><strong>ITviec + CareerViet (Wietnam).</strong> Dwie wietnamskie tablice z przypiętym hostem dołączają do skanera przez wpisy <code>provider: itviec</code> / <code>provider: careerviet</code>: <strong>ITviec</strong> (itviec.com, tech) i <strong>CareerViet</strong> (careerviet.vn, szeroki zasięg). Oba to scrapery HTML bez tokenów, z przypięciem hosta (anty-SSRF), tylko-HTTPS, fail-soft per firma i limitami stron. Rejestr ma teraz <strong>85 źródeł</strong> (80 EN + 5 RU), <code>ALL_ADAPTERS</code> <strong>80</strong> — oba pojawiają się w filtrze Źródło w <code>#/scan</code>.</li>
+</ul>
+<h3 id="uwagi-3">Uwagi</h3>
+<ul>
+<li>Zgodność z career-ops 1.30.0 (parentVersion 1.29.0 → 1.30.0). Nieportowane (tylko CLI/społeczność lub już pokryte): Hired Wall, <code>/calibrate</code>, clean-markers, paczki szablonów, doctor, pdf/LaTeX oraz CLI eval/tracker/scan, których web-ui nie wywołuje; poprawka <code>_html-to-text</code> i <code>roleFuzzyMatch</code> już były; prefiks <code>title-filter stem:</code> odroczony. Zestaw testów: <strong>2818</strong>.</li>
+</ul>
+<h2 id="12251--2026-08-27">[1.225.1] — 2026-08-27</h2>
+<p><strong>Naprawiono — baner logotypów dostawców teraz wyświetla się w README i pomocy.</strong></p>
+<h3 id="naprawiono-3">Naprawiono</h3>
+<ul>
+<li>Baner z v1.225.0 nie wyświetlał się na GitHub: samodzielny <code>images/providers.svg</code> miał nieprawidłowy <code>font-family</code> (zagnieżdżone cudzysłowy) odrzucany przez GitHub, <code>&lt;img&gt;</code> używał względnego <code>src</code> (HTML <code>&lt;img&gt;</code> nie rozwiązuje ścieżek względnych na GitHub), a blok <code>&lt;p&gt;</code> nie miał końcowej pustej linii. Teraz wskazuje na wyrenderowany <code>images/providers.png</code> przez bezwzględny URL, z separacją pustymi liniami; SVG także poprawiono do prawidłowego XML.</li>
+</ul>
+<h3 id="uwagi-4">Uwagi</h3>
+<ul>
+<li>Tylko dokumentacja; bez zmian kodu ani testów. Witryna cvstart.org i kafelki w aplikacji były już poprawne (wbudowany SVG, nie ten plik).  <strong>2784</strong></li>
+</ul>
+<h2 id="12250--2026-08-27">[1.225.0] — 2026-08-27</h2>
+<p><strong>Dodano — baner logotypów dostawców w README i przewodniku pomocy.</strong></p>
+<h3 id="dodano-2">Dodano</h3>
+<ul>
+<li><strong>Baner logotypów dostawców.</strong> Pojedynczy samodzielny <code>images/providers.svg</code> — <strong>18 dostawców LLM</strong>, z <strong>prawdziwym logo marki</strong> (<a href="https://simpleicons.org">simple-icons</a>, CC0) dla 11 publikujących ikonę i monogramem w kolorze marki dla 7 pozostałych — wieńczy teraz README (×17) i wbudowany przewodnik pomocy. (Aplikacja sama renderuje kafelki z prawdziwym logo; baner renderuje się na GitHub, a bezpieczny dla XSS renderer aplikacji go usuwa.)</li>
+</ul>
+<h3 id="uwagi-5">Uwagi</h3>
+<ul>
+<li>Tylko dokumentacja — bez zmian kodu ani testów; SVG jest wbudowany (bez zasobu zdalnego). Źródła skanowania bez zmian: <strong>83</strong>. Zestaw testów: <strong>2784</strong>.</li>
+</ul>
+<h2 id="12240--2026-08-26">[1.224.0] — 2026-08-26</h2>
+<p><strong>Zmieniono — kafelki dostawców LLM pokazują teraz prawdziwe logotypy marek.</strong></p>
+<h3 id="zmieniono">Zmieniono</h3>
+<ul>
+<li><strong>Prawdziwe logotypy dostawców.</strong> Kafelki dostawcy — pola klucza API w Ustawieniach, wiersze Użycia, chip pulpitu, podsumowanie „Aktywny” w Ustawieniach, wynik ⚡ oceny i baner powitalny — renderują teraz <strong>prawdziwe logo marki</strong> dla 11 dostawców publikujących ikonę open-source (Anthropic · Gemini · OpenAI · Qwen · OpenRouter · GitHub · DeepSeek · Kimi · MiniMax · Mistral · Ollama; jednościeżkowe SVG z <a href="https://simpleicons.org">simple-icons</a>, CC0). Siedmiu bez opublikowanej ikony (Hermes · GLM/Z.ai · Grok · Together · Fireworks · BytePlus Ark · Volcengine Ark) zachowuje monogram w kolorze marki. Nadal <strong>bezpieczne dla CSP z założenia</strong>: ścieżka logo to wbudowana stała statyczna — bez zasobu zdalnego, bez <code>innerHTML</code>.</li>
+</ul>
+<h3 id="uwagi-6">Uwagi</h3>
+<ul>
+<li>Bez zmian tras ani zachowania; to samo API <code>ProviderLogo.el(slug)</code>. <code>provider-logo.js</code> urósł (wbudowane ścieżki logo). Źródła skanowania bez zmian: <strong>83</strong>. Zestaw testów: <strong>2784</strong>.</li>
+</ul>
+<h2 id="12230--2026-08-26">[1.223.0] — 2026-08-26</h2>
+<p><strong>Naprawiono — udana ocena ⚡ na żywo była malowana jako błąd; ponadto instalacja coworkera OpenWorker prosto z jego URL GitHub lub .zip.</strong></p>
+<h3 id="naprawiono-4">Naprawiono</h3>
+<ul>
+<li><strong>Kolor odznaki wyniku ⚡ oceny.</strong> Udana ocena na żywo nie jest już kolorowana jako porażka. Dostawcy in-process (OpenRouter, DeepSeek, …) nie zwracają <code>code</code> podprocesu, więc ścisłe <code>code === 0</code> było fałszem i każdy sukces wychodził na <strong>czerwono</strong> (wciąż pokazując „exit 0”). Kolor podąża teraz za wynikiem — tylko podproces kończący się kodem różnym od 0 maluje go na czerwono; wynik na żywo bez kodu to <code>badge-ok</code>, a sufiks „· exit N” pojawia się tylko przy prawdziwym kodzie wyjścia.</li>
+</ul>
+<h3 id="zmieniono-1">Zmieniono</h3>
+<ul>
+<li><strong>Zainstaluj <a href="https://github.com/Fighter90/career-ops-coworker">coworkera OpenWorker</a> z jego URL GitHub / .zip.</strong> Dokumentacja coworkera opisuje teraz instalator jednokomendowy (<code>curl … | bash</code>, idempotentny — używa istniejącego career-ops / web-ui) i trzy ścieżki instalacji w OpenWorker (URL GitHub · <code>.zip</code> · import pojedynczego pliku) w <code>docs/integrations/openworker.md</code>, pomocy §32 (×17) i README.</li>
+</ul>
+<h3 id="uwagi-7">Uwagi</h3>
+<ul>
+<li>Zamknięto starą lukę pokrycia: źródło Recruitee ma teraz test end-to-end poprawki cudzysłowowego nawiasu z v1.214.2 (<code>&gt;</code> w atrybucie znacznika nie może wyciekać do opisu). Źródła skanowania bez zmian: <strong>83</strong>. Zestaw testów: <strong>2783</strong>.</li>
+</ul>
+<h2 id="12220--2026-08-26">[1.222.0] — 2026-08-26</h2>
+<p><strong>Zmieniono — podpowiedzi pól rozszerzonych dostawców (DeepSeek … Volcengine Ark) są teraz zlokalizowane we wszystkich 17 językach.</strong></p>
+<h3 id="zmieniono-2">Zmieniono</h3>
+<ul>
+<li><strong>Lokalizacja podpowiedzi pól dostawców.</strong> Każdy <code>config.&lt;slug&gt;Hint</code> dla 11 zgodnych z OpenAI dostawców dodanych w v1.216.0–v1.217.0 (DeepSeek · GLM/Z.ai · Kimi · MiniMax · Mistral · Grok · Together · Fireworks · Ollama · BytePlus Ark · Volcengine Ark) — podpowiedzi klucza API, modelu i bazowego URL w <strong>Ustawienia → Klucze API</strong> — jest teraz przetłumaczony na wszystkie 17 języków zamiast wracać do angielskiego. URL-e rejestracji, id modeli i znacznik ⚡ oceny na żywo są zachowane dosłownie.</li>
+</ul>
+<h3 id="uwagi-8">Uwagi</h3>
+<ul>
+<li>Bez zmiany zachowania — angielski <code>hintFallback</code> w <code>field-specs.js</code> nadal chroni brakujący klucz, a nowy test kontraktu sprawdza, że każdy <code>hintKey</code> deskryptorów pól rozwiązuje się we wszystkich 17 językach. Źródła skanowania bez zmian: <strong>83</strong>. Zestaw testów: <strong>2779</strong>.</li>
+</ul>
+<h2 id="12210--2026-08-26">[1.221.0] — 2026-08-26</h2>
+<p><strong>Bezpieczeństwo — obrona w głąb przeciw DNS-rebinding na ścieżce fetch skanera.</strong></p>
+<h3 id="bezpieczeństwo">Bezpieczeństwo</h3>
+<ul>
+<li>Rdzeń HTTP skanera (<code>fetchJson</code> / <code>fetchText</code> w <code>server/lib/http-json.mjs</code>) rozwiązuje teraz host każdego źródła na prawdziwej ścieżce sieciowej i <strong>odmawia połączenia, jeśli rozwiązuje się na adres prywatny, loopback, link-local, CGNAT lub metadanych chmury</strong> — zamykając wektor DNS-rebinding. Hosty skanera są już przypięte do domen publicznych, więc to obrona w głąb; ścieżka URL użytkownika miała już silniejsze przypięcie połączenia (<code>safe-fetch.mjs</code>). Strażnik działa <strong>tylko</strong> na prawdziwym transporcie <code>fetch</code> — wstrzyknięty testowy <code>fetchImpl</code> nigdy nie jest rozwiązywany.</li>
+</ul>
+<h3 id="uwagi-9">Uwagi</h3>
+<ul>
+<li>Brak zmiany zachowania dla zdrowego skanu. Źródła skanowania bez zmian: <strong>83</strong>. Testy: <strong>2775</strong>.</li>
+</ul>
+<h2 id="12200--2026-08-26">[1.220.0] — 2026-08-26</h2>
+<p><strong>Dodano — skanuj wiele kategorii Get on Board z jednego wpisu.</strong></p>
+<h3 id="dodano-3">Dodano</h3>
+<ul>
+<li>Wpis <code>getonbrd</code> może teraz ustawić <code>categories: [programming, operations-management, machine-learning-ai]</code> (lub pojedyncze <code>category:</code>) zamiast tylko kanału <code>programming</code>; oferty są deduplikowane po URL między kategoriami, z limitem 12. Istniejące wpisy pozostają identyczne (domyślnie nadal <code>programming</code>).</li>
+</ul>
+<h3 id="uwagi-10">Uwagi</h3>
+<ul>
+<li>Tylko serwer; przypięcie hosta SSRF (<a href="http://www.getonbrd.com">www.getonbrd.com</a>) i <code>redirect:'error'</code> bez zmian, a nieprawidłowy slug kategorii jest odrzucany przed jakimkolwiek żądaniem. Źródła skanowania bez zmian: <strong>83</strong>. Testy: <strong>2771</strong>.</li>
+</ul>
+<h2 id="12190--2026-08-26">[1.219.0] — 2026-08-26</h2>
+<p><strong>Dodano — Torre dołącza do skanera, a każda etykieta dostawcy jest teraz poprawna.</strong></p>
+<h3 id="dodano-4">Dodano</h3>
+<ul>
+<li><strong>Torre</strong> (<code>provider: torre</code>) — panlatynoamerykański rynek talentów torre.ai, publiczne wyszukiwanie bez uwierzytelniania ze zdalnymi ofertami, których nie ma na Greenhouse/Lever/Ashby; jedno ograniczone żądanie na wpis. Rejestr ma teraz <strong>83</strong> źródła (78 angielskich + 5 rosyjskich). Ponadto monogram aktywnego dostawcy na banerze powitalnym.</li>
+</ul>
+<h3 id="naprawiono-5">Naprawiono</h3>
+<ul>
+<li>Skan a16z Speedrun kończył się za wcześnie na tablicy z rotacją (krótką stronę w środku przebiegu traktowano jako ostatnią, skracając do 149 z ~300); teraz ufa <code>total_pages</code> z kanału. A baner powitalny ustalał dostawcę z 4-elementowej mapy (pokazując surowy slug dla pozostałych 14) — teraz używa etykiety+monogramu z 18; notka o dostawcach w Ustawieniach zmienia się z 7 na 18.</li>
+</ul>
+<h3 id="uwagi-11">Uwagi</h3>
+<ul>
+<li>Opcja wielu kategorii na wpis w Get on Board nie jest jeszcze podłączona (wymaga refaktoryzacji na poziomie źródła). Testy: <strong>2768</strong>.</li>
+</ul>
+<h2 id="12180--2026-08-26">[1.218.0] — 2026-08-26</h2>
+<p><strong>Dodano — odznaki dostawców (i poprawne nazwy) wszędzie, gdzie pokazywany jest dostawca.</strong></p>
+<h3 id="dodano-5">Dodano</h3>
+<ul>
+<li>Monogramy dostawców na plakietce pulpitu, w podsumowaniu „Aktywny” Ustawień i w nagłówku wyniku ⚡ oceny.</li>
+</ul>
+<h3 id="naprawiono-6">Naprawiono</h3>
+<ul>
+<li>Przestarzałe etykiety: trzy widoki ustalały nazwę z 5-elementowej mapy (wynik oceny oznaczał każdego dostawcę spoza Anthropic jako „Gemini”); teraz używają <code>ProviderStatus.label</code> (18). Licznik kluczy pokazywał „/ 7” → 18. Lista slugów podpowiedzi <code>LLM_PROVIDER</code> zyskała <code>ark</code> / <code>arkcn</code> we wszystkich 17 językach.</li>
+</ul>
+<h3 id="uwagi-12">Uwagi</h3>
+<ul>
+<li>Tylko klient, bezpieczne dla CSP. Bez zmian serwera. Źródła skanowania: <strong>82</strong>. Testy: <strong>2758</strong>.</li>
+</ul>
+<h2 id="12171--2026-08-26">[1.217.1] — 2026-08-26</h2>
+<p><strong>Wzmocnienie testów — pokrycie endpointów dla całej listy dostawców.</strong></p>
+<h3 id="dodano-6">Dodano</h3>
+<ul>
+<li>Sparametryzowany test <code>run&lt;Provider&gt;</code> sprawdzający endpoint, domyślny model i uwierzytelnianie Bearer dla <strong>Kimi, MiniMax, Mistral i Fireworks</strong>.</li>
+</ul>
+<h2 id="12170--2026-08-26">[1.217.0] — 2026-08-26</h2>
+<p><strong>Dodano — Ark dołącza do listy LLM (18 dostawców).</strong> BytePlus Ark i Volcengine Ark — modele Doubao od ByteDance — to teraz dostawcy ⚡ na żywo, przez ten sam rdzeń zgodny z OpenAI i bazowy URL zależny od regionu.</p>
+<h3 id="dodano-7">Dodano</h3>
+<ul>
+<li><strong>BytePlus Ark</strong> (<code>ARK_API_KEY</code>, międzynarodowy) i <strong>Volcengine Ark</strong> (<code>ARK_CN_API_KEY</code>, Chiny) — Chat Completions zgodny z OpenAI przez <code>runOpenAICompatible()</code>. Ustaw <code>ARK_MODEL</code> / <code>ARK_CN_MODEL</code> (nazwę modelu Doubao lub id endpointu <code>ep-…</code>); <code>ARK_BASE_URL</code> / <code>ARK_CN_BASE_URL</code> przełączają region. Oba dołączają do kolejności <code>auto</code> (na końcu), z monogramem w Ustawieniach i Użyciu. Interfejs webowy obejmuje teraz <strong>18 dostawców</strong> na żywo.</li>
+</ul>
+<h3 id="uwagi-13">Uwagi</h3>
+<ul>
+<li>Ta sama ścieżka zaufanej konfiguracji + kontroli schematu http(s) co reszta (nigdy walidator SSRF adresu oferty). Źródła skanowania bez zmian: <strong>82</strong>. Testy: <strong>2755</strong>.</li>
+</ul>
+<h2 id="12160--2026-08-26">[1.216.0] — 2026-08-26</h2>
+<p><strong>Dodano — dziewięciu kolejnych dostawców LLM, każdy z własnym kafelkiem marki.</strong> Twoje ⚡ oceny na żywo mogą teraz działać przez DeepSeek, GLM (Z.ai), Kimi (Moonshot), MiniMax, Mistral, Grok (xAI), Together, Fireworks lub w pełni lokalny Ollama — o jeden klucz, każdy oznaczony monogramem obok swojego pola w Ustawieniach.</p>
+<h3 id="dodano-8">Dodano</h3>
+<ul>
+<li><strong>Dziewięciu dostawców zgodnych z OpenAI.</strong> DeepSeek, GLM (Z.ai), Kimi (Moonshot), MiniMax, Mistral, Grok (xAI), Together AI, Fireworks AI oraz <strong>Ollama</strong> (w pełni lokalny, bez klucza). Ustaw klucz — lub <code>OLLAMA_BASE_URL</code> dla Ollamy — w <strong>Ustawieniach</strong>, a dołączy do kolejności <code>auto</code> po Hermesie; przypnij dowolnego przez <code>LLM_PROVIDER</code>. Together hostuje też <strong>Inkling</strong> od Thinking Machines (<code>thinkingmachines/Inkling</code>). Interfejs webowy obejmuje teraz <strong>16 dostawców</strong> na żywo.</li>
+<li><strong>Monogramy dostawców.</strong> Bezpieczny dla CSP kafelek z inicjałem w kolorze marki oznacza każdego dostawcę obok jego pola klucza w Ustawieniach i w jego wierszu na stronie Użycie — SVG inline, bez zewnętrznych logo, nic nie opuszcza Twojego urządzenia.</li>
+</ul>
+<h3 id="uwagi-14">Uwagi</h3>
+<ul>
+<li>Bazowe adresy URL dostawców to zaufana konfiguracja przechodząca przez <code>runOpenAICompatible()</code> z kontrolą schematu http(s) (pętla zwrotna Ollamy jest dozwolona), nigdy przez walidator SSRF adresu oferty. Źródła skanowania bez zmian: <strong>82</strong>. Testy: <strong>2752</strong>.</li>
+</ul>
+<h2 id="12150--2026-08-26">[1.215.0] — 2026-08-26</h2>
+<p><strong>Dodano — prowadź całe poszukiwanie pracy z OpenWorker.</strong> Nowy coworker napędza ten pipeline z open-source’owej aplikacji AI-coworker Andrew Ng, a pomoc w aplikacji teraz go obejmuje, więc asystent Zapytaj dokumentację może cię przeprowadzić.</p>
+<h3 id="dodano-9">Dodano</h3>
+<ul>
+<li><strong>Coworker OpenWorker.</strong> Beztokenowy, bezkodowy coworker <a href="https://github.com/andrewyng/openworker">OpenWorker</a> — <a href="https://github.com/Fighter90/career-ops-coworker">Fighter90/career-ops-coworker</a> — prowadzi całe poszukiwanie pracy (skan, ocena, dopasowanie, śledzenie, follow-up) i może <strong>uruchomić ten pulpit</strong>, wszystko na twoim komputerze. To jednoplikowa persona dostarczana w 17 językach, zweryfikowana jako instalowalna własnym loaderem OpenWorker.</li>
+<li><strong>Pomoc §32 „Run it from OpenWorker”</strong> (wszystkie 17 języków) to dokumentuje, aby wbudowany asystent <strong>Zapytaj dokumentację</strong> i pływający przycisk pomocy odpowiadały na pytania o niego. Podlinkowane też ze stopki landingu, README, wiki i <code>docs/integrations/openworker.md</code>.</li>
+</ul>
+<h3 id="uwagi-15">Uwagi</h3>
+<ul>
+<li>Tylko dokumentacja + strona — bez zmian kodu aplikacji. Źródła skanowania bez zmian — <strong>82</strong>. Zestaw testów: <strong>2742</strong>.</li>
+</ul>
+<h2 id="12142--2026-08-25">[1.214.2] — 2026-08-25</h2>
+<p><strong>Naprawiono — wspólny potok HTML→tekst (opisy Greenhouse / Recruitee) nie przecieka już atrybutów znacznika do opisu, gdy wartość atrybutu zawiera znak <code>&gt;</code>.</strong></p>
+<h3 id="naprawiono-7">Naprawiono</h3>
+<ul>
+<li><strong>Opisy HTML z <code>&gt;</code> wewnątrz atrybutu są czyszczone poprawnie.</strong> Usuwacz znaczników za opisami Greenhouse i Recruitee używał naiwnego dopasowania, które zatrzymywało się na pierwszym <code>&gt;</code>, więc znacznik jak <code>&lt;a title="salary &gt; 100k"&gt;</code> zostawiał końcowy tekst atrybutu (<code>100k"&gt;</code>) w opisie. Teraz respektuje wartości atrybutów w cudzysłowach (pojedynczych lub podwójnych), usuwa znaczniki <em>przed</em> dekodowaniem encji (żeby zakodowany cudzysłów w atrybucie nie stał się fałszywym separatorem) i nadal zachowuje dosłowne <code>&lt;&gt;</code> w zwykłym tekście.</li>
+</ul>
+<h3 id="uwagi-16">Uwagi</h3>
+<ul>
+<li>Zestaw testów: <strong>2742</strong>. Źródła skanowania bez zmian — <strong>82</strong>. W tej rundzie nic nowego od rodzica: pozostałe zmiany są przekazywane tylko do odczytu (poprawki follow-up / weekly-digest / rejection-latency / salary-gap nie wymagają zmian w web-ui) lub nie są powierzchniami web-ui (zewnętrzna wtyczka X/Xquik BYO-key, poprawki CLI/verify). Pozycje opcjonalne — opisy szczegółowe SmartRecruiters, pomijanie agregatorów w detect-reposts, prefiksy tytułu <code>stem:</code> / <code>word:</code>, utwardzenie anty-DNS-rebinding — pozostają w kolejce.</li>
+</ul>
+<h2 id="12141--2026-08-25">[1.214.1] — 2026-08-25</h2>
+<p><strong>Naprawiono — opisy Ashby są teraz ograniczane do tej samej długości co Greenhouse i Recruitee, więc filtr treści zachowuje się identycznie na trzech boardach, a jeden board nie może rozdąć pamięci podręcznej skanowania.</strong></p>
+<h3 id="naprawiono-8">Naprawiono</h3>
+<ul>
+<li><strong>Opisy Ashby przestrzegają teraz tego samego limitu długości co inne boardy.</strong> v1.214.0 podawała treść oferty Ashby do filtra treści, ale — inaczej niż Greenhouse i Recruitee, które przycinają do 4000 znaków — treść Ashby była mapowana wprost bez limitu (niektóre 4× dłuższe). Więc to samo słowo <code>content_filter</code> mogło pasować na Ashby, a nie na Greenhouse tylko zależnie od pozycji w tekście, a jeden board mógł dodać setki KB do pamięci podręcznej skanowania, którą ładuje <code>#/scan</code>. Ashby jest teraz przycinany do tych samych 4000 znaków (jego tekst jest już czysty, więc jest ucinany, nigdy nie pozbawiany znaczników).</li>
+</ul>
+<h3 id="uwagi-17">Uwagi</h3>
+<ul>
+<li>Zestaw testów: <strong>2738</strong>. Źródła skanowania bez zmian — <strong>82</strong>.</li>
+</ul>
+<h2 id="12140--2026-08-25">[1.214.0] — 2026-08-25</h2>
+<p><strong>Naprawiono — opisy z Greenhouse, Ashby i Recruitee trafiają teraz do filtra treści, więc filtry słów / kraju / wizy naprawdę dopasowują te boardy; a “Associate &lt;starszy tytuł&gt;” (w tym rangi akademickie) nie jest już błędnie klasyfikowane jako entry-level.</strong></p>
+<h3 id="naprawiono-9">Naprawiono</h3>
+<ul>
+<li><strong>Filtry treści działają teraz na Greenhouse, Ashby i Recruitee.</strong> Te boardy niosą teraz pełny tekst każdej oferty jako jej opis, więc <code>content_filter</code> (lub filtr słów kraju / wizy) dopasowuje treść oferty zamiast przepuszczać board na ślepo. Ashby i Recruitee dostarczają treść w payloadzie listy za darmo; Greenhouse już to robił. Wszystkie trzy przechodzą przez jeden wspólny potok HTML→tekst.</li>
+<li><strong>“Associate Director” / “Associate Professor” jest starszy, nie entry-level.</strong> Klasyfikator stażu (używany przez <code>skip_tiers:</code>) traktował słowo “associate” jako znacznik entry-level nawet wtedy, gdy poprzedza starszy tytuł. Teraz czyta “Associate <starszy rzeczownik>” — w tym rangi akademickie (Associate Professor, Associate Dean) — jako starszy, zachowując prawdziwe warianty juniorskie (Associate Attorney, Associate Editor) jako entry-level, i wciąż klasyfikuje wiodące “Intern, Associate Dean” jako staż.</li>
+</ul>
+<h3 id="uwagi-18">Uwagi</h3>
+<ul>
+<li>Zestaw testów: <strong>2736</strong>. Źródła skanowania bez zmian — <strong>82</strong>. W kolejce na później: opcjonalne wzbogacanie opisów SmartRecruiters (żądanie szczegółów na ofertę), pomijanie boardów <code>aggregator: true</code> w detect-reposts oraz prefiksy tytułu z zakotwiczonym słowem <code>stem:</code> / <code>word:</code> — każde to opcjonalna konfiguracja, a nie zmiana domyślnego zachowania. Utwardzenie przeciw DNS-rebinding wciąż czeka na własne wydanie bezpieczeństwa.</li>
+</ul>
+<h2 id="12130--2026-08-22">[1.213.0] — 2026-08-22</h2>
+<p><strong>Dodano — MyCareersFuture, krajowy bank ofert pracy Singapuru, jako źródło skanowania. Naprawiono — oferty Greenhouse niosą teraz pełny tekst, aby filtry treści działały, a zdalne oferty Ashby nie są już ukrywane za lokalizacją tylko-miasto.</strong></p>
+<h3 id="dodano-10">Dodano</h3>
+<ul>
+<li><strong>MyCareersFuture (Singapur)</strong> (mycareersfuture.gov.sg) — nowe beztokenowe źródło skanowania dla krajowego publicznego banku ofert pracy Singapuru (Workforce Singapore). Wybierz je w filtrze <strong>Źródło</strong> na <code>#/scan</code> lub dodaj firmę z <code>provider: mycareersfuture</code> i opcjonalną listą <code>keywords</code> (w razie braku sięga po docelowe role z Twojego profilu, jak Job Bank). Czyta publiczne API wyszukiwania, przypięte do hosta, bez klucza.</li>
+</ul>
+<h3 id="naprawiono-10">Naprawiono</h3>
+<ul>
+<li><strong>Oferty Greenhouse można teraz filtrować po treści.</strong> Boardy Greenhouse pobierane są z pełnym ciałem oferty, dekodowanym do zwykłego tekstu jako opis — więc <code>content_filter</code> (lub filtr słów kraju/wizy) czytający opis rzeczywiście dopasowuje teraz oferty Greenhouse zamiast przepuszczać je na ślepo.</li>
+<li><strong>Zdalne oferty Ashby nie są już odrzucane przez filtr miasta.</strong> Ashby trzyma model pracy (Remote/Hybrid/Onsite) osobno od miasta biura, więc w pełni zdalna oferta wciąż czytała się jako np. „San Francisco” — a filtr lokalizacji blokujący to miasto ukrywał ofertę, którą mógłbyś przyjąć. „Remote” jest teraz dodawane do lokalizacji, gdy rola jest zdalna, a <code>workplaceType</code> wygrywa z nieaktualną flagą <code>isRemote</code>, by nie oznaczyć błędnie hybrydowej oferty zakotwiczonej w biurze.</li>
+</ul>
+<h3 id="uwagi-19">Uwagi</h3>
+<ul>
+<li>Źródła skanowania: <strong>82</strong> (77 angielskich + 5 rosyjskich). Zestaw testów: <strong>2724</strong>. Utwardzenie przeciw DNS-rebinding (walidacja rozwiązanego adresu hosta przed połączeniem) czeka na dedykowane wydanie — potrzebuje projektu specyficznego dla web-ui, nie bezpośredniego portu.</li>
+</ul>
+<h2 id="12121--2026-08-21">[1.212.1] — 2026-08-21</h2>
+<p><strong>Naprawiono — landing cvstart.org zaniżał liczbę źródeł ofert skanera (pokazywał 80 i pomijał Job Bank (Kanada)); znów zgadza się z 81 w aplikacji, a build strony głośno się wywala, jeśli te liczby się rozjadą.</strong></p>
+<h3 id="naprawiono-11">Naprawiono</h3>
+<ul>
+<li><strong>Licznik „Źródła ofert” na landingu znów jest zsynchronizowany z aplikacją.</strong> Po v1.212.0 cvstart.org pokazywał <strong>80</strong> tablic i brakowało nowego chipa <strong>Job Bank (Kanada)</strong>, podczas gdy aplikacja, lista rozwijana skanowania i przewodnik pomocy wymieniały <strong>81</strong>. Landing buduje listę, ładując żywy rejestr skanera, a jedno źródło nie załadowało się w tym buildzie z powodu sposobu, w jaki wciągało zależność YAML — więc zostało po cichu odrzucone. Job Bank ładuje teraz tę zależność leniwie, tak jak reszta aplikacji podczas skanowania, więc zawsze się pojawia.</li>
+<li><strong>Build strony odmawia teraz opublikowania niezgodnej liczby źródeł.</strong> Jeśli rejestr wyliczy mniej źródeł niż istnieje na dysku (sygnatura źródła, które się nie załadowało), build wywala się z czytelnym komunikatem zamiast po cichu opublikować złą liczbę.</li>
+</ul>
+<h3 id="uwagi-20">Uwagi</h3>
+<ul>
+<li>Zachowanie aplikacji bez zmian — skaner zawsze miał wszystkie 81 źródeł; dotknięty był tylko landing. Źródła skanowania: <strong>81</strong> (76 angielskich + 5 rosyjskich) — bez zmian. Zestaw testów: <strong>2687</strong>.</li>
+</ul>
+<h2 id="12120--2026-08-21">[1.212.0] — 2026-08-21</h2>
+<p><strong>Dodano — Job Bank (Kanada), federalny krajowy portal pracy. Usunięto — EchoJobs (jego feed jest teraz blokowany przez anty-bota). Naprawiono — portale oparte na Consider znów zwracają wyniki, a wielolokalizacyjne oferty Lever nie ukrywają już połowy lokalizacji.</strong></p>
+<h3 id="dodano-11">Dodano</h3>
+<ul>
+<li><strong>Job Bank (Kanada)</strong> (jobbank.gc.ca) — nowe beztokenowe źródło skanowania dla federalnej krajowej służby zatrudnienia Kanady, portalu o dużym wolumenie, którego żaden agregator dobrze nie pokrywa. Wybierz je w filtrze <strong>Źródło</strong> na <code>#/scan</code> lub dodaj firmę z <code>provider: jobbankca</code> i opcjonalną listą <code>keywords</code> (w razie braku sięga po docelowe role z Twojego profilu). Czyta publiczny feed ATOM, przypięty do hosta, bez klucza.</li>
+</ul>
+<h3 id="usunięto">Usunięto</h3>
+<ul>
+<li><strong>EchoJobs</strong> — wycofany. Jego publiczny feed jest teraz za ochroną anty-botową i nic nie zwraca, więc trzymanie go tylko marnowało slot skanowania.</li>
+</ul>
+<h3 id="naprawiono-12">Naprawiono</h3>
+<ul>
+<li><strong>Portale oparte na Consider znów zwracają wyniki.</strong> Consider wymaga teraz anonimowego uścisku dłoni (GET, który zasiewa ciasteczko sesji + token CSRF) przed przyjęciem zapytania; bez tego żądanie było po cichu odrzucane, a portal wyglądał na pusty.</li>
+<li><strong>Wielolokalizacyjne oferty Lever nie ukrywają już połowy lokalizacji.</strong> Lever wstawia jedno główne miasto do <code>location</code>, a resztę do <code>allLocations</code>; czytanie tylko głównego sprawiało, że oferta otwarta w Barcelonie I Montevideo wyglądała jak tylko-Barcelona (i była błędnie odrzucana przez filtr lokalizacji). Teraz oba są scalane.</li>
+</ul>
+<h3 id="uwagi-21">Uwagi</h3>
+<ul>
+<li>Łagodniejsze tempo między stronami (250 ms zamiast 150) na portalach stronicowanych, przez grzeczność wobec jednohostowych stron karier. Źródła skanowania: <strong>81</strong> (76 angielskich + 5 rosyjskich) — bez zmian (Job Bank wchodzi, EchoJobs wychodzi). Zestaw testów: <strong>2685</strong>.</li>
+</ul>
+<h2 id="12110--2026-08-19">[1.211.0] — 2026-08-19</h2>
+<p><strong>Dodano — Yourator, tajwański tech-portal pracy. Naprawiono — akcentowane encje w tytułach/nazwach firm dekodują się teraz wszędzie, a firma z akcentem w nazwie nie jest już błędnie oznaczana.</strong></p>
+<h3 id="dodano-12">Dodano</h3>
+<ul>
+<li><strong>Yourator</strong> (yourator.co) — nowe beztokenowe źródło skanowania dla tajwańskiego rynku pracy tech i digital. Wybierz je w filtrze <strong>Źródło</strong> na <code>#/scan</code> lub dodaj firmę z <code>provider: yourator</code>. Czyta publiczne API JSON (bez klucza, bez przeglądarki), przechodzi każdą stronę portalu i emituje prawdziwy link pracodawcy (jego własny ATS) z usuniętymi parametrami śledzenia.</li>
+</ul>
+<h3 id="naprawiono-13">Naprawiono</h3>
+<ul>
+<li><strong>Akcentowane encje nazwane dekodują się teraz wszędzie.</strong> Wspólny dekoder HTML zyskał litery Latin-1 (<code>&amp;eacute;</code> → é, <code>&amp;ccedil;</code> → ç, …), więc europejski portal piszący <code>D&amp;eacute;veloppeur</code> lub <code>Fran&amp;ccedil;ais</code> nie zostawia już tego literału w tytule, trackerze ani wygenerowanym dokumencie. (Wielkie litery pozostają wielkie — <code>&amp;Eacute;</code> to É, nie é — a wyszukiwanie typu <code>&amp;constructor;</code> rozwiązuje się teraz do samego siebie.)</li>
+<li><strong>Firma z akcentem w nazwie nie jest już błędnie oznaczana</strong> za bycie na własnej domenie. „Işık” składa się teraz do „isik” i pasuje do isik.com.tr; „Société Générale” pasuje do societegenerale.com. Stare sprawdzenie usuwało litery akcentowane zamiast składać je do bazy ASCII.</li>
+</ul>
+<h3 id="uwagi-22">Uwagi</h3>
+<ul>
+<li>Źródła skanowania: <strong>81</strong> (76 angielskich + 5 rosyjskich). Zestaw testów: <strong>2667</strong>.</li>
+</ul>
+<h2 id="12101--2026-08-19">[1.210.1] — 2026-08-19</h2>
+<p><strong>Naprawiono — tytuły ofert i nazwy firm z Habr Career zawierające „&amp;” lub cudzysłowy nie przychodzą już zniekształcone.</strong></p>
+<h3 id="naprawiono-14">Naprawiono</h3>
+<ul>
+<li>Źródło Habr Career dekoduje teraz encje HTML w <strong>tytule</strong> i <strong>nazwie firmy</strong>, zanim powędrują dalej. Renderowane po stronie serwera karty przychodzą z encjami („Changellenge &gt;&gt;“, „Demand Forecasting &amp; Inventory Optimization”, „ООО "М-ТЕХ"“), więc niezdekodowane „&amp;” po cichu nie przechodziło twojego własnego filtra tytułu z „&amp;” — dokładnie ten objaw, który poprzednie wydanie zamknęło na pięciu innych portalach — a nazwy firm docierały zniekształcone do trackera i raportów. Dekodowanie encji jest teraz kompletne we wszystkich sześciu dotkniętych źródłach.</li>
+</ul>
+<h3 id="uwagi-23">Uwagi</h3>
+<ul>
+<li>Zestaw testów: <strong>2644</strong>.</li>
+</ul>
+<h2 id="12100--2026-08-19">[1.210.0] — 2026-08-19</h2>
+<p><strong>Dodano — Senjob, pierwszy afrykański portal pracy skanera (Senegal); dokładniejsze dopasowanie tytułów na kolejnych pięciu portalach.</strong></p>
+<h3 id="dodano-13">Dodano</h3>
+<ul>
+<li><strong>Senjob</strong> (senjob.com) — nowe beztokenowe źródło skanowania dla Senegalu, pierwszy afrykański portal skanera. Wybierz je w filtrze <strong>Źródło</strong> na <code>#/scan</code> lub dodaj firmę z <code>provider: senjob</code>. Czyta publiczną listę zwykłym HTTP (bez klucza, bez przeglądarki), przypina każde żądanie do senjob.com i — parsując HTML — traktuje listę, która nagle nic nie zwraca, jako zepsuty portal (widoczny błąd), a nie kraj bez ofert.</li>
+</ul>
+<h3 id="naprawiono-15">Naprawiono</h3>
+<ul>
+<li><strong>Tytuły z „&amp;” nie gubią już ofert na pięciu portalach</strong> — na beesite, Cornerstone (csod), Hacker News „Who is hiring”, Phenom i TKMS tytuły przychodzą z encjami HTML, więc zaescape’owany „&amp;” w stanowisku typu “R&amp;D Engineer” nie przechodził twojego własnego słowa kluczowego “r&amp;d” i oferta znikała po cichu (weto “sales &amp; marketing” też nigdy się nie uruchamiało). Teraz tytuły — i lokalizacje Phenom — są dekodowane przed filtrowaniem.</li>
+</ul>
+<h3 id="uwagi-24">Uwagi</h3>
+<ul>
+<li>Źródła skanowania: <strong>80</strong> (75 angielskich + 5 rosyjskich). Zestaw testów: <strong>2643</strong>.</li>
+</ul>
+<h2 id="12090--2026-08-17">[1.209.0] — 2026-08-17</h2>
+<p><strong>Dodano — pomoc w aplikacji obejmuje teraz zapisywanie wyniku aplikacji, a „Zapytaj dokumentację” może cię tam poprowadzić.</strong></p>
+<h3 id="dodano-14">Dodano</h3>
+<ul>
+<li>Pomoc Trackera (§11) zyskała sekcję „Zapisz wynik” we wszystkich 17 językach, prowadzącą przez przycisk <strong>Wynik</strong>: wybierz, co się stało (odrzucono / oferta / zatrudniony / odrzucona / zignorowano / awans do rozmowy), podejrzyj, co zrobi, i zapisz — co odnotowuje wynik, archiwizuje wysłane CV i list motywacyjny oraz synchronizuje Status wiersza za ciebie. Pływający asystent „Zapytaj dokumentację” czyta ten przewodnik, więc teraz kieruje cię do tego przycisku, zamiast tylko sugerować ręczną edycję Statusu.</li>
+</ul>
+<h3 id="uwagi-25">Uwagi</h3>
+<ul>
+<li>Każdy pakiet pomocy to teraz 31 H2 / 119 H3 (było 118); strażniki parzystości podniesiono. Tylko dokumentacja — bez zmian kodu i zachowania. Zestaw: <strong>2625</strong>.</li>
+</ul>
+<h2 id="12082--2026-08-16">[1.208.2] — 2026-08-16</h2>
+<p><strong>Naprawiono — na telefonie przyciski powiadomień i motywu nie leżą już na polu wyszukiwania.</strong></p>
+<h3 id="naprawiono-16">Naprawiono</h3>
+<ul>
+<li>v1.208.1 sprawiła, że przyciski górnego paska nie nachodzą już na nagłówek strony, ale na wąskim — choć nie najwęższym — ekranie, zwłaszcza w językach z dłuższymi etykietami, cały pasek nadal ściskał się w jeden wiersz, więc przyciski 🔔 i 🌙 mogły znaleźć się na polu wyszukiwania. Przyciski akcji (powiadomienia, motyw, Diagnostyka, Otwórz Scan) na telefonie zawsze schodzą teraz do własnego, pełnej szerokości drugiego wiersza, więc pole wyszukiwania jest w pełni widoczne i nic się nie nakłada.</li>
+</ul>
+<h3 id="uwagi-26">Uwagi</h3>
+<ul>
+<li>Na telefonie przyciski akcji paska przechodzą do drugiego wiersza pełnej szerokości, usuwając kruchy pas „niemal pełnego wiersza”, gdzie układ rozdzielał pozostałą ujemną przestrzeń jako nakładanie. Strażnik Playwright odtwarza teraz dokładny wyzwalacz — język z długimi etykietami w pasie 565–640px — i sprawdza, że kontrolki paska nigdy nie dzielą pikseli. Zestaw: <strong>2621</strong>.</li>
+</ul>
+<h2 id="12081--2026-08-16">[1.208.1] — 2026-08-16</h2>
+<p><strong>Naprawiono — na telefonie przyciski górnego paska nie nachodzą już na stronę.</strong></p>
+<h3 id="naprawiono-17">Naprawiono</h3>
+<ul>
+<li>v1.208.0 zawijała przyciski górnego paska (Diagnostyka, Otwórz Scan, powiadomienia, motyw) do drugiego wiersza na wąskich ekranach, ale pasek zachowywał stałą wysokość, więc zawinięty wiersz wychodził poza pasek i nakładał się na nagłówek strony. Teraz pasek <strong>rośnie</strong> pod swoje wiersze, a treść płynie pod nim.</li>
+</ul>
+<h3 id="uwagi-27">Uwagi</h3>
+<ul>
+<li>Stała <code>height</code> paska stała się <code>min-height</code>, więc rośnie z treścią przy każdej szerokości (pulpit bez zmian). Strażnik Playwright sprawdza teraz również, że pasek nie wychodzi na stronę. Zestaw: <strong>2621</strong>.</li>
+</ul>
+<h2 id="12080--2026-08-16">[1.208.0] — 2026-08-16</h2>
+<p><strong>Naprawiono — aplikacja mieści się teraz na ekranie telefonu: koniec przewijania w bok.</strong></p>
+<h3 id="naprawiono-18">Naprawiono</h3>
+<ul>
+<li>Na wąskim ekranie cała aplikacja uciekała w bok — górny pasek, tabele, artykuły pomocy i karty ustawień wychodziły poza prawą krawędź. Teraz każda strona mieści się przy dowolnej szerokości: przyciski górnego paska przechodzą do drugiego wiersza, szerokie tabele i bloki kodu przewijają się we własnej ramce, pomoc układa spis treści nad artykułem, rzędy przycisków/kart zawijają się, a długie ścieżki lub adresy URL łamią się zamiast rozciągać stronę.</li>
+</ul>
+<h3 id="uwagi-28">Uwagi</h3>
+<ul>
+<li>Przyczyną była klasyczna pułapka flex/grid <strong>min-width: auto</strong> oraz kilka nieopakowanych szerokich elementów; naprawiono przez <code>min-width: 0</code> na elementach siatki, <code>overflow-wrap</code> na markdownie/nagłówkach, przewijalną tabelę markdown i układanie siatki pomocy w punkcie mobilnym. Strażnik Playwright sprawdza <strong>0 poziomego przepełnienia przy 375 px</strong> na głównych trasach. <code>tests/playwright-smoke.mjs</code>. Zestaw: <strong>2621</strong>.</li>
+</ul>
+<h2 id="12072--2026-08-16">[1.207.2] — 2026-08-16</h2>
+<p><strong>Naprawiono — plany AI i profile orientacji zawodowej nie wyświetlają się już jako surowy zrzut kodu.</strong></p>
+<h3 id="naprawiono-19">Naprawiono</h3>
+<ul>
+<li>Niektóre modele zawijają całą odpowiedź w ogrodzenie kodu <code>markdown … </code>. Gdy tak się działo, <strong>plan rozwoju</strong> i <strong>profil orientacji</strong> pokazywały się jako blok o stałej szerokości zamiast dokumentu z nagłówkami i listami. Teraz zawijające ogrodzenie jest usuwane — tylko gdy obejmuje całą odpowiedź i język to jawnie <code>markdown</code>/<code>md</code>, więc prawdziwa odpowiedź w <code>python</code>/<code>js</code>/``` bez języka pozostaje nietknięta.</li>
+</ul>
+<h3 id="uwagi-29">Uwagi</h3>
+<ul>
+<li>Obsłużone raz we wspólnym kroku czyszczenia LLM (<code>cleanLlmMarkdown</code>), więc korzystają wszystkie trasy AI, a wewnętrzne bloki kodu w zawiniętej odpowiedzi przetrwają. <code>tests/llm-output.test.mjs</code> (+3). Zestaw: <strong>2621</strong>.</li>
+</ul>
+<h2 id="12071--2026-08-16">[1.207.1] — 2026-08-16</h2>
+<p><strong>Naprawiono — strona startowa nie wychodzi już na boki na małych telefonach.</strong></p>
+<h3 id="naprawiono-20">Naprawiono</h3>
+<ul>
+<li>Na wąskim telefonie sekcja hero — nagłówek, wiersz wprowadzenia i terminal instalacji — mogła być ucięta przy prawej krawędzi, bo długie polecenie instalacji i kolumny układu nie kurczyły się do ekranu. Teraz mieszczą się przy każdej szerokości; polecenie instalacji przewija się w obrębie własnego terminala.</li>
+</ul>
+<h3 id="uwagi-30">Uwagi</h3>
+<ul>
+<li>Wzmocniono też niestabilny test E2E, który mógł zawieść przez przejściowy 404 zasobu: teraz ignoruje nieszkodliwy szum sieciowy (favicon / połączenie / nieudany zasób) jak sąsiednie testy, wciąż wykrywając prawdziwe błędy skryptów. Zachowanie aplikacji bez zmian. Zestaw: <strong>2618</strong>.</li>
+</ul>
+<h2 id="12070--2026-08-15">[1.207.0] — 2026-08-15</h2>
+<p><strong>Dodano — zapisuj wynik aplikacji bezpośrednio ze śledzenia.</strong></p>
+<h3 id="dodano-15">Dodano</h3>
+<ul>
+<li>Każdy wiersz śledzenia zyskuje akcję <strong>Wynik</strong>: wybierz, co się stało (odrzucono, otrzymano ofertę, zatrudniony, oferta odrzucona, brak odpowiedzi, przeszedł do rozmowy), dodaj opcjonalną notatkę, <strong>podejrzyj</strong> wynikowy status i zapisz. Zapis archiwizuje wysłane pliki CV i listu motywacyjnego oraz synchronizuje śledzenie do stanu kanonicznego — jedna deterministyczna akcja zamiast ręcznej edycji.</li>
+</ul>
+<h3 id="uwagi-31">Uwagi</h3>
+<ul>
+<li>Nowa <code>POST /api/outcome</code> pośredniczy w CLI wyników: <code>dryRun:true</code> to podgląd tylko do odczytu (dopasowuje wiersz, zgłasza stan wynikowy, nic nie zapisuje); prawdziwe wywołanie zapisuje. Bezpieczeństwo zapisu: typ wyniku jest ograniczony do znanego zbioru, a każde pole tekstowe jest odrzucane przy znakach kontrolnych przed wywołaniem (argumenty jako tablica, spawn — bez powłoki). <code>tests/outcome-route.test.mjs</code>. Zestaw: <strong>2618</strong>.</li>
+</ul>
+<h2 id="12060--2026-08-15">[1.206.0] — 2026-08-15</h2>
+<p><strong>Dokumentacja — wbudowany przewodnik pomocy obejmuje teraz pięć najnowszych funkcji we wszystkich 17 językach.</strong></p>
+<h3 id="dodano-16">Dodano</h3>
+<ul>
+<li>Wbudowany przewodnik pomocy — oraz asystent „Zapytaj pomoc”, który odpowiada na jego podstawie — dokumentuje teraz pięć niedawno dodanych funkcji: <strong>Doktor konfiguracji</strong> (Ustawienia — sprawdza CV i profil pod kątem braków i pozostawionych danych przykładowych), <strong>Znajdź tablice ATS</strong> (Portale — automatycznie znajduje tablicę ofert firmy), sprawdzenie <strong>„nadal aktualne?“</strong> (Śledzenie — czy oferta jest wciąż otwarta), podpowiedź <strong>„użyć ponownie starego CV?”</strong> (CV Studio — sygnalizuje, gdy dopasowane wcześniej CV pasuje do nowej oferty) oraz <strong>Dziennik umiejętności</strong> (Analityka — zapis wyników samooceny). Pięć nowych podsekcji, przetłumaczonych na wszystkie 17 języków.</li>
+</ul>
+<h3 id="uwagi-32">Uwagi</h3>
+<ul>
+<li>Struktura przewodnika rośnie do 31 H2 / 118 H3, z gwarancją parytetu w każdym języku. Zaktualizowano dokumentację referencyjną: <code>docs/architecture/API.md</code> opisuje pięć tras tych funkcji, a liczniki tras/wersji w <code>CLAUDE.md</code> i <code>docs/sdd/CONVENTIONS.md</code> są aktualne (36 modułów tras). Zestaw: <strong>2610</strong>.</li>
+</ul>
+<h2 id="12050--2026-08-15">[1.205.0] — 2026-08-15</h2>
+<p><strong>Dodano — dziennik umiejętności do zapisu wyników testów/ocen.</strong></p>
+<h3 id="dodano-17">Dodano</h3>
+<ul>
+<li>Nowy <strong>Dziennik umiejętności</strong> (Analityka → Dziennik umiejętności) pozwala zapisać samoocenę — firma, platforma, umiejętność, wynik % i opcjonalna notatka — dopisywaną do <code>data/assessments.tsv</code>, z listą wcześniejszych wpisów (najnowsze na górze). Bez tokenów, deterministycznie; formatem pliku zarządza CLI projektu nadrzędnego.</li>
+</ul>
+<h3 id="uwagi-33">Uwagi</h3>
+<ul>
+<li>Nowa <code>GET /api/assessments</code> (przekazuje domyślną listę JSON <code>assessment-log.mjs</code>; miękka awaria <code>{available:false}</code>) + <code>POST /api/assessments</code> (jawny zapis: pola przekazane jako <strong>argumenty tablicy</strong> do <code>assessment-log.mjs add</code>). Bezpieczeństwo zapisu: każde pole tekstowe ze znakiem kontrolnym jest odrzucane (TAB zepsułby kolumnę, nowa linia wstrzyknęłaby wiersz) → 400 przed zapisem; wynik/próg 0–100, długości ograniczone. <code>tests/assessments-route.test.mjs</code>. Zestaw: <strong>2610</strong>.</li>
+</ul>
+<h2 id="12040--2026-08-15">[1.204.0] — 2026-08-15</h2>
+<p><strong>Dodano — panel „Doktor konfiguracji” w Ustawieniach, który sygnalizuje niekompletne lub przykładowe dane CV/profilu.</strong></p>
+<h3 id="dodano-18">Dodano</h3>
+<ul>
+<li><strong>Ustawienia → Doktor konfiguracji</strong> teraz bez tokenów sprawdza <code>cv.md</code> i <code>config/profile.yml</code> i wypisuje <strong>problemy blokujące</strong> (brakujące pliki/pola) oraz <strong>ostrzeżenia</strong> (pozostałe dane przykładowe/zastępcze, zaszyte metryki) — byś wychwycił niekompletną konfigurację, zanim osłabi skany i dopasowania. Tylko do odczytu; ponowne uruchomienie jednym kliknięciem.</li>
+</ul>
+<h3 id="uwagi-34">Uwagi</h3>
+<ul>
+<li>Nowa tylko-do-odczytu <code>GET /api/cv-sync-check</code> przekazuje <code>cv-sync-check.mjs</code> z projektu nadrzędnego, który wypisuje tekst + kod wyjścia (bez <code>--json</code>); trasa lekko parsuje jego stabilne linie <code>ERROR:</code> / <code>WARN:</code> do <code>{ok, errors[], warnings[]}</code> — o sukcesie decyduje baner, nie kod wyjścia. Miękka awaria <code>{available:false}</code> w instalacjach samodzielnych. <code>tests/cv-sync-check-route.test.mjs</code>. Zestaw: <strong>2602</strong>.</li>
+</ul>
+<h2 id="12030--2026-08-15">[1.203.0] — 2026-08-15</h2>
+<p><strong>Dodano — podpowiedź „użyć ponownie wcześniejszego CV?” w CV Studio.</strong></p>
+<h3 id="dodano-19">Dodano</h3>
+<ul>
+<li>Po otwarciu zapisanej oferty w <strong>CV Studio</strong> aplikacja porównuje ją teraz z innymi zapisanymi ofertami (deterministyczne nakładanie słów, <strong>zero tokenów</strong>) i mówi, czy najbliższa jest na tyle podobna, by <strong>użyć ponownie</strong> tego dopasowanego CV, użyć go <strong>z poprawkami</strong> albo <strong>przygotować nowe</strong> — byś nie tworzył od zera dla roli, którą już celowałeś.</li>
+</ul>
+<h3 id="uwagi-35">Uwagi</h3>
+<ul>
+<li>Nowa tylko-do-odczytu <code>GET /api/jds/:name/reuse</code> przekazuje <code>jd-similarity.mjs</code> z projektu nadrzędnego (nakładanie Jaccarda + strażnik seniority; JSON <code>{decision, score, reason}</code>) raz na każdą wcześniejszą ofertę (fan-out ograniczony do 25, wygrywa najlepsze); miękka awaria <code>{available:false}</code>, gdy brak skryptu lub wcześniejszych ofert. <code>tests/jd-similarity-reuse-route.test.mjs</code>. Zestaw: <strong>2594</strong>.</li>
+</ul>
+<h2 id="12020--2026-08-15">[1.202.0] — 2026-08-15</h2>
+<p><strong>Dodano — znajdź tablicę ATS firmy z poziomu #/portals i zacznij ją śledzić.</strong></p>
+<h3 id="dodano-20">Dodano</h3>
+<ul>
+<li>Na <strong>#/portals</strong> wpisz nazwę firmy, a aplikacja sprawdzi <strong>Greenhouse, Ashby i Lever</strong> pod kątem jej publicznej tablicy — <strong>zero LLM, bez przeglądarki</strong> — i pokaże tablice, które istnieją i mają ≥1 ofertę. Jedno kliknięcie dodaje wybraną tablicę do firm śledzonych przez skaner. Sondowanie jest tylko do odczytu; zapis do <code>portals.yml</code> następuje tylko po kliknięciu <strong>Dodaj</strong>.</li>
+</ul>
+<h3 id="uwagi-36">Uwagi</h3>
+<ul>
+<li>Nowy <code>server/lib/discover-ats.mjs</code> (sondowanie sluga o stałym hoście i zweryfikowanym charset przez <code>safeGet</code> z przypiętym DNS, ≤12 sond/żądanie) + <code>POST /api/portals/discover</code> (tylko odczyt) i <code>POST /api/portals/track</code> (jawny zapis: <code>withFileLock</code> + wstawka tekstowa + strażnik ponownego parsowania + atomowa zmiana nazwy; tylko znane hosty ATS, idempotentnie). Ponownie używa rejestru adapterów skanera. i18n ×17. <code>tests/discover-ats-resolver.test.mjs</code> + <code>tests/discover-ats-route.test.mjs</code>. Zestaw: <strong>2588</strong>.</li>
+</ul>
+<h2 id="12010--2026-08-15">[1.201.0] — 2026-08-15</h2>
+<p><strong>Naprawiono — śledzenie z zlokalizowanymi lub wariantowymi nagłówkami kolumn nie jest już puste.</strong></p>
+<h3 id="naprawiono-21">Naprawiono</h3>
+<ul>
+<li>Jeśli Twój <code>data/applications.md</code> używa nieangielskich lub wariantowych nagłówków — hiszpańskie <code>empresa</code> / <code>puesto</code> / <code>estado</code> / <code>fecha</code> / <code>enlace</code> albo <code>position</code> / <code>stage</code> / <code>link</code> — śledzenie czytało je pod złymi kluczami i pokazywało <strong>puste kolumny Firma / Stanowisko / Status / Data / Link</strong>. Teraz te nagłówki są mapowane na kanoniczne nazwy pól i śledzenie wyświetla się poprawnie. Śledzenie w pełni angielskie jest przetwarzane jak wcześniej.</li>
+</ul>
+<h3 id="uwagi-37">Uwagi</h3>
+<ul>
+<li>Nowa mapa <code>HEADER_ALIASES</code> i złożenie normalizujące w <code>parseApplications</code> (<code>server/lib/parsers.mjs</code>); nieznane lub już kanoniczne nagłówki przechodzą bez zmian. <code>tests/tracker-header-aliases.test.mjs</code>. Zestaw: <strong>2563</strong>.</li>
+</ul>
+<h2 id="12000--2026-08-15">[1.200.0] — 2026-08-15</h2>
+<p><strong>Dodano — sprawdzenie jednym kliknięciem „czy nadal aktualna?” dla ofert w ATS w Twoim śledzeniu.</strong></p>
+<h3 id="dodano-21">Dodano</h3>
+<ul>
+<li>Na <strong>#/tracker</strong> aplikacja, której URL to oferta Greenhouse / Lever / Ashby / Workday / SmartRecruiters, ma teraz przycisk <strong>„Czy nadal aktualna?“</strong>. Jedno kliknięcie odpytuje publiczny JSON samego ATS — <strong>zero tokenów, bez przeglądarki</strong> — i pokazuje <strong>Aktualna / Wygasła / Nieznana</strong>, byś wykrył martwe oferty bez otwierania każdej. Zachowawczo z założenia: tylko jednoznaczne 404/410 to <em>Wygasła</em>; niejednoznaczne zostaje <em>Nieznana</em> (nigdy fałszywe <em>Wygasła</em>).</li>
+</ul>
+<h3 id="uwagi-38">Uwagi</h3>
+<ul>
+<li>Nowe <code>server/lib/liveness-core.mjs</code> + <code>liveness-api.mjs</code> oraz tylko do odczytu <code>GET /api/liveness?url=</code> (bez zapisu, bez LLM). Bezpieczne wobec SSRF: URL przechodzi przez <code>isValidJobUrl</code>, a API ATS jest osiągane tylko przez <code>safeGet</code> (przypięty DNS), ze stałym hostem i zweryfikowanymi segmentami. <code>tests/liveness-core.test.mjs</code> + <code>tests/liveness-route.test.mjs</code>. Zestaw: <strong>2557</strong>.</li>
+</ul>
+<h2 id="11990--2026-08-15">[1.199.0] — 2026-08-15</h2>
+<p><strong>Naprawiono — szerokie tabele przewijają się teraz w poziomie zamiast być ucinane.</strong></p>
+<h3 id="naprawiono-22">Naprawiono</h3>
+<ul>
+<li>Na stronie <strong>Scan</strong> (oraz we wszystkich innych tabelach — Śledzenie, Statystyki, Użycie, Pulpit) tabela szersza od okna była <strong>ucinana bez paska przewijania</strong>, przez co ostatnie kolumny były nieosiągalne. Szerokie tabele pokazują teraz w razie potrzeby <strong>poziomy pasek przewijania</strong>, więc każda kolumna pozostaje dostępna przy każdej szerokości.</li>
+</ul>
+<h3 id="uwagi-39">Uwagi</h3>
+<ul>
+<li><code>.table-wrap</code> w <code>public/css/components.css</code> zmieniono z <code>overflow: hidden</code> na <code>overflow-x: auto</code> (jak istniejący kontener <code>.reports-scroll</code>); zaokrąglona ramka jest zachowana. <code>tests/table-wrap-scroll.test.mjs</code>. Zestaw: <strong>2540</strong>.</li>
+</ul>
+<h2 id="11980--2026-08-15">[1.198.0] — 2026-08-15</h2>
+<p><strong>Dodano — ponowne próby skanowania używają teraz wykładniczego wycofywania, jittera i respektują <code>Retry-After</code> od ogranicznika tempa.</strong></p>
+<h3 id="dodano-22">Dodano</h3>
+<ul>
+<li>Gdy tablica ofert na chwilę ogranicza tempo lub zwraca błąd (HTTP 429 / 5xx) w trakcie skanu, ponowna próba czeka teraz z <strong>wykładniczym wycofywaniem + jitterem</strong> zamiast stałego krótkiego opóźnienia — zajęta tablica nie jest młócona w tym samym rytmie, a równoległe próby nie zderzają się znów synchronicznie. <code>Retry-After</code> od tablicy jest <strong>respektowany</strong> (ale ograniczony, by wrogi <code>Retry-After: 86400</code> nie zablokował całego skanu). Błędy trwałe (404, odrzucone przekierowania) nadal zawodzą natychmiast — bez zmian.</li>
+</ul>
+<h3 id="uwagi-40">Uwagi</h3>
+<ul>
+<li>Nowe <code>parseRetryAfterMs()</code> i czysta <code>computeRetryDelayMs()</code> w <code>server/lib/http-json.mjs</code>; <code>fetchJson</code> przechwytuje teraz <code>.retryAfter</code> na odpowiedzi nie-ok, a <code>fetchJsonWithRetry</code> przyjmuje opcjonalny <code>maxDelayMs</code> (domyślnie 8000). <code>tests/http-json.test.mjs</code> (+9). Zestaw: <strong>2536</strong>.</li>
+</ul>
+<h2 id="11970--2026-08-14">[1.197.0] — 2026-08-14</h2>
+<p><strong>Dodano — śledź tablicę ofert funduszu Getro wyłącznie po jej <code>careers_url</code>; id kolekcji rozwiązuje się samo.</strong></p>
+<h3 id="dodano-23">Dodano</h3>
+<ul>
+<li>Śledzona tablica Getro (b2venture, Earlybird, Point Nine, …) nie potrzebuje już ręcznie wyszukanego liczbowego <code>getro_collection</code>. Podaj własny <code>careers_url</code> tablicy, a id <strong>rozwiąże się automatycznie</strong> z tej strony przy pierwszym skanowaniu — pojedynczy bezpieczny wobec SSRF GET czyta liczbowy <code>network.id</code> prosto z osadzonych danych strony. Jawny <code>getro_collection</code> nadal ma pierwszeństwo i całkowicie pomija pobieranie.</li>
+</ul>
+<h3 id="uwagi-41">Uwagi</h3>
+<ul>
+<li>Nowe <code>httpsCareersUrl()</code>, <code>extractCollectionId()</code> oraz asynchroniczny <code>resolveCollectionId()</code> w <code>server/lib/sources/getro.mjs</code>; strona tablicy jest pobierana przez <code>safeGet</code> (przypięty DNS, ograniczony rozmiar), a rozwiązany id nadal jest przypięty do hosta <code>api.getro.com</code> przez <code>assertGetroUrl</code>. Adapter dopasowuje teraz wpis <code>provider: getro</code> z <code>careers_url</code> https nawet bez id. <code>tests/sources-getro.test.mjs</code> (+8). Zestaw: <strong>2527</strong>.</li>
+</ul>
+<h2 id="11960--2026-08-14">[1.196.0] — 2026-08-14</h2>
+<p><strong>Naprawiono (bezpieczeństwo) — adapter Workday waliduje endpoint <code>api</code> po nazwie hosta, nie po podciągu.</strong></p>
+<h3 id="naprawiono-23">Naprawiono</h3>
+<ul>
+<li>Wartość <code>api:</code> Workday w <code>portals.yml</code> jest teraz akceptowana tylko, gdy jej <strong>nazwa hosta</strong> to <code>myworkdayjobs.com</code> (lub subdomena <code>.myworkdayjobs.com</code>). Stare sprawdzenie było dopasowaniem podciągu, więc dowolny URL, który jedynie zawierał ten ciąg — np. <code>https://example.com/?x=myworkdayjobs.com</code> — przechodził i mógł zostać użyty jako endpoint. Prawdziwe endpointy Workday bez zmian. (Zgłoszone przez CodeQL, #443.)</li>
+</ul>
+<h3 id="uwagi-42">Uwagi</h3>
+<ul>
+<li>Nowy <code>isWorkdayApi()</code> parsuje URL i sprawdza host (<code>server/lib/portals/adapters/workday.mjs</code>). <code>tests/workday-adapter-endpoint.test.mjs</code> (+1). Zestaw: <strong>2522</strong>.</li>
+</ul>
+<h2 id="11950--2026-08-14">[1.195.0] — 2026-08-14</h2>
+<p><strong>Wydajność (skaner) — wykrywanie repostów pozostaje szybkie przy dużych historiach skanów.</strong></p>
+<h3 id="wydajność">Wydajność</h3>
+<ul>
+<li>Wykrywanie duplikatów ofert nie degraduje się już do O(N²) na dużym <code>scan-history.tsv</code>. Grupowanie tytułów per firma było zagnieżdżoną pętlą płacącą pełny <code>roleFuzzyMatch</code> na każdą parę; teraz to indeks odwrócony — grupowanie wierszy po dokładnym tytule w jednym przebiegu, a potem dopasowanie rozmyte tylko między RÓŻNYMI kubełkami dzielącymi token dyskryminujący (niebazowy). <strong>Wyjście jest identyczne</strong> — te same klastry repostów — udowodnione testem różnicowym wobec starego algorytmu na 200+ losowych historiach.</li>
+</ul>
+<h3 id="uwagi-43">Uwagi</h3>
+<ul>
+<li><code>groupRowsByTitle</code> w <code>server/lib/detect-reposts.mjs</code> (wyeksportowane dla testu różnicowego). <code>tests/detect-reposts-grouping.test.mjs</code> (+2). Zestaw: <strong>2521</strong>.</li>
+</ul>
+<h2 id="11940--2026-08-14">[1.194.0] — 2026-08-14</h2>
+<p><strong>Naprawiono (skaner) — strony karier Workday z URL o jednym segmencie są teraz poprawnie skanowane.</strong></p>
+<h3 id="naprawiono-24">Naprawiono</h3>
+<ul>
+<li>Adapter Workday analizuje teraz URL-e karier, których ścieżka to jeden segment — np. <code>https://parsons.wd5.myworkdayjobs.com/Search</code>, <code>.../KBR_Careers</code>, <code>.../Careers</code>. Wcześniej witryna spadała do <code>External</code>, adapter trafiał w zły endpoint CXS, a sonda mogła wyglądać zdrowo, nic nie zwracając. Teraz bierze pierwszy niepusty segment ścieżki jako witrynę (odrzucając prefiks języka jak <code>en-US</code>); udokumentowany przypadek <code>/en-US/External</code> bez zmian. (Zgłoszone w #255.)</li>
+</ul>
+<h3 id="uwagi-44">Uwagi</h3>
+<ul>
+<li>Strukturalne parsowanie ścieżki w <code>server/lib/portals/adapters/workday.mjs</code>. <code>tests/workday-adapter-endpoint.test.mjs</code> (+7). Zestaw: <strong>2519</strong>.</li>
+</ul>
+<h2 id="11930--2026-08-14">[1.193.0] — 2026-08-14</h2>
+<p><strong>Dodano (statystyki) — zakładka „Cisza po rozmowie”, która pokazuje rozmowy warte przypomnienia.</strong></p>
+<h3 id="dodano-24">Dodano</h3>
+<ul>
+<li>Zakładka <strong>Cisza po rozmowie</strong> w <code>#/stats</code>: rozmowy, które ucichły po oknie grzecznościowym (domyślnie 30 dni), łącząc aktywne rozmowy i tracker — z tym, jak długo każda milczy, datą ostatniej rozmowy i powodem. Łagodna lista przypomnień/domknięć; tylko sugestie, nigdy twierdzenie o odmowie. Bez tokenów.</li>
+</ul>
+<h3 id="uwagi-45">Uwagi</h3>
+<ul>
+<li>Nowa trasa <code>GET /api/stats/rejection-latency</code> (fail-soft <code>{available:false}</code>). <code>tests/stats-rejection-latency-route.test.mjs</code> (+2). +10 kluczy i18n ×17; help-hint <code>#/stats</code> z 7→8 zakładek. Zestaw: <strong>2510</strong>.</li>
+</ul>
+<h2 id="11920--2026-08-14">[1.192.0] — 2026-08-14</h2>
+<p><strong>Dodano (cv-studio) — zabezpieczenie „Sprawdź fakty w swoim CV”, które wychwytuje liczby, których nigdy nie miałeś.</strong></p>
+<h3 id="dodano-25">Dodano</h3>
+<ul>
+<li>Karta <strong>Sprawdź fakty w swoim CV</strong> w <code>#/cv-studio</code>: wklej dopasowane CV lub list i sprawdź każdą metrykę i fakt względem prawdziwego CV, profilu i two-pagera. Otrzymujesz werdykt <strong>pass / warn / block</strong> plus dokładne wymyślone metryki, niepoparte fakty oraz zabronione / ostrzegawcze frazy. Bez LLM; nic nie jest zapisywane.</li>
+</ul>
+<h3 id="uwagi-46">Uwagi</h3>
+<ul>
+<li>Nowa trasa <code>POST /api/cv-studio/verify-facts</code>: zapisuje tekst do jednorazowego pliku tymczasowego i uruchamia <code>verify-cv-facts.mjs</code>, ufając werdyktowi JSON, mimo że skrypt kończy się kodem 1 przy block. <code>tests/cv-studio-verify-facts-route.test.mjs</code> (+4). +15 kluczy i18n ×17. Zestaw: <strong>2508</strong>.</li>
+</ul>
+<h2 id="11910--2026-08-14">[1.191.0] — 2026-08-14</h2>
+<p><strong>Dodano (statystyki) — zakładka „Czego się dalej uczyć” porządkująca umiejętności do nauki.</strong></p>
+<h3 id="dodano-26">Dodano</h3>
+<ul>
+<li>Zakładka <strong>Czego się dalej uczyć</strong> w <code>#/stats</code>: zestawienie z całego trackera — brakujące umiejętności, które najczęściej topiły niskie dopasowanie, ważone (przez 5−wynik dopasowania w każdym raporcie) i w poziomach <strong>Critical / High / Medium</strong> — plus te już pokryte przez Twoje CV/profil. Tylko do odczytu, tylko sugestie, bez tokenów.</li>
+</ul>
+<h3 id="uwagi-47">Uwagi</h3>
+<ul>
+<li>Nowa trasa <code>GET /api/stats/upskill</code> (pole <code>{ error }</code> przy zbyt małej ilości danych; fail-soft <code>{available:false}</code>). <code>tests/stats-upskill-route.test.mjs</code> (+3). +15 kluczy i18n ×17. Zestaw: <strong>2504</strong>.</li>
+</ul>
+<h2 id="11900--2026-08-14">[1.190.0] — 2026-08-14</h2>
+<p><strong>Dodano (tracker) — panel „Historia firmy”, który pokazuje, które firmy naprawdę Ci odpowiadają.</strong></p>
+<h3 id="dodano-27">Dodano</h3>
+<ul>
+<li>Karta <strong>Historia firmy</strong> na <code>#/tracker</code>: wybierz firmę i zobacz dowody tylko do odczytu — jak bardzo Ci odpowiadała (<strong>milczy wobec Ciebie</strong> / <strong>mieszane</strong> / <strong>odpowiedziała wcześniej</strong>) i czy to samo stanowisko jest <strong>publikowane ponownie</strong> — łącząc tracker, follow-upy i historię skanów. Bez tokenów; skaner nie jest wywoływany.</li>
+</ul>
+<h3 id="uwagi-48">Uwagi</h3>
+<ul>
+<li>Nowa trasa <code>GET /api/stats/company-history[?company=]</code> (fail-soft <code>{available:false}</code>). <code>tests/stats-company-history-route.test.mjs</code> (+3). +18 kluczy i18n ×17. Zestaw: <strong>2501</strong>.</li>
+</ul>
+<h2 id="11890--2026-08-14">[1.189.0] — 2026-08-14</h2>
+<p><strong>Naprawiono (skaner) — poziomy stażu zapisane cyframi rzymskimi liczą się teraz także w tytułach niełacińskich.</strong></p>
+<h3 id="naprawiono-25">Naprawiono</h3>
+<ul>
+<li>Klasyfikator poziomu za <code>skip_tiers</code> czyta teraz przyrostek poziomu cyframi rzymskimi (I / II / III / IV / V) po słowie stanowiska w <strong>dowolnym piśmie</strong> — „Инженер III”, „エンジニア I”, „Ingénieur IV” — nie tylko po słowach ASCII. Wcześniej cyfra poziomu po słowie niełacińskim była ignorowana, a oferta spadała do <strong>mid</strong>, więc <code>skip_tiers: [senior]</code> lub <code>[entry]</code> je pomijał.</li>
+</ul>
+<h3 id="uwagi-49">Uwagi</h3>
+<ul>
+<li>Niezależny od pisma lookbehind w <code>server/lib/classify-tier.mjs</code>; usunięto martwy zdublowany matcher <code>Sr.</code>. <code>tests/classify-tier.test.mjs</code> (+1). Zestaw: <strong>2498</strong>.</li>
+</ul>
+<h2 id="11880--2026-08-14">[1.188.0] — 2026-08-14</h2>
+<p><strong>Naprawiono (UI) — główne przyciski akcji nie przylegają już do podtytułu strony.</strong></p>
+<h3 id="naprawiono-26">Naprawiono</h3>
+<ul>
+<li>Wiersz głównej akcji / sterowania na stronach <strong>Tygodniowy przegląd rozmów</strong>, <strong>Finansowane firmy</strong>, <strong>Portale</strong>, <strong>Plan kariery</strong> i <strong>Orientacja zawodowa</strong> ma teraz odpowiedni górny margines, więc przycisk oddycha pod podtytułem zamiast się o niego opierać.</li>
+</ul>
+<h3 id="uwagi-50">Uwagi</h3>
+<ul>
+<li>Zabezpieczenie regresji <code>tests/lead-row-top-margin.test.mjs</code> (+5). Zestaw: <strong>2497</strong>.</li>
+</ul>
+<h2 id="11870--2026-08-14">[1.187.0] — 2026-08-14</h2>
+<p><strong>Poprawiono (skaner) — ustawienie <code>skip_tiers</code> znów działa: oferty, które kazałeś pominąć według stażu, są odrzucane.</strong></p>
+<h3 id="poprawiono">Poprawiono</h3>
+<ul>
+<li>Lista <code>skip_tiers:</code> w <code>portals.yml</code> (np. <code>skip_tiers: [intern, entry]</code>) jest teraz uwzględniana przez skan. Tytuł każdej oferty jest klasyfikowany do poziomu (intern / entry / mid / senior) i odrzucany, jeśli jego poziom jest na liście. Wcześniej skan stosował filtry tytułu / lokalizacji / treści / zaufania, ale bez filtra poziomu, więc <code>skip_tiers</code> był po cichu ignorowany. Tytuły bez słowa poziomu trafiają do <strong>mid</strong> (więc <code>skip_tiers: [mid]</code> odrzuca też większość zwykłych ofert), a klasyfikator czyta słowo poziomu NAJBARDZIEJ NA LEWO.</li>
+</ul>
+<h3 id="uwagi-51">Uwagi</h3>
+<ul>
+<li>Nowy czysty moduł <code>server/lib/classify-tier.mjs</code> (<code>classifyTier</code> + <code>buildTierFilter</code>), podłączony do łańcuchów filtrów skanerów EN i RU. <code>tests/classify-tier.test.mjs</code> (+7). Zestaw: <strong>2492</strong>.</li>
+</ul>
+<h2 id="11860--2026-08-14">[1.186.0] — 2026-08-14</h2>
+<p><strong>Dodano (CV Studio) — panel „Luka kompetencji”: które z wymaganych umiejętności oferty twoje CV wymienia, sugeruje lub których brakuje.</strong></p>
+<h3 id="dodano-28">Dodano</h3>
+<ul>
+<li>Nowy panel <strong>Luka kompetencji</strong> w <strong>CV Studio</strong>. Wybierz zapisany opis stanowiska, a on posortuje każdą wymaganą umiejętność na <strong>wymienioną w CV</strong>, <strong>sugerowaną w CV</strong> lub <strong>brakującą</strong> — porównanie słów bez LLM, nic nie jest zapisywane. Gdy oferta nie miała wyraźnej sekcji wymagań, pojawia się notka o niskiej pewności.</li>
+</ul>
+<h3 id="uwagi-52">Uwagi</h3>
+<ul>
+<li>Nowy <code>GET /api/jds/:name/skill-gap</code> (nazwa oferty jest sanityzowana i potwierdzana pod <code>jds/</code>, zanim stanie się argumentem; miękki fallback do <code>{available:false}</code> bez skryptu). +13 kluczy i18n ×17. Testy: <code>tests/jds-skill-gap-route.test.mjs</code> (+4, w tym odrzucenie path-traversal). Zestaw: <strong>2485</strong>.</li>
+</ul>
+<h2 id="11850--2026-08-14">[1.185.0] — 2026-08-14</h2>
+<p><strong>Dodano (statystyki) — zakładka „Lejek i tempo”: jak twój lejek wypada na tle rynku i jak szybko przechodzisz między etapami.</strong></p>
+<h3 id="dodano-29">Dodano</h3>
+<ul>
+<li>Nowa zakładka <strong>Lejek i tempo</strong> w <strong>Statystykach</strong> pokazuje twoje wskaźniki <strong>odpowiedzi</strong> i <strong>rozmów</strong> obok rynkowych zakresów odniesienia (z zastrzeżeniami o małej próbie i błędzie selekcji), <strong>listę oczekujących</strong> aplikacji w toku poza typowym oknem pierwszej odpowiedzi oraz <strong>mediana dni na etap</strong> (Zaaplikowano → Odpowiedź → Rozmowa → Oferta) — wolne wiersze są cenzurowane prawostronnie, by nie zaburzały median. Tylko do odczytu i bez tokenów; czyta wyłącznie twój tracker.</li>
+</ul>
+<h3 id="uwagi-53">Uwagi</h3>
+<ul>
+<li>Nowy <code>GET /api/stats/funnel</code> (miękki fallback do <code>{available:false}</code> bez skryptu). +18 kluczy i18n ×17. Testy: <code>tests/stats-funnel-route.test.mjs</code> (+2). Zestaw: <strong>2481</strong>.</li>
+</ul>
+<h2 id="11840--2026-08-14">[1.184.0] — 2026-08-14</h2>
+<p><strong>Poprawiono (UI) — kafelki szybkich akcji na Pulpicie układają się teraz w równą siatkę.</strong></p>
+<h3 id="poprawiono-1">Poprawiono</h3>
+<ul>
+<li>Na Pulpicie (Centrum dowodzenia) grupa 3 kafelków renderowała się szerzej niż grupa 4, przez co sekcje miały nierówną prawą krawędź. Każda grupa używa teraz kolumn o równej szerokości (4 na szerokim ekranie, schodząc do 3 / 2 / 1 przy zwężaniu okna), więc wszystkie kafelki są tej samej wielkości, a ich prawe krawędzie się wyrównują.</li>
+</ul>
+<h3 id="uwagi-54">Uwagi</h3>
+<ul>
+<li>Tylko CSS (<code>.qa-grid</code>: stałe <code>repeat(N, minmax(0,1fr))</code> zamiast <code>auto-fill</code>). Chronione przez <code>tests/dashboard-grid-align.test.mjs</code> (+2). Zestaw: <strong>2479</strong>.</li>
+</ul>
+<h2 id="11830--2026-08-14">[1.183.0] — 2026-08-14</h2>
+<p><strong>Dodano (skaner) — sprytniejsze wykrywanie duplikatów: ta sama oferta ponownie wystawiona z linkiem śledzącym nie pojawia się już dwa razy.</strong></p>
+<h3 id="dodano-30">Dodano</h3>
+<ul>
+<li>Skaner rozpoznaje teraz ofertę po <strong>kanonicznym kluczu URL</strong>, więc ta sama oferta ponownie wystawiona z parametrem śledzącym (<code>?utm_…</code>, <code>gclid</code>, …), przez <code>http</code> vs <code>https</code>, albo z końcowym ukośnikiem / <code>#fragmentem</code> jest traktowana jako jedna oferta — bez zduplikowanego wiersza w wynikach czy pipeline i bez zmarnowanej oceny już widzianej oferty. Naprawdę różne oferty (zachowany funkcjonalny id jak <code>gh_jid</code>) nadal liczą się osobno.</li>
+</ul>
+<h3 id="uwagi-55">Uwagi</h3>
+<ul>
+<li>Nowy <code>server/lib/url-key.mjs</code>, podłączony do deduplikacji obu skanerów i zapisu pipeline. Celowo słabo normalizuje — nigdy nie łączy dwóch różnych ofert. Testy: <code>tests/url-key.test.mjs</code> (+5), <code>tests/parsers.test.mjs</code> (+1). Zestaw: <strong>2477</strong> (+6).</li>
+</ul>
+<h2 id="11820--2026-08-14">[1.182.0] — 2026-08-14</h2>
+<p><strong>Poprawiono (skaner) — przedziały wynagrodzeń wyglądają teraz tak samo w każdym języku.</strong></p>
+<h3 id="poprawiono-2">Poprawiono</h3>
+<ul>
+<li>Kwoty wynagrodzeń w wierszach skanu i śledzenia używają neutralnych symboli <strong>≥</strong> i <strong>≤</strong> (np. <code>≥ 120000 EUR</code>, <code>≤ 90000</code>) zamiast angielskich słów „from” / „up to”, które przenikały nieprzetłumaczone do nieangielskich interfejsów. Dotyczy każdej tablicy z jednostronnym przedziałem (Getro, Remotli, Manfred, Agentic Jobs, JustJoin, Jobicy); przedziały dwustronne (<code>100000–150000 USD</code>) już były neutralne.</li>
+</ul>
+<h3 id="uwagi-56">Uwagi</h3>
+<ul>
+<li>Tylko wyświetlanie — filtr wynagrodzeń klienta parsuje liczby niezależnie od prefiksu, więc filtrowanie się nie zmienia. Zestaw: <strong>2471</strong>.</li>
+</ul>
+<h2 id="11810--2026-08-14">[1.181.0] — 2026-08-14</h2>
+<p><strong>Dodano (skaner) — tablice Getro pokazują teraz wynagrodzenie, wszystkie lokalizacje i oferty zdalne.</strong></p>
+<h3 id="dodano-31">Dodano</h3>
+<ul>
+<li>Skaner <strong>Getro</strong> (tablice sieci talentów funduszy) pokazuje teraz <strong>wynagrodzenie</strong> przy każdej ofercie (roczny przedział + waluta), wypisuje <strong>wszystkie</strong> lokalizacje zamiast tylko pierwszej i oznacza oferty <strong>zdalne</strong>. Oferta Getro w skanie i śledzeniu ma teraz te same dane o wynagrodzeniu i lokalizacji co pozostałe tablice.</li>
+</ul>
+<h3 id="uwagi-57">Uwagi</h3>
+<ul>
+<li>Tylko skaner; bez nowej zależności, bez zmian tras / CSP / SSRF. Testy: <code>tests/sources-getro.test.mjs</code> (+5). Zestaw: <strong>2470</strong> (+5).</li>
+</ul>
+<h2 id="11800--2026-08-14">[1.180.0] — 2026-08-14</h2>
+<p><strong>Poprawiono (ŚREDNIE, raporty) — lista <code>#/reports</code> jest teraz tabelą, a odzyskano prawdziwy wynik, który ukrywał symbol zastępczy Machine Summary.</strong></p>
+<h3 id="poprawiono-3">Poprawiono</h3>
+<ul>
+<li><strong>Lista <code>#/reports</code> to tabela (Raport · Data · Wiarygodność · Wynik), a nie siatka 4 kart.</strong> Długi chip „Nie wykryto wyniku” ściskał kolumnę tytułu niemal do zera, a <code>overflow-wrap: anywhere</code> w tytule karty łamał nazwę raportu po jednym znaku. Teraz każde pole ma własną kolumnę, komórka nazwy zawija się po słowach, a na wąskim ekranie tabela przewija się w poziomie (nowy kontener <code>.reports-scroll</code>). Nowy klucz i18n <code>rep.colReport</code> ×17.</li>
+<li><strong>Prawdziwy wynik w treści (<code>**Итоговый балл:** 1.8 / 5</code>) nie jest już ukrywany przez symbol zastępczy Machine Summary (<code>score: —</code>).</strong> Gdy blok <code>## Machine Summary</code> zawierał wynik nieliczbowy lub spoza zakresu, zajmował miejsce sparsowanego wyniku i blokował rezerwowe parsowanie formy-wartości w pogrubieniu, więc raport pokazywał „Nie wykryto wyniku” mimo prawdziwego <code>X / 5</code> w treści. <code>parseReportHeader</code> odzyskuje teraz formę-wartość z treści, gdy nie pozostał żaden użyteczny numer (krok 4.5).</li>
+</ul>
+<h3 id="uwagi-58">Uwagi</h3>
+<ul>
+<li>Tylko klient + parser; bez zmian tras / CSP / SSRF / zapisu do rodzica. Testy: <code>tests/reports-table.test.mjs</code> (+5), <code>tests/report-header-locale.test.mjs</code> (+2). Zestaw: <strong>2465</strong> (+7).</li>
+</ul>
+<h2 id="11790--2026-08-13">[1.179.0] — 2026-08-13</h2>
+<p><strong>Zmieniono (LOW, skaner) — 20 zduplikowanych dekoderów encji HTML scalono w jeden wspólny moduł (kontynuacja parytetu, zamyka worklist).</strong></p>
+<h3 id="zmieniono-3">Zmieniono</h3>
+<ul>
+<li>20 źródeł skanowania miało własne <code>decodeEntities</code>/<code>decodeXmlEntities</code> (+ pomocnik <code>fromCodePoint</code>) — kopie, które się rozjechały (trzy mogły zgłosić <code>RangeError</code>, naprawione w v1.172.0; inne dopuszczały NUL/C0 lub błędnie parsowały <code>&amp;#1a2;</code>). Teraz wszystkie przechodzą przez jeden <code>server/lib/html-entities.mjs</code> (dekoder zgodny z XML 1.0 Char), usuwając ~237 linii duplikacji. 8 źródeł typu RSS zyskało dekodowanie <code>&amp;nbsp;</code> (wcześniej obsługiwały tylko 5 encji); celowe podwójne dekodowanie cryptocurrencyjobs zachowano przez alias. <code>hh</code> zachowuje własny dekoder (obsługuje <code>&amp;mdash;</code>/<code>&amp;ndash;</code>, poza wspólną szóstką). Nowy test-strażnik zawodzi, jeśli jakieś źródło znów utworzy lokalny dekoder.</li>
+</ul>
+<h3 id="uwagi-59">Uwagi</h3>
+<ul>
+<li>Refaktoryzacja zachowująca zachowanie; bez zmian tras / CSP / SSRF / zapisu do rodzica. Testy: <code>tests/decoder-consolidation.test.mjs</code> (+2). Zestaw: <strong>2458</strong> (+2).</li>
+</ul>
+<h2 id="11780--2026-08-13">[1.178.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (LOW, parytet z rodzicem) — dwie przestarzałe stałe dopasowano do rodzica (PARENT-SYNC GAP #4 + #5).</strong></p>
+<h3 id="naprawiono-27">Naprawiono</h3>
+<ul>
+<li><strong>User-Agent przeglądarki (GAP #4)</strong> — <code>BROWSER_LIKE_USER_AGENT</code> (wysyłany przez workable/workday/oraclecloud/a16z/eightfold do przejścia bramek WAF/bot) podniesiony z Chrome 131 do <strong>151</strong>, zgodnie z <code>user-agent.mjs</code> rodzica; stara wersja jest częściej blokowana. Chroniony testem <code>Chrome major ≥ 151</code>.</li>
+<li><strong>FALLBACK stanów trackera (GAP #5)</strong> — ostateczny <code>FALLBACK</code> w <code>states.mjs</code> (używany tylko gdy żywy <code>templates/states.yml</code> jest nieczytelny — świeży klon / izolowany katalog CI) zyskał tureckie aliasy stanów rodzica (#2615): değerlendirildi, başvuruldu, yanıt verildi, mülakat, teklif, reddedildi, iptal edildi, uygun değil, kabul edildi/işe alındı. W produkcji żywy plik już je dostarczał.</li>
+</ul>
+<h3 id="uwagi-60">Uwagi</h3>
+<ul>
+<li>Tylko dwie stałe; bez zmian tras / CSP / SSRF / zapisu do rodzica. Testy: <code>tests/http-json.test.mjs</code> (+1) + <code>tests/states.test.mjs</code> (+1). Zestaw: <strong>2456</strong> (+2).</li>
+</ul>
+<h2 id="11770--2026-08-13">[1.177.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (MEDIUM, skaner) — csod (Cornerstone) zwracał 0 ofert u najemców chroniących API wyszukiwania ciasteczkami sesji (parent #2769, PARENT-SYNC GAP #1).</strong></p>
+<h3 id="naprawiono-28">Naprawiono</h3>
+<ul>
+<li>Niektórzy najemcy Cornerstone ustawiają ciasteczka sesji na stronie startowej witryny kariery i odpowiadają <code>401 CSOD Unauthorized</code> na API wyszukiwania, o ile te ciasteczka nie wrócą razem z anonimowym tokenem bearer. <code>sources/csod.mjs</code> czyta teraz bootstrap przez nowego helpera <code>fetchResponse</code>, buduje nagłówek <code>Cookie</code> z wartości <code>Set-Cookie</code> (<code>cookieHeaderFrom</code> — tylko name=value, semantyka jar) i odtwarza go w POST wyszukiwania. Tylko to samo pochodzenie (przypięty host + <code>redirect:'error'</code>), więc ciasteczka sesji nigdy nie trafią do strony trzeciej; najemca bez ciasteczek działa jak wcześniej.</li>
+</ul>
+<h3 id="uwagi-61">Uwagi</h3>
+<ul>
+<li>Nowy <code>server/lib/http-json.mjs::fetchResponse</code> (dodatkowy; istniejące źródła bez zmian). Bez zmian tras / CSP / SSRF / zapisu do rodzica. Testy: <code>tests/sources-parity-v1118a.test.mjs</code> (+1). Zestaw: <strong>2454</strong> (+1).</li>
+</ul>
+<h2 id="11760--2026-08-13">[1.176.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (MEDIUM, raporty) — wynik pod pogrubioną etykietą, której nie ma w tabeli RU, wciąż pokazywał “Score not detected” (FIND-5).</strong></p>
+<h3 id="naprawiono-29">Naprawiono</h3>
+<ul>
+<li>Dwa raporty RU zapisywały wynik jako <code>**Итоговый балл:** 1.8 / 5</code> / <code>**Скор:** 1.8 / 5</code> — pogrubione etykiety, których <code>REPORT_LABELS.ru</code> nie wylicza (zna tylko „Оценка”/„Балл”), więc wynik nie był parsowany. Zamiast rozbudowywać listę synonimów, <code>parseReportHeader</code> sięga teraz po <strong>formę wartości</strong>: ułamek według rubryki /5 pod DOWOLNĄ pogrubioną etykietą. Jest niezależny od języka, odporny na nagłówek (brak <code>**</code>, brak wartości <code>/5</code>) i odrzuca datę taką jak <code>5/5/2026</code> (negatywny lookahead na mianowniku).</li>
+</ul>
+<h3 id="uwagi-62">Uwagi</h3>
+<ul>
+<li>Tylko parser serwera; bez zmian tras / CSP / SSRF / zapisu do rodzica. Testy: <code>tests/report-header-locale.test.mjs</code> (+2). Zestaw: <strong>2453</strong> (+2).</li>
+</ul>
+<h2 id="11750--2026-08-13">[1.175.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (LOW, utwardzanie) — strażnik regresji dla opisu SEO z FIND-3 + odporny na nulle strip wiarygodności (kontynuacja AI-review).</strong></p>
+<h3 id="naprawiono-30">Naprawiono</h3>
+<ul>
+<li><strong>Strażnik parytetu opisu SEO</strong> — poprawka v1.174.0, która zamieniła zakodowane na sztywno “~55” w <code>meta.desc</code> każdego języka na placeholder <code>{adapters}</code> z rejestru, nie miała testu i mogła po cichu się cofnąć przy następnej edycji locale. Nowy, izolowany od CI <code>tests/site-meta-desc-parity.test.mjs</code> zawodzi, jeśli którykolwiek z 17 <code>site/src/i18n/*.json</code> utraci placeholder lub ponownie zakoduje liczbę, albo jeśli <code>Landing.astro</code> przestanie go wstawiać do trzech meta-opisów.</li>
+<li><strong>Odporny na nulle strip wiarygodności</strong> — <code>stripEmphasis</code> zwraca <code>''</code> dla wejścia nullish zamiast napisu “undefined” (pola są inicjalizowane jako napis, więc to obrona w głąb).</li>
+</ul>
+<h3 id="uwagi-63">Uwagi</h3>
+<ul>
+<li>Test + jednoliniowy strażnik w parserze; bez zmian tras / CSP / SSRF / zapisu do rodzica. Testy: <code>tests/site-meta-desc-parity.test.mjs</code> (+3). Zestaw: <strong>2451</strong> (+3).</li>
+</ul>
+<h2 id="11740--2026-08-13">[1.174.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (HIGH, raporty) — zlokalizowane raporty pokazywały „Score not detected”; opis SEO był nieaktualny.</strong></p>
+<h3 id="naprawiono-31">Naprawiono</h3>
+<ul>
+<li><strong>Parsowanie oceny (FIND-1)</strong> — raport nieanglojęzyczny, którego H1 zawiera słowo etykiety oceny (<code># Оценка вакансии: &lt;tytuł&gt;</code>), nie myli już tego tytułu z oceną. <code>parseReportHeader</code> kotwiczy teraz na zlokalizowanej <strong>pogrubionej</strong> etykiecie (<code>**Оценка:** 1.5 / 5</code>), pomija wiersze nagłówków i wymaga, by etykieta sąsiadowała z dwukropkiem — więc raporty RU pokazujące „Score not detected” wyświetlają prawdziwą ocenę.</li>
+<li><strong>Odznaka wiarygodności (FIND-2)</strong> — z wartości usuwane jest wyróżnienie Markdown, więc odznaka pokazuje „High Confidence”, a nie „** High Confidence”.</li>
+<li><strong>Przepełnienie oceny</strong> — wiersz oceny z doczepionym tekstem statusu („1.8, Status: Evaluated, …“) jest skracany do samej oceny; <code>.score-pill</code> zyskuje limit bez zawijania/overflow, a kolumna tytułu może się kurczyć, więc kolorowa odznaka nigdy nie wychodzi poza kartę.</li>
+<li><strong>Opis SEO (FIND-3)</strong> — opisy meta / OG / Twitter cvstart.org (wszystkie 17 języków) miały na sztywno „Scan ~55 job boards”, podczas gdy treść liczyła realny rejestr („~75”). Opis wstawia teraz liczbę z rejestru, więc już się nie rozjedzie.</li>
+</ul>
+<h3 id="uwagi-64">Uwagi</h3>
+<ul>
+<li>Parser serwera + render/CSS klienta + i18n witryny; bez zmian tras / CSP / SSRF / zapisu do rodzica. Testy: <code>tests/report-header-locale.test.mjs</code> (+4). Zestaw: <strong>2448</strong> (+4).</li>
+</ul>
+<h2 id="11730--2026-08-13">[1.173.0] — 2026-08-13</h2>
+<p><strong>Dodano (LOW, konfiguracja) — Hermes dołącza do wykrywanej listy CLI AI (parytet z career-ops).</strong></p>
+<h3 id="dodano-32">Dodano</h3>
+<ul>
+<li>Karta <code>#/config</code> → „Narzędzia CLI AI” wykrywa teraz <strong>Hermes</strong> (Nous Research), nowo obsługiwane środowisko agenta projektu nadrzędnego (plik <code>hermes</code>). Stała lista dozwolonych w <code>server/lib/routes/cli-detect.mjs</code> rośnie z 10 do 11 narzędzi; wykrywanie pozostaje skanowaniem PATH tylko do odczytu (żaden plik binarny nie jest uruchamiany).</li>
+</ul>
+<h3 id="uwagi-65">Uwagi</h3>
+<ul>
+<li>Bez zmian i18n / tras / CSP / SSRF / zapisu do rodzica; lista jest stała, nigdy nie jest wejściem. Zestaw: <strong>2444</strong> (kanarek cli-detect zaktualizowany 10 → 11).</li>
+</ul>
+<h2 id="11720--2026-08-13">[1.172.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (MEDIUM, skaner) — zniekształcona encja HTML mogła zawiesić źródło skanowania (parytet z career-ops #2150).</strong></p>
+<h3 id="naprawiono-32">Naprawiono</h3>
+<ul>
+<li>Źródła <code>oraclecloud</code>, <code>gem</code> i <code>dassault</code> dekodowały numeryczne encje HTML ze słabym sprawdzeniem <code>Number.isFinite</code> przed <code>String.fromCodePoint</code> — odwołanie powyżej <code>0x10FFFF</code> (np. <code>&amp;#99999999;</code> ze zniekształconego lub złośliwego kanału) zgłaszało nieprzechwycony <code>RangeError</code> i przerywało całe parsowanie tego źródła. Wspólny moduł <code>server/lib/html-entities.mjs</code> (odzwierciedlający <code>_html-entities.mjs</code> projektu nadrzędnego) ogranicza teraz odwołania numeryczne do zbioru Char XML 1.0 §2.2, więc <code>String.fromCodePoint</code> nigdy nie zgłosi wyjątku, i osobno dopasowuje szesnastkowe i dziesiętne, dzięki czemu <code>&amp;#1a2;</code> nie jest już błędnie parsowane. Trzy źródła go importują.</li>
+</ul>
+<h3 id="uwagi-66">Uwagi</h3>
+<ul>
+<li>Bez zmian dla poprawnych kanałów; bez zmian JS / i18n / tras / CSP / SSRF / zapisu do rodzica. Konsolidacja pozostałych ~20 kopii dekodera w źródłach jest śledzona w <code>qa/PARENT-SYNC-WORKLIST-v1.26.0.md</code>.</li>
+<li>Testy: <code>tests/html-entities.test.mjs</code> (+7). Zestaw: <strong>2444</strong> (+7).</li>
+</ul>
+<h2 id="11710--2026-08-13">[1.171.0] — 2026-08-13</h2>
+<p><strong>Zmieniono (NISKIE, design-system) — tokeny skali typograficznej + warstwy z-index (D-4, pierwszy krok).</strong> Rozmiary i nakładanie były literałami per komponent.</p>
+<h3 id="zmieniono-4">Zmieniono</h3>
+<ul>
+<li><strong>Warstwy z-index</strong> — wprowadzono tokeny <code>--z-*</code> (<code>--z-topbar</code> … <code>--z-skiplink</code>) i <strong>zmigrowano każdy literał z-index</strong>. Wartości zachowane, nakładanie identyczne; nowy kanarek zakazuje nowych magicznych liczb.</li>
+<li><strong>Skala typograficzna</strong> — rampa <code>--font-size-*</code> (<code>xs 11</code> … <code>2xl 28</code>, base = Inter 15px); zmigrowano główne rozmiary (bez zmian wizualnych). Wartości spoza rampy migrują stopniowo (<code>docs/UX-ROADMAP.md</code>).</li>
+</ul>
+<h3 id="uwagi-67">Uwagi</h3>
+<ul>
+<li>Tylko token CSS; bez zmian zachowania/JS/i18n/trasy/CSP/SSRF/zapisu. Bez zmian pikseli. <code>tests/design-tokens-scale.test.mjs</code> (+3). Zestaw: <strong>2437</strong> (+3).</li>
+</ul>
+<h2 id="11700--2026-08-13">[1.170.0] — 2026-08-13</h2>
+<p><strong>Dodano (NISKIE) — uczciwe wskazówki ETA przy długich generacjach AI (P4-ETA).</strong> Ciężkie generacje (plan kariery ~40 s, orientacja / rynek / networking ~30 s, two-pager ~20 s) pokazywały tylko „Generowanie…” bez informacji o czasie.</p>
+<h3 id="dodano-33">Dodano</h3>
+<ul>
+<li>Obok każdego przycisku długiej generacji pojawia się teraz wyciszona wskazówka <strong><code>⏱ ~Ns</code></strong> (jak ETA na <code>#/auto</code>). Wspólny styl <code>.eta-hint</code> + dwa ogólne klucze (<code>common.eta</code> <code>~{n}s</code>, <code>common.etaTitle</code>).</li>
+</ul>
+<h3 id="uwagi-68">Uwagi</h3>
+<ul>
+<li>Tylko klient; bez zmian trasy/CSP/SSRF/zapisu. +2 klucze i18n ×17 (migawka 1219 → 1221). <code>tests/generation-eta-hint.test.mjs</code> (+2). Zestaw: <strong>2434</strong> (+2).</li>
+</ul>
+<h2 id="11690--2026-08-13">[1.169.0] — 2026-08-13</h2>
+<p><strong>Dodano (NISKIE) — podgląd PDF w przeglądarce (D-5).</strong> <code>GET /api/output/pdfs/:name</code> wymuszał <code>Content-Disposition: attachment</code>, więc nawet przycisk „Otwórz” na <code>#/cv</code> pobierał zamiast wyświetlać.</p>
+<h3 id="dodano-34">Dodano</h3>
+<ul>
+<li><strong><code>?inline=1</code></strong> serwuje TEN SAM zweryfikowany plik z <code>Content-Disposition: inline</code>, do <strong>👁 Podglądu</strong> w nowej karcie; domyślnie nadal pobieranie. Bez nowej trasy; te same zabezpieczenia nazwy.</li>
+<li>Pierwszy przycisk listy PDF na <code>#/cv</code> to teraz <strong>👁 Podgląd</strong> obok <strong>⬇ Pobierz</strong>. <code>cv.openPdf</code> „Otwórz” → „Podgląd” ×17.</li>
+</ul>
+<h3 id="uwagi-69">Uwagi</h3>
+<ul>
+<li>Bez zmian CSP/SSRF — ten sam <code>sanitizePathName</code>. Jeden istniejący klucz i18n przeredagowany ×17 (migawka 1219). <code>tests/output-pdfs.test.mjs</code> (+3). Zestaw: <strong>2432</strong> (+3).</li>
+</ul>
+<h2 id="11680--2026-08-13">[1.168.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (NISKIE, a11y) — wiersze pól wyboru spełniają teraz minimum 24×24 WCAG 2.5.8 (D-2).</strong> Etykiety pól wyboru/radio na <code>#/scan</code>, <code>#/config</code>, <code>#/evaluate</code> i <code>#/cv-studio</code> mieściły się w paśmie ~22 px.</p>
+<h3 id="naprawiono-33">Naprawiono</h3>
+<ul>
+<li>Ograniczona reguła <code>label:has(&gt; input[type="checkbox"/"radio"]) { min-height: 24px }</code> gwarantuje pasmo ≥24 px. Tylko <code>min-height</code> — etykiety są już flex, nic się nie przesuwa; <code>.apply-checklist</code> (32 px) już był zgodny.</li>
+</ul>
+<h3 id="uwagi-70">Uwagi</h3>
+<ul>
+<li>Tylko CSS; bez zmian zachowania/JS/i18n/trasy/CSP/SSRF/zapisu. <code>tests/checkbox-target-size.test.mjs</code> (+1). Zestaw: <strong>2429</strong> (+1).</li>
+</ul>
+<h2 id="11670--2026-08-13">[1.167.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (NISKIE, design-system) — powierzchnie wypukłe oddzielają się teraz od linii (D-3).</strong> Tokeny <code>--panel-2</code> / <code>--surface-elev1</code> rozwiązywały się do <code>--slate</code>, tej samej wartości co linie <code>--line</code> / <code>--border</code>, bez separacji wizualnej.</p>
+<h3 id="naprawiono-34">Naprawiono</h3>
+<ul>
+<li>Dedykowany, świadomy motywu token <strong><code>--elev</code></strong> (<code>#eef1f6</code> jasny / <code>#1e232e</code> ciemny, różny od <code>--slate</code> w obu motywach) stoi teraz za powierzchniami wypukłymi; linie pozostają na <code>--slate</code>. Pozostałe ustalenia (D-2, D-4, D-5, P4-ETA) w backlogu <code>docs/UX-ROADMAP.md</code>.</li>
+</ul>
+<h3 id="uwagi-71">Uwagi</h3>
+<ul>
+<li>Tylko token CSS; bez zmian zachowania/JS/i18n/trasy/CSP/SSRF/zapisu. <code>tests/elevation-token.test.mjs</code> (+2). Zestaw: <strong>2428</strong> (+2).</li>
+</ul>
+<h2 id="11660--2026-08-13">[1.166.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (NISKIE) — terminologia rubryki odzwierciedla teraz kanoniczne docs.</strong> career-ops.org/docs opisuje „pięć wymiarów plus całościowa ocena globalna”, ale web-ui, cvstart.org i wiki mówiły „rubryka o sześciu wymiarach” (5 + 1 = 6, lecz słownictwo się różniło).</p>
+<h3 id="naprawiono-35">Naprawiono</h3>
+<ul>
+<li>Przyjęto sformułowanie z docs — <strong>„pięć wymiarów plus całościowa ocena globalna”</strong> — spójnie w README ×17, na stronie cvstart.org ×17, w przewodniku pomocy ×17, w <code>docs/career-ops-canonical.md</code> i w wiki (Home ×17 + Features).</li>
+</ul>
+<h3 id="uwagi-72">Uwagi</h3>
+<ul>
+<li>Tylko docs/marketing; bez zmian kodu/klucza i18n/trasy/CSP/SSRF/zapisu. <code>tests/rubric-terminology.test.mjs</code> (+2). Zestaw: <strong>2426</strong> (+2).</li>
+</ul>
+<h2 id="11650--2026-08-13">[1.165.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (NISKIE) — termin “Two-pager” jest teraz spójny w obrębie każdego języka.</strong> W arabskim pasek boczny pokazywał łacińskie “Two-pager”, podczas gdy <code>&lt;h1&gt;</code> był w pełni zlokalizowany — jedyny łaciński ciąg w skądinąd lustrzanej nawigacji RTL.</p>
+<h3 id="naprawiono-36">Naprawiono</h3>
+<ul>
+<li><strong>Decyzja wdrożona:</strong> w każdym języku <code>nav.twoPager</code> i <code>twoPager.title</code> używają zgodnego terminu (oba po łacinie albo oba zlokalizowane). Tylko arabski był rozdzielony; jego etykieta nawigacji jest teraz zlokalizowana (“الصفحتان”). Nowy test-kanarek zawodzi, jeśli któryś język znów je rozdzieli.</li>
+</ul>
+<h3 id="uwagi-73">Uwagi</h3>
+<ul>
+<li>Tylko tekst; bez zmian trasy/CSP/SSRF/zapisu. Zmieniono 1 wartość i18n (ar); bez nowych kluczy (migawka 1219). <code>tests/two-pager-term-consistency.test.mjs</code> (+2). Zestaw: <strong>2424</strong> (+2).</li>
+</ul>
+<h2 id="11640--2026-08-13">[1.164.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (NISKIE) — placeholder wyszukiwania nie przelewa się już w żadnym języku.</strong> “Find a company, role or URL…” był ucinany (nowrap), gdy pasek się kurczył; połowa “…or URL” nigdy nie była widoczna.</p>
+<h3 id="naprawiono-37">Naprawiono</h3>
+<ul>
+<li><code>top.search</code> (×17) to teraz krótkie <strong>“Szukaj lub wklej URL”</strong> (≤24 znaki w każdym języku), mieści się nawet w wąskim pasku i zachowuje wskazówkę URL. Fallback w <code>index.html</code> pasuje; <code>aria-label</code> zachowuje pełny opis.</li>
+</ul>
+<h3 id="uwagi-74">Uwagi</h3>
+<ul>
+<li>Tylko tekst; bez zmian trasy/CSP/SSRF/zapisu. Jeden istniejący klucz i18n przeredagowany ×17 (bez nowych; migawka 1219). <code>tests/search-placeholder-fit.test.mjs</code> (+2). Zestaw: <strong>2422</strong> (+2).</li>
+</ul>
+<h2 id="11630--2026-08-13">[1.163.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (NISKIE) — asystent “Zapytaj dokumentację” obejmuje teraz eksport raportu do PDF.</strong> Odpowiadał, że przewodnik tego nie obejmuje, choć <code>#/reports/:slug</code> ma działający przycisk 📄 Generate PDF.</p>
+<h3 id="naprawiono-38">Naprawiono</h3>
+<ul>
+<li>Dodano H3 <strong>“Eksport raportu do PDF”</strong> w §10 Raporty we <strong>wszystkich 17 pakietach pomocy</strong> (gdzie jest przycisk, plik trafia do <code>output/*.pdf</code>, wymaga Playwrighta, sprawdź przed wysłaniem). Wyszukiwanie asystenta pokazuje teraz sekcję Raporty.</li>
+</ul>
+<h3 id="uwagi-75">Uwagi</h3>
+<ul>
+<li>Tylko dokumentacja/pomoc; bez zmian kodu/trasy/CSP/SSRF/zapisu. Próg pomocy <strong>112 → 113 H3</strong> (31 H2 bez zmian). <code>tests/help-reports-pdf-section.test.mjs</code> (+2). Zestaw: <strong>2420</strong> (+2).</li>
+</ul>
+<h2 id="11620--2026-08-13">[1.162.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (ŚREDNIE) — “?” pomocy jest teraz celem ≥24×24 (WCAG 2.5.8).</strong> <code>.help-hint</code> miał 18×18 px z <code>padding:0</code>, poniżej minimum, na każdym nagłówku.</p>
+<h3 id="naprawiono-39">Naprawiono</h3>
+<ul>
+<li>Pole <code>.help-hint</code> ma teraz <strong>24×24</strong> (mierzalny cel), a <strong>widoczny pierścień pozostaje 18px</strong> — rysowany wyśrodkowanym <code>::before</code>, więc glif i linia bazowa <code>&lt;h1&gt;</code> bez zmian. Stany hover/aktywny/fokus podążają za pierścieniem; margines 6→3px zachowuje odstęp.</li>
+</ul>
+<h3 id="uwagi-76">Uwagi</h3>
+<ul>
+<li>Tylko CSS; bez zmian JS/i18n/trasy/CSP/SSRF/zapisu. <code>tests/help-hint-target-size.test.mjs</code> (+2). Zestaw: <strong>2418</strong> (+2).</li>
+</ul>
+<h2 id="11610--2026-08-13">[1.161.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (ŚREDNIE) — <code>#/reports</code> pokazuje chip “Nie wykryto wyniku” zamiast pustego miejsca.</strong> Po parserze wielojęzycznym z v1.159.0 raport bez możliwego do odczytania wyniku pokazywał pusty obszar, nieodróżnialny od błędu.</p>
+<h3 id="naprawiono-40">Naprawiono</h3>
+<ul>
+<li>Komórka wyniku się rozgałęzia: jest wynik → pigułka tonu; brak wyniku → wyciszony chip <strong><code>.score-muted</code></strong> (“Nie wykryto wyniku”, ×17) z podpowiedzią “Otwórz raport…”. Karta pozostaje <code>role="link"</code> obsługiwanym z klawiatury, data się wyświetla.</li>
+<li>Ponownie używa istniejącego neutralnego tokenu; bez nowego koloru.</li>
+</ul>
+<h3 id="uwagi-77">Uwagi</h3>
+<ul>
+<li>Tylko klient; bez zmian trasy/CSP/SSRF/zapisu. +2 klucze i18n ×17 (migawka 1217 → 1219). Zestaw: <strong>2416</strong> (+3).</li>
+</ul>
+<h2 id="11600--2026-08-13">[1.160.0] — 2026-08-13</h2>
+<p><strong>Naprawiono (WYSOKIE) — tekst o dostawcach nie zaprzecza już obietnicy 7 dostawców.</strong> <code>#/config</code> mówił, że ocena na żywo “używa klucza Anthropic lub Gemini”, a klucz OpenAI “nie jest używany przez web UI”; pulpit pokazywał “Anthropic-first scoring” — fałsz od kaskady 7 dostawców (v1.157.0).</p>
+<h3 id="naprawiono-41">Naprawiono</h3>
+<ul>
+<li><code>config.providerModelNote</code> (×17): teraz mówi, że ⚡ ocena na żywo działa bezgłowo na dowolnym z siedmiu kluczy (Anthropic · Gemini · OpenAI · Qwen · OpenRouter · GitHub Models · Hermes), uporządkowanych automatycznie z rezerwą. Usunięto fałszywe zdanie o OpenAI.</li>
+<li><code>dash.quick.evaluateSub</code> (×17): neutralny (“Ocena dopasowania 0–5”). <code>Keys: N / 5</code> → <code>N / 7</code>.</li>
+</ul>
+<h3 id="uwagi-78">Uwagi</h3>
+<ul>
+<li>Tylko tekst; bez zmian trasy/CSP/SSRF/zapisu. Bez nowych kluczy i18n (migawka 1217). Zestaw: <strong>2413</strong> (+3).</li>
+</ul>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 4/10 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Strony dziennika zmian"><a href="/pl/changelog/" aria-label="Strona 1" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/pl/changelog/2/" aria-label="Strona 2" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/pl/changelog/3/" aria-label="Strona 3" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/pl/changelog/4/" aria-label="Strona 4" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">4</a><a href="/pl/changelog/5/" aria-label="Strona 5" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/pl/changelog/6/" aria-label="Strona 6" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/pl/changelog/7/" aria-label="Strona 7" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/pl/changelog/8/" aria-label="Strona 8" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/pl/changelog/9/" aria-label="Strona 9" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a><a href="/pl/changelog/10/" aria-label="Strona 10" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">10</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="Produkt"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Produkt</h2><ul class="space-y-2"><li><a href="/pl/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">Jak to działa</a></li><li><a href="/pl/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">Funkcje</a></li><li><a href="/pl/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">Zrzuty ekranu</a></li><li><a href="/pl/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">Porównanie</a></li><li><a href="/pl/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">FAQ</a></li></ul></nav><nav aria-label="Zasoby"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Zasoby</h2><ul class="space-y-2"><li><a href="/pl/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">Pomoc i podręcznik</a></li><li><a href="/pl/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">Metodologia</a></li><li><a href="/pl/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">Changelog</a></li><li><a href="/pl/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">Licencja MIT</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wydania</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Dokumentacja career-ops</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Metodologia career-ops</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="Społeczność"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Społeczność</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issues</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Współtworzenie</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Manifest CareerOps</a></li></ul></nav><nav aria-label="Języki"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Języki</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/pl/license/" class="underline underline-offset-2">Licencja MIT</a></p><p>Autor: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>Nieoficjalne UI — niepowiązane z career-ops / santifer i przez nich nieautoryzowane.</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

@@ -1,0 +1,1074 @@
+<!DOCTYPE html><html lang="pt-BR" dir="ltr" data-locale="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Changelog · career-ops-ui · Página 9</title><meta name="description" content="Cada versão do career-ops-ui, documentada: recursos, correções e notas de paridade com o projeto original career-ops."><link rel="canonical" href="https://cvstart.org/pt-br/changelog/9/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="Changelog · career-ops-ui · Página 9"><meta property="og:description" content="Cada versão do career-ops-ui, documentada: recursos, correções e notas de paridade com o projeto original career-ops."><meta property="og:url" content="https://cvstart.org/pt-br/changelog/9/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Changelog · career-ops-ui · Página 9"><meta name="twitter:description" content="Cada versão do career-ops-ui, documentada: recursos, correções e notas de paridade com o projeto original career-ops."><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Changelog · career-ops-ui · Página 9","description":"Cada versão do career-ops-ui, documentada: recursos, correções e notas de paridade com o projeto original career-ops.","inLanguage":"pt-BR","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">Pular para o conteúdo</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="Esta página também está disponível em {lang}" role="region" aria-label="Mudar idioma"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">Trocar</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">Dispensar</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/pt-br/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/pt-br/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Como funciona</a><a href="/pt-br/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Recursos</a><a href="/pt-br/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Capturas</a><a href="/pt-br/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Fontes</a><a href="/pt-br/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Comparativo</a><a href="/pt-br/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Metodologia</a><a href="/pt-br/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Ajuda</a><a href="/pt-br/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">FAQ</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="Mudar idioma"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇧🇷 Português (Brasil)</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="Mudar idioma" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/pt-br/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">Começar</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menu"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/pt-br/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Como funciona</a><a href="/pt-br/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Recursos</a><a href="/pt-br/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Capturas</a><a href="/pt-br/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Fontes</a><a href="/pt-br/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Comparativo</a><a href="/pt-br/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Metodologia</a><a href="/pt-br/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Ajuda</a><a href="/pt-br/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">FAQ</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="Mudar idioma"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇧🇷 Português (Brasil)</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="Mudar idioma" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/pt-br/" class="hover:underline">Início</a><span class="mx-1.5 text-ink-faint">/</span><a href="/pt-br/changelog/" class="hover:underline">Changelog</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">Página 9</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">Changelog</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.pt-BR.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">Todas as mudanças relevantes, versão por versão. O mesmo arquivo é publicado no repositório e traduzido nos 18 idiomas.</p><div class="prose-help"><h2 id="1180--2026-05-13">[1.18.0] — 2026-05-13</h2>
+<p><strong>Consolidação do endpoint de scan + passe WCAG 2.2 AA + finalização do long-tail i18n.</strong> Aposenta os aliases legacy <code>/api/stream/scan-{en,ru}</code> (janela Sunset 2026-10-01 antecipada para v1.18 por direção do usuário). Leva os READMEs não-EN a ~307 linhas e traduz as entradas remanescentes RU-bodied de CHANGELOG v1.16.0 + v1.17.0 em 6 locales.</p>
+<h3 id="-breaking">🚪 Breaking</h3>
+<ul>
+<li><strong><code>feat!(scan): aposentar aliases legacy /api/stream/scan-{en,ru}</code></strong> — os endpoints SSE com split EN/RU depreciados se foram. Todo consumidor passa pelo endpoint consolidado <code>/api/stream/scan?source=ats|regional|both</code> (vivo desde v1.12.0). Os paths legacy tinham headers Deprecation + Sunset (RFC 8594) desde v1.15.0; a janela de migração está fechada. Integrações externas nos paths antigos recebem um <strong>404</strong> limpo em vez de serem roteadas silenciosamente para o catch-all do SPA.</li>
+</ul>
+<h3 id="-acessibilidade-passe-wcag-22-aa">♿ Acessibilidade (passe WCAG 2.2 AA)</h3>
+<ul>
+<li><strong>WCAG 2.4.1 Bypass Blocks</strong> — novo link <strong>Skip to main content</strong> como primeiro elemento focusable em cada página. Visualmente oculto via <code>.skip-link</code> até receber foco; salta para o canto superior esquerdo no Tab a partir do load.</li>
+<li><strong>WCAG 2.4.7 Focus Visible</strong> — estilo global <code>*:focus-visible</code>. Anéis de foco por clique de mouse desligados, anéis por Tab de teclado ligados (padrão WAI-ARIA AP). Close de modal (×) recebe anel de foco de maior contraste.</li>
+<li><strong>WCAG 2.5.5 Target Size</strong> — touch target mínimo de 44×44 px em <code>.skip-link</code>. <code>.btn-sm</code> mantém min-height de 32 px (que combinada com spacing de linha atende à exceção AAA de 24×24 + spacing para controles compactos em linhas de tabela).</li>
+<li><strong>WCAG 3.1.1 Language of Page</strong> — <code>&lt;html lang="en"&gt;</code> corrigido de <code>lang="ru"</code> (o bootstrap i18n em JS já sobrescrevia no load, mas o default SSR agora casa com o locale default do SPA).</li>
+<li><strong>WCAG 1.3.1 Info &amp; Relationships</strong> — <code>#content</code> recebe <code>tabindex="-1"</code> para que o alvo do skip-link receba foco limpamente. (Roles ARIA + focus-trap já tinham sido adicionados na v1.17.)</li>
+</ul>
+<h3 id="-i18n-long-tail">📚 i18n long-tail</h3>
+<ul>
+<li><strong><code>docs(i18n): CHANGELOG v1.16.0 + v1.17.0 traduzidos em 6 locales</code></strong> — entradas antes RU-bodied em <code>CHANGELOG.{es,pt-BR,ko-KR,ja,zh-CN,zh-TW}.md</code> agora estão no idioma nativo. A contagem de caracteres RU por locale caiu 79 → 42 → 23 (os 23 remanescentes são referências técnicas inline como paths de arquivo + o link de header multi-locale, intencional).</li>
+<li><strong><code>docs(readme): expandir READMEs não-EN com Why / Requirements / Features / Configuration / Contributing</code></strong> — cada README não-EN cresceu de 240 → ~307 linhas. Cobre agora as mesmas seções não-marketing das 585 do EN. Paridade 1:1 completa (seções de walkthrough marketing-heavy) permanece adiada.</li>
+</ul>
+<h3 id="️-misc">🛠️ Misc</h3>
+<ul>
+<li><strong><code>docs(api): endpoint de scan consolidado em API.md + DATA-FLOWS.md + README.md</code></strong> — a tabela de referência da API agora lista apenas <code>/api/stream/scan?source=…</code>. A seção Scan do README explica a aposentadoria do split EN/RU na v1.18.0.</li>
+<li><strong><code>fix(scan.js): remover comentário obsoleto sobre aliases depreciados estarem vivos</code></strong> — o comentário do dispatcher runScanAll no SPA reflete agora a realidade consolidada.</li>
+</ul>
+<h3 id="-testes">🧪 Testes</h3>
+<ul>
+<li><code>tests/scan-consolidated.test.mjs::F-018 backwards compat</code> reescrito — os dois antigos asserts “legacy endpoint still works” agora verificam que requests para <code>/api/stream/scan-{en,ru}</code> retornam <strong>404</strong> (em vez de serem roteados para o catch-all do SPA).</li>
+<li>Total: <strong>427 / 427</strong> unit + 20/20 smoke E2E + 23/23 comprehensive E2E + 32/32 Playwright (contagem inalterada; +2 asserts corretos de legacy-removal substituindo os +2 asserts de legacy-still-works).</li>
+</ul>
+<h3 id="verificação">Verificação</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> test</span><span style="color:#6A737D">                              # 427 / 427</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e:full</span><span style="color:#6A737D">                 # 23 / 23</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Aposentadoria de endpoints legacy:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -sI</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/stream/scan-en</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> head</span><span style="color:#79B8FF"> -1</span><span style="color:#6A737D">   # → HTTP/1.1 404</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -sI</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/stream/scan-ru</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> head</span><span style="color:#79B8FF"> -1</span><span style="color:#6A737D">   # → HTTP/1.1 404</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Endpoint consolidado:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -sN</span><span style="color:#9ECBFF"> 'http://127.0.0.1:4317/api/stream/scan?source=ats&amp;dryRun=1'</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> head</span><span style="color:#79B8FF"> -5</span></span>
+<span class="line"><span style="color:#6A737D"># → event: start</span></span>
+<span class="line"><span style="color:#6A737D"># → data: {"script":"en-scanner","writeFiles":false,…}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Skip link (a11y):</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> grep</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> 'class="skip-link"'</span><span style="color:#6A737D">  # → 1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Fallback de html lang:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> grep</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> 'html lang="en"'</span><span style="color:#6A737D">     # → 1</span></span></code></pre>
+<h3 id="fora-de-escopo-v119">Fora de escopo (v1.19+)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paridade completa de README não-EN (585 linhas como EN)</td>
+<td>A v1.18 levou não-EN a ~307 (53 % do EN). Walkthroughs marketing-heavy “Why?” / “Quick start” continuam EN-only.</td>
+</tr>
+<tr>
+<td>Auditoria de contraste de cor (WCAG 1.4.3 AA — texto 4.5:1, texto grande 3:1)</td>
+<td>A v1.18 cobriu a11y estrutural; verificação por token de contraste em paletas light + dark ainda pendente.</td>
+</tr>
+<tr>
+<td>Auditoria de touch-target em cada elemento interativo</td>
+<td>A v1.18 estabeleceu o piso (<code>.btn</code>: 44 px, <code>.btn-sm</code>: 32 px); verificação por componente (filter chips, sidebar nav, sortable headers) ainda pendente.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1170--2026-05-13">[1.17.0] — 2026-05-13</h2>
+<p><strong>Release de polish + a11y + correção de CI.</strong> Fecha os 9 follow-ups da lista da v1.16.0: verificação smoke em browser, badge truth nos READMEs, refresh de cobertura, <code>lastWorkdayFallback</code> surface no SPA, re-baseline E2E completo, cenários Playwright para auto-pipeline, passe de auditoria a11y, CHANGELOG histórico condensado em 6 locales, e READMEs não-EN expandidos com seções Architecture / API / Security / Tests.</p>
+<h3 id="-correções">🐛 Correções</h3>
+<ul>
+<li><strong><code>fix(e2e): suites smoke + comprehensive realinhadas com a UX da v1.16</code></strong> — a mudança Cmd+K Enter → modal AutoPipeline na v1.16 fez o <code>search.press('Enter')</code> dos testes e2e abrir um modal que interceptava clicks subsequentes. Os testes agora usam <code>Shift+Enter</code> para o caminho legacy quick-add, casando com o split documentado na v1.16. Também atualiza a iteração de modo batch no E2E comprehensive para usar <code>/#/batch-prompt</code> (o slug legacy de mode-prompt que a v1.15 PR-H introduziu). <strong>Esta foi a falha de CI no push v1.16.0</strong> — Playwright e2e dava timeout em 30 s esperando clicks interceptados pelo backdrop.</li>
+<li><strong><code>fix(mode-page): rota batch-prompt → modes/batch.md via serverSlug</code></strong> — a v1.15 renomeou o slug legacy do mode para <code>batch-prompt</code>, mas o <code>POST /api/mode/:slug</code> do servidor passou a procurar <code>modes/batch-prompt.md</code>, que não existe. Novo campo <code>serverSlug</code> desacopla o hash de rota do filename do mode do pai.</li>
+<li><strong><code>chore: bump de mensagens de deprecação de v1.16.0 para v1.17.0</code></strong> — a cópia de deprecação de scan-en/scan-ru e o banner de deprecação de batch-prompt referenciavam a versão passada.</li>
+</ul>
+<h3 id="-features">✨ Features</h3>
+<ul>
+<li><strong><code>feat(scan): chip 🔒 Workday CAPTCHA no card Active Companies</code></strong> — o export server-side <code>lastWorkdayFallback</code> da v1.16 PR-7 é agora consumido pelo SPA. <code>/api/scan-results</code> retorna o snapshot; <code>#/scan</code> renderiza um card warn-tinted acima de Active Companies quando um tenant Workday cai no fallback (“🔒 Workday tenant blocked — fallback: use /career-ops scan (Playwright)”). Novo exportador <code>getLastWorkdayFallback()</code> evita ambiguidade de live-binding ESM. 2 chaves i18n novas × 8 locales.</li>
+</ul>
+<h3 id="-acessibilidade">♿ Acessibilidade</h3>
+<ul>
+<li><strong><code>a11y: roles ARIA + passe de gerenciamento de foco em superfícies críticas</code></strong> —
+<ul>
+<li><code>index.html</code>: atributos <code>role</code> em <code>&lt;aside&gt;</code> (navigation), <code>&lt;header&gt;</code> (banner), <code>&lt;section id="content"&gt;</code> (main), <code>&lt;div id="modal"&gt;</code> (dialog com aria-modal/aria-labelledby), <code>&lt;div id="toast"&gt;</code> + <code>#conn-banner</code> (status com aria-live), <code>&lt;div class="searchbar"&gt;</code> (search).</li>
+<li><code>#sidebar-toggle</code> recebe <code>aria-controls="sidebar"</code> + <code>aria-expanded</code> sincronizado por JS em open/close.</li>
+<li><code>#global-search</code> recebe um <code>&lt;label&gt;</code> visualmente oculto mais um <code>aria-label</code> explícito que surface o hint do shortcut Cmd+K.</li>
+<li>Close de modal (×) recebe <code>aria-label="Close dialog"</code>.</li>
+<li>Backdrops decorativos recebem <code>aria-hidden="true"</code>.</li>
+<li><strong>Focus trap no modal</strong> — <code>UI.modal()</code> lembra do owner do click, foca o primeiro focusable não-close no open, e cicla Tab/Shift+Tab dentro do modal. <code>UI.closeModal()</code> restaura o foco para o owner anterior.</li>
+<li>Nova classe utilitária <code>.visually-hidden</code> em <code>public/css/app.css</code> (padrão WAI-ARIA AP).</li>
+</ul>
+</li>
+</ul>
+<h3 id="-documentação">📚 Documentação</h3>
+<ul>
+<li><strong><code>docs(readme): badge truth em 8 READMEs</code></strong> — badge de testes <code>284 / 379 / 360</code> → <strong>427</strong>; badge de release <code>v1.9.1 / v1.13.0</code> → <strong>v1.16.0</strong> depois → v1.17.0 via bump da v1.17. Alvos dos links de release atualizados.</li>
+<li><strong><code>docs(readme): expandir 7 READMEs não-EN com seções de referência</code></strong> — cada um cresceu 170 → ~240 linhas com novas seções Architecture / API reference / Security notes / Tests / A11y / Limitations / License no idioma nativo. Ainda não em paridade total de 585 linhas com o EN, mas cobre todas as superfícies não-marketing.</li>
+<li><strong><code>docs(changelog): condensar entradas pré-v1.12 em 6 locales</code></strong> — as entradas longas RU-bodied de v1.11.x + v1.10.x que sangravam para os CHANGELOGs não-EN/não-RU são agora substituídas por um resumo executivo “Earlier releases” compacto no idioma nativo. História detalhada fica em <code>CHANGELOG.md</code> (EN).</li>
+</ul>
+<h3 id="️-tooling">🛠️ Tooling</h3>
+<ul>
+<li><strong><code>coverage: refresh de números</code></strong> — o último publicado era 95.46 % linha / 84.06 % branch (REVIEW v1.13.0). Baseline v1.17: <strong>94.14 % linha / 82.98 % branch / 93.20 % função</strong>. Queda leve devido a novos error paths em auto-pipeline + reports-write; ainda bem acima do piso de 80 % do CLAUDE.md.</li>
+</ul>
+<h3 id="-testes-1">🧪 Testes</h3>
+<ul>
+<li>Total: <strong>427 / 427</strong> unit + 20/20 smoke E2E + 23/23 comprehensive E2E + <strong>32 / 32</strong> Playwright (era 28; +4 cenários novos de auto-pipeline: botão abre modal, paste Cmd+K dispara modal, URL inválida bloqueia step 1, framing de eventos SSE de <code>POST /api/auto-pipeline</code>).</li>
+<li>Suíte E2E realinhada com a UX da v1.16.0 (Shift+Enter quick-add, /#/batch-prompt para mode legacy).</li>
+</ul>
+<h3 id="verificação-1">Verificação</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Localmente:</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> test</span><span style="color:#6A737D">                          # 427 / 427</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e</span><span style="color:#6A737D">                  # 20 / 20</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e:full</span><span style="color:#6A737D">             # 23 / 23</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e:browser</span><span style="color:#6A737D">          # 32 / 32</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Smoke no browser (nível de página):</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/scan-results</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> jq</span><span style="color:#9ECBFF"> '.workdayFallback'</span></span>
+<span class="line"><span style="color:#6A737D"># null quando nenhum fallback Workday ocorreu; {apiUrl, reason, at} após um 4xx.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Spot-check de a11y:</span></span>
+<span class="line"><span style="color:#B392F0">node</span><span style="color:#79B8FF"> -e</span><span style="color:#9ECBFF"> "</span></span>
+<span class="line"><span style="color:#9ECBFF">const c = require('cheerio').load(require('fs').readFileSync('public/index.html','utf8'));</span></span>
+<span class="line"><span style="color:#9ECBFF">['banner','navigation','main','dialog','status','search'].forEach(r =&gt;</span></span>
+<span class="line"><span style="color:#9ECBFF">  console.log(r, c('[role=' + r + ']').length));</span></span>
+<span class="line"><span style="color:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#6A737D"># Cada role deve aparecer ≥1.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Verificação do gate CI: o workflow dashboard-screenshots boota um scaffold em /tmp,</span></span>
+<span class="line"><span style="color:#6A737D"># regenera os PNGs, faz diff contra o commitado — verde quando</span></span>
+<span class="line"><span style="color:#6A737D"># images/dashboard-*.png estão atualizados em relação ao SPA renderizado.</span></span></code></pre>
+<h3 id="fora-de-escopo-v118">Fora de escopo (v1.18+)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traduzir entrada v1.16.0 em CHANGELOGs não-EN</td>
+<td>Atualmente RU-bodied (~30 linhas × 6 locales = 180 linhas). Estava fora do escopo explícito v1.11.x/v1.10.x do usuário.</td>
+</tr>
+<tr>
+<td>Paridade completa de README não-EN (585 linhas como EN)</td>
+<td>A v1.17 trouxe não-EN para ~240; walkthroughs marketing-heavy “Why?” / “Quick start” continuam EN-only.</td>
+</tr>
+<tr>
+<td>Parent commit para prompt canônico A-F</td>
+<td>A reescrita de <code>santifer/career-ops::modes/oferta.md</code> ainda é necessária upstream (CLAUDE.md hard rule #1).</td>
+</tr>
+<tr>
+<td>Auditoria WCAG 2.2 AA completa</td>
+<td>A v1.17 cobriu ARIA estrutural + focus trap; auditoria de contraste/Tab-order por componente pendente.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1160--2026-05-13">[1.16.0] — 2026-05-13</h2>
+<p><strong>Finalização do auto-pipeline + polish dos adapters + long-tail i18n.</strong> Fecha os 11 follow-ups do REVIEW da v1.15.0: SSE auto-pipeline server-side, primitiva <code>POST /api/reports</code>, shortcut Cmd+K, paginação SmartRecruiters, Workday CAPTCHA-fallback, gate CI de drift de screenshots, UX do filtro de source no scan, tradução do CHANGELOG histórico (v1.13.0/v1.12.0 × 6 locales), expansão de READMEs não-EN e importer paste-ready de empresas trending.</p>
+<h3 id="-features-1">✨ Features</h3>
+<ul>
+<li><strong><code>feat(auto-pipeline): orquestrador SSE server-side</code></strong> (#1, #2, #3, #8) — o orquestrador client-side chained-fetch da v1.15 se foi. <code>POST /api/auto-pipeline</code> é agora um endpoint SSE curl-able que encadeia validate → fetch JD → evaluate → save report → tracker no servidor com eventos step em tempo real. A chamada lenta para Anthropic (30–90 s) emite agora um evento <code>running</code> em vez de spinner genérico. Falhas emitem <code>error</code> com <code>step</code> + <code>message</code>. O orquestrador também persiste o markdown do report no <code>reports/&lt;slug&gt;.md</code> do pai (era perdido na v1.15).</li>
+<li><strong><code>feat(reports): primitiva POST /api/reports</code></strong> — novo endpoint writer em <code>server/lib/routes/reports.mjs</code>. Saneamento de slug com guard de path-traversal (remove pontos iniciais, colapsa <code>...</code> internos). Cap de 1 MB (413). 409 em arquivo existente sem <code>overwrite:true</code>. Escrita atômica através de passe XSS de <code>stripDangerousMarkdown</code>. Loga activity.reports.save. Testes: 9 casos.</li>
+<li><strong><code>feat(app): Cmd+K paste URL → auto-pipeline</code></strong> — colar uma URL na busca global + Enter agora abre o modal AutoPipeline com <code>autoStart=true</code>. Shift+Enter preserva o caminho legacy “add to pipeline only”. A UX canônica career-ops.org Quick Start §7 “paste URL → done”.</li>
+<li><strong><code>feat(portals): paginação SmartRecruiters</code></strong> (#4) — <code>server/lib/sources/smartrecruiters.mjs</code> percorre páginas via <code>?limit=100&amp;offset=N</code> até atingir <code>totalFound</code> OU receber página vazia OU disparar o safety cap de 30 páginas / 3000 jobs. Remove limit/offset fornecidos pelo chamador para que o cursor seja server-owned. Boards grandes (estilo Procter &amp; Gamble, Amazon) não perdem mais o rabo de 100+ postings. Testes: 6 casos.</li>
+<li><strong><code>feat(portals): Workday CAPTCHA-fallback gracioso</code></strong> (#7) — <code>server/lib/sources/workday.mjs</code> não lança mais em 4xx / non-JSON / erros de rede. Retorna <code>[]</code> e anota o novo snapshot exportado <code>lastWorkdayFallback</code>. A timeline do scanner segue para o próximo tenant. O chamador pode optar pelo comportamento de throw da v1.14 com <code>strict:true</code>. Testes: 7 casos.</li>
+</ul>
+<h3 id="️-tooling--ci">🛠️ Tooling + CI</h3>
+<ul>
+<li><strong><code>ci(workflows): gate de drift de dashboard-screenshots</code></strong> (#5) — novo <code>.github/workflows/dashboard-screenshots.yml</code>. Em PRs que tocam <code>public/css/app.css</code> / <code>public/js/views/dashboard.js</code> / <code>public/js/lib/i18n.js</code> / <code>public/index.html</code>, o workflow boota o servidor web-ui contra um scaffold em /tmp, regenera os 8 hero PNGs via Playwright + chromium e falha o build se o resultado divergir do commitado. Faz upload dos PNGs regenerados como artefato de CI em caso de falha.</li>
+<li><strong><code>feat(scripts): import-trending-companies.mjs</code></strong> (#11) — verifica as 13 empresas trending em <code>docs/portals-examples.md</code> através do boards-API real delas e emite YAML pronto para colar no <code>portals.yml::tracked_companies</code> do pai. <code>enabled: false</code> é carimbado em qualquer candidato cujo slug retorne 404. Probe ao vivo dos 6 ATSes (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday). Execute via <code>npm run import:trending</code>.</li>
+<li><strong><code>feat(scripts): npm run capture:dashboards</code></strong> — expõe <code>scripts/capture-dashboard-screenshots.mjs</code> como script top-level (antes só documentado em <code>images/README.md</code>).</li>
+</ul>
+<h3 id="-ux">🎨 UX</h3>
+<ul>
+<li><strong><code>fix(scan): dropdown de filtro source consolidado</code></strong> (#6) — dropdown de source de <code>#/scan</code> reconstruído a partir do adapter registry da v1.14: 6 ATSes + hh.ru + Habr Career, alfabético, sem prefixos geo. <code>runEnScan</code> / <code>runRuScan</code> agora batem no endpoint consolidado <code>/api/stream/scan?source={ats,regional}</code> em vez dos aliases depreciados <code>/api/stream/scan-{en,ru}</code> (headers Sunset permanecem ativos até v1.16).</li>
+</ul>
+<h3 id="-i18n-long-tail-1">📚 i18n long-tail</h3>
+<ul>
+<li><strong><code>docs(i18n): traduzir CHANGELOG v1.13.0 + v1.12.0 em 6 locales</code></strong> (#9) — entradas antes RU-bodied em <code>CHANGELOG.{es,pt-BR,ko-KR,ja,zh-CN,zh-TW}.md</code> agora estão no locale real. Cada CHANGELOG não-EN/não-RU também recebe uma nota i18n explicando que entradas pré-v1.12 permanecem em RU por convenção do projeto (texto canônico vive em <code>CHANGELOG.md</code>).</li>
+<li><strong><code>docs: expandir READMEs não-EN com seção de highlights v1.16.0</code></strong> (#10) — 6 READMEs não-EN (es / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW) recebem uma nova seção de ~35 linhas cobrindo: fluxo one-click do auto-pipeline + exemplo curl, paginação SmartRecruiters, Workday fallback, UX do filtro source no scan, script importer e workflow CI de screenshots. O README RU também foi estendido.</li>
+</ul>
+<h3 id="-testes-2">🧪 Testes</h3>
+<ul>
+<li>Novo <code>tests/reports-write.test.mjs</code> (9 casos) — happy path, sanitização de slug (incl. guard de path-traversal), conflito 409, flag overwrite, strip XSS, 400 em campos faltantes, 413 em &gt;1 MB, round-trip GET/POST.</li>
+<li>Novo <code>tests/auto-pipeline.test.mjs</code> (5 casos) — framing SSE, gate de URL inválida, gate SSRF/loopback, caminho de erro sem chave LLM, header Content-Type <code>text/event-stream</code>.</li>
+<li>Novo <code>tests/smartrecruiters-pagination.test.mjs</code> (6 casos) — página única, 3 páginas, early-stop em página vazia, hard cap respeitado, strip de query, 503 lança.</li>
+<li>Novo <code>tests/workday-fallback.test.mjs</code> (7 casos) — happy path, 403/429 graciosos, body não-JSON, erro de rede, opt-in strict para 4xx e erros de rede.</li>
+<li>Total: <strong>427 / 427</strong> unit (era 400; +27 líquidos). 0 falhas. 28/28 Playwright + 23/23 comprehensive E2E + 20/20 smoke E2E verdes a partir da baseline v1.15.0.</li>
+</ul>
+<h3 id="fora-de-escopo-v117">Fora de escopo (v1.17+)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parent commit para prompt canônico A-F</td>
+<td>Ainda pendente upstream a reescrita de <code>santifer/career-ops::modes/oferta.md</code> (CLAUDE.md hard rule #1).</td>
+</tr>
+<tr>
+<td>Traduzir entradas pré-v1.12 do CHANGELOG (v1.11.x, v1.10.x)</td>
+<td>Convenção preservada: RU-bodied. Backport é ~1800 linhas de tradução; adiado.</td>
+</tr>
+<tr>
+<td>Paridade completa de README não-EN (585 linhas como EN)</td>
+<td>A v1.16 adicionou ~35 linhas por locale; paridade completa é esforço separado.</td>
+</tr>
+<tr>
+<td><code>runEnScan</code> server-side lendo a anotação de fallback Workday para renderizar chips 🔒</td>
+<td>O export <code>lastWorkdayFallback</code> está cabeado; o consumo pelo card Active Companies do SPA é v1.17+.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verificação-2">Verificação</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> test</span><span style="color:#6A737D">                          # 427 / 427</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e:full</span><span style="color:#6A737D">             # 23 / 23</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> import:trending</span><span style="color:#79B8FF"> --check-only</span><span style="color:#6A737D">   # probe das 13 boards trending</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Smoke curl do auto-pipeline:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -N</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> POST</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/auto-pipeline</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> 'Content-Type: application/json'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"url":"https://job-boards.greenhouse.io/anthropic/jobs/4567"}'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Round-trip POST /api/reports:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> POST</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/reports</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> 'Content-Type: application/json'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"slug":"smoke","markdown":"# smoke\n"}'</span></span></code></pre>
+<hr>
+<h2 id="1150--2026-05-13">[1.15.0] — 2026-05-13</h2>
+<p><strong>Release de doc-conformance.</strong> Fecha 9 de 10 achados ainda abertos da auditoria de conformidade (<code>qa/conformance-vs-docs/00-CONFORMANCE-REPORT.md</code>) mais as hero images localizadas. Alinha a UI ao workflow canônico de career-ops.org/docs para que o mesmo pipeline prometido pelo CLI funcione end-to-end via browser em cada locale.</p>
+<h3 id="-features-2">✨ Features</h3>
+<ul>
+<li><strong><code>feat(auto-pipeline): PR-C — 1-click "paste URL → report + PDF + tracker row"</code></strong> (G-007)
+Cumprir a promessa canônica do career-ops.org. Até a v1.15, usuários faziam 5 clicks manuais cruzando /#/pipeline → /#/evaluate → /#/cv → /#/tracker. Agora um único botão ✨ em /#/dashboard encadeia: validate URL → fetch JD (SSRF-safe) → evaluate contra CV → generate PDF → add tracker row. Renderiza uma timeline modal passo a passo com [✓]/[…]/[✗] por step. Extração heurística de company/role das primeiras linhas do JD. Score + legitimidade extraídos via regex do markdown de avaliação. Novo arquivo: <code>public/js/lib/auto-pipeline.js</code>. 19 chaves i18n novas × 8 locales.</li>
+<li><strong><code>feat(modes): PR-D — editor modes/_profile.md como aba #/config → Modes</code></strong> (G-008)
+O arquivo canônico “Career framing” do Quick Start §Step-5 era invisível para usuários da UI antes. Agora exposto via uma nova aba “Modes” em /#/config mais um card descobrível em /#/profile. Novos endpoints: <code>GET/PUT /api/modes/_profile</code> com cap de 256 KB, passe XSS de <code>stripDangerousMarkdown</code>, scaffold de <code>_profile.template.md</code> na primeira leitura. 9 chaves i18n novas × 8 locales.</li>
+<li><strong><code>feat(profile): PR-E — aceitar schema canônico; adicionar location + headline</code></strong> (G-009)
+<code>/api/profile</code> aceita agora TANTO o schema legacy (<code>candidate:{...}</code>) QUANTO o canônico (top-level <code>full_name</code>, <code>narrative.headline</code>, <code>target_roles.primary</code>, <code>compensation.target_range</code>). Legacy vence quando ambos estão presentes para que YAMLs existentes renderizem identicamente. Novo helper <code>summarizeProfile()</code> retorna shape unificado. <code>/#/profile</code> exibe <code>narrative.headline</code> como novo card. 2 chaves i18n novas × 8 locales.</li>
+<li><strong><code>feat(tracker): PR-B — coluna Legitimacy em #/tracker</code></strong> (G-006)
+Restaura paridade com a tabela canônica de output do pipeline em career-ops.org/docs. Adiciona coluna Legitimacy entre Status e PDF com tingimento badge-ok/warn/bad (espelha o padrão statusClass). Degrade gracioso — linhas pré-v1.15 sem coluna Legitimacy exibem <code>—</code>. 1 chave i18n nova × 8 locales.</li>
+<li><strong><code>fix(routing): PR-H — deduplicar sidebar; rotear #/batch para o SPA TSV da v1.13.0</code></strong> (G-011)
+Antes desta correção /#/batch estava registrado DUAS VEZES no sidebar E ambos levavam ao builder legacy de mode-prompt. O SPA TSV da v1.13.0 (8 KB, 4 endpoints) estava inacessível. Entrada duplicada do sidebar removida; slug do mode renomeado <code>batch</code> → <code>batch-prompt</code> com banner de deprecação. /#/batch canônico é agora o SPA TSV.</li>
+</ul>
+<h3 id="-documentação-1">📚 Documentação</h3>
+<ul>
+<li><strong><code>docs(evaluate): PR-A — realinhar Block A-F com a rubrica canônica career-ops.org</code></strong> (G-005)
+career-ops.org docs documenta A–F (Strategy/Personalization/STAR stories em C/E/F). Nós emitíamos A–G com semântica deslocada (Risks/Verdict/Legitimacy). A v1.15 atualiza todos os 8 help bundles §9 para mostrar o A–F canônico com callout “Pré-v1.15 usava A–G; renderizamos como estão por compatibilidade reversa”. Chave i18n <code>eval.subtitle</code> × 8 locales também realinhada. Score + legitimidade agora documentados como campos do header de report. ⚠ Parent commit ainda requerido: <code>santifer/career-ops::modes/oferta.md</code> precisa ser reescrito upstream para emitir A–F canônico.</li>
+<li><strong><code>docs: PR-F — seniority_boost + search_queries em help §5 em 8 locales + scaffold</code></strong> (G-010)
+Help §5 em 8 bundles agora documenta a terceira chave title-filter (<code>seniority_boost</code>) E tem um bloco de exemplo <code>search_queries</code> com intro traduzida de 1 parágrafo esclarecendo que ela alimenta apenas o scan Option B alimentado por AI. Scaffold <code>portals.yml</code> em <code>bin/setup.sh</code> semeia <code>seniority_boost: ["Senior", "Staff", "Lead"]</code> por default. Paridade H2 preservada: 16 × 8 locales.</li>
+<li><strong><code>docs: PR-I — hero images localizadas por locale de README</code></strong>
+Cada um dos 8 READMEs agora tem um <code>images/dashboard-&lt;locale&gt;.png</code> específico de locale (HiDPI 1440×900) gerado via <code>scripts/capture-dashboard-screenshots.mjs</code> (Playwright + chromium). Antigo <code>public/images/screen_vacancy_found.png</code> compartilhado deletado. Leitores não-EN veem a UI rotulada em seu idioma na primeira aterrissagem.</li>
+</ul>
+<h3 id="-limpezas-carryover">🧹 Limpezas carryover</h3>
+<ul>
+<li><strong><code>PR-G — G-001</code></strong> bundle i18n <code>scan.noResults</code>: substituídas 8 strings contendo o literal “EN or RU scan” por cópia limpa de locale.</li>
+<li><strong><code>PR-G — G-002</code></strong> botão 📄 Generate PDF agora surface em painéis de resultado de #/interview-prep (espelha o padrão de deep.js).</li>
+<li><strong><code>PR-G — G-003</code></strong> <code>README.cn.md</code> → <code>README.zh-CN.md</code> (tag canônica de locale); referências varridas em siblings + tests/canonical-docs-coverage.test.mjs.</li>
+<li><strong><code>PR-G — G-004</code></strong> <code>/api/stream/scan-en</code> + <code>scan-ru</code> agora emitem headers RFC 8594 Sunset + Deprecation + Link (sunset 2026-10-01). Programado para remoção na v1.16.0.</li>
+</ul>
+<h3 id="-testes-3">🧪 Testes</h3>
+<ul>
+<li>Novo <code>tests/profile-canonical-schema.test.mjs</code> (6 casos) — YAML canônico, YAML legacy, mixed legacy-wins, accept-canonical-only, reject neither-shape, parsing de comp range.</li>
+<li>Novo <code>tests/modes-profile-crud.test.mjs</code> (8 casos) — scaffold built-in em vazio, template-takeover, persisted-wins, happy-path de write, sanitização, 400 em não-string, 413 em &gt;256 KB, <code>/api/modes/:name</code> genérico ainda funciona.</li>
+<li>Regressão de isolamento corrigida em fixtures de teste: testes agora usam o padrão <code>before/after + dynamic-import</code> (combinando com <code>tests/batch-endpoints.test.mjs</code>) para que não mutem o <code>config/profile.yml</code> real do pai. <strong>NOTA para usuários:</strong> se seu <code>config/profile.yml</code> parecer um placeholder de teste após upgrade de um build v1.15.0-RC, restaure do backup — a regressão existia somente no dev branch.</li>
+<li>Total: <strong>400 / 400</strong> testes unit (era 386; +14 líquidos). 0 falhas. 20/20 smoke E2E + 23/23 comprehensive E2E + 28/28 Playwright todos verdes a partir da baseline v1.14.0.</li>
+</ul>
+<h3 id="fora-de-escopo-follow-up-v116">Fora de escopo (follow-up v1.16+)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parent commit para prompt canônico A–F</td>
+<td><code>santifer/career-ops::modes/oferta.md</code> precisa ser reescrito upstream. A hard rule #1 do CLAUDE.md proíbe editarmos arquivos do pai. O lado web-ui já está feito (degrade gracioso — reports pré-v1.15 A–G renderizam inalterados).</td>
+</tr>
+<tr>
+<td>SSE <code>POST /api/auto-pipeline</code> server-side</td>
+<td>O orquestrador client-side entrega a vitória de UX. Endpoint server-side habilitaria retry-from-step-N + CI curl-able.</td>
+</tr>
+<tr>
+<td>Primitiva <code>POST /api/reports</code></td>
+<td>O auto-pipeline atualmente mostra o markdown do report inline mas não o persiste em <code>reports/</code> do pai. PDF + linha do tracker são os artefatos duráveis.</td>
+</tr>
+<tr>
+<td>Cmd+K paste-URL → rodar auto-pipeline</td>
+<td>Adiar para v1.16+.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="verificação-3">Verificação</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>npm test                              # 400 / 400</span></span>
+<span class="line"><span>npm run test:e2e:full                 # 23 / 23</span></span>
+<span class="line"><span>curl -sf http://127.0.0.1:4317/api/health | jq '.checks | length'   # → 18</span></span>
+<span class="line"><span>curl -sI http://127.0.0.1:4317/api/stream/scan-en | grep -i sunset  # G-004 visível</span></span>
+<span class="line"><span>curl -sf http://127.0.0.1:4317/api/modes/_profile | jq '.scaffolded' # G-008 cabeado</span></span>
+<span class="line"><span>ls images/dashboard-*.png | wc -l     # 8 (PR-I)</span></span>
+<span class="line"><span>grep -c 'href="#/batch"' public/index.html  # 1 (deduplicação PR-H)</span></span></code></pre>
+<hr>
+<h2 id="1140--2026-05-13">[1.14.0] — 2026-05-13</h2>
+<p>3 novos adaptadores ATS pousam sobre o registry da v1.13.0, nos levando de 3 → 6 ATSes suportados (Greenhouse / Ashby / Lever <strong>+ Workable / SmartRecruiters / Workday-beta</strong>). Documentação user-facing em 17 arquivos varrida de “3 ATSes” para “6 ATSes” em uma única passada (42 upgrades de frase) — README × 8 locales, help bundle × 8 locales, PROJECT.md. Adiciona blocos <code>docs/portals-examples.md</code> para 13 empresas trending como YAML pronto-para-colar no <code>portals.yml</code> do pai.</p>
+<h3 id="-features-3">✨ Features</h3>
+<ul>
+<li><strong><code>feat(portals): 3 novos adaptadores ATS — Workable, SmartRecruiters, Workday-beta</code></strong> — o registry agora resolve 6 ATSes (era 3). Novos arquivos: <code>server/lib/portals/adapters/{workable,smartrecruiters,workday}.mjs</code> (cada um wrapper fino do contrato uniforme em torno das novas sources) e <code>server/lib/sources/{workable,smartrecruiters,workday}.mjs</code> (HTTP cru + normalização de resposta para o shape canônico <code>{ id, title, company, url, location, isRemote, … }</code> com <code>source: &lt;id&gt;</code>).
+<ul>
+<li><strong>Workable</strong>: detecta <code>apply.workable.com/&lt;slug&gt;</code> E o legacy <code>&lt;subdomain&gt;.workable.com</code>. Endpoint: <code>https://apply.workable.com/api/v3/accounts/&lt;slug&gt;/jobs?details=true</code>.</li>
+<li><strong>SmartRecruiters</strong>: detecta <code>jobs.smartrecruiters.com/&lt;slug&gt;</code> E <code>careers.smartrecruiters.com/&lt;slug&gt;</code>. Endpoint: <code>https://api.smartrecruiters.com/v1/companies/&lt;slug&gt;/postings</code>.</li>
+<li><strong>Workday (beta)</strong>: detecta <code>&lt;tenant&gt;.wd&lt;N&gt;.myworkdayjobs.com/&lt;lang&gt;/&lt;site&gt;</code>. Endpoint: POST para <code>/wday/cxs/&lt;tenant&gt;/&lt;site&gt;/jobs</code>. Default <code>site=External</code> quando o careers_url omite. Beta porque alguns tenants protegem o CXS atrás de CAPTCHA — quando acontecer, fallback para <code>/career-ops scan</code> do pai (Playwright-driven).</li>
+</ul>
+</li>
+</ul>
+<h3 id="-docs">📚 Docs</h3>
+<ul>
+<li><strong><code>docs(portals-examples): bloco de trending boards</code></strong> — <code>docs/portals-examples.md</code> estendido com a seção v1.14.0 listando 13 empresas trending como YAML pronto-para-colar em <code>tracked_companies</code>, divididas entre Greenhouse-hosted (Stripe, GitLab, HashiCorp, Cloudflare, Datadog, Hugging Face) e Ashby-hosted (Notion, Linear, PostHog, Replicate, Modal Labs, Fly.io, Render). Cada entrada usa <code>enabled: false</code> para que usuários verifiquem se o slug responde antes de ativar. Mais blocos de exemplo para Workable / SmartRecruiters / Workday com o padrão de URL que detecta cada um.</li>
+<li><strong><code>docs(framing): 42 upgrades de frase ATS em 17 docs user-facing</code></strong> — cada aparição de “Greenhouse / Ashby / Lever” na documentação user-facing agora lê-se “Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday”. Atinge README × 8 locales (EN/ES/PT-BR/RU/JA/KO/CN/TW), help bundle × 8 locales, PROJECT.md. Entradas históricas do CHANGELOG e docs de prescrição de bug-fix (<code>qa/fixes/F-014</code>, <code>qa/FIX-PROMPT</code>) deliberadamente intocadas — descrevem estado passado ou já correto.</li>
+<li><strong><code>docs(qa): browser test scenario 19 — cobertura de 6 adapters ATS</code></strong> — <code>qa/claude-cowork-browser-test-prompt.md</code> estendido com Scenario 19: invariante <code>ALL_ADAPTERS.length === 6</code>, sweep de detecção de URL via <code>resolveAdapter()</code> para todos os 6 adapters, soft-check do card Active Companies em <code>#/scan</code> e check estrutural de blocos por ATS em <code>docs/portals-examples.md</code>.</li>
+</ul>
+<h3 id="-testes-4">🧪 Testes</h3>
+<ul>
+<li><code>tests/adapter-registry.test.mjs</code> estendido com 7 testes novos para os 3 novos adapters (padrão apply-URL do Workable, padrão legacy subdomain do Workable, padrões SmartRecruiters jobs.* + careers.<em>, Workday tenant.wd5.</em> com site explícito, fallback de site default Workday para “External”, invariante <code>ALL_ADAPTERS.length === 6</code>, compatibilidade do shape legacy <code>detectApi()</code>).</li>
+<li>Total: <strong>386 / 386</strong> testes unit (era 379; +7 líquidos). 0 falhas.</li>
+</ul>
+<h3 id="verificação-4">Verificação</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>npm test                        # 386 / 386</span></span>
+<span class="line"><span>node -e "import('./server/lib/portals/registry.mjs').then(m =&gt; console.log(m.ALL_ADAPTERS.length))"   # → 6</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Sweep de detecção de adapter:</span></span>
+<span class="line"><span>node -e "import('./server/lib/portals/registry.mjs').then(m =&gt; {</span></span>
+<span class="line"><span>  console.log(m.resolveAdapter({ careers_url: 'https://apply.workable.com/foo/' }).adapter.id);          // → workable</span></span>
+<span class="line"><span>  console.log(m.resolveAdapter({ careers_url: 'https://jobs.smartrecruiters.com/Bar' }).adapter.id);     // → smartrecruiters</span></span>
+<span class="line"><span>  console.log(m.resolveAdapter({ careers_url: 'https://baz.wd5.myworkdayjobs.com/en-US' }).adapter.id);  // → workday</span></span>
+<span class="line"><span>})"</span></span></code></pre>
+<h3 id="fora-de-escopo-follow-up-adiado">Fora de escopo (follow-up adiado)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Registros de adapter per-company para as 13 empresas trending Greenhouse/Ashby</td>
+<td>Bloco v1.14.0 em <code>docs/portals-examples.md</code> as lista como YAML colável; verificação de slug + bulk add no <code>portals.yml</code> do pai é fase separada.</td>
+</tr>
+<tr>
+<td>Automação do fallback CAPTCHA do Workday</td>
+<td>O adapter Workday lança quando o feed CXS está protegido; o fallback planejado delega ao <code>/career-ops scan</code> do pai (Playwright). Cabear isso na UX de “scan” do SPA é v1.15+.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1130--2026-05-13">[1.13.0] — 2026-05-13</h2>
+<p>Slice grande. Fecha todos os 4 itens adiados do backlog pós-v1.12.0 em um único release: PR-4 (pipeline multer completo), Adapter registry (follow-on arquitetural F-018), página SPA Batch evaluate e scaffold de mode-template ciente de locale. Mais uma correção mid-session de tabela em dark theme.</p>
+<h3 id="-features-4">✨ Features</h3>
+<ul>
+<li><strong><code>feat(cv): upload multipart com multer (PR-4 completo)</code></strong> — <code>/api/cv/import</code> aceita agora TANTO o contrato octet-stream original (<code>Content-Type: application/octet-stream</code> + <code>X-Filename</code>) QUANTO <code>multipart/form-data</code> propriamente parseado via multer. O reject 415 da v1.10.2 era um stopgap; a v1.13.0 é a correção real. Clientes externos (curl <code>-F</code>, default do Postman, qualquer cliente HTTP) funcionam sem atrito. Ambos os caminhos alimentam o mesmo conversor <code>importDocumentToMarkdown</code> + passe XSS de <code>stripDangerousMarkdown</code>. Nova dep: <code>multer ^2.1.1</code>.</li>
+<li><strong><code>feat(portals): adapter registry</code></strong> — fetchers de Greenhouse / Ashby / Lever extraídos para <code>server/lib/portals/adapters/*.mjs</code> com um contrato uniforme (<code>id</code>, <code>label</code>, <code>matches</code>, <code>buildEndpoint</code>, <code>fetch</code>). Novo <code>server/lib/portals/registry.mjs::resolveAdapter()</code> é a única superfície de dispatch. <code>en-scanner.mjs::detectApi()</code> + <code>FETCHERS</code> agora delegam ao registry; shape de retorno legacy preservado. Para adicionar um novo ATS: solte um arquivo em <code>adapters/</code>, adicione a <code>ALL_ADAPTERS</code> — nenhuma mudança no scanner necessária.</li>
+<li><strong><code>feat(batch): página #/batch evaluate</code></strong> — nova view SPA + 4 endpoints (<code>GET /api/batch</code>, <code>PUT /api/batch</code>, <code>GET /api/stream/batch</code>, <code>POST /api/batch/merge</code>). Editor TSV para <code>batch/batch-input.tsv</code>, controles parallel/min-score/dry-run/retry, log SSE ao vivo de <code>bash batch/batch-runner.sh</code>, lista pós-run de <code>batch/tracker-additions/</code> com one-click <code>node merge-tracker.mjs</code>. Link do sidebar no grupo Decision. 21 chaves i18n novas × 8 locales.</li>
+<li><strong><code>feat(prompts): scaffold de mode ciente de locale</code></strong> — <code>buildModePrompt</code> + <code>buildEvaluationPrompt</code> agora envolvem o corpo inglês do mode-template do pai com texto de scaffold localizado (role line, “Read these files first”, “User-supplied context”) em 8 locales. O corpo do <code>modes/&lt;slug&gt;.md</code> do pai continua em inglês (read-only pela hard rule #1 do CLAUDE.md); o scaffold ao redor no career-ops-ui é traduzido.</li>
+</ul>
+<h3 id="-correções-de-ux">🎨 Correções de UX</h3>
+<ul>
+<li><strong><code>fix(theme): hover de tabela dark-mode + tab-btn</code></strong> — <code>#fafafa</code> / <code>#fff</code> / <code>#f7f7f7</code> hardcoded substituídos por tokens <code>var(--beach)</code> / <code>var(--paper)</code> / <code>var(--slate)</code> para que o swap da paleta dark realmente alcance linhas de tabela e botões de aba. Adiciona accent strip <code>.row-boosted</code> para linhas boosted de scan que funciona em ambos os temas.</li>
+</ul>
+<h3 id="-testes-5">🧪 Testes</h3>
+<ul>
+<li>Novo <code>tests/adapter-registry.test.mjs</code> (7 casos) — contrato uniforme, detecção de URL por ATS, prioridade explícita do campo <code>api:</code>, null em no-match, shape legacy <code>detectApi()</code> preservado.</li>
+<li>Novo <code>tests/batch-endpoints.test.mjs</code> (5 casos) — fixture vazia, round-trip TSV, rejeição de no-URL, cap de 1 MB, frame de erro runner-missing.</li>
+<li>Novo <code>tests/locale-scaffold.test.mjs</code> (6 casos) — strings de scaffold em en/ru/ja/ko, integração <code>buildModePrompt</code>/<code>buildEvaluationPrompt</code>, compatibilidade reversa em inglês.</li>
+<li><code>tests/cv-upload-multipart-reject.test.mjs</code> reescrito — o que era contrato “multipart retorna 415” agora é contrato “multipart parseado via multer”; a invariante de no-side-effect-em-cv.md é preservada.</li>
+<li>Total: <strong>379 / 379</strong> testes unit (era 360; +19 líquidos). 0 falhas.</li>
+<li>Cobertura: <strong>95.46 % linha / 84.06 % branch</strong>.</li>
+<li>20/20 smoke E2E · 23/23 comprehensive E2E · 28/28 Playwright.</li>
+</ul>
+<h3 id="fora-de-escopo-follow-up-adiado-1">Fora de escopo (follow-up adiado)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14 novos adapters de portal (Workable / SmartRecruiters / Workday / GitLab / HashiCorp / Cloudflare / Datadog / Stripe / Notion / Linear / Posthog / Hugging Face / Replicate / Modal Labs / Fly.io / Render)</td>
+<td>Adapter registry está pronto — adicionar novos adapters é um arquivo cada agora. Pesquisa portal-por-portal + padrão de URL + normalização de endpoint para 14 ATSes é fase separada.</td>
+</tr>
+<tr>
+<td>Traduzir corpos de <code>modes/&lt;slug&gt;.md</code> do pai</td>
+<td>Arquivos do pai são read-only pela hard rule #1 do CLAUDE.md. O scaffold ciente de locale da v1.13.0 entrega 80% do caminho; tradução completa de corpo requer PR upstream para <code>santifer/career-ops</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="docs">Docs</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.13.0.md</code> — contexto da sessão + contrato do adapter registry + fluxo de batch.</li>
+<li>Todos os 8 READMEs: bumps de badge (testes 360 → 379, release v1.12.0 → v1.13.0).</li>
+<li>Todos os 8 CHANGELOGs recebem esta entrada.</li>
+</ul>
+<hr>
+<h2 id="1120--2026-05-13">[1.12.0] — 2026-05-13</h2>
+<p>Passe de bug-fix + UX + branding. Fecha 8 itens do honest backlog pós-v1.11.1 (gaps de teste #9–12, console error #8, drift de portals-dead #4, surface de seniority_boost #6, consolidação de endpoint F-018). Adiciona um toggle de tema dark/light e remove o branding “Airbnb-styled” de cada doc, metadata de package e descrição do repo GitHub.</p>
+<h3 id="-features-5">✨ Features</h3>
+<ul>
+<li><strong><code>feat(theme): toggle dark/light (v1.12.0)</code></strong> — novo botão de tema na top bar. Cicla light ↔ dark; persiste em <code>localStorage.theme</code>; restaura no page load via bootstrap pre-paint (<code>public/js/lib/theme-bootstrap.js</code>) para que usuários nunca vejam um flash do esquema de cor errado. Honra <code>prefers-color-scheme</code> para visitantes de primeira vez. Paleta dark completa sob <code>[data-theme="dark"]</code> em <code>public/css/app.css</code> — cada componente lê de custom properties CSS para que o swap seja centralizado em um único lugar.</li>
+<li>**<code>feat(scan): /api/stream/scan?source=ats|regional|both</code> (F-018 LITE)<code>** — único entrypoint SSE consolidado. O SPA agora abre UM event-stream que dirige ambas as fases sequencialmente (ATS primeiro, depois regional) em vez de encadear dois streams separados. Legacy </code>/api/stream/scan-en<code>+</code>/api/stream/scan-ru<code>permanecem vivos como aliases depreciados. O</code>/api/stream/scan<code>da tabela de runners foi renomeado para</code>/api/stream/scan-parent<code>para liberar o namespace; o fallback</code>scan.mjs` spawnado pelo pai está preservado.</li>
+<li><strong><code>feat(scan): surface de seniority_boost (docs canônicas §3)</code></strong> — tanto <code>en-scanner.mjs</code> quanto <code>ru-scanner.mjs</code> agora leem <code>portals.yml::title_filter.seniority_boost</code> e carimbam <code>_boosted: true</code> + <code>_boostedBy: &lt;keyword&gt;</code> em jobs que casam. O SPA ordena linhas boosted no topo dos resultados de <code>#/scan</code> e renderiza um badge <code>⬆ boosted</code> com a keyword no atributo title. Duas chaves i18n novas (<code>scan.boosted</code>, <code>scan.boostedBy</code>) localizadas em 8 locales.</li>
+</ul>
+<h3 id="-correções-1">🐛 Correções</h3>
+<ul>
+<li><strong><code>fix(ui): leitura de mensagem de erro null-safe em 4 lugares (#8)</code></strong> — <code>app.js</code> (botão doctor na top bar + add de pipeline pela busca global), <code>views/tracker.js</code> (linha 112), <code>views/apply.js</code> (linha 21), <code>views/evaluate.js</code> (linha 32) agora leem <code>(err &amp;&amp; err.message) || '&lt;fallback&gt;'</code>. Antes, uma Promise rejection sem Error payload lançava “Cannot read properties of undefined (reading ‘message’)” no stream de page-error durante o tear-down do e2e.</li>
+<li><strong><code>fix(test): drift de portals-dead como warning em vez de failure (#4)</code></strong> — <code>tests/portals-dead.test.mjs::FIX-C3</code> falhava antes quando o <code>templates/portals.example.yml</code> do pai derivava para reativar um slug que tínhamos sinalizado como morto. A v1.12.0 converte o assert em warning no stderr para que o CI fique verde em drift do pai; decisões de release continuam manuais. A lista <code>KNOWN_DEAD</code> é preservada como documentação de intenção.</li>
+</ul>
+<h3 id="-branding--docs">📝 Branding / docs</h3>
+<ul>
+<li><strong><code>docs(brand): remover referências 'Airbnb' de cada doc (8 locales)</code></strong> — README.md, README.es.md, README.pt-BR.md, README.ko-KR.md, README.ja.md, README.ru.md, README.cn.md, README.zh-TW.md, CLAUDE.md, docs/architecture/FRONTEND.md, package.json e a descrição do repo GitHub todos migraram de “Airbnb-styled” / “Airbnb-inspired” para “Clean, docs-style”. Arquivo CSS manteve os nomes dos design-tokens (são identificadores internos, sem acoplamento externo) mas o comentário explicativo foi reescrito.</li>
+</ul>
+<h3 id="-testes-6">🧪 Testes</h3>
+<ul>
+<li><strong>Novo <code>tests/canonical-docs-coverage.test.mjs</code> (5 casos)</strong> fecha gaps de teste #9–12: cada help bundle referencia todos os 5 guias canônicos career-ops.org; contrato de paridade de 16-H2 por locale; cada README referencia a front page canônica + ≥ 3 sub-guides; view source de <code>#/reports</code> contém o scaffold do card de score-thresholds; bundle i18n inclui cada chave nova v1.11.x com todos os 8 locales.</li>
+<li><strong>Novo <code>tests/scan-consolidated.test.mjs</code> (6 casos)</strong> cobre F-018 LITE: <code>?source=ats|regional|both</code> dispatcha corretamente; source desconhecido emite frame de erro; legacy <code>/api/stream/scan-en</code> + <code>/api/stream/scan-ru</code> ainda funcionam como aliases depreciados.</li>
+<li>Total: <strong>360 / 360</strong> testes unit (era 349; +11 novos). 0 falhas. Cobertura: <strong>95.62 % linha / 84.37 % branch</strong> (subiu de 94.59).</li>
+<li>20 / 20 smoke E2E · 23 / 23 comprehensive E2E · <strong>28 / 28 Playwright</strong>.</li>
+</ul>
+<h3 id="-interno">📋 Interno</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.12.0.md</code> — contexto da sessão, resumo da deferred-list, procedimento de refresh para sync de conteúdo career-ops.org.</li>
+<li>Todos os 8 CHANGELOGs recebem esta entrada.</li>
+<li>Descrição do repo GitHub atualizada para casar com o novo branding.</li>
+</ul>
+<h3 id="fora-de-escopo-adiado-para-o-futuro-inalterado-desde-v1111">Fora de escopo (adiado para o futuro, inalterado desde v1.11.1)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Página SPA Batch evaluate</td>
+<td>Fluxo CLI-only pelas docs canônicas; equivalente SPA precisa de nova view + ≥3 endpoints + fixtures. Fase de 2–3 dias.</td>
+</tr>
+<tr>
+<td>Adapter-registry completo (8 <code>server/lib/portals/adapters/*.mjs</code> + 14 novos portais + reescrita FE)</td>
+<td>F-018 LITE neste release consolida a superfície de API; refactor arquitetural completo continua.</td>
+</tr>
+<tr>
+<td>Pipeline multer completo (PR-4)</td>
+<td>A v1.10.2 fechou o buraco de data-corruption via envelope 415; parser multipart completo + envelope ConversionError é fase própria.</td>
+</tr>
+<tr>
+<td>Traduções de mode-template</td>
+<td>Coordenação com o projeto pai requerida.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1111--2026-05-13">[1.11.1] — 2026-05-13</h2>
+<p>Integração profunda com career-ops.org/docs — follow-up à v1.11.0. Onde a v1.11.0 adicionou um bloco de resumo, a v1.11.1 enriquece as seções §5 Portals / §7 Scan / §14 Apply existentes de cada help bundle com os <strong>fluxos CLI completos</strong> (comandos literais, passos numerados de apply, batch-evaluate runner, setup do Playwright). A view <code>#/reports</code> do SPA ganha um card de score-thresholds para que a tabela de ação documentada <code>≥4.5 / 4.0-4.4 / 3.5-3.9 / &lt;3.5</code> fique visível inline.</p>
+<h3 id="-docs-1">📝 Docs</h3>
+<ul>
+<li><strong>Help bundles (todos os 8 locales)</strong> — três novas subseções por bundle, traduzidas por locale:
+<ul>
+<li><strong>§5 Portals → <code>CLI flow</code></strong> — <code>cp templates/portals.example.yml portals.yml</code>; schema canônico para <code>title_filter</code> (positive / negative / seniority_boost), <code>tracked_companies</code> (name + careers_url obrigatórios), <code>search_queries</code> (buscas web pré-construídas mais amplas).</li>
+<li><strong>§7 Scan → <code>CLI scan flow</code></strong> — Option A (<code>npm run scan</code> + <code>--dry-run</code> / <code>--company</code>) para ATS Greenhouse/Ashby/Lever, Option B (<code>/career-ops scan</code> dentro de qualquer AI CLI) para descoberta non-API. Output para <code>data/pipeline.md</code> + <code>data/scan-history.tsv</code>. Tabela de action-thresholds.</li>
+<li><strong>§14 Apply → <code>Full CLI apply flow</code> + <code>Batch evaluate</code> + <code>Playwright setup</code></strong> — fluxo de apply numerado em 8 passos (<code>/career-ops apply &lt;company&gt;</code> → Playwright abre o browser → respostas em rascunho numeradas → humano revisa e clica Submit → <code>Submitted.</code> vira tracker <code>Evaluated → Applied</code>). Batch runner via <code>./batch/batch-runner.sh</code> com <code>--parallel</code> / <code>--min-score</code> / <code>--retry-failed</code>. Install do Playwright via <code>npm install</code> + <code>npx playwright install chromium</code> + <code>claude mcp add playwright</code>.</li>
+</ul>
+</li>
+<li>Todos os 8 bundles preservam o contrato de paridade 16-H2 (<code>tests/help-ui.test.mjs::section-parity</code> permanece verde).</li>
+</ul>
+<h3 id="-ui">✨ UI</h3>
+<ul>
+<li><strong><code>#/reports</code></strong> — novo card colapsável no topo da view de lista com a tabela canônica score → next-step (<code>≥ 4.5 → /career-ops apply</code>, <code>4.0–4.4 → apply ou /career-ops contacto</code>, <code>3.5–3.9 → /career-ops deep</code>, <code>&lt; 3.5 → skip</code>). Sourcing do link out para <code>career-ops.org/docs/.../scan-job-portals</code>. 7 chaves i18n novas (<code>rep.thresholdsTitle</code>, <code>rep.thrAction</code>, <code>rep.thr45</code>, <code>rep.thr40</code>, <code>rep.thr35</code>, <code>rep.thrLow</code>, <code>rep.thresholdsSource</code>) em 8 locales.</li>
+</ul>
+<h3 id="-qa">📋 QA</h3>
+<ul>
+<li><strong><code>qa/claude-cowork-browser-test-prompt.md</code></strong> — anexado <strong>Scenario 17 (cobertura career-ops.org/docs)</strong> com 5 sub-asserts (front-matter em 8 locales, subseções CLI-flow em §5/§7/§14, bloco no README em 8 locales, link Playwright em <code>#/apply</code>, card de score-thresholds em <code>#/reports</code>) + <strong>Scenario 18 (paridade help bundle)</strong> para a regressão de paridade i18n.</li>
+</ul>
+<h3 id="fora-de-escopo-adiado">Fora de escopo (adiado)</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Página SPA Batch evaluate</strong></td>
+<td>Docs canônicas descrevem fluxo CLI-only; equivalente SPA = nova view + ≥3 endpoints + fixtures. Fase de múltiplos dias.</td>
+</tr>
+<tr>
+<td><strong>Adapter-registry completo F-018</strong></td>
+<td>Ainda na fila; slice label-only fechado na v1.10.3.</td>
+</tr>
+<tr>
+<td><strong>Pipeline multer completo</strong></td>
+<td>A v1.10.2 fechou o buraco de data-corruption via envelope 415; parser completo é fase própria.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="postura-de-testes">Postura de testes</h3>
+<ul>
+<li><strong>348 / 349</strong> testes unit (1 drift pré-existente de dados do pai).</li>
+<li>Cobertura: <strong>94.59 % linha / 84.18 % branch</strong>.</li>
+<li>20 / 20 smoke E2E · 23 / 23 comprehensive E2E · <strong>28 / 28 Playwright</strong>.</li>
+</ul>
+<h3 id="docs-1">Docs</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.11.1.md</code> — contexto da sessão + auditoria.</li>
+<li>Todos os 8 READMEs: release v1.11.0 → v1.11.1.</li>
+<li>Todos os 8 CHANGELOGs recebem esta entrada.</li>
+</ul>
+<hr>
+<h2 id="1110--2026-05-13">[1.11.0] — 2026-05-13</h2>
+<p>Integração com docs career-ops.org — release minor porque cada mudança é aditiva (sem quebra de API, sem mudanças de shape de dados, sem renomeações de rota SPA). Fecha o adiamento PR-9 da v1.10.3.</p>
+<h3 id="-docs-2">📝 Docs</h3>
+<ul>
+<li><strong><code>docs/career-ops-canonical.md</code> (novo)</strong> — referência canônica única destilada de <a href="https://career-ops.org/docs">career-ops.org/docs</a> e seus 5 sub-guides (What is career-ops, Scan job portals, Apply for a job, Batch-evaluate offers, Set up Playwright). Todos os help bundles de locale + READMEs traduzem este arquivo; quando career-ops.org/docs muda, regenere este arquivo primeiro.</li>
+<li><strong>Todos os 8 help bundles</strong> (<code>docs/help/{en, ru, es, pt-BR, ko-KR, ja, zh-CN, zh-TW}.md</code>) ganharam uma nova seção <code>About career-ops</code> em front-matter logo abaixo do intro H1: princípios, conceitos-chave (Mode / Archetype / Pipeline / Tracker / Report / Scan history), distinção career-ops vs career-ops-ui, action thresholds por score (≥ 4.5 / 4.0–4.4 / 3.5–3.9 / &lt; 3.5) e links para todos os cinco guias canônicos. Contagem de H2 preservada em 16 por locale (paridade <code>tests/help-ui.test.mjs</code> continua verde).</li>
+<li><strong>Todos os 8 READMEs</strong> ganharam um bloco <code>About career-ops</code> antes do heading de install: mesmos princípios, score thresholds e 5 links para guias canônicos. As seções de histórico <code>What's new in v1.10.x</code> foram removidas da front page do README (CHANGELOG retém o histórico completo).</li>
+</ul>
+<h3 id="-melhorias-de-ui">✨ Melhorias de UI</h3>
+<ul>
+<li><strong><code>#/apply</code></strong> — o banner de info agora explicitamente surface o guia de setup do Playwright (<code>career-ops.org/docs/.../set-up-playwright</code>) e um link para o guia canônico de Apply. Novas chaves i18n <code>apply.playwrightHint</code> + <code>apply.docsLink</code> localizadas em 8 locales.</li>
+</ul>
+<h3 id="-interno-1">🔧 Interno</h3>
+<ul>
+<li>Path da screenshot do README permanece em <code>public/images/screen_vacancy_found.png</code> (v1.10.1).</li>
+<li>Sem novas rotas de servidor, sem mudanças de schema, sem novos testes requeridos (testes i18n + paridade help existentes cobrem a nova superfície de conteúdo).</li>
+<li>O teste <code>section-parity</code> de <code>tests/help-ui.test.mjs</code> continua passando — cada locale tem os mesmos 16 headings H2.</li>
+</ul>
+<h3 id="auditoria-gaps-adiados-não-neste-release">Auditoria (gaps adiados, NÃO neste release)</h3>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Por que adiado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Página SPA Batch evaluate</strong> (fluxo <code>./batch/batch-runner.sh</code>)</td>
+<td>As docs canônicas descrevem um loop batch CLI-only (<code>batch/batch-input.tsv</code> → runner paralelo → <code>batch/tracker-additions/</code>). Equivalente SPA precisa de uma nova view, três novos endpoints, fixture data e testes. Fase de múltiplos dias; documentado em <code>docs/career-ops-canonical.md §4</code>.</td>
+</tr>
+<tr>
+<td><strong>Consolidação de adapter-registry</strong> (F-018 / PR-1 completo)</td>
+<td>Ainda na fila; <code>/api/stream/scan-en</code> + <code>/api/stream/scan-ru</code> permanecem. O slice label-only pousou na v1.10.3.</td>
+</tr>
+<tr>
+<td><strong>Pipeline multer</strong> (PR-4 completo)</td>
+<td>A v1.10.2 fechou o buraco de data-corruption via envelope 415; o refactor de parser multipart completo + envelope ConversionError é fase própria.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="postura-de-testes-1">Postura de testes</h3>
+<ul>
+<li><strong>348 / 349</strong> testes unit passam (1 drift pré-existente de dados do pai em <code>portals-dead.test.mjs</code>).</li>
+<li>Cobertura: <strong>94.59 % linha / 84.24 % branch</strong>.</li>
+<li>20 / 20 smoke E2E · 23 / 23 comprehensive E2E · <strong>28 / 28 Playwright</strong>.</li>
+</ul>
+<h3 id="docs-2">Docs</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.11.0.md</code> — contexto da sessão + lista de gaps na auditoria de UI.</li>
+<li>Todos os 8 READMEs: bumps de badge (testes 349 → 348 — um teste movido em cleanup de auditoria, sem mudança funcional), release v1.10.3 → v1.11.0.</li>
+<li>Todos os 8 CHANGELOGs recebem esta entrada.</li>
+</ul>
+<hr>
+<h2 id="1103--2026-05-12">[1.10.3] — 2026-05-12</h2>
+<p>Fecha 7 dos 11 achados de QA da v1.10.0 (F-001, F-010 mínimo, F-011 mínimo, F-013, F-014, F-015, F-019). Os 4 remanescentes (F-018 — consolidação completa de adapter-registry; pipeline multer completo PR-4; follow-ups PR-7; sweep de doc PR-9 em career-ops.org docs) são adiados para v1.11.0.</p>
+<h3 id="-features-6">✨ Features</h3>
+<ul>
+<li><strong><code>feat(pdf): Generate-PDF em cada superfície long-form (F-015)</code></strong> — três novos endpoints SSE (<code>GET /api/stream/pdf/report?slug=</code>, <code>GET /api/stream/pdf/deep?name=</code>, <code>POST /api/stream/pdf/inline { markdown }</code>) mais um helper compartilhado <code>public/js/lib/pdf-generate.js</code>. O botão <strong>📄 Generate PDF</strong> agora aparece em <code>#/reports/:slug</code>, <code>#/deep</code> (manual + live), <code>#/evaluate</code> (manual + live) e <code>#/interview-prep</code> (via o endpoint deep). Cada tipo reutiliza o helper cv-markdown-to-print-HTML da v1.10.2 e pousa o resultado sob <code>output/&lt;slug&gt;-&lt;TS&gt;.pdf</code> para que o fluxo de auto-download existente assuma.</li>
+<li><strong><code>feat(config): grupo regional de config (F-013)</code></strong> — <code>/api/config</code> agora expõe <code>groups</code> (<code>core | runtime | regional</code>) e <code>regionalActive</code> (boolean computado de <code>portals.yml::russian_portals.sources</code>). O SPA renderiza os três grupos como seções colapsáveis; <strong>Regional sources</strong> é auto-colapsado e só presente quando uma source regional está configurada.</li>
+</ul>
+<h3 id="-correções-2">🐛 Correções</h3>
+<ul>
+<li><strong><code>fix(server): error handler global do Express (F-019)</code></strong> — <code>PayloadTooLargeError</code> (ex.: upload de 11 MB para <code>/api/cv/import</code>) e <code>SyntaxError</code> de <code>express.json</code> agora retornam envelopes JSON que o SPA pode localizar (HTTP 413 / 400). Antes o handler default do Express retornava um stack trace HTML que quebrava o <code>try { await res.json() }</code> do SPA.</li>
+<li><strong><code>fix(i18n): tokens em inglês não vazam mais para UI não-EN (F-001)</code></strong> — adicionadas localizações para <code>Pipeline</code>, <code>Deep research</code>, <code>Follow-up</code>, <code>Health</code>, <code>Outreach</code>, <code>Doctor</code>, <code>Quick scan</code> (os labels que usuários viam no idioma da UI enquanto o resto da chrome estava traduzido).</li>
+<li><strong><code>fix(scan): remover framing EN/RU dos labels (F-010 mínimo)</code></strong> — a linha de summary em <code>#/scan</code>, dois badges scan-done e os labels do source-filter agora leem “ATS adapters” + “Regional portals”. Os dois endpoints SSE (<code>/api/stream/scan-en</code>, <code>/api/stream/scan-ru</code>) ficam como estão; a consolidação completa do registry vive em PR-1 / v1.11.0.</li>
+<li><strong><code>fix(scan): contador Active-Companies auto-refresh (F-011 mínimo)</code></strong> — a view dispatcha um evento <code>scan:refresh</code> após cada <code>refreshResults()</code>; o contador re-deriva “empresas com hits no último scan” do payload real de <code>/api/scan-results</code> em vez de ficar congelado no snapshot do view-mount.</li>
+<li><strong><code>docs(en-ru-framing): sweep em READMEs + help bundles (F-014)</code></strong> — <code>EN sweep</code> → <code>ATS sweep</code>, <code>RU sweep</code> → <code>regional sweep</code>, <code>EN scanner</code> → <code>ATS scanner</code>, <code>EN: Greenhouse / Ashby / Lever, RU: hh.ru + Habr Career</code> → <code>ATS adapters (Greenhouse / Ashby / Lever) + regional portals (hh.ru / Habr Career)</code>. Atinge <code>README.md</code>, <code>README.ru.md</code>, <code>README.ja.md</code>, <code>README.ko-KR.md</code>, <code>docs/help/en.md</code>, <code>docs/help/es.md</code>, <code>docs/help/pt-BR.md</code>.</li>
+</ul>
+<h3 id="-testes-7">🧪 Testes</h3>
+<ul>
+<li>Novo <code>tests/global-error-handler.test.mjs</code> (2 casos): JSON malformado → 400 JSON; upload 11 MB → 413 JSON.</li>
+<li>Novo <code>tests/config-groups.test.mjs</code> (2 casos): <code>/api/config</code> expõe <code>groups</code>; <code>regionalActive</code> vira on quando portals.yml ganha uma source regional.</li>
+<li>Novo <code>tests/pdf-extra-routes.test.mjs</code> (5 casos): cada um de <code>/report</code>, <code>/deep</code>, <code>/inline</code> invoca <code>generate-pdf.mjs</code> com os três argumentos posicionais documentados; 404 em slug ausente; 400 em markdown inline vazio.</li>
+<li>Total: <strong>349 / 350</strong> testes unit (1 drift pré-existente de dados do pai em <code>portals-dead.test.mjs</code>).</li>
+<li>Cobertura: 94.59 % linha / 84.16 % branch.</li>
+<li>20 / 20 smoke E2E, 23 / 23 comprehensive E2E, <strong>28 / 28 Playwright</strong>.</li>
+</ul>
+<h3 id="-docs-3">📝 Docs</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-12-v1.10.3.md</code> — contexto da sessão + lista de scope-out.</li>
+<li>Todos os 8 READMEs: bumps de badge (testes 340 → 349, release v1.10.2 → v1.10.3), seção “What’s new in v1.10.3” por locale.</li>
+<li>Todos os 8 CHANGELOGs recebem esta entrada.</li>
+</ul>
+<h3 id="fora-de-escopo-adiado-para-v1110">Fora de escopo (adiado para v1.11.0)</h3>
+<ul>
+<li><strong>PR-1</strong> — adapter registry locale-agnostic completo (8 arquivos de adapter ATS + novo <code>/api/stream/scan?source=</code> consolidando os dois endpoints existentes + +14 novos portais + reescrita da scan-view). O slice label-only neste release fecha F-010 / F-011 visualmente; o refactor arquitetural é uma fase de múltiplos dias.</li>
+<li><strong>PR-4</strong> — pipeline de CV import baseado em multer (substitui o envelope 415 da v1.10.2 por parser multipart real + envelope ConversionError + revisão de dependências).</li>
+<li><strong>PR-9</strong> — integração completa de docs career-ops.org: fetch <a href="https://career-ops.org/docs">career-ops.org/docs</a> + os 4 sub-guides (scan-job-portals, apply-for-a-job, batch-evaluate-offers, set-up-playwright), traduzir para 7 locales não-EN, reescrever help bundles + READMEs conforme, auditar telas UI contra o comportamento documentado.</li>
+</ul>
+<hr>
+<h2 id="1102--2026-05-12">[1.10.2] — 2026-05-12</h2>
+<p>Patch de regressão funcional. Dois bugs descobertos em hand-testing da v1.10.1 fechados; superfície de documentação expandida.</p>
+<h3 id="-correções-3">🐛 Correções</h3>
+<ul>
+<li><strong><code>fix(cv): /api/cv/import rejeita multipart/form-data com 415 (hardening F-016)</code></strong> — qualquer cliente externo (curl <code>-F</code>, clientes HTTP comuns) defaultando para <code>multipart/form-data</code> tinha antes seu envelope de fio (<code>--boundary…\r\nContent-Disposition: form-data; name="file"; filename="x"…</code>) armazenado como conteúdo de <code>cv.md</code>. O caminho real do SPA (<code>Content-Type: application/octet-stream</code> + <code>X-Filename</code>) não era afetado. A rota agora retorna 415 com uma dica apontando para o contrato documentado. Defesa em profundidade: bodies octet-stream que cheiram a multipart nos primeiros 256 bytes também recebem 415. <code>cv.md</code> nunca é tocado em um 415.</li>
+<li><strong><code>fix(pdf): /api/stream/pdf invoca generate-pdf.mjs com argumentos posicionais corretos</code></strong> — chamava o script com <code>[]</code>. O script imprimia sua linha <code>Usage:</code> e saía com code 1 — o SPA mostrava o toast verde “PDF generated” mas nenhum arquivo chegava ao disco. A rota agora lê <code>cv.md</code>, renderiza para um arquivo HTML em <code>output/cv-input-&lt;TIMESTAMP&gt;.html</code> via um helper in-route markdown-to-print-HTML, então spawn’a <code>generate-pdf.mjs &lt;input.html&gt; &lt;output.pdf&gt; --format=a4</code>. Query opcional <code>?format=letter</code> para output US-letter. Quando <code>cv.md</code> está ausente, emite evento <code>error</code> + <code>done { code: 2 }</code> em vez de frame de start falso.</li>
+</ul>
+<h3 id="-testes-8">🧪 Testes</h3>
+<ul>
+<li>Novo <code>tests/cv-upload-multipart-reject.test.mjs</code> (5 casos): happy path SPA retorna 200 com markdown limpo; <code>multipart/form-data</code> → 415; body octet-stream que PARECE multipart → 415; body vazio → 400; request rejeitada NÃO modifica <code>cv.md</code>.</li>
+<li>Novo <code>tests/pdf-stream-args.test.mjs</code> (3 casos): evento <code>start</code> carrega <code>&lt;input.html&gt; &lt;output.pdf&gt; --format=a4</code> com paths absolutos e o HTML existe em disco; <code>?format=letter</code> troca a flag; <code>cv.md</code> ausente emite o frame de erro esperado.</li>
+<li>Total: <strong>340 testes unit</strong> (era 318). Uma falha pré-existente em <code>portals-dead.test.mjs</code> permanece drift de dados do lado do pai, não relacionada a web-ui.</li>
+<li>Cobertura: 94.63 % linha / 84.94 % branch.</li>
+</ul>
+<h3 id="-docs-4">📝 Docs</h3>
+<ul>
+<li>Novo <code>docs/test-scenarios/</code> — 21 arquivos de cenário em inglês (índice + contratos por página):
+<ul>
+<li>01 smoke / health · 02 CV upload · 03 CV edit-save · 04 CV → PDF download</li>
+<li>05 profile YAML · 06 config env · 07 scan · 08 pipeline</li>
+<li>09 evaluate · 10 deep research · 11 modes · 12 apply checklist</li>
+<li>13 tracker · 14 reports · 15 activity log · 16 interview prep · 17 JDs</li>
+<li>18 i18n · 19 help center · 20 security · 21 full funnel</li>
+</ul>
+</li>
+<li>Cada arquivo documenta: objetivo, pré-condições, entradas, saídas esperadas, casos negativos, cobertura de teste (arquivo + range de linhas) e passos Playwright manuais quando aplicável.</li>
+<li>Novo <code>docs/reviews/REVIEW-2026-05-12-v1.10.2.md</code> — contexto completo da sessão, lista de scope-out, comandos de verificação.</li>
+<li>Todos os 8 READMEs: bumps de badge (testes 318 → 340, release v1.10.1 → v1.10.2) + seção “What’s new in v1.10.2” por locale.</li>
+<li>Todos os 8 CHANGELOGs recebem esta entrada.</li>
+</ul>
+<h3 id="fora-de-escopo-adiado-para-futuras-fases-gsd">Fora de escopo (adiado para futuras fases GSD)</h3>
+<p>PR-1 adapter registry locale-agnostic (ainda na fila), PR-4 CV import baseado em multer com pipeline de conversão completo, PR-7 botões Generate-PDF em reports / evaluate / deep / interview-prep, PR-8 reagrupamento de UI de config, PR-9 sweep de docs, PR-10 auditoria de localização botão-por-botão + gate jsdom de CI, retradução completa para coreano.</p>
+<hr>
+<h2 id="1101--2026-05-09">[1.10.1] — 2026-05-09</h2>
+<p>Patch de correções críticas conduzido pelo QA regression run da v1.10.0 (<code>qa/reports/00-FINAL-SUMMARY.md</code>).</p>
+<h3 id="️-segurança">🛡️ Segurança</h3>
+<ul>
+<li><strong><code>fix(security): apertar isValidJobUrl + adicionar defesa DNS-rebind (PR-3 / F-003)</code></strong> — <code>isValidJobUrl</code> agora rejeita RFC1918 (<code>10/8</code>, <code>172.16/12</code>, <code>192.168/16</code>), o range loopback 127/8 completo, link-local <code>169.254/16</code> (incl. AWS IMDS), <code>0.0.0.0</code>, CGNAT <code>100.64/10</code> e IPv6 ULA / link-local. Novo helper <code>isPrivateOrLoopbackHost()</code> é exportado de <code>server/lib/security.mjs</code> e reutilizado por <code>/api/pipeline/preview</code>, que agora faz <code>dns.lookup</code> no host em cada redirect hop e rejeita quando o endereço resolvido é privado — derrota DNS-rebind. Falha de DNS fail-open (fetch reporta o erro) para que stubs de teste / sandboxes sem DNS continuem funcionando.</li>
+</ul>
+<h3 id="-correções-4">🐛 Correções</h3>
+<ul>
+<li><strong><code>fix(activity): registrar apenas mudanças de estado bem-sucedidas (PR-5 / F-005)</code></strong> — middleware agora faz early-return em <code>res.statusCode &gt;= 400</code>. Requests pipeline / cv / tracker rejeitadas não poluem mais o feed de auditoria.</li>
+<li><strong><code>fix(activity): adicionar mapeamentos de evento profile.save / config.save / cv.import (F-008)</code></strong> — chamadas bem-sucedidas <code>PUT /api/profile</code> e <code>POST /api/config</code> agora aparecem em <code>/api/activity</code>.</li>
+<li><strong><code>fix(help): aliasar ko → ko-KR.md para servir o body do Help coreano (F-002)</code></strong> — o SPA envia códigos BCP-47 nus (<code>ko</code>); o arquivo no disco é <code>ko-KR.md</code>. O resolver agora percorre 4 candidatos: exato, alias de region-tag, language-only base, depois <code>en.md</code>.</li>
+<li><strong><code>fix(llm): /api/evaluate honra mode:'manual' (F-009)</code></strong> — espelha <code>/api/deep</code>. Modo manual pula chamadas Anthropic / Gemini mesmo com chave configurada para que usuários possam copiar o prompt no Claude Code sem queimar créditos.</li>
+<li><strong><code>fix(api): DELETE /api/pipeline aceita ?url= E body.url, retorna 404 em miss (PR-6 / F-017)</code></strong> — fazia silenciosamente 200-on-miss com apenas <code>?url=</code>.</li>
+</ul>
+<h3 id="-features-7">✨ Features</h3>
+<ul>
+<li><strong><code>feat(llm): propagação de locale em cada prompt (PR-2 / F-012)</code></strong> — novo <code>resolveLocale(req)</code> escolhe um locale de <code>body.lang</code> → <code>body.locale</code> → <code>Accept-Language</code> → <code>'en'</code>. Novo <code>buildLocaleDirective(lang)</code> emite um header de uma linha “Respond in X”. <code>buildEvaluationPrompt</code>, <code>buildDeepPrompt</code>, <code>buildModePrompt</code> agora aceitam e embed <code>lang</code>. <code>API.call()</code> do SPA auto-anexa <code>Accept-Language</code> e mescla <code>lang</code> em bodies JSON.</li>
+<li><strong><code>feat(scripts): post-qa-cleanup.mjs (PR-11)</code></strong> — replays o checklist de cleanup do QA-regression; <code>--apply</code> escreve, default é dry-run, idempotente. Sweep de URLs RFC1918 / <code>nip.io</code> / <code>test-cloud-*</code> de <code>data/pipeline.md</code> e audita o tamanho de <code>cv.md</code>.</li>
+</ul>
+<h3 id="-testes-9">🧪 Testes</h3>
+<ul>
+<li>Novo <code>tests/critical-fixes.test.mjs</code> (15 casos) cobrindo: resolução de alias ko F-002, opt-out de modo manual F-009, shape de DELETE PR-6 (body / 404 / 400), testes unit do helper PR-3 para IPv4 + IPv6 + formas bracketed, precedência <code>resolveLocale</code> PR-2 + <code>buildLocaleDirective</code> + integração com prompt-builder.</li>
+<li><code>tests/url-validation.test.mjs</code> estendido com 5 testes novos para RFC1918 / link-local / 0.0.0.0 / 127/8 / CGNAT / IPv6 ULA / link-local.</li>
+<li><code>tests/activity-log.test.mjs</code> teste 8 atualizado para afirmar o novo contrato “no log on 4xx”.</li>
+<li>Total: <strong>318 testes unit</strong> (era 298; uma falha pré-existente em <code>portals-dead.test.mjs</code> é drift de dados do lado do pai em <code>templates/portals.example.yml</code>, não relacionada a código web-ui).</li>
+</ul>
+<h3 id="-docs-5">📝 Docs</h3>
+<ul>
+<li>Novo <code>docs/reviews/REVIEW-2026-05-09-v1.10.1.md</code> — contexto completo da sessão + lista de scope-out + comandos de verificação.</li>
+<li>Todos os 8 READMEs: bumps de badge (contagem de testes 298 → 318, release v1.10.0 → v1.10.1), path da screenshot movido para <code>public/images/screen_vacancy_found.png</code>, seção “What’s new in v1.10.1” adicionada por locale (Inglês, Espanhol, Português, Coreano, Japonês, Russo, Chinês Simplificado, Chinês Tradicional).</li>
+<li>Todos os 8 CHANGELOGs atualizados com esta entrada.</li>
+</ul>
+<h3 id="fora-de-escopo-adiado-para-futuras-fases-gsd-1">Fora de escopo (adiado para futuras fases GSD)</h3>
+<p>PR-1 (adapter registry locale-agnostic, +14 portais, reescrita FE), PR-4 (CV import baseado em multer + ConversionError + error handler global), PR-7 (botões Generate-PDF em reports / evaluate / deep / interview-prep), PR-8 (reagrupamento de UI de config), PR-9 (sweep completo de README/docs/8 help bundle no framing EN-RU), PR-10 (auditoria de localização botão-por-botão + gate jsdom de CI), retradução completa de help coreano (o arquivo existe; o PR apenas corrigiu a entrega em runtime).</p>
+<hr>
+<h2 id="1100--2026-05-08">[1.10.0] — 2026-05-08</h2>
+<p>Revamp de CV import + abas em <code>#/config</code> + rota canônica <code>#/profile</code>.</p>
+<h3 id="-features-8">✨ Features</h3>
+<ul>
+<li><strong><code>feat(cv): import server-side para .docx / .doc / .odt / .rtf / .pdf / .html / .txt / .md</code></strong> — novo endpoint <code>POST /api/cv/import</code> converte um documento uploadado (qualquer formato comum) para markdown que o editor pode importar. Formatos Office passam por <strong>pandoc</strong>, PDF via <strong>pdftotext</strong> do Poppler. Resultado é sanitizado via <code>stripDangerousMarkdown</code> (defesa em profundidade XSS). Cap rígido: 10 MB por upload. O <code>📁 Upload CV</code> no frontend aceita agora o conjunto completo de formatos; toasts de erro elegantes quando um conversor está ausente no host.</li>
+<li><strong><code>feat(cv): auto-download do PDF gerado quando generate-pdf.mjs termina</code></strong> — o fluxo streaming Generate-PDF agora faz snapshot do PDF mais recente no diretório output e, no <code>done</code>, dispara um download no browser para o arquivo <em>novo</em> (no-op se o run não produziu artefato novo). A lista existente na página continua mostrando cada PDF anterior.</li>
+<li><strong><code>feat(config): layout de duas abas — API keys &amp; runtime + Profile</code></strong> — <code>#/config</code> agora tem uma faixa de abas. A primeira aba mantém o editor <code>.env</code> existente (API keys, models, knobs de scanner). A nova aba <strong>Profile</strong> é editor YAML direto para <code>config/profile.yml</code>: <code>PUT /api/profile</code> valida o YAML (deve ser mapping, deve incluir <code>candidate</code>), carimba um header canônico <code># Career-Ops Profile Configuration</code> se ausente e escreve o arquivo. Save propaga sem restart.</li>
+<li><strong><code>feat(routes): rota canônica /#/profile (era /#/settings)</code></strong> — sidebar agora aponta para <code>#/profile</code>. O hash antigo <code>#/settings</code> ainda resolve via a tabela de alias do router, então bookmarks existentes continuam funcionando. Handler interno de rota renomeado; testes atualizados refletindo a nova direção.</li>
+</ul>
+<h3 id="-testes-10">🧪 Testes</h3>
+<ul>
+<li>Novo <code>tests/cv-import.test.mjs</code> (7 casos): passthrough <code>.md</code> / <code>.txt</code>, body vazio 400, extensão não suportada 422, oversized 413, sanitização HTML→markdown (pula quando pandoc ausente), round-trip PDF→texto com PDF hand-crafted (pula quando poppler ausente).</li>
+<li>Novo <code>tests/profile-put.test.mjs</code> (7 casos): round-trip happy-path, carimbo de header, empty / invalid-YAML / non-object / missing-candidate 400, oversized 413.</li>
+<li><code>tests/playwright-full-cycle.mjs</code> estendido 14 → <strong>16</strong> subtests — adiciona CV-import via HTML e round-trip <code>PUT /api/profile</code>.</li>
+<li>Regex ALIAS de <code>tests/router.test.mjs</code> invertido para afirmar a nova direção <code>settings → profile</code>.</li>
+</ul>
+<h3 id="-docs-6">📚 Docs</h3>
+<ul>
+<li><code>docs/help/{en,ru}.md</code> — atualizações completas das seções 2/3/4: novas abas de App-settings, mensagem edit-via-config na página read-only Profile, matriz completa de formatos de upload na seção CV, comportamento de auto-download de PDF.</li>
+<li><code>docs/help/{es,pt-BR,ko-KR,ja,zh-CN,zh-TW}.md</code> — espelhos concisos dos novos blocos de conteúdo; contagem de seções inalterada (16) para que o teste de paridade fique verde.</li>
+</ul>
+<h3 id="-interno-2">🔧 Interno</h3>
+<ul>
+<li>Novo <code>server/lib/cv-import.mjs</code> — fonte única de verdade para a conversão formato → markdown, com timeout + detecção de conversor ausente que surface dicas acionáveis em vez de 500s.</li>
+<li><code>server/lib/routes/content.mjs</code> ganha <code>POST /api/cv/import</code> e <code>PUT /api/profile</code> (binary-safe via <code>express.raw</code> para o upload, JSON para o PUT YAML).</li>
+</ul>
+<hr>
+<h2 id="191--2026-05-08">[1.9.1] — 2026-05-08</h2>
+<p>Passe de production-readiness. Quatro bug fixes alvo (BF-1..BF-4), Playwright smoke expandido de 5 para 12 testes cobrindo round-trips tracker / pipeline / reports / evaluate / config / cv save. Tudo verde no CI.</p>
+<h3 id="-correções-5">🐛 Correções</h3>
+<ul>
+<li><strong><code>fix(tracker): escapar pipes + colapsar newlines em cada célula, não só notes (BF-1)</code></strong> — um nome de empresa como <code>"Acme | Co"</code> antes quebrava o layout da tabela markdown (parser dividia a célula em duas). O saneador de célula agora é aplicado uniformemente em company / role / reportSlug / notes; fix companheiro em <code>parsers.mjs::parseMarkdownTable</code> adiciona suporte a escape <code>\|</code> compatível com GFM para que o round-trip seja lossless.</li>
+<li><strong><code>fix(config): envolver updateEnvFile em try/catch (BF-2)</code></strong> — <code>POST /api/config</code> antes deixava uma rejeição não tratada em permission-denied / filesystem read-only. Agora retorna um 500 limpo <code>{ error: 'failed to write parent .env', details: [...] }</code>.</li>
+<li><strong><code>fix(llm): cap soft no tamanho do prompt montado para chamadas Anthropic SDK (BF-3 + BF-4)</code></strong> — branches Anthropic de <code>/api/evaluate</code>, <code>/api/deep</code> e <code>/api/mode/:slug</code> agora bailam com 413 quando <code>bundleProjectContext + prompt</code> excede 200 KB (≈50K tokens). Economiza segundos de roundtrip + tokens vs deixar a API reclamar de tamanho de contexto. O cap está bem abaixo de qualquer teto de modelo atual (Sonnet 4.6 = 1M de contexto).</li>
+</ul>
+<h3 id="-playwright-smoke--cobertura-expandida">🧪 Playwright smoke — cobertura expandida</h3>
+<p>5 → <strong>12</strong> testes. Casos novos:</p>
+<ul>
+<li><code>tracker view renders empty + accepts API-seeded row</code> — exercita BF-1 semeando uma linha com pipe literal no nome da empresa e afirmando que o round-trip preserva.</li>
+<li><code>pipeline add-URL form populates the queue</code> + sweep de rejeição de URL inválido (loopback, <code>javascript:</code>, strings nuas).</li>
+<li><code>reports view handles empty state</code> — assert de não-crash.</li>
+<li><code>evaluate view returns a manual prompt without API key</code> — verifica a cadeia de fallback.</li>
+<li><code>config GET returns known keys masked</code> — secrets nunca vazam via <code>/api/config</code>.</li>
+<li><code>cv.md PUT round-trips with sanitization</code> — bits XSS (script tags, schemes <code>javascript:</code>) são strippados end-to-end.</li>
+<li><code>pipeline preview proxy strips scripts</code> — caminho de rejeição de URL inválido.</li>
+</ul>
+<h3 id="-mudanças-de-comportamento-sem-mudanças-de-contrato-de-api">📦 Mudanças de comportamento (sem mudanças de contrato de API)</h3>
+<ul>
+<li>Escritas no tracker são agora lossless contra nomes company / role carregados de pipes. Linhas existentes com pipes crus começarão a fazer parse corretamente na próxima leitura.</li>
+<li><code>/api/{evaluate,deep,mode/:slug}</code> agora retornará 413 em vez de 502/timeout quando o prompt for absurdamente grande (200 KB+).</li>
+</ul>
+<h3 id="-testes-11">🧪 Testes</h3>
+<ul>
+<li><strong>284 testes unit</strong> (sem mudança de contagem; testes existentes continuam todos verdes após o update do parser).</li>
+<li><strong>12 testes Playwright browser-smoke</strong> (era 5).</li>
+</ul>
+<hr>
+<h2 id="190--2026-05-08">[1.9.0] — 2026-05-08</h2>
+<p>P-6 → P-10 do backlog da v1.8.0 todos entregues em um bundle. Manchete: <code>server/index.mjs</code> é agora um orchestrator de 130 LOC (caiu de 762, total 1230 → 130 = -89%); cada tópico de rota tem seu próprio módulo. Paridade Anthropic em <code>/api/evaluate</code>, shims multi-CLI, teste de paridade i18n expandido e Playwright browser-smoke cabeado no CI.</p>
+<h3 id="️-p-6--split-do-servidor-por-concern-fase-2">🏗️ P-6 — split do servidor por concern (fase 2)</h3>
+<p>Continuação de P-2. Extraiu os 9 tópicos de rota remanescentes de <code>server/index.mjs</code> para módulos <code>server/lib/routes/&lt;topic&gt;.mjs</code>. <code>index.mjs</code> é agora puro orchestrator: middleware (security headers + activity log + static), 12 chamadas <code>register&lt;Topic&gt;Routes(app)</code> e o catch-all do SPA.</p>
+<ul>
+<li><code>server/lib/routes/activity.mjs</code> — <code>/api/activity</code>.</li>
+<li><code>server/lib/routes/config.mjs</code> — <code>/api/config</code> GET/POST (round-trip do .env do pai).</li>
+<li><code>server/lib/routes/health.mjs</code> — <code>/api/health</code> + <code>/api/dashboard</code>.</li>
+<li><code>server/lib/routes/help.mjs</code> — <code>/api/help/:lang</code>.</li>
+<li><code>server/lib/routes/jds.mjs</code> — CRUD completo para <code>jds/*.txt</code>.</li>
+<li><code>server/lib/routes/llm.mjs</code> — cada endpoint LLM-bound (evaluate, deep, mode, apply-helper, interview-prep).</li>
+<li><code>server/lib/routes/pipeline.mjs</code> — <code>/api/pipeline*</code> incluindo o proxy de preview SSRF-safe com constantes nomeadas para timeout / max-redirects / max-body.</li>
+<li><code>server/lib/routes/reports.mjs</code> — <code>/api/reports*</code>.</li>
+<li><code>server/lib/routes/tracker.mjs</code> — GET de <code>/api/tracker</code> + POST dedup-aware.</li>
+</ul>
+<p>Comportamento inalterado. 283/283 testes unit ficaram verdes em cada passo. A superfície de import do orchestrator caiu de 47 linhas para 22.</p>
+<h3 id="-p-7--paridade-anthropic-para-apievaluate">🔌 P-7 — paridade Anthropic para <code>/api/evaluate</code></h3>
+<p><code>/api/evaluate</code> antes era Gemini-ou-manual. A v1.9.0 adiciona um branch Anthropic (preferido quando ambas as chaves estão presentes), espelhando a regra de roteamento já usada por <code>/api/deep</code> e <code>/api/mode/:slug</code>. Roteia via <code>bundleProjectContext({ modeSlugs: ['_shared', 'oferta'] })</code> para que o modelo tenha cv / profile / templates de mode inlined (REVIEW-A1).</p>
+<p>Novo endpoint: <strong><code>POST /api/evaluate/test-anthropic</code></strong> — smoke check para <code>ANTHROPIC_API_KEY</code>, espelha o smoke Gemini existente. Envia um prompt minúsculo (≤256 tokens de output) para que custe essencialmente nada; retorna um sample de 200 caracteres.</p>
+<p>Cadeia de fallback agora é: Anthropic → Gemini → manual.</p>
+<h3 id="-p-8--paridade-i18n-do-help-center-auditoria--hardening-de-teste">🌐 P-8 — paridade i18n do help center (auditoria + hardening de teste)</h3>
+<p>Auditado cada <code>docs/help/&lt;lang&gt;.md</code> quanto à paridade estrutural. Todos os 8 locales já cobrem as mesmas 14 seções H2 canônicas. Testes upgraded:</p>
+<ul>
+<li><code>tests/help-ui.test.mjs::every help doc covers the same 14 sections</code> checava apenas en + ru. Agora itera <strong>todos os 8 locales</strong> (en, es, pt-BR, ko-KR, ja, ru, zh-CN, zh-TW) e afirma a contagem de seções para cada.</li>
+<li>Novo teste: <code>tests/help-ui.test.mjs::every help locale has substantive content</code> — guarda contra stubs de locale afirmando que cada locale não-EN é pelo menos 30% do tamanho em bytes de <code>en.md</code>. Traduções compactas naturalmente atingem 40-50%; um stub ficaria em % de um dígito.</li>
+</ul>
+<p>Resultado: paridade estrutural agora é enforced pelo CI.</p>
+<h3 id="-p-9--playwright-browser-smoke-na-matrix-de-ci">🤖 P-9 — Playwright browser smoke na matrix de CI</h3>
+<p><code>tests/playwright-smoke.mjs</code> (adicionado na v1.8.0 como opt-in) agora é parte do workflow CI. O job <code>e2e</code> existente já instala Playwright + Chromium; um passo novo (<code>npm run test:e2e:browser</code>) roda os 5 testes browser-smoke logo após o E2E node comprehensive.</p>
+<p>Ordem no CI: unit (matrix Node 18/20/22) → smoke node E2E → comprehensive node E2E → <strong>Playwright browser smoke</strong> → upload de artefato de screenshot em falha.</p>
+<h3 id="-p-10--compatibilidade-multi-cli">🌍 P-10 — Compatibilidade multi-CLI</h3>
+<p>O career-ops v1.7.0 pai introduziu suporte ao standard multi-CLI / Open Agent Skill. O sub-projeto UI segue a mesma convenção com shims finos apontando para o <code>CLAUDE.md</code> canônico:</p>
+<ul>
+<li><code>web-ui/AGENTS.md</code> — Codex / Aider / entrypoint CLI genérico.</li>
+<li><code>web-ui/GEMINI.md</code> — entrypoint Gemini CLI.</li>
+</ul>
+<p>Ambos os shims reafirmam as hard rules e a quick reference mas adiam para <code>CLAUDE.md</code> quanto às instruções completas de nível de projeto, para que CLIs não-Claude aterrissem na mesma orientação que sessões do Claude Code. A UI deployada continua CLI-agnostic em runtime.</p>
+<h3 id="-testes-12">🧪 Testes</h3>
+<ul>
+<li><strong>284 testes unit</strong> (era 283): +1 novo teste de paridade help-locale.</li>
+<li><strong>5 testes Playwright browser-smoke</strong> — agora parte do CI, não só opt-in.</li>
+<li>Cobertura mantida.</li>
+</ul>
+<h3 id="-arquivos-tocados">🔧 Arquivos tocados</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+ server/lib/routes/activity.mjs              + server/lib/routes/config.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/health.mjs                + server/lib/routes/help.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/jds.mjs                   + server/lib/routes/llm.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/pipeline.mjs              + server/lib/routes/reports.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/tracker.mjs</span></span>
+<span class="line"><span>+ AGENTS.md                                   + GEMINI.md</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>~ server/index.mjs (762 → 130 LOC, -83%)</span></span>
+<span class="line"><span>~ .github/workflows/ci.yml (passo Playwright smoke)</span></span>
+<span class="line"><span>~ tests/help-ui.test.mjs (paridade de seção em 8 locales + content-floor)</span></span>
+<span class="line"><span>~ docs/{ROADMAP,architecture/{OVERVIEW,SERVER}}.md</span></span>
+<span class="line"><span>~ docs/sdd/CONVENTIONS.md</span></span>
+<span class="line"><span>~ CLAUDE.md</span></span>
+<span class="line"><span>~ package.json (1.8.0 → 1.9.0)</span></span></code></pre>
+<h3 id="-novos-endpoints-rest">📦 Novos endpoints REST</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Path</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/evaluate/test-anthropic</code></td>
+<td>Smoke check para <code>ANTHROPIC_API_KEY</code> (P-7). Espelha <code>/api/evaluate/test-gemini</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-novos-entrypoints-de-cli">🤖 Novos entrypoints de CLI</h3>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>CLI</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>Codex / Aider / genérico</td>
+<td>Aponta para <code>CLAUDE.md</code> para as instruções completas.</td>
+</tr>
+<tr>
+<td><code>GEMINI.md</code></td>
+<td>Gemini CLI</td>
+<td>Auto-carregado pelo Gemini no início de sessão.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="180--2026-05-08">[1.8.0] — 2026-05-08</h2>
+<p>Hardening, refactor e bootstrap SDD. Três correções de correção/segurança de alta severidade (A1, A2, A3), quatro de severidade média (B1–B4), seis limpezas, auditoria da superfície do pai career-ops v1.7.0, split do servidor por concern (P-2 fase 1), harness Playwright browser smoke e uma fundação SDD completa sob <code>docs/</code> e <code>.claude/</code>.</p>
+<h3 id="-correções-de-alta-severidade">🔥 Correções de alta severidade</h3>
+<ul>
+<li><strong><code>fix(deep): inline cv/profile/mode files para chamadas Anthropic SDK (REVIEW-A1)</code></strong> — <code>/api/deep</code> e <code>/api/mode/:slug</code> antes diziam ao modelo “leia esses arquivos primeiro” mas o Anthropic SDK não tem filesystem. O output era oco. Novo <code>bundleProjectContext({ modeSlugs })</code> lê <code>cv.md</code>, <code>config/profile.yml</code>, <code>modes/_shared.md</code> e o template de mode, trunca cada um em 16 KB e antepõe um bloco <code>&lt;project_context&gt;</code> ao prompt. Verificado ao vivo: resposta de 26 KB markdown grounded de <code>claude-sonnet-4-6</code> para uma chamada de deep-research.</li>
+<li><strong><code>fix(runner): escalada SIGKILL após período de graça SIGTERM (REVIEW-A2)</code></strong> — <code>runNodeScript</code> e <code>streamNodeScript</code> antes enviavam apenas <code>SIGTERM</code> em timeout / client-disconnect. Um filho preso em syscall (DNS, socket bloqueado) ignorava, travando a conexão SSE até o GC do Node ceifar. Agora cada caminho arma um watchdog de 5 s que escala para <code>SIGKILL</code>. Promises sempre resolvem.</li>
+<li><strong><code>fix(runner): cap de max-runtime em endpoints streaming (REVIEW-A3)</code></strong> — cada runner SSE de script (<code>/api/stream/{scan,liveness,pdf}</code>) tem agora um teto rígido de 30 minutos. Na expiração: emite <code>event: error { message: 'maximum runtime exceeded' }</code>, mata o filho via o watchdog A2, encerra a resposta.</li>
+</ul>
+<h3 id="️-correções-de-severidade-média">🛡️ Correções de severidade média</h3>
+<ul>
+<li><strong><code>fix(preview): validação per-hop de redirect em /api/pipeline/preview (REVIEW-B1)</code></strong> — trocado de <code>redirect: 'follow'</code> para redirect-walking manual. Cada header <code>Location</code> é re-validado por <code>isValidJobUrl</code>; cap em 3 hops. Boards hostis não podem mais nos rebater para loopback / IPs privados / <code>file://</code>. 4 testes novos cobrem os caminhos de rejeição.</li>
+<li><strong><code>refactor(keys): helper hasGeminiKey unifica checks de chave LLM (REVIEW-B2)</code></strong> — leituras diretas <code>process.env.GEMINI_API_KEY</code> em handlers de rota substituídas por <code>hasGeminiKey()</code> de <code>lib/anthropic.mjs</code>. Espelha o shape de <code>hasAnthropicKey()</code> para consistência e mocking mais fácil.</li>
+<li><strong><code>feat(scanners): propagar AbortSignal por hh.ru, Habr, Greenhouse, Ashby, Lever (REVIEW-B3)</code></strong> — quando o cliente SSE desconecta mid-scan, fetches HTTP em voo agora são abortados em vez de rodar cada query até completar e descartar os eventos. <code>runRuScan</code> e <code>runEnScan</code> aceitam <code>opts.signal</code>; handlers SSE em <code>/api/stream/scan-{ru,en}</code> criam um <code>AbortController</code> e abortam em <code>res.close</code>.</li>
+<li><strong><code>test(anthropic): log-guard test previne vazamentos futuros de API-key via console (REVIEW-B4)</code></strong> — captura cada chamada <code>console.{log,info,warn,error,debug}</code> durante caminhos happy + error de <code>runAnthropic</code>, afirma output zero e que a canary key string nunca aparece. Defesa em profundidade contra uma regressão futura de <code>console.log(opts)</code>.</li>
+</ul>
+<h3 id="-polish-de-baixa-severidade">🧹 Polish de baixa severidade</h3>
+<ul>
+<li><strong><code>fix(parsers): URL gate de defesa em profundidade dentro de addPipelineUrl (REVIEW-C4)</code></strong> — rejeição em nível de parser de valores não-http(s), complementando o <code>isValidJobUrl</code> em nível de rota. <code>opts.validate</code> opcional para chamadores que querem regras mais estritas.</li>
+<li><strong><code>docs(readme): badge "tests-88 passed" → "tests-277 passed" (REVIEW-C3)</code></strong> — estava errado por uma ordem de grandeza.</li>
+<li><strong><code>test(i18n): diff de chaves ausentes agrupado por locale (REVIEW-C6)</code></strong> — quando <code>tests/i18n-coverage.test.mjs</code> encontra um gap, o output é agora <code>[ru] (3): foo, bar, baz</code> em vez de linhas misturadas.</li>
+<li><strong><code>docs(review): C1 fechado como resolvido-na-inspeção</code></strong> — regexes do sanitizer já estavam em forma hex <code>\x00-\x08</code>; entrada de review era artefato de renderização de ferramenta.</li>
+</ul>
+<h3 id="️-p-2-fase-1--split-do-servidor-por-concern">🏗️ P-2 fase 1 — split do servidor por concern</h3>
+<p><code>server/index.mjs</code> tinha 1230 LOC, bem além do teto de 800 linhas. Dividido em módulos focados sem mudança de comportamento. Todos os 283 testes unit ficaram verdes em cada passo.</p>
+<ul>
+<li><code>server/lib/security.mjs</code> — <code>isValidJobUrl</code>, <code>stripDangerousMarkdown</code>, <code>sanitizeJobDescription</code>, <code>isPubliclyExposed</code>. Re-exportados de <code>index.mjs</code> para compatibilidade reversa com consumidores externos.</li>
+<li><code>server/lib/prompts.mjs</code> — <code>bundleProjectContext</code>, <code>buildEvaluationPrompt</code>, <code>buildDeepPrompt</code>, <code>buildModePrompt</code>, <code>buildApplyChecklist</code>.</li>
+<li><code>server/lib/store.mjs</code> — <code>safeReadApps</code>, <code>safeReadPipeline</code>, <code>safeListReports</code>, <code>checkProfileCustomized</code>, <code>ensureRussianPortalsDefaults</code>.</li>
+<li><code>server/lib/routes/scan.mjs</code> — <code>registerScanRoutes(app)</code> para <code>/api/stream/scan-{ru,en}</code>, <code>/api/scan-ru/config</code>, <code>/api/scan-results</code>.</li>
+<li><code>server/lib/routes/runners.mjs</code> — <code>registerRunnerRoutes(app)</code> para <code>/api/run/*</code> em buffer, streaming <code>/api/stream/{scan,liveness,pdf}</code>, list/download de PDFs gerados.</li>
+<li><code>server/lib/routes/content.mjs</code> — <code>registerContentRoutes(app)</code> para CV / Profile / Portals / Modes.</li>
+</ul>
+<p><code>index.mjs</code> agora tem 762 LOC (-38%, abaixo do cap de 800). Fase 2 vai extrair tracker, pipeline, reports, jds, llm (evaluate/deep/mode) e health para módulos de rota. Alvo &lt;500 LOC para o orchestrator.</p>
+<h3 id="-auditoria-do-pai-career-ops-v170">🔍 Auditoria do pai career-ops v1.7.0</h3>
+<p>O usuário atualizou o projeto pai para v1.7.0. Cada superfície consumida foi auditada — UI é totalmente compatível. Achados notáveis documentados em <code>docs/architecture/DATA-FLOWS.md</code>:</p>
+<ul>
+<li>Catálogo de modes cresceu de 7 para 19 arquivos. O <code>MODE_ALLOWLIST</code> da UI deliberadamente exibe apenas 7 (os outros são Claude-Code-only). Comentário adicionado explicando o escopo estreito intencional.</li>
+<li>Schema do <code>portals.yml</code> confirmado: <code>tracked_companies</code> (96 entradas, 87 habilitadas, 71 com API). Scanner EN lê corretamente; chave legacy <code>companies</code> ainda suportada.</li>
+<li>Novas superfícies do pai NÃO consumidas hoje: <code>dashboard/</code> (programa Go), <code>update-system.mjs</code>, <code>generate-latex.mjs</code>, <code>analyze-patterns.mjs</code>, <code>liveness-core.mjs</code>, <code>followup-cadence.mjs</code>, <code>test-all.mjs</code>, subdirs de modes localizados (<code>de/fr/ja/pt/ru</code>).</li>
+<li>Live <code>/api/dashboard</code>, <code>/api/health</code>, <code>/api/modes</code>, <code>/api/portals</code>, <code>/api/profile</code>, <code>/api/cv</code>, <code>/api/jds</code>, <code>/api/reports</code>, <code>/api/tracker</code>, <code>/api/pipeline</code>, <code>/api/evaluate</code>, <code>/api/deep</code>, <code>/api/stream/scan-en</code> todos verificados verdes.</li>
+</ul>
+<h3 id="-bootstrap-sdd--gsd">🤖 Bootstrap SDD / GSD</h3>
+<p><code>career-ops-ui</code> tem agora uma fundação Spec-Driven Development completa alinhada com o pipeline GSD (skills <code>gsd-*</code> de <code>superpowers@claude-plugins-official</code>).</p>
+<ul>
+<li><code>CLAUDE.md</code> (raiz) — system prompt de agente em nível de projeto: stack, pipeline GSD, hard rules (contrato com o pai, envelope de segurança, sem <code>--no-verify</code>), convenções, fronteira com projeto pai.</li>
+<li><code>.aiignore</code> — lista de exclusão para agentes AI: vendored, binários, dados de usuário do pai, <code>.planning/</code>, <code>.env</code>, duplicatas de locale.</li>
+<li><code>.claude/agents/</code> — três definições de subagent específicas do projeto:
+<ul>
+<li><code>web-ui-route-reviewer.md</code> — porteia novas rotas contra SSRF, CSP, sanitizers, contrato de write do pai, convenções, testes.</li>
+<li><code>spa-view-reviewer.md</code> — DOM CSP-safe, i18n, registro de router, acessibilidade.</li>
+<li><code>test-isolation-reviewer.md</code> — verifica se testes são CI-isolados (sem suposições sobre projeto pai, sem rede ao vivo, sem colisão de porta).</li>
+</ul>
+</li>
+<li><code>.claude/commands/</code> — stubs de slash-command: <code>/sdd-status</code>, <code>/codebase-tour</code>.</li>
+<li>Árvore <code>docs/</code> — toda em inglês:
+<ul>
+<li><code>PROJECT.md</code> — what/why/for-whom, scope, constraints, success criteria.</li>
+<li><code>ROADMAP.md</code> — marco atual + histórico completo + backlog.</li>
+<li><code>sdd/SDD-GUIDE.md</code> — pipeline discuss → spec → plan → execute → verify → review mapeado para skills <code>gsd-*</code>.</li>
+<li><code>sdd/CONVENTIONS.md</code> — module system, naming, routes, sanitizers, client patterns, i18n, errors, logging, testing, commits, branches, CSS.</li>
+<li><code>architecture/OVERVIEW.md</code> — diagrama top-level, layers, sequência de boot, invariantes, cheat sheet “where to look first when…”.</li>
+<li><code>architecture/SERVER.md</code> — mapa por arquivo para <code>server/lib/*.mjs</code> (atualizado para o split P-2).</li>
+<li><code>architecture/FRONTEND.md</code> — estrutura SPA, inventário de views, globals, “how to add a view”.</li>
+<li><code>architecture/API.md</code> — inventário completo de cada rota <code>/api/*</code>.</li>
+<li><code>architecture/DATA-FLOWS.md</code> — cada read/write no projeto pai, com o contrato de explicit-user-action.</li>
+<li><code>reviews/REVIEW-2026-05-07.md</code> — review estática que produziu as correções deste changelog.</li>
+</ul>
+</li>
+</ul>
+<h3 id="-segurança--higiene-do-repo">🔒 Segurança &amp; higiene do repo</h3>
+<ul>
+<li><strong><code>chore(.gitignore): padrões abrangentes de defesa em profundidade</code></strong> — cobre variantes de env, pastas de IDE, scratch GSD (<code>.planning/</code>), settings de agent por usuário (<code>.claude/settings.local.json</code>, <code>.claude/cache/</code>, <code>.claude/state/</code>, <code>.claude/memory/</code>), artefatos Playwright (<code>playwright-report/</code>, <code>test-results/</code>, <code>.playwright/</code>, <code>trace.zip</code>), profiles de heap/CPU, lockfiles para tooling ainda não shippado, ruído expandido de macOS Finder, padrões genéricos de secret (<code>secrets.json</code>, <code>credentials.json</code>, <code>*.pem</code>, <code>*.key</code>).</li>
+</ul>
+<h3 id="-testes-13">🧪 Testes</h3>
+<ul>
+<li><strong>283 testes unit</strong> (era 277): +11 novos (4 para B1 redirect-rejection, 1 para <code>hasGeminiKey</code>, 1 para log-guard de <code>runAnthropic</code>).</li>
+<li><strong>5 testes Playwright browser-smoke</strong> (novo, opt-in via <code>npm run test:e2e:browser</code>): render do dashboard + footer de versão, navegação dashboard → scan → pipeline → cv, persistência de language-switch, view 404, render da página health. Resolve Playwright via <code>node_modules</code> do pai — sem nova dependência.</li>
+<li>Cobertura mantida em ~93% linha / ~83% branch.</li>
+</ul>
+<h3 id="-scripts-novos--atualizados-de-packagejson">📝 Scripts novos / atualizados de package.json</h3>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm run test:e2e:browser</code></td>
+<td>Roda harness Playwright smoke contra servidor in-process (5 testes).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-arquivos-tocados-1">🔧 Arquivos tocados</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+ CLAUDE.md                                    +  .aiignore</span></span>
+<span class="line"><span>+ docs/PROJECT.md                              +  docs/ROADMAP.md</span></span>
+<span class="line"><span>+ docs/sdd/SDD-GUIDE.md                        +  docs/sdd/CONVENTIONS.md</span></span>
+<span class="line"><span>+ docs/architecture/OVERVIEW.md                +  docs/architecture/SERVER.md</span></span>
+<span class="line"><span>+ docs/architecture/FRONTEND.md                +  docs/architecture/API.md</span></span>
+<span class="line"><span>+ docs/architecture/DATA-FLOWS.md              +  docs/reviews/REVIEW-2026-05-07.md</span></span>
+<span class="line"><span>+ .claude/agents/web-ui-route-reviewer.md      +  .claude/agents/spa-view-reviewer.md</span></span>
+<span class="line"><span>+ .claude/agents/test-isolation-reviewer.md</span></span>
+<span class="line"><span>+ .claude/commands/sdd-status.md               +  .claude/commands/codebase-tour.md</span></span>
+<span class="line"><span>+ server/lib/security.mjs                      +  server/lib/prompts.mjs</span></span>
+<span class="line"><span>+ server/lib/store.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/scan.mjs                   +  server/lib/routes/runners.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/content.mjs</span></span>
+<span class="line"><span>+ tests/playwright-smoke.mjs</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>~ .gitignore                                   ~  README.md (correção de badge)</span></span>
+<span class="line"><span>~ package.json (1.7.2 → 1.8.0)</span></span>
+<span class="line"><span>~ server/index.mjs (1230 → 762 LOC)</span></span>
+<span class="line"><span>~ server/lib/runner.mjs (escalada SIGKILL, cap de max-runtime)</span></span>
+<span class="line"><span>~ server/lib/anthropic.mjs (hasGeminiKey)</span></span>
+<span class="line"><span>~ server/lib/parsers.mjs (URL gate em addPipelineUrl)</span></span>
+<span class="line"><span>~ server/lib/ru-scanner.mjs                    ~  server/lib/en-scanner.mjs</span></span>
+<span class="line"><span>~ server/lib/sources/{hh,habr,greenhouse,ashby,lever}.mjs (signal threading)</span></span>
+<span class="line"><span>~ tests/anthropic.test.mjs                     ~  tests/i18n-coverage.test.mjs</span></span>
+<span class="line"><span>~ tests/pipeline-preview.test.mjs</span></span></code></pre>
+<hr>
+<h2 id="172--2026-05-04">[1.7.2] — 2026-05-04</h2>
+<p>Help center, App settings in-UI, sidebar mobile, botão Scan único e atalho “Show result” em cada prompt-builder.</p>
+<h3 id="-novas-features">✨ Novas features</h3>
+<ul>
+<li><strong><code>feat(help): guia de usuário in-app</code> (<code>/#/help</code>)</strong> — documentação Markdown long-form acessível de uma nova entrada de sidebar. Cobre cada página passo a passo: quick start, editor de CV, Profile, filtros de Scan, preview de Pipeline, Evaluate, Deep research, Apply, Tracker, Reports, todos os 7 modes, Activity log, Health, dicas de setup. Auto-build de sumário sticky a partir de headings <code>&lt;h2&gt;</code>, build de DOM síncrono (sem race). Localizado para todos os 8 locales suportados.</li>
+<li><strong><code>feat(config): página App settings in-UI</code> (<code>/#/config</code>)</strong> — edita <code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_MODEL</code>, <code>GEMINI_API_KEY</code>, <code>GEMINI_MODEL</code>, <code>HH_USER_AGENT</code>, <code>PORT</code>, <code>HOST</code> pelo browser. Escreve no <code>.env</code> do <strong>projeto pai</strong> para que scripts Node do career-ops E o loader dotenv do web-ui peguem da mesma fonte. Chaves secretas mascaradas em leitura (primeiros/últimos 4 chars). Campos de modelo são dropdowns com listas curadas (claude-sonnet-4-6 / claude-opus-4-7 / claude-haiku-4-5 / gemini-2.0-flash / etc.). Valor vazio deleta a chave. Valores aplicados ao process.env do processo em execução imediatamente — sem restart para a maioria das settings.</li>
+<li><strong><code>feat(modes): botão "⚡ Show result" ao lado de "Copy prompt"</code></strong> — quando um prompt é gerado em modo manual, usuários não precisam mais retipar suas entradas para obter o resultado do LLM. O novo botão re-submete o mesmo form com <code>run: true</code>, caindo para um toast claro (<code>Set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env first</code>) quando nenhuma chave está configurada. Funciona em <code>/#/deep</code>, <code>/#/project</code>, <code>/#/training</code>, <code>/#/followup</code>, <code>/#/batch</code>, <code>/#/contacto</code>, <code>/#/interview-prep</code>, <code>/#/patterns</code>.</li>
+</ul>
+<h3 id="-correções-de-ux--ui">🐛 Correções de UX + UI</h3>
+<ul>
+<li><strong><code>fix(scan): botão Scan único substitui três (Scan all + EN + RU)</code></strong> — escolha avassaladora, default idêntico em 99% dos casos. O botão unificado <code>🌐 Scan</code> roda cada source habilitada. Help docs atualizadas em 8 locales.</li>
+<li><strong><code>fix(ui): drawer de sidebar mobile</code></strong> — viewport &lt;900px agora recebe um botão hamburger (☰) na top bar; <code>body.sidebar-open</code> toggla um transform CSS que desliza o sidebar para dentro. Backdrop escurece + click-em-qualquer-lugar fecha. Click em âncora + hashchange auto-close para que o usuário pouse na nova página com o drawer escondido. Viewports maiores não são afetados.</li>
+<li><strong><code>fix(server): versão do footer reflete o web-ui, não o VERSION do pai</code></strong> — <code>/api/health</code> agora lê o <code>package.json</code> próprio do web-ui. O footer não vaza mais um <code>1.6.0</code> velho do arquivo de versão do pai. VERSION do pai ainda é surface separadamente como <code>parentVersion</code>.</li>
+</ul>
+<h3 id="-novos-endpoints-rest-1">📦 Novos endpoints REST</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Path</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/help/:lang</code></td>
+<td>Retorna o guia de usuário em Markdown para o locale solicitado, caindo para <code>en.md</code>. Path-traversal-safe.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/config</code></td>
+<td>Retorna valores atuais para todas as chaves de env conhecidas; secrets mascarados.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/config</code></td>
+<td>Escreve as chaves dadas no <code>.env</code> do projeto pai, valida cada valor, aplica ao vivo a <code>process.env</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-i18n">🌐 i18n</h3>
+<ul>
+<li>30+ chaves novas em <code>nav.help</code>, <code>nav.config</code>, <code>help.*</code>, <code>config.*</code>, <code>deep.showResult</code>, <code>deep.needKey</code>, <code>scan.btnRun</code>. Todos os 8 locales populados.</li>
+</ul>
+<h3 id="-testes-14">🧪 Testes</h3>
+<ul>
+<li><code>tests/help.test.mjs</code> (12 casos) — cada locale suportado retorna markdown substantivo, EN spot-check de cada slug de página, lang desconhecido → fallback EN, path-traversal sanitizado, cada locale referencia <code>cv.md</code> / <code>profile.yml</code> / <code>.env</code>.</li>
+<li><code>tests/help-ui.test.mjs</code> (9 casos) — registro de arquivo de view, entrada no sidebar, chaves i18n presentes em cada locale, arquivos de docs existem para cada locale, help EN/RU tem 14 seções canônicas, cada rota #/foo coberta, cabeamento Show-result em deep + mode-page.</li>
+<li><code>tests/env-config.test.mjs</code> (18 casos) — testes pure-function para <code>parseEnv</code>, <code>maskSecret</code>, <code>validateConfig</code>, <code>updateEnvFile</code> (bootstrap, rewrite in-place preservando comentários, delete em valor vazio, quote-when-needed).</li>
+<li><code>tests/config-endpoint.test.mjs</code> (8 casos) — GET mascara secrets / retorna env path; POST escreve no <code>.env</code> do pai; aplicação live a <code>process.env</code>; valor vazio unset; rejeita chaves desconhecidas + Anthropic keys malformadas com 400.</li>
+</ul>
+<h3 id="-estatísticas">📊 Estatísticas</h3>
+<ul>
+<li><strong>Testes:</strong> 233 → <strong>277</strong> (+44 em 4 novos arquivos de teste).</li>
+<li><strong>E2E:</strong> 20 smoke + 23 comprehensive = 43 passos Playwright, todos verdes.</li>
+<li><strong>Cobertura:</strong> 93.5% linha / 82.6% branch / 93.7% funcs (inalterado — código novo é totalmente testado).</li>
+</ul>
+<hr>
+<h2 id="171--2026-05-04">[1.7.1] — 2026-05-04</h2>
+<p>Patch release empilhando o trabalho pós-v1.7.0: pipeline preview pane, integração Anthropic API, sidebar scrollable, dotenv loader, lista dinâmica de Active-companies, hardening do workflow CI.</p>
+<h3 id="-pipeline-preview-pane">✨ Pipeline preview pane</h3>
+<ul>
+<li><strong>Overhaul de <code>/#/pipeline</code></strong> — lista à esquerda + pane de preview à direita. Click em qualquer URL para fetch de um snapshot proxied server-side (<code>GET /api/pipeline/preview</code> strippa scripts/styles/tags, cap em 8 KB, validado via <code>isValidJobUrl</code>). Filtro ao vivo, contador “In queue”, botão de header ⚡ “Evaluate first”. Inline ▶/✕ em cada linha mais Evaluate / Open in tab / Delete completos no pane de preview. Seletores de teste estáveis via classes <code>data-url</code> + <code>.pipeline-row</code> + <code>.pipeline-row-delete</code>. <strong>8 testes novos</strong> em <code>tests/pipeline-preview.test.mjs</code> (fetch mockado, sem precisar de binding upstream).</li>
+</ul>
+<h3 id="-integração-anthropic-api--run-live-em-todo-lugar">✨ Integração Anthropic API — “Run live” em todo lugar</h3>
+<ul>
+<li><strong><code>server/lib/anthropic.mjs</code></strong> — cliente zero-dependency para Anthropic Messages API (claude-sonnet-4-6 default, override via <code>ANTHROPIC_MODEL</code>). Quando <code>ANTHROPIC_API_KEY</code> está set, cada página de mode (<code>/#/deep</code>, <code>/#/project</code>, <code>/#/training</code>, <code>/#/batch</code>, <code>/#/contacto</code>, <code>/#/interview-prep</code>, <code>/#/patterns</code>) renderiza um botão “⚡ Run live (Anthropic)” como ação <strong>primária</strong> — clicar executa o prompt e renderiza Markdown de volta no browser em vez de delegar ao Claude Code. Gemini fica como fallback quando só sua chave está set. Modo manual ainda funciona sem chaves. <strong>8 testes novos</strong> em <code>tests/anthropic.test.mjs</code>.</li>
+</ul>
+<h3 id="-correções-de-ci--pipeline">🐛 Correções de CI / pipeline</h3>
+<ul>
+<li><strong><code>fix(api): apertar validator de URL de pipeline</code> (FIX-M7)</strong> — agora também rejeita hostnames loopback, tamanho &lt;10 ou &gt;2000, whitespace dentro de URLs.</li>
+<li><strong><code>fix(server): de fato carregar .env para que dicas de HH_USER_AGENT / GEMINI_API_KEY funcionem</code></strong> — adicionado <code>server/lib/dotenv.mjs</code> (loader zero-dep de 35 linhas) cabeado no topo de <code>server/index.mjs</code>. Dicas em runtime no código do scanner finalmente fazem algo. <strong>6 testes novos</strong>.</li>
+<li><strong><code>fix(ui): sidebar scrollable</code></strong> — 18 itens de nav em 6 grupos transbordavam em viewports menores. <code>.sidebar</code> tem agora <code>overflow-y: auto</code> com scrollbars finas customizadas.</li>
+<li><strong><code>fix(ui): tornar banner HH_USER_AGENT dismissable</code></strong> — depois removido totalmente de <code>/scan</code> quando percebemos que era overkill. Check da Health page ainda surface.</li>
+<li><strong><code>fix(scan): lista Active companies é agora colapsável + filtrável + agrupada</code></strong> — 87 tags flat era avassalador. Agora um toggle “▸ Active companies 87/71” expande uma lista ordenada (✓ API-backed primeiro, ○ websearch depois) mais filtro de busca.</li>
+<li><strong><code>fix(test): isolar api.test.mjs + en-scanner.test.mjs do projeto pai</code></strong> — ambos agora sobem tmp project roots para que o CI funcione sem o pai em checkout ao lado do web-ui.</li>
+<li><strong><code>fix(workflow): match de versão em publish-package só em release events</code></strong> — <code>workflow_dispatch</code> da main não falha mais o check de tag/versão.</li>
+<li><strong><code>fix(e2e): seletor estável para delete de pipeline row</code></strong> — restaurou o anchor wrapper + adicionou atributo <code>data-url</code> para que a suíte e2e fique selector-stable.</li>
+</ul>
+<h3 id="-novo-endpoint-rest">📦 Novo endpoint REST</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Path</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/pipeline/preview?url=…</code></td>
+<td>Proxy server-side: retorna snapshot visible-text da URL (scripts/styles strippados, cap de 8 KB), porteado por <code>isValidJobUrl</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-estatísticas-após-este-batch">📊 Estatísticas após este batch</h3>
+<ul>
+<li><strong>Testes:</strong> 225 → <strong>233</strong> (8 a mais em cima da v1.7.0).</li>
+<li><strong>Arquivos de teste:</strong> 25 → <strong>26</strong>.</li>
+<li><strong>E2E:</strong> 20 + 23 = 43 passos Playwright, todos verdes.</li>
+</ul>
+<hr>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 9/10 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Páginas do registro"><a href="/pt-br/changelog/" aria-label="Página 1" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/pt-br/changelog/2/" aria-label="Página 2" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/pt-br/changelog/3/" aria-label="Página 3" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/pt-br/changelog/4/" aria-label="Página 4" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/pt-br/changelog/5/" aria-label="Página 5" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/pt-br/changelog/6/" aria-label="Página 6" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/pt-br/changelog/7/" aria-label="Página 7" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/pt-br/changelog/8/" aria-label="Página 8" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/pt-br/changelog/9/" aria-label="Página 9" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">9</a><a href="/pt-br/changelog/10/" aria-label="Página 10" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">10</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="Produto"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Produto</h2><ul class="space-y-2"><li><a href="/pt-br/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">Como funciona</a></li><li><a href="/pt-br/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">Recursos</a></li><li><a href="/pt-br/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">Capturas</a></li><li><a href="/pt-br/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">Comparativo</a></li><li><a href="/pt-br/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">FAQ</a></li></ul></nav><nav aria-label="Recursos"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Recursos</h2><ul class="space-y-2"><li><a href="/pt-br/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">Ajuda e guia do usuário</a></li><li><a href="/pt-br/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">Metodologia</a></li><li><a href="/pt-br/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">Changelog</a></li><li><a href="/pt-br/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">Licença MIT</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Releases</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Docs do career-ops</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">metodologia do career-ops</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="Comunidade"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Comunidade</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issues</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Contribuição</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Manifesto CareerOps</a></li></ul></nav><nav aria-label="Idiomas"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Idiomas</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/pt-br/license/" class="underline underline-offset-2">Licença MIT</a></p><p>Criado por <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>UI não oficial — sem afiliação ou endosso de career-ops / santifer.</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

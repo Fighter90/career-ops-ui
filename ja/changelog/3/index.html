@@ -1,0 +1,564 @@
+<!DOCTYPE html><html lang="ja" dir="ltr" data-locale="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>変更履歴 · career-ops-ui · 3ページ</title><meta name="description" content="career-ops-uiの全リリースを記録: 新機能、修正、そして親プロジェクトcareer-opsとのパリティに関する注記。"><link rel="canonical" href="https://cvstart.org/ja/changelog/3/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="変更履歴 · career-ops-ui · 3ページ"><meta property="og:description" content="career-ops-uiの全リリースを記録: 新機能、修正、そして親プロジェクトcareer-opsとのパリティに関する注記。"><meta property="og:url" content="https://cvstart.org/ja/changelog/3/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="変更履歴 · career-ops-ui · 3ページ"><meta name="twitter:description" content="career-ops-uiの全リリースを記録: 新機能、修正、そして親プロジェクトcareer-opsとのパリティに関する注記。"><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"変更履歴 · career-ops-ui · 3ページ","description":"career-ops-uiの全リリースを記録: 新機能、修正、そして親プロジェクトcareer-opsとのパリティに関する注記。","inLanguage":"ja","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">コンテンツへスキップ</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="このページは{lang}でもご覧いただけます" role="region" aria-label="言語を変更"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">切り替える</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">閉じる</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/ja/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/ja/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">仕組み</a><a href="/ja/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">機能</a><a href="/ja/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">スクリーンショット</a><a href="/ja/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">ソース</a><a href="/ja/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">比較</a><a href="/ja/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">メソドロジー</a><a href="/ja/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">ヘルプ</a><a href="/ja/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">FAQ</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="言語を変更"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇯🇵 日本語</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="言語を変更" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇯🇵 日本語</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/ja/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">始める</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="メニューを開く"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/ja/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">仕組み</a><a href="/ja/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">機能</a><a href="/ja/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">スクリーンショット</a><a href="/ja/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">ソース</a><a href="/ja/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">比較</a><a href="/ja/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">メソドロジー</a><a href="/ja/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">ヘルプ</a><a href="/ja/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">FAQ</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="言語を変更"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇯🇵 日本語</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="言語を変更" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇯🇵 日本語</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/ja/" class="hover:underline">ホーム</a><span class="mx-1.5 text-ink-faint">/</span><a href="/ja/changelog/" class="hover:underline">変更履歴</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">3ページ</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">変更履歴</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.ja.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">すべての注目すべき変更をリリースごとに記録しています。同じファイルがリポジトリに収録されており、18言語すべてに翻訳されています。</p><div class="prose-help"><h2 id="12485--2026-10-10">[1.248.5] — 2026-10-10</h2>
+<p><strong>回帰後の強化：t.me の単一投稿エントリが投稿テキスト自体を取得するようになり（embed 形式）、拒否されたエントリはサーバー側で評価タイマーのプールから外れ、ウクライナ語レポートのネイティブなブロック番号付けが受け入れられます — さらに、密かにライブネットワークを使用していた 1 つのテストが永久にオフラインになります。</strong></p>
+<h3 id="修正">修正</h3>
+<ul>
+<li><strong>t.me エントリがついに評価されます</strong>：単一投稿ページはプレーンな HTML でチャンネルヘッダーのみを提供するため（約 0.2KB — «View in Telegram» だけ）、モデルは空の説明を受け取り、すべての Telegram エントリが評価で死んでいました。フェッチは現在、<code>t.me/&lt;チャンネル&gt;/&lt;id&gt;</code>（および <code>t.me/s/…</code> フィード形式）を embed 形式（<code>?embed=1&amp;mode=tme</code>）に書き換えます — 同一ホスト、SSRF 検証は変更なし — そして <code>.tgme_widget_message_text</code> から投稿を読み取ります（フォールバック：<code>og:description</code>）。ウィジェットテキストがない場合 → LLM トークンを消費する前にフェッチステップで拒否されます（<code>telegram post has no text</code>、<code>rejected: true</code>）。</li>
+<li><strong>評価タイマーが拒否されたエントリに対して再び支払うのを止めます（サーバー側契約）</strong>：拒否されたエントリは現在 <code>data/pipeline.md</code> でマークされます — その行は URL フェンスを離れ、短い理由とともに <code>## Rejected</code> セクションに入ります（冪等、決して重複しません）。タイマーはフェンスからベア URL を取得するため、マークされたエントリは自然にスキップされます — タイマースクリプトの内部に依存しません。Recon はスクリプトを grep する代わりに <code>pipeline rejected marks: N</code> + <code>honours rejected: yes (server-side)</code> を出力します。</li>
+<li><strong>ウクライナ語レポートが A–G 検証に再び合格します</strong>：uk モデルは独自のアルファベット順（А Б В Г Д Є Ж）でブロックに番号を付け、lookalike パスは А/В/Е のみをカウントしていました — 正確にブロック C、D、F、G がプロダクションで欠落していました（2/2 再現）。バリデーターは現在、見出しが順番に現れるときウクライナ語序数シーケンスを受け入れます（ar のアブジャド、hi のデーヴァナーガリーと同じ規律）、そしてすべてのロケールの評価プロンプトはラテン文字 <code>A</code>–<code>G</code> を明示的に要求します。</li>
+<li><strong>役割キーワードゲートが部分文字列ではなく単語で作動します</strong>：<code>linkedin.com/</code> と <code>x.com/</code> のルートは、<code>lead</code>/<code>it</code> がページの無関係な UI テキストの中に生きていたためゲートを通過していました。キーワードは Unicode 単語境界でマッチし、ドメインルート（パスのない URL）は LLM 呼び出しの前に拒否されます。</li>
+<li><strong>単体テストがライブネットワークを必要としなくなります</strong>：no-hints テスト（<code>tests/auto-pipeline-jd-gate.test.mjs</code>）は HTTP トランスポートをスタブしましたが、依然として実際の DNS ルックアップを実行していました — ランナーに接続性があったため CI でのみグリーンでした。safe-fetch に <code>_setLookup()</code> フックが追加されました（テストでリゾルバ自体を交換可能；プロダクションコードは決してオーバーライドしません）、テストはオフラインで解決します。</li>
+</ul>
+<h3 id="追加">追加</h3>
+<ul>
+<li><strong>deploy.yml に <code>cleanup-plan</code> / <code>cleanup-apply</code> ワークフローモード</strong>：プロダクションの QA ゴミクリーンアップ（post-qa-cleanup）がラップトップからの SSH なしでサーバー側で実行されます。ログは数字のみを含みます — ファイル名や行のプレビューはありません。ログは公開され、ファイル名に企業名が含まれるためです。Verify ステップはクリーンアップモードではスキップされます。</li>
+</ul>
+<h3 id="メモ">メモ</h3>
+<ul>
+<li>未移植：親の単語境界ロケーションコンパイラとUSPPS州テーブル（v1.248.1から文書化済み）。拒否エントリのスキップ契約はタイマースクリプトではなくサーバー側（data/pipeline.md のマーキング）にあります — そのスクリプトはリポジトリ外にあり、意図的に変更しません。</li>
+</ul>
+<h2 id="12484--2026-10-10">[1.248.4] — 2026-10-10</h2>
+<p><strong>回帰ラウンドの続編：評価タイマーは名前のない Telegram ゴミをどんな状況でも保管できなくなり、QA クリーンアップは本物の Telegram 求人を削除しなくなり、地図の帰属表示が再び見え、ダッシュボードチップは ≥ 4.5:1 で読めます。</strong></p>
+<h3 id="修正-1">修正</h3>
+<ul>
+<li><strong>ロール解決チェーンがキリル文字の投稿で機能します</strong>：キーワードリストに разработчик/программист/инженер/аналитик/менеджер/руководитель/тимлид/лид/дизайнер/тестировщик/QA/архитектор/специалист/директор/DevOps/SRE が加わり（旧リストは EN のみ：実投稿 40 件中 0 件しかロールを得ませんでした）、レポートヘッダーを参照し（<code>parseReportHeader</code> — モデルはロールを H1 に書きます）、投稿の最初の意味ある行が最後の手段です。</li>
+<li><strong>身元ゲートが LLM 呼び出しの前に移動しました</strong>：会社もロールの手がかりもないエントリーは fetch ステップで失敗し（<code>rejected: true</code>）、どうせ拒否される評価にトークンを燃やしません。</li>
+<li><strong><code>t.me/s/&lt;channel&gt;/&lt;id&gt;</code> が会社を「S」と名付けることはなくなりました</strong> — プレビューセグメントはスキップされ、両リンク形式がチャンネルに解決されます。</li>
+<li><strong>Telegram 投稿の「Компания: X」自己ラベル</strong>が尊重されます（メッセンジャーホストの文中「…в компании X」も）。</li>
+</ul>
+<h3 id="追加-1">追加</h3>
+<ul>
+<li><strong>auto-pipeline の失敗は SSE エラーに <code>rejected: true</code> を載せます</strong> — サーバー側の評価タイマーはこのフラグで pipeline エントリーをスキップし、2 時間ごとの再試行をやめます。</li>
+</ul>
+<h3 id="メモ-1">メモ</h3>
+<ul>
+<li>未ポート：親の word-boundary ロケーションコンパイラと USPS テーブル（v1.248.1 から文書化）。</li>
+<li>README の「Translations」ブロックは単一の正規リストから生成され、CI にパリティテストが追加されました（ファイルごとに 17 リンク、自分は非リンク）— ar/pl/uk がブロックを獲得；<code>|</code>/<code>·</code> 区切り文字のドリフトは解消されました。</li>
+</ul>
+<h2 id="12483--2026-10-10">[1.248.3] — 2026-10-10</h2>
+<p><strong>回帰ラウンドの続き：評価タイマーは名前のない Telegram ゴミをどんな状況でも保管できなくなり、QA クリーンアップは本物の Telegram 求人を削除しなくなり、地図の帰属表示が再び見え、ダッシュボードチップは ≥ 4.5:1 で読めます。</strong></p>
+<h3 id="修正-2">修正</h3>
+<ul>
+<li><strong>auto-pipeline は保存前に検証します</strong>：0–5 のスコアがない、または A–G ブロックが欠けたレポートは evaluate ステップで実行終了（SSE ペイロードに <code>rejected: true</code>）— レポートファイルもトラッカー行も作られません。v1.248.2 の長さゲートを通過した t.me エントリーがその後さらに 2 件のゴミを生みましたが、今は名前のないエントリーは <code>company/role not identifiable</code> で拒否されます。</li>
+<li><strong><code>guessCompanyRole</code> がメッセンジャーホストから会社を捏造しなくなりました</strong> — <code>t.me</code>・<code>telegram.me</code>・<code>vk.com</code>・<code>linkedin.com</code> 等は EMPTY_DOMAINS：Telegram 投稿はチャンネル名へフォールバックし、名前のないエントリーは <code>unknown-role</code> として保存されず拒否されます。</li>
+<li><strong><code>post-qa-cleanup</code> がヘッダースコアを先に読みます</strong>：auto-pipeline は保存前に SCORE_SUMMARY ブロックを切り取るため、旧の summary のみのチェックは保存済み Telegram 求人をすべてゴムと判定 — 本番の 41 件中 8 件はヘッダーにスコアがあり、<code>--apply</code> はそれらを削除するところでした。ヘッダースコア（<code>parseReportHeader</code> 経由）が主信号、ブロックはフォールバック。dry-run はファイルごとの理由を印字します。</li>
+<li><strong>#/map で Leaflet の帰属表示が見えます</strong> — docs FAB が覆っていました（OSM ライセンス違反）；コーナーを 96px 引き上げ。</li>
+<li><strong>ダッシュボードチップが ≥ 4.5:1</strong> — <code>dash-chip</code> ラベルと <code>--manual</code> 版を <code>--foggy-strong</code> へ（以前は 4.31:1）。</li>
+</ul>
+<h3 id="追加-2">追加</h3>
+<ul>
+<li><strong>auto-pipeline の失敗は SSE エラーに <code>rejected: true</code> を載せます</strong> — サーバー側の評価タイマーはこのフラグで pipeline エントリーをスキップし、2 時間ごとの再試行をやめます。</li>
+</ul>
+<h3 id="メモ-2">メモ</h3>
+<ul>
+<li>ar/ja のドリフトは再実行で<strong>再現しませんでした</strong>（v1.248.2 参照）。</li>
+<li>本番クリーンアップ自体はユーザーの明示的な「はい」を待っています（CAR-61c）；この修正で、クリーンアップは本物の Telegram 求人を削除できなくなりました。</li>
+</ul>
+<h2 id="12482--2026-10-10">[1.248.2] — 2026-10-10</h2>
+<p><strong>回帰ラウンド：評価タイマーは pipeline のゴミをもう「Last evaluation」にしません。SCORE の解析は実形式に耐え、トラッカーがついにあなたの言語を話します。</strong></p>
+<h3 id="修正-3">修正</h3>
+<ul>
+<li><strong>空 JD のレポートは書かれません。</strong> auto-pipeline の JD ゲートは LLM 呼び出し前に 50 → 200 文字へ引き上げ — プレースホルダーページ（<code>example.com/qa-v167-…</code>）は <code>…-t-role-&lt;ts&gt;.md</code> レポートではなく SSE エラー + コンソール警告で終わり、ダッシュボードが「Last evaluation」として表示していたもの（本番に 42 ファイル）を防ぎます。</li>
+<li><strong>SCORE_SUMMARY の解析が実形式に耐えます</strong>：「4,2/5」「4.2 / 5」「<strong>4.2</strong>」「SCORE :」すべて有効。カンマ+1–2 桁は小数、3 桁は千区切り（旧コードは「4,200」を 4.2 と読み 0–5 ゲートを通過していました）。失敗時は <code>SCORE:</code> 行のみをログに出力 — レポート本文は出しません（CI ログは公開）。</li>
+</ul>
+<h3 id="追加-3">追加</h3>
+<ul>
+<li><strong><code>scripts/post-qa-cleanup.mjs</code></strong>：デフォルトは dry-run、<code>--apply</code> で自動バックアップ付き（<code>*.bak-&lt;ts&gt;</code>、レポートは <code>qa/cleanup-backup-&lt;ts&gt;/</code> へ移動）：トラッカーの ZZ-QA-TEST 行、有効な SCORE のない <code>*-t-role-*</code> レポート、pipeline の <code>example.com</code> エントリー。</li>
+</ul>
+<h3 id="メモ-3">メモ</h3>
+<ul>
+<li>回帰ラウンドの ar/ja ドリフトは再実行で<strong>再現しませんでした</strong>（両方 lang ✓ + A–G ✓）— language-check の ta エントリーと強化した SCORE パーサーは defense-in-depth として出荷。</li>
+<li>本番クリーンアップはユーザーの明示的な「はい」を待ちます：まず dry-run プラン、その後に <code>--apply</code>。</li>
+</ul>
+<h2 id="12481--2026-10-09">[1.248.1] — 2026-10-09</h2>
+<p><strong><code>location_filter</code> に親の <code>always_allow</code> と <code>block_hard</code> ティアが加わりました（CAR-60）— 複数国のロケーション文字列が兄弟ブロックを生き延び、明示的なハードブロックはもう救えません。</strong></p>
+<h3 id="修正-4">修正</h3>
+<ul>
+<li><code>always_allow</code> は <code>block</code> に勝ちます：<code>block: [romania, poland, croatia]</code> と <code>always_allow: [united kingdom]</code> のとき、workable の統合セル「London, United Kingdom · Romania · Poland · Croatia」は通過 — ホームリージョンが選択肢にあるため（workable #4806 の消費者ケース、ついに親フォームで）。</li>
+<li><code>block_hard</code> は <code>always_allow</code> に勝ちます：文字列のどこかで always_allow に救われてはならない国レベルの語です。</li>
+<li><code>strict: true</code> は <code>block_hard</code> を制限ティアとして数えます；docs/help の location_filter セクションに両ティアを ×18 で文書化。</li>
+</ul>
+<h3 id="メモ-4">メモ</h3>
+<ul>
+<li>今回は意図的に未ポート：親の単語境界付きロケーションキーワードコンパイラと USPS 州名テーブル（web-ui は部分一致を維持；テーブルは米国中心の設定向け — 必要なら CAR-60 へ）。workable 消費者テストの中間 allow-list 形式は、新しい親フォームと並ぶ第二の判定として残ります。</li>
+</ul>
+<h2 id="12480--2026-10-09">[1.248.0] — 2026-10-09</h2>
+<p><strong>親パリティ：上流のプロバイダー/liveness 修正を5件ポート — API を移したボードは動作し続け、独立行のクローズバナーを見逃しません。</strong></p>
+<h3 id="修正-5">修正</h3>
+<ul>
+<li><strong>Gupy は API を <code>portal.gupy.io</code> に追従</strong>し、API が実際に読むフィルター名（<code>workplaceType</code>/<code>type</code>）を送信 — 旧複数形の名前は黙って無視されていました。<code>country</code> は送信されず、設定された国は送信の代わりに警告を出します。Confidential 雇用主はラベル完全一致でドロップ（「Confidencial Seguros」は存続）し、<code>max_pages</code> は 100 に上限 — API は offset 10,000 を超えると 400 を返すため、切り詰め警告は上限引き上げではなくキーワード絞り込みを提案します。</li>
+<li><strong>Workable は複数国の求人の全ての国を保持</strong>：同じ求人 URL の兄弟は 1 行に折りたたまれ（「London, United Kingdom · Romania · Poland · Croatia」）、最初の国が勝つのではなくなりました。</li>
+<li><strong>Liveness：独立行のバナーは上の行の一部ではありません</strong> — 求人下の「Sign in if you want to apply」/「Get notified when this position is filled」はクローズ節として読まれ、行をまたぐ本物の「until filled」は今までどおりアクティブと読まれます。</li>
+<li><strong>Radancy はレガシーカードmarkupの兄弟 <code>job-location</code> 要素を読みます</strong>（Barclays 系レイアウトは場所を <code>&lt;/a&gt;</code> の後に置く）— 自分の場所を持たない行は隣から借りず空のままです。</li>
+<li><strong>SmartRecruiters のフォールバック求人リンクは設定済みスラッグを保持</strong> — 信頼できない <code>ref</code> のない求人は、表示名ではなくテナントのスラッグから公開 URL を合成します。</li>
+</ul>
+<h3 id="追加-4">追加</h3>
+<ul>
+<li>ノーポートを文書化：上流 <code>_http</code> プロキシ <code>fetchImpl</code> 修正（web-ui にはプロキシ分岐がなく、ポートすると DNS-rebinding ガードの同一性チェックが無効化され、リポジトリが意図的に避ける undici 依存が追加されます）；上流 <code>verify-ats</code>（+226 行）と <code>cv-facts</code>（web-ui は独自の ATS スコアリングと CV パースを実装）；親のダッシュボード Go TUI と CLI スクリプト；Teamtailor の import 並べ替え（表面的）。</li>
+</ul>
+<h3 id="メモ-5">メモ</h3>
+<ul>
+<li>既知のギャップをフォローアップへ：親の location フィルター <code>always_allow</code> ティア（workable の消費者テストはこれで UK ブロックを生き延びる）は web-ui に存在しません；ポートは同じ消費者判定を許可リストテストで表現しました。別変更として記録済み。</li>
+</ul>
+<h2 id="12470--2026-10-09">[1.247.0] — 2026-10-09</h2>
+<p><strong>CAR-49…58 デザインスイープの尻尾が完了 — 残る minor/polish 所見のすべてと、前リリースが意図的に見送ったダークマップを含みます。</strong></p>
+<h3 id="修正-6">修正</h3>
+<ul>
+<li><strong>マップが本物のダークテーマを描画します。</strong> ズーム/レイヤー/属性表示は v1.246.0 でダークになりましたが、今回タイルも追従：ダークモードは CSS 反転した OSM レイヤーを描画（ベンダーキー不要）、キー付き Carto-dark プリセットを <code>MAP_TILE_DARK_URL</code> で利用可能（そのホストは CSP <code>img-src</code> に許可済み）。テーマ切替でレイヤーをライブ再マウント。</li>
+<li><strong>黄色 callout にダーク版ができました</strong>（<code>config</code>・<code>batch</code>・hero 警告）— v1.246.0 のトークン機構を使用。過程で回帰も検出：<code>.callout a</code> が <code>.btn-primary</code> を上書きしていたのを <code>:not(.btn)</code> でスコープ。</li>
+<li><strong>Apply 情報カードの URL が単語途中で切れなくなりました</strong>。</li>
+<li><strong>CV ヘッダーボタンは単一のアイコン体系</strong>（テキスト表記；📁/📄/💾 の絵文字混在を解消）。</li>
+<li><strong>トラッカーのステータスタブの大小文字を統一</strong> — sentence case、ロケール別の配慮付き（CJK/ar/hi/ta は性変化なし）。</li>
+<li><strong>トップバーのアイコンを単一のストローク SVG セットに</strong> — 🔔/🌙/🩺 の絵文字混在を解消；テーマボタンの太陽/月は CSS で描画。</li>
+<li><strong>ダッシュボードの Pipeline カードから不要なピンク強調を削除</strong>（リングは hover/focus のみ）。</li>
+<li><strong>保存検索の Delete が破壊的だと分かるように</strong>（<code>.btn-danger</code>、中立ゴーストではなく）。</li>
+<li><strong>pipeline プレビューに本物の空状態</strong>（タイトル + ヒント + CTA、トラッカー方式）。</li>
+<li><strong>時間/コスト メタを一つのパターンに</strong>：<code>UI.pageMeta</code> が ⏱ + コストをビュー見出しの下に一行で描画（evaluate/deep/auto/mode-page/orientation）。</li>
+<li><strong>Auto-pipeline から ✨ を除去</strong> — アプリ唯一の装飾付き h1 が共通の左端に戻りました。</li>
+<li><strong>Batch の docs URL をインラインリンク化</strong>。</li>
+<li><strong>interview-digest / orientation にデザイン済み空状態</strong>（タイトル + ヒント + CTA）。</li>
+<li><strong>career-plan の Export はプラン未作成時は無効</strong>、アクションは一行に。</li>
+<li><strong>stats：重複していた「Market report」見出しを削除</strong>、地域プレースホルダも収まるように（×18 で短縮、固定幅）。</li>
+<li><strong>Config が絶対パスを漏らさなくなりました</strong> — サーバー側 <code>displayPath()</code> が <code>~/…</code> またはファイル名のみ表示。</li>
+<li><strong>LLM_PROVIDER ヘルパーは三行の短文に</strong>（×18 + <code>pre-line</code>）、150 字の mono の壁から解消。</li>
+<li><strong>プロフィール EMAIL カードはアドレスを一行で保持</strong>（省略記号；折り返しは ≤480px のみ）。</li>
+<li><strong>Health のテキストが単語途中で折れなくなりました</strong>（「Run buttons」は完全なまま；overflow-wrap anywhere）。</li>
+<li><strong>Help のインラインコードが RTL でも壊れません</strong>（LTR アイソレート、nowrap、スクロール可能）。</li>
+<li><strong>Hero の「Live evals」ピルが ru/ar で衝突しなくなりました</strong>（flex-wrap、縮まないアイコン）。</li>
+</ul>
+<h3 id="追加-5">追加</h3>
+<ul>
+<li><strong>ダークタイル プリセット</strong>（<code>MAP_TILE_DARK_URL</code> + attribution）をコード内で文書化；CSP <code>img-src</code> の追加で Carto ホストを許可。</li>
+</ul>
+<h3 id="メモ-6">メモ</h3>
+<ul>
+<li>ダークタイルの既定は OSM の CSS 反転です — キーなし Carto はベースマップを API キーで閉じたため（リクエストで確認）、キー付きプリセットはオプトインで既定ではありません。</li>
+</ul>
+<h2 id="12460--2026-10-09">[1.246.0] — 2026-10-09</h2>
+<p><strong>CAR-48 シニアデザイン通し検査のトップ10所見をすべて修正 — ブロッカーと7つの major を含みます。</strong></p>
+<h3 id="修正-7">修正</h3>
+<ul>
+<li><strong>Apply ダークモード: 情報カードのリンクが再び見えます。</strong> カードがダークモードでも明色 surface を保ち、「Need Playwright? See …」リンクが ≈1.0:1 になっていました。テーマ対応の <code>.callout--info</code>（surface/border/text/link トークン）でダーク時のリンクは ≈7.3:1 に。</li>
+<li><strong>RTL が数値合成を反転しなくなりました。</strong> スコアピル（「1.5 / 5」）、レポートのバンド（「≥ 4.5」「&lt; 3.5」）、ダッシュボードの「/ 5.0」に方向アイソレーション（LTR span）を付与。ar 辞書は散文として良い箇所の数値レンジを言葉に置き換え。</li>
+<li><strong>CV マークダウンは LTR のまま。</strong> アラビア語でも textarea とプレビューは <code>dir="ltr"</code> で描画され、周囲のクロムは RTL のまま。</li>
+<li><strong>レポートの DATE 列は ISO 日付を二度と折り返しません</strong>（nowrap + 表形式数字）。</li>
+<li><strong>サイドバーは USAGE HUD の上で終わります</strong>（スクロールポートの予約 + フェード）— 最後のナビ項目がパネルの下に潜らなくなりました。RTL もミラー。</li>
+<li><strong>モバイル scan @390: 「Save search」が完全に見えます</strong> — コントロール行が折り返して縮み、ビューポート端でのクリップを解消。</li>
+<li><strong>マップのコントロールがダークテーマに追従</strong>（ズーム・レイヤー・属性表示）。タイル自体は意図的に変更なし: タイル origin はサーバー側の CSP <code>img-src</code> で固定されています。</li>
+<li><strong>チャット FAB がインタラクティブ要素を覆わなくなりました</strong> — ページのスクロールパディングがクリアランスを確保（Portals の Disable ボタン、Reports のスコアピル、two-pager 入力、Leaflet 属性表示）。</li>
+<li><strong>アクティビティログが UI 言語で表示されます</strong>: 22 個のアクション slug を ×18 ロケールでローカライズ（未知のものは生 id にフォールバック）、フィルタチップも翻訳。TARGET 列は auto-pipeline が埋めるため残します。</li>
+<li><strong>assessments のフォームに実ラベル</strong>（センテンスケース、<code>htmlFor</code>/<code>id</code> 結合）— プレースホルダ専用から改善。</li>
+</ul>
+<h3 id="メモ-7">メモ</h3>
+<ul>
+<li>このリリースには含まれない: マップのダークタイル（CSP <code>img-src</code> の拡張が必要 — サーバー側の変更のため意図的にクライアント側では対応せず）；黄色 callout のダーク版（<code>config</code>・<code>batch</code>）— トークン機構はフォローアップ向けに準備済み。</li>
+</ul>
+<h2 id="12450--2026-10-09">[1.245.0] — 2026-10-09</h2>
+<p><strong>タミル語（தமிழ்）が18番目のUIロケールとして登場 — 17ロケールの波以降で初の新言語、キーは完全パリティ。</strong></p>
+<h3 id="追加-6">追加</h3>
+<ul>
+<li><strong>タミル語（<code>ta</code>）：1449/1449キー</strong>、<code>en</code> との完全パリティ、プレースホルダの欠落なし、hi流のインド系テック表記規約（プロバイダ・モデル名・パス・コマンドはラテン文字のまま）。<code>detect()</code> は <code>ta</code>、<code>ta-IN</code>、<code>ta-LK</code> を受付。タミル語はLTR（テストで固定）。</li>
+<li><strong>docs/help/ta.md 完全版</strong>（H2 33 / H3 125、ソース件数はライブレジストリと照合、Hermesカナリアアンカー、YAMLを逐語収録）に加え、README.ta.md・CHANGELOG.ta.md のミラーも。</li>
+<li><strong>列挙ゲートを17 → 18へ</strong>: LANGS、detectプローブ、i18n監査、チェンジログパリティ、RTLガード、CIの <code>langs</code> — これまでCIリストに欠けていた <code>hi</code> も同時に追加。</li>
+</ul>
+<h3 id="メモ-8">メモ</h3>
+<ul>
+<li>cvstart.org のランディングは当面17ロケールのまま — ランディング翻訳は別タスク。サイトコンテンツ同期はすでに docs/help/ta.md と taチェンジログを配信しています。</li>
+<li><code>report-header.js</code> の REPORT_LABELS は17のまま — タミル語レポートの解析は、親リポジトリのタミル語レポート生成とともに提供されます。</li>
+</ul>
+<h2 id="12442--2026-10-08">[1.244.2] — 2026-10-08</h2>
+<p><strong>スキャンページのポリッシュ: ランチャー、ステータスバー、リポストパネル、フィルターが一貫したクロームとして再設計され — 結果テーブルはボード側データで引き伸ばされなくなりました。</strong></p>
+<h3 id="修正-8">修正</h3>
+<ul>
+<li><strong>給与セルは金額レンジだけを表示。</strong> 一部のボードは給与フィールドに福利厚生の説明全文を入れており、6行のセルが各行を引き伸ばしていました — 表示セルは金額部分のみとし、全文はツールチップへ移動。</li>
+<li><strong>タイトルが空の行は会社名を表示</strong>（なければ中立的なダッシュ）— 巨大な空白セルの代わりに。</li>
+<li><strong>シニアリティバッジは固定幅コラムで折り返しません</strong>。</li>
+<li><strong>スコアなしの行は薄い「◎ —」を表示</strong> — two-pager 比較で一致するキーワードがなかったことをツールチップで説明(以前は何もなく、スコア付きの行の隣で壊れて見えました)。</li>
+</ul>
+<h3 id="追加-7">追加</h3>
+<ul>
+<li><strong>クローム再設計: ランチャーカード(整列したコントロール行、支配的なプライマリボタン)、ステータスドット(アイドル/実行中/完了/エラー)付きのターミナルステータスバーは reduced-motion セーフ、リポストパネルは高さ上限とスティッキーヘッダー付き(1,560 クラスタで 155,000px のパネルを描画していました)、フィルターブロックは均一なレスポンシブグリッドと整列したフッター。</strong></li>
+</ul>
+<h3 id="備考">備考</h3>
+<ul>
+<li>#/scan のその他の部分は v1.244.1 と同一です — 変更されたのはクロームのポリッシュと上記の4つの修正のみです。テスト 5045 → 5068 unit。</li>
+</ul>
+<h2 id="12441--2026-10-08">[1.244.1] — 2026-10-08</h2>
+<h3 id="修正-9">修正</h3>
+<ul>
+<li><strong>Scan icons announce real values.</strong> The boost/fit/score icons’ accessible names leaked the raw dict templates (“Fit: {band}”, “Boosted by {by}”) — <code>{band}</code>/<code>{by}</code>/<code>{score}</code> are now substituted (band word, booster keyword, numeric score). [HIGH a11y, caught live in the v1.244.0 regression round]</li>
+<li><strong>Title pipes split correctly.</strong> A 4-segment title like «C++ | Rust | Go Developer | Onsite» no longer lifts “Go Developer” out as a “country” — the split demands the segment resolves to a real country (conservative <code>Countries.detectCountry</code>).</li>
+<li><strong>Meta dates render for every row.</strong> <code>daysSince</code> accepted date-only ISO, but the API serves full timestamps for ~83% of dated rows — those rows showed no date segment.</li>
+</ul>
+<h3 id="備考-1">備考</h3>
+<ul>
+<li>#/scan のその他の部分は v1.244.0 と同一です — 変更されたのは上記の3つの修正のみです。</li>
+<li>意図的に未実施: URL ハッシュのフィルタ状態、キーボードでの行ナビゲーション、<code>5 lakhs INR</code> の解析(既存のフォローアップ)。</li>
+</ul>
+<h2 id="12440--2026-10-08">[1.244.0] — 2026-10-08</h2>
+<p><strong>スキャン結果が壁ではなくリストのように読めます: 1 求人 = 2 行、シグナルはアイコン、700 行のスキャンは 37,000 px のページの代わりにページ分割されたテーブルに。</strong></p>
+<h3 id="修正-10">修正</h3>
+<ul>
+<li><strong>行の構造。</strong> すべての求人は 2 行に収まる行として描画されます。1 行目はタイトル、2 行目は <code>company · location · source · date · work-type</code>。ブーストバッジ、タイトル適合バンド、適合スコアは、ローカライズされたアクセシブルな名前とツールチップを持つアイコンになりました(スクリーンリーダーは単語の羅列ではなく «Соответствие: сильное» / “Fit: strong” を読み上げます)。信頼と移転のバッジも同じレールにまとめられました。シニアリティと給与はデスクトップ専用の補助カラムのままです。</li>
+<li><strong>タイトルの衛生。</strong> 末尾の <code>| Germany | Remote</code> セグメントはタイトルから切り離されてメタ行に移動します — Unicode 対応で、末尾が実際のワークタイプのマーカーであり中間セグメントが地名の形をしている場合にのみ分割します(“C++ | Rust | Go Developer” のような正当なパイプは決して分割されません)。</li>
+<li><strong>横方向のはみ出しはもうありません。</strong> 固定テーブルレイアウト、<code>min-width: 0</code>、省略記号付き 1 行のタイトル/メタ(全文はツールチップに): 1440 px でも 390 px でもページのオーバーフローもテーブル内部のスクロールもゼロ(以前はスマートフォン幅で 675 px はみ出していました)。</li>
+<li><strong>ページネーション。</strong> 結果は 1 ページ 50 件で描画されます(25/50/100/200 から選択可)— 700 行のスキャンは ~37,000 px の代わりに ~4,600 px になり、DOM は 5,500+ の代わりに ~1,000 ノードを保持します。</li>
+</ul>
+<h3 id="追加-8">追加</h3>
+<ul>
+<li>レイアウト契約テスト: 2 行の行、アイコンのアクセシブルな名前(en + ru)、ページネーションのノード予算、タイトル適合の件数/順序ガードがブラウザスイートで実行されます — 再設計が黙って退行することはありません。</li>
+</ul>
+<h3 id="備考-2">備考</h3>
+<ul>
+<li>テスト <strong>5036 → 5045</strong>(ユニット、ブラウザスイートにレイアウト契約を追加)、カバレッジ平均 <strong>98.14 % 行 / 89.34 % 分岐</strong>(下限 96/86)。</li>
+<li>スキャナーが見つけるもの、スコアリングの数式、<code>last-scan.json</code> は手つかず — タイトル適合は注釈のままです。</li>
+<li>本リリースに含まれない: URL ハッシュのフィルタ状態とキーボードでの行ナビゲーション(フォローアップ)。<code>5 lakhs INR</code> の解析(既存の問題)。</li>
+</ul>
+<h2 id="12432--2026-10-08">[1.243.2] — 2026-10-08</h2>
+<h3 id="修正-11">修正</h3>
+<ul>
+<li><strong>デプロイ可能なリリースを v1.243.2 として切り出し。</strong> v1.243.1 の git タグは公開後に打ち直され、サーバーの <code>git fetch --tags</code> は既存タグの上書きを正しく拒否します — そのため v1.243.1 は一度もデプロイ可能ではありませんでした。このタグは同一のツリー(v1.243.0 ベースのモーダル window-リスナー修正)とこのバージョンアップを含みます。他に変更はありません。公開済みの npm 1.243.1 ターボールにはすでに修正が含まれていました。</li>
+</ul>
+<h3 id="備考-3">備考</h3>
+<ul>
+<li>アプリのコードは v1.243.1 と同一 — 新しいデプロイ可能タグだけが追加(サーバーの <code>git fetch --tags</code> が打ち直された v1.243.1 を拒否しました)。</li>
+<li>意図的に未実施: サーバー側タグの強制更新(公開済みタグは移動しません)。</li>
+</ul>
+<h2 id="12431--2026-10-08">[1.243.1] — 2026-10-08</h2>
+<h3 id="修正-12">修正</h3>
+<ul>
+<li><strong>「結果を記録」モーダルがナビゲーションで実際に閉じるようになりました。</strong> v1.243.0 のガードは <code>document</code> で <code>hashchange</code> を待っていましたが、このイベントはそこでは発火しません — 修正は死んだまま届き、モーダルは次のビューをブロックし続けました(v1.243.1 回帰ラウンドで本番で発覚)。ガードは <code>window</code> で待つようにし、テストもそこでディスパッチし、壊れたコードに対して赤になることを確認しました。</li>
+</ul>
+<h2 id="12430--2026-10-08">[1.243.0] — 2026-10-08</h2>
+<p><strong>ブラウザ層があなたの作業を守り、あなたの言語で語ります。未保存の編集を失わせず、失敗を黙って握りつぶさず、翻訳済み UI に黙って英語を混ぜることもなく、コントラストはどこでも AA です。</strong></p>
+<h3 id="修正-13">修正</h3>
+<ul>
+<li><strong>未保存の編集は再レンダリング後も生き残ります。</strong> CV エディタはダーティバッファを保持し、毎回のレンダリングで復元します — キャンセル、言語の切り替え、CV Studio への移動でも、破棄の代わりに確認プロンプトを出すようになりました。キャリアプランも同じ方法で生成済みテキストを保持します。Config/CV Studio/career-plan/memory/two-pager での読み込み失敗は、空欄でファイルを黙って上書きする代わりにエラーを表示し、保存を無効化します。</li>
+<li><strong>「結果の記録」モーダルはナビゲーションをまたいで生き残らなくなりました。</strong> <code>#/tracker</code> で開いたまま別のビューをクリックすると、ページ全体を塞ぎ続けていました(v1.242.1 の two-stand リグレッションで発見)— 現在はルート変更で閉じます。スキャンビューの兄弟モーダルも、ナビゲーション時に SSE ストリームを停止しリスナーを解除します。</li>
+<li><strong>給与とキーワードの解析があらゆる文字体系を読みます。</strong> キーワードチップは Unicode の単語境界を使います(キリル文字、<code>c++</code>、<code>.net</code> が 0 行ではなく正しくフィルタ)。共有の給与パーサー 1 つで <code>$182.9K - $240K</code>、<code>от 100 000 руб</code>、<code>100 тыс. руб.</code>、<code>50 000 Kč</code>(以前は 50M USD)や範囲の意味(<code>$100-150K</code>)が正しく解釈されます。必須条件の「Germany or Netherlands」が、マッチ済みと違反済みの両方として数えられなくなりました。</li>
+<li><strong>ストリームはちょうど 1 回だけ確定します。</strong> 切断された SSE 接続はエラーを 2 回配信し、Generate ボタンが永久に無効のままになることがありました。すべての終端状態(done/error/close/throw、kill された子プロセスを含む)は 1 つの経路で確定し、ボタンを再度有効化します。auto-pipeline は最後のバッファ済みフレームを破棄せずにフラッシュします。</li>
+<li><strong>細い経路でのプライバシーと正確性。</strong> バグレポートの本文は評価対象の求人 URL やレポートのスラッグをもう運びません。CV のプライバシーマスクは素の <code>linkedin.com/in/…</code> リンクとすべて大文字の名前をマスクし、EU の日付を壊さなくなりました。国の解決は最長一致を取り、2 つの国名が並んでいる場合は推測を拒みます(「Cambridge, MA」はもう → UK になりません)。ファイル名でのダウンロードはキリル文字の名前を保持します。</li>
+<li><strong>ルーターと a11y。</strong> スキップリンクが <code>ontent</code> に 404 しなくなりました。アクティブなナビ項目は <code>aria-current="page"</code> を持ちます。<code>&lt;main&gt;</code> は 1 つ、<code>&lt;nav&gt;</code> は 1 つ。Escape でモバイルドロワーを閉じます(閉じている間はタブ順序から確実に外れます)。<code>scroll-padding-top</code> が sticky バーの下でもフォーカスを見えるままにします。sticky バナーはトップバーを覆わなくなりました。</li>
+<li><strong>両テーマでコントラストは AA</strong> — ダークテーマのトーストは白背景に白文字(1.10:1)でした。<code>--rausch</code> 上のトースト、ボタン、バナー、リンクはテーマ不変のトークンを通じて解決されるようになり、計算結果を検証する WCAG コントラクトテスト(≥ 4.5:1)で守られています。</li>
+<li><strong>このラウンドのその他すべて</strong>: evaluate は切り詰め警告を表示します。memory/config/two-pager は読み込み失敗時に Save を拒みます。scan は SSE を孤立させなくなりました。スキャン結果はずれた正規表現ではなくサーバーレジストリから API 対応ボードを分類します。トラッカーの「Proceed with Caution」は警告であり badge-red ではありません。stats はローカライズされたステータスを集計します。棒グラフは RTL でも正しく読めます。docs FAB はスマートフォンでコンテンツを覆わなくなりました。<code>GET /app.js</code> はインデックスシェルではなく 404 を返します。<code>GET /api/runners</code> はアクションを列挙します。</li>
+</ul>
+<h3 id="追加-9">追加</h3>
+<ul>
+<li><strong>デンマーク語が自動検出に加わりました</strong> — <code>da-DK</code> のブラウザはデンマーク語 UI を得ます(辞書は完全だったのに検出が取りこぼしていました)。<code>zh-Hant*</code> は繁体字中国語にマッピングされます。<code>cv-diagnostics</code>(履歴書チェックリスト)は完全にローカライズされました(28 個の <code>diag.*</code> キー × 17)。フィールド仕様のラベルを 26 個追加。死んだキーを 31 個削除。プロバイダー一覧はもう Hermes を「自動順の最後」と主張しません。docs-fab/メニューの aria-label もローカライズされました。</li>
+</ul>
+<h3 id="備考-4">備考</h3>
+<ul>
+<li>テスト <strong>4812 → 5036</strong>(ユニット)、ブラウザ <strong>118 + 新しいナビゲーション/コントラストの契約テスト</strong>、カバレッジ平均 <strong>98.15 % 行 / 89.34 % 分岐</strong>(下限 96/86)。</li>
+<li>本リリースに含まれない: <code>#/scan</code> の再設計(フェーズ4 — v1.244.0、仕様は草案済み)。専用の <code>export.docxFailed</code> 辞書キー(この失敗は <code>common.error</code> を再利用)。<code>5 lakhs INR</code> は依然として 5 と解釈されます(既存の問題)。</li>
+</ul>
+<h2 id="12421--2026-10-08">[1.242.1] — 2026-10-08</h2>
+<h3 id="修正-14">修正</h3>
+<ul>
+<li><strong>リリースアーカイブに <code>node_modules</code> のシンボリックリンクが再び含まれなくなりました。</strong> v1.242.0 の Git タグにはルートの <code>node_modules</code> シンボリックリンクと <code>site/node_modules</code> が含まれており(包括的な <code>git add -A</code> が末尾スラッシュ付きの ignore パターンをすり抜けました)、サーバーデプロイの tar 展開が失敗しました — デプロイは安全にロールバックし、本番は 1.241.1 のままでした。両シンボリックリンクは追跡から外し、ignore パターンを広げました。npm の tarball は影響ありません(パック時に npm は <code>node_modules</code> を除外します)。</li>
+</ul>
+<h3 id="備考-5">備考</h3>
+<ul>
+<li>アプリのコードは v1.242.0 と同一 — パッケージングのみ。ソース正確性の内容はこのデプロイで本番へ載ります(v1.242.0 は本番に届かず、tar 失敗でサーバーデプロイがロールバックしました)。</li>
+<li>意図的に未実施: v1.242.0 の再タグ付け(npm は既に 1.242.0 を公開済み。レジストリの tarball はクリーン — パック時 npm は <code>node_modules</code> を除外します)。</li>
+</ul>
+<h2 id="12420--2026-10-07">[1.242.0] — 2026-10-07</h2>
+<p><strong>スキャナーのデータ層が再び信頼できるものになりました。死んでいたソースが復活し、不正な応答はもう「0件のボード」として読まれず、敵対的なボードURLもスキャンをリダイレクトできません。</strong></p>
+<h3 id="修正-15">修正</h3>
+<ul>
+<li><strong>死んでいたソースが復活。</strong> justjoin(APIエンベロープが <code>{data, meta.next.cursor}</code> に変更)はカーソルwalkでカタログ全体を読み、新しい給与フィールドに対応。nofluffjobs は <code>salaryCurrency</code> なしで 400 を返すようになっていました — 親の必須クエリを送り、結果をページング(<code>pageTo</code>)します。himalayas と jobicy は10万件超のうち最新约20件しか見ていませんでした — 両方ともカタログ全体を走査します(オフセット/カーソルページネーション、ページ上限付き)。</li>
+<li><strong>形状の正しくない200はページ1で例外を投げます。</strong> 約40ソースが不正な応答やチャレンジ回答を「0件」と読み、スキャンが静かに「成功」していました。新しい <code>server/lib/sources/_shape.mjs</code> ガード(<code>requireArray</code> / <code>requireContainer</code> / <code>requireObject</code>)が全ファミリーで失敗を可視化します。後続ページの失敗は収集済みページを保持し、ページネーションはフィルタ後ではなく生のページ長で停止します。</li>
+<li><strong>SSRF: 部分一致のベンダー判定を解析済みの正確なホストピンに置き換え。</strong> lever(<code>clever.com</code> は <code>lever.co</code> を含む)、greenhouse(5ホスト + レガシー <code>boards[.eu].greenhouse.io</code> パススラッグホスト)、ashby、smartrecruiters、workable、gem REST、ibm、arbeitsagentur、hecklerkoch(wwwのみ)、workingnomads(DNSガードを通過して <code>http://169.254.169.254</code> に到達可能でした)、remoteok、remotive、rss、successfactors。全体に <code>redirect:'error'</code>; 求人URLはピン留めされたホスト上の <code>https:</code> のみ(<code>javascript:</code> / <code>data:</code> / 異ホストは除外)。</li>
+<li><strong>設定ミスの portals エントリー1つでスキャン全体が中断されることはもうありません。</strong> <code>resolveAdapter</code> はアダプタの例外を捕捉し、<code>detectApi</code> は企業ごとにラップされ、投げるアダプタは <code>null</code> を返します。comeet のフェッチエラーはログや隔離レコードに届く前に <code>?token=</code> を編集します。</li>
+<li><strong>ページネーションと鮮度。</strong> workday は100件超のテナントを走査(オフセットページ、<code>MAX_PAGES</code>); telegram は最新の投稿を保持し <code>?before=</code> でページング(黙って最古を保持するのではなく); tencent は <code>Count</code> 欠落でも走査を続行; taleo はフランス語の見出しテーブルを解析; avature は生ページ長で停止; UTC日付スタンプ(UTC以東の amazon の off-by-one、torre、workingnomads、trudvsem); HTMLエンティティのデコード(geekjob、getmatch、hh); mycareersfuture は完全な12フィールド形式を出力。</li>
+<li><strong>リモート判定をタイト化。</strong> arbeitsagentur、vdab、rippling、teamtailor: 契約パーセント(“Verpleegkundige (100%)”、<code>bundesweit</code>)と “distributed”(“Distributed Systems Engineer”)はオンサイトを Remote とタグしなくなりました。</li>
+</ul>
+<h3 id="追加-10">追加</h3>
+<ul>
+<li><code>tests/adapters-pin-coverage.test.mjs</code> がピンが導入したホストピン分岐のカバレッジを完成させます。</li>
+</ul>
+<h3 id="備考-6">備考</h3>
+<ul>
+<li>テスト <strong>4419 → 4812</strong>、ブラウザ <strong>118</strong>。カバレッジ平均 <strong>98.15 % 行 / 89.36 % 分岐</strong>(ゲート下限 96 / 86)。</li>
+<li>このリリースには含まれない: 同じレビューラウンドのクライアント側の発見(フェーズ3 — views、libs、CSS/a11y、i18n); <code>sources/habr.mjs</code> にはまだ専用テストファイルがない(ratchet免除)。</li>
+</ul>
+<h2 id="12411--2026-10-07">[1.241.1] — 2026-10-07</h2>
+<p><strong>ライブ評価がすべてのロケールで最後まで動作し、求人マップは複数の所在地を並べた長い求人も配置し、デプロイが実行中のスキャンを止めることもなくなりました。</strong></p>
+<h3 id="修正-16">修正</h3>
+<ul>
+<li><strong>評価がメソッド全体を参照します。</strong> コンテキスト予算(144 KB)は、CV とプロファイルをインラインに展開すると <code>modes/oferta.md</code> の末尾をまだ切り落としていたため、すべてのライブ評価が最後のブロックを欠いていました。予算は 192 KB、プロンプトのソフト上限は 256 KB になり、<code>llm-dispatch.mjs</code> の 1 か所で定義されます。</li>
+<li><strong>選択した言語でのレポート。</strong> 言語の指示がプロンプトの末尾に加えて冒頭にも置かれるようになり、一般的な語(role、team、design など)はレポートの言語で書かれます。英語のまま残るのは名前、技術名、原文どおりの引用だけです。大半が英語になっていたヒンディー語と日本語のレポートを修正しました。</li>
+<li><strong>遅い評価が HTTP 502 で終わらなくなりました。</strong> 評価のタイムアウトは 300 秒です(これまではプロバイダーの既定値である 180 秒でした)。</li>
+<li><strong>ヒンディー語のブロック文字。</strong> A〜G の文字をデーヴァナーガリーで綴ったレポート(<code>## ए)</code>、<code>## बी)</code> … <code>## जी)</code>)を認識し、<code>SCORE:</code> は各地域の数字(<code>३.८</code>、<code>٣٫٨</code>、<code>３．８</code>)と小数点のカンマを受け付けます。</li>
+<li><strong>求人マップ:長い所在地。</strong> 「Berlin Office · Berlin · Germany · Bosnia · …」のようなセル(300 文字以上)が HTTP 400 で拒否され、その求人にマーカーが付かない問題がありました。現在は最初の実在する地名を使います(<code>·</code>、<code>;</code>、<code>|</code>、<code>/</code>、改行で区切り、「Remote …」の区間、「(HQ)」、「Office」は読み飛ばします)。拒否されるのは 2000 文字を超えるクエリだけです。</li>
+<li><strong>デプロイと毎時のスキャン。</strong> デプロイはスキャンと自動評価のタイマーを保留し、実行中のものが終わるまで(最大 15 分)待ってから再起動し、ロールバックの場合も含め、必ずタイマーを再開します。</li>
+</ul>
+<h3 id="追加-11">追加</h3>
+<ul>
+<li><strong><a href="https://cvstart.org/#job-map">cvstart.org</a> の求人マップ</strong> — 全 17 言語に加え、英語版とロシア語版の README にも掲載しました。</li>
+<li><strong>全言語の地図スクリーンショット</strong>：言語ごとに 1 枚（<code>scripts/capture-map-screenshots.mjs</code>）。17 の README すべて、cvstart.org、ヘルプの新しい小節「地図の使い方」（§33、×17）に掲載。</li>
+</ul>
+<h3 id="備考-7">備考</h3>
+<ul>
+<li>テスト <strong>4404 → 4419</strong>、ブラウザ <strong>118</strong>。リモート QA(全ルート、サイト、リンク、17 ロケールのライブ LLM)は本番で green です。</li>
+<li>本リリースの対象外：ストリーミング評価。300 秒のタイムアウトは引き続き厳格な上限です（遅いローカルモデルでは到達することがあります）。Hermes ブリッジも非ストリーミングのままです。</li>
+</ul>
+<h2 id="12410--2026-10-07">[1.241.0] — 2026-10-07</h2>
+<p><strong>28 エージェントによるコードレビュー(検証済みの指摘 約 190 件)に基づく堅牢化リリース — セキュリティ、プロセスクラッシュ、データ損失のクラスを解消し、あわせて @bullitt186 が提供した求人マップを追加。</strong></p>
+<h3 id="追加-12">追加</h3>
+<ul>
+<li><strong>求人マップ(<code>#/map</code>)</strong> — パイプライン、直近のスキャン、トラッカーの求人を OpenStreetMap 上に表示します。ジオコーディングは識別可能な User-Agent を付けた Nominatim で行い、1 リクエスト/秒のキュー、バックオフ、ディスク上のキャッシュを備えます。Leaflet はこのサーバーから配信され(CDN なし)、CSP に加わるのは <code>img-src</code> のタイルオリジンだけです。<strong>@bullitt186</strong> による提供(#381)。</li>
+<li><strong>リクエストガード</strong> — サーバーは自分が配信していない <code>Host</code>(DNS リバインディング)と、クロスサイトの書き込みおよび副作用のある GET(<code>/api/stream/*</code>、<code>/api/run/*</code>、<code>/api/geocode</code>)を拒否します。公開名を転送するリバースプロキシは、それを <code>ALLOWED_HOSTS</code> に列挙します。デプロイのワークフローは公開 URL からその systemd ドロップインを書き出します。</li>
+<li><strong>カバレッジゲート</strong> — <code>npm run test:coverage:gate</code>(<code>scripts/coverage-report.mjs</code>)がファイルごとの行/分岐カバレッジを出力し、段階的に引き上げるベースラインを下回ると失敗します。</li>
+</ul>
+<h3 id="修正-17">修正</h3>
+<ul>
+<li><strong>不正なリクエストでサーバーが停止しなくなりました。</strong> Express 4 は拒否された非同期ハンドラーを無視していたため、<code>/api/deep</code>、<code>/api/auto-pipeline</code>、<code>/api/career-plan</code>、<code>/api/tracker</code> の型違いのフィールドや、<code>/api/stats</code> の NUL バイトでプロセスが終了していました。これらは JSON の 400 になり、その他の拒否はすべて 500 になります。</li>
+<li><strong>中断または失敗したスキャンが直前の結果を消さなくなりました。</strong> スキャンが停止された場合やすべてのソースが失敗した場合も <code>last-scan.json</code> は保持され、単一企業のスキャンは置き換えではなくマージします。<code>portals.yml</code> の設定ミスのエントリが 1 件あっても、スキャン全体が中止されることはなくなりました。</li>
+<li><strong>評価がメソッド全体を参照します。</strong> モードファイルは 16 KB で切り詰められていたため、<code>oferta.md</code>(92 KB)はブロック C〜G を失っていました。ファイルごとの上限はモードが 128 KB、CV が 64 KB になり、切り詰めは報告されます。空の回答や途切れた回答は、空のレポートを書き込まず失敗します。</li>
+<li><strong>SSRF:</strong> リダイレクトの各ホップをプライベートな宛先について再確認し、すべての DNS 応答を検査し、スキャンの期限は本文まで対象とし、<code>*_BASE_URL</code> キーはベンダーのホストにのみ送られ(Hermes/Ollama はループバックまたは LAN)、pandoc は <code>--sandbox</code> で実行されます。</li>
+<li><strong>イベントループの停止:</strong> 二次時間の正規表現 2 件(HTML の除去、markdown のサニタイズ)を線形のスキャナーに置き換えました。</li>
+<li><strong>データ損失:</strong> パイプライン行を削除すると他の行の報酬が残ったままだった問題、URL 内の <code>$&amp;</code> が <code>pipeline.md</code> を壊していた問題、模擬面接・ネットワーキング・ディープリサーチの保存が以前のファイルを上書きしていた問題、面接履歴が最後ではなく最初の 40 ターンを保持していた問題を修正しました。</li>
+<li><strong>LLM 層:</strong> auto-pipeline とディープリサーチは共有ディスパッチを通じて <code>LLM_PROVIDER</code> とすべてのプロバイダーに従い、使用量を記録し、切り詰めを報告します。Gemini の evaluate/test はレポートを保存しなくなり、OpenAI は <code>max_completion_tokens</code> を使い、Codex 専用の <code>OPENAI_MODEL</code> は <code>gpt-5</code> として送られ、求人票は信頼できないデータとして囲まれます。</li>
+<li><strong>レポート、ディープ、インラインの PDF</strong> は <code>--skip-fact-check</code> を渡します(CV のファクトチェックが数字を含むレポートをすべてブロックしていました)。プロファイルのページ形式は上書きされなくなりました。</li>
+<li><strong>スキャナー:</strong> 隔離は URL をキーとし(URL の再試行を修正)、実行内の重複排除は正規 URL で行い、空白のリスト項目はすべてに一致しなくなり、書き込みはアトミックになり、<code>skipped_*</code> の履歴行は「既出」として扱われません。</li>
+<li><strong>プロセス制御:</strong> SIGKILL へのエスカレーションが一度も発動していませんでした。バッチ実行は切断時にプロセスグループ全体を終了します。</li>
+<li><strong>CI とリリース:</strong> CI は changelog-parity、ワークフロー、i18n のゲートを実行するようになりました。ワークフローの権限は最小権限になり、本番のシークレットは <code>production</code> 環境の下にのみ置かれ、npm パッケージは <code>docs/help/</code> を同梱します。</li>
+<li><strong>テスト:</strong> どのテストもネットワークや実際の親プロジェクトに触れなくなりました(明示的な <code>CAREER_OPS_ROOT</code> は常に尊重されます)。コピーされたアルゴリズムは本番のコードに置き換えられました。</li>
+</ul>
+<h3 id="備考-8">備考</h3>
+<ul>
+<li>テスト <strong>4056 → 4404</strong>、ブラウザ <strong>118</strong>。サーバーのカバレッジベースライン: 行 96.7 %、分岐 86.3 %(<code>scripts/coverage-baseline.json</code>)。</li>
+<li>仕様は 1 つのフォルダー <code>docs/sdd/specs/</code> にまとまりました。プログラム計画は <code>docs/sdd/PLAN.md</code>、不変条件→ゲートのマトリクスは <code>docs/sdd/TRACEABILITY.md</code> です。</li>
+<li><strong>運用上の注意:</strong> リバースプロキシの背後では <code>ALLOWED_HOSTS=&lt;public host&gt;</code> を設定してください。公開ホスト上の Ollama/Hermes のベース URL は拒否されるようになりました。</li>
+</ul>
+<h2 id="12400--2026-10-06">[1.240.0] — 2026-10-06</h2>
+<p><strong>親プロジェクトとの同期 — career-ops <code>main</code> @ <code>62905981</code>(VERSION 1.35.0、<code>b39931e</code> 以降の上流コミット 177 件)。新しいソース 6 件 — 103 → 109(英語 104 + ロシア語 5)— と、既存プロバイダー 8 件へ反映した修正、そして @bullitt186 が提供したチェックリスト形式のパイプライン。</strong></p>
+<h3 id="追加-13">追加</h3>
+<ul>
+<li><strong>新しいソース 6 件 — 103 → 109(英語 104 + ロシア語 5)、英語アダプター 98 → 104。</strong>
+<ul>
+<li><strong>ADP Workforce Now</strong>(<code>workforcenow.adp.com</code>、<code>cid</code> + <code>ccId</code> 付き)— 実際に返された行数による <code>$skip</code> ページネーション。<code>jobRequisitions</code> も <code>meta</code> もないレスポンスは、空のボードとして読まれず例外を投げます。オプトインの詳細取得(<code>adpWorkforcenow.fetchDetails</code>、既定 25、上限 100)。</li>
+<li><strong>Gupy</strong>(<code>employability-portal.gupy.io</code>)— ポータル全体のキーワード走査。新しい順で、<code>since_days</code> で早期に打ち切ります。<code>workplaceType</code> は単数形の pt-BR 文字列として読むため、ハイブリッド求人が失われません。非公開のキャリアページは除外されます。</li>
+<li><strong>JazzHR</strong>(<code>*.applytojob.com</code>)— カードパーサーに素のアンカーへのフォールバックを備え、デザインが部分的に変わっても求人を取得できます。求人リンクがあるのにカードが 1 件も解析できなければ例外を投げ、本当に空のボードは <code>[]</code> を返します。</li>
+<li><strong>Startup Jobs</strong>(<code>startup.jobs/feeds/jobs</code>)— RSS、リクエスト 1 回。不正な本文、HTML、途切れた本文は <code>[]</code> を返さず例外を投げます(親のマージ後レビューの修正、<code>08fe5d06</code>)。アイテム照合の前に CDATA とコメントをマスクします。</li>
+<li><strong>Taleo</strong>(<code>&lt;tenant&gt;.taleo.net</code>、<code>tre.taleo.net</code> は拒否)— シェルの GET のあと <code>searchjobs</code> の POST。ポータル ID のないシェルは非公開ボードとして例外を投げます。列は見出しで照合します。</li>
+<li><strong>UKG Pro / UltiPro</strong>(<code>recruiting[N].ultipro.{com,ca}</code>)— <code>Top=50</code> + <code>Skip</code>。<code>totalCount</code> は停止条件として信用せず、ページ上限は 100(1500 で切り詰め)。オプトインの詳細ページは、文字列を認識する波括弧ウォークで解析します。</li>
+</ul>
+</li>
+</ul>
+<h3 id="修正-18">修正</h3>
+<ul>
+<li><strong>親のチェックリスト形式のパイプライン</strong> — 上流の career-ops は <code>data/pipeline.md</code> を <code>- [ ] url | …</code> 行からなる <code>## Pending</code> / <code>## Processed</code> セクションとして書き出しますが、UI はこれを<strong>保留 0 件</strong>と読み、親が決して見ないファイル末尾にフェンスを追記して書き込んでいました。<code>parsePipeline</code>、<code>addPipelineUrl</code>、<code>removePipelineUrl</code> はこの形を読み書きするようになりました(処理済みの行に対する重複排除も行い、報酬はラベル付きの <code>note: comp …</code> セグメントとして記録)。フェンス形式は変わりません。<strong>@bullitt186</strong> による提供(#380)。</li>
+<li><strong>国を所在地に折り込む</strong> — Ashby(主所在地の <code>address.postalAddress</code>)、Breezy(<code>country.name</code>)、Recruitee(フラットな <code>location</code>)は、名前がその国をすでに単語全体として含んでいない限り国を付け足すため、英国が主、米国が副のリモート求人が所在地フィルターで除外されることはなくなりました。</li>
+<li><strong>MokaHR</strong> — リージョンホスト <code>hire-r1.mokahr.com</code> を受け付けるようになりました(許可リストは <code>app.mokahr.com</code> + <code>hire-r1.mokahr.com</code> のみ)。API の POST と求人リンクはボード自身のホストを使い、帯域内の <code>success:false</code> は空のボードとして読まれず例外を投げます。</li>
+<li><strong>Avature</strong> — <code>article--jobs</code> カードを解析します(タイトルはヘッダーのアンカーから、所在地は <code>icon-address</code> の span から)。</li>
+<li><strong>SAP SuccessFactors</strong> — <code>/go/&lt;Category&gt;/&lt;id&gt;[/&lt;offset&gt;]/</code> の保存済み検索 URL がテナントルートに解決されます。以前は <code>…/tile-search-results/</code> に当たり、タイルが 0 件のまま 200 を返していました。</li>
+<li><strong>Deutsche Bahn</strong> — db.jobs は、描画できない求人を含む結果ページをすべて空白にします。走査は <code>pubExternalDate_tdt</code> で並べ替えて 1 ページ 1000 件(最大 5 ページ)とし、生のヒットアンカー数で停止し、結果ヘッダーの欠落や未解析の求人リンクがあれば、短いボードを返さず例外を投げます。</li>
+<li><strong>HigherEdJobs</strong> — HTTP 200 で返される Incapsula のチャレンジは、以前はアイテム 0 件と解析されて空のボードと読まれていました。現在は例外を投げます。</li>
+<li><strong>テストが開発者のマシンで実際の親プロジェクトを読んでいました</strong> — <code>tests/reports-list-cache.test.mjs</code> は <code>CAREER_OPS_ROOT</code> を <code>cv.md</code> / <code>portals.yml</code> のない一時ディレクトリに設定していましたが、<code>paths.mjs</code> はそれを無視するため、ローカルでは親のレポートを数えてしまい(3 件ではなく 6 件)、隣に親のない CI は通っていました。</li>
+</ul>
+<h3 id="備考-9">備考</h3>
+<ul>
+<li>テスト <strong>3782 → 4056</strong>。新しいスイート: <code>sources-adp-workforcenow</code>、<code>sources-gupy</code>、<code>sources-jazzhr</code>、<code>sources-startup-jobs</code>、<code>sources-taleo</code>、<code>sources-ultipro</code>、<code>sources-location-country-fold</code>、<code>sources-deutschebahn-blanked-page</code>、<code>sources-higheredjobs-challenge-page</code>、さらに #380 の <code>parsers-pipeline-checklist</code>。</li>
+<li><strong>親:</strong> フォークは上流 <code>main</code> に追いつきました(144 → 0 コミット遅れ)。ADR-0002 の 4 件の相違点が損なわれていないことを確認済みで、キリル文字の <code>LOCATIONISH_RE</code> に対する上流のリバートは取り込まれていません。</li>
+<li><strong>v1.239.0 で出荷済みのため繰り返しません:</strong> AppliTrack、NEOGOV、Red Rover、SchoolSpring、OCC Mundial、Greenhouse の埋め込みボード、Workday <code>myworkdaysite.com</code>。</li>
+</ul>
+<h2 id="12394--2026-09-29">[1.239.4] — 2026-09-29</h2>
+<p><strong>v1.239.3 のライブ回帰テストを受けたパッチ。</strong></p>
+<h3 id="修正-19">修正</h3>
+<ul>
+<li><strong>韓国語と繁体字中国語の評価でスコアサマリーの欠落が報告されていました。</strong> これらのレポートは 1 万〜1 万 1 千字に達し、サマリーは最後に来るため、出力上限 8192 トークンを超えていました。評価 (と自動パイプライン) は 16384 トークンまで許可するようになり、それでもプロバイダーが回答を切った場合は、欠けたブロックを並べる代わりに最初の警告でそう伝えます。</li>
+<li><strong>ライブチェックが短いドイツ語の回答をドイツ語ではないと判定していました</strong> (ドイツ語のストップワード 3 語、英語 0 語)。箇条書きの回答ではストップワードが少ないことがあり、英語が 1 語もなければ 3 語で十分とするようにしました。</li>
+<li>テスト 3778 → 3782。</li>
+</ul>
+<h3 id="備考-10">備考</h3>
+<ul>
+<li>ディープリサーチとモードのルートは 8192 トークンの上限のままです。ライブ実行でその上限に達する回答は<strong>ありません</strong>。</li>
+</ul>
+<h2 id="12393--2026-09-29">[1.239.3] — 2026-09-29</h2>
+<p><strong>v1.239.2 のライブ回帰テストを受けたパッチ。</strong></p>
+<h3 id="修正-20">修正</h3>
+<ul>
+<li><strong>v1.239.2 で日本語とヒンディー語が直った後も、アラビア語の評価は A–G 検査に通りませんでした。</strong> マスクした見出しの骨組み (ログにレポート本文は出ません) で原因が分かりました。アラビア語のレポートは、プロンプトの指示にかかわらず、ブロック文字をアブジャド順のアラビア文字で書きます。検査は、見出しの先頭付近に単独で置かれた أ ب ج د هـ و ز を A–G として受け入れるようになりました (キリル文字の似た文字をすでに受け入れているのと同じです)。アラビア語の単語の中の同じ文字は数えません。</li>
+<li>ライブチェックは A–G 検査が失敗したときにこのマスク済みの骨組みを出力し、次の事例をログから診断できるようにします。</li>
+<li>テスト 3776 → 3778。</li>
+</ul>
+<h3 id="備考-11">備考</h3>
+<ul>
+<li>v1.239.2 の注記では検査を緩め<strong>ない</strong>としていましたが、アラビア語については緩めました。3 回のライブ実行で、プロンプトだけではラテン文字を保てないことが分かったためです。</li>
+</ul>
+<h2 id="12392--2026-09-29">[1.239.2] — 2026-09-29</h2>
+<p><strong>v1.239.1 のライブ回帰テストを受けたパッチ。</strong></p>
+<h3 id="修正-21">修正</h3>
+<ul>
+<li><strong>アラビア語の評価がブロック文字を翻訳し、日本語の評価がスコアサマリーを落としていました。</strong> v1.239.1 ではプロンプトの最終行で言語だけを繰り返していました。その行で、各見出しのラテン文字 A–G と <code>---SCORE_SUMMARY---</code> ブロック (マーカーとキーは英語) を翻訳しないこと、そして言語固有の文字で書くことも指示するようになりました。</li>
+<li>テスト 3775 → 3776。</li>
+</ul>
+<h3 id="備考-12">備考</h3>
+<ul>
+<li>レポート検査は翻訳された文字やマーカーを受け入れるようには緩めて<strong>いません</strong>。形式の安定はプロンプト側で保ちます。</li>
+</ul>
+<h2 id="12391--2026-09-29">[1.239.1] — 2026-09-29</h2>
+<p><strong>v1.239.0 のライブ回帰テストを受けたパッチ。</strong></p>
+<h3 id="修正-22">修正</h3>
+<ul>
+<li><strong>日本語とウクライナ語の評価がほぼ英語で返っていました。</strong> 言語の指示がプロンプトの先頭にあり、その後に英語のプロジェクトファイルと求人票が数十 KB 続いていました。プロンプトの最終行で言語を改めて指定するようになりました。</li>
+<li><strong>サーバーが別のスキャンを実行中のとき、ライブチェックがスキャン失敗と報告していました</strong> (デプロイ直後に再試行された毎時スキャン)。サーバーが 2 つ目のスキャンを断るのは正しい動作です。チェックは最大 30 分待って再試行するようになりました。</li>
+<li>テスト 3774 → 3775。</li>
+</ul>
+<h3 id="備考-13">備考</h3>
+<ul>
+<li>サーバーの同時スキャン 1 件の制限は緩めて<strong>いません</strong>。2 つ目のスキャンは引き続き <code>SCAN_BUSY</code> で断られます。変わったのはチェックだけです。</li>
+</ul>
+<h2 id="12390--2026-09-29">[1.239.0] — 2026-09-29</h2>
+<p><strong>career-ops @ b39931e との同期: 新しいソース 5 件と、移植した修正 3 件。</strong></p>
+<h3 id="追加-14">追加</h3>
+<ul>
+<li><strong>新しいソース 5 件(98 → 103、英語アダプター 93 → 98):</strong> 学校・公共部門の採用向けに AppliTrack(<code>applitrack.com/&lt;学区&gt;</code>)、NEOGOV(SchoolJobs / GovernmentJobs)、Red Rover(<code>jobs.redroverk12.com/org/&lt;id&gt;</code>)、SchoolSpring(<code>&lt;学区&gt;.schoolspring.com</code>)、さらにメキシコ最大の求人サイト OCC Mundial(検索クエリ付きの明示的な <code>provider: occ</code>)。いずれもホストを固定し、HTTPS のみで、リダイレクトを拒否します。</li>
+<li>テスト 3500 → 3774。</li>
+</ul>
+<h3 id="修正-23">修正</h3>
+<ul>
+<li><strong>Greenhouse の埋め込みボード</strong>(<code>job-boards.greenhouse.io/embed/job_board?for=&lt;ボード&gt;</code>)は “embed” という名前のボードを指して失敗していました。現在は <code>?for=</code> からボードを取得し、本物の Greenhouse ホストでのみ有効です。</li>
+<li><strong><code>myworkdaysite.com</code> 上の Workday ボード</strong>(<code>/recruiting/&lt;tenant&gt;/&lt;site&gt;</code>)は認識されていませんでした。現在はスキャンされ、求人リンクも同じホストを指します。</li>
+<li><strong>括弧を含むレポートファイル名</strong>(<code>042-acme-(berlin)-….md</code>)はトラッカーで最初の <code>)</code> で切れていました。現在は名前全体が保持されます。</li>
+</ul>
+<h3 id="備考-14">備考</h3>
+<ul>
+<li>CLI 専用の親の変更は移植して<strong>いません</strong> — PDF と CV のテンプレート、scaffolder、バッチ実行、career-profile のインポート、ATS キーワードのカバレッジ、面接モードの翻訳、CLI ホスト <code>pi</code>。web-ui はこれらを実行しません。</li>
+<li>トラッカーからそのようなレポートを開くには、レポートのルートがファイル名の括弧を受け付ける必要があります。このリリースではそのルートを変更して<strong>いません</strong>。</li>
+</ul>
+<h2 id="12383--2026-09-27">[1.238.3] — 2026-09-27</h2>
+<p><strong>スキャン中もページが応答し、リモート QA のログから本番ホストが漏れなくなりました。</strong></p>
+<h3 id="修正-24">修正</h3>
+<ul>
+<li><strong>ダッシュボードとレポートの読み込みに数秒かかり、スキャン中はタイムアウトしていました。</strong> <code>/api/reports</code> と <code>/api/dashboard</code> はリクエストごとに全レポートを読み込んで解析しており、本番サーバーで約 3.7 秒、その間ほかのリクエストはすべて待たされていました。スキャン中はページ読み込みが 30 秒のタイムアウトに達していました。解析済みのヘッダーをファイルごとにキャッシュし、ファイルが変わったときだけ更新するため、一覧はレポートごとのファイル確認 1 回で済みます(500 件: ローカルで 430 ms → 3 ms)。</li>
+<li><strong>リモート QA の検出結果が本番ホスト名の一部を公開ログに出力することがありました。</strong> GitHub はシークレットが完全な形で現れたときだけ伏せ字にしますが、180 文字で切ったエラーメッセージがホスト名の途中で終わっていました。検出結果とレポート全体を切る前に伏せ字にするようになりました。</li>
+<li><strong>AI による評価がすべて形式不正と判定されていました。</strong> プロンプトは、レポート検査が必須とする <code>---SCORE_SUMMARY---</code> ブロックを一度も求めていませんでした(親プロジェクトの評価スクリプトは求めています)。また翻訳されたレポートでは “Block” という語も翻訳され、検査が各セクションを見つけられませんでした。プロンプトはサマリーと各見出しのブロック文字を求めるようになり、検査は文字の前の翻訳語を受け付け、サマリーブロックはレポートの表示・保存前に取り除かれます。</li>
+</ul>
+<h3 id="追加-15">追加</h3>
+<ul>
+<li>テスト 3488 → 3500。</li>
+</ul>
+<h3 id="備考-15">備考</h3>
+<ul>
+<li>スキャナーは今も <strong>サーバープロセス内</strong> で動いています。このリリースはもう一つの大きなブロック要因を取り除きますが、スキャンを worker に移すことは <strong>しません</strong>。</li>
+</ul>
+<h2 id="12382--2026-09-27">[1.238.2] — 2026-09-27</h2>
+<p><strong>本番サーバーで毎時スキャン中にまだ出ていた 502 の修正。</strong></p>
+<h3 id="修正-25">修正</h3>
+<ul>
+<li><strong>スキャン中にページやアセットが 502 を返していました。</strong> Node はアイドルな keep-alive 接続を 5 秒で閉じ、Caddy はアイドル接続を最大 2 分再利用します。プロセス内スキャンでサーバーが忙しい間、Caddy がリクエストを送った直後のソケットを Node が閉じ、Caddy は 502 <em>connection reset by peer</em> を返していました(1 回のスキャンで 62 回、サーバー自体は正常)。サーバーはアイドル接続を 125 秒(プロキシより長く)保持するようになり、常にプロキシが先に閉じます。</li>
+</ul>
+<h3 id="追加-16">追加</h3>
+<ul>
+<li><code>deploy.yml</code> → <code>verify</code> がプロキシが 502 を返した理由(エラーの種類、アドレスは伏せ字)、前回の再起動以降の分ごとの 502 件数、毎時スキャンの結果を表示します。</li>
+<li><code>release.yml</code> は手動実行時に存在しないタグを作成できるため、タグを push できない環境でもリリースできます。</li>
+<li>テスト 3486 → 3488。</li>
+</ul>
+<h3 id="備考-16">備考</h3>
+<ul>
+<li>スキャンは今も <strong>サーバープロセス内</strong> で実行され、数秒間サーバーを占有することがあります。worker への移行はこのパッチには <strong>含まれません</strong>。</li>
+</ul>
+<h2 id="12381--2026-09-27">[1.238.1] — 2026-09-27</h2>
+<p><strong>本番サーバーの初のライブ回帰テストを受けた安定性パッチ:スキャンは同時に 1 つだけ、サイトの修正。</strong></p>
+<h3 id="修正-26">修正</h3>
+<ul>
+<li><strong>スキャン 2 つの同時実行でサーバーが落ちていました。</strong> <code>GET /api/stream/scan</code> はいずれも保護なしにサーバープロセス内でスキャナー全体を実行しており、UI から開始したスキャンが毎時タイマーと重なって、プロセスが <em>JavaScript heap out of memory</em> で停止しました(2 回、その間 502 エラー)。現在は同時に 1 つだけで、2 つ目のリクエストはコード <code>SCAN_BUSY</code> の SSE <code>error</code> を受け取り、何も開始されません。デプロイ用ワークフローはサーバーのメモリ上限も引き上げます(<code>heap_mb</code>、既定 448 MB)。</li>
+<li><strong>cvstart.org の <code>/help</code> と <code>/changelog</code> がスマートフォンで横スクロールしていました</strong>(ja/zh の <code>/changelog</code> はデスクトップでも)。長いコードと目次が折り返されるようになりました。</li>
+<li><strong>サイトマップの言語代替からヒンディー語が抜けていました</strong>。サイトの i18n チェックがサイトマップと言語レジストリを照合するようになりました。</li>
+<li><strong>ヘルプ §19 がキーを「8 つ」の言語ファイルに追加するよう案内していました</strong> — 実際は 17 です。</li>
+</ul>
+<h3 id="追加-17">追加</h3>
+<ul>
+<li><strong>リモート回帰テスト</strong>(<code>.github/workflows/remote-qa.yml</code>):デプロイ済みアプリの全ルート × 全言語(読み取り専用)、cvstart.org の全ページ × 言語 × スマホ/デスクトップ、README とウィキの全リンク、さらに要求に応じて実際のスキャンと全言語でのライブ AI 呼び出し。</li>
+<li><strong>サーバーデプロイ用ワークフロー</strong>(<code>.github/workflows/deploy.yml</code>):<code>recon</code>、<code>deploy</code>(バイト単位で正確なロールバック付き)、<code>verify</code>(スモークテストと安定性レポート)。</li>
+<li>テスト 3481 → 3486。</li>
+</ul>
+<h3 id="備考-17">備考</h3>
+<ul>
+<li>このリリースではスキャナー自体のメモリ使用量は削減して<strong>いません</strong>。保護で 2 つの同時スキャンを防ぎ、drop-in で上限を引き上げています。98 ソースの実スキャンのプロファイリングには本番ネットワークが必要です。</li>
+<li>毎時タイマー <code>career-ops-scan</code> は変更して<strong>いません</strong>。<code>recon</code> がその実行コマンドを表示するようになりました。</li>
+</ul>
+<h2 id="12380--2026-09-27">[1.238.0] — 2026-09-27</h2>
+<p><strong>親パリティ — career-ops <code>main</code> @ <code>993085ce</code>(<code>VERSION</code> は 1.34.0、<code>de2224a9</code> から 182 コミット)。新規ソース 4 件、ミラーされたプロバイダー修正 10 件、スキャナー全体にわたる SSRF の穴を 1 件塞ぎ、スキャン結果に無料のタイトル適合ヒントを追加しました。</strong></p>
+<h3 id="追加-18">追加</h3>
+<ul>
+<li><strong>新しいソース 4 件 — 94 → 98(93 EN + 5 RU)、89 → 93 EN アダプター。</strong>
+<ul>
+<li><strong>Eploy</strong>(<code>provider: eploy</code>)— ブランド化された任意のホスト上でテナントの <code>/live-jobs.xml</code> サイトマップを読みます(HTTPS のみ。IP リテラル、<code>localhost</code>、<code>*.local</code>、<code>*.internal</code>、単一ラベルのホストは拒否されます)。サイトマップ以外の応答(ログインページ)はゼロ件として通すのではなく throw します。詳細ページの取得はオプトインです(<code>eploy: { fetchDetails, detailLimit }</code>)。</li>
+<li><strong>HiringRoom</strong>(<code>*.hiringroom.com</code>)— まず JSON-LD の <code>/portal/jobs</code> を読み、旧形式の <code>/jobs</code> カードをフォールバックとします。ペイロード内の <code>http://</code> の求人 URL は HTTPS に組み直します。</li>
+<li><strong>PeopleSoft Candidate Gateway</strong> — ブランド化された任意のホスト上の <code>/psc/{site}/EMPLOYEE/HRMS/c/HRS_HRAM_FL.HRS_CG_SEARCH_FL.GBL</code> パスで検出します。PeopleSoft 自身の同一オリジンセッションリダイレクトを自前で追跡し(最大 10 ホップ、各ホップをテナントのオリジンに再固定してプライベートアドレスと照合)、「さらに読み込む」フォームを再生し、完了として報告する代わりに部分的な走査であることを示します(<code>peoplesoftIncomplete</code>)。</li>
+<li><strong>PrevueAPS</strong>(<code>*.prevueaps.ca</code>)— 求人ページからサイト ID を解決し、その後 JSON API を読みます。</li>
+</ul>
+</li>
+<li><strong><code>#/scan</code> の行にタイトル適合ヒントを追加。</strong> 各結果は、求人タイトルを <code>config/profile.yml</code> のターゲットロール(<code>target_roles.primary</code> とアーキタイプ名)と比較した、大まかな<strong>strong / related / weak</strong> の適合チップを持ちます。これは無料のキーワード推定であり、結果を絞り込んだり並べ替えたり件数を変えたりすることは一切なく、ツールチップもそう説明します。結果がサーブされる時点で計算されるため、プロフィールを編集すれば次回の更新に反映されます。17 ロケールに翻訳済み。親 #3261 のミラー。</li>
+</ul>
+<h3 id="修正-27">修正</h3>
+<ul>
+<li><strong>セキュリティ — DNS リバインディングガードが実際のスキャンでは一度も走っていませんでした。</strong> <code>http-json.mjs</code> は素の全域 <code>fetch</code> を渡されたときにしか解決済みアドレスをチェックしていませんでしたが、両方のスキャナーは <code>makeTimeoutFetch()</code> を注入しているため、すべてのスキャンでこのチェックが飛ばされていました。<code>10.x</code> や <code>127.0.0.1</code> に解決されるホスト名を指したソースはそのまま取得されていました。ガードは今や <code>makeTimeoutFetch</code> 自身の内側で走り、スキャンのタイムアウトと競走させることで、停止したリゾルバーがスキャンをハングさせないようにしています。本リリースのレビューで発見。</li>
+<li><strong>セキュリティ — IPv4 アドレスを埋め込んだ IPv6 アドレスがプライベートとして扱われていませんでした。</strong> <code>http://[::ffff:127.0.0.1]/</code>(URL パーサーが <code>[::ffff:7f00:1]</code> へ書き換える)は <code>isValidJobUrl</code> を通過していました。<code>::ffff:a.b.c.d</code> / <code>::a.b.c.d</code> のドット形式と 16 進形式の両方が、今は埋め込まれたアドレスによって分類されます。親の <code>_ip-guard.mjs</code>。</li>
+<li><strong>Rippling が v2 ボード API へ移行</strong>(<code>ats.rippling.com/api/v2/board/&lt;slug&gt;/jobs</code>)。ページネーション(デフォルト 10 ページ、最大 50)、求人リンクへのホスト固定、slug 検証つきです。貼り付けられた API URL からは今や <code>api</code> ではなく実際の slug が得られます。</li>
+<li><strong>Recruitee</strong> — 複数拠点の求人はすべての場所を列挙し(<code>A · B</code>)、<code>(Sample)</code> のデモ求人とタイトルなしの行は落とし、2 つの URL のいずれかが有効であれば求人は残されます。</li>
+<li><strong>Pinpoint</strong> — 種としてのデモ求人(重複したデモ動画)を落とします。</li>
+<li><strong>Telegram チャンネル</strong> — <code>|</code> を複数含む先頭行はもはや <code>タイトル | 会社名</code> として読まれず、より多くの職種名を認識します。フォークのキリル文字対応 <code>LOCATIONISH_RE</code> には手を加えていません(ADR-0002)。</li>
+<li><strong>Workday</strong> — 1 ページ目の 422/401/403 は 1 回だけ試行し、Workday のメンテナンスページや障害リダイレクトはボードを死んでいると判定します(strict モードでは検疫)。CXS リクエストと詳細リクエストは今やリダイレクトを拒否します。</li>
+<li><strong>BambooHR</strong> — リダイレクトされた <code>/careers/list</code> は公開の埋め込みフィードで判定します。空なら求人のない稼働中ボード、それ以外は死んだボードです。</li>
+<li><strong>Heckler &amp; Koch / Rheinmetall</strong> — 素の <code>heckler-koch.com</code> / <code>rheinmetall.com</code> は <code>www.</code> に書き換えられ、リダイレクトなしのトランスポートでも到達できるようになりました。<strong>Ashby</strong> はリダイレクトを拒否します。<strong>beesite</strong> はキャンセル可能な <code>delay()</code> でページ送りの間隔を取ります。</li>
+<li><strong>タイトルフィルターが両側でアクセント記号を畳み込みます</strong>(EN・RU 両スキャナー)。<code>Développeur</code> が <code>developpeur</code> という否定語に捕捉されるようになりました。</li>
+<li><strong>クールダウンの会社名照合が非ラテン文字の社名と法人格表記を理解します</strong>(CJK/韓国語のマーカー、トルコ語のドット付き İ)。CJK の社名は以前は空のキーに潰れて一致しませんでした。</li>
+<li><strong><code>location_filter.strict: true</code></strong> は許可リストまたはブロックリストが設定されている場合、所在地が空だとフェイルクローズします。</li>
+<li><strong>Liveness</strong> — Greenhouse の埋め込み(<code>gh_jid</code>)、Arbeitsagentur、We Work Remotely 向けの新しい公開 API チェック。SmartRecruiters は求人の <code>active</code> フラグで判定するようになりました。</li>
+<li><strong>PeopleSoft</strong> — 相対パスの「さらに読み込む」フォームアクションは、オリジンのルートではなく検索ページを基準に解決されます。</li>
+</ul>
+<h3 id="備考-18">備考</h3>
+<ul>
+<li>テスト <strong>3210 → 3481</strong>。新規スイート:<code>sources-eploy</code>、<code>sources-hiringroom</code>、<code>sources-peoplesoft</code>、<code>sources-prevueaps</code>、<code>title-fit</code>、<code>fetch-timeout-dns-guard</code>、<code>cooldown-company-match-unicode</code>、<code>liveness-api-more-rungs</code>、<code>ru-scanner-title-accent-fold</code>。</li>
+<li><strong>移植しなかったもの</strong>、理由つき:所在地フィルターの Unicode 単語境界(web-ui のフィルターは部分文字列ベースなので、直す境界そのものが存在しません——親の所在地フィルターを完全に移植する作業は将来の課題です)、同一タイトル求人の重複排除(web-ui は URL のみで重複排除します)、アグリゲーターの再投稿警告、ブラックリストドメインのスコープ、未検証ゼロ件のレシート、<code>scan-runs.tsv</code> の移行(web-ui にはこれらの面がいずれもありません)、Workday のファセット分割と切り詰めタグ(web-ui はボードごとに 1 ページだけ取得します)、BambooHR の <code>enrichDate</code>(日付エンリッチのフックがありません)、~20 個のプロバイダーにまたがる親の <code>_http.mjs</code> の sleep リファクタ(web-ui はすでに共有のキャンセル可能な <code>delay</code> を使っています)、updater、doctor、PDF、tracker/merge-tracker、<code>validate-profile</code>、<code>discover-new-companies</code>、<code>web/</code> の Next.js アプリ、GitHub ボット — CLI 専用またはリレー対象です。</li>
+<li>親と意図的に異なる点:Heckler &amp; Koch / Rheinmetall は HTTPS のみのまま(<code>http→https</code> への昇格なし)。通常のスキャンで死んだ Workday ボードは、スキャンを失敗させるのではなく引き続き <code>[]</code> を返します。</li>
+</ul>
+<h2 id="12371--2026-09-22">[1.237.1] — 2026-09-22</h2>
+<p><strong>v1.237.0 に対する外部 QA パスからのパッチ。</strong> Jobstreet の修正は今回初めて外部から確認されました:AU、NZ、HK、MY の各ホストでは、旧形式の <code>/id/job/&lt;id&gt;</code> がきれいな 404 を返し、新形式の <code>/job/&lt;id&gt;</code> は実際に Cloudflare で保護されたルートに到達します。<code>id.jobstreet.com</code> ではその逆が成り立ちます。失われていたリンクは実在するものでした。欠陥が 2 件見つかり、いずれも v1.237.0 自体が追加した部分にありました。</p>
+<h3 id="修正-28">修正</h3>
+<p><strong>書籍リンクのラベルはローカライズされていましたが、リンク先はそうではありませんでした。</strong> SPA の 17 ロケールすべてと cvstart.org の 17 ロケールすべてが、<em>Agentic Coding Design Patterns</em> のフッターリンクを英語版へ向けていましたが、唯一翻訳されていたラベル——ロシア語の «Паттерны агентного кодинга»——はロシア語版を約束していました。新しい <code>data-i18n-href</code> アプライヤー(<code>data-i18n-title</code> と同じ形で、絶対 <code>https://</code> 値に限定)と <code>footer.patternsUrl</code> キーが、<code>ru</code> をロシア語版へ、それ以外のすべてのロケールを英語版へ送ります。回帰テストはこの不変条件を双方向でアサートします:翻訳済みタイトルはローカライズ済み URL を意味する、という向きです。
+<strong>SEEK はホストを移行中であり、トランスポートはリダイレクトを拒否します。</strong> <code>www.seek.com.au</code> → <code>au.seek.com</code>、<code>www.seek.co.nz</code> → <code>nz.seek.com</code>:詳細ページはすでに 301 を返しており、両方のホストペアとも今日時点で v5 検索 API を 200 で提供しています。<code>http-json.mjs</code> が <code>redirect:'error'</code> を設定しているため(維持する価値のある SSRF 対策です)、API パスがリダイレクトを始める日には旧ホスト上の AU/NZ エントリが失敗してしまいます——そして <code>www.</code> ホストしか許可リストに入っていなければ、誰も移行できません。<code>au.seek.com</code> と <code>nz.seek.com</code> はいま <code>ALLOWED_JOBSTREET_HOSTS</code> に入っています。旧ホストはそのまま残るため、既存の設定と既に作成済みのリンクは引き続き機能します。なりすまし(<code>au.seek.com.evil.com</code>、<code>au-seek.com</code>)は引き続き拒否されます。
+<strong>Wiki:</strong> Home のドキュメントマップにある <em>Agentic Practices</em> の行は、12 行中唯一 <code>[[…|…]]</code> 内の <code>|</code> をエスケープしていなかったため、GitHub がそのセルを切り詰めていました——リンク切れ、説明も非表示。たった 1 文字の違いでした。</p>
+<h3 id="備考-19">備考</h3>
+<p>ソースとアダプターの件数は変わりません:<strong>94</strong> ソース(89 EN + 5 RU)、89 アダプター。テストは <strong>3201 → 3210</strong>(フッターリンクのロケール対応 +5、SEEK ホスト +4)。
+外部からは解消を確認できず、主張ではなく記録にとどめたもの:Oracle Cloud(Akamai が REST プローブを 2 件とも遮断)、Personio のピン留めと <code>appendWorkType</code>(<code>portals.yml</code> へのエントリが必要で、UI には削除手段がありません)、そして liveness の文字列ケース(制御可能なページがなく、実地プローブ 40 件のうち生存 12 件、判定不能 28 件、<strong>誤った期限切れ判定は 0 件</strong>)。
+Help ×17 はいま <code>AU-Main</code> と <code>NZ-Main</code> の両方のホスト形式を掲載しています。見出し構成は 32 H2 / 122 H3 のまま変わりません。</p>
+<h2 id="12370--2026-09-21">[1.237.0] — 2026-09-21</h2>
+<p><strong>親パリティ — career-ops <code>main</code> @ <code>93c4302b</code>(<code>VERSION</code> は 1.33.0、<code>career-ops-hq/main</code> から 75 コミット)。今回新規ソースはありません:ミラー修正 4 件、うち 2 件はここで求人情報を静かに失わせていました。</strong></p>
+<h3 id="修正-29">修正</h3>
+<p><strong>Jobstreet / SEEK — オーストラリア、ニュージーランド、シンガポール、マレーシア、香港のすべての求人票が無効なページにリンクしていました。</strong> <code>parseJobstreetItem</code> は詳細 URL を無条件に <code>${baseUrl}/id/job/${id}</code> として組み立てていました。<code>/id/</code> セグメントはパスではなく、<strong>インドネシアロケールのプレフィックス</strong>であり、インドネシアのホストにしか存在しません。他のすべての SEEK プラットフォームホストは <code>/id/job/&lt;id&gt;</code> に対して <strong>404</strong> を返します。web-ui はすでに <code>www.seek.com.au</code>、<code>www.seek.co.nz</code>、<code>sg.jobstreet.com</code>、<code>my.jobstreet.com</code>、<code>hk.jobsdb.com</code> を <code>ALLOWED_JOBSTREET_HOSTS</code> に追加していたため、スキャンはこれらの求人票をそのまま返していました——そのすべてが 404 を指したままでした。パスはいまホストに応じて決まります:<code>ID_LOCALE_HOSTS</code>(<code>id.jobstreet.com</code>、<code>www.jobstreet.co.id</code>、<code>jobstreet.co.id</code>)は <code>/id/job/</code> を維持し、それ以外はすべて <code>/job/</code> になり、パースできないオリジンは throw せずに共通パスへフォールスルーします。自前のテスト 2 件は<strong>このバグをそのままコード化していました</strong>——<code>hk.jobsdb.com/id/job/…</code> と <code>www.jobstreet.com/id/job/…</code> をアサートしていたため、修正しました。
+<strong>Oracle Cloud — 一覧の途中にある短いページが巡回を終了させ、ボードの末尾を取りこぼしていました。</strong> 停止条件は <code>listLen === 0 || listLen &lt; PAGE_SIZE</code> でしたが、ORC は一部の行をサーバー側でフィルタリングするため、<em>一覧の途中</em>で上限より少ない行数を返すことがあります。American Express で上流計測したところ:<code>TotalJobsCount</code> は <strong>454</strong>、ページ構成は <strong>200 / 199 / 54</strong>——199 件目が終端と読まれてしまい、最後の <strong>54 件の求人、ボードの 12%</strong> が一度も取得されていませんでした。いまは空のページが返ったときのみ巡回を終了します。テナントが合計件数を報告している場合は <code>offset + PAGE_SIZE &gt;= total</code> になるまでページ送りを続け、比較対象となる合計を持たないテナントだけが短いページで終了します。これは API が「要求した件数より少ない結果を返すことがある……コレクションの終端でなくても」という、より広く共有された慣行(Google AIP-158)に合致します。<code>hasMore</code> は引き続き意図的に無視されます——一部のテナントは 7000 件規模のボードのすべてのページで <code>hasMore:false</code> を返すためです。短いページがもはや巡回を終了させなくなったいま、テナントが偽の合計値を報告した場合の唯一の歯止めは <code>MAX_PAGES</code> であり、これは専用のテストでカバーされています。
+<strong>Liveness — 「This role is closed」が認識されておらず、誤った expired 判定は恒久的に残ります。</strong> パターンは <code>/this job (listing )?is closed/i</code> であり、同じくらいよく使われる <code>role</code> と <code>position</code> という言い回しを見逃していました。あるボードでは上流計測で不確実な求人票の <strong>111 件中 111 件</strong>が “role” を使っていました。<code>/this (?:job|role|position)(?: listing)? is closed\b(?!-)/i</code> へ拡張しました。末尾の <code>\b(?!-)</code> は複合形容詞ガードです:<code>\b</code> 単独では <code>closedown</code> は除外できますが、<em>“This role is closed-loop control of the platform”</em> のような実際の文章にはそれでもマッチしてしまい、これを止めているのが先読みです。
+<strong>Liveness — <code>job expired</code> はいまソフトティアに置かれ、可視の Apply ボタンには勝てません。</strong> <code>HARD_EXPIRED_PATTERNS</code> は apply コントロールの判定より<em>前</em>にチェックされるため、そこに置かれたものは何であれ生きている求人票に勝ってしまいます。<code>/\bjob expired\b/i</code> は実在する生きたページの 4 つの形——「Similar jobs」カルーセルのエントリ、「Hide job expired」フィルターチップ、フッターの FAQ、そして上記の closed-loop の文章——で誤発火します。分類器はページ全体のテキストを受け取るためです。いまは <code>SOFT_EXPIRED_PATTERNS</code> に置かれ、apply コントロールの判定の後、一覧ページのヒューリスティックの前にチェックされ、<code>expired_body_soft</code> を返します。apply コントロールを伴わない素の「JOB EXPIRED」バナーは引き続き expired と判定されます。この向きが重要なのは、誤った <code>expired</code> はスキャン履歴に <code>skipped_expired</code> として書き込まれ、<code>scan_history.recheck_after_days</code> が設定されない限り、<strong>以降のすべてのスキャンから実在する求人を無期限に重複除外し続ける</strong>ためです。</p>
+<h3 id="追加-19">追加</h3>
+<p><strong>Personio — 明示的な <code>personio: &lt;slug&gt;</code> でテナントを固定できます。</strong> 多くの企業は自社ブランドの採用ページに Personio のボードを <strong>iframe</strong> として埋め込んでおり、<code>careers_url</code> は企業自身のドメインを指す一方でフィードは <code>&lt;slug&gt;.jobs.personio.de</code> にあります。固定なしではそれらのボードは何にも解決されません。スラッグはアンカー付きの許可リスト(<code>/^[a-z0-9][a-z0-9-]{0,62}$/i</code>)によって使用可能文字が制限されており、生成された URL も既存の <code>new URL()</code> パース、HTTPS チェック、<code>PERSONIO_HOST_RE</code> によるホストゲートを通過します——固定が別のホストへ到達する手段になることは決してありません。<code>.</code>、<code>/</code>、<code>@</code>、<code>:</code>、<code>..</code>、空白、先頭の <code>-</code> を含むスラッグ、または DNS ラベルの 63 文字制限を超えるスラッグは、今日の <code>api</code>/<code>careers_url</code> の挙動へフォールスルーします。親プロジェクトと異なり web-ui のホスト正規表現は大文字小文字を区別するため、固定は <code>new URL()</code> を通じて正規化されます——<code>AcmeGroup</code> は自前の許可リストが後で拒否してしまうようなホストを組み立てるのではなく、<code>acmegroup.jobs.personio.de</code> に解決されます。
+<strong>Jobstreet — オプトインの <code>appendWorkType</code></strong> は求人票の勤務形態をタイトルの末尾に付加します。例:<code>Strategy Consultant [Part time]</code>。これにより、タイトルフィルターとトリアージがスキャン時点で雇用形態を確認できます。既定では無効で、<code>workTypes</code> が欠落または空の場合は no-op です。</p>
+<h3 id="備考-20">備考</h3>
+<p>ソースとアダプターの件数は変わりません:<strong>94</strong> ソース(89 EN + 5 RU)、89 の EN アダプター。今回のリリースで動くのはテスト件数のみです:<strong>3164 → 3201 件</strong>(jobstreet +13、Oracle Cloud +7、liveness +9、Personio +8)。
+親プロジェクトは <strong><code>providers/telegram.mjs</code> を削除</strong>し、<code>telegram-channel</code> に一本化しました。web-ui は両方をユーザー向けソースとして登録しているため、この削除には<strong>追従しません</strong>:追従すればレジストリは 94 から 93 へ減り、<code>telegram</code> を設定している利用者を静かに壊してしまいます。意図的で告知済みの削除としてのみ再検討します。
+<code>jd-skill-gap.mjs</code> は “what we are looking for” の非省略形の見出しパターンと太字マーカーの除去を得ました。web-ui はこのスクリプトをミラーするのではなく<strong>中継</strong>しているため、この修正はデプロイされた親と共に到着し、こちらでの変更は不要です。
+理由付きで未移植のもの:<code>lib/latex-escape.mjs</code>、<code>browser-extract.mjs</code>、<code>openai-eval.mjs</code>、<code>update-system.mjs</code>、そしてスキャフォルダー(web-ui はこれらをミラーもシェルアウトもしていません)。Go 製ダッシュボード TUI と <code>web/</code> の設定フォーム(別サーフェスのため)。<code>doctor.mjs</code> と <code>analyze-patterns.mjs</code>(読み取り専用の中継であり、そのフェイルソフトが変更を吸収します)。
+フォーク独自の <code>providers/telegram-channel.mjs</code> にあるキリル文字 <code>\p{L}</code> の分岐は、アップストリームのマージを無傷で乗り越えており、マージ前のコピーとバイト単位で照合して検証済みです。</p>
+<h2 id="12360--2026-09-18">[1.236.0] — 2026-09-18</h2>
+<p><strong>親パリティ — career-ops <code>main</code> @ <code>6a9c84c</code>(<code>VERSION</code> は 1.33.0、128 コミット)。新規ソース 2 件と、ミラー修正 3 件——うち 2 件はここで求人情報を静かに失わせていました。</strong></p>
+<h3 id="追加-20">追加</h3>
+<p><strong>スキャナーソース 2 件、92 → 94(89 EN + 5 RU)。</strong> <strong>Python.org Jobs</strong>(<code>pythonorg</code>)はそのボードの公開フィードを読み取ります。雇用主の帰属表示は必須のため、タイトルに雇用主名が含まれない行は、ポータル側のエントリ名で埋め合わせるのではなく除外されます。<strong>Generalist World</strong>(<code>generalist-world</code>)はそのボードのカードをスクレイピングし、<strong>パースできないマークアップに対して大きな音を立てて失敗します</strong>——カードの形が変わると、空のボードとして読めるのではなく throw します。これはスクレイピング由来のソースを信頼できなくする、まさにその故障モードです。どちらも <code>#/scan</code> の Source フィルターに現れ、どちらもホストに固定されており(アンカー付き正規表現、HTTPS 限定)、どちらもフェイクトランスポートのスイートでエンドツーエンド駆動されます(43 件と 36 件のケース)。</p>
+<h3 id="修正-30">修正</h3>
+<p><strong>複数都市で募集している Workday の求人が、ロケーションフィルターによって除外されていました。</strong> Workday の一覧エンドポイントは、他のすべての求人が地名を持つのに対し、複数拠点の求人には<strong>件数</strong>で応答します:<code>"53 Locations"</code>。これは地名ではありませんが、<code>buildLocationFilter</code> は大文字小文字を区別しない部分一致でマッチさせるため、Austin <strong>と</strong> 他の 52 都市で募集している求人は <code>allow: [austin]</code> のどのエントリにもマッチせず除外され、一方同じ求人が単独で列挙されていれば通過していました。3 テナントにわたって上流で計測したところ、<strong>291 件中 53 件の求人</strong>がプレースホルダーであり、これは例外ではなく通常のケースです。求人の実際の所在地は CXS の<strong>詳細</strong>ドキュメントにしか存在しないため、プレースホルダーごとに追加の GET リクエストが 1 回発生するようになり、<strong>1 エントリあたり上限 200 件</strong>に抑えられています——上限を超えるとプレースホルダーは偽装されずそのまま可視のままにされます。未解決の求人が解決済みの求人として読めてしまうことは、決してあってはならないからです。詳細取得が失敗するか所在地が空の場合、求人は一覧が返したままの状態に留まります:可視の <code>"53 Locations"</code> は解決できなかったことに正直であり、空欄にされたロケーションはすべてのフィルターを静かに通過してしまいます。同じ GET は <code>startDate</code> も運ぶため、拡充された求人は一覧エンドポイントの相対的な文言(<code>"Posted 30+ Days Ago"</code> → <code>undefined</code>)ではなく<strong>正確に</strong>日付が付きます。素の <code>YYYY-MM-DD</code> でないものはそのまま残され、非 ISO のフォールバックが実装依存である <code>Date.parse</code> には通しません。
+<strong>明記されたレベルが、2 件の求人票を 1 件の再掲載へ折り畳んでしまうことはもうありません。</strong> <code>"Insurance Specialist II"</code> は、この求人票がその「兄弟」ではないという雇用主自身の意思表示です——同じ基本タイトルの下にある、異なる給与帯・職務範囲・求人番号だからです。トークナイザーはそれを見分けられませんでした: <code>w.length &gt; 3</code> は VIII までのすべてのローマ数字と一桁の数字をすべて捨ててしまうため、<code>"Insurance Specialist"</code> と <code>"Insurance Specialist II"</code> は同一にトークン化され、完璧な Jaccard 比を記録し、再掲載検出器は後者を前者の再出品として検知していました。web-ui の <code>role-matcher.mjs</code> はレベルの扱いを<strong>まったく</strong>持っていなかったため、今回は親のメカニズム全体が着地します:レベルはローマ数字とアラビア数字を 1 つの数値に畳んで抽出され(<code>"Nurse II"</code> と <code>"Nurse 2"</code> は同一の表明です——そして<em>その</em>組み合わせこそ、以前は誤って別物と判定されていました)、明記された 2 つのレベルは一致していなければならず、片方だけにレベルがある場合は緩い書き直しとして扱われます。<strong>ただし</strong>双方のタイトルが相手にはない単語を含んでいる場合は例外で、これは装飾ではなく 2 件の不一致とみなされます。
+<strong>フィルターに固定されているはずの Avature ボードが、それでもグローバルボード全体を巡回していました。</strong> Avature の検索 UI は不透明なファセットパラメータを生成します(<code>?42386=[812132]</code> は国別フィルターです)。オペレーターが <code>portals.yml</code> で絞り込んだボードを固定した場合、スキャンは<em>その</em>ボードを巡回することを期待します。ところが <code>resolveSearch</code> は URL を <code>${origin}${path}</code> として再構築し、クエリ文字列をまるごと落としていました——そのため、最初のリクエストを含むすべてのリクエストがテナントのボード全体を巡回してしまい、ページ数もリクエスト数も増え、オペレーターが意図的に除外していた求人まで含まれていました。いまはファセットがページ送りのすべてのリクエストに乗り、自前の <code>jobOffset</code> を最後に適用するため、たまたま同名のファセットがページ送りを乗っ取ることは決してありません。</p>
+<h3 id="セキュリティ">セキュリティ</h3>
+<p><strong><code>devalue</code> 5.8.1 → 5.9.2</strong>(<code>astro</code> 経由の間接依存)。開いていた Dependabot アラートを 1 件解消しました——不正な入力によるサービス拒否です。サイト限定の依存関係で、ランタイムのコードに変更はありません。</p>
+<h3 id="備考-21">備考</h3>
+<p><strong>理由付きで未移植のもの。</strong> 親プロジェクトは共有の既定 10 秒に対し、<strong>lever</strong> に 30 秒、<strong>manfred</strong> に 25 秒のタイムアウトを与えましたが、これは<strong>移植なし</strong>です:web-ui のスキャントランスポートはすでに<strong>60 秒</strong>(<code>DEFAULT_SCAN_TIMEOUT_MS</code>)を許容しており、両ボードとも向こうでの修正が与える余裕よりこちらの方が大きいからです。<strong>iCIMS</strong> の二重 <code>careers-</code> プレフィックスも、ここでは起こり得ません:web-ui はテナントのオリジンを <code>api</code>/<code>careers_url</code> から直接取得し、テナント名からホストを組み立てることは一切ないためです。その新しいフォールバックホスト巡回は、親側のより緩い設定のための機能であって、不具合修正ではありません。<strong>deutschebahn</strong> と <strong>manfred</strong> は一時的な中断時のリトライを得ましたが、web-ui の 60 秒という上限がある以上その必要性はずっと小さく、移植ではなく記録に留めました。将来ロングウォークのタイムアウトが起きたとき、最初に試すべきことが分かるようにするためです。128 コミットのデルタの残りはすべて CLI、検証器、ダッシュボード、または <code>web/</code>(親自身のフロントエンド)です: <code>liveness-browser</code>、<code>check-jd-archive</code>、<code>verify-ats</code>/<code>verify-portals</code>/<code>verify-cv-facts</code>、<code>update-system</code>、<code>set-status</code>、<code>audit-portals</code>、<code>discover-ats</code>、<code>scaffolder</code>、<code>test-all</code>、プラグインマニフェスト。
+取得後に再確認したフォークの分岐点: <code>providers/telegram-channel.mjs</code> のキリル文字 <code>\p{L}</code> 修正、フォーク独自の <code>providers/telegram.mjs</code>、<code>web/src/lib/clis.ts</code> の <code>hermes</code>。上流の <code>career-ops-hq/main</code> は完全にマージ済みです(欠落コミット 0 件)。<strong>3066 → 3164 件。</strong> ヘルプはいま全 17 バンドルで <strong>94</strong> アダプター(<strong>89 EN + 5 RU</strong>)と記載されており、見出し構造は <strong>32 H2 / 122 H3</strong> のまま変わりません。</p>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 3/11 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="変更ログのページ"><a href="/ja/changelog/" aria-label="1ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/ja/changelog/2/" aria-label="2ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/ja/changelog/3/" aria-label="3ページ" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">3</a><a href="/ja/changelog/4/" aria-label="4ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/ja/changelog/5/" aria-label="5ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/ja/changelog/6/" aria-label="6ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/ja/changelog/7/" aria-label="7ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/ja/changelog/8/" aria-label="8ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/ja/changelog/9/" aria-label="9ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a><a href="/ja/changelog/10/" aria-label="10ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">10</a><a href="/ja/changelog/11/" aria-label="11ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">11</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="プロダクト"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">プロダクト</h2><ul class="space-y-2"><li><a href="/ja/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">仕組み</a></li><li><a href="/ja/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">機能</a></li><li><a href="/ja/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">スクリーンショット</a></li><li><a href="/ja/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">比較</a></li><li><a href="/ja/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">FAQ</a></li></ul></nav><nav aria-label="リソース"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">リソース</h2><ul class="space-y-2"><li><a href="/ja/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">ヘルプとユーザーガイド</a></li><li><a href="/ja/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">メソドロジー</a></li><li><a href="/ja/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">変更履歴</a></li><li><a href="/ja/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">MITライセンス</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">リリース</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-opsドキュメント</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops メソドロジー</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="コミュニティ"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">コミュニティ</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issues</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">コントリビューション</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">CareerOps マニフェスト</a></li></ul></nav><nav aria-label="言語"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">言語</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/ja/license/" class="underline underline-offset-2">MITライセンス</a></p><p>作者: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>非公式UI — career-ops / santiferとは無関係であり、承認も受けていません。</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

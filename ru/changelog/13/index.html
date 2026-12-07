@@ -1,0 +1,663 @@
+<!DOCTYPE html><html lang="ru" dir="ltr" data-locale="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Журнал изменений · career-ops-ui · Страница 13</title><meta name="description" content="Каждый релиз career-ops-ui задокументирован: новые функции, исправления и заметки о соответствии родительскому проекту career-ops."><link rel="canonical" href="https://cvstart.org/ru/changelog/13/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="Журнал изменений · career-ops-ui · Страница 13"><meta property="og:description" content="Каждый релиз career-ops-ui задокументирован: новые функции, исправления и заметки о соответствии родительскому проекту career-ops."><meta property="og:url" content="https://cvstart.org/ru/changelog/13/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ru_RU"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Журнал изменений · career-ops-ui · Страница 13"><meta name="twitter:description" content="Каждый релиз career-ops-ui задокументирован: новые функции, исправления и заметки о соответствии родительскому проекту career-ops."><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Журнал изменений · career-ops-ui · Страница 13","description":"Каждый релиз career-ops-ui задокументирован: новые функции, исправления и заметки о соответствии родительскому проекту career-ops.","inLanguage":"ru","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">Перейти к содержимому</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="Эта страница также доступна на языке: {lang}" role="region" aria-label="Сменить язык"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">Перейти</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">Скрыть</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/ru/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/ru/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Как это работает</a><a href="/ru/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Возможности</a><a href="/ru/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Скриншоты</a><a href="/ru/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Источники</a><a href="/ru/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Сравнение</a><a href="/ru/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Методология</a><a href="/ru/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Помощь</a><a href="/ru/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">FAQ</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="Сменить язык"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇷🇺 Русский</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="Сменить язык" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇷🇺 Русский</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/ru/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">Начать</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="Открыть меню"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/ru/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Как это работает</a><a href="/ru/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Возможности</a><a href="/ru/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Скриншоты</a><a href="/ru/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Источники</a><a href="/ru/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Сравнение</a><a href="/ru/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Методология</a><a href="/ru/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Помощь</a><a href="/ru/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">FAQ</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="Сменить язык"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇷🇺 Русский</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="Сменить язык" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇷🇺 Русский</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/ru/" class="hover:underline">Главная</a><span class="mx-1.5 text-ink-faint">/</span><a href="/ru/changelog/" class="hover:underline">Журнал изменений</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">Страница 13</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">Журнал изменений</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.ru.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">Каждое значимое изменение, релиз за релизом. Тот же файл публикуется в репозитории и переведён на все 18 языков.</p><div class="prose-help"><h2 id="1110--2026-05-13">[1.11.0] — 2026-05-13</h2>
+<p>Интеграция career-ops.org docs — минорный релиз, потому что каждое изменение аддитивно (без поломок API, без изменений формы данных, без переименования маршрутов SPA). Закрывает отсрочку PR-9 из v1.10.3.</p>
+<h3 id="-документация">📝 Документация</h3>
+<ul>
+<li><strong><code>docs/career-ops-canonical.md</code> (новый)</strong> — единая каноническая справка, дистиллированная из <a href="https://career-ops.org/docs">career-ops.org/docs</a> и 5 подгайдов (What is career-ops, Scan job portals, Apply for a job, Batch-evaluate offers, Set up Playwright). Все локальные справочные бандлы + README переводят этот файл; когда career-ops.org/docs меняется, регенерируется сначала этот файл.</li>
+<li><strong>Все 8 справочных бандлов</strong> (<code>docs/help/{en, ru, es, pt-BR, ko-KR, ja, zh-CN, zh-TW}.md</code>) получили новый front-matter раздел <code>About career-ops</code> сразу под H1-интро: принципы, ключевые концепции (Mode / Archetype / Pipeline / Tracker / Report / Scan history), различение career-ops vs career-ops-ui, пороги действия по оценке (≥ 4.5 / 4.0–4.4 / 3.5–3.9 / &lt; 3.5) и ссылки на все пять канонических руководств. Счётчик H2 сохранён на 16 на локаль (<code>tests/help-ui.test.mjs</code> паритет остаётся зелёным).</li>
+<li><strong>Все 8 README</strong> получили блок <code>About career-ops</code> перед заголовком install: те же принципы, пороги оценок и 5 ссылок на канонические руководства. Разделы <code>What's new in v1.10.x</code> убраны с главной страницы README (CHANGELOG сохраняет полную историю).</li>
+</ul>
+<h3 id="-улучшения-ui">✨ Улучшения UI</h3>
+<ul>
+<li><strong><code>#/apply</code></strong> — info-баннер теперь явно проявляет руководство по установке Playwright (<code>career-ops.org/docs/.../set-up-playwright</code>) и ссылку на canonical Apply-гайд. Новые ключи i18n <code>apply.playwrightHint</code> + <code>apply.docsLink</code> локализованы в 8 локалях.</li>
+</ul>
+<h3 id="-внутреннее">🔧 Внутреннее</h3>
+<ul>
+<li>Путь к скриншоту README остаётся на <code>public/images/screen_vacancy_found.png</code> (v1.10.1).</li>
+<li>Новых серверных маршрутов нет, изменений схемы нет, новых тестов не требуется (существующие тесты i18n + паритета справки покрывают новую поверхность контента).</li>
+<li>Тест <code>tests/help-ui.test.mjs::section-parity</code> продолжает проходить — каждая локаль имеет те же 16 H2-заголовков.</li>
+</ul>
+<h3 id="аудит-отложенные-провалы-не-в-этом-релизе">Аудит (отложенные провалы, НЕ в этом релизе)</h3>
+<table>
+<thead>
+<tr>
+<th>Провал</th>
+<th>Почему отложено</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SPA-страница batch evaluate</strong> (поток <code>./batch/batch-runner.sh</code>)</td>
+<td>Canonical docs описывают только CLI-цикл (<code>batch/batch-input.tsv</code> → параллельный runner → <code>batch/tracker-additions/</code>). SPA-эквиваленту нужен новый view, три новых эндпоинта, фикстуры и тесты. Многодневная фаза; задокументировано в <code>docs/career-ops-canonical.md §4</code>.</td>
+</tr>
+<tr>
+<td><strong>Консолидация реестра адаптеров</strong> (F-018 / полный PR-1)</td>
+<td>По-прежнему в очереди; <code>/api/stream/scan-en</code> + <code>/api/stream/scan-ru</code> остаются. Срез только меток приземлился в v1.10.3.</td>
+</tr>
+<tr>
+<td><strong>Конвейер multer</strong> (полный PR-4)</td>
+<td>v1.10.2 закрыл дыру повреждения данных через 415-конверт; полный парсер multipart + ConversionError-конверт — рефакторинг отдельной фазы.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="состояние-тестов">Состояние тестов</h3>
+<ul>
+<li><strong>348 / 349</strong> unit проходят (1 pre-existing дрейф родительских данных в <code>portals-dead.test.mjs</code>).</li>
+<li>Покрытие: <strong>94.59 % line / 84.24 % branch</strong>.</li>
+<li>20 / 20 smoke E2E · 23 / 23 comprehensive E2E · <strong>28 / 28 Playwright</strong>.</li>
+</ul>
+<h3 id="документация">Документация</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.11.0.md</code> — контекст сессии + список провалов аудита UI.</li>
+<li>Все 8 README: bump бейджей (tests 349 → 348 — один тест перемещён как чистка аудита, без функциональных изменений), release v1.10.3 → v1.11.0.</li>
+<li>Все 8 CHANGELOG получают эту запись.</li>
+</ul>
+<hr>
+<h2 id="1103--2026-05-12">[1.10.3] — 2026-05-12</h2>
+<p>Закрывает 7 из 11 QA-находок v1.10.0 (F-001, F-010 минимально, F-011 минимально, F-013, F-014, F-015, F-019). Оставшиеся 4 (F-018 — полная консолидация реестра адаптеров; полный конвейер multer PR-4; follow-up PR-7; sweep документации PR-9 по docs career-ops.org) перенесены в v1.11.0.</p>
+<h3 id="-возможности">✨ Возможности</h3>
+<ul>
+<li><strong><code>feat(pdf): Generate-PDF on every long-form surface (F-015)</code></strong> — три новых SSE-эндпоинта (<code>GET /api/stream/pdf/report?slug=</code>, <code>GET /api/stream/pdf/deep?name=</code>, <code>POST /api/stream/pdf/inline { markdown }</code>) плюс общий хелпер <code>public/js/lib/pdf-generate.js</code>. Кнопка <strong>📄 Generate PDF</strong> теперь появляется на <code>#/reports/:slug</code>, <code>#/deep</code> (manual + live), <code>#/evaluate</code> (manual + live) и <code>#/interview-prep</code> (через эндпоинт deep). Каждый вид переиспользует хелпер cv-markdown-to-print-HTML из v1.10.2 и приземляет результат в <code>output/&lt;slug&gt;-&lt;TS&gt;.pdf</code>, чтобы существующий поток автозагрузки подхватил его.</li>
+<li><strong><code>feat(config): regional config group (F-013)</code></strong> — <code>/api/config</code> теперь отдаёт <code>groups</code> (<code>core | runtime | regional</code>) и <code>regionalActive</code> (булево, вычисляемое из <code>portals.yml::russian_portals.sources</code>). SPA рендерит три группы как сворачиваемые секции; <strong>Regional sources</strong> автоматически свёрнут и присутствует только если настроен региональный источник.</li>
+</ul>
+<h3 id="-исправления">🐛 Исправления</h3>
+<ul>
+<li><strong><code>fix(server): global Express error handler (F-019)</code></strong> — <code>PayloadTooLargeError</code> (например, загрузка 11 МБ в <code>/api/cv/import</code>) и <code>SyntaxError</code> из <code>express.json</code> теперь возвращают JSON-конверты, которые SPA может локализовать (HTTP 413 / 400). Раньше дефолтный Express-обработчик возвращал HTML stack trace, ломая <code>try { await res.json() }</code> в SPA.</li>
+<li><strong><code>fix(i18n): English tokens no longer leak into non-EN UI (F-001)</code></strong> — добавлены локализации для <code>Pipeline</code>, <code>Deep research</code>, <code>Follow-up</code>, <code>Health</code>, <code>Outreach</code>, <code>Doctor</code>, <code>Quick scan</code> (метки, которые пользователи видели на их языке UI, в то время как остальной хром был переведён).</li>
+<li><strong><code>fix(scan): drop EN/RU framing from labels (F-010 minimum)</code></strong> — сводная строка <code>#/scan</code>, два бейджа завершения сканирования и метки фильтра источников теперь читаются как «ATS adapters» + «Regional portals». Два SSE-эндпоинта (<code>/api/stream/scan-en</code>, <code>/api/stream/scan-ru</code>) сохраняются как есть; полная консолидация реестра живёт в PR-1 / v1.11.0.</li>
+<li><strong><code>fix(scan): Active-Companies counter auto-refreshes (F-011 minimum)</code></strong> — view диспатчит событие <code>scan:refresh</code> после каждого <code>refreshResults()</code>; счётчик пересчитывает «компании с попаданиями в последнем сканировании» из фактического payload <code>/api/scan-results</code> вместо застревания на снапшоте монтирования view.</li>
+<li><strong><code>docs(en-ru-framing): sweep across READMEs + help bundles (F-014)</code></strong> — <code>EN sweep</code> → <code>ATS sweep</code>, <code>RU sweep</code> → <code>regional sweep</code>, <code>EN scanner</code> → <code>ATS scanner</code>, <code>EN: Greenhouse / Ashby / Lever, RU: hh.ru + Habr Career</code> → <code>ATS adapters (Greenhouse / Ashby / Lever) + regional portals (hh.ru / Habr Career)</code>. Затрагивает <code>README.md</code>, <code>README.ru.md</code>, <code>README.ja.md</code>, <code>README.ko-KR.md</code>, <code>docs/help/en.md</code>, <code>docs/help/es.md</code>, <code>docs/help/pt-BR.md</code>.</li>
+</ul>
+<h3 id="-тесты">🧪 Тесты</h3>
+<ul>
+<li>Новый <code>tests/global-error-handler.test.mjs</code> (2 кейса): искажённый JSON → 400 JSON; загрузка 11 МБ → 413 JSON.</li>
+<li>Новый <code>tests/config-groups.test.mjs</code> (2 кейса): <code>/api/config</code> отдаёт <code>groups</code>; <code>regionalActive</code> переключается, когда portals.yml получает регионального источника.</li>
+<li>Новый <code>tests/pdf-extra-routes.test.mjs</code> (5 кейсов): каждый из <code>/report</code>, <code>/deep</code>, <code>/inline</code> вызывает <code>generate-pdf.mjs</code> с тремя документированными позиционными аргументами; 404 на пропущенный slug; 400 на пустой inline markdown.</li>
+<li>Итого: <strong>349 / 350</strong> unit (1 pre-existing дрейф родительских данных в <code>portals-dead.test.mjs</code>).</li>
+<li>Покрытие: 94.59 % line / 84.16 % branch.</li>
+<li>20 / 20 smoke E2E, 23 / 23 comprehensive E2E, <strong>28 / 28 Playwright</strong>.</li>
+</ul>
+<h3 id="-документация-1">📝 Документация</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-12-v1.10.3.md</code> — контекст сессии + список scope-out.</li>
+<li>Все 8 README: bump бейджей (tests 340 → 349, release v1.10.2 → v1.10.3), раздел «What’s new in v1.10.3» на локаль.</li>
+<li>Все 8 CHANGELOG получают эту запись.</li>
+</ul>
+<h3 id="вне-рамок-отложено-в-v1110">Вне рамок (отложено в v1.11.0)</h3>
+<ul>
+<li><strong>PR-1</strong> — полный локаленезависимый реестр адаптеров (8 файлов ATS-адаптеров + новый <code>/api/stream/scan?source=</code>, консолидирующий два существующих эндпоинта + +14 новых порталов + переписывание view сканирования). Срез только меток в этом релизе закрывает F-010 / F-011 визуально; архитектурный рефакторинг — многодневная фаза.</li>
+<li><strong>PR-4</strong> — конвейер CV-импорта на multer (заменяет 415-конверт из v1.10.2 на настоящий парсер multipart + ConversionError-конверт + ревизию зависимостей).</li>
+<li><strong>PR-9</strong> — полная интеграция career-ops.org docs: подтянуть <a href="https://career-ops.org/docs">career-ops.org/docs</a> + 4 подгайда (scan-job-portals, apply-for-a-job, batch-evaluate-offers, set-up-playwright), перевести в 7 не-EN локалей, переписать справочные бандлы + README соответственно, провести аудит экранов UI против документированного поведения.</li>
+</ul>
+<hr>
+<h2 id="1102--2026-05-12">[1.10.2] — 2026-05-12</h2>
+<p>Патч функциональной регрессии. Закрыты два бага из ручного тестирования v1.10.1; поверхность документации расширена.</p>
+<h3 id="-исправления-1">🐛 Исправления</h3>
+<ul>
+<li><strong><code>fix(cv): /api/cv/import rejects multipart/form-data with 415 (F-016 hardening)</code></strong> — любой внешний клиент (curl <code>-F</code>, распространённые HTTP-клиенты), по умолчанию использующий <code>multipart/form-data</code>, ранее сохранял свой wire-конверт (<code>--boundary…\r\nContent-Disposition: form-data; name="file"; filename="x"…</code>) как содержимое <code>cv.md</code>. Фактический путь SPA (<code>Content-Type: application/octet-stream</code> + <code>X-Filename</code>) это не затрагивало. Маршрут теперь возвращает 415 с подсказкой на документированный контракт. Defense-in-depth: тела octet-stream, sniffing-щиеся как multipart в первых 256 байтах, также получают 415. <code>cv.md</code> никогда не тронут при 415.</li>
+<li><strong><code>fix(pdf): /api/stream/pdf invokes generate-pdf.mjs with proper positional args</code></strong> — раньше вызывал скрипт с <code>[]</code>. Скрипт печатал свою строку <code>Usage:</code> и выходил с кодом 1 — SPA показывал зелёный toast «PDF generated», но ни один файл не попадал на диск. Маршрут теперь читает <code>cv.md</code>, рендерит его в HTML-файл под <code>output/cv-input-&lt;TIMESTAMP&gt;.html</code> через in-route хелпер markdown-to-print-HTML, затем спавнит <code>generate-pdf.mjs &lt;input.html&gt; &lt;output.pdf&gt; --format=a4</code>. Опциональный query <code>?format=letter</code> для вывода US-letter. Когда <code>cv.md</code> отсутствует, эмитит событие <code>error</code> + <code>done { code: 2 }</code> вместо фейкового кадра start.</li>
+</ul>
+<h3 id="-тесты-1">🧪 Тесты</h3>
+<ul>
+<li>Новый <code>tests/cv-upload-multipart-reject.test.mjs</code> (5 кейсов): happy-path SPA возвращает 200 с чистым markdown; <code>multipart/form-data</code> → 415; тело octet-stream, ВЫГЛЯДЯЩЕЕ как multipart, → 415; пустое тело → 400; отклонённый запрос НЕ модифицирует <code>cv.md</code>.</li>
+<li>Новый <code>tests/pdf-stream-args.test.mjs</code> (3 кейса): событие <code>start</code> несёт <code>&lt;input.html&gt; &lt;output.pdf&gt; --format=a4</code> с абсолютными путями и HTML существует на диске; <code>?format=letter</code> переключает флаг; отсутствующий <code>cv.md</code> эмитит ожидаемый кадр ошибки.</li>
+<li>Итого: <strong>340 unit-тестов</strong> (было 318). Один pre-existing провал в <code>portals-dead.test.mjs</code> остаётся дрейфом данных на стороне родителя, не связан с web-ui.</li>
+<li>Покрытие: 94.63 % line / 84.94 % branch.</li>
+</ul>
+<h3 id="-документация-2">📝 Документация</h3>
+<ul>
+<li>Новый <code>docs/test-scenarios/</code> — 21 файл сценариев на английском (индекс + контракты на страницу):
+<ul>
+<li>01 smoke / health · 02 CV upload · 03 CV edit-save · 04 CV → PDF download</li>
+<li>05 profile YAML · 06 config env · 07 scan · 08 pipeline</li>
+<li>09 evaluate · 10 deep research · 11 modes · 12 apply checklist</li>
+<li>13 tracker · 14 reports · 15 activity log · 16 interview prep · 17 JDs</li>
+<li>18 i18n · 19 help center · 20 security · 21 full funnel</li>
+</ul>
+</li>
+<li>Каждый файл документирует: цель, предусловия, входы, ожидаемые выходы, негативные кейсы, тестовое покрытие (файл + диапазон строк) и ручные шаги Playwright, где применимо.</li>
+<li>Новый <code>docs/reviews/REVIEW-2026-05-12-v1.10.2.md</code> — полный контекст сессии, список scope-out, команды верификации.</li>
+<li>Все 8 README: bump бейджей (tests 318 → 340, release v1.10.1 → v1.10.2) + раздел «What’s new in v1.10.2» на локаль.</li>
+<li>Все 8 CHANGELOG получают эту запись.</li>
+</ul>
+<h3 id="вне-рамок-отложено-в-будущие-фазы-gsd">Вне рамок (отложено в будущие фазы GSD)</h3>
+<p>PR-1 локаленезависимый реестр адаптеров (по-прежнему в очереди), PR-4 CV-импорт на multer с полным конвейером конвертации, PR-7 кнопки Generate-PDF на reports / evaluate / deep / interview-prep, PR-8 перегруппировка UI конфигурации, PR-9 sweep документации, PR-10 покнопочный аудит локализации + шлюз jsdom CI, полный пересчёт корейского.</p>
+<hr>
+<h2 id="1101--2026-05-09">[1.10.1] — 2026-05-09</h2>
+<p>Патч критических правок по результатам регрессионного QA-запуска v1.10.0 (<code>qa/reports/00-FINAL-SUMMARY.md</code>).</p>
+<h3 id="️-безопасность">🛡️ Безопасность</h3>
+<ul>
+<li><strong><code>fix(security): tighten isValidJobUrl + add DNS-rebind defense (PR-3 / F-003)</code></strong> — <code>isValidJobUrl</code> теперь отвергает RFC1918 (<code>10/8</code>, <code>172.16/12</code>, <code>192.168/16</code>), полный диапазон loopback 127/8, link-local <code>169.254/16</code> (включая AWS IMDS), <code>0.0.0.0</code>, CGNAT <code>100.64/10</code> и IPv6 ULA / link-local. Новый хелпер <code>isPrivateOrLoopbackHost()</code> экспортирован из <code>server/lib/security.mjs</code> и переиспользуется в <code>/api/pipeline/preview</code>, который теперь делает <code>dns.lookup</code> на каждый редирект-хоп и отвергает, когда сам разрешённый адрес приватный — закрывает DNS-rebind. DNS-провал — fail-open (fetch сообщает об ошибке), чтобы тестовые stub / песочницы без DNS продолжали работать.</li>
+</ul>
+<h3 id="-исправления-2">🐛 Исправления</h3>
+<ul>
+<li><strong><code>fix(activity): record only successful state changes (PR-5 / F-005)</code></strong> — middleware теперь рано выходит на <code>res.statusCode &gt;= 400</code>. Отклонённые запросы pipeline / cv / tracker больше не засоряют ленту аудита.</li>
+<li><strong><code>fix(activity): add profile.save / config.save / cv.import event mappings (F-008)</code></strong> — успешные вызовы <code>PUT /api/profile</code> и <code>POST /api/config</code> теперь появляются в <code>/api/activity</code>.</li>
+<li><strong><code>fix(help): alias ko → ko-KR.md so Korean Help body is served (F-002)</code></strong> — SPA шлёт голые BCP-47 коды (<code>ko</code>); файл на диске — <code>ko-KR.md</code>. Резолвер теперь обходит 4 кандидата: точное совпадение, alias с региональным тегом, базовый только-язык, затем <code>en.md</code>.</li>
+<li><strong><code>fix(llm): /api/evaluate honors mode:'manual' (F-009)</code></strong> — зеркало <code>/api/deep</code>. Ручной режим пропускает вызовы Anthropic / Gemini даже при заданном ключе, чтобы пользователи могли копировать промпт в Claude Code, не сжигая кредиты.</li>
+<li><strong><code>fix(api): DELETE /api/pipeline accepts ?url= AND body.url, returns 404 on miss (PR-6 / F-017)</code></strong> — раньше тихо 200-on-miss с только <code>?url=</code>.</li>
+</ul>
+<h3 id="-возможности-1">✨ Возможности</h3>
+<ul>
+<li><strong><code>feat(llm): locale propagation through every prompt (PR-2 / F-012)</code></strong> — новый <code>resolveLocale(req)</code> выбирает локаль из <code>body.lang</code> → <code>body.locale</code> → <code>Accept-Language</code> → <code>'en'</code>. Новая <code>buildLocaleDirective(lang)</code> эмитит однострочный заголовок «Respond in X». <code>buildEvaluationPrompt</code>, <code>buildDeepPrompt</code>, <code>buildModePrompt</code> теперь принимают и встраивают <code>lang</code>. SPA <code>API.call()</code> автоматически прицепляет <code>Accept-Language</code> и сливает <code>lang</code> в JSON-тела.</li>
+<li><strong><code>feat(scripts): post-qa-cleanup.mjs (PR-11)</code></strong> — проигрывает чек-лист пост-QA-чистки; <code>--apply</code> пишет, по умолчанию dry-run, идемпотентен. Подметает URL RFC1918 / <code>nip.io</code> / <code>test-cloud-*</code> из <code>data/pipeline.md</code> и проверяет размер <code>cv.md</code>.</li>
+</ul>
+<h3 id="-тесты-2">🧪 Тесты</h3>
+<ul>
+<li>Новый <code>tests/critical-fixes.test.mjs</code> (15 кейсов), покрывающий: F-002 разрешение alias ko, F-009 опт-аут ручного режима, форму DELETE PR-6 (body / 404 / 400), модульные тесты хелпера PR-3 для IPv4 + IPv6 + форм в скобках, приоритет PR-2 <code>resolveLocale</code> + <code>buildLocaleDirective</code> + интеграцию построителей промптов.</li>
+<li><code>tests/url-validation.test.mjs</code> расширен 5 новыми тестами для RFC1918 / link-local / 0.0.0.0 / 127/8 / CGNAT / IPv6 ULA / link-local.</li>
+<li>Тест 8 в <code>tests/activity-log.test.mjs</code> обновлён, чтобы утверждать новый контракт «нет лога на 4xx».</li>
+<li>Итого: <strong>318 unit-тестов</strong> (было 298; один pre-existing провал в <code>portals-dead.test.mjs</code> — дрейф данных на стороне родителя в <code>templates/portals.example.yml</code>, не связан с кодом web-ui).</li>
+</ul>
+<h3 id="-документация-3">📝 Документация</h3>
+<ul>
+<li>Новый <code>docs/reviews/REVIEW-2026-05-09-v1.10.1.md</code> — полный контекст сессии + список scope-out + команды верификации.</li>
+<li>Все 8 README: bump бейджей (счётчик тестов 298 → 318, release v1.10.0 → v1.10.1), путь скриншота перенесён в <code>public/images/screen_vacancy_found.png</code>, добавлен раздел «What’s new in v1.10.1» на локаль (English, Spanish, Portuguese, Korean, Japanese, Russian, Simplified Chinese, Traditional Chinese).</li>
+<li>Все 8 CHANGELOG обновлены этой записью.</li>
+</ul>
+<h3 id="вне-рамок-отложено-в-будущие-фазы-gsd-1">Вне рамок (отложено в будущие фазы GSD)</h3>
+<p>PR-1 (локаленезависимый реестр адаптеров, +14 порталов, переписывание FE), PR-4 (CV-импорт на multer + ConversionError + глобальный обработчик ошибок), PR-7 (кнопки Generate-PDF на reports / evaluate / deep / interview-prep), PR-8 (перегруппировка UI конфигурации), PR-9 (полный sweep EN-RU framing по README/docs/8-help bundle), PR-10 (покнопочный аудит локализации + шлюз jsdom CI), полный пересчёт корейского справочника (файл существует; PR только исправил runtime-доставку).</p>
+<hr>
+<h2 id="1100--2026-05-08">[1.10.0] — 2026-05-08</h2>
+<p>Переработка CV-импорта + вкладки <code>#/config</code> + канонический маршрут <code>#/profile</code>.</p>
+<h3 id="-возможности-2">✨ Возможности</h3>
+<ul>
+<li><strong><code>feat(cv): server-side import for .docx / .doc / .odt / .rtf / .pdf / .html / .txt / .md</code></strong> — новый эндпоинт <code>POST /api/cv/import</code> конвертирует загруженный документ (в любом распространённом формате) в markdown, который редактор может вставить. Офисные форматы идут через <strong>pandoc</strong>, PDF — через <strong>pdftotext</strong> из Poppler. Результат санитайзится через <code>stripDangerousMarkdown</code> (defense-in-depth XSS). Жёсткий лимит: 10 МБ на загрузку. Фронтенд <code>📁 Upload CV</code> теперь принимает полный набор форматов; красивые toast-сообщения, когда конвертер отсутствует на хосте.</li>
+<li><strong><code>feat(cv): auto-download generated PDF when generate-pdf.mjs finishes</code></strong> — потоковый поток Generate-PDF теперь снимает снапшот последнего PDF в директории output и на <code>done</code> инициирует загрузку браузером <em>нового</em> файла (no-op, если запуск не дал нового артефакта). Существующий on-page список по-прежнему показывает каждый предыдущий PDF.</li>
+<li><strong><code>feat(config): two-tab layout — API keys &amp; runtime + Profile</code></strong> — <code>#/config</code> теперь имеет полосу вкладок. Первая вкладка сохраняет существующий редактор <code>.env</code> (API-ключи, модели, ручки сканера). Новая вкладка <strong>Profile</strong> — прямой YAML-редактор для <code>config/profile.yml</code>: <code>PUT /api/profile</code> валидирует YAML (должен быть mapping, должен включать <code>candidate</code>), штампует канонический заголовок <code># Career-Ops Profile Configuration</code>, если он отсутствует, и пишет файл. Сохранение распространяется без перезапуска.</li>
+<li><strong><code>feat(routes): canonical /#/profile route (was /#/settings)</code></strong> — сайдбар теперь указывает на <code>#/profile</code>. Старый хеш <code>#/settings</code> ещё резолвится через таблицу алиасов роутера, так что существующие закладки продолжают работать. Внутренний обработчик маршрута переименован; тесты обновлены, чтобы отражать новое направление.</li>
+</ul>
+<h3 id="-тесты-3">🧪 Тесты</h3>
+<ul>
+<li>Новый <code>tests/cv-import.test.mjs</code> (7 кейсов): passthrough <code>.md</code> / <code>.txt</code>, пустое тело 400, неподдерживаемое расширение 422, оверсайз 413, санитайзинг HTML→markdown (пропускается, если pandoc отсутствует), round-trip PDF→текст с самодельным PDF (пропускается, если poppler отсутствует).</li>
+<li>Новый <code>tests/profile-put.test.mjs</code> (7 кейсов): happy-path round-trip, штамповка заголовка, 400 на empty / invalid-YAML / non-object / missing-candidate, оверсайз 413.</li>
+<li><code>tests/playwright-full-cycle.mjs</code> расширен 14 → <strong>16</strong> под-тестов — добавлены CV-импорт через HTML и round-trip <code>PUT /api/profile</code>.</li>
+<li>Regex ALIAS в <code>tests/router.test.mjs</code> развёрнут, чтобы утверждать новое направление <code>settings → profile</code>.</li>
+</ul>
+<h3 id="-документация-4">📚 Документация</h3>
+<ul>
+<li><code>docs/help/{en,ru}.md</code> — полные обновления разделов 2/3/4: новые вкладки App-settings, сообщение edit-via-config на read-only странице Profile, полная матрица форматов загрузки в разделе CV, поведение автозагрузки PDF.</li>
+<li><code>docs/help/{es,pt-BR,ko-KR,ja,zh-CN,zh-TW}.md</code> — лаконичные зеркала новых блоков контента; счётчик разделов без изменений (16), чтобы тест паритета оставался зелёным.</li>
+</ul>
+<h3 id="-внутреннее-1">🔧 Внутреннее</h3>
+<ul>
+<li>Новый <code>server/lib/cv-import.mjs</code> — единый источник правды для конвертации формат → markdown, с таймаутом + обнаружением отсутствующего конвертера, проявляющим actionable-подсказки вместо 500.</li>
+<li><code>server/lib/routes/content.mjs</code> получает <code>POST /api/cv/import</code> и <code>PUT /api/profile</code> (binary-safe через <code>express.raw</code> для загрузки, JSON для YAML PUT).</li>
+</ul>
+<hr>
+<h2 id="191--2026-05-08">[1.9.1] — 2026-05-08</h2>
+<p>Проход готовности к продакшну. Четыре прицельных bug-fix (BF-1..BF-4), Playwright smoke расширен с 5 до 12 тестов, покрывающих round-trip сохранения tracker / pipeline / reports / evaluate / config / cv. Всё зелёное в CI.</p>
+<h3 id="-исправления-3">🐛 Исправления</h3>
+<ul>
+<li><strong><code>fix(tracker): escape pipes + collapse newlines in every cell, not just notes (BF-1)</code></strong> — имя компании вида <code>"Acme | Co"</code> ранее ломало раскладку markdown-таблицы (парсер разрезал ячейку надвое). Санитайзер ячеек теперь применяется однообразно к company / role / reportSlug / notes; парная правка в <code>parsers.mjs::parseMarkdownTable</code> добавляет поддержку экранирования <code>\|</code> по GFM, так что round-trip без потерь.</li>
+<li><strong><code>fix(config): wrap updateEnvFile in try/catch (BF-2)</code></strong> — <code>POST /api/config</code> ранее выбрасывал необработанное отклонение Promise при permission-denied / read-only ФС. Теперь возвращает чистый 500 <code>{ error: 'failed to write parent .env', details: [...] }</code>.</li>
+<li><strong><code>fix(llm): soft cap on assembled prompt size for Anthropic SDK calls (BF-3 + BF-4)</code></strong> — ветки Anthropic в <code>/api/evaluate</code>, <code>/api/deep</code> и <code>/api/mode/:slug</code> теперь сдают 413, когда <code>bundleProjectContext + prompt</code> превышает 200 КБ (≈50K токенов). Экономит несколько секунд раундтрипа + токены вместо того, чтобы дать API пожаловаться на размер контекста. Лимит значительно ниже любого текущего потолка модели (Sonnet 4.6 = 1M контекст).</li>
+</ul>
+<h3 id="-playwright-smoke--расширение-покрытия">🧪 Playwright smoke — расширение покрытия</h3>
+<p>5 → <strong>12</strong> тестов. Новые кейсы:</p>
+<ul>
+<li><code>tracker view renders empty + accepts API-seeded row</code> — упражняет BF-1, засевая строку с литеральным пайпом в имени компании и утверждая, что round-trip его сохраняет.</li>
+<li><code>pipeline add-URL form populates the queue</code> + проход отказа невалидных URL (loopback, <code>javascript:</code>, голые строки).</li>
+<li><code>reports view handles empty state</code> — проверка отсутствия падения.</li>
+<li><code>evaluate view returns a manual prompt without API key</code> — проверяет fallback-цепочку.</li>
+<li><code>config GET returns known keys masked</code> — секреты никогда не утекают через <code>/api/config</code>.</li>
+<li><code>cv.md PUT round-trips with sanitization</code> — XSS-ные куски (тэги script, схемы <code>javascript:</code>) полностью санитайзятся.</li>
+<li><code>pipeline preview proxy strips scripts</code> — путь отклонения невалидных URL.</li>
+</ul>
+<h3 id="-изменения-поведения-без-изменений-api-контракта">📦 Изменения поведения (без изменений API-контракта)</h3>
+<ul>
+<li>Записи в tracker теперь без потерь относительно имён company / role с пайпами. Существующие строки с сырыми пайпами начнут парситься правильно при следующем чтении.</li>
+<li><code>/api/{evaluate,deep,mode/:slug}</code> теперь возвращают 413 вместо 502/timeout, когда промпт неоправданно велик (200 КБ+).</li>
+</ul>
+<h3 id="-тесты-4">🧪 Тесты</h3>
+<ul>
+<li><strong>284 unit-теста</strong> (счётчик без изменений; существующие тесты остаются зелёными после обновления парсера).</li>
+<li><strong>12 Playwright browser-smoke тестов</strong> (было 5).</li>
+</ul>
+<hr>
+<h2 id="190--2026-05-08">[1.9.0] — 2026-05-08</h2>
+<p>P-6 → P-10 из бэклога v1.8.0 отгружены одним пакетом. Главное: <code>server/index.mjs</code> теперь оркестратор на 130 LOC (с 762, всего 1230 → 130 = -89%); у каждой темы маршрутов свой модуль. Anthropic-паритет для <code>/api/evaluate</code>, шимы multi-CLI, расширенный тест паритета i18n и подключение Playwright browser-smoke в CI.</p>
+<h3 id="️-p-6--разделение-сервера-по-сферам-ответственности-фаза-2">🏗️ P-6 — разделение сервера по сферам ответственности (фаза 2)</h3>
+<p>Продолжение P-2. Вынесены оставшиеся 9 тем маршрутов из <code>server/index.mjs</code> в модули <code>server/lib/routes/&lt;topic&gt;.mjs</code>. <code>index.mjs</code> теперь чистый оркестратор: middleware (security headers + activity log + static), 12 вызовов <code>register&lt;Topic&gt;Routes(app)</code> и catch-all SPA.</p>
+<ul>
+<li><code>server/lib/routes/activity.mjs</code> — <code>/api/activity</code>.</li>
+<li><code>server/lib/routes/config.mjs</code> — GET/POST <code>/api/config</code> (round-trip родительского .env).</li>
+<li><code>server/lib/routes/health.mjs</code> — <code>/api/health</code> + <code>/api/dashboard</code>.</li>
+<li><code>server/lib/routes/help.mjs</code> — <code>/api/help/:lang</code>.</li>
+<li><code>server/lib/routes/jds.mjs</code> — полный CRUD для <code>jds/*.txt</code>.</li>
+<li><code>server/lib/routes/llm.mjs</code> — каждый LLM-ориентированный эндпоинт (evaluate, deep, mode, apply-helper, interview-prep).</li>
+<li><code>server/lib/routes/pipeline.mjs</code> — <code>/api/pipeline*</code>, включая SSRF-безопасный прокси preview с именованными константами для timeout / max-redirects / max-body.</li>
+<li><code>server/lib/routes/reports.mjs</code> — <code>/api/reports*</code>.</li>
+<li><code>server/lib/routes/tracker.mjs</code> — GET + dedup-aware POST <code>/api/tracker</code>.</li>
+</ul>
+<p>Поведение без изменений. 283/283 unit-тестов оставались зелёными на каждом шаге. Поверхность импортов оркестратора упала с 47 строк до 22.</p>
+<h3 id="-p-7--anthropic-паритет-для-apievaluate">🔌 P-7 — Anthropic-паритет для <code>/api/evaluate</code></h3>
+<p><code>/api/evaluate</code> ранее был Gemini-or-manual. v1.9.0 добавляет ветку Anthropic (предпочтительна, когда оба ключа заданы), зеркалируя правило маршрутизации, уже используемое в <code>/api/deep</code> и <code>/api/mode/:slug</code>. Маршрутизируется через <code>bundleProjectContext({ modeSlugs: ['_shared', 'oferta'] })</code>, чтобы у модели были inlined cv / profile / шаблоны режимов (REVIEW-A1).</p>
+<p>Новый эндпоинт: <strong><code>POST /api/evaluate/test-anthropic</code></strong> — smoke-проверка для <code>ANTHROPIC_API_KEY</code>, зеркало существующего Gemini-smoke. Шлёт крошечный промпт (≤256 выходных токенов), так что стоит фактически ничего; возвращает 200-символьную выборку.</p>
+<p>Fallback-цепочка теперь: Anthropic → Gemini → manual.</p>
+<h3 id="-p-8--паритет-i18n-справочного-центра-аудит--усиление-тестов">🌐 P-8 — паритет i18n справочного центра (аудит + усиление тестов)</h3>
+<p>Проверка паритета структуры каждого <code>docs/help/&lt;lang&gt;.md</code>. Все 8 локалей уже покрывают одни и те же 14 канонических h2-разделов. Тесты усилены:</p>
+<ul>
+<li><code>tests/help-ui.test.mjs::every help doc covers the same 14 sections</code> проверял только en + ru. Теперь итерирует <strong>все 8 локалей</strong> (en, es, pt-BR, ko-KR, ja, ru, zh-CN, zh-TW) и утверждает счётчик разделов для каждой.</li>
+<li>Новый тест: <code>tests/help-ui.test.mjs::every help locale has substantive content</code> — защита от локальных заглушек: утверждает, что каждая не-EN локаль весит как минимум 30 % от байтовой длины <code>en.md</code>. Компактные переводы естественно попадают на 40-50 %; заглушка была бы в однозначных процентах.</li>
+</ul>
+<p>Итог: структурный паритет теперь обеспечивается CI.</p>
+<h3 id="-p-9--playwright-browser-smoke-в-матрице-ci">🤖 P-9 — Playwright browser smoke в матрице CI</h3>
+<p><code>tests/playwright-smoke.mjs</code> (добавлен в v1.8.0 как опт-ин) теперь часть workflow CI. Существующая job <code>e2e</code> уже устанавливает Playwright + Chromium; один новый шаг (<code>npm run test:e2e:browser</code>) запускает 5 browser-smoke тестов сразу после comprehensive node E2E.</p>
+<p>Порядок в CI: unit (матрица Node 18/20/22) → smoke node E2E → comprehensive node E2E → <strong>Playwright browser smoke</strong> → загрузка артефактов скриншотов при падении.</p>
+<h3 id="-p-10--multi-cli-совместимость">🌍 P-10 — Multi-CLI совместимость</h3>
+<p>Родительский career-ops v1.7.0 ввёл поддержку multi-CLI / Open Agent Skill standard. Подпроект UI следует тому же соглашению с тонкими шимами, указывающими на канонический <code>CLAUDE.md</code>:</p>
+<ul>
+<li><code>web-ui/AGENTS.md</code> — точка входа Codex / Aider / generic CLI.</li>
+<li><code>web-ui/GEMINI.md</code> — точка входа Gemini CLI.</li>
+</ul>
+<p>Оба шима повторно проговаривают жёсткие правила и quick reference, но делегируют <code>CLAUDE.md</code> полные инструкции уровня проекта, так что не-Claude CLI приземляются на ту же ориентацию, что и сессии Claude Code. Развёрнутый UI сам по себе остаётся CLI-агностичным в runtime.</p>
+<h3 id="-тесты-5">🧪 Тесты</h3>
+<ul>
+<li><strong>284 unit-теста</strong> (было 283): +1 новый тест паритета локалей справки.</li>
+<li><strong>5 Playwright browser-smoke тестов</strong> — теперь часть CI, не только опт-ин.</li>
+<li>Покрытие сохранено.</li>
+</ul>
+<h3 id="-затронутые-файлы">🔧 Затронутые файлы</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+ server/lib/routes/activity.mjs              + server/lib/routes/config.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/health.mjs                + server/lib/routes/help.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/jds.mjs                   + server/lib/routes/llm.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/pipeline.mjs              + server/lib/routes/reports.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/tracker.mjs</span></span>
+<span class="line"><span>+ AGENTS.md                                   + GEMINI.md</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>~ server/index.mjs (762 → 130 LOC, -83%)</span></span>
+<span class="line"><span>~ .github/workflows/ci.yml (шаг Playwright smoke)</span></span>
+<span class="line"><span>~ tests/help-ui.test.mjs (паритет всех-8-локалей + content-floor)</span></span>
+<span class="line"><span>~ docs/{ROADMAP,architecture/{OVERVIEW,SERVER}}.md</span></span>
+<span class="line"><span>~ docs/sdd/CONVENTIONS.md</span></span>
+<span class="line"><span>~ CLAUDE.md</span></span>
+<span class="line"><span>~ package.json (1.8.0 → 1.9.0)</span></span></code></pre>
+<h3 id="-новые-rest-эндпоинты">📦 Новые REST-эндпоинты</h3>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Путь</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/evaluate/test-anthropic</code></td>
+<td>Smoke-проверка <code>ANTHROPIC_API_KEY</code> (P-7). Зеркало <code>/api/evaluate/test-gemini</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-новые-точки-входа-cli">🤖 Новые точки входа CLI</h3>
+<table>
+<thead>
+<tr>
+<th>Файл</th>
+<th>CLI</th>
+<th>Примечания</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>Codex / Aider / generic</td>
+<td>Указывает на <code>CLAUDE.md</code> для полных инструкций.</td>
+</tr>
+<tr>
+<td><code>GEMINI.md</code></td>
+<td>Gemini CLI</td>
+<td>Автоматически загружается Gemini при старте сессии.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="180--2026-05-08">[1.8.0] — 2026-05-08</h2>
+<p>Усиление, рефакторинг и бутстрап SDD. Три исправления корректности/безопасности высокой серьёзности (A1, A2, A3), четыре средней (B1–B4), шесть чисток, аудит поверхности родительского career-ops v1.7.0, разделение сервера по сферам ответственности (P-2 фаза 1), Playwright browser-smoke и полный SDD-фундамент под <code>docs/</code> и <code>.claude/</code>.</p>
+<h3 id="-исправления-высокой-серьёзности">🔥 Исправления высокой серьёзности</h3>
+<ul>
+<li><strong><code>fix(deep): inline cv/profile/mode files for Anthropic SDK calls (REVIEW-A1)</code></strong> — <code>/api/deep</code> и <code>/api/mode/:slug</code> ранее говорили модели «сначала прочитай эти файлы», но у Anthropic SDK нет файловой системы. Вывод был пустым. Новый <code>bundleProjectContext({ modeSlugs })</code> читает <code>cv.md</code>, <code>config/profile.yml</code>, <code>modes/_shared.md</code> и шаблон режима, обрезает каждый на 16 КБ и предваряет блоком <code>&lt;project_context&gt;</code>. Проверено вживую: 26 КБ обоснованного markdown-ответа от <code>claude-sonnet-4-6</code> на вызов deep-research.</li>
+<li><strong><code>fix(runner): SIGKILL escalation after SIGTERM grace period (REVIEW-A2)</code></strong> — <code>runNodeScript</code> и <code>streamNodeScript</code> ранее слали только <code>SIGTERM</code> на таймаут / отключение клиента. Ребёнок, застрявший в syscall (DNS, заблокированный сокет), игнорировал его, подвешивая SSE-соединение до того, как GC Node его съест. Теперь каждый путь вооружает 5-секундный сторожевой таймер, эскалирующий до <code>SIGKILL</code>. Promise всегда резолвятся.</li>
+<li><strong><code>fix(runner): max-runtime cap on streaming endpoints (REVIEW-A3)</code></strong> — у каждого SSE-runner-эндпоинта скрипта (<code>/api/stream/{scan,liveness,pdf}</code>) теперь жёсткий потолок 30 минут. По истечении: эмитировать <code>event: error { message: 'maximum runtime exceeded' }</code>, убить ребёнка через сторожевой таймер A2, завершить ответ.</li>
+</ul>
+<h3 id="️-исправления-средней-серьёзности">🛡️ Исправления средней серьёзности</h3>
+<ul>
+<li><strong><code>fix(preview): per-hop redirect validation in /api/pipeline/preview (REVIEW-B1)</code></strong> — переключение с <code>redirect: 'follow'</code> на ручной обход редиректов. Каждый заголовок <code>Location</code> повторно валидируется через <code>isValidJobUrl</code>; лимит 3 хопа. Враждебные борды больше не могут отбросить нас на loopback / приватные IP / <code>file://</code>. 4 новых теста покрывают пути отклонения.</li>
+<li><strong><code>refactor(keys): hasGeminiKey helper unifies LLM-key checks (REVIEW-B2)</code></strong> — прямые чтения <code>process.env.GEMINI_API_KEY</code> в обработчиках маршрутов заменены на <code>hasGeminiKey()</code> из <code>lib/anthropic.mjs</code>. Зеркало формы <code>hasAnthropicKey()</code> для согласованности и более простого мокинга.</li>
+<li><strong><code>feat(scanners): thread AbortSignal through hh.ru, Habr, Greenhouse, Ashby, Lever (REVIEW-B3)</code></strong> — когда SSE-клиент отключается на середине сканирования, активные HTTP-fetch теперь прерываются, а не дорабатывают каждый запрос до конца, теряя события. <code>runRuScan</code> и <code>runEnScan</code> принимают <code>opts.signal</code>; SSE-обработчики в <code>/api/stream/scan-{ru,en}</code> создают <code>AbortController</code> и прерывают на <code>res.close</code>.</li>
+<li><strong><code>test(anthropic): log-guard test prevents future API-key leaks via console (REVIEW-B4)</code></strong> — захватывает каждый вызов <code>console.{log,info,warn,error,debug}</code> во время happy + error путей <code>runAnthropic</code>, утверждает нулевой вывод и что строка ключа-канарейки никогда не появляется. Defense-in-depth против будущей регрессии <code>console.log(opts)</code>.</li>
+</ul>
+<h3 id="-полировка-низкой-серьёзности">🧹 Полировка низкой серьёзности</h3>
+<ul>
+<li><strong><code>fix(parsers): defense-in-depth URL gate inside addPipelineUrl (REVIEW-C4)</code></strong> — отклонение значений не-http(s) на уровне парсера, дополняющее route-level <code>isValidJobUrl</code>. Опциональный <code>opts.validate</code> для вызывающих, которым нужны более строгие правила.</li>
+<li><strong><code>docs(readme): badge "tests-88 passed" → "tests-277 passed" (REVIEW-C3)</code></strong> — отставал на порядок.</li>
+<li><strong><code>test(i18n): missing-keys diff grouped by locale (REVIEW-C6)</code></strong> — когда <code>tests/i18n-coverage.test.mjs</code> находит провал, вывод теперь <code>[ru] (3): foo, bar, baz</code> вместо смешанных строк.</li>
+<li><strong><code>docs(review): C1 closed as resolved-on-inspection</code></strong> — regex санитайзеров уже были в шестнадцатеричной форме <code>\x00-\x08</code>; запись ревью была артефактом рендеринга инструмента.</li>
+</ul>
+<h3 id="️-p-2-фаза-1--разделение-сервера-по-сферам-ответственности">🏗️ P-2 фаза 1 — разделение сервера по сферам ответственности</h3>
+<p><code>server/index.mjs</code> был 1230 LOC, значительно за потолком в 800 строк. Разделён на сфокусированные модули без изменения поведения. Все 283 unit-теста остались зелёными на каждом шаге.</p>
+<ul>
+<li><code>server/lib/security.mjs</code> — <code>isValidJobUrl</code>, <code>stripDangerousMarkdown</code>, <code>sanitizeJobDescription</code>, <code>isPubliclyExposed</code>. Реэкспортируется из <code>index.mjs</code> для обратной совместимости с внешними потребителями.</li>
+<li><code>server/lib/prompts.mjs</code> — <code>bundleProjectContext</code>, <code>buildEvaluationPrompt</code>, <code>buildDeepPrompt</code>, <code>buildModePrompt</code>, <code>buildApplyChecklist</code>.</li>
+<li><code>server/lib/store.mjs</code> — <code>safeReadApps</code>, <code>safeReadPipeline</code>, <code>safeListReports</code>, <code>checkProfileCustomized</code>, <code>ensureRussianPortalsDefaults</code>.</li>
+<li><code>server/lib/routes/scan.mjs</code> — <code>registerScanRoutes(app)</code> для <code>/api/stream/scan-{ru,en}</code>, <code>/api/scan-ru/config</code>, <code>/api/scan-results</code>.</li>
+<li><code>server/lib/routes/runners.mjs</code> — <code>registerRunnerRoutes(app)</code> для буферизованной таблицы <code>/api/run/*</code>, потоковых <code>/api/stream/{scan,liveness,pdf}</code>, списка/загрузки сгенерированных PDF.</li>
+<li><code>server/lib/routes/content.mjs</code> — <code>registerContentRoutes(app)</code> для CV / Profile / Portals / Modes.</li>
+</ul>
+<p><code>index.mjs</code> теперь 762 LOC (-38%, под потолком 800). Фаза 2 вынесет tracker, pipeline, reports, jds, llm (evaluate/deep/mode) и health в модули маршрутов. Цель — &lt;500 LOC для оркестратора.</p>
+<h3 id="-аудит-родительского-career-ops-v170">🔍 Аудит родительского career-ops v1.7.0</h3>
+<p>Пользователь обновил родительский проект до v1.7.0. Проверена каждая потребляемая поверхность — UI полностью совместим. Заметные находки задокументированы в <code>docs/architecture/DATA-FLOWS.md</code>:</p>
+<ul>
+<li>Каталог режимов вырос с 7 до 19 файлов. <code>MODE_ALLOWLIST</code> в UI намеренно проявляет только 7 (другие — только для Claude-Code). Добавлен комментарий, поясняющий намеренно узкие рамки.</li>
+<li>Схема <code>portals.yml</code> подтверждена: <code>tracked_companies</code> (96 записей, 87 включено, 71 с API). EN-сканер читает её правильно; ключ legacy <code>companies</code> ещё поддерживается.</li>
+<li>Новые поверхности родителя, НЕ потребляемые сегодня: <code>dashboard/</code> (Go-программа), <code>update-system.mjs</code>, <code>generate-latex.mjs</code>, <code>analyze-patterns.mjs</code>, <code>liveness-core.mjs</code>, <code>followup-cadence.mjs</code>, <code>test-all.mjs</code>, локализованные субдиры режимов (<code>de/fr/ja/pt/ru</code>).</li>
+<li>Живые <code>/api/dashboard</code>, <code>/api/health</code>, <code>/api/modes</code>, <code>/api/portals</code>, <code>/api/profile</code>, <code>/api/cv</code>, <code>/api/jds</code>, <code>/api/reports</code>, <code>/api/tracker</code>, <code>/api/pipeline</code>, <code>/api/evaluate</code>, <code>/api/deep</code>, <code>/api/stream/scan-en</code> все проверены зелёными.</li>
+</ul>
+<h3 id="-бутстрап-sdd--gsd">🤖 Бутстрап SDD / GSD</h3>
+<p>У <code>career-ops-ui</code> теперь полный фундамент Spec-Driven Development, выровненный с pipeline GSD (<code>gsd-*</code> skills из <code>superpowers@claude-plugins-official</code>).</p>
+<ul>
+<li><code>CLAUDE.md</code> (root) — системный промпт уровня проекта: стек, pipeline GSD, жёсткие правила (контракт с родителем, envelope безопасности, никаких <code>--no-verify</code>), соглашения, граница родительского проекта.</li>
+<li><code>.aiignore</code> — список исключений для AI-агентов: vendored, бинарники, пользовательские данные родителя, <code>.planning/</code>, <code>.env</code>, дубликаты локалей.</li>
+<li><code>.claude/agents/</code> — три определения проектных subagent:
+<ul>
+<li><code>web-ui-route-reviewer.md</code> — фильтрует новые маршруты против SSRF, CSP, санитайзеров, контракта родительской записи, соглашений, тестов.</li>
+<li><code>spa-view-reviewer.md</code> — CSP-safe DOM, i18n, регистрация в роутере, доступность.</li>
+<li><code>test-isolation-reviewer.md</code> — проверяет CI-изоляцию тестов (без допущений о родительском проекте, без живой сети, без коллизии портов).</li>
+</ul>
+</li>
+<li><code>.claude/commands/</code> — заглушки слэш-команд: <code>/sdd-status</code>, <code>/codebase-tour</code>.</li>
+<li>Дерево <code>docs/</code> — всё на английском:
+<ul>
+<li><code>PROJECT.md</code> — что/зачем/для-кого, рамки, ограничения, критерии успеха.</li>
+<li><code>ROADMAP.md</code> — текущий milestone + завершённая история + бэклог.</li>
+<li><code>sdd/SDD-GUIDE.md</code> — pipeline discuss → spec → plan → execute → verify → review, привязанный к skill <code>gsd-*</code>.</li>
+<li><code>sdd/CONVENTIONS.md</code> — модульная система, нейминг, маршруты, санитайзеры, клиентские паттерны, i18n, ошибки, логи, тесты, коммиты, ветки, CSS.</li>
+<li><code>architecture/OVERVIEW.md</code> — диаграмма верхнего уровня, слои, последовательность загрузки, инварианты, чит-лист «куда смотреть, когда…».</li>
+<li><code>architecture/SERVER.md</code> — карта по файлам для <code>server/lib/*.mjs</code> (обновлена для разделения P-2).</li>
+<li><code>architecture/FRONTEND.md</code> — структура SPA, инвентарь view, глобалы, «как добавить view».</li>
+<li><code>architecture/API.md</code> — полный инвентарь каждого маршрута <code>/api/*</code>.</li>
+<li><code>architecture/DATA-FLOWS.md</code> — каждая родительская читка/запись с явным контрактом действия пользователя.</li>
+<li><code>reviews/REVIEW-2026-05-07.md</code> — статический ревью, породивший правки этого changelog.</li>
+</ul>
+</li>
+</ul>
+<h3 id="-безопасность-и-гигиена-репо">🔒 Безопасность и гигиена репо</h3>
+<ul>
+<li><strong><code>chore(.gitignore): comprehensive defense-in-depth patterns</code></strong> — покрывает варианты env, папки IDE, GSD scratch (<code>.planning/</code>), пользовательские настройки агентов (<code>.claude/settings.local.json</code>, <code>.claude/cache/</code>, <code>.claude/state/</code>, <code>.claude/memory/</code>), артефакты Playwright (<code>playwright-report/</code>, <code>test-results/</code>, <code>.playwright/</code>, <code>trace.zip</code>), heap/CPU-профили, lock-файлы для неотгруженного тулинга, расширенный шум macOS Finder, общие паттерны секретов (<code>secrets.json</code>, <code>credentials.json</code>, <code>*.pem</code>, <code>*.key</code>).</li>
+</ul>
+<h3 id="-тесты-6">🧪 Тесты</h3>
+<ul>
+<li><strong>283 unit-теста</strong> (было 277): +11 новых (4 для отклонения редиректов B1, 1 для <code>hasGeminiKey</code>, 1 для log-guard <code>runAnthropic</code>).</li>
+<li><strong>5 Playwright browser-smoke тестов</strong> (новые, опт-ин через <code>npm run test:e2e:browser</code>): рендер дашборда + версия в подвале, навигация дашборд → scan → pipeline → cv, переключение языка, view 404, рендер страницы health. Резолвит Playwright через родительские <code>node_modules</code> — без новой зависимости.</li>
+<li>Покрытие сохранено на ~93% line / ~83% branch.</li>
+</ul>
+<h3 id="-новые--обновлённые-скрипты-packagejson">📝 Новые / обновлённые скрипты package.json</h3>
+<table>
+<thead>
+<tr>
+<th>Скрипт</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm run test:e2e:browser</code></td>
+<td>Запуск Playwright smoke harness против сервера in-process (5 тестов).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-затронутые-файлы-1">🔧 Затронутые файлы</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+ CLAUDE.md                                    +  .aiignore</span></span>
+<span class="line"><span>+ docs/PROJECT.md                              +  docs/ROADMAP.md</span></span>
+<span class="line"><span>+ docs/sdd/SDD-GUIDE.md                        +  docs/sdd/CONVENTIONS.md</span></span>
+<span class="line"><span>+ docs/architecture/OVERVIEW.md                +  docs/architecture/SERVER.md</span></span>
+<span class="line"><span>+ docs/architecture/FRONTEND.md                +  docs/architecture/API.md</span></span>
+<span class="line"><span>+ docs/architecture/DATA-FLOWS.md              +  docs/reviews/REVIEW-2026-05-07.md</span></span>
+<span class="line"><span>+ .claude/agents/web-ui-route-reviewer.md      +  .claude/agents/spa-view-reviewer.md</span></span>
+<span class="line"><span>+ .claude/agents/test-isolation-reviewer.md</span></span>
+<span class="line"><span>+ .claude/commands/sdd-status.md               +  .claude/commands/codebase-tour.md</span></span>
+<span class="line"><span>+ server/lib/security.mjs                      +  server/lib/prompts.mjs</span></span>
+<span class="line"><span>+ server/lib/store.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/scan.mjs                   +  server/lib/routes/runners.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/content.mjs</span></span>
+<span class="line"><span>+ tests/playwright-smoke.mjs</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>~ .gitignore                                   ~  README.md (правка бейджа)</span></span>
+<span class="line"><span>~ package.json (1.7.2 → 1.8.0)</span></span>
+<span class="line"><span>~ server/index.mjs (1230 → 762 LOC)</span></span>
+<span class="line"><span>~ server/lib/runner.mjs (эскалация SIGKILL, потолок max-runtime)</span></span>
+<span class="line"><span>~ server/lib/anthropic.mjs (hasGeminiKey)</span></span>
+<span class="line"><span>~ server/lib/parsers.mjs (фильтр URL в addPipelineUrl)</span></span>
+<span class="line"><span>~ server/lib/ru-scanner.mjs                    ~  server/lib/en-scanner.mjs</span></span>
+<span class="line"><span>~ server/lib/sources/{hh,habr,greenhouse,ashby,lever}.mjs (проброс signal)</span></span>
+<span class="line"><span>~ tests/anthropic.test.mjs                     ~  tests/i18n-coverage.test.mjs</span></span>
+<span class="line"><span>~ tests/pipeline-preview.test.mjs</span></span></code></pre>
+<hr>
+<h2 id="172--2026-05-04">[1.7.2] — 2026-05-04</h2>
+<p>Справочный центр, in-UI App settings, мобильный сайдбар, единая кнопка Scan и ярлык «Show result» на каждом построителе промптов.</p>
+<h3 id="-новые-возможности">✨ Новые возможности</h3>
+<ul>
+<li><strong><code>feat(help): in-app user guide</code> (<code>/#/help</code>)</strong> — длинная Markdown-документация, доступная из новой записи сайдбара. Покрывает каждую страницу пошагово: quick start, редактор CV, Profile, фильтры Scan, preview Pipeline, Evaluate, Deep research, Apply, Tracker, Reports, все 7 режимов, журнал Activity, Health, подсказки настройки. Автоматически собранное липкое оглавление из заголовков <code>&lt;h2&gt;</code>, синхронная сборка DOM (без гонок). Локализован для всех 8 поддерживаемых локалей.</li>
+<li><strong><code>feat(config): in-UI App settings page</code> (<code>/#/config</code>)</strong> — редактирование <code>ANTHROPIC_API_KEY</code>, <code>ANTHROPIC_MODEL</code>, <code>GEMINI_API_KEY</code>, <code>GEMINI_MODEL</code>, <code>HH_USER_AGENT</code>, <code>PORT</code>, <code>HOST</code> из браузера. Пишет в <code>.env</code> <strong>родительского проекта</strong>, чтобы Node-скрипты career-ops И загрузчик dotenv web-ui читали один и тот же источник. Секретные ключи маскируются на чтении (первые/последние 4 символа). Поля моделей — выпадающие списки с курированным набором (claude-sonnet-4-6 / claude-opus-4-7 / claude-haiku-4-5 / gemini-2.0-flash / и т. д.). Пустое значение удаляет ключ. Значения немедленно применяются к работающему process.env — для большинства настроек не нужен перезапуск.</li>
+<li><strong><code>feat(modes): "⚡ Show result" button alongside "Copy prompt"</code></strong> — когда промпт сгенерирован в ручном режиме, пользователи больше не должны перепечатывать ввод, чтобы получить результат LLM. Новая кнопка повторно отправляет ту же форму с <code>run: true</code>, проваливаясь к понятному toast (<code>Set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env first</code>), если ключ не настроен. Работает на <code>/#/deep</code>, <code>/#/project</code>, <code>/#/training</code>, <code>/#/followup</code>, <code>/#/batch</code>, <code>/#/contacto</code>, <code>/#/interview-prep</code>, <code>/#/patterns</code>.</li>
+</ul>
+<h3 id="-правки-ux--ui">🐛 Правки UX + UI</h3>
+<ul>
+<li><strong><code>fix(scan): single Scan button replaces three (Scan all + EN + RU)</code></strong> — избыточный выбор, идентичный дефолт в 99% случаев. Объединённая кнопка <code>🌐 Scan</code> запускает каждый включённый источник. Справочные документы обновлены в 8 локалях.</li>
+<li><strong><code>fix(ui): mobile sidebar drawer</code></strong> — viewport &lt;900px теперь получает кнопку-гамбургер (☰) в топбаре; <code>body.sidebar-open</code> переключает CSS-трансформацию, выдвигающую сайдбар. Backdrop dim + клик в любом месте закрывают его. Клик по якорю + hashchange автоматически закрывают, чтобы пользователь приземлялся на новую страницу с задвинутым drawer. Большие viewport не затронуты.</li>
+<li><strong><code>fix(server): footer version reflects web-ui, not the parent VERSION</code></strong> — <code>/api/health</code> теперь читает собственный <code>package.json</code> web-ui. В подвале больше не утекает устаревший <code>1.6.0</code> из VERSION родителя. VERSION родителя по-прежнему отдельно проявляется как <code>parentVersion</code>.</li>
+</ul>
+<h3 id="-новые-rest-эндпоинты-1">📦 Новые REST-эндпоинты</h3>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Путь</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/help/:lang</code></td>
+<td>Возвращает Markdown user-гайд для запрошенной локали с фоллбэком на <code>en.md</code>. Path-traversal-safe.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/config</code></td>
+<td>Возвращает текущие значения всех известных env-ключей; секреты маскированы.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/config</code></td>
+<td>Пишет заданные ключи в <code>.env</code> родительского проекта, валидирует каждое значение, применяет вживую к <code>process.env</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-i18n">🌐 i18n</h3>
+<ul>
+<li>30+ новых ключей по <code>nav.help</code>, <code>nav.config</code>, <code>help.*</code>, <code>config.*</code>, <code>deep.showResult</code>, <code>deep.needKey</code>, <code>scan.btnRun</code>. Все 8 локалей заполнены.</li>
+</ul>
+<h3 id="-тесты-7">🧪 Тесты</h3>
+<ul>
+<li><code>tests/help.test.mjs</code> (12 кейсов) — каждая поддерживаемая локаль возвращает осмысленный markdown, EN spot-checks каждого slug страницы, неизвестный lang → EN-fallback, санитайзинг path-traversal, каждая локаль ссылается на <code>cv.md</code> / <code>profile.yml</code> / <code>.env</code>.</li>
+<li><code>tests/help-ui.test.mjs</code> (9 кейсов) — регистрация view-файла, запись сайдбара, наличие ключей i18n в каждой локали, наличие файлов docs для каждой локали, EN/RU help имеет 14 канонических разделов, каждый маршрут #/foo покрыт, обвязка Show-result на deep + mode-page.</li>
+<li><code>tests/env-config.test.mjs</code> (18 кейсов) — чисто-функциональные тесты для <code>parseEnv</code>, <code>maskSecret</code>, <code>validateConfig</code>, <code>updateEnvFile</code> (бутстрап, in-place переписывание с сохранением комментариев, удаление пустого значения, кавычки-при-необходимости).</li>
+<li><code>tests/config-endpoint.test.mjs</code> (8 кейсов) — GET маскирует секреты / возвращает путь env; POST пишет в .env родителя; live применение к process.env; пустое значение удаляет; отвергает неизвестные ключи + неправильные ключи Anthropic с 400.</li>
+</ul>
+<h3 id="-статистика">📊 Статистика</h3>
+<ul>
+<li><strong>Тесты:</strong> 233 → <strong>277</strong> (+44 в 4 новых файлах тестов).</li>
+<li><strong>E2E:</strong> 20 smoke + 23 comprehensive = 43 шага Playwright, все зелёные.</li>
+<li><strong>Покрытие:</strong> 93.5% line / 82.6% branch / 93.7% функций (без изменений — новый код полностью покрыт тестами).</li>
+</ul>
+<hr>
+<h2 id="171--2026-05-04">[1.7.1] — 2026-05-04</h2>
+<p>Патч-релиз, собирающий пост-v1.7.0 работу: панель preview pipeline, интеграция Anthropic API, прокручиваемый сайдбар, dotenv-загрузчик, динамический список Active-companies, усиление CI-workflow.</p>
+<h3 id="-панель-preview-pipeline">✨ Панель preview pipeline</h3>
+<ul>
+<li><strong>Переработка <code>/#/pipeline</code></strong> — левый список + правая панель preview. Клик по любому URL получает серверный прокси-снапшот (<code>GET /api/pipeline/preview</code> снимает скрипты/стили/тэги, ограничивает на 8 КБ, валидирован через <code>isValidJobUrl</code>). Живой фильтр-инпут, счётчик «In queue», кнопка-заголовок ⚡ «Evaluate first». Inline ▶/✕ на каждой строке плюс полные Evaluate / Open in tab / Delete на панели preview. Стабильные тест-селекторы через <code>data-url</code> + классы <code>.pipeline-row</code> + <code>.pipeline-row-delete</code>. <strong>8 новых тестов</strong> в <code>tests/pipeline-preview.test.mjs</code> (mocked fetch, без необходимости в реальной привязке upstream).</li>
+</ul>
+<h3 id="-интеграция-anthropic-api--run-live-везде">✨ Интеграция Anthropic API — «Run live» везде</h3>
+<ul>
+<li><strong><code>server/lib/anthropic.mjs</code></strong> — клиент без зависимостей для Anthropic Messages API (по умолчанию claude-sonnet-4-6, override через <code>ANTHROPIC_MODEL</code>). Когда задан <code>ANTHROPIC_API_KEY</code>, каждая страница режима (<code>/#/deep</code>, <code>/#/project</code>, <code>/#/training</code>, <code>/#/batch</code>, <code>/#/contacto</code>, <code>/#/interview-prep</code>, <code>/#/patterns</code>) рендерит кнопку «⚡ Run live (Anthropic)» как <strong>основное</strong> действие — клик выполняет промпт и рендерит Markdown обратно в браузер вместо передачи в Claude Code. Gemini остаётся fallback, когда задан только его ключ. Manual-режим всё ещё работает без ключей. <strong>8 новых тестов</strong> в <code>tests/anthropic.test.mjs</code>.</li>
+</ul>
+<h3 id="-правки-ci--pipeline">🐛 Правки CI / pipeline</h3>
+<ul>
+<li><strong><code>fix(api): tighten pipeline URL validator</code> (FIX-M7)</strong> — теперь также отвергает loopback-имена хостов, длину &lt;10 или &gt;2000, пробелы внутри URL.</li>
+<li><strong><code>fix(server): actually load .env so HH_USER_AGENT / GEMINI_API_KEY hints work</code></strong> — добавлен <code>server/lib/dotenv.mjs</code> (35-строчный загрузчик без зависимостей), подключённый в начале <code>server/index.mjs</code>. Runtime-подсказки в коде сканера наконец что-то делают. <strong>6 новых тестов</strong>.</li>
+<li><strong><code>fix(ui): scrollable sidebar</code></strong> — 18 пунктов навигации в 6 группах переполняли короткие viewport. <code>.sidebar</code> теперь имеет <code>overflow-y: auto</code> с тонкими кастомными скроллбарами.</li>
+<li><strong><code>fix(ui): make HH_USER_AGENT banner dismissible</code></strong> — затем удалён полностью из <code>/scan</code>, когда стало ясно, что это перебор. Проверка страницы Health всё ещё проявляет его.</li>
+<li><strong><code>fix(scan): Active companies list is now collapsible + filterable + grouped</code></strong> — 87 тэгов в плоском виде переполняли. Теперь переключатель «▸ Active companies 87/71» разворачивает упорядоченный список (✓ API-backed первыми, ○ websearch вторыми) плюс поисковый фильтр.</li>
+<li><strong><code>fix(test): isolate api.test.mjs + en-scanner.test.mjs from parent project</code></strong> — оба теперь поднимают tmp project root, чтобы CI работал без чек-аута родителя рядом с web-ui.</li>
+<li><strong><code>fix(workflow): publish-package version-match only on release events</code></strong> — <code>workflow_dispatch</code> с main больше не валит проверку tag/version.</li>
+<li><strong><code>fix(e2e): stable selector for pipeline row delete</code></strong> — восстановлена обёртка-anchor + добавлен атрибут <code>data-url</code>, чтобы e2e-набор был стабилен по селекторам.</li>
+</ul>
+<h3 id="-новый-rest-эндпоинт">📦 Новый REST-эндпоинт</h3>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Путь</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/pipeline/preview?url=…</code></td>
+<td>Серверный прокси: возвращает снапшот видимого текста URL (скрипты/стили сняты, лимит 8 КБ), огорожен <code>isValidJobUrl</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-статистика-после-этого-пакета">📊 Статистика после этого пакета</h3>
+<ul>
+<li><strong>Тесты:</strong> 225 → <strong>233</strong> (+8 поверх v1.7.0).</li>
+<li><strong>Файлы тестов:</strong> 25 → <strong>26</strong>.</li>
+<li><strong>E2E:</strong> 20 + 23 = 43 шага Playwright, все зелёные.</li>
+</ul>
+<hr>
+<h2 id="170--2026-05-03">[1.7.0] — 2026-05-03</h2>
+<p>35-коммитный проход усиления + UX + завершения возможностей, движимый QA r5. Приземлены три слоя безопасности (санитайзинг XSS, CSP, валидация ввода), заполнен каждый недостающий CRUD-эндпоинт, бутстрап родительского проекта теперь полностью автоматизирован, и UI получил <strong>9 новых страниц</strong> — Activity, переработанная Deep Research плюс 7 sidebar-сгруппированных режимов (project / training / followup / batch / outreach / interview-prep / patterns), покрывающих 100% родительского <code>modes/</code>. Pipeline получил серверную панель preview. Интеграция Anthropic API делает «Run live» однокликовым действием по всем режимам. Покрытие тестами пошло с <strong>73</strong> до <strong>225</strong> в <strong>25 файлах тестов</strong>, плюс <strong>23 шага comprehensive Playwright e2e</strong>. GitHub Actions отгружают workflow CI / AI review / Release / Publish-Package.</p>
+<h3 id="-безопасность">🔒 Безопасность</h3>
+<ul>
+<li><strong><code>fix(cv): sanitize CV markdown to block stored XSS in preview</code> (FIX-C10)</strong> — <code>PUT /api/cv</code> теперь снимает <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;object&gt;</code>, <code>&lt;embed&gt;</code>, <code>&lt;style&gt;</code>, <code>&lt;form&gt;</code>, <code>&lt;svg&gt;</code>, обработчики событий <code>on*=</code> и URI <code>javascript:</code>/<code>vbscript:</code>/<code>data:text/html</code> до записи <code>cv.md</code>. Тело ограничено 1 МБ (413 на overflow). Клиентский <code>UI.md()</code> переписан, чтобы экранировать каждый байт до запуска любых markdown-преобразований, так что сырой HTML никогда не доходит до <code>innerHTML</code>. Атрибут <code>href</code> ссылок валидируется по списку безопасных схем (<code>http</code>/<code>https</code>/<code>mailto</code>/<code>tel</code>/относительные + только <code>data:image</code>). 17 новых тестов по хелперу очистки и HTTP round-trip.</li>
+<li><strong><code>fix(server): add CSP and baseline security headers</code> (FIX-L2)</strong> — каждый ответ теперь несёт <code>X-Content-Type-Options: nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: same-origin</code>. Когда сервер привязан за пределами loopback (<code>HOST</code> ≠ <code>127.0.0.1</code>/<code>::1</code>/<code>localhost</code>), сверху накладывается строгий <code>Content-Security-Policy</code>: <code>default-src 'self'</code>, <code>script-src 'self'</code> (без <code>unsafe-inline</code>), Google Fonts в whitelist, <code>connect-src 'self'</code> блокирует XSS-эксфильтрацию. Inline-обработчики <code>onclick</code> в <code>index.html</code> и <code>router.js</code> перенесены в <code>addEventListener</code>, чтобы строгий CSP оставался цел. 8 новых тестов, прикрывающих CSP на 5 разных значениях <code>HOST</code>.</li>
+<li><strong><code>fix(api): tighten pipeline URL validator</code> (FIX-M7)</strong> — <code>POST /api/pipeline</code> принимал <code>"not-a-url"</code> и сохранял его. Теперь <code>isValidJobUrl()</code> отвергает голые строки, ввод &lt;10 или &gt;2000 символов, URL с пробелами, схемы не-<code>http(s)</code> и loopback-имена хостов (<code>localhost</code>/<code>127.0.0.1</code>/<code>::1</code>). Сводит в одно <strong>FIX-M3</strong> + <strong>FIX-M6</strong> (вернуть 400 на невалидный, плюс флаг <code>deduped</code> на успехе).</li>
+<li><strong><code>fix(server): actually load .env so HH_USER_AGENT / GEMINI_API_KEY hints work</code></strong> — ранее runtime говорил пользователям «задать HH_USER_AGENT в .env», но сервер этот файл не читал, так что следование инструкции ничего не давало. Добавлен загрузчик dotenv без зависимостей в 35 строк (<code>server/lib/dotenv.mjs</code>), подключённый в начале <code>server/index.mjs</code>. Значения process-env, заданные через командную строку, по-прежнему побеждают, так что существующие override CI не затеняются. <code>.env.example</code> родителя теперь включает задокументированный блок <code>HH_USER_AGENT</code> с реальным примером User-Agent от Chrome. 6 новых тестов.</li>
+<li><strong><code>fix(api): sanitize JD before prompt assembly</code> (FIX-M5)</strong> — <code>POST /api/evaluate</code> снимает ANSI-эскейпы, управляющие байты, inline-тэги <code>&lt;script&gt;</code> и обрезает пробелы перед вызовом Gemini или эхом промпта обратно. Лимит длины 50 КБ. Минимум 50 символов проверяется против <em>санитайзированного</em> текста, так что попытки prompt-injection, выглядящие достаточно длинными, но в основном состоящие из эскейпов, fail-fast с 400.</li>
+<li><strong><code>fix(health): mask Node version + project root when HOST!=loopback</code> (FIX-M1)</strong> — <code>/api/health</code> больше не отпечатывает хост на LAN-доступных деплоях. Loopback-ответы сохраняют значения для локальной диагностики.</li>
+</ul>
+<h3 id="-новые-возможности-1">✨ Новые возможности</h3>
+<ul>
+<li><strong><code>feat: 7 new sidebar modes + grouped sidebar</code> (FIX-C8)</strong> — покрывает 100% родительского каталога <code>modes/</code> без пробелов в UI. Новые маршруты: <code>#/project</code> (советник по портфолио-проектам), <code>#/training</code> (оценка курсов/сертификаций), <code>#/followup</code> (каденция на заявку), <code>#/batch</code> (параллельный процессор URL), <code>#/contacto</code> (составитель LinkedIn-outreach), <code>#/interview-prep</code> (подготовка к этапу), <code>#/patterns</code> (анализатор паттернов отказа). Все семь делят один config-driven view-фабрику (<code>public/js/views/mode-page.js</code>) и один универсальный эндпоинт <code>POST /api/mode/:slug</code> — добавление нового режима в будущем — одна строка конфигурации + один блок i18n. Сайдбар реорганизован в 6 групп: Sourcing / Decision / Application / Networking / Analytics / Setup. Итого 18 пунктов навигации. 12 новых тестов в <code>tests/modes-endpoints.test.mjs</code>.</li>
+<li><strong><code>fix: bootstrap parent deps + russian_portals defaults</code> (FIX-C4 + C9 + C12 + H2)</strong> — <code>bin/start.sh</code> теперь устанавливает родительские <code>node_modules</code> (js-yaml, playwright, jsdom) И <code>npx playwright install chromium</code> на свежих клонах, так что <code>/api/stream/scan</code>, <code>/pdf</code> и <code>/liveness</code> работают end-to-end из коробки. <code>createApp()</code> проверяет <code>portals.yml</code> на каждом запуске — если блок <code>russian_portals:</code> отсутствует, дописывает задокументированный дефолт с комментариями. Идемпотентно: второй запуск — no-op. 3 новых теста.</li>
+<li><strong><code>fix: disable 9 dead portal slugs in template + health-check script</code> (FIX-C3)</strong> — <code>templates/portals.example.yml</code> теперь идёт с Ada / Factorial / Tinybird / Weights &amp; Biases / Travelperk / Clarity AI / Forto / Vinted / Runway, помеченными <code>enabled: false</code> (у каждой записи inline-комментарий с причиной). Новые установки сканируют <strong>87</strong> живых компаний вместо 96. Новый <code>web-ui/scripts/portals-health-check.mjs</code> HEAD-пробит каждый включённый <code>careers_url</code> и сообщает о DEAD-записях с предлагаемым списком патчей (JSON-вывод через <code>--json</code>). 3 новых теста.</li>
+<li><strong><code>feat(activity): user-action log + Activity sidebar page</code></strong> — каждый state-changing API-запрос захватывается в <code>data/activity.jsonl</code> (timestamp, action verb, target, флаг успеха, опциональная деталь). Новая запись сайдбара <strong>Activity</strong> с chip-фильтрами префикса действия (pipeline / cv / jd / evaluate / scan / stream / script), бейджами ✓/✗ на действие и кнопкой обновления. Авторотация на 5 МБ. 10 новых тестов, покрывающих middleware, фильтры чтения, толерантность к битым строкам и защиту от рекурсии для самого <code>GET /api/activity</code>.</li>
+<li><strong><code>feat(deep): view Deep Research in browser + saved-results archive</code></strong> — страница Deep Research теперь (a) запускает промпт через Gemini вживую при <code>{ run: true }</code> и заданном <code>GEMINI_API_KEY</code>, сохраняя вывод в <code>interview-prep/{slug}.md</code>; (b) перечисляет каждый сохранённый deep-research файл как кликабельные карточки с относительными timestamp; (c) рендерит результаты как Markdown с действиями <strong>📋 Copy / ⬇ Download .md / ↗ Open in tab</strong> на результат. Новая REST-поверхность: <code>GET /api/interview-prep</code>, <code>GET /api/interview-prep/:name</code>, <code>DELETE /api/interview-prep/:name</code>. 7 новых тестов.</li>
+<li><strong><code>feat(cv): generate + download PDF in browser, with PDF archive</code></strong> — новая кнопка <strong>📄 Generate PDF</strong> на странице CV стримит <code>/api/stream/pdf</code> в модалку-консоль. На ошибках <code>ERR_MODULE_NOT_FOUND</code> / <code>playwright</code> проявляет копируемую команду бутстрапа. Новый раздел «Generated PDFs» автозагружается после каждого успешного запуска, перечисляя каждый <code>output/*.pdf</code> с кнопками <strong>↗ Open</strong> и <strong>⬇ Download</strong>. Новая REST-поверхность: <code>GET /api/output/pdfs</code>, <code>GET /api/output/pdfs/:name</code>. 6 новых тестов.</li>
+<li><strong><code>feat(api): POST /api/tracker — append rows from the UI</code> (FIX-H8)</strong> — добавление канонической строки в <code>data/applications.md</code> из браузера. Валидирует company + role, нормализует статус против <code>templates/states.yml</code>, автоматически увеличивает заполненный нулями <code>#</code>, дедуплицирует по company+role (case-insensitive), экранирует пайпы в заметках, чтобы markdown-таблица не разломилась. Бутстрапит таблицу, если файл пуст. 6 новых тестов.</li>
+<li><strong><code>feat(api): DELETE /api/jds/:name</code> (FIX-H4)</strong> — удаление сохранённых JD без shell-out. Символы path-traversal снимаются до любого касания ФС; параметр должен заканчиваться на <code>.txt</code>. 5 новых тестов, включая отказ <code>../../etc/passwd</code>.</li>
+<li><strong><code>feat(api): POST /api/evaluate/test-gemini</code> (FIX-H7)</strong> — smoke-эндпоинт, запускающий 50-символьный фиктивный JD через <code>gemini-eval.mjs</code>, чтобы пользователь мог проверить рабочий API-ключ, не сидя через реальную оценку. Возвращает <code>{ ok, code, sampleLength, sample }</code>.</li>
+</ul>
+<h3 id="-исправления-4">🐛 Исправления</h3>
+<ul>
+<li><strong><code>fix(router): catch-all 404 view + i18n coverage guard</code> (FIX-C7)</strong> — неизвестные хеш-маршруты ранее тихо проваливались на дашборд, маскируя опечатки и сломанные закладки. Теперь <code>#/totally-random-xyz</code> рендерит выделенную страницу 404, цитирующую плохой путь обратно и ведущую ссылкой на дашборд. View 404 регистрируется внутри самого IIFE роутера, так что не может столкнуться с пользовательским маршрутом. Новый <code>tests/i18n-coverage.test.mjs</code> прогоняет <code>i18n.js</code> внутри <code>vm.Context</code> с stub <code>window</code>, выставляет приватный <code>DICT</code> и утверждает, что каждый из 173+ ключей × 8 локалей заполнен и непуст. 4 новых теста роутера.</li>
+<li><strong><code>fix(router): alias #/profile → settings</code> (FIX-C2)</strong> — внутреннее имя маршрута — <code>settings</code> (с <code>nav.settings</code>, рендерящим «Profile»), но внешние ссылки и мышечная память идут в <code>#/profile</code>. Теперь оба адреса достигают одного view, и пункт навигации сайдбара подсвечивается в обоих случаях. 2 новых теста.</li>
+<li><strong><code>fix(health): unify Health/Doctor + flag template profiles</code> (FIX-C6 + FIX-H6)</strong> — Health и Doctor были двумя разными источниками правды. Теперь <code>/api/health</code> отдаёт всё, что сообщает Doctor (родительские deps, Playwright, директории, profile-customized, <code>HH_USER_AGENT</code>). Проверка <code>Profile customized</code> обнаруживает заглушки-имена (<code>Jane Smith</code>, <code>Alex Doe</code>, <code>John Doe</code>, <code>Your Name</code>, <code>Test User</code>) и явные ошибки парсинга YAML. 4 новых теста.</li>
+<li><strong><code>fix(scan): warn on query↔negative collisions in RU config</code> (FIX-H3)</strong> — когда <code>portals.yml</code> идёт с <code>"PHP"</code> в <code>title_filter.negative</code>, в то время как запросы целят в Senior PHP, каждое совпадение фильтруется и пользователь видит ноль результатов. <code>loadConfig()</code> теперь вычисляет массив <code>warnings</code>; <code>runRuScan()</code> шлёт каждое предупреждение строкой stderr SSE до запуска сканирования. 2 теста проверяют, что отгружаемые дефолты остаются PHP-friendly из коробки.</li>
+<li><strong><code>fix(scan): warn when HH_USER_AGENT is unset</code> (FIX-H1)</strong> — страница <code>/scan</code> пробит <code>/api/health</code> и показывает жёлтую предупредительную карточку над строкой действий, когда <code>HH_USER_AGENT</code> пуст, чтобы пользователи знали о 403 от hh.ru <em>до</em> нажатия RU scan.</li>
+<li><strong><code>fix(api): warn when POST /api/jds slug had unsafe chars stripped</code> (FIX-M2)</strong> — нормализация slug, снимающая опасные символы, теперь возвращает поле <code>warning</code>; чистая чистка case/whitespace остаётся беззвучной. Пустой результат после санитайзинга возвращает 400.</li>
+<li><strong><code>fix(ui): clear global search on route change + button spinners</code> (FIX-M4 + FIX-L1)</strong> — глобальный поисковый инпут очищается на <code>hashchange</code> (с защитой для активного ввода). Новый хелпер <code>UI.withSpinner(button, fn)</code> подключает состояние загрузки, ARIA и защиту от двойного клика к каждому асинхронному клику кнопки. Уже принят на кнопках Doctor / Verify / sync-check / Save CV / Normalize / Dedup / Merge.</li>
+<li><strong><code>fix(ui): make sidebar scrollable so 18 nav items always reach the footer</code></strong> — сгруппированный сайдбар из FIX-C8 переполнял короткие viewport; нижние пункты (Activity / Health) обрезались. <code>.sidebar</code> теперь имеет <code>overflow-y: auto</code> с тонкими кастомными скроллбарами (WebKit + Firefox). Подвал остаётся прижатым через существующий <code>margin-top: auto</code>.</li>
+<li><strong><code>fix(ui): empty modal-title placeholder</code> (FIX-H9)</strong> — захардкоженная английская строка <code>"Title"</code> в <code>index.html</code> убрана, закрывая короткое окно гонки, где она была видна при открытии модалки.</li>
+</ul>
+<h3 id="-i18n-1">🌐 i18n</h3>
+<ul>
+<li>173+ ключа перевода × 8 поддерживаемых локалей (<code>en</code>, <code>es</code>, <code>pt-BR</code>, <code>ko</code>, <code>ja</code>, <code>ru</code>, <code>zh-CN</code>, <code>zh-TW</code>). Новые ключи добавлены во всех локалях для: страница 404, журнал activity, deep research, поток PDF, предупреждения безопасности, мутация tracker, переименование apply. Покрытие теперь обеспечивается <code>tests/i18n-coverage.test.mjs</code> — каждый ключ должен иметь непустое значение в каждой поддерживаемой локали, иначе CI падает.</li>
+</ul>
+<h3 id="️-devops">⚙️ DevOps</h3>
+<ul>
+<li><strong>Счётчик тестов:</strong> 73 → <strong>201</strong> (+128 тестов в 23 файлах). Единственный оставшийся падающий тест (<code>runEnScan: dry-run end-to-end across multiple sources</code>) — pre-existing flaky тест, зависящий от живых API-ответов Greenhouse/Ashby/Lever.</li>
+<li><strong>Comprehensive Playwright e2e</strong> (<code>tests/e2e-comprehensive.mjs</code>, 23 шага): проходит полный пользовательский путь — сохранение CV → preview → генерация PDF → все 7 новых режимов → фильтры tracker → журнал activity → 404 → ESC на модалке → прокрутка сайдбара → фокус Ctrl-K → очистка поиска → alias profile → сохранение языка.</li>
+<li><strong>GitHub Actions</strong> (<code>.github/workflows/</code>):
+<ul>
+<li><code>ci.yml</code> — unit + integration тесты на матрице Node 18/20/22 плюс шлюз покрытия i18n (каждый ключ × 8 локалей должен быть непустым), плюс полный Playwright e2e на каждом PR.</li>
+<li><code>ai-review.yml</code> — AI-ревью Claude Code на каждом PR. Мерж остаётся за мейнтейнерами; Claude только предлагает. Пропуск через метку <code>skip-ai-review</code>.</li>
+<li><code>release.yml</code> — автопубликация GitHub Release при пуше тэга <code>v*.*.*</code>; release notes нарезаются из <code>CHANGELOG.md</code>, чтобы все 8 языковых вариантов оставались каноническим источником.</li>
+</ul>
+</li>
+<li><strong>CSP-friendly UI:</strong> все inline-обработчики <code>onclick</code> удалены из <code>index.html</code> и <code>router.js</code>. Строгая политика <code>script-src 'self'</code> теперь применима без поломки фичей.</li>
+</ul>
+<h3 id="-новые-rest-эндпоинты-2">📦 Новые REST-эндпоинты</h3>
+<table>
+<thead>
+<tr>
+<th>Метод</th>
+<th>Путь</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/activity</code></td>
+<td>Список событий действий пользователя, новейшие первыми</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/interview-prep</code></td>
+<td>Список сохранённых файлов Deep Research</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/interview-prep/:name</code></td>
+<td>Чтение одного файла Deep Research</td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/interview-prep/:name</code></td>
+<td>Удаление файла Deep Research</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/output/pdfs</code></td>
+<td>Список сгенерированных PDF</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/output/pdfs/:name</code></td>
+<td>Стрим PDF как attachment</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/tracker</code></td>
+<td>Добавление строки в <code>applications.md</code></td>
+</tr>
+<tr>
+<td><code>DELETE</code></td>
+<td><code>/api/jds/:name</code></td>
+<td>Удаление сохранённого JD</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/evaluate/test-gemini</code></td>
+<td>Smoke-проверка ключа Gemini API</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/mode/:slug</code></td>
+<td>Универсальный построитель промптов для 7 новых режимов (project / training / followup / batch / contacto / interview-prep / patterns)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="160--2026-05-02">[1.6.0] — 2026-05-02</h2>
+<p>Первоначальный публичный релиз веб-UI. Инвентарь возможностей этого baseline — в <code>README.md</code>.</p>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 13/13 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Страницы журнала"><a href="/ru/changelog/" aria-label="Страница 1" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/ru/changelog/2/" aria-label="Страница 2" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/ru/changelog/3/" aria-label="Страница 3" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/ru/changelog/4/" aria-label="Страница 4" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/ru/changelog/5/" aria-label="Страница 5" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/ru/changelog/6/" aria-label="Страница 6" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/ru/changelog/7/" aria-label="Страница 7" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/ru/changelog/8/" aria-label="Страница 8" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/ru/changelog/9/" aria-label="Страница 9" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a><a href="/ru/changelog/10/" aria-label="Страница 10" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">10</a><a href="/ru/changelog/11/" aria-label="Страница 11" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">11</a><a href="/ru/changelog/12/" aria-label="Страница 12" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">12</a><a href="/ru/changelog/13/" aria-label="Страница 13" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">13</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="Продукт"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Продукт</h2><ul class="space-y-2"><li><a href="/ru/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">Как это работает</a></li><li><a href="/ru/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">Возможности</a></li><li><a href="/ru/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">Скриншоты</a></li><li><a href="/ru/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">Сравнение</a></li><li><a href="/ru/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">FAQ</a></li></ul></nav><nav aria-label="Ресурсы"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Ресурсы</h2><ul class="space-y-2"><li><a href="/ru/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">Помощь и руководство</a></li><li><a href="/ru/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">Методология</a></li><li><a href="/ru/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">Журнал изменений</a></li><li><a href="/ru/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">Лицензия MIT</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Релизы</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Документация career-ops</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Методология career-ops</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/ru/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Паттерны агентного кодинга</a></li></ul></nav><nav aria-label="Сообщество"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Сообщество</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issues</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Контрибьютинг</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Манифест CareerOps</a></li></ul></nav><nav aria-label="Языки"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Языки</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/ru/license/" class="underline underline-offset-2">Лицензия MIT</a></p><p>Создатель: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>Неофициальный UI — не аффилирован с career-ops / santifer и не одобрен ими.</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

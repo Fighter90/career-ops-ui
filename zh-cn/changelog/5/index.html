@@ -1,0 +1,668 @@
+<!DOCTYPE html><html lang="zh-CN" dir="ltr" data-locale="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>更新日志 · career-ops-ui · 第 5 页</title><meta name="description" content="记录 career-ops-ui 的每一次发布：新功能、修复内容，以及与上游 career-ops 项目的对齐说明。"><link rel="canonical" href="https://cvstart.org/zh-cn/changelog/5/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="更新日志 · career-ops-ui · 第 5 页"><meta property="og:description" content="记录 career-ops-ui 的每一次发布：新功能、修复内容，以及与上游 career-ops 项目的对齐说明。"><meta property="og:url" content="https://cvstart.org/zh-cn/changelog/5/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="zh_CN"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="更新日志 · career-ops-ui · 第 5 页"><meta name="twitter:description" content="记录 career-ops-ui 的每一次发布：新功能、修复内容，以及与上游 career-ops 项目的对齐说明。"><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"更新日志 · career-ops-ui · 第 5 页","description":"记录 career-ops-ui 的每一次发布：新功能、修复内容，以及与上游 career-ops 项目的对齐说明。","inLanguage":"zh-CN","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">跳到正文</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="本页面还有{lang}版本" role="region" aria-label="切换语言"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">切换</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">关闭</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/zh-cn/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/zh-cn/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">工作原理</a><a href="/zh-cn/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">功能</a><a href="/zh-cn/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">截图</a><a href="/zh-cn/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">来源</a><a href="/zh-cn/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">对比</a><a href="/zh-cn/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">方法论</a><a href="/zh-cn/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">帮助</a><a href="/zh-cn/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">常见问题</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="切换语言"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇨🇳 简体中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="切换语言" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇨🇳 简体中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/zh-cn/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">开始使用</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/zh-cn/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">工作原理</a><a href="/zh-cn/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">功能</a><a href="/zh-cn/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">截图</a><a href="/zh-cn/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">来源</a><a href="/zh-cn/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">对比</a><a href="/zh-cn/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">方法论</a><a href="/zh-cn/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">帮助</a><a href="/zh-cn/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">常见问题</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="切换语言"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇨🇳 简体中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="切换语言" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇨🇳 简体中文</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/zh-cn/" class="hover:underline">首页</a><span class="mx-1.5 text-ink-faint">/</span><a href="/zh-cn/changelog/" class="hover:underline">更新日志</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">第 5 页</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">更新日志</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.zh-CN.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">按发布版本记录的每一项重要变更。同一份文件同时收录在代码仓库中，并被翻译为全部 18 种语言。</p><div class="prose-help"><h2 id="11430--2026-08-12">[1.143.0] — 2026-08-12</h2>
+<p><strong>更易理解（续）：核心工作流页面的 <code>?</code> 提示</strong> — 帮助 <code>?</code> 现在覆盖九个主要操作页面，支持所有语言。用户反馈的 UX 改进（无 parent-sync）。</p>
+<h3 id="新增">新增</h3>
+<ul>
+<li><strong>再为 9 个视图标题加上 <code>?</code> 帮助提示</strong> — <code>#/scan</code>, <code>#/evaluate</code>, <code>#/cv-studio</code>, <code>#/tracker</code>, <code>#/config</code>, <code>#/deep</code>, <code>#/batch</code>, <code>#/auto</code>, <code>#/apply</code> 均获得内联 <code>?</code>（通过 <code>HelpHint.title</code>），点击打开本地化的「这是什么 / 如何使用 / 会得到什么」弹出框 — 与 v1.139.0 相同的 CSP 安全组件。</li>
+<li>9 个新 i18n 键 × <strong>17 种语言</strong>（<code>help.hint.scan</code>/…/<code>apply</code>）；快照 1186 → 1195。</li>
+</ul>
+<h3 id="说明">说明</h3>
+<ul>
+<li>已在浏览器验证（0 控制台错误）。套件：<strong>2365</strong> 项测试（+1）。</li>
+</ul>
+<h2 id="11420--2026-08-12">[1.142.0] — 2026-08-12</h2>
+<p><strong>修正：不再出现「Unknown」职业原型</strong> — <code>#/orientation</code> 现在始终从八个命名的职业向量中排名，而不是偶尔回答「Unknown」并建议你在其上「加倍投入」。用户反馈的修正（无 parent-sync）。</p>
+<h3 id="修复">修复</h3>
+<ul>
+<li><strong><code>#/orientation</code> — AI 提示现在禁止集合之外的原型。</strong> 模型必须从恰好八个命名向量中排出前三，且<strong>绝不</strong>回答「Unknown」/「N/A」/「数据不足」或臆造标签。简历单薄时仍以较低置信度指出最接近的三个并说明缺少哪些证据，而非拒答。</li>
+</ul>
+<h3 id="说明-1">说明</h3>
+<ul>
+<li>仅服务端提示变更（<code>buildOrientationPrompt</code>）；无 i18n/架构变更。套件：<strong>2364</strong> 项测试（+1）。</li>
+</ul>
+<h2 id="11410--2026-08-12">[1.141.0] — 2026-08-12</h2>
+<p><strong>有洞察力的统计（续）：融资公司信息增强</strong> — <code>#/funded</code> 更具可视化：公司徽标、按融资额的图表，以及包含轮次 / 金额 / 发现评分 / 建议操作的卡片。用户反馈的 UX 改进（无 parent-sync）。</p>
+<h3 id="变更">变更</h3>
+<ul>
+<li><strong><code>#/funded</code> — 扁平表格 → 卡片网格。</strong> 每家近期融资的公司现在都是一张卡片，含<strong>徽标</strong>（由公司名推导，失败时用字母头像）、<strong>轮次</strong>+<strong>金额</strong>标签、上级项目的<strong>发现评分</strong>与<strong>建议操作</strong>，以及融资新闻链接与日期。</li>
+<li><strong>融资额可视化</strong> — 按已披露金额排名的头部公司横向条形图；“$120M”/“€1.5B” 等自由文本金额由新的 <code>parseAmount</code> 解析为量级。3 个新 i18n 键 × <strong>17 种语言</strong>。</li>
+</ul>
+<h3 id="说明-2">说明</h3>
+<ul>
+<li>仍为 <code>GET /api/company-funded</code> 之上的<strong>只读</strong>；简介与薪资范围不在融资信息源中。套件：<strong>2363</strong> 项测试（+2）。</li>
+</ul>
+<h2 id="11400--2026-08-12">[1.140.0] — 2026-08-12</h2>
+<p><strong>有洞察力的统计：更丰富的薪资数字</strong> — <code>#/stats</code> 的「我的管道」薪资细分现在显示<strong>平均值</strong>（不只是中位数）、<strong>每年 ⇄ 每月</strong>切换，以及按国家的<strong>最低 · 平均 · 中位数 · 最高</strong>表格。Phase 3 的第一部分。用户反馈的 UX 改进（无 parent-sync）。</p>
+<h3 id="新增-1">新增</h3>
+<ul>
+<li><strong>平均薪资</strong> — <code>RoleStats.salaryStats</code> 现在在 <code>minUsd</code>/<code>medianUsd</code>/<code>maxUsd</code> 之外返回 <code>avgUsd</code>。中位数抗离群值，平均值暴露偏斜，两者结合便读作一个分布。</li>
+<li>薪资部分的<strong>每年 ⇄ 每月切换</strong>与按国家的<strong>最低 · 平均 · 中位数 · 最高表格</strong>（联动货币与周期选择器）。8 个新 i18n 键 × <strong>17 种语言</strong>。</li>
+</ul>
+<h3 id="说明-3">说明</h3>
+<ul>
+<li>数字仍仅来自可解析薪资的岗位并归一化为 USD（仅供参考）。套件：<strong>2361</strong> 项测试（+1）。</li>
+</ul>
+<h2 id="11390--2026-08-12">[1.139.0] — 2026-08-12</h2>
+<p><strong>更易理解：<code>?</code> 帮助提示</strong> — 一个可复用且符合 CSP 的 <code>?</code> 按钮，点击后用您的语言说明「这是什么 / 如何运作 / 会得到什么」。用户反馈的 UX 改进（无 parent-sync）。</p>
+<h3 id="新增-2">新增</h3>
+<ul>
+<li><strong><code>?</code> 帮助提示弹出框</strong>（<code>window.HelpHint</code>）——标题旁的圆形 <code>?</code> 会打开一个轻量、随主题变化并在 RTL 下镜像的弹出框，通过 <code>UI.md()</code> 渲染本地化说明；具备可访问性（<code>role="tooltip"</code>、<code>aria-expanded</code>、按 Esc 或点击外部关闭、焦点回归）且符合 CSP。</li>
+<li>在 <strong><code>#/stats</code> 的 5 个标签页</strong>和 <strong>8 个 AI／分析视图标题</strong>（career-plan、定位、two-pager、人脉、模拟面试、记忆、funded、每周汇总）上新增 <code>?</code> —— 14 个新 i18n 键 × <strong>17 种语言</strong>。</li>
+</ul>
+<h3 id="说明-4">说明</h3>
+<ul>
+<li>所有视图原本就有一行副标题；<code>?</code> 在此基础上按需提供更深入的说明，也让空状态自解释。套件：<strong>2360</strong> 项测试（+4）。</li>
+</ul>
+<h2 id="11380--2026-08-12">[1.138.0] — 2026-08-12</h2>
+<p><strong>按界面语言生成</strong> — 所有 AI 生成现在都以你在界面中选择的语言回复，并含评审驱动的测试加固。用户反馈的 UX 改进（无 parent-sync）。</p>
+<h3 id="变更-1">变更</h3>
+<ul>
+<li><strong>AI 生成现在遵循界面语言。</strong> 当界面设为俄语、西班牙语、日语……时，生成文本会以<strong>该</strong>语言返回，而不再总是英语。输出语言指令已贯穿<strong>所有</strong>生成端点——职业规划、定位、市场报告、模拟面试、人脉计划、「向文档提问」、记忆便笺建议以及 two-pager 草稿。代码与标识符保持英文（如 two-pager 的 YAML 键），仅正文、标题与要点被本地化。</li>
+</ul>
+<h3 id="修复-1">修复</h3>
+<ul>
+<li><strong>CSS 颜色角色守卫</strong>（<code>tests/css-role-tokens.test.mjs</code>）——一个静态金丝雀，断言 v1.137.0 暗色模式别名令牌绝不反转角色：文本角色令牌（<code>--fg</code>/<code>--danger</code>/<code>--ok</code>/…）绝不用作 <code>background</code>，表面角色令牌（<code>--card</code>/<code>--panel</code>/<code>--line</code>/…）绝不用作文本 <code>color</code>，覆盖全部 CSS 与 SPA 内联样式。</li>
+<li><strong><code>UI.md()</code> XSS 加载器自检</strong> ——从 <code>api.js</code> 加载 <code>md()</code> 的测试现在在提取后立即用 <code>md('&lt;script&gt;…')</code> 探测，若转义缺失即抛错，使未来的错误切片<strong>响亮地</strong>失败，而不是让安全套件在被截断的函数上变绿。</li>
+<li><strong><code>#/career-plan</code> 滚动守卫</strong> ——生成后的 <code>scrollIntoView</code> 仅在预览仍连接到文档时执行。</li>
+</ul>
+<h3 id="说明-5">说明</h3>
+<ul>
+<li><code>docs/UX-ROADMAP.md</code> 已更新：<code>?</code> 帮助提示 + 页面说明 + 空状态改为 <strong>v1.139.0</strong>；<strong>Nous Research / Hermes</strong> 提供方（含云服务器 + Telegram 部署指南与 Hermes 技能）记为 <strong>阶段 5 / 5b</strong>。</li>
+<li>套件：<strong>2356</strong> 项测试（+5）。</li>
+</ul>
+<h2 id="11370--2026-08-11">[1.137.0] — 2026-08-11</h2>
+<p><strong>可读性与渲染修复</strong> —— 暗色模式对比度、图表标签与职业规划页。一次用户反馈驱动的 UX 修复(非父项目同步)。</p>
+<h3 id="修复-2">修复</h3>
+<ul>
+<li><strong>多个界面出现暗色模式下的白底白字／黑底黑字</strong> —— 多个视图引用的十五个 CSS 自定义属性(<code>--fg</code>、<code>--panel</code>、<code>--panel-2</code>、<code>--ok</code>、<code>--danger</code>、<code>--card</code> 等)从未被声明,因而回退到硬编码的浅色/黑色取值:浅色模式下没问题,暗色模式下则完全无法辨认(<code>#/pipeline</code> 概览芯片、<code>#/stats</code> 激活标签页、<code>#/config</code> 的 “Active / Keys” 与 “✓ set”、<code>#/two-pager</code> 各分区、<code>#/mock-interview</code> 的问题气泡、错误文字)。现已将它们别名到真正随主题变化的 token,因此会自动跟随主题切换 —— 经自动化审计工具验证,<strong>全部 29 个视图 0 处 WCAG-AA 对比度不合格</strong>;<code>#/config</code> 的激活标签页也改为可读的着色样式。新增的回归测试(<code>tests/dark-theme-tokens.test.mjs</code>)确保它们始终保持别名关联。</li>
+<li><strong><code>#/stats</code> 图表标签会在单词中间被截断</strong>(“Senior Backend Engineer” → “…Enginee”)—— 现在改为省略号截断,完整标签则保留在悬停提示中。</li>
+<li><strong><code>#/career-plan</code> 此前将生成的规划以原始 Markdown 形式展示</strong> —— 现在会自动渲染为格式化的可读文本(可编辑的 Markdown 仍保留在文本框中;可通过「预览」切换显示)。</li>
+</ul>
+<h3 id="说明-6">说明</h3>
+<ul>
+<li><code>#/career-plan</code>、<code>#/two-pager</code>、<code>#/stats</code> 以及每周面试摘要并未出现故障 —— 在你生成规划／产生数据之前,它们只是展示空状态。后续计划提供更清晰的页面内引导与 <code>?</code> 帮助提示(<code>docs/UX-ROADMAP.md</code>)。</li>
+</ul>
+<h2 id="11360--2026-08-11">[1.136.0] — 2026-08-11</h2>
+<p>父项目 career-ops <strong>v1.26.x</strong> 对齐(v1.26.0 主线之后)—— 一个新的零鉴权来源,以及对 web-ui 镜像所做的一波质量与健壮性移植。注册表现为 <strong>79 个来源 = 74 个英文 + 5 个俄文</strong>(<code>ALL_ADAPTERS</code> 74)。</p>
+<h3 id="新增-3">新增</h3>
+<ul>
+<li><strong><code>eightfold</code></strong>(Eightfold AI,#2684)—— 通过零鉴权的 <code>https://&lt;tenant&gt;.eightfold.ai/api/apply/v2/jobs</code> API 获取人才招聘板,主机锁定至 <code>*.eightfold.ai</code>(故意拒绝品牌化的 <code>careers.&lt;company&gt;.com</code> CNAME);分页并设有安全上限、失效招聘板抛出异常、URL 去重。新增来源 + 适配器 + 一套 CI 隔离测试套件;已出现在 <code>#/scan</code> 的 Source 筛选器与落地页中。</li>
+</ul>
+<h3 id="修复-3">修复</h3>
+<ul>
+<li><strong>Unicode 感知的去重与角色键</strong>(#2569 / #2587 / #2667)—— 新增共享的 <code>normalizeTextKey</code>(NFKC,保留任意文字体系的字母/符号/数字),取代了此前仅支持 ASCII 的键:<code>detect-reposts</code> 现在能够聚类全角/半角与标点变体的公司名(例如 “Acme, Inc.” ≡ “Acme Inc”),且绝不会把不同的非拉丁字符雇主误合并;<code>role-matcher</code> 则会折叠全角职位名称,并保留非拉丁字符的职位词元,而不是将其抹除。</li>
+<li><strong><code>fetchJsonWithRetry</code> 不再重试被拒绝的重定向</strong>(#2657)—— <code>redirect:'error'</code> 守卫遇到 3xx 响应时行为是确定性的,因此现在将其判定为不可重试,直接快速失败,而不再耗尽重试预算。</li>
+<li><strong><code>title_filter.positive</code> 的 AND 分组</strong>(#2552)—— positive 条目中以空白分隔的 <code>+</code> 现在要求标题中必须出现全部词项(顺序不限)。</li>
+<li><strong><code>oraclecloud</code> 现已支持带编号的租户顶级域名</strong> <code>oraclecloud1.com … oraclecloud99.com</code>(#2683)—— 这是一个有限的域名族(不允许前导零,至多 2 位数字),绝非通配顶级域名。</li>
+<li><strong><code>workable</code> 加固</strong>(#2675)—— 针对 Cloudflare 前置的主机,增加了重试、类浏览器请求头,以及请求串行化。</li>
+<li><strong><code>personio</code> 现在会回退到 HTML 抓取</strong>,当 XML 信息流被禁用时不再返回空结果。</li>
+<li><strong><code>states</code> 的 FALLBACK 别名已与父项目重新同步</strong>(#2615)。</li>
+</ul>
+<h3 id="说明-7">说明</h3>
+<ul>
+<li>未移植(未被 web-ui 镜像,或仅限 CLI):<code>reply-matcher</code>(#2672)、<code>jd-similarity</code>(#2661)、<code>jd-skill-gap</code>(#2686)、scan 的环境变量路径(#2568)/ <code>--flag=value</code> 解析(#2589),以及封面信 / CV 模板 / <code>doctor</code> / <code>ollama</code> / 生成 PDF 相关改动。Web 端的 <code>js-yaml</code>/<code>nanoid</code> HIGH 级安全公告已在 web-ui v1.135.0 中修复。</li>
+</ul>
+<h2 id="11350--2026-08-11">[1.135.0] — 2026-08-11</h2>
+<p>父项目 career-ops <strong>v1.26.0</strong> 对齐 —— 五个新的零鉴权扫描来源,以及对 web-ui 已有的四块招聘板所做的正确性修复。注册表现为 <strong>78 个来源 = 73 个英文 + 5 个俄文</strong>(<code>ALL_ADAPTERS</code> 73)。</p>
+<h3 id="新增-4">新增</h3>
+<ul>
+<li><strong>五个新的扫描来源</strong>(每个均含来源 + 适配器 + 一套 CI 隔离测试套件;均已出现在 <code>#/scan</code> 的 Source 筛选器与 cvstart.org 落地页中):
+<ul>
+<li><strong><code>join</code></strong>(JOIN)—— 从 <code>join.com/companies/&lt;slug&gt;</code> 页面的 Next.js <code>__NEXT_DATA__</code> 中读取某公司的 JOIN 招聘板(主机锁定、页数封顶)。</li>
+<li><strong><code>getro</code></strong>(Getro)—— 通过公开的 <code>api.getro.com</code> POST API 获取风投「人才网络」投资组合招聘板,按最新优先分页;每个职位归属于投资组合中的雇主公司,而非基金本身。</li>
+<li><strong><code>consider</code></strong>(Consider)—— 通过同源 POST 请求获取 getconsider.com 的风投投资组合招聘板;配置驱动的主机由结构化 SSRF 守卫锁定(仅限公开 HTTPS 主机)。</li>
+<li><strong><code>joinup</code></strong>(JOINUP)—— 瑞士招聘板 joinup.ch,读取服务端渲染的最新一页;抓取逻辑一旦失效即快速失败(fail-closed)。</li>
+<li><strong><code>remotli</code></strong>(Remotli)—— remotli.ch,瑞士公司的远程职位(瑞士法郎薪资);输出雇主自身的 ATS 投递 URL,以便交叉列表能够去重。</li>
+</ul>
+</li>
+</ul>
+<h3 id="修复-4">修复</h3>
+<ul>
+<li><strong>a16z Speedrun 不再因短暂波动而中止整块招聘板</strong> —— 各页请求现在统一通过共享的 <code>fetchJsonWithRetry</code>(仅对短暂性的 429/5xx/超时做有限次重试,绝不重试永久性的 4xx),并针对单页 50 条职位重新调整了页数预算。</li>
+<li><strong>arbeitsagentur 已迁移至 v6 Jobsuche API</strong>(<code>/pc/v6/jobs</code>)—— 旧版 v4 接口已返回 404;响应结构已更名,且远程职位过滤现改为在服务端完成。</li>
+<li><strong>thehub 已迁移至 v2 <code>jobsandfeatured</code> API</strong>—— 各条记录不再携带发布日期,已从「时效性过滤」中豁免。</li>
+<li><strong>hackernews 现通过筛选 Algolia 查询中的 <code>author_whoishiring</code> 账号标签、而非自由文本查询,来可靠地定位每月「Who is hiring?」帖子</strong>。</li>
+</ul>
+<h3 id="说明-8">说明</h3>
+<ul>
+<li>未移植(web-ui 已足够安全、已由中继吸收、或仅限 CLI):Unicode 角色去重/公司匹配相关的键(web-ui 的重复投递分组本就对公司名按纯小写字符串做键,因此不同的非拉丁字符雇主永远不会被误合并);跟进环节的拒信延迟信号 + 获投公司相关的小幅修正(均为只读中继,故障自降级);扫描的环境变量可覆写路径与 <code>--flag=value</code> 解析(web-ui 的扫描器是进程内运行的);User-Agent 整合重构(web-ui 早已集中处理);以及仅限 CLI 的条目(不可信内容名单、oferta/offer-prep、doctor、封面信/简历模板改动)。</li>
+</ul>
+<h2 id="11341--2026-08-05">[1.134.1] — 2026-08-05</h2>
+<p>验证加固 —— 本次修复源自一次全项目审计。</p>
+<h3 id="修复-5">修复</h3>
+<ul>
+<li><strong><code>successfactors</code> 在扫描中途失败时不再丢弃已抓取的职位</strong>（v1.134.0 移植「失效招聘板抛出异常」逻辑时引入的回归）——其翻页循环此前没有 <code>try/catch</code>，因此第 2 页及之后的请求一旦失败（此前第 1 页已成功获取），就会抛出异常并丢弃全部已收集的结果；若该失败恰好是一次 <code>404</code>（<code>startrow</code> 超出范围），<code>en-scanner</code> 便会把一个存活的租户误判为失效，并将其隔离数天。现已与 <code>phenom</code>／<code>radancy</code> 保持一致：第 0 页失败仍会抛出异常（判定为失效招聘板），但后续页面的失败会保留已取得的部分结果。</li>
+<li><strong><code>#/scan</code> 筛选芯片现在支持键盘操作</strong>（符合 WCAG 2.1.1）——此前分面芯片（以及「清除」芯片）只是带点击事件处理器的 <code>span</code>，没有 <code>tabindex</code>／role，键盘用户与屏幕阅读器用户都无法聚焦或切换它们。现在它们带有 <code>role="button"</code>、<code>tabindex="0"</code>、<code>aria-pressed</code>，并支持 Enter／Space 键激活。</li>
+<li><strong>三处硬编码的英文字符串现已完成本地化</strong>——<code>#/scan</code> 的信任徽章提示文字、<code>#/scan</code> 的搬迁列表头，以及 <code>#/dashboard</code> 的评分列表头此前均为裸字面量，i18n 一致性检查无法识别它们（它们从未被登记为键），因此在所有非英文语言环境中都一直显示英文。现已改用 <code>scan.trustTip</code> + <code>scan.col.reloc</code>（2 个新键）以及复用现有的 <code>track.col.score</code>，并配有源码静态断言加以锁定。</li>
+</ul>
+<h2 id="11340--2026-08-05">[1.134.0] — 2026-08-05</h2>
+<p>父项目 career-ops <strong>v1.25.0</strong> 对齐。</p>
+<h3 id="新增-5">新增</h3>
+<ul>
+<li><strong>新增扫描来源:getManfred</strong>(<code>manfred</code>)—— 面向西班牙/欧盟科技职位、含公开薪资的全板块信息流,来自 <code>www.getmanfred.com/api/v2/public/offers</code>(零鉴权,主机锁定 + 仅限 HTTPS,单次请求获取完整目录)。新增来源 + 适配器 + 一套 CI 隔离测试套件(<code>tests/sources-manfred.test.mjs</code>);注册表现为 <strong>73 个来源 = 68 个英文 + 5 个俄文</strong>(<code>ALL_ADAPTERS</code> 68)。已出现在 <code>#/scan</code> 的 Source 筛选器与 cvstart.org 落地页中。</li>
+</ul>
+<h3 id="修复-6">修复</h3>
+<ul>
+<li><strong>a16z Speedrun 信息流曾悄悄截断为 50 条职位</strong>(#2404)—— 该信息流单页上限为 50 条,但该来源请求的是 <code>PER_PAGE = 100</code>,导致翻页在第一页之后就停止。已更正为 50。</li>
+<li><strong>失效招聘板现在会抛出异常,而不再被误读为「存活但为空」</strong>(#2379)—— <code>cryptocurrencyjobs</code>、<code>phenom</code>、<code>radancy</code>、<code>successfactors</code>:当没有任何请求成功返回时,现在会抛出异常(以便 <code>#/portals</code> 健康检查与扫描记录到真实的失败),而不再被悄悄吞掉、返回空列表;若失败发生在至少一次成功之后,扫描仍会保留已取得的部分结果。</li>
+<li><strong>workable 现在使用公开的 widget API</strong>(#5ab8425)—— 已切换为 <code>apply.workable.com/api/v1/widget/accounts/&lt;slug&gt;</code>,该接口能一次性返回大账号的完整职位列表,因此大账号不再被截断。</li>
+</ul>
+<h3 id="说明-9">说明</h3>
+<ul>
+<li>未移植(仅限 CLI 或未被 web-ui 镜像):<code>detect-reposts</code> #2389 的标题分桶性能重写;Unicode 公司键修复(web-ui 自身的跟踪器去重本就对非拉丁字符安全);<code>scan --since</code>;<code>cv-facts</code>;CV 模板 / PDF 审计流程;<code>doctor</code>;modes 的不可信内容指令。</li>
+</ul>
+<h2 id="11331--2026-08-02">[1.133.1] — 2026-08-02</h2>
+<h3 id="修复-7">修复</h3>
+<ul>
+<li><strong><code>#/funded</code>(获投公司)现在能够正确渲染结果</strong> — 两个 bug 导致该表格即使父项目的 <code>company-funded.mjs</code> 已经返回完整列表,也始终显示「暂无获投公司」。(1) 视图此前从 <code>res.candidates</code> 读取结果,但父项目实际以 <code>companies</code> 输出(每条记录形如 <code>{ company, amount, round, funding: { sources: [{ source, url, observed_date }] } }</code>);客户端现在读取正确的键,并按真实的证据结构进行映射。(2) 结果表此前把单元格以变长参数的形式传给 <code>UI.el('tr', {}, …)</code>,但 <code>UI.el(tag, attrs, children)</code> 的 <code>children</code> 参数只接受单个节点或数组,因此此前只有第一列(Company)会被渲染 —— 单元格现在以数组形式传入。已在真实浏览器中验证:四个信息流共 11 家公司渲染出 Company / Funding signal / Source / Date 四列,证据链接可正常点击,控制台零报错。结果为空时现在也会展示各信息源的诊断信息,以便区分「今日无新闻」与「信息流被屏蔽」两种情况。</li>
+<li><strong><code>tests/parity-routes-v1133.test.mjs</code></strong> 中新增回归防护:伪造的父项目脚本现在会产出真实的 <code>companies</code> 输出结构(此前的 fixture 错误地照搬了 <code>candidates</code> 结构 —— 这正是该 bug 能够绿灯发布的原因),并新增源码静态断言(canary),确认 <code>funded.js</code> 读取的是 <code>res.companies</code>(绝不是 <code>res.candidates</code>),且构建表格行时以数组形式传入子节点(+1 → <strong>2144</strong>)。</li>
+</ul>
+<h2 id="11330--2026-08-01">[1.133.0] — 2026-08-01</h2>
+<h3 id="新增-6">新增</h3>
+<ul>
+<li><strong>获投公司发现(<code>#/funded</code>,与父项目 #2117 对齐)</strong> — 新增一个只读视图,通过 <code>GET /api/company-funded</code> 中继父项目 career-ops 的 <code>company-funded.mjs</code>:这是一份供你先行审阅的近期获投公司列表,数据来自公开的、主机锁定的融资信息流(TechCrunch、PR Newswire、The Guardian、Hacker News)。该中继以 <code>--json --dry-run</code> 方式运行脚本(JSON 输出到 stdout,不写入任何文件),绝不会把用户输入透传进 <code>--sources</code>,自带限流,并且由用户主动触发(一个 Discover 按钮,绝不会在挂载时自动运行)。新增路由模块 <code>server/lib/routes/funded.mjs</code> + <code>public/js/views/funded.js</code>,归入 Sourcing 分组。</li>
+<li><strong>每周面试摘要(<code>#/interview-digest</code>,与父项目 #2129/#2130 对齐)</strong> — 新增一个只读视图,通过 <code>GET /api/interview/weekly-digest</code> 中继父项目零 LLM 的 <code>weekly-digest.mjs</code>:对面试环节记录做机械式汇总 —— 本周与哪些公司、在哪些轮次进行了面试、反复出现的能力项,以及尽力而为得出的待补差距。可选的 <code>?from=&amp;to=</code> 区间仅在两者均为合法的 <code>YYYY-MM-DD</code> 时才会被透传;空区间同样是合法的 <code>available:true</code> 摘要。新增至 <code>server/lib/routes/interview.mjs</code> + <code>public/js/views/interview-digest.js</code>,归入 Analytics 分组。</li>
+<li>当父项目脚本不存在时(CI、独立安装),两个中继均遵循既有的故障自降级 <code>available:false</code> 约定。新增 26 个 i18n 键 ×17;CI 隔离测试套件 <code>tests/parity-routes-v1133.test.mjs</code>(+5 → <strong>2143</strong>)。</li>
+</ul>
+<h3 id="说明-10">说明</h3>
+<ul>
+<li>父项目 career-ops 已推进到 v1.24.0 之后,带来了 Next.js <strong>web/</strong> 应用的<strong>跟进跟踪器页面</strong>(#1422)与<strong>后端 PDF 渲染</strong>(#2182)—— <strong>未移植</strong>:web-ui 已有自己的跟进中继与 PDF 运行器,底层 <code>followup-cadence.mjs</code> 的加固会通过外壳调用中继自动生效、无需额外改动。<code>set-status.mjs</code> / <code>tracker-utils.mjs</code> 的改动属于 CLI 内部实现,未做镜像。</li>
+</ul>
+<h2 id="11320--2026-07-31">[1.132.0] — 2026-07-31</h2>
+<h3 id="变更-2">变更</h3>
+<ul>
+<li><strong><code>#/scan</code> 结果渲染子系统提取到 <code>public/js/lib/scan-results.js</code></strong>(文件体积契约技术债 — <code>public/js/views/scan.js</code> 已膨胀至约 1254 行)。该子系统 — <code>renderResults</code>、<code>buildChipRow</code>、行构建器与分面构建器、选项绘制器,以及 <code>FALLBACK_SOURCES</code> 注册表镜像 — 移入一个 <code>window.ScanResults.create(ctx)</code> 工厂函数,该工厂闭包捕获由视图提供的上下文对象。<strong>行为无变化</strong> — 这些函数被逐字移动,闭包变量改接到 <code>ctx.*</code>;<code>scan.js</code> 现为约 906 行(计划进行第二轮提取以达到 800 行目标)。</li>
+<li><strong>新增浏览器内回归门</strong> — <code>tests/playwright-scan-filters.mjs</code> 预置一份规范的 <code>data/last-scan.json</code>,并驱动每一个 <code>#/scan</code> 筛选项,断言精确的行数,从而针对真实浏览器行为验证此次拆分。</li>
+<li><strong>README 横幅精简</strong> — 冗长的逐版本“最新版本”叙述墙被撤下,改为一行摘要 + 指向完整变更日志(本文件)的链接。</li>
+</ul>
+<h2 id="11312--2026-07-31">[1.131.2] — 2026-07-31</h2>
+<h3 id="变更-3">变更</h3>
+<ul>
+<li><strong><code>app.css</code> 拆分为三个有序样式表</strong>(文件体积契约技术债 — 单文件已膨胀至约 1990 行,远超 800 行的硬性上限)。现拆分为 <code>app.css</code>(约 672 行 — 无障碍、设计令牌/主题、侧边栏、主区域、按钮、内容外壳)、<strong><code>components.css</code></strong>(约 595 行 — 卡片、栅格、分页器、徽章、表格、表单、日志/控制台、markdown、语言切换器、芯片筛选器、连接横幅)与 <strong><code>overlays.css</code></strong>(约 737 行 — toast、通知抽屉、模态框、杂项/响应式、<code>[dir="rtl"]</code> 镜像、docs-fab、usage-hud),三者均在硬性上限之内。
+<ul>
+<li>本次拆分<strong>连续且按原顺序进行</strong>,因此级联结果与拆分前的文件<strong>逐字节完全一致</strong>;<code>index.html</code> 按顺序加载这三个 <code>&lt;link&gt;</code>。<strong>行为、标记与 i18n 均无变化。</strong></li>
+<li>断言 CSS 的测试现通过共享的 <code>tests/helpers/css.mjs::loadAppCss()</code> 辅助函数读取拼接结果。新增的 <code>tests/css-modularization.test.mjs</code> 锁定此次拆分(文件存在 · 每个文件 ≤ 800 行 · index.html 的 link 顺序)→ 套件 <strong>2138</strong>。已在浏览器中验证:三个样式表均能正确解析,且其规则均生效。</li>
+</ul>
+</li>
+</ul>
+<h2 id="11311--2026-07-31">[1.131.1] — 2026-07-31</h2>
+<h3 id="修复-8">修复</h3>
+<ul>
+<li><strong>两个 v1.130.0 来源的适配器主机锁定一致性</strong>(代码评审跟进,纵深防御;对合法输入无行为变化):
+<ul>
+<li><strong><code>a16z-speedrun-talent</code> 适配器</strong>现在会在 <code>buildEndpoint</code> 处重新校验 <code>api:</code> / <code>a16z-speedrun-talent:</code> 覆盖值(HTTPS + 精确匹配主机 <code>speedrun-talent-network.com</code>),校验失败时回退到规范信息流 — 与 <code>cryptocurrencyjobs</code> 适配器保持一致,因此越权主机值永远不会到达抓取环节(此前仅依赖抓取时的 <code>assertSpeedrunUrl</code> 守卫)。精确主机校验现为单一导出的 <code>SPEEDRUN_TALENT_HOST_RE</code>,由守卫与适配器共用。</li>
+<li><strong><code>cryptocurrencyjobs</code> 解析器</strong> — <code>cleanUrl</code> 现在使用与 <code>assertCryptocurrencyJobsUrl</code> 及适配器覆盖值相同的精确匹配主机守卫(此前为 <code>endsWith</code>,会接受子域名)。解析器的宽松度永远不会超过 SSRF 守卫:<code>sub.cryptocurrencyjobs.co</code> 的条目链接会被丢弃。</li>
+<li>+2 个测试 → 套件 <strong>2135</strong>。</li>
+</ul>
+</li>
+</ul>
+<h2 id="11310--2026-07-31">[1.131.0] — 2026-07-31</h2>
+<h3 id="新增-7">新增</h3>
+<ul>
+<li><strong><code>#/tracker</code> CRM 阶段标签看板</strong>(从父项目 Web 应用的 <code>/pipeline</code> 视图移植而来)。跟踪器原有的漏斗筹码栏 + 状态下拉菜单被替换为<strong>阶段标签条</strong>:一个 <strong>All</strong> 标签加上每个规范状态各一个标签 — <strong>Evaluated · Applied · Responded · Interview · Offer · Rejected · Discarded · SKIP · Hired</strong> — 每个标签都显示实时的全历史计数,<strong>包括零计数阶段</strong>,以便完整漏斗始终可见(CRM 风格)。当前激活的标签驱动过滤;再次点击它会清除回 All。行仍保留分数色调、合规性、PDF 与报告的可操作项,当徽标功能启用时(默认关闭 → 零额外请求),公司单元格现在会显示品牌徽标。
+<ul>
+<li>新增只读路由 <strong><code>GET /api/tracker/stages</code></strong>,返回规范漏斗(按顺序排列的标签)+ 别名折叠映射,来源于 <code>server/lib/states.mjs</code>(<code>templates/states.yml</code>,并有内置回退)— 因此客户端<strong>永远不会硬编码状态白名单</strong>。旧版无参数 <code>GET /api/tracker</code> 响应保持不变(仅 <code>{ rows }</code>)。</li>
+<li>新增纯函数、已做单元测试的客户端库 <strong><code>public/js/lib/tracker-stages.js</code></strong>,依据服务器返回的阶段对行进行分桶,可容忍杂散的 markdown 加粗标记与本地化别名(例如 <code>aplicado</code> → <code>Applied</code>)。标签具备无障碍支持(role tablist/tab、aria-selected、≥44 px 点击区域,计数包含在每个标签的无障碍名称中)。无新增 i18n 键。测试套件 <strong>2133</strong>。</li>
+</ul>
+</li>
+</ul>
+<h2 id="11300--2026-07-31">[1.130.0] — 2026-07-31</h2>
+<h3 id="新增-8">新增</h3>
+<ul>
+<li><strong>从父项目 career-ops v1.24.0 移植两个新扫描来源</strong>(均为进程内实现,无新增依赖;两者均出现在 <code>#/scan</code> 来源筛选与 cvstart.org 落地页中):
+<ul>
+<li><strong>a16z Speedrun</strong>(<code>a16z-speedrun-talent</code>,#2231)— a16z Speedrun <em>人才网络</em>板块的全站点 JSON 信息流。主机锁定为 <code>speedrun-talent-network.com</code>,仅限 HTTPS,0 起始分页并设页数上限,按公司透传 <code>q</code>/配置,故障自降级。</li>
+<li><strong>Cryptocurrency Jobs</strong>(<code>cryptocurrencyjobs</code>)— Web3 招聘板 <code>cryptocurrencyjobs.co</code>,通过其公开 RSS 2.0 订阅源接入(零鉴权)。两轮 XML 实体解码,仅远程职位,雇主名从标题结尾的 <code>"… at &lt;Company&gt;"</code> 中解析得出。</li>
+<li>注册表总数现为 <strong>72 个来源 = 67 个英文 + 5 个俄文</strong>(<code>ALL_ADAPTERS</code> = 67 个英文门户适配器)。</li>
+</ul>
+</li>
+</ul>
+<h3 id="修复-9">修复</h3>
+<ul>
+<li><strong><code>echojobs</code> —— 混合职位与远程职位保持可区分</strong>(镜像父项目 #2258)。大小写不敏感的 <code>hybrid</code> 标记现会生成 <code>"&lt;城市&gt; · Hybrid"</code>(若无城市则为单纯的 <code>Hybrid</code>)以及 <code>workplaceType: 'Hybrid'</code>,而不再被折叠为 <code>Remote</code>。</li>
+<li><strong><code>radancy</code> —— 旧版 TalentBrew 标记 + JSON 结果片段传输</strong>(镜像父项目 <code>a3e6df9</code>),由可注入的 <code>opts.fetchJson</code> 把关。</li>
+</ul>
+<h3 id="说明-11">说明</h3>
+<ul>
+<li><strong>未移植 —— 仅限 CLI 的父项目功能。</strong> career-ops v1.24.0 庞大的 CLI/模式层未进入 web-ui(web-ui 是查看器 + 轻量直写层,而非模式宿主):合规/司法辖区表格、联系人电话簿 + vCard、面试转录复盘 / 通话平台检测、ledger 状态设置、结果记录、两轮分诊、jd-similarity、带版本的投递 CV 产物模式、doctor 的 Playwright-MCP 检测,以及 <code>portals/fix-slugs.mjs</code>。存在于父项目 <code>scan.mjs</code> 中的扫描编排改动不适用 —— Interamt.de 的 Playwright 扫描器、iCIMS 反向 ATS 全量扫描、国家资格远程筛选、DNS 查询节流、StepStone 的 <code>rltr</code> 去重,以及扫描历史的规范化公司列:web-ui 是进程内运行 EN/RU 扫描器,不会调用父项目的 <code>scan.mjs</code>。</li>
+<li><strong>已覆盖。</strong> <code>role-matcher</code> 的重音折叠修复(#2209)已在 v1.127.0 移植,此处为空操作。</li>
+</ul>
+<h2 id="11291--2026-07-29">[1.129.1] — 2026-07-29</h2>
+<h3 id="修复-10">修复</h3>
+<ul>
+<li><strong>对 v1.128/v1.129 web 移植的 AI 评审跟进</strong>(均为咨询性,源头修复):<code>job-facets.js</code> 级别优先级(显式修饰词现在胜过管理词 — <code>Senior Engineering Manager</code> → <code>senior</code>,原为 <code>lead</code>);<code>states.mjs</code> 回退不再被固定(成功读取仍记忆化,回退不缓存返回 — 启动时父项目短暂不可用会在下次调用重读)+ 对存在但损坏的文件 <code>console.warn</code>;<code>score-tone.js</code> — 无评分的行为中性(<code>muted</code>)而非红色;<code>domainFromName()</code> 在 <code>/api/logo</code> 前跳过非 ASCII slug;+<code>tests/states.test.mjs</code> 隔离守卫。+4 个测试 → <strong>2073</strong>。</li>
+</ul>
+<h2 id="11290--2026-07-29">[1.129.0] — 2026-07-29</h2>
+<h3 id="新增-9">新增</h3>
+<ul>
+<li><strong><code>#/scan</code> 级别分面 + 时长列</strong> — v1.128.0 的 <code>job-facets.js</code> 库现已接入扫描 UI(此前仅逻辑)。新的<strong>级别</strong>下拉将每条职位标题归入 lead/staff/senior/mid/junior/intern(<code>JobFacets.seniorityFromTitle</code>),并按结果中实际存在的项自动填充(与国家分面一致);无级别词的标题始终通过。可在已保存搜索、重置与应用中保持。结果表新增<strong>级别</strong>徽章列与零 token 的<strong>时长</strong>列(<code>今天</code>/<code>N天</code>,来自 <code>JobFacets.daysSince</code>)。12 个 i18n 键 ×17,+3 个测试 → <strong>2069</strong>。</li>
+</ul>
+<h2 id="11280--2026-07-29">[1.128.0] — 2026-07-29</h2>
+<h3 id="新增-10">新增</h3>
+<ul>
+<li><strong>从父项目自有 Web 应用(<code>../web/</code>,Next.js)移植四项解决方案</strong> — 以原生 JS/ESM 重新实现,无新依赖:(1)<code>server/lib/states.mjs</code> 实时读取 <code>templates/states.yml</code> 作为跟踪器状态词汇的唯一来源(含 CI 回退)— 免除每次发布的手动白名单重新同步;POST 将别名(西班牙语/旧版)折叠为规范标签,GET 漏斗按规范状态分桶;(2)ATS 托管行的公司徽标 — <code>domainFromName()</code>(约 90 个品牌→域名);(3)<code>score-tone.js</code> — 4 级评分色调(≥4.2/3.8/3.0 + 字母回退);(4)<code>job-facets.js</code> — seniority/source/days 分面。+21 个测试。</li>
+</ul>
+<h3 id="说明-12">说明</h3>
+<ul>
+<li>未移植(仅概念):父项目的智能体动作层(<code>actions/registry.ts</code> + <code>api/assistant/route.ts</code>)— 供 <code>docs-fab</code> 升级为副驾时的蓝图。无新来源(注册表 <strong>70</strong>),无 i18n/help 变更。</li>
+</ul>
+<h2 id="11270--2026-07-29">[1.127.0] — 2026-07-29</h2>
+<h3 id="新增-11">新增</h3>
+<ul>
+<li><strong>三个新扫描来源(career-ops v1.23.0 一致性)</strong> — 注册表现提供 <strong>70 个适配器(65 EN + 5 RU)</strong>:<strong>Flowxtra</strong>(免鉴权全站聚合器)、<strong>VDAB</strong>(佛兰德公共就业服务关键词 API)、<strong>iCIMS</strong>(<code>careers-&lt;tenant&gt;.icims.com</code> 门户,区别于 <code>jibeapply</code>)。此外 <strong>Cursor</strong> 回归 CLI 名单(parent #2115):<code>cli-detect</code> 现检测 <code>cursor</code>(<strong>10 个工具</strong>),并在 help/README/config ×17 恢复名单。</li>
+</ul>
+<h3 id="修复-11">修复</h3>
+<ul>
+<li><strong>agenticjobs</strong> 从 HTML 抓取改为 REST API(#2167);当 <code>location.name</code> 仅为工作模式时,<strong>Greenhouse</strong> 从 <code>/offices</code> 恢复城市(#2104);<strong>role-matcher</strong> 一致性(#1933/#2164/#2009:MTS 前缀、<code>product</code> 基线、重音折叠、次基线分歧)。</li>
+</ul>
+<h3 id="说明-13">说明</h3>
+<ul>
+<li><strong>未移植。</strong> v1.23.0 大部分为 web-ui 不调用的 CLI/仪表盘界面(batch-tailor、discover-ats、NL/PT 模式、PDF 主题、Go 仪表盘、updater/doctor);中继脚本无需改动。父项目 VERSION → <strong>1.23.0</strong>。</li>
+</ul>
+<h2 id="11261--2026-07-25">[1.126.1] — 2026-07-25</h2>
+<h3 id="修复-12">修复</h3>
+<ul>
+<li><strong>v1.126.0 重新同步遗漏的两处 CLI 名单漂移</strong> — (1) <code>#/config</code> 的 <strong>API keys</strong> 标签页导语(<code>config.providerModelNote</code>,i18n ×17)只列出 7 个 CLI — 现在 <strong>Antigravity</strong> 与 <strong>Grok Build</strong> 已插入 OpenCode 之后;(2) 帮助指南(×17)的第二个对比表行以及 CI 构建的站点 help 仍写着 <code>Inside Claude Code / Codex / Cursor / Gemini CLI</code>(含过时的 <strong>Cursor</strong>)— 现为完整名单。两处使用了 v1.126.0 扫描模式未覆盖的斜杠/间隔号分隔符。i18n 快照已重新生成;套件仍为 <strong>1969</strong>。</li>
+</ul>
+<h2 id="11260--2026-07-25">[1.126.0] — 2026-07-25</h2>
+<h3 id="新增-12">新增</h3>
+<ul>
+<li><strong>AI CLI 工具选项卡现在检测 career-ops 全部 8 个一级 CLI</strong> — <code>#/config</code> 名单已与父项目 <code>docs/SUPPORTED_CLIS.md</code> 同步:<code>server/lib/routes/cli-detect.mjs</code> 新增 <strong>Grok Build CLI</strong>(<code>grok</code>)与 <strong>Kimi CLI</strong>(<code>kimi</code>),Antigravity 现在优先探测其规范二进制 <code>agy</code>。只读 PATH 扫描现报告 <strong>9 个工具</strong>,仍然从不执行找到的二进制。</li>
+</ul>
+<h3 id="变更-4">变更</h3>
+<ul>
+<li><strong>与 career-ops.org/docs 的文档重新同步</strong> — 已将每个文档面与父项目的实时页面(全部 31 页已读)核对。规范 AI 助手名单(help ×17 + README ×17)现列出 8 个一级 CLI — Claude Code、Codex、OpenCode、Antigravity CLI、Grok Build CLI、Qwen Code、Kimi、GitHub Copilot CLI — 外加 Gemini CLI(旧版包装)。帮助包保持 29 H2 / 105 H3 结构。</li>
+</ul>
+<h2 id="11254--2026-07-23">[1.125.4] — 2026-07-23</h2>
+<h3 id="变更-5">变更</h3>
+<ul>
+<li><strong>site 依赖</strong>(dependabot #151–#153)— <code>site/</code> 中 <code>sharp</code> 0.34.5→0.35.3、<code>svgo</code> 4.0.1→4.0.2、<code>fast-uri</code>(dev)3.1.3→3.1.4;Astro 构建通过,对 SPA/服务器无影响。</li>
+</ul>
+<h3 id="说明-14">说明</h3>
+<ul>
+<li><strong>父项目一致性巡检(career-ops <code>37d17ec..254764a</code>,v1.22.0 之后)</strong> — 无需移植: <code>set-status</code> 错行防护(#2108)仅限 CLI(web-ui 的跟踪器行在 UI 中显式选择,且没有路由调用 <code>set-status.mjs</code>);本地化模式的 Risk Summary(#2109)涉及 web-ui 从不读取的 <code>modes/&lt;lang&gt;/</code> 文件(仅读取顶层 <code>modes/*.md</code>);<code>update-system</code> 清单校验(#2111)仅限更新器;其余为父项目文档(土耳其语 README、SIGNATURES ×4、SCRIPTS.md、es 重音)。父项目 VERSION 保持 <strong>1.22.0</strong> — <code>parentVersion</code> 不变。</li>
+</ul>
+<h2 id="11253--2026-07-23">[1.125.3] — 2026-07-23</h2>
+<h3 id="修复-13">修复</h3>
+<ul>
+<li><strong>丹麦语和印地语的 LLM 提示词以英文回答</strong>(用户报告)— <code>server/lib/prompts.mjs</code> 中的 <code>LOCALE_NAMES</code> 和五个 <code>SCAFFOLD_STRINGS</code> 块从未扩展到 <code>da</code> 和 <code>hi</code>,导致 <code>resolveLocale()</code> 回退到 <code>en</code>,深度研究(实时与手动)、模式运行、评估、面试、人脉、CV Studio 等所有 AI 提示词在这两个语言下都丢失了 <code># Output language</code> 指令。现在两者均为一等公民: 语言指令 + 本地化脚手架。<code>tests/locale-scaffold.test.mjs</code> 的回归门现在遍历规范的 17 语言列表而非硬编码的 12 个,新的结构一致性门会让任何回退到英文的脚手架键失败 — 未来遗漏 <code>prompts.mjs</code> 的语言无法再发布(+12 个测试,套件现为 <strong>1969</strong> 个)。</li>
+</ul>
+<h2 id="11252--2026-07-22">[1.125.2] — 2026-07-22</h2>
+<h3 id="修复-14">修复</h3>
+<ul>
+<li><strong>Gemini 深度研究:HTTP 502(<code>MALFORMED_FUNCTION_CALL</code>)</strong>(#145,由 <a href="https://github.com/Alien10140">@Alien10140</a> 贡献)——实时 <code>/api/deep</code> 提示词要求模型“Use WebFetch / WebSearch”并把简报保存到文件,但无工具的 API 提供方没有工具通道;Gemini 以函数调用而非文本作答,表现为空的 HTTP 502。<code>buildDeepPrompt</code> 与 <code>bundleProjectContext</code> 新增 <code>headless</code> 标志:实时运行(Anthropic/Gemini/回退级联)获得无工具提示词,仅凭内联上下文撰写简报;供 Claude Code 复制粘贴的提示词则保留工具指令。<code>tests/critical-fixes.test.mjs</code> 新增 1 个测试。</li>
+</ul>
+<h3 id="变更-6">变更</h3>
+<ul>
+<li><strong>Gemini 默认模型越过已弃用的 <code>gemini-2.0-flash</code></strong>(#144,由 <a href="https://github.com/Alien10140">@Alien10140</a> 贡献)——配置下拉框、<code>gemini.mjs</code> 的服务端回退(此前与提示悄然不一致)、OpenRouter 回退链、<code>config.geminiModelHint</code> ×17 以及帮助指南 ×17 现统一指向 <strong><code>gemini-3.6-flash</code></strong>。新的防漂移门 <code>tests/gemini-default-model.test.mjs</code>(+5 个测试)把所有表面钉在同一字面量上——套件现为 <strong>1957 个测试</strong>。</li>
+</ul>
+<h2 id="11251--2026-07-21">[1.125.1] — 2026-07-21</h2>
+<h3 id="修复-15">修复</h3>
+<ul>
+<li><strong>SuccessFactors:多品牌 RMK 租户保留其品牌路径</strong>(父项目 #2099,v1.22.0 之后)—— 运营多个收购品牌、共用同一套 RMK 实例的控股公司通过路径片段来区分品牌(<code>careers.nemetschek.com/Bluebeam/</code> vs <code>…/Vectorworks/</code>);该适配器此前会将配置的 URL 折叠为其 origin,从而悄悄地只扫描母品牌的职位。现在该端点会保留品牌前缀,仅剥离末尾的 <code>/search/</code> 或 <code>/tile-search-results/</code> 片段,确保扫描绝不会自我重复;单一域名的租户逐字节不变。新增导出的 <code>resolveTenantBase</code> 辅助函数,并在 <code>tests/sources-successfactors.test.mjs</code> 中移植 1 个测试代码块。</li>
+</ul>
+<h2 id="11250--2026-07-21">[1.125.0] — 2026-07-21</h2>
+<h3 id="新增-13">新增</h3>
+<ul>
+<li><strong>cvstart.org:「求职来源」落地页板块</strong> — 在截图与对比列表之间新增一个板块,将<strong>全部 67 个扫描来源以可点击标签的形式列出</strong>(62 个英文招聘板/ATS,外加单独归在一个小标题下的 5 个俄文招聘板),每个标签都链接到该来源的公开网站。该列表在构建时从实际的适配器注册表(<code>sync-assets.mjs</code> → <code>facts.sources</code>)同步而来,因此永远不会与应用本身产生偏差;<code>Sources.astro</code> 中人工整理的链接映射由新增的 <code>tests/site-sources.test.mjs</code> 把关。头部导航新增了 <strong>Sources</strong> 锚点;新增 4 个站点 i18n 键 × 17 种语言。同时修复了落地页 JSON-LD 中 <code>inLanguage</code> 列表此前遗漏 <code>hi</code> 的问题。</li>
+</ul>
+<h2 id="11240--2026-07-21">[1.124.0] — 2026-07-21</h2>
+<h3 id="新增-14">新增</h3>
+<ul>
+<li><strong>五个扫描来源</strong>(与父项目 v1.22.0 对齐,#1808/#1572/#2024/#2055)—— <strong>Welcome to the Jungle</strong>(全站点 JSON API)、<strong>Agentic Engineering Jobs</strong>(智能体/AI 工程板块)、<strong>Jobvite</strong>(零认证按租户 ATS)、<strong>Gem</strong>(按租户 ATS)以及 <strong>Alibaba Group</strong>(招聘 JSON API,与美团/腾讯模式相同)。每个来源都是主机锁定、CI 隔离的“来源 + 适配器”文件对;注册表现已提供 <strong>67 个适配器(62 个英文 + 5 个俄文)</strong>;<code>#/scan</code> 来源下拉框的回退列表及其漂移检测已同步更新;新增五个测试套件 <code>tests/sources-{wttj,agenticjobs,jobvite,gem,alibaba}.test.mjs</code>。</li>
+</ul>
+<h3 id="修复-16">修复</h3>
+<ul>
+<li><strong>Arbeitsagentur:仅当 <code>homeofficetyp</code> 为 <code>VOLLSTAENDIG</code> 时才判定为全国范围远程</strong>(父项目 #1981)—— <code>homeoffice=nv_true</code> 查询同时会返回混合办公职位,因此远程判定环节现会以小批量方式对照职位详情接口逐一核实每条命中结果,并在核实失败时安全降级(保留该职位的真实所在城市,使地区筛选功能继续生效)。</li>
+<li><strong>SmartRecruiters:公开职位链接构建时缺少 <code>/postings/</code></strong>(父项目 #2047)—— 对于公开站点省略该路径段的租户,链接现在会指向公开职位页面,而不再是 404。</li>
+</ul>
+<h3 id="说明-15">说明</h3>
+<ul>
+<li>父项目 v1.22.0 还发布了一些 web UI 不会调用或已自行覆盖的 CLI 侧改动:zh-CN 简历模板与 PDF 排版、<code>/expand</code> 模式、提供方提示缓存微调(Gemini/OpenAI/Ollama)、按步骤的 token 明细(web UI 有自己的用量计量表)、tracker 写入锁串行化(web UI 自 v1.21 起已通过 <code>withFileLock</code> 路由写入操作)、扫描 <code>visa_filter</code> 与绝对发布日期 CLI 参数(web UI 有自己的“发布时间”年龄筛选)、以及已见来源去重种子(web UI 扫描器保留自有的扫描历史去重)。</li>
+</ul>
+<h2 id="11230--2026-07-17">[1.123.0] — 2026-07-17</h2>
+<h3 id="新增-15">新增</h3>
+<ul>
+<li><strong>Oracle Recruiting Cloud 扫描源</strong>(与父项目 v1.21.0 对齐,#1929)—— 面向 Oracle Fusion/ORC 招聘官网站(摩根大通、甲骨文、纽约梅隆银行、美国运通、霍尼韦尔等)的零认证 <code>recruitingCEJobRequisitions</code> REST API:主机锁定为 <code>*.fa[.&lt;region&gt;][.ocs].oraclecloud.com</code>,站点编号从每家被跟踪公司的 <code>careers_url</code> 中解析得出,采用带硬性页数上限的偏移量分页,并使用可规避 WAF 检测的类浏览器请求头。注册表现已提供 <strong>62 个适配器(57 个英文 + 5 个俄文)</strong>;<code>#/scan</code> 来源下拉框的回退列表及其漂移检测已同步更新;新增 CI 隔离测试套件 <code>tests/sources-oraclecloud.test.mjs</code>。</li>
+</ul>
+<h3 id="修复-17">修复</h3>
+<ul>
+<li><strong>重复发布检测器:基础职位标题与带专项后缀的同类标题保持区分</strong>(父项目 #1922)—— 「Senior Analytics Engineer」不再与「Senior Analytics Engineer, People Analytics」被归并为同一职位:当一个标题的词元是另一个标题词元的严格子集,且多出的词元是真实的专项方向(而非基础通用词)时,二者将被视为可分别投递的独立职位。重复发布的标注(如「(Repost)」「relisted」)现已作为元噪声被列入停用词表。<code>tests/detect-reposts.test.mjs</code> 新增 2 条断言。</li>
+</ul>
+<h3 id="说明-16">说明</h3>
+<ul>
+<li>父项目 v1.21.0 还发布了一些 web UI 不会调用或已自行覆盖的 CLI 侧改动:重复投递同一家公司的重新申请提醒(web UI 自 v1.84.0 起已有重新投递冷却期)、求职信的 <code>--format</code>/<code>--report</code> 参数、面试红旗信号/面板情报/未到场邮件提示模式,以及扫描信任信号与门户健康持久化(web UI 通过内置的 <code>trust-validator</code> 运行自有的进程内扫描器,并配有「门户健康」页面)、统计/薪资差距扩展功能(以只读、故障自降级方式转发)。</li>
+</ul>
+<h2 id="11220--2026-07-16">[1.122.0] — 2026-07-16</h2>
+<h3 id="新增-16">新增</h3>
+<ul>
+<li><strong>印地语(हिन्दी)——第 17 种语言</strong> —— 完整的界面词典(约 1,110 个键)、完整的应用内帮助指南(29 个 H2 / 105 个 H3 对等)、<code>README.hi.md</code>、新增的 <code>CHANGELOG.hi.md</code>(从 v1.122.0 起记录,沿用 de/it/tr 的先例)、cvstart.org 落地页 + 方法论/许可证/更新日志/帮助页面、语言切换器(🇮🇳)、浏览器语言自动检测,以及本地化的仪表盘截图。目前全部 ×16 对等闸门均已升级为 ×17:i18n 词典对等 + 快照、帮助指南 H2/H3 闸门、CHANGELOG 对等、网站 <code>check-i18n</code>,以及 Playwright 语言环境全量测试。</li>
+</ul>
+<h2 id="11210--2026-07-16">[1.121.0] — 2026-07-16</h2>
+<h3 id="新增-17">新增</h3>
+<ul>
+<li><strong>cvstart.org:方法论、许可证与更新日志页面</strong> —— 落地页在全部 16 种语言中新增三个板块,与现有的对比板块并列:<strong>/methodology/</strong>(六维度 0.0–5.0 评分标准、4.0 分投递门槛与绝不去做的规则——是 <a href="https://career-ops.org/methodology">career-ops.org/methodology</a> 的本地化摘要版本)、<strong>/license/</strong>(权威 MIT 文本,并指向 NOTICE.md)以及 <strong>/changelog/</strong>(即本文件,按语言环境从仓库的 16 份翻译版更新日志渲染而成)。页头导航新增「方法论」条目,页脚「资源」区块新增相应链接;<code>sync-assets.mjs</code> 现在会在构建时把 ×16 更新日志与 LICENSE 同步进落地页,确保这些页面绝不会与仓库内容脱节。</li>
+<li><strong>文档中新增方法论链接</strong> —— README(全部 16 种语言)、应用内帮助指南 §1 的权威指南列表(全部 16 种语言)以及 wiki,现在都在既有的 <a href="https://career-ops.org/docs">career-ops.org/docs</a> 指南旁,链接到 <a href="https://career-ops.org/methodology">career-ops.org/methodology</a>(以及 FAQ 与术语表)。</li>
+</ul>
+<h3 id="变更-7">变更</h3>
+<ul>
+<li>README 发布横幅与徽章已刷新(测试数 1850,发布版本 v1.121.0)—— 此前横幅仍停留在宣布 v1.119.5。</li>
+</ul>
+<h2 id="11200--2026-07-16">[1.120.0] — 2026-07-16</h2>
+<h3 id="新增-18">新增</h3>
+<ul>
+<li><strong>CareerOps 宣言</strong>(与父项目 v1.20.0 对齐)—— 父项目发布了 CareerOps 宣言(<code>MANIFESTO.md</code> · <a href="https://career-ops.org/manifesto">career-ops.org/manifesto</a>)，并已在其 README、更新器与 Go 仪表盘中呈现。Web UI 随之跟进:侧边栏页脚新增一个链接以打开宣言页面(全部 16 个语言新增 <code>footer.manifesto</code> i18n 键)，应用内帮助指南在全部 16 种语言中新增 §29「CareerOps 宣言」，README 讲解了宣言是什么以及如何签署，cvstart.org 落地页页脚也链接到了它。</li>
+</ul>
+<h3 id="说明-17">说明</h3>
+<ul>
+<li>父项目 v1.20.0 还修复了 <code>upskill</code> 定向模式下已掌握技能的抑制逻辑、静音了 dotenv 以使 <code>scan --json</code> 的 stdout 保持可解析，并修复了 HTML 简历模板中职位标题与其要点分离的问题——这些均为 CLI 侧的改动，web UI 不会调用它们，因此本次无需修改 web-ui 代码。</li>
+</ul>
+<h2 id="11195--2026-07-13">[1.119.5] — 2026-07-13</h2>
+<h3 id="修复-18">修复</h3>
+<ul>
+<li><strong>落地页语言按钮不再折行</strong> — v1.119.2 加入旗帜后,页头切换器标签(如「🇷🇺 Русский」)在较窄的桌面宽度下可能折成三行;切换器标签及下拉菜单所有选项现在均为 <code>whitespace-nowrap</code> —— 旗帜 + 语言名始终一行。 页脚语言列表也从固定两列栅格改为可换行的一行式条目——「🇧🇷 Português (Brasil)」同样不再从名称中间断开。</li>
+</ul>
+<h2 id="11194--2026-07-13">[1.119.4] — 2026-07-13</h2>
+<h3 id="变更-8">变更</h3>
+<ul>
+<li><strong>LICENSE 写明作者</strong> — 版权行现为 <em>Sergei Emelianov (Fighter90) <a href="https://sergey-cv.com">https://sergey-cv.com</a> and career-ops-ui contributors</em>(MIT 规范正文未动)。新增 <strong>NOTICE.md</strong> 详细阐述许可:版权归属、MIT 授权确切涵盖什么(代码、文档、翻译、落地页、wiki)、不涵盖什么(你的运行时数据、父项目、招聘板块内容、商标)、第三方组件表(express/js-yaml — MIT;Astro/Tailwind — MIT;Figtree 与 JetBrains Mono 字体 — SIL OFL 1.1;sharp — Apache-2.0)以及可选的署名行。</li>
+</ul>
+<h2 id="11193--2026-07-13">[1.119.3] — 2026-07-13</h2>
+<h3 id="新增-19">新增</h3>
+<ul>
+<li><strong>SECURITY.md</strong> — CONTRIBUTING 指向的安全政策现在真的存在了:支持的版本、私密报告流程(仓库已<strong>启用 GitHub 私密漏洞报告</strong> — Security 标签 →「Report a vulnerability」)、绑定 localhost 的单用户应用威胁模型(范围内:恶意职位内容的 XSS / SSRF / 路径穿越 / 密钥泄露 / 削弱 CSP;范围外:对自己 localhost 的 DoS 与父项目的问题),以及面向审阅者的加固基线。</li>
+</ul>
+<h2 id="11192--2026-07-13">[1.119.2] — 2026-07-13</h2>
+<h3 id="新增-20">新增</h3>
+<ul>
+<li><strong>CONTRIBUTING.md</strong> — 落地页和 README 一直链接的贡献者指南现在真的存在了:安装、项目地图、安全/免构建硬规则、测试层级、添加扫描源的「双注册表」演练、×16 i18n 契约、提交/PR 规范与发布流程。</li>
+<li><strong>落地页语言旗帜</strong> — cvstart.org 的语言切换器、页脚语言栅格和「用你的语言阅读」横幅现在在每个语言的自称旁显示其旗帜(与应用语言 <code>&lt;select&gt;</code> 相同的区域指示符集;在缺少旗帜字形的平台上退化为区域字母)。</li>
+<li><strong>落地页页脚修复</strong> — 失效的 Discussions 链接(仓库未启用该功能)现指向项目 <strong>wiki</strong>,页脚新增作者署名:<strong>Sergei Emelianov</strong>(<a href="https://sergey-cv.com/">sergey-cv.com</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/">LinkedIn</a>)。</li>
+</ul>
+<h2 id="11191--2026-07-13">[1.119.1] — 2026-07-13</h2>
+<h3 id="修复-19">修复</h3>
+<ul>
+<li><strong><code>#/scan</code> 的来源筛选器追上了注册表</strong> — Source 下拉框背后的静态 <code>FALLBACK_SOURCES</code> 列表(仅在 <code>GET /api/scan/sources</code> 不可达时使用)自 v1.87.0 起悄悄落后:离线回退中缺少 20 个提供方(Amazon、Avature、SAP SuccessFactors、Get on Board、Dassault Systèmes、beesite、HigherEdJobs、JibeApply (iCIMS)、softgarden、Cornerstone、Phenom、Radancy、Deutsche Bahn、EchoJobs、TKMS、Heckler &amp; Koch、Rheinmetall、LaraJobs 以及新增的 Meituan / 腾讯)。现已与全部 <strong>61</strong> 个同步,并由一个漂移测试守护——只要客户端列表与服务器注册表出现分歧(值和标签),CI 即失败。+1 个测试(<strong>1845</strong>)。</li>
+</ul>
+<h2 id="11190--2026-07-13">[1.119.0] — 2026-07-13</h2>
+<p>父项目 career-ops <strong>v1.19.0</strong> 对齐 + cvstart.org 落地页焕新。</p>
+<h3 id="新增-21">新增</h3>
+<ul>
+<li><strong>2 个新扫描提供方</strong> — 美团(<code>zhaopin.meituan.com</code>)与腾讯(<code>careers.tencent.com</code>):中国科技公司招聘板块的免认证公开 JSON API,按主机自动检测或通过显式 <code>provider:</code> 选择,支持按关键词的服务端搜索、分页与按 URL 去重 — 现共 <strong>61 个适配器</strong>(56 个英文 + 5 个俄文)。+20 个测试(<strong>1844</strong>)。</li>
+<li><strong>落地页贡献者板块</strong> — cvstart.org 展示所有贡献过代码者的头像(构建时调用 GitHub <code>/contributors</code> API,过滤机器人),已本地化到全部 16 种语言,并链接到完整贡献者图谱。</li>
+<li><strong>落地页实时 GitHub 星标计数</strong> — 页头徽章现在每次访问都从 GitHub API 在客户端刷新(构建时快照作为回退),每周定时的 Pages 重建保持快照与贡献者列表新鲜;CI 中的 API 调用已使用令牌认证。</li>
+</ul>
+<h3 id="修复-20">修复</h3>
+<ul>
+<li><strong>Workday CXS 请求携带浏览器式请求头</strong>(父项目 #1813)— Cloudflare 保护的租户(实测:geico)对缺少常规 UA/<code>accept-language</code>/<code>origin</code>/<code>referer</code> 的请求返回 500;抓取器现从 CXS URL 本身推导 origin 与站点 slug。Glints 请求也获得了同样的浏览器 UA + origin/referer,二者均来自 <code>http-json.mjs</code> 中共享的 <code>BROWSER_LIKE_USER_AGENT</code> 常量。</li>
+</ul>
+<h2 id="11184--2026-07-10">[1.118.4] — 2026-07-10</h2>
+<h3 id="修复-21">修复</h3>
+<ul>
+<li><strong>从俄罗斯 IP 扫描 hh.ru 返回 0 条结果(区域子域名链接)</strong> — 从俄罗斯住宅 IP,hh.ru 会把搜索 302 重定向到区域子域名(<code>sochi.hh.ru</code>、<code>spb.hh.ru</code> 等),并在该子域名上返回职位链接。解析器按固定主机 <code>https://hh.ru/vacancy/</code> 查找标题链接,与区域链接<strong>一个都不</strong>匹配,因此完全可用的扫描默默记录为 0。现在它接受任意 <code>*.hh.ru</code> 主机(<code>adsrv.hh.ru/click?…</code> 广告仍被排除 —— 它们没有 <code>/vacancy/&lt;id&gt;</code> 路径),并将每个结果 URL 规范化为 <code>https://hh.ru/vacancy/&lt;id&gt;</code>。已实地验证:此前返回 0 的 <code>sochi.hh.ru</code> 页面现在解析出 17 条真实职位。+1 个测试(<strong>1824</strong>)。</li>
+</ul>
+<h2 id="11183--2026-07-10">[1.118.3] — 2026-07-10</h2>
+<h3 id="修复-22">修复</h3>
+<ul>
+<li><strong>hh.ru 无任何报错地返回 0 条结果(VPN 检测中间页)</strong> — hh.ru 现在会把它判定为 VPN/代理的网络(数据中心 IP)302 重定向到 <code>/vpncheeck</code> 中间页(“VPN мешает работе сайта”),该页以 <strong>HTTP 200</strong> 响应且不含任何职位卡片,因此扫描在毫无报错的情况下报告 0 条。扫描器现在通过响应的最终 URL 检测该重定向,在本次运行的剩余时间内禁用 hh.ru,并输出诚实提示:流量必须真正从住宅 IP 出口 — 即使浏览器开关已关闭,系统级 VPN/代理仍可能处于开启状态。+1 个测试(<strong>1823</strong>)。</li>
+</ul>
+<h2 id="11182--2026-07-10">[1.118.2] — 2026-07-10</h2>
+<h3 id="维护">维护</h3>
+<ul>
+<li><strong>落地页跟进(#118)</strong> — <code>site/README.md</code> 与 Astro 7(#116 的安全升级)保持一致,移除未使用的 import,并为落地页构建脚本新增 <strong>4 个可执行守卫</strong>: i18n 对齐门在字典损坏时可证明地失败,<code>sync-assets</code> 绝不写入 <code>site/</code> 之外 — 套件 <strong>1822</strong>。解决 2 个 CodeQL 警报(1 个在源码修复,1 个作为预期构建行为予以驳回)。</li>
+</ul>
+<h2 id="11181--2026-07-10">[1.118.1] — 2026-07-10</h2>
+<h3 id="修复-23">修复</h3>
+<ul>
+<li><strong>在俄罗斯境外扫描 hh.ru</strong> — hh.ru 现在对非俄罗斯 IP 的公开搜索页面返回 <strong>HTTP 451</strong>(区域性法律封锁)。扫描器将 451 与 403 同等处理: 首次封锁后,本次运行剩余时间内停用 hh.ru,并在日志中如实提示需要俄罗斯 IP / VPN 出口,不再浪费剩余查询和其他 RU 来源。帮助 §7 已在 16 种语言中更新。测试 +1(<strong>1818</strong>)。</li>
+</ul>
+<h2 id="11180--2026-07-09">[1.118.0] — 2026-07-09</h2>
+<p>父项目 career-ops <strong>v1.18.0</strong> 对齐包。</p>
+<h3 id="新增-22">新增</h3>
+<ul>
+<li><strong>9 个新扫描提供方</strong> — Cornerstone OnDemand (<code>csod</code>), Phenom (<code>phenom</code>), Radancy (<code>radancy</code>), Deutsche Bahn (<code>deutschebahn</code>), EchoJobs (<code>echojobs</code>), TKMS (<code>tkms</code>), Heckler &amp; Koch (<code>hecklerkoch</code>), Rheinmetall (<code>rheinmetall</code>), LaraJobs (<code>larajobs</code>) — 现共 <strong>54 个适配器</strong>。Lever 适配器还可识别 EU 租户面板(<code>jobs.eu.lever.co</code>)。</li>
+<li><strong>跟踪器 <code>Hired</code> 状态</strong>(与父项目 <code>states.yml</code> 对齐): 已接受的 offer 拥有独立的规范状态、庆祝徽章及 <code>#/tracker</code> 上的「拿到工作」横幅;漏斗与转化图表将其计为已通过所有阶段。</li>
+<li><strong><code>#/stats</code> 的累计标签页</strong> — 只读中继父项目的 <code>stats.mjs</code>(累计跟踪器汇总、累计漏斗比率、扫描器总数、门户覆盖)及 <code>salary-gap.mjs</code> 的薪酬观察(期望 vs 职位标注 vs 实际,按申请)。新路由 <code>GET /api/stats/lifetime</code> 与 <code>GET /api/stats/salary-gap</code> — 零 token 外壳调用,无父项目时安全降级为 <code>{available:false}</code>。</li>
+<li>16 个语言全部新增 28 个 i18n 键;帮助指南 §14/§26 已在所有语言更新。</li>
+</ul>
+<h3 id="测试">测试</h3>
+<ul>
+<li>新增 38 个单元测试(三个提供方对齐套件 + 中继/状态路由) — 共 <strong>1817</strong> 个。</li>
+</ul>
+<h2 id="11172--2026-07-06">[1.117.2] — 2026-07-06</h2>
+<p><strong>对齐外壳调用的空跟踪器修复。</strong> 当跟踪器还没有申请时,父脚本以代码 1 和结构化 <code>{error}</code> JSON 退出;跟进节奏板和拒绝模式标签页把它显示为“script-error”。两条路由现在将其转达为健康的空状态(<code>available:true, empty:true</code>),UI 显示诚实的“暂无内容”消息。已对真实父项目实时验证。</p>
+<p>新增:无。</p>
+<h2 id="11171--2026-07-06">[1.117.1] — 2026-07-06</h2>
+<p><strong>v1.117.0 加固(CodeQL 分诊)。</strong> 三个外壳调用端点(<code>GET /api/followup</code>、<code>POST /api/followup/seed</code>、<code>GET /api/stats/patterns</code>)现在带有共享的按 IP 限流器(每个请求生成子进程;环回时为 no-op)。添加到 CV 的 URL 文本提取将标签剥离到不动点,然后删除所有剩余的 <code>&lt;</code>/<code>&gt;</code>——对 LLM 提示词文本而言可证明完整的净化。有效输入行为不变。</p>
+<p>新增:无。</p>
+<h2 id="11170--2026-07-06">[1.117.0] — 2026-07-06</h2>
+<p><strong>父项目对齐包——把父 career-ops 的六项能力带进 UI。</strong> (1) <code>#/followup</code> 的<strong>跟进节奏板</strong>:来自 <code>followup-cadence.mjs</code> 的每申请紧急度(🔴/🟠/🟡/🔵)+ <strong>播种跟进日期</strong>按钮(<code>followup-seed.mjs --backfill</code>)。(2) <strong>拒绝模式</strong>:统计的第四个标签页运行 <code>analyze-patterns.mjs</code>(只读)——结果构成、建议、各 ATS 供应商推进率。(3) <strong>添加到 CV</strong>:CV Studio 卡片把 URL 或粘贴文本变成仅基于该来源的 ATS 要点(仅建议、不写入;URL 抓取有 SSRF 防护)。(4) <strong>4 个新扫描提供方</strong> — beesite、HigherEdJobs(RSS)、JibeApply(iCIMS)、softgarden——注册表现有 <strong>50 个适配器(45 EN + 5 RU)</strong>,全部出现在 Scan 下拉框。(5) Apply 清单新增<strong>淘汰项预扫描</strong>步骤。(6) <strong>reconcile 运行器</strong>(<code>/api/run/reconcile</code>)。外壳调用路由在无父脚本时诚实降级。</p>
+<ul>
+<li>新路由模块 <code>server/lib/routes/followup.mjs</code>(第 31 个)+ 新路由 + 8 个 source/adapter 文件。测试:新增 6 + 7;套件 1737 → 1750。新增 41 个 i18n 键 ×16。帮助 §13/§17/§24/§26 扩充 ×16。</li>
+</ul>
+<p>新增:<code>GET /api/followup</code>、<code>POST /api/followup/seed</code>、<code>GET /api/stats/patterns</code>、<code>POST /api/cv-studio/add-entry</code>、<code>POST /api/run/reconcile</code>。</p>
+<h2 id="11160--2026-07-06">[1.116.0] — 2026-07-06</h2>
+<p><strong>用量计量重做 + 首个端到端组件测试。</strong> AI 用量计量(v1.114.0)已正确固定:现在<strong>固定在左侧边栏底部</strong>(占满侧边栏宽度,与侧边栏同一表面),并在侧边栏底部预留与自身等高的空间,使<strong>菜单永不被遮挡</strong>——导航与版本页脚始终在其上方自由滚动。它<strong>实时刷新</strong>(每 15 秒,以及标签聚焦和路由切换时),每个窗口行现在显示真实的 <strong><code>&lt;令牌&gt; · &lt;预估费用&gt;</code></strong>(进度条按 30 天窗口缩放),而非始终 100% 的“占比”。此外:CV 导入器中一个持久的 <code>typeof</code> 屏障从根源关闭了反复出现的 CodeQL 类型混淆误报,新的 Playwright <strong>端到端测试</strong>在真实浏览器中驱动两个常驻组件。</p>
+<ul>
+<li><code>public/js/lib/usage-hud.js</code> + <code>app.css</code>、<code>server/lib/cv-import.mjs</code>。测试:<code>tests/playwright-widgets.mjs</code>(2 E2E)+ <code>tests/usage-hud.test.mjs</code>(10)。帮助 §6 扩充 ×16。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11150--2026-07-06">[1.115.0] — 2026-07-06</h2>
+<p><strong>设计打磨(保守,保留珊瑚色品牌)。</strong> 对共享设计系统的一次轻量精修——不重构、不改调色板。仪表盘指标卡片现在在悬停时轻微抬起并带上珊瑚色边框(与快捷操作磁贴一致);内容卡片轻微抬起;primary / dark / danger 按钮获得静止阴影与柔和的悬停抬升以增加层次;大数字用 tabular-nums 对齐;交互控件在 2px 键盘环后获得柔和的珊瑚色聚焦光晕。所有动效都尊重 <code>prefers-reduced-motion</code>,光晕仅限于控件——绝非全局 <code>*:focus-visible</code>。</p>
+<ul>
+<li>仅 CSS(<code>public/css/app.css</code>);无标记、i18n、路由或 CSP 改动。测试:<code>tests/design-polish-v1115.test.mjs</code>(5)。已用 Playwright 实时验证。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11140--2026-07-06">[1.114.0] — 2026-07-06</h2>
+<p><strong>侧边栏中的 AI 用量与费用计量(左下)。</strong> 一个紧凑的<strong>用量</strong>区块现在位于每个页面侧边栏底部(无侧边栏时为左下角固定卡片;RTL 中为右下角)。它按 <strong>24h / 7d / 30d</strong> 窗口展示 LLM 令牌用量——每个为 <code>&lt;令牌&gt; · &lt;占比%&gt;</code>(占全时段比例)配绿色进度条——并附 24 小时预估费用页脚。数据来自 <code>data/llm-usage.jsonl</code> 的只读 <code>GET /api/usage</code> 汇总(仅本地),与 <code>#/usage</code> 页面同源;费用为估算,手动模式运行免费且不计入。可折叠——点击标题切换,状态会保存。</p>
+<ul>
+<li>新客户端组件 <code>public/js/lib/usage-hud.js</code>,从 <code>index.html</code> 加载,挂载到版本页脚上方的侧边栏(固定角落回退)。CSP 安全;主题感知 + RTL 镜像。无新服务器路由。测试:<code>tests/usage-hud.test.mjs</code>(8)。新增 3 个 i18n 键 ×16。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11130--2026-07-06">[1.113.0] — 2026-07-06</h2>
+<p><strong>每个页面上浮动的“询问帮助”助手。</strong> 一个渐变机器人聊天按钮现在浮动在每个页面的右下角(RTL 中在左下角)。点击即可打开一个紧凑聊天,它仅根据你语言的应用内帮助指南回答使用类问题——与 <code>#/docs-assistant</code> 页面相同的端点(<code>POST /api/docs-assistant/ask</code>),因此从不读取你的简历、资料或跟踪器。有 LLM 密钥时实时回答;无密钥则给出可直接运行的提示词。标题显示机器人头像 + 在线状态;起始徽章填入常见问题;Esc 或点击外部关闭;在 <code>#/docs-assistant</code> 页面上自动隐藏。</p>
+<ul>
+<li>新客户端组件 <code>public/js/lib/docs-fab.js</code>,从 <code>index.html</code> 全局挂载;CSP 安全;<code>app.css</code> 中主题感知 + RTL 镜像样式。无新服务器路由。测试:<code>tests/docs-fab.test.mjs</code>(8)。新增 6 个 i18n 键 ×16。帮助 §1 就地扩充。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11120--2026-07-06">[1.112.0] — 2026-07-06</h2>
+<p><strong>文档与 QA 整合。</strong> 无用户可见的代码改动。SDD 约定文档(<code>docs/sdd/CONVENTIONS.md</code>)更新到当前的 <strong>30 个路由模块</strong>(此前 24 个)和当前测试基线;全项目权威 QA 提示词(<code>qa/QA-REGRESSION-PROMPT.md</code>)已整合——发布流程去陈旧化(v1.111、parentVersion 1.17.0、由发布事件触发的发布),§14 新增表修正(Scan 排除重新标注为 v1.109.0)并补入 v1.111 的 CodeQL 收尾——因而可独立作为覆盖所有功能的单一回归提示词。新增一个针对超大上传分支的覆盖测试。</p>
+<p>新增:无。</p>
+<h2 id="11110--2026-07-06">[1.111.0] — 2026-07-06</h2>
+<p><strong>安全 — 清理 CodeQL 待办。</strong> 三项纵深防御强化,从根源关闭剩余的静态分析发现,而非将其忽略(dismiss)。<code>stripDangerousMarkdown</code> 现在会转义任何<em>被截断</em>的危险标签开头(以 <code>&lt;script</code>/<code>&lt;iframe</code>/… 结尾的载荷)的 <code>&lt;</code>,从而可证明其输出不含任何存活的危险标签。CV 导入通过显式 <code>Number()</code> 强制转换读取上传缓冲区的大小——一道类型混淆屏障。模式角色行现在是用 <code>String.replace</code> 插值的模板<strong>字符串</strong>,而非存储的函数,彻底移除了动态派发调用。用户可见行为无变化。</p>
+<ul>
+<li><code>server/lib/security.mjs</code>、<code>server/lib/cv-import.mjs</code>、<code>server/lib/prompts.mjs</code>。测试:<code>tests/security-hardening-v1111.test.mjs</code>(7)+ 更新的 v1108 守卫测试。无 i18n/帮助/路由改动。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11100--2026-07-06">[1.110.0] — 2026-07-06</h2>
+<p><strong>文档与 QA 刷新(所有语言)。</strong> 无代码改动。全项目 QA 提示词刷新至 v1.109.0,新增涵盖 v1.98→v1.109 的 §14,常驻 UX 审计与设计导出提示词纳入当前页面集。v1.100–v1.109 新增的每个帮助段落现已翻译为<strong>全部 16 种语言</strong>。</p>
+<p>新增: 无.</p>
+<h2 id="11090--2026-07-06">[1.109.0] — 2026-07-06</h2>
+<p><strong>Scan 排除筛选 + 流水线概览(Web 布局对齐)。</strong> 在 <code>#/scan</code> 上,<strong>搜索</strong>框现在把逗号视为<strong>或</strong>(“要找的职位”),新增的<strong>排除</strong>字段会隐藏公司/职位/地点包含任一逗号分隔词(如 <code>senior, staff</code>)的行;两者都会记入你的已保存搜索。在 <code>#/pipeline</code> 上,一个紧凑的<strong>概览条</strong>一眼展示流水线——<strong>收件箱 N</strong>、<strong>已跟踪 N</strong>,以及来自跟踪器的 <strong>Applied / Responded / Interview / Offer</strong> 计数,每个徽章链接到 <code>#/tracker</code>。</p>
+<ul>
+<li>仅客户端(无新路由/写入)。<code>public/js/views/scan.js</code> + <code>public/js/views/pipeline.js</code>。测试:<code>tests/scan-pipeline-ui-v1109.test.mjs</code>(2)。新增 4 个 i18n 键 ×16。帮助 §7 + §8 就地扩充。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11080--2026-07-06">[1.108.0] — 2026-07-06</h2>
+<p><strong>安全加固(CodeQL 分诊第 2 轮)。</strong> 又修复三处低危问题:模式提示构建器按<strong>自有键 + <code>typeof === function</code><strong>解析语言角色行,使被篡改的语言无法分派到原型方法(unvalidated-dynamic-method-call);PDF 文件名 slug 在</strong>正则之前限制为 200 字符</strong>,使全连字符输入无法回溯(多项式 ReDoS);文档导入将<strong>数组 <code>filename</code></strong>(重复标头)强制转换为字符串(type-confusion)。对有效输入无行为变化。</p>
+<ul>
+<li><code>server/lib/prompts.mjs</code>、<code>server/lib/routes/runners.mjs</code>、<code>server/lib/cv-import.mjs</code> + <code>tests/security-hardening-v1108.test.mjs</code>(3)。v1.106–v1.108 期间静态分析积压从 167 降至约 14,所有真正与安全相关的发现均已修复,其余(有防护/已净化的误报 + 注释级 lint)已附理由驳回。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11070--2026-07-06">[1.107.0] — 2026-07-06</h2>
+<p><strong>净化器加固(静态 XSS 纵深防御)。</strong> <code>stripDangerousMarkdown</code>——中和已存储的简历/职位 markdown 中的危险 HTML,使任何绕过渲染时转义客户端的消费者仍然安全——现在会将标签清除运行<strong>至不动点</strong>(重复直到稳定),以便捕获会<em>重构</em>载荷的清除(如 <code>&lt;scr&lt;script&gt;&lt;/script&gt;ipt&gt;</code>),匹配<strong>末尾带杂物</strong>的 script/style 等结束标签(<code>&lt;/script foo&gt;</code>),并清除<strong>未闭合</strong>的可执行开标签(<code>&lt;script …&gt;</code>)。对有效 markdown 的行为不变——只会清除更多。</p>
+<ul>
+<li><code>server/lib/security.mjs</code>:不动点循环(限 8 轮)+ <code>[^&gt;]*&gt;</code> 结束标签模式 + 未闭合开标签清除。<code>tests/cv-xss-bypasses.test.mjs</code> +3 回归用例。权威的 XSS 边界仍是输出转义(<code>UI.md</code>);这加强了静态保证并关闭了相应的 CodeQL 发现。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11060--2026-07-06">[1.106.0] — 2026-07-06</h2>
+<p><strong>安全加固(CodeQL 分诊)。</strong> 梳理静态分析积压后修复了三处真实(尽管低危)问题:路由渲染的错误路径现在会<strong>在错误消息到达 DOM 之前进行转义</strong>(服务器错误可能回显用户输入,故视为不可信——XSS 边界),档案/配置的属性写入会<strong>拒绝 <code>__proto__</code> / <code>constructor</code> / <code>prototype</code> 键</strong>(以防万一的原型污染防护——键来自固定字段规格,而非原始请求输入)。其余告警多为对扫描器合法读写 <code>data/*</code> 以及已带自有限流器的路由的误报,已附理由驳回。</p>
+<ul>
+<li><code>public/js/router.js</code> 在 <code>innerHTML</code> 之前用 <code>UI.escapeHtml</code> 转义 <code>err.message</code>;<code>server/lib/routes/content.mjs</code> 和 <code>server/lib/routes/config.mjs</code> 防护原型键。对有效输入无行为变化。测试:<code>tests/security-hardening-v1106.test.mjs</code>(3)。无新增 i18n 键。</li>
+</ul>
+<p>新增:无。</p>
+<h2 id="11050--2026-07-06">[1.105.0] — 2026-07-06</h2>
+<p><strong>AI 用量与成本页面。</strong> 新的<strong>AI 用量</strong>页面(侧边栏,健康旁边)显示你在<strong>实时</strong> AI 生成(评估、报告、对话)上花费的代币,按<strong>提供方</strong>分列,涵盖最近 24 小时、7 天、30 天和全部时间,并附<strong>预计 USD</strong> 成本。每次实时调用都会向 <code>data/llm-usage.jsonl</code> 追加一条小记录 <code>{provider, in, out}</code>(不向任何地方发送);无密钥运行(手动模式)不产生费用,也不记录。</p>
+<ul>
+<li>新路由模块(第 30 个) <code>server/lib/routes/usage.mjs</code> — <code>GET /api/usage</code>(只读聚合) + <code>server/lib/llm-usage.mjs</code>(<code>recordUsage</code> 归一化 Anthropic/OpenAI/Gemini 的用量结构并尽力追加;<code>readUsage</code>/<code>aggregate</code> 按 24h/7d/30d/全部窗口 × 提供方聚合) + <code>server/lib/llm-pricing.mjs</code>(<strong>可编辑</strong>的各提供方 <code>$/1M</code> 代币价格表——代币数精确,美元为可修改的近似标价,不计费)。记录挂接在分发点(<code>runActiveProvider</code> + <code>routes/llm.mjs</code>)。</li>
+<li>新视图 <code>public/js/views/usage.js</code>(<code>#/usage</code>,时间窗标签)。测试:<code>tests/usage-routes.test.mjs</code>。新增 17 个 i18n 键 ×16(<code>usage.*</code> + <code>nav.usage</code>)。帮助 §6 就地扩充。</li>
+</ul>
+<p>新增:<code>server/lib/routes/usage.mjs</code>;<code>server/lib/llm-usage.mjs</code>;<code>server/lib/llm-pricing.mjs</code>;<code>public/js/views/usage.js</code>。</p>
+<h2 id="11040--2026-07-06">[1.104.0] — 2026-07-06</h2>
+<p><strong>扫描表中的公司徽标(保护隐私)。</strong> <strong>应用设置</strong>中新增的<strong>外观</strong>开关——<strong>在扫描表中显示公司徽标</strong>(默认关闭)——会在 <code>#/scan</code> 的公司名称旁绘制其徽标。徽标是<strong>从公司自己域名获取的 favicon</strong>,并在服务端代理(<code>GET /api/logo</code>),因此<strong>没有任何第三方徽标服务能得知你在查看哪些雇主</strong>。位于共享招聘门户(Greenhouse、Lever、Ashby 等)的职位会显示彩色<strong>字母徽章</strong>而非门户图标,任何加载失败的徽标也回退到同一徽章。</p>
+<ul>
+<li>新路由模块(第 29 个) <code>server/lib/routes/logos.mjs</code> — <code>GET /api/logo?domain=</code>。它校验域名(无协议/路径/回环),通过 <strong>SSRF 安全的 <code>safeGet</code></strong>(新的 <code>binary</code> 模式返回原始字节 + content-type;DNS 固定、重定向校验和大小上限不变)获取 <code>/favicon.ico</code>,进行<strong>图像魔数嗅探</strong>以绝不把 HTML 错误页当作图像返回,将命中<strong>与</strong>未命中都缓存在内存 LRU 中,并<strong>不向磁盘写入任何内容</strong>。</li>
+<li>新客户端库 <code>public/js/lib/company-logo.js</code>(<code>window.CompanyLogo</code>):通过 localStorage 标志默认关闭;跳过共享 ATS 主机改用确定性字母头像;CSP 安全的 <code>img.onerror</code> 回退。测试:<code>tests/logo-routes.test.mjs</code>。新增 5 个 i18n 键 ×16(<code>appear.*</code>)。帮助 §2 就地扩充。</li>
+</ul>
+<p>新增:<code>server/lib/routes/logos.mjs</code>;<code>public/js/lib/company-logo.js</code>。</p>
+<h2 id="11030--2026-07-06">[1.103.0] — 2026-07-06</h2>
+<p><strong>设置：“AI CLI 工具”——已安装哪些。</strong> career-ops 以 Claude Code 驱动，但可与任何遵循开放技能标准的智能体 CLI 配合。<strong>应用设置</strong>(<code>#/config</code>)中的新<strong>AI CLI 工具</strong>标签页显示 Claude Code、Codex、Gemini CLI、OpenCode、GitHub Copilot CLI、Qwen、Antigravity 中哪些安装在运行服务器的机器上及其路径。这是<strong>只读的 PATH 扫描</strong>：只检查每个二进制是否存在，<strong>绝不运行它</strong>(无 <code>--version</code>，不执行)，不写入任何内容，也不触碰用户数据。</p>
+<ul>
+<li>新路由模块(第 28 个) <code>server/lib/routes/cli-detect.mjs</code> — <code>GET /api/cli-detect</code>。检测从固定的 7 项白名单出发，沿 <code>process.env.PATH</code> 解析二进制路径(Windows 的 <code>.cmd/.exe/.bat</code> 垫片；POSIX 的可执行位);PATH 上的恶意文件绝不会被此路由执行。</li>
+<li><code>public/js/views/config.js</code> 中的新“AI CLI 工具”标签页(懒加载,可通过 <code>#/config?tab=cli</code> 深链)。测试:<code>tests/cli-detect-routes.test.mjs</code>。新增 8 个 i18n 键 ×16(<code>cli.*</code> + <code>config.tabCli</code>)。帮助 §2 就地扩充。</li>
+</ul>
+<p>新增:<code>server/lib/routes/cli-detect.mjs</code>。</p>
+<h2 id="11020--2026-07-05">[1.102.0] — 2026-07-05</h2>
+<p><strong>“向文档提问”——基于应用内帮助指南的对话。</strong> 新增<strong>向文档提问 💬<strong>页面(侧边栏，帮助下方)：输入“如何扫描招聘门户？“这类问题，即可获得</strong>仅</strong>来自你所用语言的应用帮助指南的答案——它会显示所用章节，且<strong>绝不读取你的简历、档案或求职信息</strong>。这是关于如何使用应用，而非关于你。有 LLM 密钥时实时作答；无密钥时提供一个已填入相关帮助章节的现成提示词。</p>
+<ul>
+<li>新路由模块(第 27 个) <code>server/lib/routes/docs-assistant.mjs</code> — <code>POST /api/docs-assistant/ask</code>。<strong>零依赖检索：</strong> 将你语言的帮助文档拆分为 <code>##</code> 章节，按与问题的关键词重叠打分；置顶章节被内联，模型须据此作答或说明指南未涵盖(不杜撰功能/路由)。共享提供方级联、手动回退、限速、<strong>不写入</strong>、不读取用户数据。</li>
+<li>新视图 <code>public/js/views/docs-assistant.js</code>。测试：<code>tests/docs-assistant-routes.test.mjs</code>。新增 14 个 i18n 键 ×16(<code>docs.*</code> + <code>nav.docsAssistant</code>)。帮助 §1 就地扩充。</li>
+</ul>
+<p>新增：<code>server/lib/routes/docs-assistant.mjs</code>；<code>public/js/views/docs-assistant.js</code>。</p>
+<h2 id="11010--2026-07-05">[1.101.0] — 2026-07-05</h2>
+<p><strong>CV Studio：针对特定职位定制简历并撰写求职信——由招聘官检查清单把关。</strong> <code>#/cv-studio</code> 新增<strong>针对职位定制</strong>卡片：粘贴职位描述(可选填目标职位/标题)，CV Studio 即生成<strong>为该职位定制的简历以及匹配的求职信</strong>，并在交付前让两者通过<strong>检查清单门禁</strong>——<code>error</code> 拦截(在你看到结果前已修正)，<code>warn</code> 提示。该机制把职业辅导实践提炼为<strong>通用</strong>规则——招聘官几秒内读完，因此相关经验置顶、标题匹配职位角色、成果带具体数字、求职信保持简短且只含一条“要求↔你匹配的事实”的桥接。仅基于你自己的简历、档案和两页纸，<strong>绝不杜撰</strong>——不硬编码公司、角色或经历。</p>
+<ul>
+<li>新端点 <code>POST /api/cv-studio/tailor</code>(扩展现有 cv-studio 模块——没有第 27 个模块)：<code>buildTailorPrompt</code> + 通用 <code>TAILOR_INSTRUCTIONS</code> 门禁，基于 <code>bundleProjectContext</code>，共享提供方级联，无密钥时手动提示词，限速，<strong>不写入</strong>。结果通过共享 <code>report-export.js</code> 工具栏导出为 Markdown / PDF / <strong>DOCX</strong>。</li>
+<li>测试：<code>tests/cv-studio-routes.test.mjs</code> +3。新增 10 个 i18n 键 ×16(<code>cvs.tailor*</code>)。通用参考 <code>docs/prompts/resume-cover.md</code>。帮助 §24 就地扩充。</li>
+</ul>
+<p>新增：<code>docs/prompts/resume-cover.md</code>。</p>
+<h2 id="11000--2026-07-05">[1.100.0] — 2026-07-05</h2>
+<p><strong>两页纸：基于简历的 AI 自动填充 + 预览 + 导出为 PDF/DOCX/Markdown。</strong> 两页纸(<code>#/two-pager</code>)记录你对下一份工作真正想要的东西，但此前每个字段都得手动撰写，或把提示词复制到别的工具里。现在**✨ AI 填充助手<strong>会用你配置的提供方实时运行——<em>只</em>读取你的简历 + 档案(经由 <code>bundleProjectContext</code>，绝不杜撰)，起草所有字段(我是谁 / 喜欢 / 必备 / 讨厌 / 硬性排除 / 不可妥协 / 目标环境)并填入表单，供你检查、编辑并保存。没有 API 密钥时，会像以前一样回退到复制提示词的弹窗。新的</strong>👁 预览并导出<strong>按钮把两页纸渲染为带格式的文档，并提供</strong>下载 .md / 另存为 PDF / 另存为 DOCX / 复制**工具栏。</p>
+<ul>
+<li><strong>零依赖 <code>.docx</code> 导出。</strong> 新增 <code>server/lib/docx.mjs</code>，生成一个最小但有效的 Office Open XML <code>.docx</code>(四个 OOXML 部件的 DEFLATE ZIP，逐条 CRC-32)——不引入新的运行时依赖(依赖仍为 <code>express</code> + <code>js-yaml</code>)。新路由 <code>POST /api/export/docx</code>(<code>server/lib/routes/export.mjs</code>，第 26 个路由模块；无状态，限制 200 KB，不写入 / 不调用 LLM / 不抓取 URL)。已接入共享的 <code>public/js/lib/report-export.js</code>，因此<strong>市场报告、职业规划和职业定位报告也获得 DOCX 导出</strong>。</li>
+<li>实时自动填充使用共享的提供方级联(<code>runActiveProvider</code> / <code>providerAvailable</code>)；返回的 YAML 会被解析并强制转换回受限的两页纸结构(<code>parseYamlFields</code> + <code>normalizeTwoPager</code>)——丢弃未知键，数组/字符串设上限。保留手动模式。</li>
+<li>测试：<code>tests/export-routes.test.mjs</code>。新增 4 个 i18n 键 ×16(<code>export.saveDocx</code>、<code>twoPager.preview</code>、<code>twoPager.aiFilling</code>、<code>twoPager.aiFilled</code>)。</li>
+</ul>
+<p>新增：<code>server/lib/docx.mjs</code>；<code>server/lib/routes/export.mjs</code>。</p>
+<h2 id="1990--2026-07-05">[1.99.0] — 2026-07-05</h2>
+<p><strong>门户健康页面</strong>（<code>#/portals</code>）。扫描器监视 <code>portals.yml</code> 中的一组公司；ATS slug 可能悄然失效，该雇主便从此后所有扫描中无声消失。新的 <strong>Portals</strong> 页面列出每个受监视的公司，点击 <strong>Check portal health</strong> 时通过 DNS 固定的 <code>safeGet</code>（防 SSRF）探测每个 <code>careers_url</code> 并标记失效者（404 = 被无声丢弃）——只读。同时按评审加固 v1.98.0 的错误报告器：错误环形缓冲区现在会捕获网络层 fetch 失败，清理器会遮蔽无标签的提供商密钥。</p>
+<p>新增： <code>server/lib/routes/portals.mjs</code>; <code>public/js/views/portals.js</code>.</p>
+<h2 id="1980--2026-07-05">[1.98.0] — 2026-07-05</h2>
+<p><strong>应用内错误报告器</strong>（与父项目 <code>web-v0.2.0</code> Web 端对齐）。通知抽屉中的 <strong>🐞 Report a bug</strong> 按钮会收集一份遵循隐私底线的诊断快照——版本、你的屏幕、浏览器、<code>/api/health</code> 检查摘要，以及来自新的客户端环形缓冲区的最近 20 条错误——外加一个确定性的去重指纹（<code>co-web-&lt;base36&gt;</code>），让你审阅确切的 Markdown，然后打开一个预填的 GitHub issue。不会自动提交；绝不携带你的简历、档案、回答、职位 URL 或密钥。新库 <code>logbuf.js</code> + <code>bug-report.js</code>；11 个 i18n 键 ×16；<code>tests/bug-report.test.mjs</code>。</p>
+<p>新增： <code>public/js/lib/logbuf.js</code>; <code>public/js/lib/bug-report.js</code>.</p>
+<h2 id="1971--2026-07-05">[1.97.1] — 2026-07-05</h2>
+<p><strong>评审驱动的加固与文档一致性（v1.97.0 的后续）。</strong> 梳理 AI 评审日志后浮现出若干真实修复:</p>
+<ul>
+<li><strong><code>fit-score.js</code>（扫描 <code>◎</code> 适合度徽章）。</strong> <code>salaryFloor()</code> 不再将低于年薪口径的费率抬升为虚假的年薪下限——“at least 500 EUR/day”“$80/hr”“6000 monthly”现在返回 <code>null</code>,而非一个 500k/80k 的一票否决项。国家匹配现在按整词进行(<code>\b…\b</code>),因此“Germany”不再匹配形容词“German”(也不再让“Nigerian”里的“Nigeria”命中),从而不会触发错误的“必须在别处”违规。<code>tests/fit-score.test.mjs</code> 新增 3 个测试。</li>
+<li><strong>文档一致性。</strong> 现在每个本地化 README 都一致地标注 <strong>16 种语言</strong>——Help 行的计数/列表(×13)与本地化章节正文 + “把键加到所有 N 个文件”提示(×8)此前仍停留在 v1.85 之前的计数(8/9)。应用内帮助 §17 的适配器计数已在全部 16 个语言包中更正为 <strong>46 个适配器——41 个英语 + 5 个俄语</strong>。</li>
+</ul>
+<p>除适合度徽章启发式外无行为变更;无新增路由、键或 i18n 条目。</p>
+<h2 id="1970--2026-07-05">[1.97.0] — 2026-07-05</h2>
+<p><strong>Dassault Systèmes 扫描器来源 + 三线并进的质量整顿。</strong></p>
+<ul>
+<li><strong>新增扫描来源 — Dassault Systèmes（与父级 career-ops 对齐,#1498）。</strong> <code>server/lib/sources/dassault.mjs</code> + <code>server/lib/portals/adapters/dassault.mjs</code> 复刻了父项目零 token 的 Exalead“卡片搜索”提供方（<code>3ds.com/careers/jobs</code> 背后的公开数据源）。它是单一全局端点,因此通过提供方选择（<code>provider: dassault</code>）或从 <code>3ds.com</code> 主机自动检测,并以 <code>redirect:'error'</code> 将 SSRF 主机固定为 <code>www.3ds.com</code>。XML 在不使用 DOM 的情况下解析（按 <code>&lt;Hit&gt;</code> 构建 <code>&lt;Meta&gt;</code> 映射）,城市/国家从本地化的类别字符串中提取,只有当职位的公开 URL 位于 <code>*.3ds.com</code> 上时才保留。注册表现在提供 <strong>46 个适配器</strong>（41 个 EN + 5 个 RU）;<code>ALL_ADAPTERS</code> 计数、已排序 id 以及 <code>/api/scan/sources</code> 的 EN 集合断言从 40 → 41。测试套件 <code>tests/sources-dassault.test.mjs</code>(10 个用例)。</li>
+<li><strong>移植父项目的健壮性修复。</strong> Avature 解析器现在容忍两种线上租户标记变体（带位置索引后缀的 <code>article--result</code> + 无类名的 JobDetail 标题锚点,#1541);Get on Board 会防御 <code>0</code>/负值的 <code>published_at</code>(不再出现错误的 1970 日期);SuccessFactors 会对最后一页设上限,使其不会超出 <code>MAX_JOBS</code>(#1528)。</li>
+<li><strong>服务器审计修复。</strong> <code>safe-fetch</code> 在超出上限的响应上不再挂起——大小上限路径现在直接兑现 promise,而不是等待一个已销毁的流永远不会发出的 <code>'end'</code> 事件（修复大页面的 <code>/api/pipeline/preview</code> + 自动流水线抓取）。SSE <code>stream.*</code> 活动日志再次可达（<code>/api/stream/</code> 检查移到了笼统的“跳过 GET”守卫之上）。</li>
+<li><strong>SPA 审计修复。</strong> <code>#/stats</code> 标签切换器可防御异步渲染竞态——慢速标签的结果不再会覆盖用户已切换到的更新标签。mock interview 与人脉拓展的删除确认现在会传入正确的标题 + 正文(不再有正文为空的对话框)。</li>
+<li><strong>翻译修复。</strong> 修正未翻译的词典值——乌克兰语 <code>config.modes*</code>(Adaptive Framing / Exit Narrative / Location Policy)、俄语 <code>eval.jdLbl</code>（“Job Description”）、意大利语 <code>dash.quick.contactoSub</code>（“referral” → “segnalazione”）——以及在 ru/uk/ja/ko/zh-CN/zh-TW 的 CHANGELOG 中将英文 <strong>16 种语言</strong> 的样板文案本地化。</li>
+</ul>
+<p>新增: <code>server/lib/sources/dassault.mjs</code>; <code>server/lib/portals/adapters/dassault.mjs</code>.</p>
+<h2 id="1960--2026-07-04">[1.96.0] — 2026-07-04</h2>
+<p><strong>职业方向（Epic 27）。</strong> 全新的 <strong><code>#/orientation</code></strong> 页面回答“哪些方向真正适合我？”——就像职业测评能给你的那种解读,但不是靠问卷,而是从你自己的 CV 和档案中推断。点击 <strong>生成画像</strong>,模型会返回你的 <strong>最契合的职业向量</strong>（八种原型——功能主义者、管理者、沟通者、专家、分析者、创新者、经理、创业者——中哪一种契合,并附上证据）、一种职业类型倾向、推荐职位、与 CV 相关联的职业优势、工作风格倾向,以及发展建议。这是 <strong>对你的 CV 读起来如何的一种 AI 反思——而非心理测验</strong>:它不会虚构成就,也绝不会把数值分数当作实测结果来报告。可导出为 Markdown 或 PDF;不会向磁盘写入任何内容。</p>
+<ul>
+<li>新增路由 <code>server/lib/routes/orientation.mjs</code>（第 24 个路由模块）—— <code>POST /api/orientation/generate</code> 通过共享的提供方级联,从 CV+档案+两页纸+记忆构建画像提示词,并提供可复制粘贴的手动回退与 <strong>不写入任何文件</strong>。</li>
+<li>在 <strong>Growth</strong> 导航分组下,复用 <code>report-export.js</code> 实现 Markdown/PDF/复制。</li>
+<li>测试:<code>tests/orientation-routes.test.mjs</code>（反思式表述 / 无捏造分数,以 CV/档案为种子的手动模式）。7 个新 i18n 键 ×16 个语言环境,帮助 <strong>§28</strong> ×16。</li>
+</ul>
+<p>新增:<code>#/orientation</code>；<code>server/lib/routes/orientation.mjs</code>。</p>
+<h2 id="1950--2026-07-04">[1.95.0] — 2026-07-04</h2>
+<p><strong>职业规划(Epic 26)。</strong> 全新的 <strong><code>#/career-plan</code></strong> 页面会把你的 CV 与档案转化为一份具体、个性化的发展规划。选择一个 <strong>周期</strong>(6/12/24 个月)和一个可选的 <strong>聚焦方向</strong>,模型 —— 读取你的 CV、档案、双页简介和记忆笔记 —— 便会写出起点快照、优势/成长 SWOT、以 SMART / OKR / WOOP 形式呈现的目标、备选发展轨迹、硬技能/软技能规划、一份 <strong>逐月路线图</strong>、进度追踪方法、常见陷阱与支持性举措。它从你的材料真正体现出的内容向前规划,绝不虚构你的过往经历。可就地编辑,<strong>保存</strong> 到用户层(<code>config/career-plan.md</code>),并 <strong>导出</strong> 为 Markdown 或 PDF。</p>
+<ul>
+<li>新增路由 <code>server/lib/routes/career-plan.mjs</code>(第 23 个路由模块)—— <code>GET</code>/<code>PUT /api/career-plan</code>(写入 <code>config/career-plan.md</code>)+ <code>POST /api/career-plan/generate</code>(共享的提供商级联、手动回退、不作虚构)。<code>PATHS.careerPlan</code>。</li>
+<li>复用共享的 <code>report-export.js</code>(v1.94.0)用于 Markdown/PDF/复制,并新增一个 <strong>成长</strong> 导航分组。</li>
+<li>测试: <code>tests/career-plan-routes.test.mjs</code>(边界处理、GET/PUT 往返、感知周期并以 CV/档案预填的提示词)。在全部 <strong>16 种语言</strong> 中新增 20 个 i18n 键,帮助文档 <strong>§27</strong> ×16。</li>
+</ul>
+<p>新增: <code>#/career-plan</code>;<code>server/lib/routes/career-plan.mjs</code>;<code>PATHS.careerPlan</code>。</p>
+<h2 id="1940--2026-07-04">[1.94.0] — 2026-07-04</h2>
+<p><strong>统计功能,焕然一新(Epic 25)。</strong> <code>#/stats</code> 页面现在是一个三标签页的 <strong>统计</strong> 版块,配有真实图表和多得多的数据。全新的 <strong>市场报告</strong> 标签页会请模型对你目标职位在你所选地区与货币下的薪资与劳动力市场进行分析 —— 执行摘要、按职级并含 P10/P25/P75/P90 百分位的薪资、头部雇主、热门技能表、福利出现频率、办公室/混合/远程的占比、12–24 个月的趋势,以及谈判指导。每一项数字都标注为 <strong>来自模型知识的方向性估计</strong>,绝不作为抓取数据呈现。全新的 <strong>我的管线</strong> 标签页会绘制你自己的追踪器:评分分布、状态漏斗、头部公司与职位、随时间变化的申请量,以及转化率。原有的目标职位视图(按国家的职位/薪资 + 已保存快照的趋势)移入第三个标签页,现在带有 <strong>货币选择器</strong> 和 <strong>按职位的招聘数</strong> 概览。</p>
+<ul>
+<li><strong>导出任意报告</strong> 为 Markdown 或 PDF,或直接复制它 —— 通过共享的 <code>report-export.js</code> 助手实现(Markdown 以 blob 下载;PDF 通过现有的内联 PDF 运行器)。</li>
+<li>新增路由 <code>server/lib/routes/market.mjs</code>(第 22 个路由模块)—— <code>POST /api/stats/market</code> 会依据你的 CV/档案(因此它知道你的目标职位)、地区和货币构建一段市场分析提示词,通过共享的提供商级联运行,并在没有密钥时回退为一段可复制粘贴的提示词。不写入任何文件。</li>
+<li>测试: <code>tests/market-routes.test.mjs</code>(地区/货币边界、诚实标注的提示词、以 CV/档案预填的手动模式)。在全部 <strong>16 种语言</strong> 中新增 36 个 i18n 键,帮助文档 <strong>§26</strong> ×16。</li>
+</ul>
+<p>新增: <code>#/stats</code> 重构为标签页;<code>server/lib/routes/market.mjs</code>;<code>public/js/lib/report-export.js</code>。</p>
+<h2 id="1930--2026-07-04">[1.93.0] — 2026-07-04</h2>
+<p><strong>记忆层(Epic 24)。</strong> 全新的 <code>#/memory</code> 页面保存一条简短、可编辑的「关于我请记住这些」的备注,助手会在 <strong>每一项</strong> 任务中将其牢记于心:</p>
+<ul>
+<li><strong>一条备注,处处生效</strong> — 由于它被内联进 <code>bundleProjectContext</code>,该备注会自动抵达每一次 AI 请求(评估、模拟面试、人脉拓展、CV Studio),并横跨 <strong>所有</strong> 提供商。写一次,它就会引导一切。</li>
+<li><strong>引导,而非事实</strong> — 它捕捉你的偏好以及你喜欢的工作方式(语气、格式、deal-breaker、节奏),绝不引入关于你经历的新事实主张 —— 那些仍只存在于你的 CV、档案和 two-pager 中。保存到用户层的 <code>config/memory.md</code>,绝不会被更新覆盖。</li>
+<li><strong>从你的数据中提议</strong> — <code>POST /api/memory/suggest</code> 会从你自己的申请追踪器中挖掘行为模式,并为你草拟条目供你审阅和编辑。它读取你的追踪器;绝不臆造事实,也不发起实时调用。</li>
+</ul>
+<p>新增: <code>server/lib/routes/memory.mjs</code>(第 21 个路由模块 —— <code>GET</code>/<code>PUT /api/memory</code> + <code>POST /api/memory/suggest</code>)、<code>public/js/views/memory.js</code>、<code>PATHS.memory</code>,以及添加进 <code>bundleProjectContext</code> 的 <code>config/memory.md</code> 块。在全部 <strong>16 种语言</strong> 中新增 11 个 i18n 键。测试: <code>tests/memory-routes.test.mjs</code>。</p>
+<h2 id="1920--2026-07-04">[1.92.0] — 2026-07-04</h2>
+<p><strong>CV Studio(Epic 21)。</strong> 全新的 <code>#/cv-studio</code> 页面为你的简历提供三个诚实、基本本地运行的工具:</p>
+<ul>
+<li><strong>简历诊断</strong> — 一个确定性的 0–100 分,并附带逐项检查的说明(量化影响、无力动词、套话、长度、核心章节、联系方式)。纯客户端(<code>window.CvDiagnostics</code>)—— 无 LLM、绝不臆造,每一处发现都有解释,由<em>你</em>决定要改什么。</li>
+<li><strong>隐私脱敏</strong> — 在将简历作为样本或截图分享之前,遮蔽 PII(邮箱、电话、链接/账号、街道地址,以及可选的姓名 → 首字母缩写)。完全在浏览器中运行(<code>window.CvPrivacy</code>);它会准确报告遮蔽了什么,且绝不存储原文。</li>
+<li><strong>Make it human / 语气匹配</strong> — 粘贴一句生硬的话或一段文字,它会以<em>你的</em>语气重写,在服务端以 <code>voice-dna.md</code> 和 <code>writing-samples/</code> 为依据。硬性护栏:它可以重排、精简和重塑语气,但绝不引入文本中尚不存在的事实、指标或成就。通过共享提供商级联实时运行,或在无密钥时回传一段可复制粘贴的提示词。</li>
+</ul>
+<p>新增: <code>server/lib/routes/cv-studio.mjs</code>(第 20 个路由模块 —— <code>POST /api/cv-studio/humanize</code>)、<code>public/js/views/cv-studio.js</code>、<code>public/js/lib/cv-diagnostics.js</code>、<code>public/js/lib/cv-privacy.js</code>、<code>PATHS.voiceDna</code> + <code>PATHS.writingSamplesDir</code>。在全部 <strong>16 种语言</strong> 中新增 29 个 i18n 键。测试: <code>tests/cv-diagnostics.test.mjs</code>、<code>tests/cv-studio-routes.test.mjs</code>。(模板库、Word 导出和职位 PDF 归档作为 CV Studio 的后续工作进行跟踪。)</p>
+<h2 id="1910--2026-07-04">[1.91.0] — 2026-07-04</h2>
+<p><strong>人脉拓展与深度公司调研(Epic 16)。</strong> 全新的 <code>#/networking</code> 页面将一家公司转化为一份争取面试的可执行计划,并以你的简历、档案和 two-pager 为依据:</p>
+<ul>
+<li><strong>公司档案</strong> — 一份精炼的简报,说明公司做什么、值得引用的近期动态,以及从你真实背景中提炼出的「我为何契合」的切入点。</li>
+<li><strong>该联系谁</strong> — 3–5 个目标人物画像(招聘经理、内部招聘官、团队中的资深 IC、一位有温度的/校友人脉),并为每一位提供具体的 LinkedIn 搜索字符串。绝不编造真实姓名。</li>
+<li><strong>最温暖的引荐路径</strong> — 针对<em>你的</em>背景最现实的温暖切入路径(共同的雇主/学校/社区、二度人脉路径,或一条信号强烈的冷启动私信)及其原因。</li>
+<li><strong>触达草稿</strong> — 面向头部人物画像的简短、具体的消息,以你真实的证据要点为依据。</li>
+<li><strong>实时或手动</strong> — 使用任意密钥通过共享的提供商级联实时运行,或回传一段可复制粘贴的提示词(诚实回退,绝不臆造)。<strong>保存计划</strong>会将完成的计划持久化到用户层(<code>networking/net-{company}-{role}-{date}.md</code>);该页面可列出、打开并删除已保存的计划。</li>
+</ul>
+<p>新增:<code>server/lib/routes/networking.mjs</code>(第 19 个路由模块)、<code>public/js/views/networking.js</code>、<code>PATHS.networkingDir</code>。复用 v1.90.0 的 <code>server/lib/llm-dispatch.mjs</code> 级联。<strong>16 个 locales</strong> 全部新增 24 个 i18n 键。测试:<code>tests/networking-routes.test.mjs</code>。</p>
+<h2 id="1900--2026-07-04">[1.90.0] — 2026-07-04</h2>
+<p><strong>Mock Interview 2.0(Epic 15)。</strong> 新的 <code>#/mock-interview</code> 页面把你的简历、档案、two-pager 和故事库变成逐轮进行的面试演练:</p>
+<ul>
+<li><strong>对话式练习</strong> — 设定一个目标岗位(可选填公司 / JD),面试官会以一个聚焦的问题开场。你发送的每个回答都会得到结构化的回复:<strong>Feedback</strong>(优势 + STAR+R 缺口)、<strong>Score</strong>(<code>N/5</code>),以及一个探究你上一个回答最薄弱部分的 <strong>Next question</strong>。在服务端以你的真实材料为依据 —— 绝不编造你没有的经历。</li>
+<li><strong>感知故事库</strong> — <code>interview-prep/story-bank.md</code> 会内联进提示词(与 <code>cv.md</code> 同等信任级别),因此反馈可以指引你使用自己最好的故事。</li>
+<li><strong>实时或手动</strong> — 有提供商密钥时,该轮次会通过共享提供商级联(Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models)实时运行;没有密钥时,你会得到一个可直接复制粘贴运行的提示词(诚实回退,不编造答案)。</li>
+<li><strong>已保存会话</strong> — 点击 <strong>Save transcript</strong> 可将一场完成的面试持久化到用户层(<code>interview-prep/mock-{company}-{role}-{date}.md</code>);该页面可列出、打开并删除已保存的会话。</li>
+</ul>
+<p>新增: <code>server/lib/routes/interview.mjs</code>(第 18 个路由模块)、<code>public/js/views/mock-interview.js</code>、<code>server/lib/llm-dispatch.mjs</code>(共享提供商级联)、<code>PATHS.storyBank</code>、<code>bundleProjectContext({ extraFiles })</code>。在全部 <strong>16 种语言</strong> 中新增 30 个 i18n 键。测试: <code>tests/interview-routes.test.mjs</code>。</p>
+<h2 id="1890--2026-07-04">[1.89.0] — 2026-07-04</h2>
+<p><strong>候选人与市场契合 —— two-pager（Epic 14）。</strong> 新增的 <code>#/two-pager</code> 页面让你记录 <em>你自己</em> 对下一份工作真正想要的东西,借鉴自 <em>Never Search Alone</em> 中的「Mnookin two-pager」:</p>
+<ul>
+<li><strong>引导式构建器</strong> —— 第一人称「我是谁」叙述、「目标环境」备注,以及五个 chip 列表编辑器:<strong>loves</strong>、<strong>must-haves</strong>、<strong>hates</strong>、<strong>deal-breakers</strong> 和 <strong>non-negotiables</strong>。通过 <code>PUT /api/two-pager</code> 保存到父项目的 <strong>用户层</strong>(<code>config/two-pager.yml</code>)—— 绝不会被系统更新覆盖。</li>
+<li><strong>AI 填充助手</strong>(<code>POST /api/two-pager/draft</code>)—— 生成一个内联了你的 CV + 档案、可直接运行的 Mnookin 提示词,供你在任意 LLM 中运行并把结果粘贴回来。它只使用你自己的材料;绝不编造。</li>
+<li><strong>与你所想的契合徽章</strong> —— <code>#/scan</code> 上的每个职位现在都显示一个 <code>◎ N</code> 契合分(客户端,经由 <code>window.FitScore</code>),将职位的工作类型、国家、最低薪资和搬迁与你的 two-pager 进行比对。设计上诚实:当职位没有可比对的信号时,<strong>不显示徽章</strong>(绝不编造数字)。deal-breaker 的违背比轻度的不喜欢权重更高。</li>
+<li><strong>馈入每一次评估</strong> —— 保存的 two-pager 会被内联进 <code>bundleProjectContext</code>,因此所有下游 LLM 评估都会将你陈述的偏好与 CV-对-JD 的匹配结合起来。</li>
+</ul>
+<p>新增:<code>server/lib/routes/two-pager.mjs</code>、<code>public/js/views/two-pager.js</code>、<code>public/js/lib/fit-score.js</code>、<code>PATHS.twoPager</code>。全部 <strong>16 个区域设置</strong>新增 27 个 i18n 键。测试:<code>tests/two-pager-routes.test.mjs</code>、<code>tests/fit-score.test.mjs</code>。</p>
+<h2 id="1880--2026-07-04">[1.88.0] — 2026-07-04</h2>
+<p><strong>Issue #29 收尾 —— 扫描 i18n 缺口 + API 卫生。</strong></p>
+<ul>
+<li><strong>本地化最后残留的硬编码扫描字符串</strong>（路线图 v1.69.4）：来源汇总徽标（<code>N 个新增 / M 个匹配</code>）、<code>N 个新职位</code> 提示以及 <code>reloc</code> 徽章现在均通过 <code>t()</code> 流转 —— 全部 <strong>16 个区域设置</strong>新增 4 个键（<code>scan.pillNew</code>、<code>scan.pillMatching</code>、<code>scan.newOffers</code>、<code>scan.relocBadge</code>）。非英语用户不再在核心扫描流程中看到零散的英文。</li>
+<li><strong>禁用 <code>X-Powered-By</code> 响应头</strong>（路线图 v1.69.5）：<code>createApp()</code> 中的 <code>app.disable('x-powered-by')</code> —— 服务器不再对外声明使用 Express。（该主线的其余部分此前已交付：<code>parentVersion</code> 去除其 release-please 注释、亮色模式主题切换、切换路由时关闭模态框，以及报告页“Score”（<code>rep.score</code>）的本地化。）</li>
+</ul>
+<p>测试：<code>tests/scan-i18n-gaps.test.mjs</code> + <code>tests/security-headers.test.mjs</code> 中的 <code>X-Powered-By</code> 缺失断言。</p>
+<h2 id="1870--2026-07-04">[1.87.0] — 2026-07-04</h2>
+<p><strong>4 个新增的免鉴权扫描来源（与父项目 career-ops v1.16.0 对齐）。</strong> 扫描器注册表从 <strong>41 → 45 个适配器</strong>（40 EN + 5 RU）—— 全部为公开、免鉴权、主机锁定、<code>redirect:'error'</code>（SSRF 安全），且各自带一套 CI 隔离测试:</p>
+<ul>
+<li><strong>Get on Board</strong>（<code>getonbrd</code>）—— 全站公开 JSON:API（LATAM/远程技术岗位），按来源选择，支持分页。<code>server/lib/sources/getonbrd.mjs</code>。</li>
+<li><strong>Amazon</strong>（<code>amazon</code>）—— <code>amazon.jobs</code> 公开搜索 JSON，按主机检测或 <code>provider: amazon</code>，按偏移量分页。<code>server/lib/sources/amazon.mjs</code>。</li>
+<li><strong>Avature</strong>（<code>avature</code>）—— 按租户的 <code>*.avature.net</code> ATS，解析 HTML，按主机检测或 <code>provider: avature</code>。<code>server/lib/sources/avature.mjs</code>。</li>
+<li><strong>SAP SuccessFactors</strong>（<code>successfactors</code>）—— 按租户的 RMK 磁贴列表（<code>*.successfactors.eu/.com</code>、<code>jobs2web.com</code>），解析 HTML。<code>server/lib/sources/successfactors.mjs</code>。</li>
+</ul>
+<p>每个来源都提供一个 <code>sources/&lt;slug&gt;.mjs</code>（自动发现的 <code>meta</code> → <code>#/scan</code> 下拉菜单）<strong>以及</strong> <code>ALL_ADAPTERS</code> 中的一个 <code>portals/adapters/&lt;slug&gt;.mjs</code>（双注册表规则）+ <code>tests/sources-&lt;slug&gt;.test.mjs</code>。<code>ALL_ADAPTERS</code> 计数以及排序 id 与 <code>/api/scan/sources</code> EN 集断言从 36→40；<code>GET /api/scan/sources</code> 现在列出 45 个。</p>
+<h2 id="1860--2026-07-03">[1.86.0] — 2026-07-03</h2>
+<p><strong>按目标职位统计（<code>#/stats</code>）—— 针对你的目标职位的市场职位与薪资统计。</strong> 新增的分析页面读取你的<strong>个人资料中的目标职位</strong>（<code>config/profile.yml</code> → 非硬编码）以及最近一次扫描的职位，然后按职位和国家显示：</p>
+<ul>
+<li><strong>各国职位数</strong>与<strong>各国薪资中位数（USD）</strong> —— 在客户端从扫描器已经收集的稀疏数据聚合而成（<code>public/js/lib/role-stats.js</code>，复用 <code>window.Countries</code>）。任意币种的薪资通过一个明确标注为近似值的 FX 汇率表归一化为 USD，并附带样本量提示 —— 绝不捏造。</li>
+<li><strong>职位与国家筛选器</strong>以及手写的内联 SVG 柱状图与趋势图（无新增依赖，CSP 安全 —— 仅使用 <code>addEventListener</code>）。</li>
+<li><strong>保存快照</strong>（<code>POST /api/stats/snapshot</code>）将当前聚合结果持久化到 <code>data/role-stats.jsonl</code>；<strong>趋势图</strong>（<code>GET /api/stats/trend</code>）跟踪职位数随时间的变化 —— 即“动态”视图。诚实的混合方案：快照来自本地扫描数据，按需刷新。</li>
+<li>已在全部 <strong>16 个区域设置</strong>中完整本地化（26 个新增 i18n 键）。</li>
+</ul>
+<p>新增：<code>server/lib/routes/stats.mjs</code>（第 16 个路由模块）、<code>public/js/lib/role-stats.js</code>、<code>public/js/views/stats.js</code>、<code>PATHS.roleStats</code>；测试 <code>role-stats.test.mjs</code>（7）+ <code>stats-routes.test.mjs</code>（5）。</p>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 5/9 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="更新日志页码"><a href="/zh-cn/changelog/" aria-label="第 1 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/zh-cn/changelog/2/" aria-label="第 2 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/zh-cn/changelog/3/" aria-label="第 3 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/zh-cn/changelog/4/" aria-label="第 4 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/zh-cn/changelog/5/" aria-label="第 5 页" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">5</a><a href="/zh-cn/changelog/6/" aria-label="第 6 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/zh-cn/changelog/7/" aria-label="第 7 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/zh-cn/changelog/8/" aria-label="第 8 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/zh-cn/changelog/9/" aria-label="第 9 页" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="产品"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">产品</h2><ul class="space-y-2"><li><a href="/zh-cn/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">工作原理</a></li><li><a href="/zh-cn/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">功能</a></li><li><a href="/zh-cn/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">截图</a></li><li><a href="/zh-cn/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">对比</a></li><li><a href="/zh-cn/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">常见问题</a></li></ul></nav><nav aria-label="资源"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">资源</h2><ul class="space-y-2"><li><a href="/zh-cn/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">帮助与用户指南</a></li><li><a href="/zh-cn/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">方法论</a></li><li><a href="/zh-cn/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">更新日志</a></li><li><a href="/zh-cn/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">MIT 许可证</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">发布</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops 文档</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops 方法论</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="社区"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">社区</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issues</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">贡献</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">CareerOps 宣言</a></li></ul></nav><nav aria-label="语言"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">语言</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/zh-cn/license/" class="underline underline-offset-2">MIT 许可证</a></p><p>创建者: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>非官方 UI — 与 career-ops / santifer 无关联,也未获其背书。</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

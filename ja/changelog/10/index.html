@@ -1,0 +1,1021 @@
+<!DOCTYPE html><html lang="ja" dir="ltr" data-locale="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>変更履歴 · career-ops-ui · 10ページ</title><meta name="description" content="career-ops-uiの全リリースを記録: 新機能、修正、そして親プロジェクトcareer-opsとのパリティに関する注記。"><link rel="canonical" href="https://cvstart.org/ja/changelog/10/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="変更履歴 · career-ops-ui · 10ページ"><meta property="og:description" content="career-ops-uiの全リリースを記録: 新機能、修正、そして親プロジェクトcareer-opsとのパリティに関する注記。"><meta property="og:url" content="https://cvstart.org/ja/changelog/10/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ja_JP"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="変更履歴 · career-ops-ui · 10ページ"><meta name="twitter:description" content="career-ops-uiの全リリースを記録: 新機能、修正、そして親プロジェクトcareer-opsとのパリティに関する注記。"><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"変更履歴 · career-ops-ui · 10ページ","description":"career-ops-uiの全リリースを記録: 新機能、修正、そして親プロジェクトcareer-opsとのパリティに関する注記。","inLanguage":"ja","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">コンテンツへスキップ</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="このページは{lang}でもご覧いただけます" role="region" aria-label="言語を変更"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">切り替える</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">閉じる</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/ja/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/ja/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">仕組み</a><a href="/ja/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">機能</a><a href="/ja/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">スクリーンショット</a><a href="/ja/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">ソース</a><a href="/ja/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">比較</a><a href="/ja/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">メソドロジー</a><a href="/ja/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">ヘルプ</a><a href="/ja/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">FAQ</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="言語を変更"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇯🇵 日本語</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="言語を変更" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇯🇵 日本語</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/ja/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">始める</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="メニューを開く"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/ja/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">仕組み</a><a href="/ja/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">機能</a><a href="/ja/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">スクリーンショット</a><a href="/ja/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">ソース</a><a href="/ja/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">比較</a><a href="/ja/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">メソドロジー</a><a href="/ja/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">ヘルプ</a><a href="/ja/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">FAQ</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="言語を変更"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇯🇵 日本語</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="言語を変更" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇯🇵 日本語</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/ja/" class="hover:underline">ホーム</a><span class="mx-1.5 text-ink-faint">/</span><a href="/ja/changelog/" class="hover:underline">変更履歴</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">10ページ</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">変更履歴</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.ja.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">すべての注目すべき変更をリリースごとに記録しています。同じファイルがリポジトリに収録されており、18言語すべてに翻訳されています。</p><div class="prose-help"><h2 id="1180--2026-05-13">[1.18.0] — 2026-05-13</h2>
+<p><strong>Scan エンドポイント統合 + WCAG 2.2 AA パス + i18n long-tail 完了。</strong> レガシー <code>/api/stream/scan-{en,ru}</code> alias を撤去 (Sunset window 2026-10-01 をユーザー指示で v1.18 に前倒し)。非 EN README を 約 307 行に拡張し、6 ロケールで残った v1.16.0 + v1.17.0 CHANGELOG の RU 本文エントリを翻訳しました。</p>
+<h3 id="-破壊的変更">🚪 破壊的変更</h3>
+<ul>
+<li><strong><code>feat!(scan): retire legacy /api/stream/scan-{en,ru} aliases</code></strong> — 非推奨の EN/RU 分割 SSE エンドポイントが削除されました。全てのコンシューマーは統合された <code>/api/stream/scan?source=ats|regional|both</code> エンドポイント (v1.12.0 から稼働) を経由します。レガシーパスは v1.15.0 から Deprecation + Sunset (RFC 8594) ヘッダを持っていました;移行ウィンドウは閉じました。旧パスを使う外部統合は SPA catch-all にサイレントにルーティングされる代わりに、クリーンな <strong>404</strong> を受け取るようになりました。</li>
+</ul>
+<h3 id="-アクセシビリティ-wcag-22-aa-パス">♿ アクセシビリティ (WCAG 2.2 AA パス)</h3>
+<ul>
+<li><strong>WCAG 2.4.1 Bypass Blocks</strong> — 各ページの最初の focusable として新しい <strong>Skip to main content</strong> リンク。フォーカスを受けるまで <code>.skip-link</code> で visually-hidden、ページロードからの Tab で左上隅にスナップ。</li>
+<li><strong>WCAG 2.4.7 Focus Visible</strong> — グローバル <code>*:focus-visible</code> スタイル。マウスクリックのフォーカスリングはオフ、キーボード Tab のフォーカスリングはオン (WAI-ARIA AP の標準パターン)。モーダルクローズ (×) は高コントラストのフォーカスリングを取得。</li>
+<li><strong>WCAG 2.5.5 Target Size</strong> — <code>.skip-link</code> の最小 44×44 px タッチターゲット。<code>.btn-sm</code> は 32 px min-height を維持 (行間隔と合わさってコンパクトなテーブル行コントロール向け 24×24 + spacing AAA 例外を満たす)。</li>
+<li><strong>WCAG 3.1.1 Language of Page</strong> — <code>&lt;html lang="en"&gt;</code> を <code>lang="ru"</code> から修正 (JS i18n bootstrap がロード時に既に上書きしていましたが、SSR デフォルトが SPA のデフォルトロケールと一致するようになりました)。</li>
+<li><strong>WCAG 1.3.1 Info &amp; Relationships</strong> — <code>#content</code> が <code>tabindex="-1"</code> を取得し、skip-link ターゲットがクリーンにフォーカスされるように。(ARIA roles + focus-trap は v1.17 で既に追加済み。)</li>
+</ul>
+<h3 id="-i18n-long-tail">📚 i18n long-tail</h3>
+<ul>
+<li><strong><code>docs(i18n): v1.16.0 + v1.17.0 CHANGELOG translated in 6 locales</code></strong> — <code>CHANGELOG.{es,pt-BR,ko-KR,ja,zh-CN,zh-TW}.md</code> で以前 RU 本文だったエントリが各ネイティブ言語に。ロケール毎の RU 文字数は 79 → 42 → 23 に減少 (残り 23 はファイルパスやマルチロケールヘッダリンクといった技術的なインライン参照で意図的)。</li>
+<li><strong><code>docs(readme): expand non-EN READMEs with Why / Requirements / Features / Configuration / Contributing</code></strong> — 各非 EN README が 240 → 約 307 行に成長。585 行 EN と同じ非マーケティングセクションをカバー。完全な 1:1 パリティ (マーケティング重視のウォークスルー) は引き続き保留。</li>
+</ul>
+<h3 id="️-その他">🛠️ その他</h3>
+<ul>
+<li><strong><code>docs(api): consolidated scan endpoint in API.md + DATA-FLOWS.md + README.md</code></strong> — API リファレンス表は <code>/api/stream/scan?source=…</code> のみを列挙。README の Scan セクションは v1.18.0 での EN/RU 分割撤去を説明。</li>
+<li><strong><code>fix(scan.js): drop stale comment about deprecated aliases being live</code></strong> — SPA の runScanAll ディスパッチャコメントが統合後の現実を反映。</li>
+</ul>
+<h3 id="-テスト">🧪 テスト</h3>
+<ul>
+<li><code>tests/scan-consolidated.test.mjs::F-018 backwards compat</code> を書き直し — 以前の「レガシーエンドポイントは引き続き動作」アサーション 2 件が、<code>/api/stream/scan-{en,ru}</code> へのリクエストが (SPA catch-all へのルーティングではなく) <strong>404</strong> を返すことを検証するように。</li>
+<li>合計: <strong>427 / 427</strong> unit + 20/20 smoke E2E + 23/23 comprehensive E2E + 32/32 Playwright (数は不変;legacy-still-works 系の +2 を legacy-removal 系の +2 で置換)。</li>
+</ul>
+<h3 id="検証">検証</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> test</span><span style="color:#6A737D">                              # 427 / 427</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e:full</span><span style="color:#6A737D">                 # 23 / 23</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Legacy endpoint retirement:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -sI</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/stream/scan-en</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> head</span><span style="color:#79B8FF"> -1</span><span style="color:#6A737D">   # → HTTP/1.1 404</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -sI</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/stream/scan-ru</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> head</span><span style="color:#79B8FF"> -1</span><span style="color:#6A737D">   # → HTTP/1.1 404</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Consolidated endpoint:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -sN</span><span style="color:#9ECBFF"> 'http://127.0.0.1:4317/api/stream/scan?source=ats&amp;dryRun=1'</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> head</span><span style="color:#79B8FF"> -5</span></span>
+<span class="line"><span style="color:#6A737D"># → event: start</span></span>
+<span class="line"><span style="color:#6A737D"># → data: {"script":"en-scanner","writeFiles":false,…}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Skip link (a11y):</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> grep</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> 'class="skip-link"'</span><span style="color:#6A737D">  # → 1</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># html lang fallback:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> grep</span><span style="color:#79B8FF"> -c</span><span style="color:#9ECBFF"> 'html lang="en"'</span><span style="color:#6A737D">     # → 1</span></span></code></pre>
+<h3 id="スコープ外-v119">スコープ外 (v1.19+)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>完全な非 EN README パリティ (EN と同じ 585 行)</td>
+<td>v1.18 で非 EN を 約 307 行 (EN の 53%) に。マーケティング重視の “Why?” / “Quick start” ウォークスルーは EN のみ。</td>
+</tr>
+<tr>
+<td>色コントラスト監査 (WCAG 1.4.3 AA — テキスト 4.5:1、大型テキスト 3:1)</td>
+<td>v1.18 で構造的 a11y をカバー;ライト + ダークパレットにわたるトークン毎のコントラスト検証が残作業。</td>
+</tr>
+<tr>
+<td>全インタラクティブ要素のタッチターゲット監査</td>
+<td>v1.18 でフロアを設定 (<code>.btn</code>: 44 px、<code>.btn-sm</code>: 32 px);コンポーネント別検証 (フィルタチップ、サイドバーナビ、ソート可能ヘッダ) が残作業。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1170--2026-05-13">[1.17.0] — 2026-05-13</h2>
+<p><strong>ポリッシュ + a11y + CI 修正リリース。</strong> v1.16.0 リストからの 9 フォローアップを全てクローズ: ブラウザ smoke 検証、README バッジ truth、カバレッジリフレッシュ、SPA に surface された <code>lastWorkdayFallback</code>、完全 E2E 再ベースライン、Playwright auto-pipeline シナリオ、a11y 監査パス、6 ロケールで凝縮された過去 CHANGELOG、Architecture / API / Security / Tests セクションで拡張された非 EN README。</p>
+<h3 id="-修正">🐛 修正</h3>
+<ul>
+<li><strong><code>fix(e2e): smoke + comprehensive suites re-aligned with v1.16 UX</code></strong> — v1.16 の Cmd+K Enter → AutoPipeline modal 変更により、e2e テストの <code>search.press('Enter')</code> が後続クリックを intercept するモーダルを開いていました。テストは legacy quick-add パス用に <code>Shift+Enter</code> を使用し、v1.16 で文書化された分離と一致するようになりました。包括的 E2E batch-mode 反復も <code>/#/batch-prompt</code> (v1.15 PR-H で導入されたレガシー mode-prompt slug) を使うよう更新。<strong>これが v1.16.0 push の CI 失敗でした</strong> — Playwright e2e が backdrop に intercept されたクリックで 30 秒タイムアウト。</li>
+<li><strong><code>fix(mode-page): batch-prompt route → modes/batch.md via serverSlug</code></strong> — v1.15 が legacy mode slug を <code>batch-prompt</code> にリネームしましたが、サーバーの <code>POST /api/mode/:slug</code> は存在しない <code>modes/batch-prompt.md</code> を探していました。新しい <code>serverSlug</code> フィールドはルートハッシュを親の mode ファイル名から切り離します。</li>
+<li><strong><code>chore: bump deprecation messages from v1.16.0 to v1.17.0</code></strong> — scan-en/scan-ru deprecation コピーと batch-prompt deprecation banner が過去のバージョンを参照していました。</li>
+</ul>
+<h3 id="-機能">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(scan): 🔒 Workday CAPTCHA chip in Active Companies card</code></strong> — v1.16 PR-7 のサーバー側 <code>lastWorkdayFallback</code> export が SPA で消費されるようになりました。<code>/api/scan-results</code> がスナップショットを返し、<code>#/scan</code> は Workday tenant がフォールバックに陥った際に Active Companies 上に warn-tinted カードをレンダリングします (“🔒 Workday tenant blocked — fallback: use /career-ops scan (Playwright)”)。新しい <code>getLastWorkdayFallback()</code> exporter は ESM live-binding の曖昧さを回避します。新規 i18n キー 2 つ × 8 ロケール。</li>
+</ul>
+<h3 id="-アクセシビリティ">♿ アクセシビリティ</h3>
+<ul>
+<li><strong><code>a11y: ARIA roles + focus management pass on critical surfaces</code></strong> —
+<ul>
+<li><code>index.html</code>: <code>&lt;aside&gt;</code> (navigation)、<code>&lt;header&gt;</code> (banner)、<code>&lt;section id="content"&gt;</code> (main)、<code>&lt;div id="modal"&gt;</code> (aria-modal/aria-labelledby を伴う dialog)、<code>&lt;div id="toast"&gt;</code> + <code>#conn-banner</code> (aria-live を伴う status)、<code>&lt;div class="searchbar"&gt;</code> (search) の <code>role</code> 属性。</li>
+<li><code>#sidebar-toggle</code> が <code>aria-controls="sidebar"</code> + 開閉時に JS で同期される <code>aria-expanded</code> を取得。</li>
+<li><code>#global-search</code> が visually-hidden な <code>&lt;label&gt;</code> と、Cmd+K ショートカットヒントを surface する明示的な <code>aria-label</code> を取得。</li>
+<li>モーダルクローズ (×) が <code>aria-label="Close dialog"</code> を取得。</li>
+<li>装飾的なバックドロップが <code>aria-hidden="true"</code> を取得。</li>
+<li><strong>モーダルのフォーカストラップ</strong> — <code>UI.modal()</code> がクリックオーナーを記憶し、open 時に最初の non-close focusable にフォーカスし、モーダル内で Tab/Shift+Tab を循環。<code>UI.closeModal()</code> が前のオーナーにフォーカスを復元。</li>
+<li><code>public/css/app.css</code> の新しい <code>.visually-hidden</code> ユーティリティクラス (WAI-ARIA AP 標準パターン)。</li>
+</ul>
+</li>
+</ul>
+<h3 id="-ドキュメント">📚 ドキュメント</h3>
+<ul>
+<li><strong><code>docs(readme): badge truth across 8 READMEs</code></strong> — tests バッジ <code>284 / 379 / 360</code> → <strong>427</strong>;release バッジ <code>v1.9.1 / v1.13.0</code> → <strong>v1.16.0</strong> その後 v1.17 bump で v1.17.0 に。Release リンク先も更新。</li>
+<li><strong><code>docs(readme): expand 7 non-EN READMEs with reference sections</code></strong> — 各 README が 170 → 約 240 行に成長、ネイティブ言語で Architecture / API リファレンス / Security notes / Tests / A11y / Limitations / License セクションを追加。EN との完全 585 行パリティではないが、主要な非マーケティング表面を全てカバー。</li>
+<li><strong><code>docs(changelog): condense pre-v1.12 entries in 6 locales</code></strong> — 非 EN/非 RU CHANGELOG にあった長い RU 本文の v1.11.x + v1.10.x エントリが、各ロケールのネイティブ言語によるコンパクトな “Earlier releases” エグゼクティブサマリーで置換。詳細履歴は <code>CHANGELOG.md</code> (EN) に残る。</li>
+</ul>
+<h3 id="️-ツール">🛠️ ツール</h3>
+<ul>
+<li><strong><code>coverage: refresh numbers</code></strong> — 最後の公表は 95.46% 行 / 84.06% 分岐 (v1.13.0 REVIEW)。v1.17 ベースライン: <strong>94.14% 行 / 82.98% 分岐 / 93.20% 関数</strong>。auto-pipeline + reports-write の新しいエラーパスでわずかに低下;CLAUDE.md の 80% フロアより十分に高い。</li>
+</ul>
+<h3 id="-テスト-1">🧪 テスト</h3>
+<ul>
+<li>合計: <strong>427 / 427</strong> unit + 20/20 smoke E2E + 23/23 comprehensive E2E + <strong>32 / 32</strong> Playwright (以前 28;+4 新規 auto-pipeline シナリオ: ボタンがモーダルを開く、Cmd+K paste がモーダルをトリガー、無効 URL がステップ 1 でゲート、<code>POST /api/auto-pipeline</code> SSE イベントフレーミング)。</li>
+<li>E2E スイートを v1.16.0 UX (Shift+Enter quick-add、レガシー mode の /#/batch-prompt) に再アライン。</li>
+</ul>
+<h3 id="検証-1">検証</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># Locally:</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> test</span><span style="color:#6A737D">                          # 427 / 427</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e</span><span style="color:#6A737D">                  # 20 / 20</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e:full</span><span style="color:#6A737D">             # 23 / 23</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e:browser</span><span style="color:#6A737D">          # 32 / 32</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Browser smoke (page-level):</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -s</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/scan-results</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> jq</span><span style="color:#9ECBFF"> '.workdayFallback'</span></span>
+<span class="line"><span style="color:#6A737D"># null when no Workday fallback occurred; {apiUrl, reason, at} after a 4xx.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># A11y spot-check:</span></span>
+<span class="line"><span style="color:#B392F0">node</span><span style="color:#79B8FF"> -e</span><span style="color:#9ECBFF"> "</span></span>
+<span class="line"><span style="color:#9ECBFF">const c = require('cheerio').load(require('fs').readFileSync('public/index.html','utf8'));</span></span>
+<span class="line"><span style="color:#9ECBFF">['banner','navigation','main','dialog','status','search'].forEach(r =&gt;</span></span>
+<span class="line"><span style="color:#9ECBFF">  console.log(r, c('[role=' + r + ']').length));</span></span>
+<span class="line"><span style="color:#9ECBFF">"</span></span>
+<span class="line"><span style="color:#6A737D"># Each role should appear ≥1.</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># CI gate verification: dashboard-screenshots workflow boots a /tmp</span></span>
+<span class="line"><span style="color:#6A737D"># scaffold, regenerates PNGs, diffs against committed — green when</span></span>
+<span class="line"><span style="color:#6A737D"># images/dashboard-*.png are up to date with rendered SPA.</span></span></code></pre>
+<h3 id="スコープ外-v118">スコープ外 (v1.18+)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>非 EN CHANGELOG での v1.16.0 エントリ翻訳</td>
+<td>現在 RU 本文 (約 30 行 × 6 ロケール = 180 行)。ユーザー明示の v1.11.x/v1.10.x スコープ外。</td>
+</tr>
+<tr>
+<td>完全な非 EN README パリティ (EN と同じ 585 行)</td>
+<td>v1.17 で非 EN を 約 240 行に;マーケティング重視の “Why?” / “Quick start” ウォークスルーは EN のみ。</td>
+</tr>
+<tr>
+<td>canonical A–F prompt の親コミット</td>
+<td><code>santifer/career-ops::modes/oferta.md</code> のアップストリーム書き直しが依然必要 (CLAUDE.md hard rule #1)。</td>
+</tr>
+<tr>
+<td>完全な WCAG 2.2 AA 監査</td>
+<td>v1.17 は構造的 ARIA + focus trap をカバー;コンポーネント別 contrast/Tab-order 監査は保留中。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1160--2026-05-13">[1.16.0] — 2026-05-13</h2>
+<p><strong>Auto-pipeline ファイナライズ + アダプタポリッシュ + i18n long-tail。</strong> v1.15.0 REVIEW の 11 フォローアップを全てクローズ: サーバー側 SSE auto-pipeline、<code>POST /api/reports</code> プリミティブ、Cmd+K ショートカット、SmartRecruiters ページネーション、Workday CAPTCHA フォールバック、CI スクリーンショットドリフトゲート、scan ソースフィルタ UX、過去 CHANGELOG 翻訳 (v1.13.0/v1.12.0 × 6 ロケール)、非 EN README 拡張、ペースト即可能な trending-companies インポータ。</p>
+<h3 id="-機能-1">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(auto-pipeline): server-side SSE orchestrator</code></strong> (#1、#2、#3、#8) — v1.15 のクライアント側 chained-fetch オーケストレータは廃止。<code>POST /api/auto-pipeline</code> は curl 可能な SSE エンドポイントとなり、validate → fetch JD → evaluate → save report → tracker をサーバー側で連鎖し、リアルタイムのステップイベントを発します。遅い Anthropic 呼び出し (30–90 秒) は汎用スピナーではなく <code>running</code> イベントを発火します。失敗は <code>step</code> + <code>message</code> を伴って <code>error</code> を発します。オーケストレータは report markdown を親 <code>reports/&lt;slug&gt;.md</code> にも永続化します (v1.15 では失われていました)。</li>
+<li><strong><code>feat(reports): POST /api/reports primitive</code></strong> — <code>server/lib/routes/reports.mjs</code> の新規 writer エンドポイント。path-traversal ガード付きの slug サニタイズ (先頭ドットの除去、内部の <code>...</code> の畳み込み)。1 MB 上限 (413)。<code>overwrite:true</code> 無しの既存ファイルに 409。<code>stripDangerousMarkdown</code> XSS パスを通した atomic write。activity.reports.save をログ。テスト: 9 ケース。</li>
+<li><strong><code>feat(app): Cmd+K paste URL → auto-pipeline</code></strong> — グローバル検索に URL を貼り付けて Enter で <code>autoStart=true</code> の AutoPipeline モーダルが開きます。Shift+Enter はレガシー「pipeline に追加のみ」パスを保持。career-ops.org Quick Start §7 の正規 “paste URL → done” UX に合致。</li>
+<li><strong><code>feat(portals): SmartRecruiters pagination</code></strong> (#4) — <code>server/lib/sources/smartrecruiters.mjs</code> は <code>?limit=100&amp;offset=N</code> でページを巡回し、<code>totalFound</code> に達するか、空ページが返るか、30 ページ / 3000 ジョブの安全上限が発動するまで続けます。呼び出し元提供の limit/offset を除去してカーソルをサーバー所有に。大きなボード (Procter &amp; Gamble、Amazon クラス) で末尾 100+ 件の posting を失わなくなりました。テスト: 6 ケース。</li>
+<li><strong><code>feat(portals): Workday CAPTCHA-fallback graceful</code></strong> (#7) — <code>server/lib/sources/workday.mjs</code> は 4xx / 非 JSON / ネットワークエラーでスローしなくなりました。<code>[]</code> を返し、新しい export <code>lastWorkdayFallback</code> スナップショットに注釈を付けます。スキャナのタイムラインは次の tenant で継続。呼び出し元は <code>strict:true</code> で v1.14 のスロー挙動に戻せます。テスト: 7 ケース。</li>
+</ul>
+<h3 id="️-ツール--ci">🛠️ ツール + CI</h3>
+<ul>
+<li><strong><code>ci(workflows): dashboard-screenshots drift gate</code></strong> (#5) — 新 <code>.github/workflows/dashboard-screenshots.yml</code>。<code>public/css/app.css</code> / <code>public/js/views/dashboard.js</code> / <code>public/js/lib/i18n.js</code> / <code>public/index.html</code> を触る PR で、ワークフローは /tmp スキャフォールドに対して web-ui サーバーを起動し、Playwright + chromium で 8 つの hero PNG を再生成し、結果がコミット済みからドリフトしていればビルドを失敗させます。失敗時に再生成 PNG を CI アーティファクトとしてアップロード。</li>
+<li><strong><code>feat(scripts): import-trending-companies.mjs</code></strong> (#11) — <code>docs/portals-examples.md</code> の 13 trending 企業を実際の boards-API で検証し、ユーザーの親 <code>portals.yml::tracked_companies</code> 用にペースト即可能な YAML を出力します。slug が 404 した候補には <code>enabled: false</code> がスタンプ。全 6 ATS (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday) のライブプローブ。<code>npm run import:trending</code> で実行。</li>
+<li><strong><code>feat(scripts): npm run capture:dashboards</code></strong> — <code>scripts/capture-dashboard-screenshots.mjs</code> をトップレベルスクリプトとして公開 (以前は <code>images/README.md</code> に記載のみ)。</li>
+</ul>
+<h3 id="-ux">🎨 UX</h3>
+<ul>
+<li><strong><code>fix(scan): consolidated source-filter dropdown</code></strong> (#6) — <code>#/scan</code> ソース dropdown を v1.14 アダプタレジストリから再構築: 6 ATS + hh.ru + Habr Career、アルファベット順、geo タグ接頭辞なし。<code>runEnScan</code> / <code>runRuScan</code> は非推奨の <code>/api/stream/scan-{en,ru}</code> alias の代わりに統合された <code>/api/stream/scan?source={ats,regional}</code> エンドポイントを叩くようになりました (Sunset ヘッダは v1.16 まで稼働継続)。</li>
+</ul>
+<h3 id="-i18n-long-tail-1">📚 i18n long-tail</h3>
+<ul>
+<li><strong><code>docs(i18n): translate v1.13.0 + v1.12.0 CHANGELOG in 6 locales</code></strong> (#9) — <code>CHANGELOG.{es,pt-BR,ko-KR,ja,zh-CN,zh-TW}.md</code> で以前 RU 本文だったエントリが各実ロケールに。非 EN/非 RU CHANGELOG には pre-v1.12 エントリがプロジェクト慣例で RU のまま (正規テキストは <code>CHANGELOG.md</code> に存在) という i18n ノートが追加されました。</li>
+<li><strong><code>docs: expand non-EN READMEs with v1.16.0 highlights section</code></strong> (#10) — 6 つの非 EN README (es / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW) が約 35 行の新セクションを取得: auto-pipeline ワンクリックフロー + curl 例、SmartRecruiters ページネーション、Workday フォールバック、scan ソースフィルタ UX、インポータスクリプト、CI スクリーンショットワークフロー。RU README も同様に拡張。</li>
+</ul>
+<h3 id="-テスト-2">🧪 テスト</h3>
+<ul>
+<li>新規 <code>tests/reports-write.test.mjs</code> (9 ケース) — ハッピーパス、slug サニタイズ (path-traversal ガード含む)、409 競合、overwrite フラグ、XSS strip、欠落フィールド 400、&gt;1 MB 413、GET/POST ラウンドトリップ。</li>
+<li>新規 <code>tests/auto-pipeline.test.mjs</code> (5 ケース) — SSE フレーミング、無効 URL ゲート、SSRF/loopback ゲート、no-LLM-key エラーパス、<code>text/event-stream</code> Content-Type ヘッダ。</li>
+<li>新規 <code>tests/smartrecruiters-pagination.test.mjs</code> (6 ケース) — 単一ページ、3 ページ、空ページ早期停止、ハードキャップ尊重、クエリ除去、503 でスロー。</li>
+<li>新規 <code>tests/workday-fallback.test.mjs</code> (7 ケース) — ハッピーパス、403/429 graceful、非 JSON ボディ、ネットワークエラー、4xx とネットワークエラー両方の strict opt-in。</li>
+<li>合計: <strong>427 / 427</strong> unit (以前 400;+27 純増)。0 失敗。28/28 Playwright + 23/23 包括 E2E + 20/20 smoke E2E が v1.15.0 ベースラインから緑。</li>
+</ul>
+<h3 id="スコープ外-v117">スコープ外 (v1.17+)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正規 A-F prompt の親コミット</td>
+<td>アップストリーム <code>santifer/career-ops::modes/oferta.md</code> の書き直しが依然保留 (CLAUDE.md hard rule #1)。</td>
+</tr>
+<tr>
+<td>pre-v1.12 CHANGELOG エントリ (v1.11.x、v1.10.x) の翻訳</td>
+<td>慣例維持: RU 本文。バックポートは約 1800 行の翻訳作業;延期。</td>
+</tr>
+<tr>
+<td>完全な非 EN README パリティ (EN と同じ 585 行)</td>
+<td>v1.16 はロケール毎 約 35 行追加;完全パリティは別の取り組み。</td>
+</tr>
+<tr>
+<td>Workday フォールバックアノテーションを読んで 🔒 chip をレンダリングする SPA 側 <code>runEnScan</code></td>
+<td><code>lastWorkdayFallback</code> export は配線済み;SPA の Active Companies カードは v1.17+ で消費。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="検証-2">検証</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> test</span><span style="color:#6A737D">                          # 427 / 427</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> test:e2e:full</span><span style="color:#6A737D">             # 23 / 23</span></span>
+<span class="line"><span style="color:#B392F0">npm</span><span style="color:#9ECBFF"> run</span><span style="color:#9ECBFF"> import:trending</span><span style="color:#79B8FF"> --check-only</span><span style="color:#6A737D">   # probe 13 trending boards</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># Auto-pipeline curl smoke:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -N</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> POST</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/auto-pipeline</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> 'Content-Type: application/json'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"url":"https://job-boards.greenhouse.io/anthropic/jobs/4567"}'</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># POST /api/reports round-trip:</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -X</span><span style="color:#9ECBFF"> POST</span><span style="color:#9ECBFF"> http://127.0.0.1:4317/api/reports</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -H</span><span style="color:#9ECBFF"> 'Content-Type: application/json'</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  -d</span><span style="color:#9ECBFF"> '{"slug":"smoke","markdown":"# smoke\n"}'</span></span></code></pre>
+<hr>
+<h2 id="1150--2026-05-13">[1.15.0] — 2026-05-13</h2>
+<p><strong>Doc-conformance リリース。</strong> conformance audit (<code>qa/conformance-vs-docs/00-CONFORMANCE-REPORT.md</code>) でまだオープンだった 10 件中 9 件 + ローカライズされた hero 画像をクローズ。UI を正規の career-ops.org/docs ワークフローに整合させ、CLI が約束する同一のパイプラインを全ロケールでブラウザ経由で end-to-end 機能させます。</p>
+<h3 id="-機能-2">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(auto-pipeline): PR-C — 1-click "paste URL → report + PDF + tracker row"</code></strong> (G-007) — career-ops.org の正規約束に一致。v1.15 までユーザーは /#/pipeline → /#/evaluate → /#/cv → /#/tracker で 5 回の手動クリックをしていました。今や /#/dashboard の単一の ✨ ボタンが連鎖: URL 検証 → JD fetch (SSRF-safe) → CV と評価 → PDF 生成 → tracker 行追加。ステップ毎に [✓]/[…]/[✗] のモーダルタイムラインをレンダリング。JD 先頭行からの heuristic な会社/役職抽出。スコア + 正当性は評価 markdown から regex で抽出。新規ファイル: <code>public/js/lib/auto-pipeline.js</code>。新規 i18n キー 19 個 × 8 ロケール。</li>
+<li><strong><code>feat(modes): PR-D — modes/_profile.md editor as #/config → Modes tab</code></strong> (G-008) — Quick Start §Step-5 の正規 “Career framing” ファイルは以前 UI ユーザーには見えませんでした。/#/config の新しい “Modes” タブと /#/profile の発見可能なカードで公開。新規エンドポイント: 256 KB 上限・<code>stripDangerousMarkdown</code> XSS パス・初回読み込み時の <code>_profile.template.md</code> スキャフォールド付き <code>GET/PUT /api/modes/_profile</code>。新規 i18n キー 9 個 × 8 ロケール。</li>
+<li><strong><code>feat(profile): PR-E — accept canonical schema; add location + headline</code></strong> (G-009) — <code>/api/profile</code> がレガシー (<code>candidate:{...}</code>) と正規 (トップレベル <code>full_name</code>、<code>narrative.headline</code>、<code>target_roles.primary</code>、<code>compensation.target_range</code>) の両方のスキーマを受け入れるようになりました。両方存在する場合はレガシーが勝つため既存 YAML は同一にレンダリングされます。新規 <code>summarizeProfile()</code> ヘルパーが統一形状を返却。/#/profile が <code>narrative.headline</code> を新カードとして surface。新規 i18n キー 2 個 × 8 ロケール。</li>
+<li><strong><code>feat(tracker): PR-B — Legitimacy column on #/tracker</code></strong> (G-006) — career-ops.org/docs の正規パイプライン出力テーブルとのパリティを復元。Status と PDF の間に Legitimacy 列を追加、badge-ok/warn/bad のチント付き (statusClass パターンをミラー)。Graceful degrade — Legitimacy 列を持たない v1.15 以前の行は <code>—</code> を表示。新規 i18n キー 1 個 × 8 ロケール。</li>
+<li><strong><code>fix(routing): PR-H — dedupe sidebar; route #/batch to v1.13.0 TSV SPA</code></strong> (G-011) — この修正前 /#/batch はサイドバーに 2 度登録され、両方ともレガシー mode-prompt ビルダーに行っていました。v1.13.0 の TSV SPA (8 KB、4 エンドポイント) は到達不能でした。重複サイドバーエントリを削除;mode slug <code>batch</code> → <code>batch-prompt</code> にリネームし deprecation バナーを追加。正規 /#/batch は今や TSV SPA。</li>
+</ul>
+<h3 id="-ドキュメント-1">📚 ドキュメント</h3>
+<ul>
+<li><strong><code>docs(evaluate): PR-A — realign Block A-F with canonical career-ops.org rubric</code></strong> (G-005) — career-ops.org docs は A–F (Strategy/Personalization/STAR stories が C/E/F) を文書化。私たちは A–G を発していました (Risks/Verdict/Legitimacy にシフトしたセマンティクス)。v1.15 は全 8 つの help バンドル §9 を更新し正規 A–F + “Pre-v1.15 は A–G を使用;後方互換のためそのままレンダリング” の callout を表示。<code>eval.subtitle</code> i18n キー × 8 ロケールも再整合。スコア + 正当性は report-header フィールドとして文書化されました。⚠ 親コミットは依然必要: <code>santifer/career-ops::modes/oferta.md</code> を正規 A–F を発するようアップストリームで書き直す必要があります。</li>
+<li><strong><code>docs: PR-F — seniority_boost + search_queries in help §5 across 8 locales + scaffold</code></strong> (G-010) — 8 ロケール全ての Help §5 が 3 番目の title-filter キー (<code>seniority_boost</code>) を文書化し、AI 駆動の Option B scan のみを駆動することを明らかにする翻訳された 1 段落導入付きの <code>search_queries</code> の例ブロックを持つようになりました。<code>bin/setup.sh</code> の portals.yml スキャフォールドはデフォルトで <code>seniority_boost: ["Senior", "Staff", "Lead"]</code> をシード。H2 パリティ保持: 16 × 8 ロケール。</li>
+<li><strong><code>docs: PR-I — localized hero images per README locale</code></strong> — 8 つの README それぞれが、<code>scripts/capture-dashboard-screenshots.mjs</code> (Playwright + chromium) で生成されたロケール固有の <code>images/dashboard-&lt;locale&gt;.png</code> (HiDPI 1440×900) を持つようになりました。古い共有 <code>public/images/screen_vacancy_found.png</code> は削除。非 EN 読者は最初のランディングで母語ラベル付きの UI を見られます。</li>
+</ul>
+<h3 id="-carryover-クリーンアップ">🧹 Carryover クリーンアップ</h3>
+<ul>
+<li><strong><code>PR-G — G-001</code></strong> <code>scan.noResults</code> i18n バンドル: “EN or RU scan” リテラルを含む 8 文字列をロケールクリーンなコピーに置換。</li>
+<li><strong><code>PR-G — G-002</code></strong> 📄 Generate PDF ボタンが #/interview-prep 結果パネルにも surface (deep.js パターンをミラー)。</li>
+<li><strong><code>PR-G — G-003</code></strong> <code>README.cn.md</code> → <code>README.zh-CN.md</code> (正規ロケールタグ);参照は兄弟と tests/canonical-docs-coverage.test.mjs にわたって一掃。</li>
+<li><strong><code>PR-G — G-004</code></strong> <code>/api/stream/scan-en</code> + <code>scan-ru</code> が RFC 8594 Sunset + Deprecation + Link ヘッダを発するようになりました (sunset 2026-10-01)。v1.16.0 での削除予定。</li>
+</ul>
+<h3 id="-テスト-3">🧪 テスト</h3>
+<ul>
+<li>新規 <code>tests/profile-canonical-schema.test.mjs</code> (6 ケース) — 正規 YAML、レガシー YAML、混在でレガシー勝ち、正規のみ受け入れ、いずれの形でもない場合の拒否、comp range パース。</li>
+<li>新規 <code>tests/modes-profile-crud.test.mjs</code> (8 ケース) — 空での built-in スキャフォールド、template-takeover、persisted-wins、書き込みハッピーパス、サニタイズ、非文字列で 400、&gt;256 KB で 413、汎用 /api/modes/:name 引き続き動作。</li>
+<li>テストフィクスチャの分離リグレッションを修正: テストは <code>before/after + dynamic-import</code> パターン (<code>tests/batch-endpoints.test.mjs</code> に一致) を使うようになり、ユーザーの実際の親 <code>config/profile.yml</code> を変更しなくなりました。<strong>ユーザーへの注意:</strong> v1.15.0-RC ビルドからアップグレード後に <code>config/profile.yml</code> がテストプレースホルダのように見える場合は、バックアップから復元してください — リグレッションは dev ブランチのみに存在しました。</li>
+<li>合計: <strong>400 / 400</strong> unit テスト (以前 386;+14 純増)。0 失敗。20/20 smoke E2E + 23/23 包括 E2E + 28/28 Playwright が v1.14.0 ベースラインから全て緑。</li>
+</ul>
+<h3 id="スコープ外-v116-フォローアップ">スコープ外 (v1.16+ フォローアップ)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正規 A–F prompt の親コミット</td>
+<td><code>santifer/career-ops::modes/oferta.md</code> のアップストリーム書き直しが必要。CLAUDE.md hard rule #1 が親ファイルの編集を禁止。Web-ui 側は既に完了 (graceful degrade — pre-v1.15 A–G レポートは変更なくレンダリング)。</td>
+</tr>
+<tr>
+<td>サーバー側 <code>POST /api/auto-pipeline</code> SSE</td>
+<td>クライアント側オーケストレータが UX 勝利を出荷。サーバー側エンドポイントは retry-from-step-N + curl 可能 CI を実現。</td>
+</tr>
+<tr>
+<td><code>POST /api/reports</code> プリミティブ</td>
+<td>auto-pipeline は現在 report markdown をインライン表示しますが親 <code>reports/</code> に永続化しません。PDF + tracker 行が永続アーティファクト。</td>
+</tr>
+<tr>
+<td>Cmd+K paste-URL → auto-pipeline 実行</td>
+<td>v1.16+ に延期。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="検証-3">検証</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>npm test                              # 400 / 400</span></span>
+<span class="line"><span>npm run test:e2e:full                 # 23 / 23</span></span>
+<span class="line"><span>curl -sf http://127.0.0.1:4317/api/health | jq '.checks | length'   # → 18</span></span>
+<span class="line"><span>curl -sI http://127.0.0.1:4317/api/stream/scan-en | grep -i sunset  # G-004 visible</span></span>
+<span class="line"><span>curl -sf http://127.0.0.1:4317/api/modes/_profile | jq '.scaffolded' # G-008 wired</span></span>
+<span class="line"><span>ls images/dashboard-*.png | wc -l     # 8 (PR-I)</span></span>
+<span class="line"><span>grep -c 'href="#/batch"' public/index.html  # 1 (PR-H dedupe)</span></span></code></pre>
+<hr>
+<h2 id="1140--2026-05-13">[1.14.0] — 2026-05-13</h2>
+<p>v1.13.0 のレジストリ上に 3 つの新規 ATS アダプタが着地し、サポート ATS 数が 3 → 6 に拡大 (Greenhouse / Ashby / Lever <strong>+ Workable / SmartRecruiters / Workday-beta</strong>)。17 のユーザー向けドキュメントで “3 ATSes” を “6 ATSes” に 1 パスで更新 (42 フレーズアップグレード) — README × 8 ロケール、help バンドル × 8 ロケール、PROJECT.md。親 <code>portals.yml</code> 用のペースト即可能 YAML として 13 trending 企業の <code>docs/portals-examples.md</code> ブロックを追加。</p>
+<h3 id="-機能-3">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(portals): 3 new ATS adapters — Workable, SmartRecruiters, Workday-beta</code></strong> — レジストリが 6 ATS を解決するようになりました (以前 3)。新規ファイル: <code>server/lib/portals/adapters/{workable,smartrecruiters,workday}.mjs</code> (それぞれ新規ソースを薄くラップする統一契約ラッパー) と <code>server/lib/sources/{workable,smartrecruiters,workday}.mjs</code> (raw HTTP + 正規 <code>{ id, title, company, url, location, isRemote, … }</code> 形状への正規化、<code>source: &lt;id&gt;</code> 付き)。
+<ul>
+<li><strong>Workable</strong>: <code>apply.workable.com/&lt;slug&gt;</code> とレガシー <code>&lt;subdomain&gt;.workable.com</code> を検出。エンドポイント: <code>https://apply.workable.com/api/v3/accounts/&lt;slug&gt;/jobs?details=true</code>。</li>
+<li><strong>SmartRecruiters</strong>: <code>jobs.smartrecruiters.com/&lt;slug&gt;</code> と <code>careers.smartrecruiters.com/&lt;slug&gt;</code> を検出。エンドポイント: <code>https://api.smartrecruiters.com/v1/companies/&lt;slug&gt;/postings</code>。</li>
+<li><strong>Workday (beta)</strong>: <code>&lt;tenant&gt;.wd&lt;N&gt;.myworkdayjobs.com/&lt;lang&gt;/&lt;site&gt;</code> を検出。エンドポイント: <code>/wday/cxs/&lt;tenant&gt;/&lt;site&gt;/jobs</code> への POST。careers_url が site を省略する場合 <code>site=External</code> をデフォルト。一部 tenant が CXS を CAPTCHA でゲートするため beta — 発生時は親の <code>/career-ops scan</code> (Playwright 駆動) にフォールバック。</li>
+</ul>
+</li>
+</ul>
+<h3 id="-ドキュメント-2">📚 ドキュメント</h3>
+<ul>
+<li><strong><code>docs(portals-examples): trending boards block</code></strong> — <code>docs/portals-examples.md</code> に v1.14.0 セクションを追加し、<code>tracked_companies</code> 用のペースト即可能 YAML として 13 trending 企業を列挙。Greenhouse ホスト (Stripe、GitLab、HashiCorp、Cloudflare、Datadog、Hugging Face) と Ashby ホスト (Notion、Linear、PostHog、Replicate、Modal Labs、Fly.io、Render) に分割。各エントリは <code>enabled: false</code> を使用し、ユーザーが有効化前に slug の応答を確認できるように。さらに Workable / SmartRecruiters / Workday の例ブロックを各検出パターン付きで追加。</li>
+<li><strong><code>docs(framing): 42 ATS-phrase upgrades across 17 user-facing docs</code></strong> — ユーザー向けドキュメントの “Greenhouse / Ashby / Lever” の出現箇所全てが “Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday” に。影響: README × 8 ロケール (EN/ES/PT-BR/RU/JA/KO/CN/TW)、help バンドル × 8 ロケール、PROJECT.md。過去 CHANGELOG エントリとバグフィックス処方ドキュメント (<code>qa/fixes/F-014</code>、<code>qa/FIX-PROMPT</code>) は意図的に未変更 — 過去状態か既に正しい状態を記述しているため。</li>
+<li><strong><code>docs(qa): browser test scenario 19 — 6 ATS adapter coverage</code></strong> — <code>qa/claude-cowork-browser-test-prompt.md</code> に Scenario 19 を追加: <code>ALL_ADAPTERS.length === 6</code> 不変、6 アダプタ全ての <code>resolveAdapter()</code> URL 検出スイープ、<code>#/scan</code> の Active Companies カード soft-check、<code>docs/portals-examples.md</code> ブロックの ATS 毎構造チェック。</li>
+</ul>
+<h3 id="-テスト-4">🧪 テスト</h3>
+<ul>
+<li><code>tests/adapter-registry.test.mjs</code> を 3 つの新アダプタ向けに 7 つの新テストで拡張 (Workable apply-URL パターン、Workable レガシー subdomain パターン、SmartRecruiters jobs.* + careers.* パターン、明示的 site を持つ Workday tenant.wd5.*、Workday default site fallback “External”、<code>ALL_ADAPTERS.length === 6</code> 不変、<code>detectApi()</code> レガシー形状互換)。</li>
+<li>合計: <strong>386 / 386</strong> unit テスト (以前 379;+7 純増)。0 失敗。</li>
+</ul>
+<h3 id="検証-4">検証</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>npm test                        # 386 / 386</span></span>
+<span class="line"><span>node -e "import('./server/lib/portals/registry.mjs').then(m =&gt; console.log(m.ALL_ADAPTERS.length))"   # → 6</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span># Adapter detection sweep:</span></span>
+<span class="line"><span>node -e "import('./server/lib/portals/registry.mjs').then(m =&gt; {</span></span>
+<span class="line"><span>  console.log(m.resolveAdapter({ careers_url: 'https://apply.workable.com/foo/' }).adapter.id);          // → workable</span></span>
+<span class="line"><span>  console.log(m.resolveAdapter({ careers_url: 'https://jobs.smartrecruiters.com/Bar' }).adapter.id);     // → smartrecruiters</span></span>
+<span class="line"><span>  console.log(m.resolveAdapter({ careers_url: 'https://baz.wd5.myworkdayjobs.com/en-US' }).adapter.id);  // → workday</span></span>
+<span class="line"><span>})"</span></span></code></pre>
+<h3 id="スコープ外-延期されたフォローアップ">スコープ外 (延期されたフォローアップ)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13 trending Greenhouse/Ashby 企業の per-company アダプタレコード</td>
+<td><code>docs/portals-examples.md</code> v1.14.0 ブロックがユーザー貼り付け可能 YAML として列挙;slug 検証 + 親 <code>portals.yml</code> への一括追加は別フェーズ。</td>
+</tr>
+<tr>
+<td>Workday CAPTCHA フォールバック自動化</td>
+<td>Workday アダプタは CXS フィードが gate される際にスロー;予定されたフォールバックは親の <code>/career-ops scan</code> (Playwright) に委譲。SPA の “scan” UX への配線は v1.15+。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1130--2026-05-13">[1.13.0] — 2026-05-13</h2>
+<p>大型スライス。post-v1.12.0 バックログから延期されていた 4 項目を 1 リリースで全クローズ: PR-4 (完全な multer パイプライン)、アダプタレジストリ (アーキテクチャ F-018 後続)、Batch evaluate SPA ページ、ロケール対応 mode-template スキャフォールド。加えて mid-session のダークテーマテーブル修正。</p>
+<h3 id="-機能-4">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(cv): multer-based multipart upload (PR-4 full)</code></strong> — <code>/api/cv/import</code> がオリジナルの octet-stream 契約 (<code>Content-Type: application/octet-stream</code> + <code>X-Filename</code>) <strong>と</strong> multer 経由で適切にパースされる <code>multipart/form-data</code> の <strong>両方</strong> を受け付けるようになりました。v1.10.2 の 415-reject は応急処置でした;v1.13.0 が本物のフィックス。外部クライアント (curl <code>-F</code>、Postman デフォルト、任意の HTTP クライアント) がシームレスに動作。両パスは同じ <code>importDocumentToMarkdown</code> コンバータ + <code>stripDangerousMarkdown</code> XSS パスに供給。新規依存: <code>multer ^2.1.1</code>。</li>
+<li><strong><code>feat(portals): adapter registry</code></strong> — Greenhouse / Ashby / Lever フェッチャを <code>server/lib/portals/adapters/*.mjs</code> に統一契約 (<code>id</code>、<code>label</code>、<code>matches</code>、<code>buildEndpoint</code>、<code>fetch</code>) で抽出。新規 <code>server/lib/portals/registry.mjs::resolveAdapter()</code> が単一ディスパッチサーフェス。<code>en-scanner.mjs::detectApi()</code> + <code>FETCHERS</code> がレジストリに委譲するようになり、レガシーの戻り形状は保持。新規 ATS 追加: <code>adapters/</code> 配下にファイルを 1 つ追加し <code>ALL_ADAPTERS</code> に追記するだけ — scanner 変更不要。</li>
+<li><strong><code>feat(batch): #/batch evaluate page</code></strong> — 新規 SPA view + 4 エンドポイント (<code>GET /api/batch</code>、<code>PUT /api/batch</code>、<code>GET /api/stream/batch</code>、<code>POST /api/batch/merge</code>)。<code>batch/batch-input.tsv</code> の TSV エディタ、parallel/min-score/dry-run/retry コントロール、<code>bash batch/batch-runner.sh</code> のライブ SSE ログ、実行後の <code>batch/tracker-additions/</code> リストとワンクリック <code>node merge-tracker.mjs</code>。Decision グループ下にサイドバーリンク。新規 i18n キー 21 個 × 8 ロケール。</li>
+<li><strong><code>feat(prompts): locale-aware mode scaffolding</code></strong> — <code>buildModePrompt</code> + <code>buildEvaluationPrompt</code> が、親の英語 mode-template 本体を 8 ロケールでローカライズされたスキャフォールドテキスト (role 行、“Read these files first”、“User-supplied context”) でラップするようになりました。親の <code>modes/&lt;slug&gt;.md</code> 本体は英語のまま (CLAUDE.md hard rule #1 により読み取り専用);その周りの career-ops-ui スキャフォールドが翻訳されます。</li>
+</ul>
+<h3 id="-ux-修正">🎨 UX 修正</h3>
+<ul>
+<li><strong><code>fix(theme): dark-mode table hover + tab-btn</code></strong> — ハードコードされた <code>#fafafa</code> / <code>#fff</code> / <code>#f7f7f7</code> を <code>var(--beach)</code> / <code>var(--paper)</code> / <code>var(--slate)</code> トークンに置換し、ダークパレットのスワップがテーブル行とタブボタンに実際に届くように。boosted scan 行向けの <code>.row-boosted</code> アクセントストリップを追加 (両テーマで動作)。</li>
+</ul>
+<h3 id="-テスト-5">🧪 テスト</h3>
+<ul>
+<li>新規 <code>tests/adapter-registry.test.mjs</code> (7 ケース) — 統一契約、ATS 毎の URL 検出、明示的 <code>api:</code> フィールド優先、no-match で null、レガシー <code>detectApi()</code> 形状保持。</li>
+<li>新規 <code>tests/batch-endpoints.test.mjs</code> (5 ケース) — 空フィクスチャ、TSV ラウンドトリップ、no-URL 拒否、1 MB 上限、runner-missing エラーフレーム。</li>
+<li>新規 <code>tests/locale-scaffold.test.mjs</code> (6 ケース) — en/ru/ja/ko のスキャフォールド文字列、<code>buildModePrompt</code>/<code>buildEvaluationPrompt</code> 統合、英語後方互換。</li>
+<li><code>tests/cv-upload-multipart-reject.test.mjs</code> を書き直し — 旧 “multipart returns 415” 契約が “multipart parsed via multer” 契約に;no-side-effect-on-cv.md 不変は保持。</li>
+<li>合計: <strong>379 / 379</strong> unit テスト (以前 360;+19 純増)。0 失敗。</li>
+<li>カバレッジ: <strong>95.46% 行 / 84.06% 分岐</strong>。</li>
+<li>20/20 smoke E2E · 23/23 包括 E2E · 28/28 Playwright。</li>
+</ul>
+<h3 id="スコープ外-延期されたフォローアップ作業">スコープ外 (延期されたフォローアップ作業)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14 個の新ポータルアダプタ (Workable / SmartRecruiters / Workday / GitLab / HashiCorp / Cloudflare / Datadog / Stripe / Notion / Linear / Posthog / Hugging Face / Replicate / Modal Labs / Fly.io / Render)</td>
+<td>アダプタレジストリは配置済み — 新アダプタ追加は各 1 ファイル。14 ATS のポータル毎リサーチ + URL パターン + エンドポイント正規化は別フェーズ。</td>
+</tr>
+<tr>
+<td>親の <code>modes/&lt;slug&gt;.md</code> 本文の翻訳</td>
+<td>親ファイルは CLAUDE.md hard rule #1 により読み取り専用。v1.13.0 のロケール対応スキャフォールドが 80% を実現;完全な本文翻訳は <code>santifer/career-ops</code> へのアップストリーム PR が必要。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ドキュメント">ドキュメント</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.13.0.md</code> — セッションコンテキスト + アダプタレジストリ契約 + batch フロー。</li>
+<li>全 8 README: バッジ更新 (tests 360 → 379、release v1.12.0 → v1.13.0)。</li>
+<li>全 8 CHANGELOG にこのエントリを反映。</li>
+</ul>
+<hr>
+<h2 id="1120--2026-05-13">[1.12.0] — 2026-05-13</h2>
+<p>バグ修正 + UX + ブランディングパス。post-v1.11.1 の honest backlog から 8 項目をクローズ (テストギャップ #9–12、コンソールエラー #8、portals-dead ドリフト #4、seniority_boost surface #6、F-018 エンドポイント統合)。ダーク/ライトテーマトグル追加、全ドキュメント・パッケージメタデータ・GitHub リポジトリ説明から “Airbnb-styled” ブランディングを削除。</p>
+<h3 id="-機能-5">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(theme): dark/light toggle (v1.12.0)</code></strong> — トップバーの新規テーマボタン。ライト ↔ ダークを循環;<code>localStorage.theme</code> に永続化;<code>public/js/lib/theme-bootstrap.js</code> の pre-paint bootstrap でページロード時に復元するためユーザーは間違った色スキームのフラッシュを見ません。初回訪問者には <code>prefers-color-scheme</code> を尊重。<code>public/css/app.css</code> の <code>[data-theme="dark"]</code> 下に完全なダークパレット — 全コンポーネントは CSS カスタムプロパティから読むためスワップは 1 箇所に集中。</li>
+<li>**<code>feat(scan): /api/stream/scan?source=ats|regional|both</code> (F-018 LITE)<code>** — 単一の統合 SSE エントリポイント。SPA は ATS が先に、続いて regional が順次走る 1 つの event-stream を開きます (以前は 2 つの分離ストリームをチェーン)。レガシー </code>/api/stream/scan-en<code>+</code>/api/stream/scan-ru<code>は非推奨 alias として稼働継続。runners-table の</code>/api/stream/scan<code>は名前空間を空けるため</code>/api/stream/scan-parent<code>にリネーム;親 spawn の</code>scan.mjs` フォールバックは保持。</li>
+<li><strong><code>feat(scan): seniority_boost surface (canonical docs §3)</code></strong> — <code>en-scanner.mjs</code> と <code>ru-scanner.mjs</code> の両方が <code>portals.yml::title_filter.seniority_boost</code> を読み、マッチするジョブに <code>_boosted: true</code> + <code>_boostedBy: &lt;keyword&gt;</code> をスタンプ。SPA は boosted 行を <code>#/scan</code> 結果の上にソートし、title 属性にマッチしたキーワード付きで <code>⬆ boosted</code> バッジをレンダリング。2 つの新 i18n キー (<code>scan.boosted</code>、<code>scan.boostedBy</code>) が 8 ロケールでローカライズ。</li>
+</ul>
+<h3 id="-バグ修正">🐛 バグ修正</h3>
+<ul>
+<li><strong><code>fix(ui): null-safe error message reads in 4 places (#8)</code></strong> — <code>app.js</code> (トップバー doctor ボタン + global-search pipeline 追加)、<code>views/tracker.js</code> (112 行目)、<code>views/apply.js</code> (21 行目)、<code>views/evaluate.js</code> (32 行目) が全て <code>(err &amp;&amp; err.message) || '&lt;fallback&gt;'</code> を読むように。以前は Error ペイロードを持たない Promise rejection が e2e teardown 中のページエラーストリームで “Cannot read properties of undefined (reading ‘message’)” をスローしていました。</li>
+<li><strong><code>fix(test): portals-dead drift warning instead of failure (#4)</code></strong> — <code>tests/portals-dead.test.mjs::FIX-C3</code> は親の <code>templates/portals.example.yml</code> が dead フラグを付けた slug を再有効化するようドリフトした際に失敗していました。v1.12.0 はアサートを stderr 警告に変換、CI は親ドリフトでも緑のまま;リリース判断は手動を維持。slug リスト <code>KNOWN_DEAD</code> は意図のドキュメントとして保持。</li>
+</ul>
+<h3 id="-ブランディング--ドキュメント">📝 ブランディング / ドキュメント</h3>
+<ul>
+<li><strong><code>docs(brand): strip 'Airbnb' references from every doc (8 locales)</code></strong> — README.md、README.es.md、README.pt-BR.md、README.ko-KR.md、README.ja.md、README.ru.md、README.cn.md、README.zh-TW.md、CLAUDE.md、docs/architecture/FRONTEND.md、package.json、GitHub リポジトリ説明が全て “Airbnb-styled” / “Airbnb-inspired” 表現から “Clean, docs-style” に移行。CSS ファイルはデザイントークン名を保持 (内部識別子で外部結合なし) しましたが、説明コメントは書き直されました。</li>
+</ul>
+<h3 id="-テスト-6">🧪 テスト</h3>
+<ul>
+<li><strong>新規 <code>tests/canonical-docs-coverage.test.mjs</code> (5 ケース)</strong> がテストギャップ #9–12 をクローズ: 全 help バンドルが 5 つの正規 career-ops.org ガイド全てを参照;ロケール毎の 16-H2 パリティ契約;全 README が正規フロントページ + ≥ 3 sub-guide を参照;<code>#/reports</code> view ソースに score-thresholds カードのスキャフォールドが含まれる;i18n バンドルが全 8 ロケールで全ての新 v1.11.x キーを含む。</li>
+<li><strong>新規 <code>tests/scan-consolidated.test.mjs</code> (6 ケース)</strong> が F-018 LITE をカバー: <code>?source=ats|regional|both</code> が正しくディスパッチ;未知 source はエラーフレームを発行;レガシー <code>/api/stream/scan-en</code> + <code>/api/stream/scan-ru</code> は非推奨 alias として引き続き動作。</li>
+<li>合計: <strong>360 / 360</strong> unit テスト (以前 349;+11 新規)。0 失敗。カバレッジ: <strong>95.62% 行 / 84.37% 分岐</strong> (94.59 から上昇)。</li>
+<li>20 / 20 smoke E2E · 23 / 23 包括 E2E · <strong>28 / 28 Playwright</strong>。</li>
+</ul>
+<h3 id="-内部">📋 内部</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.12.0.md</code> — セッションコンテキスト、延期リスト要約、career-ops.org コンテンツ同期のリフレッシュ手順。</li>
+<li>全 8 CHANGELOG にこのエントリを反映。</li>
+<li>GitHub リポジトリ説明を新ブランディングに合わせて更新。</li>
+</ul>
+<h3 id="スコープ外-将来へ延期v1111-から変更なし">スコープ外 (将来へ延期、v1.11.1 から変更なし)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Batch evaluate SPA ページ</td>
+<td>正規ドキュメント上では CLI のみのフロー;SPA 等価には新規 view + ≥3 エンドポイント + フィクスチャが必要。2–3 日フェーズ。</td>
+</tr>
+<tr>
+<td>完全アダプタレジストリ (8 <code>server/lib/portals/adapters/*.mjs</code> + 14 新ポータル + FE 書き直し)</td>
+<td>本リリースの F-018 LITE が API サーフェスを統合;完全アーキテクチャリファクタは残作業。</td>
+</tr>
+<tr>
+<td>完全な multer パイプライン (PR-4)</td>
+<td>v1.10.2 が 415 エンベロープでデータ破損ホールをクローズ;完全な multipart パーサ + ConversionError エンベロープは独自フェーズ。</td>
+</tr>
+<tr>
+<td>Mode-template 翻訳</td>
+<td>親プロジェクトとの調整が必要。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1111--2026-05-13">[1.11.1] — 2026-05-13</h2>
+<p>career-ops.org/docs の深い統合 — v1.11.0 のフォローアップ。v1.11.0 が要約ブロックを追加した一方、v1.11.1 は全 help バンドルの既存 §5 Portals / §7 Scan / §14 Apply セクションを <strong>完全な CLI フロー</strong> (コマンドそのまま、番号付きの apply ステップ、バッチ評価 runner、Playwright セットアップ) で充実させます。SPA の <code>#/reports</code> view が score-thresholds カードを取得し、文書化された <code>≥4.5 / 4.0-4.4 / 3.5-3.9 / &lt;3.5</code> アクションテーブルがインライン表示されるようになりました。</p>
+<h3 id="-ドキュメント-3">📝 ドキュメント</h3>
+<ul>
+<li><strong>Help バンドル (全 8 ロケール)</strong> — バンドル毎に 3 つの新規サブセクション、ロケール毎に翻訳:
+<ul>
+<li><strong>§5 Portals → <code>CLI flow</code></strong> — <code>cp templates/portals.example.yml portals.yml</code>;<code>title_filter</code> (positive / negative / seniority_boost) の正規スキーマ、<code>tracked_companies</code> (name + careers_url 必須)、<code>search_queries</code> (事前構築されたより広い web 検索)。</li>
+<li><strong>§7 Scan → <code>CLI scan flow</code></strong> — Option A (<code>npm run scan</code> + <code>--dry-run</code> / <code>--company</code>) for Greenhouse/Ashby/Lever ATS、Option B (<code>/career-ops scan</code> inside any AI CLI) for non-API discovery。出力は <code>data/pipeline.md</code> + <code>data/scan-history.tsv</code>。アクション閾値テーブル。</li>
+<li><strong>§14 Apply → <code>Full CLI apply flow</code> + <code>Batch evaluate</code> + <code>Playwright setup</code></strong> — 8 ステップ番号付き apply フロー (<code>/career-ops apply &lt;company&gt;</code> → Playwright がブラウザを開く → 番号付きドラフト回答 → 人間がレビューして Submit クリック → <code>Submitted.</code> が tracker を <code>Evaluated → Applied</code> に反転)。<code>./batch/batch-runner.sh</code> 経由のバッチ runner、<code>--parallel</code> / <code>--min-score</code> / <code>--retry-failed</code> 付き。Playwright インストール: <code>npm install</code> + <code>npx playwright install chromium</code> + <code>claude mcp add playwright</code>。</li>
+</ul>
+</li>
+<li>全 8 バンドルは 16-H2 パリティ契約を保持 (<code>tests/help-ui.test.mjs::section-parity</code> は緑のまま)。</li>
+</ul>
+<h3 id="-ui">✨ UI</h3>
+<ul>
+<li><strong><code>#/reports</code></strong> — list view のトップに新規の折りたたみ可能カード、正規スコア → 次ステップテーブル付き (<code>≥ 4.5 → /career-ops apply</code>、<code>4.0–4.4 → apply or /career-ops contacto</code>、<code>3.5–3.9 → /career-ops deep</code>、<code>&lt; 3.5 → skip</code>)。リンク先は <code>career-ops.org/docs/.../scan-job-portals</code>。新規 i18n キー 7 個 (<code>rep.thresholdsTitle</code>、<code>rep.thrAction</code>、<code>rep.thr45</code>、<code>rep.thr40</code>、<code>rep.thr35</code>、<code>rep.thrLow</code>、<code>rep.thresholdsSource</code>) が 8 ロケール。</li>
+</ul>
+<h3 id="-qa">📋 QA</h3>
+<ul>
+<li><strong><code>qa/claude-cowork-browser-test-prompt.md</code></strong> — <strong>Scenario 17 (career-ops.org/docs カバレッジ)</strong> を 5 サブアサート (8 ロケールでの front-matter、§5/§7/§14 の CLI フローサブセクション、8 ロケールでの README ブロック、<code>#/apply</code> の Playwright リンク、<code>#/reports</code> score-thresholds カード) と <strong>Scenario 18 (help bundle parity)</strong> で i18n パリティ回帰用に追加。</li>
+</ul>
+<h3 id="スコープ外-延期">スコープ外 (延期)</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Batch evaluate SPA ページ</strong></td>
+<td>正規ドキュメントは CLI のみのフローを記述;SPA 等価 = 新 view + ≥3 エンドポイント + フィクスチャ。マルチデイフェーズ。</td>
+</tr>
+<tr>
+<td><strong>F-018 完全アダプタレジストリ</strong></td>
+<td>依然キュー中;ラベルのみのスライスは v1.10.3 でクローズ。</td>
+</tr>
+<tr>
+<td><strong>完全な multer パイプライン</strong></td>
+<td>v1.10.2 が 415 エンベロープでデータ破損ホールをクローズ;完全パーサは独自フェーズ。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="テスト体勢">テスト体勢</h3>
+<ul>
+<li><strong>348 / 349</strong> unit テスト (1 件は既存の親データドリフト)。</li>
+<li>カバレッジ: <strong>94.59% 行 / 84.18% 分岐</strong>。</li>
+<li>20 / 20 smoke E2E · 23 / 23 包括 E2E · <strong>28 / 28 Playwright</strong>。</li>
+</ul>
+<h3 id="ドキュメント-1">ドキュメント</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.11.1.md</code> — セッションコンテキスト + 監査。</li>
+<li>全 8 README: release v1.11.0 → v1.11.1。</li>
+<li>全 8 CHANGELOG にこのエントリを反映。</li>
+</ul>
+<hr>
+<h2 id="1110--2026-05-13">[1.11.0] — 2026-05-13</h2>
+<p>career-ops.org docs 統合 — 全変更が追加的 (API 破壊なし、データ形状変更なし、SPA ルートリネームなし) のためマイナーリリース。v1.10.3 の PR-9 延期をクローズ。</p>
+<h3 id="-ドキュメント-4">📝 ドキュメント</h3>
+<ul>
+<li><strong><code>docs/career-ops-canonical.md</code> (新規)</strong> — <a href="https://career-ops.org/docs">career-ops.org/docs</a> とその 5 つのサブガイド (What is career-ops、Scan job portals、Apply for a job、Batch-evaluate offers、Set up Playwright) から蒸留した単一の正規リファレンス。全ロケール help バンドル + README がこのファイルを翻訳;career-ops.org/docs が変更されたらまずこのファイルを再生成。</li>
+<li><strong>全 8 help バンドル</strong> (<code>docs/help/{en, ru, es, pt-BR, ko-KR, ja, zh-CN, zh-TW}.md</code>) が H1 イントロのすぐ下に新しい front-matter <code>About career-ops</code> セクションを取得: 原則、主要概念 (Mode / Archetype / Pipeline / Tracker / Report / Scan history)、career-ops vs career-ops-ui の区別、スコア別アクション閾値 (≥ 4.5 / 4.0–4.4 / 3.5–3.9 / &lt; 3.5)、5 つの正規ガイド全てへのリンク。H2 数はロケール毎 16 を保持 (<code>tests/help-ui.test.mjs</code> パリティは緑のまま)。</li>
+<li><strong>全 8 README</strong> がインストール見出しの前に <code>About career-ops</code> ブロックを取得: 同じ原則、スコア閾値、5 つの正規ガイドリンク。README フロントページから <code>What's new in v1.10.x</code> 履歴セクションは削除 (CHANGELOG が完全履歴を保持)。</li>
+</ul>
+<h3 id="-ui-改善">✨ UI 改善</h3>
+<ul>
+<li><strong><code>#/apply</code></strong> — info banner が Playwright セットアップガイド (<code>career-ops.org/docs/.../set-up-playwright</code>) と正規 Apply ガイドへのリンクを明示的に surface するようになりました。新規 i18n キー <code>apply.playwrightHint</code> + <code>apply.docsLink</code> を 8 ロケールでローカライズ。</li>
+</ul>
+<h3 id="-内部-1">🔧 内部</h3>
+<ul>
+<li>README スクリーンショットパスは <code>public/images/screen_vacancy_found.png</code> のまま (v1.10.1)。</li>
+<li>新規サーバールートなし、スキーマ変更なし、新規テスト不要 (既存の i18n + help parity テストが新コンテンツ表面をカバー)。</li>
+<li><code>tests/help-ui.test.mjs</code> <code>section-parity</code> テストは引き続きパス — 全ロケールが同じ 16 個の H2 見出しを持つ。</li>
+</ul>
+<h3 id="監査-ギャップ延期本リリースには含まれず">監査 (ギャップ延期、本リリースには含まれず)</h3>
+<table>
+<thead>
+<tr>
+<th>ギャップ</th>
+<th>延期理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Batch evaluate SPA ページ</strong> (<code>./batch/batch-runner.sh</code> フロー)</td>
+<td>正規ドキュメントは CLI のみのバッチループ (<code>batch/batch-input.tsv</code> → 並列 runner → <code>batch/tracker-additions/</code>) を記述。SPA 等価は新 view、3 つの新エンドポイント、フィクスチャデータ、テストが必要。マルチデイフェーズ;<code>docs/career-ops-canonical.md §4</code> に文書化。</td>
+</tr>
+<tr>
+<td><strong>アダプタレジストリ統合</strong> (F-018 / 完全 PR-1)</td>
+<td>依然キュー中;<code>/api/stream/scan-en</code> + <code>/api/stream/scan-ru</code> が残る。ラベルのみスライスは v1.10.3 で着地。</td>
+</tr>
+<tr>
+<td><strong>Multer パイプライン</strong> (完全 PR-4)</td>
+<td>v1.10.2 が 415 エンベロープでデータ破損ホールをクローズ;完全な multipart パーサ + ConversionError エンベロープリファクタは独自フェーズ。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="テスト体勢-1">テスト体勢</h3>
+<ul>
+<li><strong>348 / 349</strong> unit テストがパス (1 件は <code>portals-dead.test.mjs</code> の既存親データドリフト)。</li>
+<li>カバレッジ: <strong>94.59% 行 / 84.24% 分岐</strong>。</li>
+<li>20 / 20 smoke E2E · 23 / 23 包括 E2E · <strong>28 / 28 Playwright</strong>。</li>
+</ul>
+<h3 id="ドキュメント-2">ドキュメント</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-13-v1.11.0.md</code> — セッションコンテキスト + UI 監査ギャップリスト。</li>
+<li>全 8 README: バッジ更新 (tests 349 → 348 — 監査クリーンアップで 1 テスト移動、機能変更なし)、release v1.10.3 → v1.11.0。</li>
+<li>全 8 CHANGELOG にこのエントリを反映。</li>
+</ul>
+<hr>
+<h2 id="1103--2026-05-12">[1.10.3] — 2026-05-12</h2>
+<p>v1.10.0 QA 指摘 11 件中 7 件 (F-001、F-010 minimal、F-011 minimal、F-013、F-014、F-015、F-019) をクローズ。残り 4 件 (F-018 — 完全アダプタレジストリ統合;PR-4 完全 multer パイプライン;PR-7 フォローアップ;career-ops.org docs にわたる PR-9 doc sweep) は v1.11.0 に延期。</p>
+<h3 id="-機能-6">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(pdf): Generate-PDF on every long-form surface (F-015)</code></strong> — 3 つの新規 SSE エンドポイント (<code>GET /api/stream/pdf/report?slug=</code>、<code>GET /api/stream/pdf/deep?name=</code>、<code>POST /api/stream/pdf/inline { markdown }</code>) + 共有 <code>public/js/lib/pdf-generate.js</code> ヘルパー。<strong>📄 Generate PDF</strong> ボタンが <code>#/reports/:slug</code>、<code>#/deep</code> (manual + live)、<code>#/evaluate</code> (manual + live)、<code>#/interview-prep</code> (deep エンドポイント経由) に表示されるようになりました。各種類は v1.10.2 の cv-markdown-to-print-HTML ヘルパーを再利用し、結果を <code>output/&lt;slug&gt;-&lt;TS&gt;.pdf</code> に着地させるため既存の自動ダウンロードフローが引き継ぎます。</li>
+<li><strong><code>feat(config): regional config group (F-013)</code></strong> — <code>/api/config</code> が <code>groups</code> (<code>core | runtime | regional</code>) と <code>regionalActive</code> (<code>portals.yml::russian_portals.sources</code> から算出される boolean) を公開するようになりました。SPA は 3 グループを折りたたみ可能セクションとしてレンダリング;<strong>Regional sources</strong> は自動折りたたみで regional source が構成された場合のみ存在。</li>
+</ul>
+<h3 id="-バグ修正-1">🐛 バグ修正</h3>
+<ul>
+<li><strong><code>fix(server): global Express error handler (F-019)</code></strong> — <code>PayloadTooLargeError</code> (例: <code>/api/cv/import</code> への 11 MB アップロード) と <code>express.json</code> からの <code>SyntaxError</code> が SPA でローカライズ可能な JSON エンベロープ (HTTP 413 / 400) を返すようになりました。以前は Express デフォルトハンドラが HTML スタックトレースを返し、SPA の <code>try { await res.json() }</code> を壊していました。</li>
+<li><strong><code>fix(i18n): English tokens no longer leak into non-EN UI (F-001)</code></strong> — <code>Pipeline</code>、<code>Deep research</code>、<code>Follow-up</code>、<code>Health</code>、<code>Outreach</code>、<code>Doctor</code>、<code>Quick scan</code> のローカライズを追加 (chrome の残りが翻訳されている中、ユーザーが UI 言語で見たラベル)。</li>
+<li><strong><code>fix(scan): drop EN/RU framing from labels (F-010 minimum)</code></strong> — <code>#/scan</code> 要約行、2 つの scan-done バッジ、ソースフィルタラベルが “ATS adapters” + “Regional portals” を読むように。2 つの SSE エンドポイント (<code>/api/stream/scan-en</code>、<code>/api/stream/scan-ru</code>) はそのまま保持;完全レジストリ統合は PR-1 / v1.11.0 に存在。</li>
+<li><strong><code>fix(scan): Active-Companies counter auto-refreshes (F-011 minimum)</code></strong> — view は各 <code>refreshResults()</code> の後に <code>scan:refresh</code> イベントをディスパッチ;カウンタは view-mount スナップショットで凍ったままになる代わりに、実際の <code>/api/scan-results</code> ペイロードから「直近スキャンでヒットを得た企業」を再導出。</li>
+<li><strong><code>docs(en-ru-framing): sweep across READMEs + help bundles (F-014)</code></strong> — <code>EN sweep</code> → <code>ATS sweep</code>、<code>RU sweep</code> → <code>regional sweep</code>、<code>EN scanner</code> → <code>ATS scanner</code>、<code>EN: Greenhouse / Ashby / Lever, RU: hh.ru + Habr Career</code> → <code>ATS adapters (Greenhouse / Ashby / Lever) + regional portals (hh.ru / Habr Career)</code>。影響: <code>README.md</code>、<code>README.ru.md</code>、<code>README.ja.md</code>、<code>README.ko-KR.md</code>、<code>docs/help/en.md</code>、<code>docs/help/es.md</code>、<code>docs/help/pt-BR.md</code>。</li>
+</ul>
+<h3 id="-テスト-7">🧪 テスト</h3>
+<ul>
+<li>新規 <code>tests/global-error-handler.test.mjs</code> (2 ケース): 不正 JSON → 400 JSON;11 MB アップロード → 413 JSON。</li>
+<li>新規 <code>tests/config-groups.test.mjs</code> (2 ケース): <code>/api/config</code> が <code>groups</code> を公開;portals.yml が regional source を取得すると <code>regionalActive</code> がオンに反転。</li>
+<li>新規 <code>tests/pdf-extra-routes.test.mjs</code> (5 ケース): <code>/report</code>、<code>/deep</code>、<code>/inline</code> のそれぞれが文書化された 3 つの位置引数で <code>generate-pdf.mjs</code> を呼ぶ;欠落 slug で 404;空の inline markdown で 400。</li>
+<li>合計: <strong>349 / 350</strong> unit テスト (1 件は <code>portals-dead.test.mjs</code> の既存親データドリフト)。</li>
+<li>カバレッジ: 94.59% 行 / 84.16% 分岐。</li>
+<li>20 / 20 smoke E2E、23 / 23 包括 E2E、<strong>28 / 28 Playwright</strong>。</li>
+</ul>
+<h3 id="-ドキュメント-5">📝 ドキュメント</h3>
+<ul>
+<li><code>docs/reviews/REVIEW-2026-05-12-v1.10.3.md</code> — セッションコンテキスト + スコープアウトリスト。</li>
+<li>全 8 README: バッジ更新 (tests 340 → 349、release v1.10.2 → v1.10.3)、ロケール毎 “What’s new in v1.10.3” セクション。</li>
+<li>全 8 CHANGELOG にこのエントリを反映。</li>
+</ul>
+<h3 id="スコープ外-v1110-に延期">スコープ外 (v1.11.0 に延期)</h3>
+<ul>
+<li><strong>PR-1</strong> — 完全なロケール非依存アダプタレジストリ (8 つの ATS-adapter ファイル + 既存 2 エンドポイントを統合する新 <code>/api/stream/scan?source=</code> + 14 新ポータル + scan-view 書き直し)。本リリースのラベルのみスライスは F-010 / F-011 を視覚的にクローズ;アーキテクチャリファクタはマルチデイフェーズ。</li>
+<li><strong>PR-4</strong> — multer ベースの CV import パイプライン (v1.10.2 の 415 エンベロープを実際の multipart パーサ + ConversionError エンベロープ + 依存レビューに置換)。</li>
+<li><strong>PR-9</strong> — 完全な career-ops.org docs 統合: <a href="https://career-ops.org/docs">career-ops.org/docs</a> と 4 つのサブガイド (scan-job-portals、apply-for-a-job、batch-evaluate-offers、set-up-playwright) を fetch、7 つの非 EN ロケールに翻訳、help バンドル + README を書き直し、UI 画面を文書化された挙動と監査。</li>
+</ul>
+<hr>
+<h2 id="1102--2026-05-12">[1.10.2] — 2026-05-12</h2>
+<p>機能回帰パッチ。v1.10.1 手動テストで発見された 2 つのバグをクローズ;ドキュメント表面を拡張。</p>
+<h3 id="-バグ修正-2">🐛 バグ修正</h3>
+<ul>
+<li><strong><code>fix(cv): /api/cv/import rejects multipart/form-data with 415 (F-016 hardening)</code></strong> — <code>multipart/form-data</code> をデフォルトとする外部クライアント (curl <code>-F</code>、一般的な HTTP クライアント) が以前は wire エンベロープ (<code>--boundary…\r\nContent-Disposition: form-data; name="file"; filename="x"…</code>) を <code>cv.md</code> の内容として保存していました。SPA の実パス (<code>Content-Type: application/octet-stream</code> + <code>X-Filename</code>) は影響を受けませんでした。ルートが文書化された契約を指すヒント付きで 415 を返すようになりました。多層防御: 最初の 256 バイトで multipart として sniff される octet-stream ボディも 415 を取得。<code>cv.md</code> は 415 で決して touch されません。</li>
+<li><strong><code>fix(pdf): /api/stream/pdf invokes generate-pdf.mjs with proper positional args</code></strong> — スクリプトを <code>[]</code> で呼んでいました。スクリプトは <code>Usage:</code> 行を表示してコード 1 で終了 — SPA は緑の “PDF generated” トーストを表示したがディスクにファイルは届きませんでした。ルートは <code>cv.md</code> を読み、in-route の markdown-to-print-HTML ヘルパー経由で <code>output/cv-input-&lt;TIMESTAMP&gt;.html</code> 配下の HTML ファイルにレンダリングし、<code>generate-pdf.mjs &lt;input.html&gt; &lt;output.pdf&gt; --format=a4</code> を spawn するようになりました。US-letter 出力用にオプションの <code>?format=letter</code> クエリ。<code>cv.md</code> が欠落している場合、フェイク start フレームの代わりに <code>error</code> イベント + <code>done { code: 2 }</code> を発します。</li>
+</ul>
+<h3 id="-テスト-8">🧪 テスト</h3>
+<ul>
+<li>新規 <code>tests/cv-upload-multipart-reject.test.mjs</code> (5 ケース): SPA ハッピーパスはクリーンな markdown で 200 を返す;<code>multipart/form-data</code> → 415;multipart のように見える octet-stream ボディ → 415;空ボディ → 400;拒否されたリクエストは <code>cv.md</code> を変更しない。</li>
+<li>新規 <code>tests/pdf-stream-args.test.mjs</code> (3 ケース): <code>start</code> イベントが絶対パスで <code>&lt;input.html&gt; &lt;output.pdf&gt; --format=a4</code> を運び、HTML がディスクに存在;<code>?format=letter</code> がフラグを切り替え;欠落 <code>cv.md</code> が期待されたエラーフレームを発する。</li>
+<li>合計: <strong>340 unit テスト</strong> (以前 318)。<code>portals-dead.test.mjs</code> の既存失敗 1 件は親側データドリフトのまま、web-ui とは無関係。</li>
+<li>カバレッジ: 94.63% 行 / 84.94% 分岐。</li>
+</ul>
+<h3 id="-ドキュメント-6">📝 ドキュメント</h3>
+<ul>
+<li>新規 <code>docs/test-scenarios/</code> — 英語の 21 シナリオファイル (インデックス + ページ毎契約):
+<ul>
+<li>01 smoke / health · 02 CV upload · 03 CV edit-save · 04 CV → PDF download</li>
+<li>05 profile YAML · 06 config env · 07 scan · 08 pipeline</li>
+<li>09 evaluate · 10 deep research · 11 modes · 12 apply checklist</li>
+<li>13 tracker · 14 reports · 15 activity log · 16 interview prep · 17 JDs</li>
+<li>18 i18n · 19 help center · 20 security · 21 full funnel</li>
+</ul>
+</li>
+<li>各ファイルが文書化: 目標、前提条件、入力、期待出力、ネガティブケース、テストカバレッジ (ファイル + 行範囲)、該当する場合は手動 Playwright ステップ。</li>
+<li>新規 <code>docs/reviews/REVIEW-2026-05-12-v1.10.2.md</code> — 完全なセッションコンテキスト、スコープアウトリスト、検証コマンド。</li>
+<li>全 8 README: バッジ更新 (tests 318 → 340、release v1.10.1 → v1.10.2) + ロケール毎 “What’s new in v1.10.2” セクション。</li>
+<li>全 8 CHANGELOG にこのエントリを反映。</li>
+</ul>
+<h3 id="スコープ外-将来の-gsd-フェーズに延期">スコープ外 (将来の GSD フェーズに延期)</h3>
+<p>PR-1 ロケール非依存アダプタレジストリ (依然キュー中)、PR-4 完全変換パイプライン付き multer ベース CV import、PR-7 reports / evaluate / deep / interview-prep の Generate-PDF ボタン、PR-8 config UI 再グループ化、PR-9 docs sweep、PR-10 ボタン毎ローカライズ監査 + jsdom CI ゲート、完全な韓国語再翻訳。</p>
+<hr>
+<h2 id="1101--2026-05-09">[1.10.1] — 2026-05-09</h2>
+<p>v1.10.0 QA 回帰実行 (<code>qa/reports/00-FINAL-SUMMARY.md</code>) 駆動の重要修正パッチ。</p>
+<h3 id="️-セキュリティ">🛡️ セキュリティ</h3>
+<ul>
+<li><strong><code>fix(security): tighten isValidJobUrl + add DNS-rebind defense (PR-3 / F-003)</code></strong> — <code>isValidJobUrl</code> が RFC1918 (<code>10/8</code>、<code>172.16/12</code>、<code>192.168/16</code>)、完全な 127/8 loopback 範囲、link-local <code>169.254/16</code> (AWS IMDS を含む)、<code>0.0.0.0</code>、CGNAT <code>100.64/10</code>、IPv6 ULA / link-local を拒否するようになりました。新ヘルパー <code>isPrivateOrLoopbackHost()</code> は <code>server/lib/security.mjs</code> から export され <code>/api/pipeline/preview</code> で再利用されます — ルートは redirect の各ホップでホストの <code>dns.lookup</code> を行い、解決されたアドレス自体がプライベートな場合に拒否します — DNS リバインドを打ち破ります。DNS 失敗は fail open (fetch がエラーを報告) なので、テストスタブ / DNS なしサンドボックスでも動作します。</li>
+</ul>
+<h3 id="-バグ修正-3">🐛 バグ修正</h3>
+<ul>
+<li><strong><code>fix(activity): record only successful state changes (PR-5 / F-005)</code></strong> — middleware が <code>res.statusCode &gt;= 400</code> で早期 return するように。拒否された pipeline / cv / tracker リクエストは監査フィードを汚染しなくなりました。</li>
+<li><strong><code>fix(activity): add profile.save / config.save / cv.import event mappings (F-008)</code></strong> — 成功した <code>PUT /api/profile</code> と <code>POST /api/config</code> 呼び出しが <code>/api/activity</code> に表示されるようになりました。</li>
+<li><strong><code>fix(help): alias ko → ko-KR.md so Korean Help body is served (F-002)</code></strong> — SPA は bare BCP-47 コード (<code>ko</code>) を送りますがディスク上のファイルは <code>ko-KR.md</code>。リゾルバは 4 候補を順に試すように: 完全一致、リージョンタグ alias、言語のみベース、<code>en.md</code>。</li>
+<li><strong><code>fix(llm): /api/evaluate honors mode:'manual' (F-009)</code></strong> — <code>/api/deep</code> をミラー。Manual モードは key が設定されていても Anthropic / Gemini 呼び出しをスキップし、ユーザーがクレジットを消費せずに Claude Code にプロンプトをコピーできます。</li>
+<li><strong><code>fix(api): DELETE /api/pipeline accepts ?url= AND body.url, returns 404 on miss (PR-6 / F-017)</code></strong> — 以前は <code>?url=</code> のみでミス時にサイレントに 200。</li>
+</ul>
+<h3 id="-機能-7">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(llm): locale propagation through every prompt (PR-2 / F-012)</code></strong> — 新規 <code>resolveLocale(req)</code> が <code>body.lang</code> → <code>body.locale</code> → <code>Accept-Language</code> → <code>'en'</code> の順にロケールを選択。新規 <code>buildLocaleDirective(lang)</code> が “Respond in X” のワンラインヘッダを発行。<code>buildEvaluationPrompt</code>、<code>buildDeepPrompt</code>、<code>buildModePrompt</code> が <code>lang</code> を受け取り埋め込むように。SPA <code>API.call()</code> は自動的に <code>Accept-Language</code> を付与し <code>lang</code> を JSON ボディにマージ。</li>
+<li><strong><code>feat(scripts): post-qa-cleanup.mjs (PR-11)</code></strong> — QA 回帰クリーンアップチェックリストを再生;<code>--apply</code> で書き込み、デフォルトはドライラン、冪等。RFC1918 / <code>nip.io</code> / <code>test-cloud-*</code> URL を <code>data/pipeline.md</code> から一掃し、<code>cv.md</code> サイズを監査。</li>
+</ul>
+<h3 id="-テスト-9">🧪 テスト</h3>
+<ul>
+<li>新規 <code>tests/critical-fixes.test.mjs</code> (15 ケース) がカバー: F-002 ko alias 解決、F-009 manual モードオプトアウト、PR-6 DELETE 形状 (body / 404 / 400)、PR-3 ヘルパーの IPv4 + IPv6 + bracketed 形式の単体テスト、PR-2 <code>resolveLocale</code> 優先順位 + <code>buildLocaleDirective</code> + プロンプトビルダー統合。</li>
+<li><code>tests/url-validation.test.mjs</code> を RFC1918 / link-local / 0.0.0.0 / 127/8 / CGNAT / IPv6 ULA / link-local の 5 新規テストで拡張。</li>
+<li><code>tests/activity-log.test.mjs</code> テスト 8 を新しい「4xx でログなし」契約をアサートするよう更新。</li>
+<li>合計: <strong>318 unit テスト</strong> (以前 298;<code>portals-dead.test.mjs</code> の既存失敗 1 件は <code>templates/portals.example.yml</code> の親側データドリフトで、web-ui コードとは無関係)。</li>
+</ul>
+<h3 id="-ドキュメント-7">📝 ドキュメント</h3>
+<ul>
+<li>新規 <code>docs/reviews/REVIEW-2026-05-09-v1.10.1.md</code> — 完全なセッションコンテキスト + スコープアウトリスト + 検証コマンド。</li>
+<li>全 8 README: バッジ更新 (テスト数 298 → 318、release v1.10.0 → v1.10.1)、スクリーンショットパスを <code>public/images/screen_vacancy_found.png</code> に移動、ロケール毎 “What’s new in v1.10.1” セクション追加 (英・西・葡・韓・日・露・簡体中・繁体中)。</li>
+<li>全 8 CHANGELOG にこのエントリを反映。</li>
+</ul>
+<h3 id="スコープ外-将来の-gsd-フェーズに延期-1">スコープ外 (将来の GSD フェーズに延期)</h3>
+<p>PR-1 (ロケール非依存アダプタレジストリ、+14 ポータル、FE 書き直し)、PR-4 (multer ベース CV import + ConversionError + グローバルエラーハンドラ)、PR-7 (reports / evaluate / deep / interview-prep の Generate-PDF ボタン)、PR-8 (config UI 再グループ化)、PR-9 (README/docs/8-help-bundle 全体の EN-RU フレーミング sweep)、PR-10 (ボタン毎ローカライズ監査 + jsdom CI ゲート)、完全な韓国語 help 再翻訳 (ファイルは存在;PR は runtime 配信のみ修正)。</p>
+<hr>
+<h2 id="1100--2026-05-08">[1.10.0] — 2026-05-08</h2>
+<p>CV import 刷新 + <code>#/config</code> タブ + 正規 <code>#/profile</code> ルート。</p>
+<h3 id="-機能-8">✨ 機能</h3>
+<ul>
+<li><strong><code>feat(cv): server-side import for .docx / .doc / .odt / .rtf / .pdf / .html / .txt / .md</code></strong> — 新規 <code>POST /api/cv/import</code> エンドポイントがアップロードされたドキュメント (任意の一般的フォーマット) をエディタにドロップ可能な markdown に変換。Office フォーマットは <strong>pandoc</strong> 経由、PDF は Poppler の <strong>pdftotext</strong> 経由。結果は <code>stripDangerousMarkdown</code> でサニタイズ (多層防御 XSS)。ハード上限: アップロード毎 10 MB。フロントエンド <code>📁 Upload CV</code> は全フォーマットセットを受け付け;ホスト上にコンバータが欠落している場合にきれいなエラートースト。</li>
+<li><strong><code>feat(cv): auto-download generated PDF when generate-pdf.mjs finishes</code></strong> — ストリーミング Generate-PDF フローが output ディレクトリの最新 PDF をスナップショットし、<code>done</code> で <em>新規</em> ファイルのブラウザダウンロードをトリガー (新規アーティファクトが生成されなかった場合は no-op)。既存のページ上リストは引き続き全ての過去 PDF を表示。</li>
+<li><strong><code>feat(config): two-tab layout — API keys &amp; runtime + Profile</code></strong> — <code>#/config</code> がタブストリップを持つように。最初のタブは既存の <code>.env</code> エディタ (API キー、モデル、scanner ノブ)。新しい <strong>Profile</strong> タブは <code>config/profile.yml</code> の直接 YAML エディタ: <code>PUT /api/profile</code> が YAML を検証 (mapping である必要があり、<code>candidate</code> を含む必要がある)、欠落していれば正規 <code># Career-Ops Profile Configuration</code> ヘッダをスタンプし、ファイルを書き込む。保存は再起動なしで伝播。</li>
+<li><strong><code>feat(routes): canonical /#/profile route (was /#/settings)</code></strong> — サイドバーが <code>#/profile</code> を指すように。古い <code>#/settings</code> ハッシュもルーター alias テーブル経由で解決するため既存ブックマークは引き続き機能。内部ルートハンドラ名変更;テストが新方向を反映するよう更新。</li>
+</ul>
+<h3 id="-テスト-10">🧪 テスト</h3>
+<ul>
+<li>新規 <code>tests/cv-import.test.mjs</code> (7 ケース): <code>.md</code> / <code>.txt</code> passthrough、空ボディ 400、未サポート拡張子 422、超過サイズ 413、HTML→markdown サニタイズ (pandoc 不在時スキップ)、手作りの PDF での PDF→text ラウンドトリップ (poppler 不在時スキップ)。</li>
+<li>新規 <code>tests/profile-put.test.mjs</code> (7 ケース): ハッピーパスラウンドトリップ、ヘッダスタンプ、空 / 無効 YAML / 非オブジェクト / 欠落 candidate 400、超過サイズ 413。</li>
+<li><code>tests/playwright-full-cycle.mjs</code> を 14 → <strong>16</strong> サブテストに拡張 — HTML 経由の CV import と <code>PUT /api/profile</code> ラウンドトリップを追加。</li>
+<li><code>tests/router.test.mjs</code> ALIAS 正規表現を反転し新しい <code>settings → profile</code> 方向をアサート。</li>
+</ul>
+<h3 id="-ドキュメント-8">📚 ドキュメント</h3>
+<ul>
+<li><code>docs/help/{en,ru}.md</code> — セクション 2/3/4 の完全更新: 新規 App-settings タブ、読み取り専用 Profile ページの edit-via-config メッセージ、CV セクションの完全アップロードフォーマット マトリクス、PDF 自動ダウンロード挙動。</li>
+<li><code>docs/help/{es,pt-BR,ko-KR,ja,zh-CN,zh-TW}.md</code> — 新規コンテンツブロックの簡潔なミラー;セクション数は不変 (16) のためパリティテストは緑のまま。</li>
+</ul>
+<h3 id="-内部-2">🔧 内部</h3>
+<ul>
+<li>新規 <code>server/lib/cv-import.mjs</code> — フォーマット → markdown 変換の単一の真実の源、タイムアウト + 欠落コンバータ検出付きで、500 ではなく実行可能なヒントを surface。</li>
+<li><code>server/lib/routes/content.mjs</code> が <code>POST /api/cv/import</code> と <code>PUT /api/profile</code> を獲得 (アップロード用に <code>express.raw</code> でバイナリセーフ、YAML PUT は JSON)。</li>
+</ul>
+<hr>
+<h2 id="191--2026-05-08">[1.9.1] — 2026-05-08</h2>
+<p>プロダクション準備パス。4 件のターゲット修正 (BF-1..BF-4)、Playwright smoke を 5 → 12 テストに拡張し tracker / pipeline / reports / evaluate / config / cv save ラウンドトリップをカバー。CI 全緑。</p>
+<h3 id="-バグ修正-4">🐛 バグ修正</h3>
+<ul>
+<li><strong><code>fix(tracker): escape pipes + collapse newlines in every cell, not just notes (BF-1)</code></strong> — <code>"Acme | Co"</code> のような会社名が以前は markdown テーブルレイアウトを壊していました (パーサがセルを 2 つに分割)。セルサニタイザを company / role / reportSlug / notes に一様適用;<code>parsers.mjs::parseMarkdownTable</code> のコンパニオン修正で GFM 準拠の <code>\|</code> エスケープサポートを追加しラウンドトリップを無損失に。</li>
+<li><strong><code>fix(config): wrap updateEnvFile in try/catch (BF-2)</code></strong> — <code>POST /api/config</code> が以前は permission-denied / read-only ファイルシステムで未処理 rejection を伝播していました。今やクリーンな 500 <code>{ error: 'failed to write parent .env', details: [...] }</code> を返します。</li>
+<li><strong><code>fix(llm): soft cap on assembled prompt size for Anthropic SDK calls (BF-3 + BF-4)</code></strong> — <code>/api/evaluate</code>、<code>/api/deep</code>、<code>/api/mode/:slug</code> の Anthropic 分岐が <code>bundleProjectContext + prompt</code> が 200 KB (約 50K トークン) を超えると 413 で bail。API がコンテキストサイズに不満を示すのを待たずに数秒のラウンドトリップ + トークンを節約。上限は現行モデル天井より十分低い (Sonnet 4.6 = 1M コンテキスト)。</li>
+</ul>
+<h3 id="-playwright-smoke--カバレッジ拡張">🧪 Playwright smoke — カバレッジ拡張</h3>
+<p>5 → <strong>12</strong> テスト。新ケース:</p>
+<ul>
+<li><code>tracker view renders empty + accepts API-seeded row</code> — 会社名にリテラルパイプを含む行をシードし BF-1 を演習、ラウンドトリップが保持することをアサート。</li>
+<li><code>pipeline add-URL form populates the queue</code> + 無効 URL 拒否スイープ (loopback、<code>javascript:</code>、bare 文字列)。</li>
+<li><code>reports view handles empty state</code> — non-crash アサート。</li>
+<li><code>evaluate view returns a manual prompt without API key</code> — フォールバックチェーンを検証。</li>
+<li><code>config GET returns known keys masked</code> — シークレットが <code>/api/config</code> から決して漏れない。</li>
+<li><code>cv.md PUT round-trips with sanitization</code> — XSS 系断片 (script タグ、<code>javascript:</code> スキーム) が end-to-end でストリップ。</li>
+<li><code>pipeline preview proxy strips scripts</code> — 無効 URL 拒否パス。</li>
+</ul>
+<h3 id="-挙動変更-api-契約変更なし">📦 挙動変更 (API 契約変更なし)</h3>
+<ul>
+<li>Tracker 書き込みがパイプを含む会社名 / 役職名に対して無損失。raw パイプを持つ既存行は次の読み取りで正しくパースされ始めます。</li>
+<li><code>/api/{evaluate,deep,mode/:slug}</code> がプロンプトが妥当でないほど大きい (200 KB+) 場合 502/タイムアウトの代わりに 413 を返します。</li>
+</ul>
+<h3 id="-テスト-11">🧪 テスト</h3>
+<ul>
+<li><strong>284 unit テスト</strong> (数変化なし;パーサ更新後も既存テスト全緑)。</li>
+<li><strong>12 Playwright ブラウザ smoke テスト</strong> (以前 5)。</li>
+</ul>
+<hr>
+<h2 id="190--2026-05-08">[1.9.0] — 2026-05-08</h2>
+<p>v1.8.0 バックログからの P-6 → P-10 を 1 バンドルで全シップ。ヘッドライン: <code>server/index.mjs</code> が 130 LOC のオーケストレータに (762 から、合計 1230 → 130 = -89%);全ルートトピックが独自モジュールを持つ。<code>/api/evaluate</code> の Anthropic パリティ、マルチ CLI シム、拡張された i18n パリティテスト、Playwright ブラウザ smoke を CI に配線。</p>
+<h3 id="️-p-6--server-split-by-concern-フェーズ-2">🏗️ P-6 — server split-by-concern (フェーズ 2)</h3>
+<p>P-2 の継続。<code>server/index.mjs</code> から残りの 9 ルートトピックを <code>server/lib/routes/&lt;topic&gt;.mjs</code> モジュールに抽出。<code>index.mjs</code> は今や純粋なオーケストレータ: middleware (security ヘッダ + activity ログ + static)、12 個の <code>register&lt;Topic&gt;Routes(app)</code> 呼び出し、SPA catch-all。</p>
+<ul>
+<li><code>server/lib/routes/activity.mjs</code> — <code>/api/activity</code>。</li>
+<li><code>server/lib/routes/config.mjs</code> — <code>/api/config</code> GET/POST (親 .env ラウンドトリップ)。</li>
+<li><code>server/lib/routes/health.mjs</code> — <code>/api/health</code> + <code>/api/dashboard</code>。</li>
+<li><code>server/lib/routes/help.mjs</code> — <code>/api/help/:lang</code>。</li>
+<li><code>server/lib/routes/jds.mjs</code> — <code>jds/*.txt</code> の完全 CRUD。</li>
+<li><code>server/lib/routes/llm.mjs</code> — 全 LLM バウンドエンドポイント (evaluate、deep、mode、apply-helper、interview-prep)。</li>
+<li><code>server/lib/routes/pipeline.mjs</code> — <code>/api/pipeline*</code> (timeout / max-redirects / max-body の名前付き定数を持つ SSRF セーフ preview proxy を含む)。</li>
+<li><code>server/lib/routes/reports.mjs</code> — <code>/api/reports*</code>。</li>
+<li><code>server/lib/routes/tracker.mjs</code> — <code>/api/tracker</code> GET + dedup 対応 POST。</li>
+</ul>
+<p>挙動変更なし。283/283 unit テストが各ステップで緑のまま。オーケストレータの import 表面は 47 行から 22 行に減少。</p>
+<h3 id="-p-7--apievaluate-の-anthropic-パリティ">🔌 P-7 — <code>/api/evaluate</code> の Anthropic パリティ</h3>
+<p><code>/api/evaluate</code> は以前 Gemini-or-manual でした。v1.9.0 が Anthropic 分岐を追加 (両キーがある場合に優先)、<code>/api/deep</code> と <code>/api/mode/:slug</code> で既に使われていたルーティング規則をミラー。モデルが cv / profile / mode テンプレートをインライン化するため <code>bundleProjectContext({ modeSlugs: ['_shared', 'oferta'] })</code> 経由でルート (REVIEW-A1)。</p>
+<p>新エンドポイント: <strong><code>POST /api/evaluate/test-anthropic</code></strong> — <code>ANTHROPIC_API_KEY</code> の smoke チェック、既存 Gemini smoke をミラー。小さなプロンプト (≤256 出力トークン) を送るのでほぼコスト無し;200 文字のサンプルを返します。</p>
+<p>フォールバックチェーンは今や: Anthropic → Gemini → manual。</p>
+<h3 id="-p-8--help-center-i18n-パリティ-監査--テスト強化">🌐 P-8 — Help-center i18n パリティ (監査 + テスト強化)</h3>
+<p>全 <code>docs/help/&lt;lang&gt;.md</code> の構造パリティを監査。8 ロケール全てが既に同じ 14 個の正規 h2 セクションをカバー。テスト強化:</p>
+<ul>
+<li><code>tests/help-ui.test.mjs::every help doc covers the same 14 sections</code> は en + ru のみチェックしていました。今や <strong>全 8 ロケール</strong> (en、es、pt-BR、ko-KR、ja、ru、zh-CN、zh-TW) を反復し各セクション数をアサート。</li>
+<li>新テスト: <code>tests/help-ui.test.mjs::every help locale has substantive content</code> — ロケールスタブ防護として、各非 EN ロケールが <code>en.md</code> のバイト長の少なくとも 30% であることをアサート。コンパクトな翻訳は自然に 40-50% に到達;スタブは一桁 %。</li>
+</ul>
+<p>結果: 構造パリティが CI で強制されるように。</p>
+<h3 id="-p-9--playwright-ブラウザ-smoke-を-ci-マトリクスに">🤖 P-9 — Playwright ブラウザ smoke を CI マトリクスに</h3>
+<p><code>tests/playwright-smoke.mjs</code> (v1.8.0 で opt-in として追加) が CI ワークフローの一部に。既存の <code>e2e</code> ジョブが既に Playwright + Chromium をインストールしている;1 つの新ステップ (<code>npm run test:e2e:browser</code>) が包括的 node E2E の直後に 5 つのブラウザ smoke テストを実行。</p>
+<p>CI 順序: unit (Node 18/20/22 マトリクス) → smoke node E2E → 包括 node E2E → <strong>Playwright ブラウザ smoke</strong> → 失敗時のスクリーンショットアーティファクトアップロード。</p>
+<h3 id="-p-10--マルチ-cli-互換性">🌍 P-10 — マルチ CLI 互換性</h3>
+<p>親 career-ops v1.7.0 がマルチ CLI / Open Agent Skill 標準サポートを導入。UI サブプロジェクトは正規 <code>CLAUDE.md</code> を指す薄いシムで同じ慣例に従う:</p>
+<ul>
+<li><code>web-ui/AGENTS.md</code> — Codex / Aider / 汎用 CLI エントリポイント。</li>
+<li><code>web-ui/GEMINI.md</code> — Gemini CLI エントリポイント。</li>
+</ul>
+<p>両シムは hard rules とクイックリファレンスを再記述しますが、完全なプロジェクトレベル指示は <code>CLAUDE.md</code> に委譲します。これにより非 Claude CLI も Claude Code セッションと同じ方向付けに着地します。デプロイされた UI 自体は runtime で CLI-agnostic を維持。</p>
+<h3 id="-テスト-12">🧪 テスト</h3>
+<ul>
+<li><strong>284 unit テスト</strong> (以前 283): +1 新しい help-locale パリティテスト。</li>
+<li><strong>5 Playwright ブラウザ smoke テスト</strong> — opt-in だけでなく CI の一部に。</li>
+<li>カバレッジは維持。</li>
+</ul>
+<h3 id="-触れたファイル">🔧 触れたファイル</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+ server/lib/routes/activity.mjs              + server/lib/routes/config.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/health.mjs                + server/lib/routes/help.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/jds.mjs                   + server/lib/routes/llm.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/pipeline.mjs              + server/lib/routes/reports.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/tracker.mjs</span></span>
+<span class="line"><span>+ AGENTS.md                                   + GEMINI.md</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>~ server/index.mjs (762 → 130 LOC, -83%)</span></span>
+<span class="line"><span>~ .github/workflows/ci.yml (Playwright smoke step)</span></span>
+<span class="line"><span>~ tests/help-ui.test.mjs (all-8-locales section parity + content-floor)</span></span>
+<span class="line"><span>~ docs/{ROADMAP,architecture/{OVERVIEW,SERVER}}.md</span></span>
+<span class="line"><span>~ docs/sdd/CONVENTIONS.md</span></span>
+<span class="line"><span>~ CLAUDE.md</span></span>
+<span class="line"><span>~ package.json (1.8.0 → 1.9.0)</span></span></code></pre>
+<h3 id="-新規-rest-エンドポイント">📦 新規 REST エンドポイント</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>パス</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/evaluate/test-anthropic</code></td>
+<td><code>ANTHROPIC_API_KEY</code> の smoke チェック (P-7)。<code>/api/evaluate/test-gemini</code> をミラー。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-新規-cli-エントリポイント">🤖 新規 CLI エントリポイント</h3>
+<table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>CLI</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>Codex / Aider / 汎用</td>
+<td>完全指示は <code>CLAUDE.md</code> を指す。</td>
+</tr>
+<tr>
+<td><code>GEMINI.md</code></td>
+<td>Gemini CLI</td>
+<td>セッション開始時に Gemini が自動ロード。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="180--2026-05-08">[1.8.0] — 2026-05-08</h2>
+<p>ハードニング、リファクタ、SDD ブートストラップ。3 件の高重大度修正 (A1、A2、A3)、4 件の中重大度 (B1–B4)、6 件のクリーンアップ、親 career-ops v1.7.0 サーフェスの監査、server split-by-concern (P-2 フェーズ 1)、Playwright ブラウザ smoke ハーネス、<code>docs/</code> と <code>.claude/</code> 下の完全な SDD 基盤。</p>
+<h3 id="-高重大度修正">🔥 高重大度修正</h3>
+<ul>
+<li><strong><code>fix(deep): inline cv/profile/mode files for Anthropic SDK calls (REVIEW-A1)</code></strong> — <code>/api/deep</code> と <code>/api/mode/:slug</code> は以前モデルに「これらのファイルを最初に読む」と指示していましたが Anthropic SDK にはファイルシステムがありません。出力は中身が空でした。新規 <code>bundleProjectContext({ modeSlugs })</code> が <code>cv.md</code>、<code>config/profile.yml</code>、<code>modes/_shared.md</code>、mode テンプレートを読み、各 16 KB で切り詰め、プロンプトに <code>&lt;project_context&gt;</code> ブロックを前置。ライブ検証済み: <code>claude-sonnet-4-6</code> から deep-research 呼び出しに対し 26 KB の grounded markdown レスポンス。</li>
+<li><strong><code>fix(runner): SIGKILL escalation after SIGTERM grace period (REVIEW-A2)</code></strong> — <code>runNodeScript</code> と <code>streamNodeScript</code> は以前 timeout / client-disconnect で <code>SIGTERM</code> のみを送信していました。syscall (DNS、ブロックされた socket) で stuck になった子プロセスはこれを無視し、SSE 接続が Node の GC が刈り取るまでハング。各パスは 5 秒のウォッチドッグを腕装し <code>SIGKILL</code> にエスカレート。Promise が常に resolve するように。</li>
+<li><strong><code>fix(runner): max-runtime cap on streaming endpoints (REVIEW-A3)</code></strong> — 全 SSE スクリプト runner (<code>/api/stream/{scan,liveness,pdf}</code>) がハードな 30 分上限を持つように。期限切れ時: <code>event: error { message: 'maximum runtime exceeded' }</code> を発し、A2 ウォッチドッグ経由で子を kill、レスポンスを終了。</li>
+</ul>
+<h3 id="️-中重大度修正">🛡️ 中重大度修正</h3>
+<ul>
+<li><strong><code>fix(preview): per-hop redirect validation in /api/pipeline/preview (REVIEW-B1)</code></strong> — <code>redirect: 'follow'</code> から手動 redirect-walking に切り替え。各 <code>Location</code> ヘッダは <code>isValidJobUrl</code> で再検証;3 ホップで上限。敵対的なボードが loopback / プライベート IP / <code>file://</code> にバウンスできなくなりました。拒否パスを 4 つの新規テストでカバー。</li>
+<li><strong><code>refactor(keys): hasGeminiKey helper unifies LLM-key checks (REVIEW-B2)</code></strong> — ルートハンドラの直接 <code>process.env.GEMINI_API_KEY</code> 読み取りを <code>lib/anthropic.mjs</code> の <code>hasGeminiKey()</code> に置換。<code>hasAnthropicKey()</code> 形状をミラーし一貫性とモック容易性を確保。</li>
+<li><strong><code>feat(scanners): thread AbortSignal through hh.ru, Habr, Greenhouse, Ashby, Lever (REVIEW-B3)</code></strong> — SSE クライアントが scan 中に切断した際、進行中の HTTP fetch が全クエリを完了まで走らせてイベントを drop する代わりに abort されるように。<code>runRuScan</code> と <code>runEnScan</code> が <code>opts.signal</code> を受け取り、<code>/api/stream/scan-{ru,en}</code> の SSE ハンドラが <code>AbortController</code> を作成し <code>res.close</code> で abort。</li>
+<li><strong><code>test(anthropic): log-guard test prevents future API-key leaks via console (REVIEW-B4)</code></strong> — <code>runAnthropic</code> のハッピー + エラーパス中の全 <code>console.{log,info,warn,error,debug}</code> 呼び出しを捕捉、出力ゼロと canary key 文字列が決して現れないことをアサート。将来の <code>console.log(opts)</code> 回帰に対する多層防御。</li>
+</ul>
+<h3 id="-低重大度ポリッシュ">🧹 低重大度ポリッシュ</h3>
+<ul>
+<li><strong><code>fix(parsers): defense-in-depth URL gate inside addPipelineUrl (REVIEW-C4)</code></strong> — ルートレベル <code>isValidJobUrl</code> を補完するパーサレベルでの非 http(s) 値拒否。より厳格なルールを望む呼び出し元向けにオプションの <code>opts.validate</code>。</li>
+<li><strong><code>docs(readme): badge "tests-88 passed" → "tests-277 passed" (REVIEW-C3)</code></strong> — 桁が 1 つズレていました。</li>
+<li><strong><code>test(i18n): missing-keys diff grouped by locale (REVIEW-C6)</code></strong> — <code>tests/i18n-coverage.test.mjs</code> がギャップを見つけた際、出力が混在行ではなく <code>[ru] (3): foo, bar, baz</code> に。</li>
+<li><strong><code>docs(review): C1 closed as resolved-on-inspection</code></strong> — サニタイザ正規表現は既に <code>\x00-\x08</code> の hex 形式;review エントリはツールレンダリングのアーティファクトでした。</li>
+</ul>
+<h3 id="️-p-2-フェーズ-1--server-split-by-concern">🏗️ P-2 フェーズ 1 — server split-by-concern</h3>
+<p><code>server/index.mjs</code> は 1230 LOC で 800 行天井を大きく超えていました。挙動変更なしで focused モジュールに分割。283 unit テスト全てが各ステップで緑のまま。</p>
+<ul>
+<li><code>server/lib/security.mjs</code> — <code>isValidJobUrl</code>、<code>stripDangerousMarkdown</code>、<code>sanitizeJobDescription</code>、<code>isPubliclyExposed</code>。外部コンシューマの後方互換のため <code>index.mjs</code> から re-export。</li>
+<li><code>server/lib/prompts.mjs</code> — <code>bundleProjectContext</code>、<code>buildEvaluationPrompt</code>、<code>buildDeepPrompt</code>、<code>buildModePrompt</code>、<code>buildApplyChecklist</code>。</li>
+<li><code>server/lib/store.mjs</code> — <code>safeReadApps</code>、<code>safeReadPipeline</code>、<code>safeListReports</code>、<code>checkProfileCustomized</code>、<code>ensureRussianPortalsDefaults</code>。</li>
+<li><code>server/lib/routes/scan.mjs</code> — <code>/api/stream/scan-{ru,en}</code>、<code>/api/scan-ru/config</code>、<code>/api/scan-results</code> 用の <code>registerScanRoutes(app)</code>。</li>
+<li><code>server/lib/routes/runners.mjs</code> — バッファ <code>/api/run/*</code> テーブル、ストリーミング <code>/api/stream/{scan,liveness,pdf}</code>、生成 PDF list/download 用の <code>registerRunnerRoutes(app)</code>。</li>
+<li><code>server/lib/routes/content.mjs</code> — CV / Profile / Portals / Modes 用の <code>registerContentRoutes(app)</code>。</li>
+</ul>
+<p><code>index.mjs</code> は今や 762 LOC (-38%、800 上限以下)。フェーズ 2 では tracker、pipeline、reports、jds、llm (evaluate/deep/mode)、health をルートモジュールに抽出。オーケストレータは &lt;500 LOC を目標。</p>
+<h3 id="-親-career-ops-v170-監査">🔍 親 career-ops v1.7.0 監査</h3>
+<p>ユーザーが親プロジェクトを v1.7.0 に更新。消費される全サーフェスを監査 — UI は完全に互換。注目すべき発見は <code>docs/architecture/DATA-FLOWS.md</code> に文書化:</p>
+<ul>
+<li>Modes カタログが 7 → 19 ファイルに成長。UI の <code>MODE_ALLOWLIST</code> は意図的に 7 つだけを surface (他は Claude-Code 専用)。意図的な狭いスコープを説明するコメントを追加。</li>
+<li><code>portals.yml</code> スキーマ確認: <code>tracked_companies</code> (96 エントリ、87 有効、71 が API あり)。EN scanner はこれを正しく読む;レガシー <code>companies</code> キーも引き続きサポート。</li>
+<li>今日消費されない新規親サーフェス: <code>dashboard/</code> (Go プログラム)、<code>update-system.mjs</code>、<code>generate-latex.mjs</code>、<code>analyze-patterns.mjs</code>、<code>liveness-core.mjs</code>、<code>followup-cadence.mjs</code>、<code>test-all.mjs</code>、ローカライズされた mode サブディレクトリ (<code>de/fr/ja/pt/ru</code>)。</li>
+<li>ライブの <code>/api/dashboard</code>、<code>/api/health</code>、<code>/api/modes</code>、<code>/api/portals</code>、<code>/api/profile</code>、<code>/api/cv</code>、<code>/api/jds</code>、<code>/api/reports</code>、<code>/api/tracker</code>、<code>/api/pipeline</code>、<code>/api/evaluate</code>、<code>/api/deep</code>、<code>/api/stream/scan-en</code> 全てが緑検証済み。</li>
+</ul>
+<h3 id="-sdd--gsd-ブートストラップ">🤖 SDD / GSD ブートストラップ</h3>
+<p><code>career-ops-ui</code> は GSD パイプライン (<code>superpowers@claude-plugins-official</code> の <code>gsd-*</code> skill) と整合する完全な Spec-Driven Development 基盤を持つように。</p>
+<ul>
+<li><code>CLAUDE.md</code> (ルート) — プロジェクトレベルのエージェントシステムプロンプト: スタック、GSD パイプライン、hard rules (親契約、セキュリティエンベロープ、<code>--no-verify</code> 禁止)、慣例、親プロジェクト境界。</li>
+<li><code>.aiignore</code> — AI エージェント用除外リスト: ベンダー、バイナリ、親ユーザーデータ、<code>.planning/</code>、<code>.env</code>、ロケール重複。</li>
+<li><code>.claude/agents/</code> — 3 つのプロジェクト固有サブエージェント定義:
+<ul>
+<li><code>web-ui-route-reviewer.md</code> — 新ルートを SSRF、CSP、サニタイザ、親書き込み契約、慣例、テストに対してゲート。</li>
+<li><code>spa-view-reviewer.md</code> — CSP-safe DOM、i18n、ルーター登録、アクセシビリティ。</li>
+<li><code>test-isolation-reviewer.md</code> — テストが CI 分離されている (親プロジェクトを前提としない、ライブネットワークなし、ポート衝突なし) ことを検証。</li>
+</ul>
+</li>
+<li><code>.claude/commands/</code> — slash-command スタブ: <code>/sdd-status</code>、<code>/codebase-tour</code>。</li>
+<li><code>docs/</code> ツリー — 全て英語:
+<ul>
+<li><code>PROJECT.md</code> — 何を/なぜ/誰のために、スコープ、制約、成功基準。</li>
+<li><code>ROADMAP.md</code> — 現在のマイルストーン + 完了履歴 + バックログ。</li>
+<li><code>sdd/SDD-GUIDE.md</code> — <code>gsd-*</code> skill にマッピングされた discuss → spec → plan → execute → verify → review パイプライン。</li>
+<li><code>sdd/CONVENTIONS.md</code> — モジュールシステム、命名、ルート、サニタイザ、クライアントパターン、i18n、エラー、ロギング、テスト、コミット、ブランチ、CSS。</li>
+<li><code>architecture/OVERVIEW.md</code> — トップレベル図、レイヤ、ブートシーケンス、不変条件、“where to look first when…” チートシート。</li>
+<li><code>architecture/SERVER.md</code> — <code>server/lib/*.mjs</code> のファイル毎マップ (P-2 分割で更新)。</li>
+<li><code>architecture/FRONTEND.md</code> — SPA 構造、view インベントリ、グローバル、“how to add a view”。</li>
+<li><code>architecture/API.md</code> — 全 <code>/api/*</code> ルートの完全インベントリ。</li>
+<li><code>architecture/DATA-FLOWS.md</code> — 親プロジェクトの全 read/write、明示的ユーザーアクション契約付き。</li>
+<li><code>reviews/REVIEW-2026-05-07.md</code> — この changelog の修正を生んだ静的レビュー。</li>
+</ul>
+</li>
+</ul>
+<h3 id="-セキュリティ--リポジトリ衛生">🔒 セキュリティ &amp; リポジトリ衛生</h3>
+<ul>
+<li><strong><code>chore(.gitignore): comprehensive defense-in-depth patterns</code></strong> — env バリアント、IDE フォルダ、GSD スクラッチ (<code>.planning/</code>)、ユーザー毎エージェント設定 (<code>.claude/settings.local.json</code>、<code>.claude/cache/</code>、<code>.claude/state/</code>、<code>.claude/memory/</code>)、Playwright アーティファクト (<code>playwright-report/</code>、<code>test-results/</code>、<code>.playwright/</code>、<code>trace.zip</code>)、heap/CPU プロファイル、未出荷ツールのロックファイル、拡張された macOS Finder ノイズ、汎用シークレットパターン (<code>secrets.json</code>、<code>credentials.json</code>、<code>*.pem</code>、<code>*.key</code>) をカバー。</li>
+</ul>
+<h3 id="-テスト-13">🧪 テスト</h3>
+<ul>
+<li><strong>283 unit テスト</strong> (以前 277): +11 新規 (B1 redirect 拒否で 4、<code>hasGeminiKey</code> で 1、<code>runAnthropic</code> log-guard で 1)。</li>
+<li><strong>5 Playwright ブラウザ smoke テスト</strong> (新規、<code>npm run test:e2e:browser</code> で opt-in): ダッシュボードレンダリング + バージョンフッタ、ダッシュボード → scan → pipeline → cv ナビゲーション、言語切替永続化、404 view、health ページレンダリング。Playwright は親の <code>node_modules</code> 経由で解決 — 新規依存なし。</li>
+<li>カバレッジは約 93% 行 / 約 83% 分岐を維持。</li>
+</ul>
+<h3 id="-新規--更新された-packagejson-スクリプト">📝 新規 / 更新された package.json スクリプト</h3>
+<table>
+<thead>
+<tr>
+<th>スクリプト</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm run test:e2e:browser</code></td>
+<td>in-process サーバーに対し Playwright smoke ハーネスを実行 (5 テスト)。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-触れたファイル-1">🔧 触れたファイル</h3>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>+ CLAUDE.md                                    +  .aiignore</span></span>
+<span class="line"><span>+ docs/PROJECT.md                              +  docs/ROADMAP.md</span></span>
+<span class="line"><span>+ docs/sdd/SDD-GUIDE.md                        +  docs/sdd/CONVENTIONS.md</span></span>
+<span class="line"><span>+ docs/architecture/OVERVIEW.md                +  docs/architecture/SERVER.md</span></span>
+<span class="line"><span>+ docs/architecture/FRONTEND.md                +  docs/architecture/API.md</span></span>
+<span class="line"><span>+ docs/architecture/DATA-FLOWS.md              +  docs/reviews/REVIEW-2026-05-07.md</span></span>
+<span class="line"><span>+ .claude/agents/web-ui-route-reviewer.md      +  .claude/agents/spa-view-reviewer.md</span></span>
+<span class="line"><span>+ .claude/agents/test-isolation-reviewer.md</span></span>
+<span class="line"><span>+ .claude/commands/sdd-status.md               +  .claude/commands/codebase-tour.md</span></span>
+<span class="line"><span>+ server/lib/security.mjs                      +  server/lib/prompts.mjs</span></span>
+<span class="line"><span>+ server/lib/store.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/scan.mjs                   +  server/lib/routes/runners.mjs</span></span>
+<span class="line"><span>+ server/lib/routes/content.mjs</span></span>
+<span class="line"><span>+ tests/playwright-smoke.mjs</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>~ .gitignore                                   ~  README.md (badge fix)</span></span>
+<span class="line"><span>~ package.json (1.7.2 → 1.8.0)</span></span>
+<span class="line"><span>~ server/index.mjs (1230 → 762 LOC)</span></span>
+<span class="line"><span>~ server/lib/runner.mjs (SIGKILL escalation, max-runtime cap)</span></span>
+<span class="line"><span>~ server/lib/anthropic.mjs (hasGeminiKey)</span></span>
+<span class="line"><span>~ server/lib/parsers.mjs (URL gate in addPipelineUrl)</span></span>
+<span class="line"><span>~ server/lib/ru-scanner.mjs                    ~  server/lib/en-scanner.mjs</span></span>
+<span class="line"><span>~ server/lib/sources/{hh,habr,greenhouse,ashby,lever}.mjs (signal threading)</span></span>
+<span class="line"><span>~ tests/anthropic.test.mjs                     ~  tests/i18n-coverage.test.mjs</span></span>
+<span class="line"><span>~ tests/pipeline-preview.test.mjs</span></span></code></pre>
+<hr>
+<h2 id="172--2026-05-04">[1.7.2] — 2026-05-04</h2>
+<p>Help center、UI 内 App settings、モバイルサイドバー、単一 Scan ボタン、全 prompt-builder の「結果を表示」ショートカット。</p>
+<h3 id="-新機能">✨ 新機能</h3>
+<ul>
+<li><strong><code>feat(help): in-app user guide</code> (<code>/#/help</code>)</strong> — 新規サイドバーエントリからアクセス可能な長文 Markdown ドキュメント。各ページをステップバイステップでカバー: クイックスタート、CV エディタ、Profile、Scan フィルタ、Pipeline preview、Evaluate、Deep research、Apply、Tracker、Reports、7 mode 全て、Activity log、Health、セットアップヒント。<code>&lt;h2&gt;</code> 見出しから自動構築される sticky 目次、同期 DOM 構築 (race なし)。サポートする 8 ロケール全てにローカライズ。</li>
+<li><strong><code>feat(config): in-UI App settings page</code> (<code>/#/config</code>)</strong> — ブラウザから <code>ANTHROPIC_API_KEY</code>、<code>ANTHROPIC_MODEL</code>、<code>GEMINI_API_KEY</code>、<code>GEMINI_MODEL</code>、<code>HH_USER_AGENT</code>、<code>PORT</code>、<code>HOST</code> を編集。<strong>親プロジェクト</strong> の <code>.env</code> ファイルに書き込むため career-ops Node スクリプトと web-ui の dotenv ローダの両方が同じソースを取得します。シークレットキーは読み取り時にマスク (先頭/末尾 4 文字)。Model フィールドはキュレートされたリストの dropdown (claude-sonnet-4-6 / claude-opus-4-7 / claude-haiku-4-5 / gemini-2.0-flash 等)。空値はキーを削除。値は実行中の process.env に即座に適用 — ほとんどの設定で再起動不要。</li>
+<li><strong><code>feat(modes): "⚡ Show result" button alongside "Copy prompt"</code></strong> — manual モードでプロンプトが生成された時、ユーザーは LLM 結果を得るために入力を再タイプする必要がなくなりました。新ボタンは同じフォームを <code>run: true</code> で再送信し、キーが構成されていない場合は明確なトースト (<code>Set ANTHROPIC_API_KEY or GEMINI_API_KEY in .env first</code>) にフォールスルー。<code>/#/deep</code>、<code>/#/project</code>、<code>/#/training</code>、<code>/#/followup</code>、<code>/#/batch</code>、<code>/#/contacto</code>、<code>/#/interview-prep</code>、<code>/#/patterns</code> で動作。</li>
+</ul>
+<h3 id="-ux--ui-修正">🐛 UX + UI 修正</h3>
+<ul>
+<li><strong><code>fix(scan): single Scan button replaces three (Scan all + EN + RU)</code></strong> — 圧倒的な選択肢、99% のケースで同一デフォルト。統合された <code>🌐 Scan</code> ボタンが有効な全ソースを実行。Help ドキュメントを 8 ロケールで更新。</li>
+<li><strong><code>fix(ui): mobile sidebar drawer</code></strong> — ビューポート &lt;900px がトップバーにハンバーガーボタン (☰) を取得;<code>body.sidebar-open</code> がサイドバーをスライドインさせる CSS transform をトグル。Backdrop dim + クリックでクローズ。アンカークリック + hashchange で自動クローズし、ユーザーは drawer が畳まれた状態で新ページに着地。大きなビューポートは影響なし。</li>
+<li><strong><code>fix(server): footer version reflects web-ui, not the parent VERSION</code></strong> — <code>/api/health</code> が web-ui 自身の <code>package.json</code> を読むように。フッタは親のバージョンファイルから古い <code>1.6.0</code> を漏らさなくなりました。親の VERSION は引き続き <code>parentVersion</code> として別途 surface。</li>
+</ul>
+<h3 id="-新規-rest-エンドポイント-1">📦 新規 REST エンドポイント</h3>
+<table>
+<thead>
+<tr>
+<th>メソッド</th>
+<th>パス</th>
+<th>目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/help/:lang</code></td>
+<td>リクエストされたロケールの Markdown ユーザーガイドを返却、<code>en.md</code> にフォールバック。Path-traversal セーフ。</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/api/config</code></td>
+<td>全既知 env キーの現在値を返却;シークレットマスク。</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/api/config</code></td>
+<td>指定キーを親プロジェクトの <code>.env</code> に書き込み、各値を検証、<code>process.env</code> にライブ適用。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="-i18n">🌐 i18n</h3>
+<ul>
+<li><code>nav.help</code>、<code>nav.config</code>、<code>help.*</code>、<code>config.*</code>、<code>deep.showResult</code>、<code>deep.needKey</code>、<code>scan.btnRun</code> にわたる 30+ 新キー。全 8 ロケール充足。</li>
+</ul>
+<h3 id="-テスト-14">🧪 テスト</h3>
+<ul>
+<li><code>tests/help.test.mjs</code> (12 ケース) — 全サポートロケールが実質的 markdown を返却、EN が各ページ slug をスポットチェック、未知 lang → EN フォールバック、path-traversal サニタイズ、各ロケールが <code>cv.md</code> / <code>profile.yml</code> / <code>.env</code> を参照。</li>
+<li><code>tests/help-ui.test.mjs</code> (9 ケース) — view ファイル登録、サイドバーエントリ、全ロケールの i18n キー存在、各ロケールの docs ファイル存在、EN/RU help が 14 個の正規セクション、全 #/foo ルートカバレッジ、deep + mode-page の Show-result 配線。</li>
+<li><code>tests/env-config.test.mjs</code> (18 ケース) — <code>parseEnv</code>、<code>maskSecret</code>、<code>validateConfig</code>、<code>updateEnvFile</code> (ブートストラップ、コメントを保持しつつ in-place 書き直し、空値削除、必要時の quote) の純関数テスト。</li>
+<li><code>tests/config-endpoint.test.mjs</code> (8 ケース) — GET がシークレットをマスク / env パス返却;POST が親 .env に書き込み;live process.env 適用;空値で unset;未知キー + 不正形式 Anthropic キーを 400 で拒否。</li>
+</ul>
+<h3 id="-統計">📊 統計</h3>
+<ul>
+<li><strong>テスト:</strong> 233 → <strong>277</strong> (+44 新規テストファイル 4 つにわたって)。</li>
+<li><strong>E2E:</strong> 20 smoke + 23 包括 = 43 Playwright ステップ、全緑。</li>
+<li><strong>カバレッジ:</strong> 93.5% 行 / 82.6% 分岐 / 93.7% 関数 (不変 — 新コードは完全にテスト済み)。</li>
+</ul>
+<hr>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 10/11 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="変更ログのページ"><a href="/ja/changelog/" aria-label="1ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/ja/changelog/2/" aria-label="2ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/ja/changelog/3/" aria-label="3ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/ja/changelog/4/" aria-label="4ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/ja/changelog/5/" aria-label="5ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/ja/changelog/6/" aria-label="6ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/ja/changelog/7/" aria-label="7ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/ja/changelog/8/" aria-label="8ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/ja/changelog/9/" aria-label="9ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a><a href="/ja/changelog/10/" aria-label="10ページ" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">10</a><a href="/ja/changelog/11/" aria-label="11ページ" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">11</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="プロダクト"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">プロダクト</h2><ul class="space-y-2"><li><a href="/ja/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">仕組み</a></li><li><a href="/ja/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">機能</a></li><li><a href="/ja/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">スクリーンショット</a></li><li><a href="/ja/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">比較</a></li><li><a href="/ja/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">FAQ</a></li></ul></nav><nav aria-label="リソース"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">リソース</h2><ul class="space-y-2"><li><a href="/ja/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">ヘルプとユーザーガイド</a></li><li><a href="/ja/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">メソドロジー</a></li><li><a href="/ja/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">変更履歴</a></li><li><a href="/ja/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">MITライセンス</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">リリース</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-opsドキュメント</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops メソドロジー</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="コミュニティ"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">コミュニティ</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issues</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">コントリビューション</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">CareerOps マニフェスト</a></li></ul></nav><nav aria-label="言語"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">言語</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/ja/license/" class="underline underline-offset-2">MITライセンス</a></p><p>作者: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>非公式UI — career-ops / santiferとは無関係であり、承認も受けていません。</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

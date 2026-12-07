@@ -1,0 +1,865 @@
+<!DOCTYPE html><html lang="ko" dir="ltr" data-locale="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>체인지로그 · career-ops-ui · 5페이지</title><meta name="description" content="career-ops-ui의 모든 릴리스를 기록합니다: 기능, 수정 사항, 그리고 상위 career-ops 프로젝트와의 패리티 노트."><link rel="canonical" href="https://cvstart.org/ko/changelog/5/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="체인지로그 · career-ops-ui · 5페이지"><meta property="og:description" content="career-ops-ui의 모든 릴리스를 기록합니다: 기능, 수정 사항, 그리고 상위 career-ops 프로젝트와의 패리티 노트."><meta property="og:url" content="https://cvstart.org/ko/changelog/5/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="체인지로그 · career-ops-ui · 5페이지"><meta name="twitter:description" content="career-ops-ui의 모든 릴리스를 기록합니다: 기능, 수정 사항, 그리고 상위 career-ops 프로젝트와의 패리티 노트."><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"체인지로그 · career-ops-ui · 5페이지","description":"career-ops-ui의 모든 릴리스를 기록합니다: 기능, 수정 사항, 그리고 상위 career-ops 프로젝트와의 패리티 노트.","inLanguage":"ko","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">본문으로 건너뛰기</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="이 페이지는 {lang}로도 볼 수 있습니다" role="region" aria-label="언어 변경"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">전환</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">닫기</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/ko/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/ko/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">작동 방식</a><a href="/ko/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">기능</a><a href="/ko/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">스크린샷</a><a href="/ko/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">소스</a><a href="/ko/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">비교</a><a href="/ko/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">방법론</a><a href="/ko/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">도움말</a><a href="/ko/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">FAQ</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 변경"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇰🇷 한국어</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="언어 변경" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇰🇷 한국어</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/ko/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">시작하기</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="메뉴 열기"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/ko/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">작동 방식</a><a href="/ko/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">기능</a><a href="/ko/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">스크린샷</a><a href="/ko/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">소스</a><a href="/ko/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">비교</a><a href="/ko/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">방법론</a><a href="/ko/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">도움말</a><a href="/ko/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">FAQ</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="언어 변경"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇰🇷 한국어</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="언어 변경" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇰🇷 한국어</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇷 Türkçe</span></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/ko/" class="hover:underline">홈</a><span class="mx-1.5 text-ink-faint">/</span><a href="/ko/changelog/" class="hover:underline">체인지로그</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">5페이지</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">체인지로그</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.ko-KR.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">릴리스별로 정리된 모든 주요 변경 사항입니다. 저장소에 실린 동일한 파일이며, 18개 언어 전체로 번역되어 있습니다.</p><div class="prose-help"><h2 id="11850--2026-08-14">[1.185.0] — 2026-08-14</h2>
+<p><strong>추가됨 (통계) — “퍼널 및 속도” 탭: 당신의 퍼널이 시장과 어떻게 비교되고 단계 간 이동이 얼마나 빠른지.</strong></p>
+<h3 id="추가됨">추가됨</h3>
+<ul>
+<li><strong>통계</strong>의 새 <strong>퍼널 및 속도</strong> 탭은 시장 벤치마크 범위 옆에 당신의 <strong>응답률</strong>과 <strong>인터뷰율</strong>(소규모 표본 및 선택 편향 주의 포함), 일반적 첫 응답 창을 넘긴 진행 중 지원의 <strong>대기 목록</strong>, 단계별 <strong>중앙값 일수</strong>(지원 → 응답 → 인터뷰 → 오퍼)를 보여줍니다 — 느린 행은 우측 검열되어 중앙값을 왜곡하지 않습니다. 읽기 전용, 토큰 0; 당신의 트래커만 읽습니다.</li>
+</ul>
+<h3 id="참고">참고</h3>
+<ul>
+<li>새 <code>GET /api/stats/funnel</code>(스크립트가 없으면 <code>{available:false}</code>로 소프트 폴백). i18n 키 +18 ×17. 테스트: <code>tests/stats-funnel-route.test.mjs</code> (+2). 전체: <strong>2481</strong>.</li>
+</ul>
+<h2 id="11840--2026-08-14">[1.184.0] — 2026-08-14</h2>
+<p><strong>수정됨 (UI) — 대시보드의 빠른 작업 타일이 이제 균일한 그리드로 정렬됩니다.</strong></p>
+<h3 id="수정됨">수정됨</h3>
+<ul>
+<li>대시보드(커맨드 센터)에서 3개짜리 타일 그룹이 4개짜리보다 넓게 렌더링되어 섹션의 오른쪽 가장자리가 들쭉날쭉했습니다. 이제 각 그룹이 동일한 너비의 열을 사용하며(넓은 화면에서 4열, 창이 좁아지면 3 / 2 / 1로 감소), 모든 타일 크기가 같고 오른쪽 가장자리가 정렬됩니다.</li>
+</ul>
+<h3 id="참고-1">참고</h3>
+<ul>
+<li>CSS만 변경(<code>.qa-grid</code>: <code>auto-fill</code> 대신 고정 <code>repeat(N, minmax(0,1fr))</code>). <code>tests/dashboard-grid-align.test.mjs</code>로 보호(+2). 전체: <strong>2479</strong>.</li>
+</ul>
+<h2 id="11830--2026-08-14">[1.183.0] — 2026-08-14</h2>
+<p><strong>추가됨 (스캐너) — 더 똑똑한 중복 감지: 추적 링크로 다시 게시된 같은 채용이 더 이상 두 번 나타나지 않습니다.</strong></p>
+<h3 id="추가됨-1">추가됨</h3>
+<ul>
+<li>스캐너가 이제 <strong>정규 URL 키</strong>로 공고를 인식하므로, 추적 매개변수(<code>?utm_…</code>, <code>gclid</code> 등), <code>http</code> 대 <code>https</code>, 또는 끝 슬래시 / <code>#조각</code>으로 다시 게시된 같은 채용을 하나의 공고로 취급합니다 — 스캔 결과나 파이프라인에 중복 행이 없고, 이미 본 채용에 대한 낭비된 평가도 없습니다. 진짜로 다른 공고(<code>gh_jid</code> 같은 유지된 기능적 id)는 여전히 별도로 계산됩니다.</li>
+</ul>
+<h3 id="참고-2">참고</h3>
+<ul>
+<li>새 <code>server/lib/url-key.mjs</code>를 두 스캐너의 dedup과 파이프라인 작성기에 연결. 의도적으로 덜 정규화 — 서로 다른 두 공고를 절대 병합하지 않습니다. 테스트: <code>tests/url-key.test.mjs</code> (+5), <code>tests/parsers.test.mjs</code> (+1). 전체: <strong>2477</strong> (+6).</li>
+</ul>
+<h2 id="11820--2026-08-14">[1.182.0] — 2026-08-14</h2>
+<p><strong>수정됨 (스캐너) — 급여 범위가 이제 모든 언어에서 동일하게 표시됩니다.</strong></p>
+<h3 id="수정됨-1">수정됨</h3>
+<ul>
+<li>스캔과 트래커 행의 급여 수치가 영어 단어 “from” / “up to”(비영어 UI에 번역되지 않고 노출됨) 대신 로케일 중립 기호 <strong>≥</strong>, <strong>≤</strong>(예: <code>≥ 120000 EUR</code>, <code>≤ 90000</code>)를 사용합니다. 한쪽 범위만 보고하는 모든 보드(Getro, Remotli, Manfred, Agentic Jobs, JustJoin, Jobicy)에 적용됩니다. 양쪽 범위(<code>100000–150000 USD</code>)는 이미 중립적이었습니다.</li>
+</ul>
+<h3 id="참고-3">참고</h3>
+<ul>
+<li>표시 전용 — 클라이언트 급여 필터는 접두어와 무관하게 숫자를 파싱하므로 필터링은 변하지 않습니다. 전체: <strong>2471</strong>.</li>
+</ul>
+<h2 id="11810--2026-08-14">[1.181.0] — 2026-08-14</h2>
+<p><strong>추가됨 (스캐너) — Getro 채용 보드가 이제 급여, 모든 위치, 원격 채용을 표시합니다.</strong></p>
+<h3 id="추가됨-2">추가됨</h3>
+<ul>
+<li><strong>Getro</strong> 스캐너(펀드 인재 네트워크 보드)가 이제 각 채용에 <strong>급여</strong> 정보(연봉 범위 + 통화)를 표시하고, 첫 번째만이 아닌 <strong>모든</strong> 위치를 나열하며, <strong>원격</strong> 채용을 표시합니다. 스캔과 트래커의 Getro 공고가 이제 다른 보드와 동일한 급여 + 위치 정보를 담습니다.</li>
+</ul>
+<h3 id="참고-4">참고</h3>
+<ul>
+<li>스캐너 전용; 새 의존성 없음, 라우트 / CSP / SSRF 변경 없음. 테스트: <code>tests/sources-getro.test.mjs</code> (+5). 전체: <strong>2470</strong> (+5).</li>
+</ul>
+<h2 id="11800--2026-08-14">[1.180.0] — 2026-08-14</h2>
+<p><strong>수정됨 (중간, 리포트) — <code>#/reports</code> 목록이 이제 테이블이며, Machine Summary 플레이스홀더가 가리던 실제 점수를 복구합니다.</strong></p>
+<h3 id="수정됨-2">수정됨</h3>
+<ul>
+<li><strong><code>#/reports</code> 목록이 4카드 그리드가 아닌 테이블(리포트 · 날짜 · 신뢰도 · 점수)입니다.</strong> 긴 “점수 미감지” 칩이 제목 열을 거의 0으로 밀어붙였고, 카드 제목의 <code>overflow-wrap: anywhere</code>가 리포트 이름을 한 글자씩 줄바꿈했습니다. 이제 각 필드가 자체 열을 가지며, 이름 셀은 단어 단위로 줄바꿈되고, 좁은 화면에서는 테이블이 가로로 스크롤됩니다(새 <code>.reports-scroll</code> 컨테이너). 새 i18n 키 <code>rep.colReport</code> ×17.</li>
+<li><strong>본문의 실제 점수(<code>**Итоговый балл:** 1.8 / 5</code>)가 더 이상 Machine Summary 플레이스홀더(<code>score: —</code>)에 가려지지 않습니다.</strong> <code>## Machine Summary</code> 블록에 숫자가 아니거나 범위를 벗어난 점수가 있으면 파싱된 점수 자리를 차지해 볼드 값-형식 폴백을 막아, 본문에 실제 <code>X / 5</code>가 있어도 리포트가 “점수 미감지”로 표시되었습니다. 이제 <code>parseReportHeader</code>는 사용 가능한 숫자가 남지 않으면 본문의 값-형식을 복구합니다(4.5단계).</li>
+</ul>
+<h3 id="참고-5">참고</h3>
+<ul>
+<li>클라이언트 + 파서만; 라우트 / CSP / SSRF / 상위 쓰기 변경 없음. 테스트: <code>tests/reports-table.test.mjs</code> (+5), <code>tests/report-header-locale.test.mjs</code> (+2). 전체: <strong>2465</strong> (+7).</li>
+</ul>
+<h2 id="11790--2026-08-13">[1.179.0] — 2026-08-13</h2>
+<p><strong>변경됨 (LOW, 스캐너) — 중복된 20개 HTML 엔티티 디코더를 공유 모듈로 통합 (패리티 후속, 워크리스트 종료).</strong></p>
+<h3 id="변경됨">변경됨</h3>
+<ul>
+<li>20개 스크래핑 스캔 소스가 각자 <code>decodeEntities</code>/<code>decodeXmlEntities</code>(+ <code>fromCodePoint</code> 헬퍼)를 갖고 있었고, 이 복사본들은 드리프트했습니다(셋은 <code>RangeError</code>를 던질 수 있었고 v1.172.0에서 수정; 나머지는 NUL/C0를 허용하거나 <code>&amp;#1a2;</code>를 잘못 파싱). 이제 모두 단일 <code>server/lib/html-entities.mjs</code>(XML 1.0 Char 안전 디코더)를 거치며 ~237줄의 중복을 제거했습니다. 8개 RSS 계열 소스는 <code>&amp;nbsp;</code> 디코딩을 얻었고(이전엔 5개 엔티티만 처리), cryptocurrencyjobs의 의도적 이중 디코딩은 별칭으로 보존됩니다. <code>hh</code>는 자체 디코더 유지(<code>&amp;mdash;</code>/<code>&amp;ndash;</code> 처리, 공유 6개 밖). 새 가드 테스트는 어떤 소스든 로컬 디코더를 다시 만들면 실패합니다.</li>
+</ul>
+<h3 id="참고-6">참고</h3>
+<ul>
+<li>동작을 보존하는 리팩터링; 라우트 / CSP / SSRF / 상위 쓰기 변경 없음. 테스트: <code>tests/decoder-consolidation.test.mjs</code> (+2). 전체: <strong>2458</strong> (+2).</li>
+</ul>
+<h2 id="11780--2026-08-13">[1.178.0] — 2026-08-13</h2>
+<p><strong>수정됨 (LOW, 상위 패리티) — 오래된 상수 두 개를 상위와 일치하도록 갱신 (PARENT-SYNC GAP #4 + #5).</strong></p>
+<h3 id="수정됨-3">수정됨</h3>
+<ul>
+<li><strong>브라우저 User-Agent (GAP #4)</strong> — <code>BROWSER_LIKE_USER_AGENT</code>(workable/workday/oraclecloud/a16z/eightfold가 WAF/봇 게이트 통과에 사용)를 Chrome 131에서 <strong>151</strong>로 올려 상위 <code>user-agent.mjs</code>와 일치시킴; 오래된 빌드는 차단되기 쉽습니다. <code>Chrome major ≥ 151</code> 테스트로 보호.</li>
+<li><strong>트래커 상태 FALLBACK (GAP #5)</strong> — <code>states.mjs</code>의 최후 수단 <code>FALLBACK</code>(라이브 <code>templates/states.yml</code>을 읽을 수 없을 때만 사용 — 새 클론 / CI 격리 루트)에 상위의 터키어 상태 별칭(#2615) 추가: değerlendirildi, başvuruldu, yanıt verildi, mülakat, teklif, reddedildi, iptal edildi, uygun değil, kabul edildi/işe alındı. 프로덕션에서는 라이브 파일이 이미 제공했습니다.</li>
+</ul>
+<h3 id="참고-7">참고</h3>
+<ul>
+<li>상수 두 개뿐; 라우트 / CSP / SSRF / 상위 쓰기 변경 없음. 테스트: <code>tests/http-json.test.mjs</code> (+1) + <code>tests/states.test.mjs</code> (+1). 전체: <strong>2456</strong> (+2).</li>
+</ul>
+<h2 id="11770--2026-08-13">[1.177.0] — 2026-08-13</h2>
+<p><strong>수정됨 (MEDIUM, 스캐너) — 검색 API를 세션 쿠키로 보호하는 테넌트에서 csod(Cornerstone)가 0건을 반환하던 문제 (parent #2769, PARENT-SYNC GAP #1).</strong></p>
+<h3 id="수정됨-4">수정됨</h3>
+<ul>
+<li>일부 Cornerstone 테넌트는 부트스트랩 채용 사이트 홈에서 세션 쿠키를 설정하고, 그 쿠키가 익명 베어러 토큰과 함께 돌아오지 않으면 검색 API에서 <code>401 CSOD Unauthorized</code>를 반환합니다. <code>sources/csod.mjs</code>는 이제 새 <code>fetchResponse</code> 헬퍼로 부트스트랩을 읽어 <code>Set-Cookie</code> 값으로 <code>Cookie</code> 헤더를 만들고(<code>cookieHeaderFrom</code> — name=value만, jar 시맨틱) 검색 POST에 다시 보냅니다. 동일 출처 전용(호스트 고정 + <code>redirect:'error'</code>)이라 세션 쿠키가 제3자에게 갈 수 없으며, 쿠키를 설정하지 않는 테넌트는 이전과 동일하게 동작합니다.</li>
+</ul>
+<h3 id="참고-8">참고</h3>
+<ul>
+<li>새 <code>server/lib/http-json.mjs::fetchResponse</code>(추가형; 기존 소스 영향 없음). 라우트 / CSP / SSRF / 상위 쓰기 변경 없음. 테스트: <code>tests/sources-parity-v1118a.test.mjs</code> (+1). 전체: <strong>2454</strong> (+1).</li>
+</ul>
+<h2 id="11760--2026-08-13">[1.176.0] — 2026-08-13</h2>
+<p><strong>수정됨 (MEDIUM, 리포트) — RU 표에 없는 굵은 라벨 아래의 점수가 여전히 “Score not detected”로 표시됨 (FIND-5).</strong></p>
+<h3 id="수정됨-5">수정됨</h3>
+<ul>
+<li>두 RU 리포트가 점수를 <code>**Итоговый балл:** 1.8 / 5</code> / <code>**Скор:** 1.8 / 5</code>로 적었는데, <code>REPORT_LABELS.ru</code>가 열거하지 않는 굵은 라벨(“Оценка”/“Балл”만 앎)이라 점수가 파싱되지 않았습니다. 동의어 목록을 늘리는 대신 <code>parseReportHeader</code>는 이제 <strong>값 형태</strong>로 폴백합니다: 임의의 굵은 라벨 아래 /5 루브릭 분수. 언어 독립적이고, 제목에 면역이며(<code>**</code> 없음, <code>/5</code> 값 없음), <code>5/5/2026</code> 같은 날짜를 거부합니다(분모에 대한 부정 전방탐색).</li>
+</ul>
+<h3 id="참고-9">참고</h3>
+<ul>
+<li>서버 파서만; 라우트 / CSP / SSRF / 상위 쓰기 변경 없음. 테스트: <code>tests/report-header-locale.test.mjs</code> (+2). 전체: <strong>2453</strong> (+2).</li>
+</ul>
+<h2 id="11750--2026-08-13">[1.175.0] — 2026-08-13</h2>
+<p><strong>수정됨 (LOW, 견고화) — FIND-3 SEO 설명에 대한 회귀 가드 + 널 안전 정당성 스트립 (AI 리뷰 후속).</strong></p>
+<h3 id="수정됨-6">수정됨</h3>
+<ul>
+<li><strong>SEO 설명 패리티 가드</strong> — 각 언어의 <code>meta.desc</code>에서 하드코딩된 “~55”를 레지스트리 기반 <code>{adapters}</code> 플레이스홀더로 바꾼 v1.174.0 수정에는 테스트가 없어 다음 로케일 편집에서 조용히 회귀할 수 있었습니다. 새 CI 격리 <code>tests/site-meta-desc-parity.test.mjs</code>는 17개 <code>site/src/i18n/*.json</code> 중 하나라도 플레이스홀더를 잃거나 개수를 다시 하드코딩하거나, <code>Landing.astro</code>가 세 개의 설명 메타에 이를 보간하지 않으면 실패합니다.</li>
+<li><strong>널 안전 정당성 스트립</strong> — <code>stripEmphasis</code>는 널 입력에 대해 문자열 “undefined”가 아닌 <code>''</code>를 반환합니다(필드는 문자열로 초기화되므로 심층 방어).</li>
+</ul>
+<h3 id="참고-10">참고</h3>
+<ul>
+<li>테스트 + 파서의 한 줄 가드; 라우트 / CSP / SSRF / 상위 쓰기 변경 없음. 테스트: <code>tests/site-meta-desc-parity.test.mjs</code> (+3). 전체: <strong>2451</strong> (+3).</li>
+</ul>
+<h2 id="11740--2026-08-13">[1.174.0] — 2026-08-13</h2>
+<p><strong>수정됨 (HIGH, 리포트) — 현지화된 리포트가 “Score not detected”로 표시되고 SEO 설명이 오래됨.</strong></p>
+<h3 id="수정됨-7">수정됨</h3>
+<ul>
+<li><strong>점수 파싱 (FIND-1)</strong> — H1에 점수 라벨 단어가 포함된 비영어 리포트(<code># Оценка вакансии: &lt;제목&gt;</code>)에서 그 제목을 점수로 오인하지 않습니다. <code>parseReportHeader</code>가 이제 현지화된 <strong>굵은</strong> 라벨(<code>**Оценка:** 1.5 / 5</code>)에 고정하고, 제목 줄을 건너뛰며, 라벨이 콜론에 인접하도록 요구합니다 — 그래서 “Score not detected”였던 RU 리포트가 실제 점수를 표시합니다.</li>
+<li><strong>정당성 칩 (FIND-2)</strong> — 값에서 Markdown 강조가 제거되어 칩이 “** High Confidence”가 아닌 “High Confidence”로 표시됩니다.</li>
+<li><strong>점수 오버플로</strong> — 상태 텍스트가 뒤따르는 점수 줄(“1.8, Status: Evaluated, …”)은 점수만으로 압축됩니다; <code>.score-pill</code>에 줄바꿈 없음/오버플로 캡이 추가되고 제목 열이 줄어들 수 있어 색상 칩이 카드 밖으로 넘치지 않습니다.</li>
+<li><strong>SEO 설명 (FIND-3)</strong> — cvstart.org의 meta / OG / Twitter 설명(17개 언어 모두)이 “Scan ~55 job boards”로 고정된 반면 본문은 실제 레지스트리(“~75”)를 세었습니다. 이제 설명이 레지스트리 기반 개수를 삽입하여 다시 어긋나지 않습니다.</li>
+</ul>
+<h3 id="참고-11">참고</h3>
+<ul>
+<li>서버 파서 + 클라이언트 렌더/CSS + 사이트 i18n; 라우트 / CSP / SSRF / 상위 쓰기 변경 없음. 테스트: <code>tests/report-header-locale.test.mjs</code> (+4). 전체: <strong>2448</strong> (+4).</li>
+</ul>
+<h2 id="11730--2026-08-13">[1.173.0] — 2026-08-13</h2>
+<p><strong>추가됨 (LOW, 설정) — Hermes가 감지되는 AI CLI 목록에 추가됨 (career-ops 동등성).</strong></p>
+<h3 id="추가됨-3">추가됨</h3>
+<ul>
+<li><code>#/config</code> → “AI CLI 도구” 탭이 이제 <strong>Hermes</strong>(Nous Research), 상위 프로젝트가 새로 지원하는 에이전트 런타임(바이너리 <code>hermes</code>)을 탐지합니다. <code>server/lib/routes/cli-detect.mjs</code>의 고정 허용 목록이 10개에서 11개 도구로 늘어납니다; 탐지는 읽기 전용 PATH 스캔으로 유지됩니다(바이너리는 절대 실행되지 않음).</li>
+</ul>
+<h3 id="참고-12">참고</h3>
+<ul>
+<li>i18n / 라우트 / CSP / SSRF / 상위 쓰기 변경 없음; 목록은 고정 허용 목록이며 입력이 아닙니다. 전체: <strong>2444</strong> (cli-detect 카나리 10 → 11 갱신).</li>
+</ul>
+<h2 id="11720--2026-08-13">[1.172.0] — 2026-08-13</h2>
+<p><strong>수정됨 (MEDIUM, 스캐너) — 잘못된 HTML 엔티티가 스캔 소스를 중단시킬 수 있었음 (career-ops #2150 동등성).</strong></p>
+<h3 id="수정됨-8">수정됨</h3>
+<ul>
+<li><code>oraclecloud</code>, <code>gem</code>, <code>dassault</code> 소스는 숫자 HTML 엔티티를 <code>String.fromCodePoint</code> 이전에 단순한 <code>Number.isFinite</code> 검사만으로 디코딩했습니다 — <code>0x10FFFF</code>를 넘는 참조(예: 잘못되었거나 악의적인 피드의 <code>&amp;#99999999;</code>)는 잡히지 않은 <code>RangeError</code>를 던져 해당 소스의 전체 파싱을 중단시켰습니다. 공유 모듈 <code>server/lib/html-entities.mjs</code>(상위 프로젝트의 <code>_html-entities.mjs</code>를 반영)가 이제 숫자 참조를 XML 1.0 §2.2 Char 집합으로 제한하여 <code>String.fromCodePoint</code>가 절대 던지지 않으며, 16진수와 10진수를 별도로 매칭하여 <code>&amp;#1a2;</code>가 더 이상 잘못 파싱되지 않습니다. 세 소스가 이를 가져옵니다.</li>
+</ul>
+<h3 id="참고-13">참고</h3>
+<ul>
+<li>유효한 피드에는 변화 없음; JS / i18n / 라우트 / CSP / SSRF / 상위 쓰기 변경 없음. 소스에 남은 ~20개 디코더 사본 통합은 <code>qa/PARENT-SYNC-WORKLIST-v1.26.0.md</code>에 기록됨.</li>
+<li>테스트: <code>tests/html-entities.test.mjs</code> (+7). 전체: <strong>2444</strong> (+7).</li>
+</ul>
+<h2 id="11710--2026-08-13">[1.171.0] — 2026-08-13</h2>
+<p><strong>변경 (LOW, 디자인 시스템) — 타입 스케일 + z-index 레이어 토큰 (D-4, 첫 단계).</strong> 크기와 쌓임이 컴포넌트별 리터럴이었습니다.</p>
+<h3 id="변경됨-1">변경됨</h3>
+<ul>
+<li><strong>z-index 레이어</strong> — <code>--z-*</code> 토큰(<code>--z-topbar</code> … <code>--z-skiplink</code>)을 도입하고 <strong>모든 z-index 리터럴을 마이그레이션</strong>했습니다. 값이 보존되어 쌓임은 동일; 새 카나리가 새로운 매직 넘버를 금지합니다.</li>
+<li><strong>타입 스케일</strong> — <code>--font-size-*</code> 램프(<code>xs 11</code> … <code>2xl 28</code>, base = Inter 15px); 컴포넌트가 이미 쓰던 핵심 크기를 마이그레이션(시각 변화 없음). 램프 밖 값은 점진 마이그레이션(<code>docs/UX-ROADMAP.md</code>).</li>
+</ul>
+<h3 id="참고-14">참고</h3>
+<ul>
+<li>CSS 토큰만; 동작/JS/i18n/라우트/CSP/SSRF/쓰기 변경 없음. 픽셀 변화 없음. <code>tests/design-tokens-scale.test.mjs</code> (+3). 총 <strong>2437</strong> (+3).</li>
+</ul>
+<h2 id="11700--2026-08-13">[1.170.0] — 2026-08-13</h2>
+<p><strong>추가 (LOW) — 긴 AI 생성에 정직한 ETA 힌트 (P4-ETA).</strong> 무거운 생성(커리어 플랜 ~40초, 오리엔테이션 / 마켓 / 네트워킹 ~30초, 투페이저 ~20초)이 기간 표시 없이 “생성 중…“만 보였습니다.</p>
+<h3 id="추가됨-4">추가됨</h3>
+<ul>
+<li>각 긴 생성 버튼 옆에 이제 <strong><code>⏱ ~N초</code></strong> 힌트가 표시됩니다(<code>#/auto</code> ETA와 동일). 공유 <code>.eta-hint</code> 스타일 + 제네릭 키 2개(<code>common.eta</code> <code>~{n}s</code>, <code>common.etaTitle</code>).</li>
+</ul>
+<h3 id="참고-15">참고</h3>
+<ul>
+<li>클라이언트만; 라우트/CSP/SSRF/쓰기 변경 없음. i18n 키 +2 ×17(스냅샷 1219 → 1221). <code>tests/generation-eta-hint.test.mjs</code> (+2). 총 <strong>2434</strong> (+2).</li>
+</ul>
+<h2 id="11690--2026-08-13">[1.169.0] — 2026-08-13</h2>
+<p><strong>추가 (LOW) — 인라인 PDF 미리보기 (D-5).</strong> <code>GET /api/output/pdfs/:name</code>가 <code>Content-Disposition: attachment</code>를 강제해 <code>#/cv</code>의 “열기” 링크조차 표시 대신 다운로드했습니다.</p>
+<h3 id="추가됨-5">추가됨</h3>
+<ul>
+<li>**<code>?inline=1</code>**은 동일한 정제 파일을 <code>Content-Disposition: inline</code>으로 제공해 새 탭에서 <strong>👁 미리보기</strong>로 렌더링합니다. 기본값은 여전히 다운로드. 새 라우트 없음; 동일한 이름 가드 적용.</li>
+<li><code>#/cv</code> PDF 목록의 첫 버튼이 <strong>👁 미리보기</strong>(다운로드 옆). <code>cv.openPdf</code> “열기” → “미리보기” ×17.</li>
+</ul>
+<h3 id="참고-16">참고</h3>
+<ul>
+<li>CSP/SSRF 변경 없음 — 동일한 <code>sanitizePathName</code>. 기존 i18n 키 1개 재작성 ×17(스냅샷 1219). <code>tests/output-pdfs.test.mjs</code> (+3). 총 <strong>2432</strong> (+3).</li>
+</ul>
+<h2 id="11680--2026-08-13">[1.168.0] — 2026-08-13</h2>
+<p><strong>수정 (LOW, a11y) — 체크박스 행이 이제 WCAG 2.5.8의 24×24 최소 타깃 크기를 충족합니다 (D-2).</strong> <code>#/scan</code>, <code>#/config</code>, <code>#/evaluate</code>, <code>#/cv-studio</code>의 체크박스/라디오 라벨이 ~22 px 밴드였습니다.</p>
+<h3 id="수정됨-9">수정됨</h3>
+<ul>
+<li>범위가 지정된 규칙 <code>label:has(&gt; input[type="checkbox"/"radio"]) { min-height: 24px }</code>가 ≥24 px 밴드를 보장합니다. <code>min-height</code>만 — 라벨은 이미 flex이므로 이동 없음; <code>.apply-checklist</code>(32 px)는 이미 준수.</li>
+</ul>
+<h3 id="참고-17">참고</h3>
+<ul>
+<li>CSS만; 동작/JS/i18n/라우트/CSP/SSRF/쓰기 변경 없음. <code>tests/checkbox-target-size.test.mjs</code> (+1). 총 <strong>2429</strong> (+1).</li>
+</ul>
+<h2 id="11670--2026-08-13">[1.167.0] — 2026-08-13</h2>
+<p><strong>수정 (LOW, 디자인 시스템) — 상승 표면이 이제 헤어라인과 구분됩니다 (D-3).</strong> <code>--panel-2</code> / <code>--surface-elev1</code>이 헤어라인 <code>--line</code> / <code>--border</code>와 동일한 <code>--slate</code>로 해석되어 구분이 없었습니다.</p>
+<h3 id="수정됨-10">수정됨</h3>
+<ul>
+<li>전용 테마 인식 토큰 <strong><code>--elev</code></strong>(라이트 <code>#eef1f6</code> / 다크 <code>#1e232e</code>, 두 테마 모두 <code>--slate</code>와 구분)가 상승 표면을 뒷받침하며 헤어라인은 <code>--slate</code> 유지. 나머지 항목(D-2, D-4, D-5, P4-ETA)은 <code>docs/UX-ROADMAP.md</code>에 백로그로 기재.</li>
+</ul>
+<h3 id="참고-18">참고</h3>
+<ul>
+<li>CSS 토큰만; 동작/JS/i18n/라우트/CSP/SSRF/쓰기 변경 없음. <code>tests/elevation-token.test.mjs</code> (+2). 총 <strong>2428</strong> (+2).</li>
+</ul>
+<h2 id="11660--2026-08-13">[1.166.0] — 2026-08-13</h2>
+<p><strong>수정 (LOW) — 루브릭 용어가 이제 공식 문서와 일치합니다.</strong> career-ops.org/docs는 “다섯 차원과 종합 전체 점수”라고 하지만, 웹 UI·cvstart.org·위키는 모두 “6차원 루브릭”이라고 했습니다(5 + 1 = 6이지만 표현이 달랐습니다).</p>
+<h3 id="수정됨-11">수정됨</h3>
+<ul>
+<li>문서 표현 — <strong>“다섯 차원과 종합 전체 점수”</strong> — 을 README ×17, cvstart.org 사이트 ×17, 도움말 가이드 ×17, <code>docs/career-ops-canonical.md</code>, 위키(Home ×17 + Features)에 일관 적용.</li>
+</ul>
+<h3 id="참고-19">참고</h3>
+<ul>
+<li>문서/마케팅 문구만; 코드/i18n 키/라우트/CSP/SSRF/쓰기 변경 없음. <code>tests/rubric-terminology.test.mjs</code> (+2). 총 <strong>2426</strong> (+2).</li>
+</ul>
+<h2 id="11650--2026-08-13">[1.165.0] — 2026-08-13</h2>
+<p><strong>수정 (LOW) — “Two-pager” 용어가 이제 각 로케일 내에서 일관됩니다.</strong> 아랍어에서 사이드바는 라틴 “Two-pager”를 표시하는데 <code>&lt;h1&gt;</code>은 완전히 현지화되어 있었습니다 — RTL 내비게이션에서 유일한 라틴 문자열이었습니다.</p>
+<h3 id="수정됨-12">수정됨</h3>
+<ul>
+<li><strong>결정 적용:</strong> 로케일별로 <code>nav.twoPager</code>와 <code>twoPager.title</code>이 용어를 일치시킵니다(둘 다 라틴 또는 둘 다 현지화). 아랍어만 갈라져 있었고, 이제 내비 라벨이 현지화(“الصفحتان”)되었습니다. 새 카나리가 다시 갈라지면 실패합니다.</li>
+</ul>
+<h3 id="참고-20">참고</h3>
+<ul>
+<li>문구만; 라우트/CSP/SSRF/쓰기 변경 없음. i18n 값 1개(ar) 변경; 새 키 없음(스냅샷 1219). <code>tests/two-pager-term-consistency.test.mjs</code> (+2). 총 <strong>2424</strong> (+2).</li>
+</ul>
+<h2 id="11640--2026-08-13">[1.164.0] — 2026-08-13</h2>
+<p><strong>수정 (LOW) — 상단 검색 플레이스홀더가 이제 어떤 로케일에서도 넘치지 않습니다.</strong> “Find a company, role or URL…“는 검색바가 줄어들면 잘렸고, “…or URL” 부분이 보이지 않았습니다.</p>
+<h3 id="수정됨-13">수정됨</h3>
+<ul>
+<li><code>top.search</code> (×17)가 이제 짧은 <strong>“검색 또는 URL 붙여넣기”</strong>(모든 로케일에서 ≤24자)로, 좁은 바에서도 맞고 URL 안내를 유지합니다. <code>index.html</code> 폴백이 일치하며 <code>aria-label</code>은 전체 설명을 유지합니다.</li>
+</ul>
+<h3 id="참고-21">참고</h3>
+<ul>
+<li>문구만; 라우트/CSP/SSRF/쓰기 변경 없음. 기존 i18n 키 1개 재작성 ×17(신규 없음; 스냅샷 1219). <code>tests/search-placeholder-fit.test.mjs</code> (+2). 총 <strong>2422</strong> (+2).</li>
+</ul>
+<h2 id="11630--2026-08-13">[1.163.0] — 2026-08-13</h2>
+<p><strong>수정 (LOW) — 인앱 “문서에 질문” 어시스턴트가 이제 리포트 PDF 내보내기를 다룹니다.</strong> <code>#/reports/:slug</code>에 📄 Generate PDF가 있는데도 가이드가 다루지 않는다고 답하곤 했습니다.</p>
+<h3 id="수정됨-14">수정됨</h3>
+<ul>
+<li><strong>17개 도움말 번들</strong> 모두 §10 Reports 아래에 <strong>“리포트를 PDF로 내보내기”</strong> H3 추가(버튼 위치, 파일이 <code>output/*.pdf</code>에 저장, Playwright 필요, 전송 전 검토). 어시스턴트 검색이 이제 Reports 섹션을 노출합니다.</li>
+</ul>
+<h3 id="참고-22">참고</h3>
+<ul>
+<li>문서/도움말만; 코드/라우트/CSP/SSRF/쓰기 변경 없음. 도움말 게이트 <strong>112 → 113 H3</strong>(31 H2 유지). <code>tests/help-reports-pdf-section.test.mjs</code> (+2). 총 <strong>2420</strong> (+2).</li>
+</ul>
+<h2 id="11620--2026-08-13">[1.162.0] — 2026-08-13</h2>
+<p><strong>수정 (MEDIUM) — 도움말 “?“가 이제 ≥24×24 포인터 대상입니다 (WCAG 2.5.8).</strong> <code>.help-hint</code>는 모든 제목에서 <code>padding:0</code>의 18×18 px로 최소 기준 미만이었습니다.</p>
+<h3 id="수정됨-15">수정됨</h3>
+<ul>
+<li><code>.help-hint</code> 박스가 이제 <strong>24×24</strong>(측정 가능한 대상)이며 <strong>보이는 링은 18px 유지</strong> — 가운데 정렬된 <code>::before</code>로 그려져 글리프와 <code>&lt;h1&gt;</code> 기준선이 그대로입니다. hover/활성/포커스 상태는 링을 따라가고, 여백 6→3px로 간격 유지.</li>
+</ul>
+<h3 id="참고-23">참고</h3>
+<ul>
+<li>CSS만; JS/i18n/라우트/CSP/SSRF/쓰기 변경 없음. <code>tests/help-hint-target-size.test.mjs</code> (+2). 총 <strong>2418</strong> (+2).</li>
+</ul>
+<h2 id="11610--2026-08-13">[1.161.0] — 2026-08-13</h2>
+<p><strong>수정 (MEDIUM) — <code>#/reports</code>가 빈 공간 대신 “점수 감지 안 됨” 칩을 표시합니다.</strong> v1.159.0 로케일 파서 이후에도 점수를 파싱할 수 없는 리포트는 빈 영역을 보여 실패와 구분되지 않았습니다.</p>
+<h3 id="수정됨-16">수정됨</h3>
+<ul>
+<li>점수 셀이 분기합니다: 점수 있음 → 톤 필; 점수 없음 → <strong><code>.score-muted</code></strong> 칩(“점수 감지 안 됨”, ×17) + “리포트를 열어…” 툴팁. 카드는 키보드로 조작 가능한 <code>role="link"</code>로 유지되고 날짜도 표시됩니다.</li>
+<li>기존 중립 토큰 재사용; 새 색상 없음.</li>
+</ul>
+<h3 id="참고-24">참고</h3>
+<ul>
+<li>클라이언트만; 라우트/CSP/SSRF/쓰기 변경 없음. i18n 키 +2 ×17 (스냅샷 1217 → 1219). 총 <strong>2416</strong> (+3).</li>
+</ul>
+<h2 id="11600--2026-08-13">[1.160.0] — 2026-08-13</h2>
+<p><strong>수정 (HIGH) — 제공자 안내 문구가 더 이상 7개 제공자 약속과 모순되지 않습니다.</strong> <code>#/config</code>는 라이브 평가가 “Anthropic 또는 Gemini 키를 사용”하고 OpenAI 키는 “웹 UI에서 사용되지 않는다”고 했고, 대시보드는 “Anthropic-first scoring”이라 표시했습니다 — 7개 제공자 캐스케이드(v1.157.0) 이후로 거짓.</p>
+<h3 id="수정됨-17">수정됨</h3>
+<ul>
+<li><code>config.providerModelNote</code> (×17): 이제 ⚡ 라이브 평가가 일곱 제공자 키(Anthropic · Gemini · OpenAI · Qwen · OpenRouter · GitHub Models · Hermes) 중 아무거나로 헤드리스 실행된다고 명시. 거짓 OpenAI 문장 제거.</li>
+<li><code>dash.quick.evaluateSub</code> (×17): 제공자 중립(“0–5 적합도 점수”). <code>Keys: N / 5</code> → <code>N / 7</code>.</li>
+</ul>
+<h3 id="참고-25">참고</h3>
+<ul>
+<li>문구만; 라우트/CSP/SSRF/쓰기 변경 없음. 새 i18n 키 없음(스냅샷 1217). 총 <strong>2413</strong> (+3).</li>
+</ul>
+<h2 id="11590--2026-08-13">[1.159.0] — 2026-08-13</h2>
+<p><strong>수정 (HIGH) — 리포트 메타데이터가 더 이상 언어에 종속되지 않습니다.</strong> 영어가 아닌 로케일로 생성된 리포트는 <code>#/reports</code>에서 빈 메타데이터 영역(점수/날짜/정당성 없음)으로 표시되었습니다. <code>parseReportHeader</code>가 영어 굵은 라벨만 인식했기 때문입니다.</p>
+<h3 id="수정됨-18">수정됨</h3>
+<ul>
+<li><code>parseReportHeader</code>가 언어 불변 <code>## Machine Summary</code> YAML 블록(<code>score:</code> / <code>legitimacy:</code> / <code>date:</code> — <code>auto-pipeline</code>이 이미 읽는 소스)을 파싱합니다. 우선순위: 영어 라벨 → Machine Summary → 로케일 라벨(<code>REPORT_LABELS</code>, 17개 로케일). 영어 리포트는 바이트 단위로 동일합니다.</li>
+<li>숫자 파싱 관대화(<code>1.5/5</code>, <code>1,5/5</code>, <code>1.5 из 5</code>, <code>4.5 out of 5</code>); 본문에 날짜가 없으면 파일 mtime으로 대체.</li>
+</ul>
+<h3 id="참고-26">참고</h3>
+<ul>
+<li>읽기/파싱만; 라우트·CSP·SSRF·부모 쓰기 변경 없음. 새 i18n 키 없음. 총 <strong>2410</strong> (+8).</li>
+</ul>
+<h2 id="11580--2026-08-12">[1.158.0] — 2026-08-12</h2>
+<p><strong>수정 — 두 가지 표시상의 사소한 버그(탭 제목에 새어 나온 «?»와 랜딩의 잘못된 제공자 수).</strong> 표시 전용이며 동작·보안·데이터 흐름 변경 없음.</p>
+<h3 id="수정됨-19">수정됨</h3>
+<ul>
+<li>HelpHint의 «?»가 더 이상 <code>document.title</code>에 새어 나오지 않습니다. 라우터가 가공되지 않은 <code>h1.textContent</code>에서 탭 제목을 만들어 «Vacancy search?»로 표시되었습니다. 이제 <code>router.js::focusNewView</code>가 제목을 복제하고 <code>.help-hint</code>를 제거한 뒤 텍스트를 읽습니다. 화면의 «?»는 그대로입니다.</li>
+<li>cvstart.org가 «7» 대신 «17 AI providers»를 표시했습니다. <code>Features.astro</code>의 <code>sub()</code>가 카드별 치환 전에 모든 <code>{n}</code>을 로케일 수(17)로 바꿨습니다. 이제 <code>{n}</code>은 카드별로 해석됩니다(제공자 → 7, 언어 → 17).</li>
+</ul>
+<h3 id="참고-27">참고</h3>
+<ul>
+<li>서버·라우트·CSP·SSRF·i18n 키 변경 없음. 총 <strong>2402</strong>개 테스트(+1).</li>
+</ul>
+<h2 id="11570--2026-08-12">[1.157.0] — 2026-08-12</h2>
+<p><strong>수정됨 — 라이브 평가가 이제 Anthropic/Gemini뿐 아니라 설정된 어떤 제공자로도 실행됩니다.</strong> <code>OPENROUTER_API_KEY</code>만 설정한 사용자가 잘못 수동 모드로 강제되었습니다.</p>
+<h3 id="수정됨-20">수정됨</h3>
+<ul>
+<li><strong>근본 원인:</strong> 키 없는 <code>LLM_PROVIDER</code> 핀(예: <code>init</code>의 <code>LLM_PROVIDER=claude</code>)이 막다른 길로 갔습니다. 이제 설정된 제공자들 사이에서 auto 순서로 대체됩니다(<code>selectActiveProvider</code> + 두 디스패치 캐스케이드).</li>
+<li>클라이언트 게이팅(<code>#/deep</code> + mode-page 뷰)이 이제 오래된 Anthropic/Gemini 프로브 대신 <code>window.ProviderStatus</code>(<code>/api/status/providers</code>, 7개)를 사용; 문구 재작성(deep/eval × 17) + 대시보드 «라이브 평가» 배지 + <code>config.llmProviderHint</code>.</li>
+</ul>
+<h3 id="참고-28">참고</h3>
+<ul>
+<li>보안 변화 없음. 스위트: <strong>2401</strong>개 테스트(+5).</li>
+</ul>
+<h2 id="11560--2026-08-12">[1.156.0] — 2026-08-12</h2>
+<p><strong>리팩터 — <code>scan.js</code>를 파일 크기 한도 아래로 분할(P-16) + CodeQL 수정.</strong> <code>scan.js</code>는 <strong>906줄</strong>이었고, 동작 보존 팩토리 두 개를 추출해 <strong>648줄</strong>로. P-15/P-16 뷰 분할 쌍을 완성.</p>
+<h3 id="변경됨-2">변경됨</h3>
+<ul>
+<li>새 <code>scan/runner.js</code>(스캔 실행 엔진)와 <code>scan/filters.js</code>(필터 상태 머신)를 <code>ctx</code>/<code>refs</code> 백으로 추출; <code>scan.js</code>가 둘을 연결.</li>
+</ul>
+<h3 id="수정됨-21">수정됨</h3>
+<ul>
+<li>CodeQL <code>js/useless-assignment-to-local</code>(#428) <code>config/tab-controller.js</code>: <code>let n = i;</code> → <code>let n;</code>.</li>
+</ul>
+<h3 id="참고-29">참고</h3>
+<ul>
+<li>순수 리팩터, 동작 변화 없음; 소스를 읽는 테스트 4개 재지정. 두 큰 뷰 모두 800 미만(P-15/P-16 완료). 스위트: <strong>2396</strong>개 테스트.</li>
+</ul>
+<h2 id="11550--2026-08-12">[1.155.0] — 2026-08-12</h2>
+<p><strong>리팩터 — <code>config.js</code>를 파일 크기 한도 아래로 분할(P-15).</strong> <code>config.js</code>는 <strong>1030줄</strong>(800줄 한도 초과)이었고, 동작을 보존하는 두 모듈을 추출해 <strong>783줄</strong>로 줄였습니다.</p>
+<h3 id="변경됨-3">변경됨</h3>
+<ul>
+<li>새 <code>config/field-specs.js</code>(필드 데이터 + 모델 목록)와 <code>config/tab-controller.js</code>(탭 바 팩토리) 추출; <code>config.js</code>가 이를 참조하며 렌더 로직은 그대로.</li>
+</ul>
+<h3 id="참고-30">참고</h3>
+<ul>
+<li>순수 리팩터, 동작 변화 없음; 소스를 읽는 테스트 6개를 재지정. <code>scan.js</code>(906)는 그대로 둠(이미 부분 분할됨; 코어가 너무 결합되어 깔끔한 기계적 분할이 어려움). 스위트: <strong>2396</strong>개 테스트.</li>
+</ul>
+<h2 id="11540--2026-08-12">[1.154.0] — 2026-08-12</h2>
+<p><strong>새 가이드 — “클라우드에서 전체 스택 실행.”</strong> career-ops에는 자체 클라우드/서버 안내가 없어 하나 추가했습니다: 부모 <strong>career-ops</strong> 파이프라인, 이 <strong>career-ops-ui</strong> 뷰어, AI <strong>엔진</strong>(Claude Code를 통한 <strong>Claude 구독</strong>, 로컬 <strong>Hermes</strong>, 또는 API 키)을 항상 켜진 소형 서버에 올리는 단계별 레시피. 17개 언어의 <strong>도움말 §31</strong>, README 섹션, 위키 페이지로 제공됩니다.</p>
+<h3 id="추가됨-6">추가됨</h3>
+<ul>
+<li><strong>도움말 §31 “클라우드에서 전체 스택 실행”</strong>(× 17) — 세 부분, 프로비저닝 + 설치, 엔진 선택, 안전한 노출(HTTPS 리버스 프록시 + 인증 + CSP/SSRF/XSS/비밀-없음 불변식). 도움말 번들이 <strong>31 H2 / 112 H3</strong>로 확장.</li>
+<li><strong>README</strong> — “클라우드에서 전체 스택 실행” 섹션(× 17) + 위키 <strong>Cloud-Deployment</strong> 페이지.</li>
+</ul>
+<h3 id="참고-31">참고</h3>
+<ul>
+<li><strong>문서 전용</strong> — 라우트·서버·클라이언트 변경 없음, 새 i18n 키 없음. 도움말 4개 테스트가 31 H2 / 112 H3 계약으로 이동. 스위트: <strong>2396</strong>개 테스트(변화 없음).</li>
+</ul>
+<h2 id="11530--2026-08-12">[1.153.0] — 2026-08-12</h2>
+<p><strong>Jobvite 스캐너가 공개 XML 피드로 이전(부모 동기화).</strong> 부모가 Jobvite JSON API를 폐기(이제 0건 반환)했고, web-ui source가 같은 죽은 엔드포인트를 써서 추적 중인 Jobvite 회사가 조용히 빈 결과로 스캔되었습니다. 부모 픽스(<code>#2623</code>)를 이식: 이제 <code>companyEId</code>로 키를 매기는 공개 테넌트별 <strong>XML 피드</strong>를 읽습니다.</p>
+<h3 id="수정됨-22">수정됨</h3>
+<ul>
+<li>source가 폐기된 JSON API를 호출해 0건을 반환했습니다. 이제 <code>https://app.jobvite.com/CompanyJobs/Xml.aspx?c={companyEId}</code>를 호출하고 XML <code>&lt;result&gt;&lt;job&gt;…</code>를 파싱합니다(CDATA + 엔터티, <code>apply-url</code>보다 <code>detail-url</code> 우선).</li>
+</ul>
+<h3 id="변경됨-4">변경됨</h3>
+<ul>
+<li><code>companyEId</code> 해석: (1) 포털의 <code>company_eid:</code>, (2) 명시적 <code>api:</code>의 <code>c=</code> 파라미터, (3) 보드 페이지 디스커버리. <code>fetchText</code>(<code>http-json.mjs</code>)가 non-ok 오류에 <code>.location</code>/<code>.retryAfter</code>를 부착(읽기 전용, 하위 호환).</li>
+</ul>
+<h3 id="참고-32">참고</h3>
+<ul>
+<li><strong>보안</strong> — 두 호스트(<code>jobs.jobvite.com</code>, <code>app.jobvite.com</code>)를 <code>assertJobviteUrl</code>로 매 요청 고정: https 전용, 엄격한 허용목록, <strong>리디렉션 미추적</strong>. <code>companyEId</code>는 오직 <code>?c=</code> 값이며, source 개수 변화 없음.</li>
+<li>스위트: <strong>2396</strong>개 테스트(+4).</li>
+</ul>
+<h2 id="11520--2026-08-12">[1.152.0] — 2026-08-12</h2>
+<p><strong>Hermes 제공자 — 배선 완료 + 문서 최신화.</strong> v1.151.0 Hermes 통합의 코드 리뷰에서 실제 결함 2건과 완성도 항목 4건을 발견해 모두 여기서 수정했으며, 앱 전체의 LLM 제공자 목록을 모든 문서 표면과 17개 언어에서 완전한 7개로 맞췄습니다.</p>
+<h3 id="수정됨-23">수정됨</h3>
+<ul>
+<li><strong><code>#/config</code>에서 Hermes를 강제할 수 없었음</strong> — <code>LLM_PROVIDER</code> 드롭다운이 6개 제공자만 나열해 <code>HERMES_API_KEY</code>는 설정해도 UI에서 Hermes를 강제할 수 없었습니다. 이제 <code>hermes</code>가 8번째 옵션이며, 새 패리티 테스트가 드롭다운이 <code>LLM_PROVIDERS</code>에서 다시 어긋나지 않도록 막습니다.</li>
+<li><strong>짧은 자체 호스팅 키가 조용히 거부됨</strong> — <code>isUsableKey</code>의 20자 하한은 클라우드 키 기준이었고, <code>hasHermesKey</code>는 이제 완화된 8자 하한을 씁니다(Hermes 문서 예시가 19자).</li>
+</ul>
+<h3 id="변경됨-5">변경됨</h3>
+<ul>
+<li>제공자 목록을 README(× 17), 인앱 도움말(× 17), <code>config.llmProviderHint</code> 사전(× 17), <code>docs/sdd</code>에서 완전한 7개로 정규화했고, <code>hermesChatUrl</code>이 경로 없는 호스트를 보완하며, 수동 폴백 문구가 Hermes를 명시합니다.</li>
+</ul>
+<h3 id="참고-33">참고</h3>
+<ul>
+<li><strong>보안 변화 없음</strong> — 새 라우트·SSRF/CSP 변경 없음; health/doctor에 <code>HERMES_API_KEY</code> 행이 추가됩니다.</li>
+<li>스위트: <strong>2392</strong>개 테스트(+2).</li>
+</ul>
+<h2 id="11510--2026-08-12">[1.151.0] — 2026-08-12</h2>
+<p><strong>Hermes가 이제 연결된 LLM 제공자입니다(Phase 5)</strong> — Phase 5 스코핑 스파이크에서 Nous Research의 Hermes가 <strong>OpenAI 호환 API Server</strong>(<code>hermes gateway</code> → <code>POST /v1/chat/completions</code>)를 제공함을 확인했고, 이제 career-ops-ui는 OpenAI/Qwen과 똑같이 로컬 Hermes를 통해 라이브 평가를 실행합니다. <strong>앱 설정</strong>에서 <code>HERMES_API_KEY</code>를 지정하면 auto 순서에 합류합니다(마지막). 로드맵의 마지막 미해결 항목 — <strong>Phase 5, Shape A</strong> — 을 마무리합니다.</p>
+<h3 id="추가">추가</h3>
+<ul>
+<li><strong>Hermes LLM 제공자(Shape A)</strong> — 공유 <code>runOpenAICompatible</code> 클라이언트 위의 <code>runHermes</code>(<code>server/lib/openai.mjs</code>), <strong>두</strong> 캐스케이드(<code>llm-dispatch.mjs</code> + <code>routes/llm.mjs</code>)에 게이트, auto 순서 꼬리 + <code>LLM_PROVIDER=hermes</code> 핀, <code>/api/status/providers</code>, <code>llm-pricing.mjs</code>. 사용자 설정 가능한 로컬 base URL(기본 <code>http://127.0.0.1:8642/v1</code>)에 Bearer 인증으로 접근 — 사용자 제공 채용 URL이 아니라 설정된 제공자 엔드포인트(OpenRouter/Qwen처럼)이므로 SSRF 가드를 거치지 않습니다.</li>
+<li><strong><code>#/config</code> 필드</strong> — <code>HERMES_API_KEY</code>(비밀) + <code>HERMES_BASE_URL</code> + <code>HERMES_MODEL</code>(기본 <code>hermes-agent</code>), 6개 새 i18n 키 × <strong>17개 언어</strong>(스냅샷 1208 → 1214).</li>
+</ul>
+<h3 id="변경">변경</h3>
+<ul>
+<li>스코핑 스파이크가 해결됨: <code>docs/integrations/HERMES.md</code>, 앱 내 도움말 §30(× 17), README 예고(× 14), <code>hermes-bridge</code> 스킬, 로드맵이 “계획됨 / 아직 미연동”에서 <strong>연동됨(Shape A)</strong> 으로 전환. Shape B(맞춤형 에이전트 런타임 relay)는 불필요했습니다.</li>
+</ul>
+<h3 id="참고-34">참고</h3>
+<ul>
+<li><strong>보안:</strong> 제공자 fetch는 설정된 엔드포인트로, 다른 OpenAI 호환 제공자와 동일한 범주 — 새 SSRF 표면 없음, CSP/새니타이저 변경 없음. <code>HERMES_API_KEY</code>는 <code>SECRET_KEY</code>(절대 노출되지 않음).</li>
+<li>테스트(CI 격리, 전송 스텁): <code>tests/hermes-provider.test.mjs</code>(+5); v1.146.0의 “Hermes 분기 없음” 캐너리를 연결됨을 확인하도록 <strong>반전</strong>; 제공자 표면 테스트를 7개 제공자 순서로 업데이트.</li>
+<li>스위트: <strong>2390</strong>개 테스트(+5).</li>
+</ul>
+<h2 id="11500--2026-08-12">[1.150.0] — 2026-08-12</h2>
+<p><strong>일관된 빈 상태 (Phase 4 다듬기)</strong> — 모든 “아직 없음” 패널이 이제 일부 뷰가 마법의 <code>40px</code>로 인라인 재선언하는 대신, 하나의 공유 <code>.empty</code> 스타일로 렌더링됩니다. 작은 시각적 일관성 수정; <code>#/activity</code>, <code>#/cv-studio</code>, <code>#/stats</code>, <code>#/usage</code>의 빈 상태가 이제 나머지 전부와 일치합니다(토큰화된 48px 패딩 + 점선 테두리).</p>
+<h3 id="변경-1">변경</h3>
+<ul>
+<li>**<code>#/activity</code>, <code>#/cv-studio</code>, <code>#/stats</code>, <code>#/usage</code>**가 빈 패널의 인라인 <code>style: { padding: '40px', textAlign: 'center', color: 'var(--foggy)' }</code>를 제거했습니다 — 세 속성 모두 공유 <code>.empty</code> 클래스가 이미 제공합니다(<code>--space-7</code> = 48px, 가운데 정렬, 흐린 색, 점선 테두리). 그래서 이 넷이 나머지 ~25개 <code>.empty</code> 패널과 동일하게 렌더링됩니다.</li>
+<li>뷰별 정당한 재정의(<code>#/dashboard</code> <code>width:100%</code>, <code>#/pipeline</code> <code>border:none</code>)는 그대로 — 순수 중복 재선언만 제거.</li>
+</ul>
+<h3 id="참고-35">참고</h3>
+<ul>
+<li><strong>클라이언트 CSS 사용 정리뿐</strong> — 라우트/서버/i18n 키/CSS 규칙 변경 없음(<code>.empty</code> 클래스 자체는 불변); 사전 스냅샷 1208. 브라우저 검증(<code>#/usage</code> 빈 패널이 48px 패딩 + 점선 테두리로 계산, 콘솔 오류 0).</li>
+<li>새 캐너리 <code>tests/empty-state-consistency.test.mjs</code>가 <code>.empty</code>를 유일한 진실 원천으로 유지합니다. Phase 5(Hermes 제공자)는 여전히 차단됨.</li>
+<li>스위트: <strong>2385</strong>개 테스트(+2: <code>tests/empty-state-consistency.test.mjs</code>).</li>
+</ul>
+<h2 id="11490--2026-08-12">[1.149.0] — 2026-08-12</h2>
+<p><strong>포털을 설정으로 이동 (Phase 4)</strong> — <code>#/portals</code>가 이제 <em>Sourcing</em> 아래가 아니라 <em>앱 설정</em> 옆의 <strong>Setup</strong> 내비게이션 그룹에 있습니다. v1.144.0부터 이것은 소싱 액션이 아니라 설정 화면(추적 회사 활성화/비활성화 + ATS 상태 점검)이므로, 여기가 제자리입니다. 내비게이션만 바뀌며 페이지와 라우트는 그대로입니다.</p>
+<h3 id="변경-2">변경</h3>
+<ul>
+<li><strong><code>#/portals</code> 내비게이션 항목 → Setup 그룹</strong> (<code>public/index.html</code>), <em>앱 설정</em> 바로 뒤에 배치. <em>Sourcing</em> 그룹에서 제거(그룹은 Scan / Pipeline / Auto-pipeline / 자금 조달 기업을 유지). <code>#/portals</code> 라우트, 뷰, <code>nav.portals</code> 라벨은 그대로 — 사이드바 위치만 이동.</li>
+</ul>
+<h3 id="참고-36">참고</h3>
+<ul>
+<li><strong>내비게이션 마크업만</strong> — 라우트/뷰/i18n 키/서버 변경 없음. 브라우저 검증(콘솔 오류 0); <code>tests/portals-nav-placement.test.mjs</code>로 보호.</li>
+<li>스위트: <strong>2383</strong>개 테스트(+2: <code>tests/portals-nav-placement.test.mjs</code>).</li>
+</ul>
+<h2 id="11480--2026-08-12">[1.148.0] — 2026-08-12</h2>
+<p><strong>더 깔끔한 스캔 필터 (Phase 4) — 필터 패널이 이제 정돈된 그리드</strong> — <code>#/scan</code> 필터 패널이 폭이 제각각인 상자들의 들쭉날쭉한 flex-wrap에서 반응형 그리드로 바뀌었고, 적용 / 초기화 액션은 이제 오른쪽 정렬된 별도 행을 차지합니다. 필터도 동작도 그대로 — 읽기만 더 쉬워졌습니다. 디자인 다듬기(parent-sync 없음).</p>
+<h3 id="변경-3">변경</h3>
+<ul>
+<li><strong><code>#/scan</code> 필터 패널 → 반응형 그리드</strong> — <code>.scan-filters</code>는 이제 <code>repeat(auto-fill, minmax(180px, 1fr))</code> 열과 균일한 간격을 가진 <code>display: grid</code>라서, 라벨이 붙은 11개 필터가 어떤 폭에서도 들쭉날쭉 줄바꿈되지 않고 정돈된 열로 정렬됩니다.</li>
+<li><strong>적용 / 초기화 액션</strong>이 전체 그리드를 가로질러 자체 행을 차지하며, 얇은 선으로 구분되고 오른쪽 정렬됩니다. <code>scan.js</code>의 옛 숨김 라벨 트릭 + 내부 flex 래퍼를 제거했습니다.</li>
+</ul>
+<h3 id="참고-37">참고</h3>
+<ul>
+<li><strong>CSS + 작은 DOM 정리뿐</strong> — 모든 필터 id(<code>#scan-filter-*</code>, <code>#scan-apply</code>)와 <code>SR.render()</code> 연결은 그대로여서 Playwright 흐름은 영향받지 않습니다. 새 i18n 키 없음.</li>
+<li>브라우저 검증 완료(콘솔 오류 0); <code>tests/scan-filters-grid.test.mjs</code>로 보호.</li>
+<li>스위트: <strong>2381</strong>개 테스트(+3: <code>tests/scan-filters-grid.test.mjs</code>).</li>
+</ul>
+<h2 id="11470--2026-08-12">[1.147.0] — 2026-08-12</h2>
+<p><strong>Hermes &amp; Telegram — 앱 내 도움말 섹션 + cvstart.org 표면 (Phase 5b, 2부)</strong> — Hermes 문서 작업의 두 번째이자 마지막 부분입니다: 사용법이 이제 17개 언어 전체에서 앱 자체 도움말 가이드 안에 담기며, 앱 내 문서 어시스턴트가 이를 바탕으로 Hermes 질문에 답합니다. 여전히 문서 전용입니다 — Hermes LLM 제공자 경로는 <strong>계획됨 / 아직 미연동</strong> 상태로 유지됩니다(Phase 5).</p>
+<h3 id="추가-1">추가</h3>
+<ul>
+<li><strong>앱 내 도움말 §30 “Hermes &amp; Telegram” × 17개 언어</strong> — 새 가이드 섹션(Hermes란 무엇인가 + 두 가지 통합 형태; 클라우드 서버에서 실행; Hermes를 통한 Telegram + “노출하지 말아야 할 것” 규칙), <code>#/help</code>에서 접근 가능. <code>docs-assistant</code> / <code>DocsFab</code> 그라운딩이 자동으로 이를 가져옵니다(둘 다 <code>docs/help/&lt;lang&gt;.md</code>를 읽음).</li>
+<li><strong>cvstart.org — Hermes 가이드 링크</strong>, GitHub 문서로 연결.</li>
+</ul>
+<h3 id="변경-4">변경</h3>
+<ul>
+<li>도움말 번들 게이트 <strong>29 → 30 H2 / 105 → 108 H3</strong>로 상향(<code>canonical-docs-coverage</code>, <code>help-ui</code>, <code>help-ru-config-section</code>); §30이 H3 3개를 추가.</li>
+</ul>
+<h3 id="참고-38">참고</h3>
+<ul>
+<li><strong>여전히 아무것도 Hermes를 호출하지 않습니다.</strong> 새 캐너리 <code>tests/help-hermes-section.test.mjs</code>가 모든 언어에 §30이 언어 독립 앵커(<code>docs/integrations/HERMES.md</code>, <code>hermes-bridge</code>, <code>#/help</code>, <code>127.0.0.1</code>, Telegram)와 함께 있는지 확인합니다. 제공자는 Phase 5 API 계약 스파이크에 여전히 막혀 있습니다.</li>
+<li>이로써 Phase 5b의 <strong>문서 + 스킬</strong> 산출물이 마무리됩니다; 제공자 통합(Phase 5)은 별개의 차단된 항목으로 남습니다.</li>
+<li>스위트: <strong>2378</strong>개 테스트(+2: <code>tests/help-hermes-section.test.mjs</code>).</li>
+</ul>
+<h2 id="11460--2026-08-12">[1.146.0] — 2026-08-12</h2>
+<p><strong>Hermes 에이전트 + Telegram — 통합 가이드 + 스킬(Phase 5b, 1부)</strong> — 클라우드 서버에서 career-ops-ui를 실행하고, 그 이벤트(완료된 스캔, 새 리포트, 긴급한 후속 조치)를 Nous Research의 Hermes 에이전트를 통해 Telegram으로 연결할 수 있습니다. 이번 릴리스는 설계 + 배포 문서와 hermes-bridge 스킬을 제공합니다. Hermes LLM 제공자 경로는 여전히 계획됨/아직 연결되지 않음 상태입니다(Phase 5 API 계약 스파이크에 막혀 있음). 의도적으로 코드보다 문서가 앞서 있습니다.</p>
+<h3 id="추가-2">추가</h3>
+<ul>
+<li><strong><code>docs/integrations/HERMES.md</code></strong> — 심층 가이드: 두 가지 통합 형태(OpenAI 호환 엔드포인트 vs. 에이전트 런타임), 클라우드 서버 배포(reverse proxy + HTTPS + systemd, 헤드리스 서버에서의 읽기 전용 parent 계약), Hermes를 통한 Telegram 연동, 그리고 위협 모델 “노출하지 말아야 할 것” 목록(CV / 연봉 / 리포트 본문 / 키를 채널에 노출하지 않음).</li>
+<li>README의 <strong><code>## Hermes agent + Telegram</code></strong> 예고 — 영어 README와 완전히 번역된 각 언어 README에 짧은 안내와 링크가 반영됨.</li>
+<li>가이드를 실행 가능하게 만드는 <strong><code>hermes-bridge</code> 스킬</strong>(<code>.claude/skills/hermes-bridge/</code>) — 전제 조건 + 범위 게이트 검사(Node ≥ 18, 키 존재 여부, SSRF에 안전한 경로를 통한 엔드포인트 접근성 확인), 비밀 정보를 디스크/로그에 절대 기록하지 않으며, Hermes 엔드포인트를 임의로 만들어내거나 제공자가 연결되었다고 주장하지 않음.</li>
+<li><code>docs/architecture/OVERVIEW.md</code>의 <strong>통합</strong> 섹션이 가이드를 링크함.</li>
+</ul>
+<h3 id="참고-39">참고</h3>
+<ul>
+<li><strong>아직 Hermes를 호출하는 코드는 없습니다.</strong> 캐너리 테스트(<code>tests/hermes-docs.test.mjs</code>)가 “계획됨/아직 연결되지 않음” 정직성 표시와 <code>llm-dispatch.mjs</code>에 Hermes/Nous 분기가 없음을 확인합니다 — 따라서 나중에 제공자를 연결할 때는 같은 변경에서 문서 + 로드맵도 함께 업데이트해야 합니다.</li>
+<li><strong>v1.147.0으로 연기됨</strong>(Phase 5b, 2부): 앱 내 도움말의 “Hermes &amp; Telegram” H2 × 17개 언어, 그리고 cvstart.org 마케팅 페이지.</li>
+<li>스위트: <strong>2376</strong>개 테스트(+4: <code>tests/hermes-docs.test.mjs</code>).</li>
+</ul>
+<h2 id="11450--2026-08-12">[1.145.0] — 2026-08-12</h2>
+<p><strong>통찰력 있는 통계(계속): 재구성 가능한 차트</strong> — <code>#/stats</code>의 “목표 직무 추세” 탭에 <strong>차트 만들기</strong> 위젯이 생겼습니다: 지표 × 차원을 고르면 실시간으로 다시 그립니다. 사용자 UX 요청(부모 동기화 없음).</p>
+<h3 id="추가-3">추가</h3>
+<ul>
+<li><strong>지표 × 차원 재구성 차트</strong> — <strong>지표</strong>(채용 공고 / 중앙값 연봉 / 평균 연봉)와 <strong>차원</strong>(국가별 / 직무별)을 고르면 막대 차트가 즉시 다시 그려집니다. 연봉 지표는 통화 + 연/월 전환을 따르고, 채용 공고는 단순 개수입니다.</li>
+<li>8개의 새 i18n 키 × <strong>17개 로케일</strong>; 스냅샷 1200 → 1208.</li>
+</ul>
+<h3 id="참고-40">참고</h3>
+<ul>
+<li>브라우저에서 확인(콘솔 오류 0). 스위트: <strong>2372</strong>개 테스트(+2).</li>
+</ul>
+<h2 id="11440--2026-08-12">[1.144.0] — 2026-08-12</h2>
+<p><strong>설정 및 필터(Phase 4, 1부): 추적 포털 활성화/비활성화</strong> — 이제 <code>#/portals</code>에서 감시 대상 회사를 켜고 끌 수 있으며, 스캐너가 이를 반영합니다. 사용자 UX 요청(부모 동기화 없음).</p>
+<h3 id="추가-4">추가</h3>
+<ul>
+<li><strong><code>#/portals</code>의 회사별 활성화/비활성화 버튼</strong> — 한 번 클릭으로 포털을 끄면(EN 스캐너가 이미 <code>enabled: false</code> 회사를 건너뛰므로 비활성 포털은 이후 모든 스캔에서 빠집니다) 또는 다시 켤 수 있으며, 낙관적 토스트가 표시됩니다.</li>
+<li><strong><code>POST /api/portals/toggle</code></strong> — <code>portals.yml</code>에서 회사의 <code>enabled</code> 플래그를 외과적으로(파싱 검증 포함) 바꾸는 명시적 사용자 쓰기(주석·순서·기타 필드 보존). 5개의 새 i18n 키 × <strong>17개 로케일</strong>; 스냅샷 1195 → 1200.</li>
+</ul>
+<h3 id="참고-41">참고</h3>
+<ul>
+<li>스캐너 변경은 <strong>없음</strong> — <code>en-scanner.mjs</code>가 이미 <code>enabled !== false</code>로 필터링합니다. 스위트: <strong>2370</strong>개 테스트(+3).</li>
+</ul>
+<h2 id="11430--2026-08-12">[1.143.0] — 2026-08-12</h2>
+<p><strong>이해하기 쉽게(계속): 핵심 워크플로 화면의 <code>?</code> 힌트</strong> — 도움말 <code>?</code>가 이제 아홉 개의 주요 작업 페이지를 모든 언어로 다룹니다. 사용자 제보 UX 개선(부모 동기화 없음).</p>
+<h3 id="추가-5">추가</h3>
+<ul>
+<li><strong>9개 화면 제목에 <code>?</code> 도움말 힌트 추가</strong> — <code>#/scan</code>, <code>#/evaluate</code>, <code>#/cv-studio</code>, <code>#/tracker</code>, <code>#/config</code>, <code>#/deep</code>, <code>#/batch</code>, <code>#/auto</code>, <code>#/apply</code>에 인라인 <code>?</code>(<code>HelpHint.title</code>)가 붙어 현지화된 “무엇을/어떻게/무엇을 기대” 팝오버를 엽니다 — v1.139.0의 CSP 안전 컴포넌트와 동일합니다.</li>
+<li>9개의 새 i18n 키 × <strong>17개 로케일</strong>(<code>help.hint.scan</code>/…/<code>apply</code>); 스냅샷 1186 → 1195.</li>
+</ul>
+<h3 id="참고-42">참고</h3>
+<ul>
+<li>브라우저에서 확인(콘솔 오류 0). 스위트: <strong>2365</strong>개 테스트(+1).</li>
+</ul>
+<h2 id="11420--2026-08-12">[1.142.0] — 2026-08-12</h2>
+<p><strong>정확성: “Unknown” 커리어 아키타입 제거</strong> — <code>#/orientation</code>이 이제 가끔 “Unknown”으로 답하고 그것을 “밀어붙이라”고 권하는 대신, 항상 여덟 개의 명명된 커리어 벡터 중에서 순위를 매깁니다. 사용자 제보 수정(부모 동기화 없음).</p>
+<h3 id="수정됨-24">수정됨</h3>
+<ul>
+<li><strong><code>#/orientation</code> — AI 프롬프트가 이제 집합 밖 아키타입을 금지합니다.</strong> 모델은 정확히 여덟 개의 명명된 벡터 중에서 상위 3개를 골라야 하며 “Unknown”/“N/A”/“데이터 부족”이라고 답하거나 새 라벨을 만들 수 <strong>없습니다</strong>. 이력서가 빈약하면 가장 가까운 셋을 낮은 신뢰도로 지목하고 부족한 근거를 밝힙니다.</li>
+</ul>
+<h3 id="참고-43">참고</h3>
+<ul>
+<li>서버 프롬프트만 변경(<code>buildOrientationPrompt</code>); i18n/스키마 변경 없음. 스위트: <strong>2364</strong>개 테스트(+1).</li>
+</ul>
+<h2 id="11410--2026-08-12">[1.141.0] — 2026-08-12</h2>
+<p><strong>통찰력 있는 통계(계속): 투자받은 회사 정보 보강</strong> — <code>#/funded</code>가 더 시각적으로 바뀌었습니다: 회사 로고, 투자 금액 차트, 라운드 / 금액 / 발굴 점수 / 권장 조치가 담긴 카드. 사용자 제보 UX 개선(부모 동기화 없음).</p>
+<h3 id="변경됨-6">변경됨</h3>
+<ul>
+<li><strong><code>#/funded</code> — 평면 표 → 카드 그리드.</strong> 최근 투자받은 각 회사가 이제 <strong>로고</strong>(회사명 기반, 실패 시 글자 아바타), <strong>라운드</strong> + <strong>금액</strong> 칩, 부모 프로젝트의 <strong>발굴 점수</strong>와 <strong>권장 조치</strong>, 그리고 투자 뉴스 링크·날짜가 담긴 카드로 표시됩니다.</li>
+<li><strong>투자 금액 시각화</strong> — 공개된 금액 기준 상위 회사의 가로 막대 차트; “$120M”/“€1.5B” 같은 자유 텍스트 금액을 새 <code>parseAmount</code>로 크기로 변환합니다. 3개의 새 i18n 키 × <strong>17개 로케일</strong>.</li>
+</ul>
+<h3 id="참고-44">참고</h3>
+<ul>
+<li>여전히 <code>GET /api/company-funded</code> 위의 <strong>읽기 전용</strong>입니다. 설명과 급여 범위는 투자 피드에 없습니다. 스위트: <strong>2363</strong>개 테스트(+2).</li>
+</ul>
+<h2 id="11400--2026-08-12">[1.140.0] — 2026-08-12</h2>
+<p><strong>통찰력 있는 통계: 더 풍부한 급여 수치</strong> — <code>#/stats</code>의 “내 파이프라인” 급여 분석이 이제 (중앙값뿐 아니라) <strong>평균</strong>, <strong>연간 ⇄ 월간</strong> 전환, 국가별 <strong>최소 · 평균 · 중앙값 · 최대</strong> 표를 보여줍니다. Phase 3의 첫 조각. 사용자 제보 UX 개선(부모 동기화 없음).</p>
+<h3 id="추가-6">추가</h3>
+<ul>
+<li><strong>평균 급여</strong> — <code>RoleStats.salaryStats</code>가 이제 <code>minUsd</code>/<code>medianUsd</code>/<code>maxUsd</code>와 함께 <code>avgUsd</code>를 반환합니다. 중앙값은 이상치에 강하고 평균은 편향을 드러내므로, 둘이 함께 분포로 읽힙니다.</li>
+<li>급여 섹션의 <strong>연간 ⇄ 월간 전환</strong>과 국가별 <strong>최소 · 평균 · 중앙값 · 최대 표</strong>(통화·기간 선택기 연동). 8개의 새 i18n 키 × <strong>17개 로케일</strong>.</li>
+</ul>
+<h3 id="참고-45">참고</h3>
+<ul>
+<li>수치는 여전히 급여를 파싱할 수 있는 공고에서만 도출되며 USD로 정규화됩니다(참고용). 스위트: <strong>2361</strong>개 테스트(+1).</li>
+</ul>
+<h2 id="11390--2026-08-12">[1.139.0] — 2026-08-12</h2>
+<p><strong>이해하기 쉽게: <code>?</code> 도움말 힌트</strong> — 클릭하면 “무엇을 하는지 / 어떻게 작동하는지 / 무엇을 기대할지”를 사용자 언어로 설명하는 재사용 가능한 CSP 안전 <code>?</code> 버튼. 사용자 제보 UX 개선(부모 동기화 없음).</p>
+<h3 id="추가-7">추가</h3>
+<ul>
+<li><strong><code>?</code> 도움말 힌트 팝오버</strong>(<code>window.HelpHint</code>) — 제목 옆의 둥근 <code>?</code>를 누르면 테마를 따르고 RTL로 반전되는 가벼운 팝오버가 열려 <code>UI.md()</code>로 현지화된 설명을 렌더링합니다. 접근성(<code>role="tooltip"</code>, <code>aria-expanded</code>, Escape/바깥 클릭으로 닫기, 포커스 복원)과 CSP 안전성을 갖췄습니다.</li>
+<li><strong><code>#/stats</code>의 5개 탭</strong>과 <strong>8개 AI/분석 화면 제목</strong>(career-plan, 오리엔테이션, two-pager, 네트워킹, 모의 면접, 메모리, funded, 주간 요약)에 <code>?</code> 추가 — 14개의 새 i18n 키 × <strong>17개 로케일</strong>.</li>
+</ul>
+<h3 id="참고-46">참고</h3>
+<ul>
+<li>모든 화면에는 이미 한 줄 부제가 있었으며, <code>?</code>는 필요할 때 더 깊은 설명을 더하고 빈 화면도 스스로 설명되게 합니다. 스위트: <strong>2360</strong>개 테스트(+4).</li>
+</ul>
+<h2 id="11380--2026-08-12">[1.138.0] — 2026-08-12</h2>
+<p><strong>인터페이스 언어로 생성</strong> — 모든 AI 생성이 이제 UI에서 선택한 언어로 응답합니다. 아울러 리뷰에서 나온 테스트 강화 포함. 사용자 제보 UX 개선(부모 동기화 없음).</p>
+<h3 id="변경됨-7">변경됨</h3>
+<ul>
+<li><strong>AI 생성이 이제 UI 언어를 따릅니다.</strong> 인터페이스가 러시아어·스페인어·일본어 등으로 설정되면 생성 결과가 항상 영어가 아니라 <strong>그 언어로</strong> 돌아옵니다. 출력 언어 지시가 <strong>모든</strong> 생성 엔드포인트 — 커리어 플랜, 오리엔테이션, 시장 리포트, 모의 면접, 네트워킹 플랜, 「문서에 묻기」, 메모리 노트 제안, two-pager 초안 — 에 전달됩니다. 코드와 식별자는 영어로 유지되며(예: two-pager YAML 키), 산문·제목·항목만 현지화됩니다.</li>
+</ul>
+<h3 id="수정됨-25">수정됨</h3>
+<ul>
+<li><strong>CSS 색 역할 가드</strong>(<code>tests/css-role-tokens.test.mjs</code>) — v1.137.0 다크모드 별칭 토큰이 역할을 뒤집지 않음을 검증하는 정적 카나리아: 텍스트 역할 토큰(<code>--fg</code>/<code>--danger</code>/<code>--ok</code>/…)은 <code>background</code>로, 표면 역할 토큰(<code>--card</code>/<code>--panel</code>/<code>--line</code>/…)은 텍스트 <code>color</code>로 절대 쓰이지 않음(모든 CSS 및 SPA 인라인 스타일).</li>
+<li><strong><code>UI.md()</code> XSS 로더 자가 점검</strong> — <code>api.js</code>에서 <code>md()</code>를 로드하는 테스트가 추출 직후 <code>md('&lt;script&gt;…')</code>를 점검해 이스케이프가 없으면 오류를 던지므로, 향후 잘못된 슬라이스가 보안 스위트를 초록으로 만들지 않고 <strong>큰 소리로</strong> 실패합니다.</li>
+<li><strong><code>#/career-plan</code> 스크롤 가드</strong> — 생성 후 <code>scrollIntoView</code>는 미리보기가 문서에 아직 연결돼 있을 때만 실행됩니다.</li>
+</ul>
+<h3 id="참고-47">참고</h3>
+<ul>
+<li><code>docs/UX-ROADMAP.md</code> 갱신: <code>?</code> 도움말 힌트 + 페이지 설명 + 빈 상태 작업은 이제 <strong>v1.139.0</strong>; <strong>Nous Research / Hermes</strong> 프로바이더(클라우드 서버 + 텔레그램 배포 가이드 및 Hermes 스킬 포함)는 <strong>Phase 5 / 5b</strong>로 추적됩니다.</li>
+<li>스위트: <strong>2356</strong>개 테스트(+5).</li>
+</ul>
+<h2 id="11370--2026-08-11">[1.137.0] — 2026-08-11</h2>
+<p><strong>가독성 및 렌더링 수정</strong> — 다크 모드 대비, 차트 레이블, 그리고 커리어 플랜입니다. 사용자 제보 기반 UX 개선입니다(상위 동기화 없음).</p>
+<h3 id="수정">수정</h3>
+<ul>
+<li><strong>다크 모드에서 백색-바탕-백색 / 흑색-바탕-흑색 글자가 여러 화면에서 나타나는 문제</strong> — 여러 뷰가 참조하던 CSS 커스텀 프로퍼티 15개(<code>--fg</code>, <code>--panel</code>, <code>--panel-2</code>, <code>--ok</code>, <code>--danger</code>, <code>--card</code>, …)가 선언되어 있지 않아 하드코딩된 라이트/블랙 값으로 폴백되었습니다: 라이트 모드에서는 문제가 없었지만 다크 모드에서는 읽을 수 없었습니다(<code>#/pipeline</code> 개요 칩, <code>#/stats</code>의 활성 탭, <code>#/config</code>의 “Active / Keys” + “✓ set”, <code>#/two-pager</code>의 섹션, <code>#/mock-interview</code>의 질문 버블, 오류 텍스트). 이제 실제 테마 인식 토큰에 별칭(alias)되어 테마를 자동으로 따라가며 — 자동화된 감사 도구로 검증된 <strong>전체 29개 뷰에서 WCAG-AA 대비 실패 0건</strong>을 달성했습니다; <code>#/config</code>의 활성 탭은 읽기 쉬운 색조(tint) 스타일로 변경되었습니다. 회귀 방지 가드(<code>tests/dark-theme-tokens.test.mjs</code>)가 이 별칭을 고정합니다.</li>
+<li><strong><code>#/stats</code>의 차트 레이블이 단어 중간에서 잘렸습니다</strong>(“Senior Backend Engineer” → “…Enginee”) — 이제 말줄임표로 표시되며, 전체 레이블은 마우스오버 시 툴팁으로 확인할 수 있습니다.</li>
+<li><strong><code>#/career-plan</code>이 생성된 플랜을 가공되지 않은 마크다운으로 표시했습니다</strong> — 이제 서식이 적용된 읽기 쉬운 텍스트로 자동 렌더링됩니다(편집 가능한 마크다운은 텍스트 영역에 그대로 유지되며, Preview 토글로 전환할 수 있습니다).</li>
+</ul>
+<h3 id="비고">비고</h3>
+<ul>
+<li><code>#/career-plan</code>, <code>#/two-pager</code>, <code>#/stats</code>, 그리고 주간 인터뷰 다이제스트는 고장난 것이 아닙니다 — 플랜을 생성하거나 데이터가 있을 때까지 빈 상태(empty state)를 보여줍니다. 더 명확한 온페이지 안내와 <code>?</code> 도움말 힌트가 다음 단계로 계획되어 있습니다(<code>docs/UX-ROADMAP.md</code>).</li>
+</ul>
+<h2 id="11360--2026-08-11">[1.136.0] — 2026-08-11</h2>
+<p>상위 career-ops <strong>v1.26.x</strong> 패리티(v1.26.0 메인라인 이후) — 새로운 무인증 소스 1개와, web-ui 미러에 코드로 반영된 품질 및 견고성 포팅 물결입니다. 레지스트리는 이제 <strong>79개 소스 = 영문 74개 + 러시아어 5개</strong>입니다(<code>ALL_ADAPTERS</code> 74).</p>
+<h3 id="추가-8">추가</h3>
+<ul>
+<li><strong><code>eightfold</code></strong>(Eightfold AI, #2684) — 무인증 <code>https://&lt;tenant&gt;.eightfold.ai/api/apply/v2/jobs</code> API를 통한 채용 게시판으로, <code>*.eightfold.ai</code>에 호스트가 고정됩니다(브랜드 처리된 <code>careers.&lt;company&gt;.com</code> CNAME은 의도적으로 거부됩니다); 안전 상한과 함께 페이지네이션되며, 죽은 게시판은 예외를 던지고(dead-board-throw), URL 중복 제거를 수행합니다. 소스 + 어댑터 + CI 격리 스위트를 갖추었습니다; <code>#/scan</code>의 Source 필터와 랜딩에 표시됩니다.</li>
+</ul>
+<h3 id="수정-1">수정</h3>
+<ul>
+<li><strong>유니코드 인식 중복 제거 및 역할 키</strong>(#2569 / #2587 / #2667) — 새로운 공유 <code>normalizeTextKey</code>(NFKC, 모든 문자 체계의 문자/결합기호/숫자를 유지)가 ASCII 전용 키를 대체합니다: <code>detect-reposts</code>는 이제 폭/구두점 변형(“Acme, Inc.” ≡ “Acme Inc”)을 하나로 묶으면서도 서로 다른 비라틴 문자 고용주는 절대 합치지 않으며, <code>role-matcher</code>는 전각(full-width) 제목을 정규화하면서도 비라틴 문자 역할 토큰을 지우지 않고 유지합니다.</li>
+<li><strong><code>fetchJsonWithRetry</code>가 이제 거부된 리다이렉트를 재시도하지 않습니다</strong>(#2657) — <code>redirect:'error'</code> 가드가 3xx를 만나는 것은 결정적(deterministic)이므로, 이제는 재시도 불가능한 것으로 처리되어 재시도 예산을 소모하는 대신 즉시 실패합니다.</li>
+<li><strong><code>title_filter.positive</code>의 AND 그룹</strong>(#2552) — positive 항목 내부의 공백으로 구분된 <code>+</code>는 이제 순서와 무관하게 모든 용어가 제목에 나타나야 함을 요구합니다.</li>
+<li><strong><code>oraclecloud</code>가 번호가 붙은 테넌트 에펙스(apex)를 허용합니다</strong> <code>oraclecloud1.com … oraclecloud99.com</code>(#2683) — 범위가 제한된 패밀리이며(앞자리 0 없음, 숫자 2자리 이하), 와일드카드 에펙스는 절대 아닙니다.</li>
+<li><strong><code>workable</code> 강화</strong>(#2675) — Cloudflare가 앞단에 있는 호스트에 대해 재시도, 브라우저와 유사한 헤더, 요청 직렬화를 적용했습니다.</li>
+<li><strong><code>personio</code>가 HTML 스크레이핑으로 대체됩니다</strong> — XML 피드가 비활성화된 경우, 아무것도 반환하지 않는 대신입니다.</li>
+<li><strong><code>states</code>의 FALLBACK 별칭이 상위와 재동기화되었습니다</strong>(#2615).</li>
+</ul>
+<h3 id="비고-1">비고</h3>
+<ul>
+<li>포팅되지 않음(web-ui에서 미러링하지 않거나 CLI 전용): reply-matcher(#2672), jd-similarity(#2661), jd-skill-gap(#2686), scan의 env-path(#2568) / <code>--flag=value</code>(#2589) 파싱, 그리고 cover-letter / CV-template / doctor / ollama / generate-pdf 변경 사항. 웹의 <code>js-yaml</code>/<code>nanoid</code> HIGH 권고는 web-ui v1.135.0에서 이미 패치되었습니다.</li>
+</ul>
+<h2 id="11350--2026-08-11">[1.135.0] — 2026-08-11</h2>
+<p>상위 career-ops <strong>v1.26.0</strong> 패리티 — 다섯 개의 새로운 무인증 스캔 소스와, web-ui가 이미 보유한 네 개 게시판에 대한 정확성 수정입니다. 레지스트리는 이제 <strong>78개 소스 = 영문 73개 + 러시아어 5개</strong>입니다(<code>ALL_ADAPTERS</code> 73).</p>
+<h3 id="추가-9">추가</h3>
+<ul>
+<li><strong>새로운 스캔 소스 5개</strong>(각각 소스 + 어댑터 + CI 격리 스위트를 갖추며, <code>#/scan</code>의 Source 필터와 cvstart.org 랜딩에 표시됩니다):
+<ul>
+<li><strong><code>join</code></strong>(JOIN) — <code>join.com/companies/&lt;slug&gt;</code>에 내장된 Next.js <code>__NEXT_DATA__</code>에서 회사의 JOIN 게시판을 읽어옵니다(호스트 고정, 페이지 상한).</li>
+<li><strong><code>getro</code></strong>(Getro) — 공개 <code>api.getro.com</code> POST API를 통한 VC “탤런트 네트워크” 포트폴리오 게시판으로, 최신순으로 페이지네이션됩니다; 각 채용 공고는 펀드가 아니라 포트폴리오 기업 소속으로 표시됩니다.</li>
+<li><strong><code>consider</code></strong>(Consider) — 동일 출처 POST를 통한 getconsider.com VC 포트폴리오 게시판으로, 구성 기반 호스트가 구조적 SSRF 가드(공개 HTTPS 호스트만 허용)로 고정됩니다.</li>
+<li><strong><code>joinup</code></strong>(JOINUP) — 스위스 게시판 joinup.ch로, SSR된 최신 페이지를 읽으며 스크레이퍼가 깨지면 안전하게 실패합니다(fail-closed).</li>
+<li><strong><code>remotli</code></strong>(Remotli) — remotli.ch, 스위스 기업의 원격 채용 공고(CHF 급여)를 다루며, 교차 게시가 중복 제거되도록 고용주 자체의 ATS 지원 URL을 내보냅니다.</li>
+</ul>
+</li>
+</ul>
+<h3 id="수정-2">수정</h3>
+<ul>
+<li><strong>a16z Speedrun</strong>이 이제 일시적 문제로 게시판 전체를 중단하지 않습니다 — 페이지 가져오기가 이제 공유 <code>fetchJsonWithRetry</code>(일시적 429/5xx/타임아웃에 대해서만 제한된 재시도, 영구적 4xx는 재시도하지 않음)를 거치며, 페이지 예산이 50개 채용 공고 페이지에 맞게 재조정되었습니다.</li>
+<li><strong>arbeitsagentur</strong>가 v6 Jobsuche API(<code>/pc/v6/jobs</code>)로 이전되었습니다 — 기존 v4 엔드포인트는 404를 반환하며, 응답 형태가 이름을 바꾸었고 이제 원격 필터링이 서버 측에서 좁혀집니다.</li>
+<li><strong>thehub</strong>이 v2 <code>jobsandfeatured</code> API로 이전되었습니다; 행에는 게시일이 없으며 기간 필터에서 제외됩니다.</li>
+<li><strong>hackernews</strong>가 자유 텍스트 검색 대신 <code>author_whoishiring</code> 계정 태그로 Algolia 조회를 필터링하여 매월 “Who is hiring?” 스레드를 안정적으로 찾습니다.</li>
+</ul>
+<h3 id="비고-2">비고</h3>
+<ul>
+<li>포팅되지 않음(web-ui는 이미 안전하거나, 릴레이로 흡수되었거나, CLI 전용): 유니코드 역할 중복 제거 / 회사 매칭 키(web-ui의 재게시 그룹화는 이미 회사명을 단순 소문자로 키잉하므로 비라틴 문자 고용주가 서로 다른 채로 유지됩니다); 팔로업 거절 지연 신호 + company-funded 보완(읽기 전용으로 중계되며 페일소프트); scan의 환경변수로 재정의 가능한 경로와 <code>--flag=value</code> 파싱(web-ui는 스캐너를 인프로세스로 실행함); User-Agent 통합 리팩터(web-ui는 이미 이를 중앙화함); 그리고 CLI 전용 항목들(신뢰할 수 없는 콘텐츠 목록, oferta/offer-prep, doctor, 커버레터/CV 템플릿 변경).</li>
+</ul>
+<h2 id="11341--2026-08-05">[1.134.1] — 2026-08-05</h2>
+<p>검증 강화 — 전체 프로젝트 감사에서 드러난 수정 사항입니다.</p>
+<h3 id="수정-3">수정</h3>
+<ul>
+<li><strong><code>successfactors</code>가 이제 스캔 중간 실패 시에도 이미 수집한 채용 공고를 버리지 않습니다</strong>(v1.134.0의 죽은 게시판 예외 포팅에서 발생한 회귀) — 페이지네이션 루프에 <code>try/catch</code>가 없어서, 1페이지가 성공한 뒤 2페이지 이상에서 실패하면 예외가 던져지면서 이미 수집한 결과가 모두 사라졌습니다. 게다가 그 실패가 <code>404</code>(범위를 벗어난 <code>startrow</code>)였다면, <code>en-scanner</code>가 살아 있는 테넌트를 며칠씩 죽은 것으로 격리해 버렸습니다. 이제 <code>phenom</code>/<code>radancy</code>와 동일하게 동작합니다: 0페이지 실패는 여전히 예외를 던지지만(죽은 게시판), 이후 페이지의 실패는 부분 결과를 그대로 유지합니다.</li>
+<li><strong><code>#/scan</code>의 필터 칩이 이제 키보드로 조작 가능합니다</strong>(WCAG 2.1.1) — 패싯 칩(“지우기” 칩 포함)이 클릭 핸들러만 있는 <code>span</code>이었고 <code>tabindex</code>/role이 없어서, 키보드와 스크린리더 사용자는 이를 선택하거나 토글할 수 없었습니다. 이제 <code>role="button"</code>, <code>tabindex="0"</code>, <code>aria-pressed</code>를 갖추었으며 Enter/Space로 활성화할 수 있습니다.</li>
+<li><strong>하드코딩된 영어 문자열 3개가 이제 현지화되었습니다</strong> — <code>#/scan</code>의 신뢰 배지 툴팁, <code>#/scan</code>의 이전(relocation) 열 헤더, <code>#/dashboard</code>의 점수 열 헤더는 i18n 패리티 게이트가 감지할 수 없는 순수 리터럴(키가 아님)이었기 때문에, 영어가 아닌 모든 로케일에서 계속 영어로 남아 있었습니다. 이제 <code>scan.trustTip</code> + <code>scan.col.reloc</code>(신규 키 2개)와 기존 <code>track.col.score</code>의 재사용으로 대체되었으며, 소스 정적 가드가 이를 고정합니다.</li>
+</ul>
+<h2 id="11340--2026-08-05">[1.134.0] — 2026-08-05</h2>
+<p>상위 career-ops <strong>v1.25.0</strong> 패리티.</p>
+<h3 id="추가-10">추가</h3>
+<ul>
+<li><strong>새로운 스캔 소스: getManfred</strong>(<code>manfred</code>) — <code>www.getmanfred.com/api/v2/public/offers</code>에서 제공되는, 급여가 공개된 스페인/EU 기술직 게시판 전체 피드입니다(무인증, 호스트 고정 + HTTPS 전용, 단일 요청으로 전체 카탈로그 수집). 소스 + 어댑터 + CI 격리 스위트(<code>tests/sources-manfred.test.mjs</code>)를 추가했습니다; 레지스트리는 이제 <strong>73개 소스 = 영문 68개 + 러시아어 5개</strong>입니다(<code>ALL_ADAPTERS</code> 68). <code>#/scan</code> Source 필터와 cvstart.org 랜딩에 표시됩니다.</li>
+</ul>
+<h3 id="수정-4">수정</h3>
+<ul>
+<li><strong>a16z Speedrun 피드가 조용히 50개로 잘리고 있었습니다</strong>(#2404) — 피드는 페이지당 50개로 상한이 있지만 소스는 <code>PER_PAGE = 100</code>을 요청하고 있었기 때문에, 1페이지 이후 페이지네이션이 멈췄습니다. 50으로 정정했습니다.</li>
+<li><strong>죽은 게시판이 이제 “라이브지만 비어 있음”으로 읽히는 대신 예외를 던집니다</strong>(#2379) — <code>cryptocurrencyjobs</code>, <code>phenom</code>, <code>radancy</code>, <code>successfactors</code>: 어떤 요청도 완료되지 않는 fetch 실패가 이제 예외를 던지므로(<code>#/portals</code> 상태 확인과 스캔이 실제 실패를 기록합니다), 빈 목록으로 조용히 삼켜지지 않습니다; 최소 한 번 성공한 이후 스캔 도중 발생한 실패는 부분 결과를 그대로 유지합니다.</li>
+<li><strong>workable이 이제 공개 위젯 API를 사용합니다</strong>(#5ab8425) — <code>apply.workable.com/api/v1/widget/accounts/&lt;slug&gt;</code>로 전환되어, 대형 계정의 전체 채용 목록을 한 번의 요청으로 반환하므로 대형 계정이 더 이상 잘리지 않습니다.</li>
+</ul>
+<h3 id="비고-3">비고</h3>
+<ul>
+<li>포팅되지 않음(CLI 전용이거나 web-ui에서 미러링하지 않음): detect-reposts #2389 제목 버킷팅 성능 재작성; 유니코드 회사 키 수정(web-ui 자체 트래커 중복 제거는 이미 비라틴 문자에 안전함); <code>scan --since</code>; <code>cv-facts</code>; CV 템플릿 / PDF 감사 패스; <code>doctor</code>; 모드 미신뢰 콘텐츠 지시문.</li>
+</ul>
+<h2 id="11331--2026-08-02">[1.133.1] — 2026-08-02</h2>
+<h3 id="수정-5">수정</h3>
+<ul>
+<li><strong><code>#/funded</code>(투자 유치 기업)가 이제 결과를 렌더링합니다</strong> — 상위의 <code>company-funded.mjs</code>가 전체 목록을 반환해도 테이블에 항상 “투자 유치 기업 없음”이 표시되던 두 가지 버그를 수정했습니다. (1) 뷰가 결과를 <code>res.candidates</code> 아래에서 읽고 있었지만, 상위는 실제로 <code>companies</code>(각 항목은 <code>{ company, amount, round, funding: { sources: [{ source, url, observed_date }] } }</code> 형태) 아래에 결과를 내보냅니다 — 이제 클라이언트가 올바른 키를 읽고 실제 증거 구조에 맞춰 매핑합니다. (2) 결과 테이블이 셀을 <code>UI.el('tr', {}, …)</code>에 가변 인자로 전달했지만, <code>UI.el(tag, attrs, children)</code>은 <code>children</code>을 단일 노드 또는 배열로 받으므로 첫 번째 열(Company)만 렌더링되고 있었습니다 — 이제 셀은 배열로 전달됩니다. 실제 브라우저에서 검증: 4개 피드에 걸쳐 11개 기업이 Company / Funding signal / Source / Date 열과 정상 작동하는 증거 링크로 렌더링되며 콘솔 오류는 0건입니다. 결과가 없을 때도 이제 소스별 진단 정보가 함께 표시되어, 조용한 뉴스 날과 차단된 피드를 구분할 수 있습니다.</li>
+<li><code>tests/parity-routes-v1133.test.mjs</code>의 회귀 가드: 가짜 상위 스크립트가 이제 실제 <code>companies</code> 출력 형태를 내보냅니다(원래 픽스처가 잘못된 <code>candidates</code> 형태를 그대로 반영하고 있었고, 이것이 버그가 그린 상태로 배포된 정확한 이유입니다). 또한 <code>funded.js</code>가 <code>res.companies</code>를 읽고(<code>res.candidates</code>는 절대 읽지 않음) 배열 children으로 테이블 행을 구성하는지 확인하는 소스-정적 카나리아를 추가했습니다(+1 → 2144).</li>
+</ul>
+<h2 id="11330--2026-08-01">[1.133.0] — 2026-08-01</h2>
+<h3 id="추가-11">추가</h3>
+<ul>
+<li><strong>투자 유치 기업 발굴(<code>#/funded</code>, 상위 패리티 #2117)</strong> — 상위 career-ops의 <code>company-funded.mjs</code>를 <code>GET /api/company-funded</code>로 중계하는 새로운 읽기 전용 뷰입니다: 공개적이고 호스트가 고정된 펀딩 피드(TechCrunch, PR Newswire, The Guardian, Hacker News)에서 발견한, 최근 투자를 유치한 기업들의 검토 우선 목록입니다. 이 릴레이는 스크립트를 <code>--json --dry-run</code>으로 실행하고(stdout으로 JSON 출력, 파일 쓰기 없음), 사용자 입력을 결코 <code>--sources</code>에 전달하지 않으며, 속도 제한이 적용되고, 사용자가 직접 실행해야 합니다(Discover 버튼 — 마운트 시 자동 실행 없음). 새 라우트 모듈 <code>server/lib/routes/funded.mjs</code> + <code>public/js/views/funded.js</code>, Sourcing 아래.</li>
+<li><strong>주간 인터뷰 다이제스트(<code>#/interview-digest</code>, 상위 패리티 #2129/#2130)</strong> — 상위의 LLM을 사용하지 않는 <code>weekly-digest.mjs</code>를 <code>GET /api/interview/weekly-digest</code>로 중계하는 새로운 읽기 전용 뷰입니다: 이번 주 인터뷰한 회사와 라운드, 반복되는 역량, 최선 노력으로 파악한 공백을 기계적으로 집계합니다. 선택적 <code>?from=&amp;to=</code> 범위는 둘 다 유효한 <code>YYYY-MM-DD</code>일 때만 전달되며, 빈 범위도 유효한 <code>available:true</code> 다이제스트입니다. <code>server/lib/routes/interview.mjs</code> + <code>public/js/views/interview-digest.js</code>에 추가, Analytics 아래.</li>
+<li>두 릴레이 모두 상위 스크립트가 없을 때(CI, 독립 설치) 기존의 페일소프트 <code>available:false</code> 계약을 따릅니다. 26개의 새 i18n 키 ×17개 로케일; CI 격리 스위트 <code>tests/parity-routes-v1133.test.mjs</code>(+5 → 2143).</li>
+</ul>
+<h3 id="비고-4">비고</h3>
+<ul>
+<li>상위 career-ops가 Next.js <code>web/</code> 앱의 Follow-up Tracker 페이지(#1422)와 백엔드 PDF 렌더링(#2182)을 갖춘 v1.24.0을 넘어 발전했습니다 — 포팅되지 않음: web-ui는 이미 자체 팔로업 릴레이와 PDF 러너를 갖추고 있으며, 근간이 되는 <code>followup-cadence.mjs</code> 하드닝은 셸아웃 릴레이를 통해 자동으로 반영됩니다. <code>set-status.mjs</code> / <code>tracker-utils.mjs</code> 변경 사항은 CLI 내부용이며 미러링되지 않습니다.</li>
+</ul>
+<h2 id="11320--2026-07-31">[1.132.0] — 2026-07-31</h2>
+<h3 id="변경-5">변경</h3>
+<ul>
+<li><strong><code>#/scan</code> 결과 렌더링 서브시스템을 <code>public/js/lib/scan-results.js</code>로 추출</strong>(파일 크기 계약 부채 해소 — <code>public/js/views/scan.js</code>가 ~1254줄까지 늘어났습니다). <code>renderResults</code>, <code>buildChipRow</code>, 행/패싯 빌더, 옵션 페인터, <code>FALLBACK_SOURCES</code> 레지스트리 미러를 포함한 서브시스템이 뷰가 제공하는 컨텍스트 객체를 클로저로 감싸는 <code>window.ScanResults.create(ctx)</code> 팩토리로 이동합니다. <strong>동작 변화 없음</strong> — 함수들은 그대로 옮겨졌고 클로저 변수만 <code>ctx.*</code>로 재배선되었습니다. <code>scan.js</code>는 이제 ~906줄입니다(800줄 목표를 향한 두 번째 추출 단계가 예정되어 있습니다).</li>
+<li><strong>새로운 인브라우저 회귀 게이트</strong> — <code>tests/playwright-scan-filters.mjs</code>가 고정된 <code>data/last-scan.json</code>을 시드하고 모든 <code>#/scan</code> 필터를 구동하여 정확한 행 수를 검증하므로, 추출이 실제 브라우저 동작에 대해 검증됩니다.</li>
+<li><strong>README 배너 슬림화</strong> — 버전별 “최신 릴리스” 서술이 길게 이어지던 배너를 한 줄 요약 + 전체 변경 로그(이 파일) 링크로 대체합니다.</li>
+</ul>
+<h2 id="11312--2026-07-31">[1.131.2] — 2026-07-31</h2>
+<h3 id="변경-6">변경</h3>
+<ul>
+<li><strong><code>app.css</code>를 세 개의 순서가 있는 스타일시트로 분할</strong>(파일 크기 계약 부채 해소 — 단일 파일이 ~1990줄까지 늘어나 800줄 하드 한도를 크게 초과했습니다). 이제 <code>app.css</code>(~672줄 — 접근성, 디자인 토큰/테마, 사이드바, 메인, 버튼, 콘텐츠 셸), <strong><code>components.css</code></strong>(~595줄 — 카드, 그리드, 페이지네이터, 배지, 테이블, 폼, 로그/콘솔, 마크다운, 언어 전환기, 칩 필터, 연결 배너), <strong><code>overlays.css</code></strong>(~737줄 — 토스트, 알림 드로어, 모달, 기타/반응형, <code>[dir="rtl"]</code> 미러, docs-fab, usage-hud)로 나뉘며, 각각 하드 한도 이내입니다.
+<ul>
+<li>분할은 <strong>연속적이며 순서를 유지</strong>하므로, 캐스케이드는 분할 이전 파일과 <strong>바이트 단위로 완전히 동일</strong>합니다. <code>index.html</code>은 세 파일을 순서대로 <code>&lt;link&gt;</code>로 로드합니다. <strong>동작·마크업·i18n 변경 없음.</strong></li>
+<li>CSS를 검사하는 테스트는 이제 공유 헬퍼 <code>tests/helpers/css.mjs::loadAppCss()</code>를 통해 연결된 결과를 읽습니다. 새 <code>tests/css-modularization.test.mjs</code>가 분할을 고정합니다(파일 존재 확인 · 각 파일 ≤ 800줄 · index.html 링크 순서) → 스위트 <strong>2138</strong>. 브라우저에서 검증: 세 스타일시트 모두 파싱되고 규칙이 적용됩니다.</li>
+</ul>
+</li>
+</ul>
+<h2 id="11311--2026-07-31">[1.131.1] — 2026-07-31</h2>
+<h3 id="수정-6">수정</h3>
+<ul>
+<li><strong>v1.130.0의 두 소스에 대한 어댑터 호스트 고정 일관성</strong>(코드 리뷰 후속 조치, 심층 방어; 유효한 입력에 대한 동작 변화 없음):
+<ul>
+<li><strong><code>a16z-speedrun-talent</code> 어댑터</strong>가 이제 <code>buildEndpoint</code>에서 <code>api:</code> / <code>a16z-speedrun-talent:</code> 오버라이드를 재검증하며(HTTPS + 정확한 호스트 <code>speedrun-talent-network.com</code>), 검증에 실패하면 정규 피드로 폴백합니다 — <code>cryptocurrencyjobs</code> 어댑터와의 패리티로, 호스트가 다른 값이 fetch 슬롯에 도달하는 일이 없습니다(이전에는 fetch 시점의 <code>assertSpeedrunUrl</code> 가드에만 의존했습니다). 정확 호스트 검사는 이제 가드와 어댑터가 공유하는 단일 export <code>SPEEDRUN_TALENT_HOST_RE</code>로 통합되었습니다.</li>
+<li><strong><code>cryptocurrencyjobs</code> 파서</strong> — <code>cleanUrl</code>이 이제 <code>assertCryptocurrencyJobsUrl</code> 및 어댑터 오버라이드와 동일한 정확 일치 호스트 가드를 사용합니다(이전에는 서브도메인을 허용하는 <code>endsWith</code>였습니다). 파서는 SSRF 가드보다 더 관대해질 수 없습니다: <code>sub.cryptocurrencyjobs.co</code> 아이템 링크는 폐기됩니다.</li>
+<li>+2 테스트 → 스위트 <strong>2135</strong>.</li>
+</ul>
+</li>
+</ul>
+<h2 id="11310--2026-07-31">[1.131.0] — 2026-07-31</h2>
+<h3 id="추가-12">추가</h3>
+<ul>
+<li><strong><code>#/tracker</code> CRM 스테이지 탭 보드</strong>(상위 웹 앱의 <code>/pipeline</code> 뷰에서 이식). 트래커의 퍼널 칩 바 + 상태 드롭다운이 <strong>스테이지 탭 스트립</strong>으로 대체됩니다: <strong>All</strong> 탭과 정규 상태별 탭 하나씩 — <strong>Evaluated · Applied · Responded · Interview · Offer · Rejected · Discarded · SKIP · Hired</strong> — 각각 실시간 전체 이력 카운트를 표시하며, <strong>카운트 0인 스테이지도 포함</strong>되어 전체 퍼널이 항상 보입니다(CRM 형태). 활성 탭이 필터를 구동하며, 다시 클릭하면 All로 초기화됩니다. 행은 점수 톤, 적법성, PDF·리포트 기능을 그대로 유지하고, 로고가 활성화된 경우 회사 셀에 브랜드 로고가 표시됩니다(기본값 꺼짐 → 추가 요청 없음).
+<ul>
+<li>새 읽기 전용 라우트 **<code>GET /api/tracker/stages</code>**가 정규 퍼널(순서대로 라벨) + 별칭 폴드 맵을 반환하며, <code>server/lib/states.mjs</code>(<code>templates/states.yml</code>, 내장 폴백 포함)에서 가져옵니다 — 클라이언트가 <strong>상태 화이트리스트를 하드코딩하지 않도록</strong> 합니다. 파라미터 없는 레거시 <code>GET /api/tracker</code> 응답은 변경되지 않습니다(<code>{ rows }</code>만).</li>
+<li>새 순수·단위 테스트된 클라이언트 라이브러리 **<code>public/js/lib/tracker-stages.js</code>**가 서버의 스테이지에 맞춰 행을 버킷화하며, 흩어진 마크다운 볼드와 지역화된 별칭(예: <code>aplicado</code> → <code>Applied</code>)을 허용합니다. 탭은 접근성을 갖춥니다(role tablist/tab, aria-selected, ≥44px 히트 영역, 각 탭의 접근 가능한 이름에 카운트 포함). 새 i18n 키 없음. 스위트 <strong>2133</strong>.</li>
+</ul>
+</li>
+</ul>
+<h2 id="11300--2026-07-31">[1.130.0] — 2026-07-31</h2>
+<h3 id="추가-13">추가</h3>
+<ul>
+<li><strong>상위 career-ops v1.24.0에서 이식된 2개의 새 스캔 소스</strong>(인프로세스, 새 의존성 없음; 둘 다 <code>#/scan</code> Source 필터와 cvstart.org 랜딩에 표시됩니다):
+<ul>
+<li><strong>a16z Speedrun</strong>(<code>a16z-speedrun-talent</code>, #2231) — a16z Speedrun <em>talent-network</em> 보드 전체 JSON 피드. <code>speedrun-talent-network.com</code>에 호스트 고정, HTTPS 전용, 페이지 상한이 있는 0-인덱스 페이지네이션, 회사별 <code>q</code>/설정 스레딩, fail-soft.</li>
+<li><strong>Cryptocurrency Jobs</strong>(<code>cryptocurrencyjobs</code>) — Web3 채용 보드 <code>cryptocurrencyjobs.co</code>, 공개 RSS 2.0 피드로 수집(무인증). 2-패스 XML 엔티티 디코드, 원격 전용 공고, 제목 끝의 <code>"… at &lt;Company&gt;"</code>에서 고용주 파싱.</li>
+<li>레지스트리 총합은 이제 <strong>72개 소스 = 영문 67개 + 러시아어 5개</strong>입니다(<code>ALL_ADAPTERS</code> = 영문 포털 어댑터 67개).</li>
+</ul>
+</li>
+</ul>
+<h3 id="수정-7">수정</h3>
+<ul>
+<li><strong><code>echojobs</code> — 하이브리드 근무 형태가 원격과 구분되어 유지</strong>(상위 #2258 미러링). 대소문자 구분 없는 <code>hybrid</code> 마커가 이제 <code>"&lt;City&gt; · Hybrid"</code>(도시가 없으면 단순 <code>Hybrid</code>)와 <code>workplaceType: 'Hybrid'</code>를 생성하며, 더 이상 <code>Remote</code>로 뭉뚱그려지지 않습니다.</li>
+<li><strong><code>radancy</code> — 레거시 TalentBrew 마크업 + JSON 결과 프래그먼트 전송</strong>(상위 a3e6df9 미러링), 주입 가능한 <code>opts.fetchJson</code>으로 게이트됩니다.</li>
+</ul>
+<h3 id="비고-5">비고</h3>
+<ul>
+<li><strong>미포팅 — CLI 전용 상위 기능.</strong> career-ops v1.24.0의 방대한 CLI/모드 표면은 web-ui에 들어오지 않습니다. web-ui는 모드 호스트가 아니라 뷰어 + 씬(thin) 라이트스루입니다: 컴플라이언스/관할권 테이블, 연락처 전화번호부 + vCard, 인터뷰 트랜스크립트 디브리프/콜 플랫폼 감지, 원장 set-status, 결과 기록, 투패스 트리아지, jd-similarity, 버전 관리되는 지원-CV 아티팩트 스키마, doctor의 Playwright-MCP 감지, <code>portals/fix-slugs.mjs</code>가 여기 해당합니다. 상위의 <code>scan.mjs</code>에 있는 스캔 오케스트레이션 변경 사항 — Interamt.de Playwright 스캐너, iCIMS 리버스-ATS 전체 스윕, 국가 자격 원격 필터, DNS 조회 페이싱, StepStone <code>rltr</code> 중복 제거, 스캔 기록의 정규화된 회사 컬럼 — 도 적용되지 않습니다: web-ui는 EN/RU 스캐너를 인프로세스로 실행하며 <code>scan.mjs</code>로 셸아웃하지 않습니다.</li>
+<li><strong>이미 반영됨.</strong> <code>role-matcher</code> 악센트 폴딩 수정(#2209)은 v1.127.0에서 이미 이식되어, 여기서는 변경 사항이 없습니다.</li>
+</ul>
+<h2 id="11291--2026-07-29">[1.129.1] — 2026-07-29</h2>
+<h3 id="수정-8">수정</h3>
+<ul>
+<li><strong>v1.128/v1.129 웹 포트에 대한 AI 리뷰 후속 조치</strong>(모두 권고, 원천 수정): <code>job-facets.js</code> 레벨 우선순위(명시적 수식어가 관리 단어보다 우선 — <code>Senior Engineering Manager</code> → <code>senior</code>, 이전 <code>lead</code>); <code>states.mjs</code> 폴백이 더 이상 고정되지 않음(성공 읽기는 메모이즈, 폴백은 캐시 없이 반환 — 부팅 시 일시적으로 부재한 부모는 다음 호출에 재읽기) + 존재하지만 손상된 파일에 <code>console.warn</code>; <code>score-tone.js</code> — 점수 없는 행은 중립(<code>muted</code>), 빨강 아님; <code>domainFromName()</code>은 <code>/api/logo</code> 전에 비-ASCII 슬러그 건너뜀; +<code>tests/states.test.mjs</code> 격리 가드. +4 테스트 → <strong>2073</strong>.</li>
+</ul>
+<h2 id="11290--2026-07-29">[1.129.0] — 2026-07-29</h2>
+<h3 id="추가-14">추가</h3>
+<ul>
+<li><strong><code>#/scan</code> 레벨 패싯 + 게시일 컬럼</strong> — v1.128.0의 <code>job-facets.js</code> 라이브러리가 이제 스캔 UI에 연결되었습니다(이전엔 로직만). 새 <strong>레벨</strong> 드롭다운이 각 공고 제목을 lead/staff/senior/mid/junior/intern으로 분류(<code>JobFacets.seniorityFromTitle</code>)하고 결과에 실제로 있는 항목으로 자동 채웁니다(Country 패싯처럼); 레벨 단어가 없는 제목은 항상 통과. 저장된 검색·초기화·적용에 유지됩니다. 결과 테이블에 <strong>레벨</strong> 배지 컬럼과 무토큰 <strong>게시일</strong> 컬럼(<code>오늘</code>/<code>N일</code>, <code>JobFacets.daysSince</code>)이 추가됩니다. i18n 키 12개 ×17, +3 테스트 → <strong>2069</strong>.</li>
+</ul>
+<h2 id="11280--2026-07-29">[1.128.0] — 2026-07-29</h2>
+<h3 id="추가-15">추가</h3>
+<ul>
+<li><strong>상위 프로젝트 자체 웹앱(<code>../web/</code>, Next.js)에서 4개 솔루션 포팅</strong> — 바닐라 JS/ESM로 재구현, 새 의존성 없음: (1) <code>server/lib/states.mjs</code>가 <code>templates/states.yml</code>을 트래커 상태 어휘의 단일 소스로 실시간 읽음(CI 폴백) — 매 릴리스 수동 화이트리스트 재동기화 제거; POST는 별칭(스페인어/레거시)을 정규 라벨로 접고, GET 퍼널은 정규 상태로 버킷; (2) ATS 호스트 행의 회사 로고 — <code>domainFromName()</code>(~90 브랜드→도메인); (3) <code>score-tone.js</code> — 4단계 점수 톤(≥4.2/3.8/3.0 + 문자 폴백); (4) <code>job-facets.js</code> — seniority/source/days 파셋. +21 테스트.</li>
+</ul>
+<h3 id="비고-6">비고</h3>
+<ul>
+<li>미포팅(개념만): 상위의 에이전트 액션 레이어(<code>actions/registry.ts</code> + <code>api/assistant/route.ts</code>) — <code>docs-fab</code>가 코파일럿이 될 때의 청사진. 새 소스 없음(레지스트리 <strong>70</strong>), i18n/help 변경 없음.</li>
+</ul>
+<h2 id="11270--2026-07-29">[1.127.0] — 2026-07-29</h2>
+<h3 id="추가-16">추가</h3>
+<ul>
+<li><strong>3개의 새 스캔 소스(career-ops v1.23.0 패리티)</strong> — 레지스트리가 이제 **70개 어댑터(65 EN + 5 RU)**를 제공합니다: <strong>Flowxtra</strong>(무인증 전역 애그리게이터), <strong>VDAB</strong>(플랑드르 공공고용서비스 키워드 API), <strong>iCIMS</strong>(<code>careers-&lt;tenant&gt;.icims.com</code> 포털, <code>jibeapply</code>와 별개). 또한 <strong>Cursor</strong>가 CLI 로스터에 복귀(parent #2115): <code>cli-detect</code>가 이제 <code>cursor</code>를 감지(<strong>10개 도구</strong>)하고 help/README/config ×17에 로스터가 복원됩니다.</li>
+</ul>
+<h3 id="수정-9">수정</h3>
+<ul>
+<li><strong>agenticjobs</strong>가 HTML 스크래핑에서 REST API로 전환(#2167); <strong>Greenhouse</strong>는 <code>location.name</code>이 근무 형태뿐일 때 <code>/offices</code>에서 도시를 복구(#2104); <strong>role-matcher</strong> 패리티(#1933/#2164/#2009: MTS 접두사, <code>product</code> 베이스라인, 악센트 폴딩, 서브-베이스라인 불일치).</li>
+</ul>
+<h3 id="비고-7">비고</h3>
+<ul>
+<li><strong>미포팅.</strong> v1.23.0 대부분은 web-ui가 쓰지 않는 CLI/대시보드 표면(batch-tailor, discover-ats, NL/PT 모드, PDF 테마, Go 대시보드, updater/doctor); 릴레이 스크립트는 변경 불필요. 상위 VERSION → <strong>1.23.0</strong>.</li>
+</ul>
+<h2 id="11261--2026-07-25">[1.126.1] — 2026-07-25</h2>
+<h3 id="수정-10">수정</h3>
+<ul>
+<li><strong>v1.126.0 재동기화가 놓친 CLI 로스터 드리프트 두 곳</strong> — (1) <code>#/config</code>의 <strong>API keys</strong> 탭 인트로(<code>config.providerModelNote</code>, i18n ×17)가 7개 CLI만 나열 — 이제 <strong>Antigravity</strong>와 <strong>Grok Build</strong>가 OpenCode 뒤에 삽입됨; (2) 도움말 가이드(×17)의 두 번째 비교표 행과 CI 빌드 사이트 help가 여전히 <code>Inside Claude Code / Codex / Cursor / Gemini CLI</code>(구식 <strong>Cursor</strong> 포함)였음 — 이제 전체 로스터. 둘 다 v1.126.0 스윕 패턴이 다루지 못한 슬래시/가운뎃점 구분자를 사용. i18n 스냅샷 재생성; 스위트는 <strong>1969</strong> 유지.</li>
+</ul>
+<h2 id="11260--2026-07-25">[1.126.0] — 2026-07-25</h2>
+<h3 id="추가-17">추가</h3>
+<ul>
+<li><strong>AI CLI 도구 탭이 career-ops의 8개 일급 CLI를 모두 감지</strong> — <code>#/config</code> 로스터를 상위의 <code>docs/SUPPORTED_CLIS.md</code>와 동기화: <code>server/lib/routes/cli-detect.mjs</code>에 <strong>Grok Build CLI</strong>(<code>grok</code>)와 <strong>Kimi CLI</strong>(<code>kimi</code>)가 추가되고, Antigravity는 이제 정규 바이너리 <code>agy</code>를 먼저 탐색합니다. 읽기 전용 PATH 스캔은 이제 <strong>9개 도구</strong>를 보고하며, 여전히 찾은 바이너리를 실행하지 않습니다.</li>
+</ul>
+<h3 id="변경-7">변경</h3>
+<ul>
+<li><strong>career-ops.org/docs와 문서 재동기화</strong> — 모든 문서 표면을 상위의 라이브 페이지(31개 전부 읽음)와 대조했습니다. 정규 AI 어시스턴트 로스터(help ×17 + README ×17)는 이제 8개 일급 CLI — Claude Code, Codex, OpenCode, Antigravity CLI, Grok Build CLI, Qwen Code, Kimi, GitHub Copilot CLI — 와 Gemini CLI(레거시 래퍼)를 나열합니다. 도움말 번들은 29 H2 / 105 H3 구조를 유지합니다.</li>
+</ul>
+<h2 id="11254--2026-07-23">[1.125.4] — 2026-07-23</h2>
+<h3 id="변경-8">변경</h3>
+<ul>
+<li><strong>site 의존성</strong> (dependabot #151–#153) — <code>site/</code>의 <code>sharp</code> 0.34.5→0.35.3, <code>svgo</code> 4.0.1→4.0.2, <code>fast-uri</code>(dev) 3.1.3→3.1.4; Astro 빌드 정상, SPA/서버 영향 없음.</li>
+</ul>
+<h3 id="비고-8">비고</h3>
+<ul>
+<li><strong>상위 프로젝트 패리티 스윕(career-ops <code>37d17ec..254764a</code>, v1.22.0 이후)</strong> — 포팅할 것 없음: <code>set-status</code>의 잘못된 행 가드(#2108)는 CLI 전용(web-ui 트래커 행은 UI에서 명시적으로 선택되며 어떤 라우트도 <code>set-status.mjs</code>를 호출하지 않음), 로컬라이즈 모드의 Risk Summary(#2109)는 web-ui가 읽지 않는 <code>modes/&lt;lang&gt;/</code> 파일(최상위 <code>modes/*.md</code>만 읽음), <code>update-system</code> 매니페스트 검증(#2111)은 업데이터 전용, 나머지는 상위 문서(터키어 README, SIGNATURES ×4, SCRIPTS.md, es 악센트). 상위 VERSION은 <strong>1.22.0</strong> 유지 — <code>parentVersion</code> 변화 없음.</li>
+</ul>
+<h2 id="11253--2026-07-23">[1.125.3] — 2026-07-23</h2>
+<h3 id="수정-11">수정</h3>
+<ul>
+<li><strong>덴마크어·힌디어 LLM 프롬프트가 영어로 응답하던 문제</strong> (사용자 제보) — <code>server/lib/prompts.mjs</code>의 <code>LOCALE_NAMES</code>와 다섯 개의 <code>SCAFFOLD_STRINGS</code> 블록이 <code>da</code>·<code>hi</code>로 확장되지 않아 <code>resolveLocale()</code>이 <code>en</code>으로 폴백했고, 딥 리서치(라이브·수동), 모드 실행, 평가, 인터뷰, 네트워킹, CV Studio 등 모든 AI 프롬프트에서 <code># Output language</code> 지시문이 빠졌습니다. 이제 두 로케일 모두 정식 지원됩니다: 로케일 지시문 + 현지화된 스캐폴딩. <code>tests/locale-scaffold.test.mjs</code>의 회귀 게이트는 하드코딩된 12개 대신 정식 17개 로케일 목록을 순회하고, 새 구조 패리티 게이트는 영어로 폴백하는 스캐폴드 키를 실패시킵니다 — 앞으로 <code>prompts.mjs</code>를 놓친 로케일은 출시될 수 없습니다 (+12 테스트, 스위트 총 <strong>1969</strong>개).</li>
+</ul>
+<h2 id="11252--2026-07-22">[1.125.2] — 2026-07-22</h2>
+<h3 id="수정-12">수정</h3>
+<ul>
+<li><strong>Gemini 딥 리서치: HTTP 502(<code>MALFORMED_FUNCTION_CALL</code>)</strong> (#145, <a href="https://github.com/Alien10140">@Alien10140</a> 기여) — 라이브 <code>/api/deep</code> 프롬프트가 모델에게 “Use WebFetch / WebSearch”와 파일 저장을 지시했지만, 헤드리스 API 제공자에는 도구 채널이 없어 Gemini가 텍스트 대신 함수 호출로 응답했고, 이것이 빈 HTTP 502로 나타났습니다. <code>buildDeepPrompt</code>와 <code>bundleProjectContext</code>에 <code>headless</code> 플래그가 추가되어, 라이브 실행(Anthropic/Gemini/폴백 캐스케이드)은 인라인된 컨텍스트만으로 브리프를 작성하는 도구 없는 프롬프트를 받고, Claude Code용 복사-붙여넣기 프롬프트는 도구 지시를 유지합니다. <code>tests/critical-fixes.test.mjs</code>에 테스트 +1.</li>
+</ul>
+<h3 id="변경-9">변경</h3>
+<ul>
+<li><strong>지원 종료된 <code>gemini-2.0-flash</code>를 넘어 Gemini 기본 모델 상향</strong> (#144, <a href="https://github.com/Alien10140">@Alien10140</a> 기여) — 설정 드롭다운, <code>gemini.mjs</code>의 서버 폴백(힌트와 조용히 어긋나 있던 값), OpenRouter 폴백 체인, <code>config.geminiModelHint</code> ×17, 도움말 가이드 ×17이 모두 <strong><code>gemini-3.6-flash</code></strong> 를 가리킵니다. 새 드리프트 게이트 <code>tests/gemini-default-model.test.mjs</code>(+5 테스트)가 모든 표면을 같은 리터럴로 고정합니다 — 스위트는 이제 <strong>1957 테스트</strong>입니다.</li>
+</ul>
+<h2 id="11251--2026-07-21">[1.125.1] — 2026-07-21</h2>
+<h3 id="수정-13">수정</h3>
+<ul>
+<li><strong>SuccessFactors: 멀티 브랜드 RMK 테넌트가 브랜드 경로 유지</strong> (상위 #2099, v1.22.0 이후) — 하나의 공유 RMK 인스턴스에서 여러 인수 브랜드를 운영하는 지주회사는 경로 세그먼트로 브랜드를 구분합니다(<code>careers.nemetschek.com/Bluebeam/</code> vs <code>…/Vectorworks/</code>). 어댑터는 이전에 설정된 URL을 origin으로 축소해버려, 상위 브랜드의 채용 공고만 조용히 스캔하고 있었습니다. 이제 엔드포인트는 브랜드 접두사를 보존하고 끝에 붙은 <code>/search/</code> 또는 <code>/tile-search-results/</code> 세그먼트만 제거하므로, 어떤 경우에도 스캔이 중복되지 않습니다. 단일 도메인 테넌트는 바이트 단위로 변경되지 않습니다. 새로 export된 <code>resolveTenantBase</code> 헬퍼 + <code>tests/sources-successfactors.test.mjs</code>에 이식된 테스트 블록 1개.</li>
+</ul>
+<h2 id="11250--2026-07-21">[1.125.0] — 2026-07-21</h2>
+<h3 id="추가-18">추가</h3>
+<ul>
+<li><strong>cvstart.org: “채용 공고 소스” 랜딩 섹션</strong> — 스크린샷과 비교 목록 사이에 새로운 섹션이 추가되어, <strong>스캔 소스 67개 전체를 클릭 가능한 칩</strong>(영어권 게시판/ATS 62개 + 별도 소제목으로 묶인 러시아어 게시판 5개)으로 나열하며, 각 칩은 해당 소스의 공개 사이트로 연결됩니다. 이 목록은 빌드 시점에 실제 어댑터 레지스트리(<code>sync-assets.mjs</code> → <code>facts.sources</code>)에서 동기화되므로 앱과 절대 어긋날 수 없습니다. <code>Sources.astro</code>의 큐레이션된 링크 맵은 새로운 <code>tests/site-sources.test.mjs</code>로 검증됩니다. 헤더 내비게이션에는 <strong>Sources</strong> 앵커가 추가되었고, 사이트 i18n 키 4개 × 17개 언어가 새로 생겼습니다. 또한 랜딩 페이지 JSON-LD의 <code>inLanguage</code> 목록에서 그동안 빠져 있던 <code>hi</code>도 함께 수정했습니다.</li>
+</ul>
+<h2 id="11240--2026-07-21">[1.124.0] — 2026-07-21</h2>
+<h3 id="추가-19">추가</h3>
+<ul>
+<li><strong>스캔 소스 5개</strong> (상위 v1.22.0 패리티, #1808/#1572/#2024/#2055) — <strong>Welcome to the Jungle</strong>(보드 전체 JSON API), <strong>Agentic Engineering Jobs</strong>(에이전틱/AI 엔지니어링 보드), <strong>Jobvite</strong>(무인증 테넌트별 ATS), <strong>Gem</strong>(테넌트별 ATS), <strong>Alibaba Group</strong>(채용 JSON API, Meituan/Tencent 패턴)입니다. 각각 호스트 고정되고 CI 격리된 소스 + 어댑터 쌍이며, 레지스트리는 이제 **어댑터 67개(EN 62개 + RU 5개)**를 제공합니다. <code>#/scan</code> Source 드롭다운 폴백과 드리프트 게이트가 갱신되었고, 다섯 개의 새로운 테스트 스위트 <code>tests/sources-{wttj,agenticjobs,jobvite,gem,alibaba}.test.mjs</code>가 추가되었습니다.</li>
+</ul>
+<h3 id="수정-14">수정</h3>
+<ul>
+<li><strong>Arbeitsagentur: <code>homeofficetyp</code>이 <code>VOLLSTAENDIG</code>일 때만 전국 원격으로 판정</strong> (상위 #1981) — <code>homeoffice=nv_true</code> 쿼리는 하이브리드 직무도 함께 반환하므로, 이제 원격 판정 단계가 작은 배치 단위로 각 결과를 채용 상세 엔드포인트에 대조 확인하며 실패 시 안전하게 닫힙니다(조회 오류가 나면 채용의 실제 도시를 유지하여 위치 필터가 계속 적용되도록 합니다).</li>
+<li><strong>SmartRecruiters: 공개 채용 URL이 <code>/postings/</code> 없이 생성되던 문제 수정</strong> (상위 #2047) — 공개 사이트에서 해당 경로 세그먼트가 빠지는 테넌트의 경우, 링크가 404 대신 공개 채용 공고 페이지로 정상 연결됩니다.</li>
+</ul>
+<h3 id="비고-9">비고</h3>
+<ul>
+<li>상위 v1.22.0은 웹 UI가 셸아웃하지 않거나 이미 커버하고 있는 CLI 측 변경 사항도 함께 배포했습니다: zh-CN CV 템플릿 + PDF 타이포그래피, <code>/expand</code> 모드, 프로바이더 프롬프트 캐시 조정(Gemini/OpenAI/Ollama), 스텝별 토큰 분석(웹 UI는 자체 사용량 미터를 보유), 트래커 writer-lock 직렬화(웹 UI는 v1.21부터 <code>withFileLock</code>을 통해 쓰기를 라우팅), 스캔 <code>visa_filter</code> + 절대 게시일 CLI 플래그(웹 UI는 자체 “게시 기간” 나이 필터를 보유), seen-sources 중복 제거 시딩(웹 UI 스캐너는 자체 scan-history 중복 제거를 유지)입니다.</li>
+</ul>
+<h2 id="11230--2026-07-17">[1.123.0] — 2026-07-17</h2>
+<h3 id="추가-20">추가</h3>
+<ul>
+<li><strong>Oracle Recruiting Cloud 스캔 소스</strong> (상위 v1.21.0 패리티, #1929) — Oracle Fusion/ORC 채용 사이트(JPMorgan Chase, Oracle, BNY Mellon, American Express, Honeywell 등)의 무인증 <code>recruitingCEJobRequisitions</code> REST API입니다: <code>*.fa[.&lt;region&gt;][.ocs].oraclecloud.com</code>에 호스트 고정되며, 사이트 번호는 추적 중인 각 회사의 <code>careers_url</code>에서 추출되고, 오프셋 페이지네이션에는 하드 페이지 상한이 적용되며, WAF를 우회하는 브라우저형 헤더를 사용합니다. 레지스트리는 이제 **어댑터 62개(영어 57개 + 러시아어 5개)**를 제공합니다. <code>#/scan</code> Source 드롭다운 폴백과 드리프트 게이트가 갱신되었고, 새로운 CI 격리 테스트 스위트 <code>tests/sources-oraclecloud.test.mjs</code>가 추가되었습니다.</li>
+</ul>
+<h3 id="수정-15">수정</h3>
+<ul>
+<li><strong>리포스트 감지기: 기본 제목이 전문화 접미사가 붙은 유사 공고와 구분되도록 수정</strong> (상위 #1922) — “Senior Analytics Engineer”가 더 이상 “Senior Analytics Engineer, People Analytics”와 하나로 묶이지 않습니다: 한 제목의 토큰이 다른 제목 토큰의 진부분집합이고 추가된 토큰이 (기본 단어가 아닌) 실제 전문화 표현일 경우, 두 공고는 별개로 게시 가능한 채용 건으로 취급됩니다. 리포스트 표기(“(Repost)”, “relisted”)는 이제 의미 없는 메타 노이즈로 불용어 처리됩니다. <code>tests/detect-reposts.test.mjs</code>에 검증 2건이 추가되었습니다.</li>
+</ul>
+<h3 id="비고-10">비고</h3>
+<ul>
+<li>상위 v1.21.0은 웹 UI가 셸아웃하지 않거나 이미 커버하고 있는 CLI 측 변경 사항도 함께 배포했습니다: 반복 지원 회사 재지원 경고(웹 UI는 v1.84.0부터 재지원 쿨다운을 보유), 커버레터 <code>--format</code>/<code>--report</code> 플래그, 인터뷰 red-flag/패널 인텔/노쇼 이메일 프롬프트 모드, 스캔 신뢰 신호 및 포털 상태 영속화(웹 UI는 <code>trust-validator</code>와 함께 자체 인프로세스 스캐너와 Portals health 페이지를 운영), 그리고 통계/급여 격차 확장(읽기 전용·페일소프트 방식으로 중계).</li>
+</ul>
+<h2 id="11220--2026-07-16">[1.122.0] — 2026-07-16</h2>
+<h3 id="추가-21">추가</h3>
+<ul>
+<li><strong>힌디어(हिन्दी) — 17번째 언어</strong> — 전체 UI 사전(약 1,110개 키), 인앱 도움말 가이드 전체(29개 H2 / 105개 H3 패리티), <code>README.hi.md</code>, 새 <code>CHANGELOG.hi.md</code>(de/it/tr 선례를 따라 v1.122.0부터 시작), cvstart.org 랜딩 + 방법론/라이선스/체인지로그/도움말 페이지, 언어 전환기(🇮🇳), 브라우저 언어 자동 감지, 그리고 현지화된 대시보드 스크린샷까지 모두 추가되었습니다. 이제 모든 ×16 패리티 게이트가 ×17로 실행됩니다: i18n 사전 패리티 + 스냅샷, 도움말 H2/H3 게이트, CHANGELOG 패리티, 사이트 <code>check-i18n</code>, 그리고 Playwright 로케일 스윕까지.</li>
+</ul>
+<h2 id="11210--2026-07-16">[1.121.0] — 2026-07-16</h2>
+<h3 id="추가-22">추가</h3>
+<ul>
+<li><strong>cvstart.org: 방법론, 라이선스, 체인지로그 페이지</strong> — 랜딩이 기존 Compare 블록 옆에 16개 언어 전체로 세 개의 새 섹션을 추가했습니다: <strong>/methodology/</strong>(6차원 0.0–5.0 채점 루브릭, 4.0 지원 임계값, 그리고 절대 하지 않는 규칙들 — <a href="https://career-ops.org/methodology">career-ops.org/methodology</a>를 현지화하여 요약), <strong>/license/</strong>(NOTICE.md 포인터가 포함된 정식 MIT 전문), <strong>/changelog/</strong>(이 파일을 저장소의 번역된 16개 CHANGELOG로부터 로케일별로 렌더링). 새 헤더 <strong>Methodology</strong> 항목과 푸터 리소스 링크가 추가되었고, <code>sync-assets.mjs</code>가 이제 빌드 시점에 CHANGELOG ×16과 LICENSE를 사이트로 동기화하므로 페이지가 저장소와 어긋날 일이 없습니다.</li>
+<li><strong>문서 전반의 방법론 링크</strong> — README(16개 전체), 인앱 도움말 가이드 §1 정식 레퍼런스 목록(16개 전체), 위키가 이제 기존 <a href="https://career-ops.org/docs">career-ops.org/docs</a> 가이드와 나란히 <a href="https://career-ops.org/methodology">career-ops.org/methodology</a>를 링크합니다(FAQ와 용어집도 포함).</li>
+</ul>
+<h3 id="변경-10">변경</h3>
+<ul>
+<li>README 릴리스 배너와 배지를 새로 고쳤습니다(테스트 1850개, 릴리스 v1.121.0) — 배너가 여전히 v1.119.5를 알리고 있었습니다.</li>
+</ul>
+<h2 id="11200--2026-07-16">[1.120.0] — 2026-07-16</h2>
+<h3 id="추가-23">추가</h3>
+<ul>
+<li><strong>CareerOps 선언문</strong> (부모 v1.20.0 패리티) — 상위 프로젝트가 CareerOps 선언문(<code>MANIFESTO.md</code> · <a href="https://career-ops.org/manifesto">career-ops.org/manifesto</a>)을 출시하고, 이제 자신의 README·업데이터·Go 대시보드에서 이를 안내합니다. 웹 UI도 이를 뒤따릅니다: 사이드바 푸터의 새 링크가 선언문 페이지를 열고(16개 로케일 전체에 새 i18n 키 <code>footer.manifesto</code> 추가), 인앱 도움말 가이드는 16개 언어 전체에서 §29 «CareerOps 선언문»이 추가되었으며, README는 선언문이 무엇이고 어떻게 서명하는지 설명하고, cvstart.org 랜딩 푸터도 이를 링크합니다.</li>
+</ul>
+<h3 id="비고-11">비고</h3>
+<ul>
+<li>부모 v1.20.0은 <code>upskill</code> 타깃 모드의 기존 스킬 억제 문제도 수정했고, <code>scan --json</code>의 표준 출력이 계속 파싱 가능하도록 dotenv를 조용히 처리했으며, 역할 제목이 항목과 분리되지 않도록 HTML CV 템플릿을 수정했습니다 — 모두 웹 UI가 셸을 통해 호출하지 않는 CLI 측 동작이므로, 웹 UI 코드 변경은 필요하지 않았습니다.</li>
+</ul>
+<h2 id="11195--2026-07-13">[1.119.5] — 2026-07-13</h2>
+<h3 id="수정-16">수정</h3>
+<ul>
+<li><strong>랜딩의 언어 버튼이 더 이상 줄바꿈되지 않습니다</strong> — v1.119.2의 국기 추가로 헤더 전환기 레이블(예: «🇷🇺 Русский»)이 좁은 데스크톱 폭에서 최대 세 줄로 깨질 수 있었습니다. 전환기 레이블과 드롭다운의 모든 옵션에 <code>whitespace-nowrap</code>을 적용해 국기 + 언어명이 항상 한 줄에 유지됩니다. 푸터의 언어 목록은 고정 2열 그리드에서 한 줄 항목이 감싸며 배치되는 행으로 바뀌어 «🇧🇷 Português (Brasil)»도 더 이상 이름 중간에서 갈라지지 않습니다.</li>
+</ul>
+<h2 id="11194--2026-07-13">[1.119.4] — 2026-07-13</h2>
+<h3 id="변경-11">변경</h3>
+<ul>
+<li><strong>LICENSE에 작성자 명시</strong> — 저작권 줄이 이제 <em>Sergei Emelianov (Fighter90) <a href="https://sergey-cv.com">https://sergey-cv.com</a> and career-ops-ui contributors</em>입니다(MIT 정식 본문은 그대로). 새 <strong>NOTICE.md</strong>가 라이선스를 상세히 설명합니다: 저작권 보유자, MIT 허가가 정확히 무엇을 포함하는지(코드, 문서, 번역, 랜딩, 위키), 무엇을 포함하지 않는지(런타임의 사용자 데이터, 부모 프로젝트, 채용 보드 콘텐츠, 상표), 서드파티 구성 요소 표(express/js-yaml — MIT; Astro/Tailwind — MIT; Figtree·JetBrains Mono 글꼴 — SIL OFL 1.1; sharp — Apache-2.0), 선택적 저작자 표시 문구.</li>
+</ul>
+<h2 id="11193--2026-07-13">[1.119.3] — 2026-07-13</h2>
+<h3 id="추가-24">추가</h3>
+<ul>
+<li><strong>SECURITY.md</strong> — CONTRIBUTING이 가리키던 보안 정책이 이제 실제로 존재합니다: 지원 버전, 비공개 신고 절차(저장소에 GitHub <strong>private vulnerability reporting 활성화</strong> — Security 탭 → «Report a vulnerability»), localhost 바인딩 단일 사용자 앱의 위협 모델(범위 내: 적대적 공고를 통한 XSS / SSRF / 경로 순회 / 시크릿 유출 / CSP 약화; 범위 외: 자신의 localhost에 대한 DoS 및 부모 프로젝트 문제), 리뷰어를 위한 하드닝 기준선.</li>
+</ul>
+<h2 id="11192--2026-07-13">[1.119.2] — 2026-07-13</h2>
+<h3 id="추가-25">추가</h3>
+<ul>
+<li><strong>CONTRIBUTING.md</strong> — 랜딩과 README가 줄곧 링크해 온 기여자 가이드가 이제 실제로 존재합니다: 설치, 프로젝트 맵, 엄격한 보안/노빌드 규칙, 테스트 계층, 스캔 소스 추가를 위한 «두 레지스트리» 워크스루, ×16 i18n 계약, 커밋/PR 규약, 릴리스 프로세스.</li>
+<li><strong>랜딩의 언어 국기</strong> — cvstart.org의 언어 전환기, 푸터의 언어 그리드, «당신의 언어로 읽기» 배너가 이제 각 로케일의 국기를 엔도님 옆에 표시합니다(앱의 언어 <code>&lt;select&gt;</code>와 같은 지역 지시자 세트; 국기 글리프가 없는 곳에서는 지역 문자로 대체).</li>
+<li><strong>랜딩 푸터 수정</strong> — 저장소에서 기능이 비활성화되어 죽어 있던 Discussions 링크가 이제 프로젝트 <strong>위키</strong>를 가리키며, 푸터에 작성자 크레딧이 추가되었습니다: <strong>Sergei Emelianov</strong>(<a href="https://sergey-cv.com/">sergey-cv.com</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/">LinkedIn</a>).</li>
+</ul>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 5/10 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="체인지로그 페이지"><a href="/ko/changelog/" aria-label="1페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/ko/changelog/2/" aria-label="2페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/ko/changelog/3/" aria-label="3페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/ko/changelog/4/" aria-label="4페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">4</a><a href="/ko/changelog/5/" aria-label="5페이지" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">5</a><a href="/ko/changelog/6/" aria-label="6페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/ko/changelog/7/" aria-label="7페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/ko/changelog/8/" aria-label="8페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/ko/changelog/9/" aria-label="9페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a><a href="/ko/changelog/10/" aria-label="10페이지" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">10</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="제품"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">제품</h2><ul class="space-y-2"><li><a href="/ko/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">작동 방식</a></li><li><a href="/ko/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">기능</a></li><li><a href="/ko/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">스크린샷</a></li><li><a href="/ko/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">비교</a></li><li><a href="/ko/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">FAQ</a></li></ul></nav><nav aria-label="리소스"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">리소스</h2><ul class="space-y-2"><li><a href="/ko/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">도움말 &amp; 사용자 가이드</a></li><li><a href="/ko/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">방법론</a></li><li><a href="/ko/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">체인지로그</a></li><li><a href="/ko/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">MIT 라이선스</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">릴리스</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops 문서</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops 방법론</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="커뮤니티"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">커뮤니티</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">이슈</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">기여</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">CareerOps 매니페스토</a></li></ul></nav><nav aria-label="언어"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">언어</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/ko/license/" class="underline underline-offset-2">MIT 라이선스</a></p><p>만든 사람: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>비공식 UI — career-ops / santifer와 무관하며 그들의 승인을 받지 않았습니다.</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>

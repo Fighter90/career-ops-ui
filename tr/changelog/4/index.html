@@ -1,0 +1,883 @@
+<!DOCTYPE html><html lang="tr" dir="ltr" data-locale="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Değişiklik günlüğü · career-ops-ui · Sayfa 4</title><meta name="description" content="Her career-ops-ui sürümü belgelenmiştir: özellikler, düzeltmeler ve üst proje career-ops ile eşdeğerlik notları."><link rel="canonical" href="https://cvstart.org/tr/changelog/4/"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="sitemap" href="/sitemap-index.xml"><meta name="theme-color" content="#ffffff"><meta property="og:type" content="website"><meta property="og:site_name" content="career-ops-ui"><meta property="og:title" content="Değişiklik günlüğü · career-ops-ui · Sayfa 4"><meta property="og:description" content="Her career-ops-ui sürümü belgelenmiştir: özellikler, düzeltmeler ve üst proje career-ops ile eşdeğerlik notları."><meta property="og:url" content="https://cvstart.org/tr/changelog/4/"><meta property="og:image" content="https://cvstart.org/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="zh_TW"><meta property="og:locale:alternate" content="pl_PL"><meta property="og:locale:alternate" content="da_DK"><meta property="og:locale:alternate" content="ar_AR"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="hi_IN"><meta property="og:locale:alternate" content="ta_IN"><meta property="og:locale:alternate" content="vi_VN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Değişiklik günlüğü · career-ops-ui · Sayfa 4"><meta name="twitter:description" content="Her career-ops-ui sürümü belgelenmiştir: özellikler, düzeltmeler ve üst proje career-ops ile eşdeğerlik notları."><meta name="twitter:image" content="https://cvstart.org/og-default.png"><meta name="generator" content="Astro v7.4.7"><meta name="version" content="1.271.36"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Değişiklik günlüğü · career-ops-ui · Sayfa 4","description":"Her career-ops-ui sürümü belgelenmiştir: özellikler, düzeltmeler ve üst proje career-ops ile eşdeğerlik notları.","inLanguage":"tr","isAccessibleForFree":true,"license":"https://github.com/Fighter90/career-ops-ui/blob/main/LICENSE","about":{"@type":"SoftwareApplication","name":"career-ops-ui","sameAs":"https://github.com/Fighter90/career-ops-ui"}}</script><script>
+      // Progressive enhancement flag — CSS only hides reveal/tab content when
+      // JS is actually available. Everything is readable without JS.
+      document.documentElement.classList.add('js');
+    </script><link rel="stylesheet" href="/_astro/Footer.CDAIv69U.css"></head><body class="min-h-screen"><a href="#main" class="skip-link btn-secondary bg-paper">İçeriğe atla</a><!-- One-time language suggestion banner (client decides visibility). --><div id="lang-banner" hidden class="fixed bottom-4 inset-inline-start-4 z-50 max-w-sm rounded-[16px] border border-line bg-paper p-4 text-sm shadow-[var(--shadow-hover)]" data-locales="[{&quot;code&quot;:&quot;en&quot;,&quot;slug&quot;:&quot;&quot;,&quot;endonym&quot;:&quot;English&quot;,&quot;flag&quot;:&quot;🇬🇧&quot;,&quot;path&quot;:&quot;/changelog/&quot;},{&quot;code&quot;:&quot;es&quot;,&quot;slug&quot;:&quot;es&quot;,&quot;endonym&quot;:&quot;Español&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;path&quot;:&quot;/es/changelog/&quot;},{&quot;code&quot;:&quot;fr&quot;,&quot;slug&quot;:&quot;fr&quot;,&quot;endonym&quot;:&quot;Français&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;path&quot;:&quot;/fr/changelog/&quot;},{&quot;code&quot;:&quot;pt-BR&quot;,&quot;slug&quot;:&quot;pt-br&quot;,&quot;endonym&quot;:&quot;Português (Brasil)&quot;,&quot;flag&quot;:&quot;🇧🇷&quot;,&quot;path&quot;:&quot;/pt-br/changelog/&quot;},{&quot;code&quot;:&quot;ko&quot;,&quot;slug&quot;:&quot;ko&quot;,&quot;endonym&quot;:&quot;한국어&quot;,&quot;flag&quot;:&quot;🇰🇷&quot;,&quot;path&quot;:&quot;/ko/changelog/&quot;},{&quot;code&quot;:&quot;ja&quot;,&quot;slug&quot;:&quot;ja&quot;,&quot;endonym&quot;:&quot;日本語&quot;,&quot;flag&quot;:&quot;🇯🇵&quot;,&quot;path&quot;:&quot;/ja/changelog/&quot;},{&quot;code&quot;:&quot;ru&quot;,&quot;slug&quot;:&quot;ru&quot;,&quot;endonym&quot;:&quot;Русский&quot;,&quot;flag&quot;:&quot;🇷🇺&quot;,&quot;path&quot;:&quot;/ru/changelog/&quot;},{&quot;code&quot;:&quot;zh-CN&quot;,&quot;slug&quot;:&quot;zh-cn&quot;,&quot;endonym&quot;:&quot;简体中文&quot;,&quot;flag&quot;:&quot;🇨🇳&quot;,&quot;path&quot;:&quot;/zh-cn/changelog/&quot;},{&quot;code&quot;:&quot;zh-TW&quot;,&quot;slug&quot;:&quot;zh-tw&quot;,&quot;endonym&quot;:&quot;繁體中文&quot;,&quot;flag&quot;:&quot;🇹🇼&quot;,&quot;path&quot;:&quot;/zh-tw/changelog/&quot;},{&quot;code&quot;:&quot;pl&quot;,&quot;slug&quot;:&quot;pl&quot;,&quot;endonym&quot;:&quot;Polski&quot;,&quot;flag&quot;:&quot;🇵🇱&quot;,&quot;path&quot;:&quot;/pl/changelog/&quot;},{&quot;code&quot;:&quot;da&quot;,&quot;slug&quot;:&quot;da&quot;,&quot;endonym&quot;:&quot;Dansk&quot;,&quot;flag&quot;:&quot;🇩🇰&quot;,&quot;path&quot;:&quot;/da/changelog/&quot;},{&quot;code&quot;:&quot;ar&quot;,&quot;slug&quot;:&quot;ar&quot;,&quot;endonym&quot;:&quot;العربية&quot;,&quot;flag&quot;:&quot;🇸🇦&quot;,&quot;path&quot;:&quot;/ar/changelog/&quot;},{&quot;code&quot;:&quot;de&quot;,&quot;slug&quot;:&quot;de&quot;,&quot;endonym&quot;:&quot;Deutsch&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;path&quot;:&quot;/de/changelog/&quot;},{&quot;code&quot;:&quot;it&quot;,&quot;slug&quot;:&quot;it&quot;,&quot;endonym&quot;:&quot;Italiano&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;path&quot;:&quot;/it/changelog/&quot;},{&quot;code&quot;:&quot;tr&quot;,&quot;slug&quot;:&quot;tr&quot;,&quot;endonym&quot;:&quot;Türkçe&quot;,&quot;flag&quot;:&quot;🇹🇷&quot;,&quot;path&quot;:&quot;/tr/changelog/&quot;},{&quot;code&quot;:&quot;hi&quot;,&quot;slug&quot;:&quot;hi&quot;,&quot;endonym&quot;:&quot;हिन्दी&quot;,&quot;flag&quot;:&quot;🇮🇳&quot;,&quot;path&quot;:&quot;/hi/changelog/&quot;},{&quot;code&quot;:&quot;ta&quot;,&quot;slug&quot;:&quot;ta&quot;,&quot;endonym&quot;:&quot;தமிழ்&quot;,&quot;flag&quot;:&quot;🇱🇰&quot;,&quot;path&quot;:&quot;/ta/changelog/&quot;},{&quot;code&quot;:&quot;vi&quot;,&quot;slug&quot;:&quot;vi&quot;,&quot;endonym&quot;:&quot;Tiếng Việt&quot;,&quot;flag&quot;:&quot;🇻🇳&quot;,&quot;path&quot;:&quot;/vi/changelog/&quot;}]" data-text="Bu sayfa {lang} dilinde de mevcut" role="region" aria-label="Dili değiştir"><p id="lang-banner-text" class="mb-3 font-medium"></p><div class="flex gap-2"><a id="lang-banner-link" href="/" class="btn-primary !px-4 !py-1.5 text-sm">Geç</a><button id="lang-banner-dismiss" type="button" class="btn-ghost !px-4 !py-1.5 text-sm">Kapat</button></div></div><header class="site-header fixed inset-x-0 top-0 z-40"><div class="container-site flex h-16 items-center justify-between gap-4"><a href="/tr/" class="flex shrink-0 items-center gap-2.5"><img src="/favicon-32.png" alt="" width="28" height="28" class="rounded-md"><span class="text-[1.05rem] font-extrabold tracking-tight">career-ops-ui</span></a><nav class="hidden items-center gap-1 xl:flex" aria-label="Main"><a href="/tr/#how-it-works" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Nasıl çalışır</a><a href="/tr/#features" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Özellikler</a><a href="/tr/#screenshots" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Ekran görüntüleri</a><a href="/tr/#sources" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Kaynaklar</a><a href="/tr/#compare" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Karşılaştırma</a><a href="/tr/methodology/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Metodoloji</a><a href="/tr/help/" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">Yardım</a><a href="/tr/#faq" class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-paper-alt hover:text-ink">SSS</a></nav><div class="flex items-center gap-2"><div class="hidden md:block"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="Dili değiştir"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇹🇷 Türkçe</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="Dili değiştir" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇹🇷 Türkçe</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details></div><div class="hidden sm:block"><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div><a href="/tr/#get-started" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-2 text-sm">Başla</a><button id="menu-btn" type="button" class="btn-ghost !p-2 xl:hidden needs-js" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menüyü aç"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div><div id="mobile-menu" hidden class="mobile-menu fixed inset-0 top-16 z-30 overflow-y-auto bg-paper xl:hidden"><nav class="container-site flex flex-col gap-1 py-6" aria-label="Mobile"><a href="/tr/#how-it-works" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Nasıl çalışır</a><a href="/tr/#features" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Özellikler</a><a href="/tr/#screenshots" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Ekran görüntüleri</a><a href="/tr/#sources" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Kaynaklar</a><a href="/tr/#compare" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Karşılaştırma</a><a href="/tr/methodology/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Metodoloji</a><a href="/tr/help/" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">Yardım</a><a href="/tr/#faq" class="whitespace-nowrap rounded-[12px] px-4 py-3 text-lg font-semibold hover:bg-paper-alt">SSS</a><div class="mt-4 flex flex-wrap items-center gap-3 px-4"><details class="lang-switcher relative"><summary class="btn-ghost !px-3 !py-2" aria-haspopup="listbox" aria-expanded="false" aria-label="Dili değiştir"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span class="whitespace-nowrap text-sm font-semibold">🇹🇷 Türkçe</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 text-ink-soft" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ul role="listbox" aria-label="Dili değiştir" class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"><li><a role="option" href="/changelog/" hreflang="en" lang="en" data-code="en" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇬🇧 English</span></a></li><li><a role="option" href="/es/changelog/" hreflang="es" lang="es" data-code="es" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇪🇸 Español</span></a></li><li><a role="option" href="/fr/changelog/" hreflang="fr" lang="fr" data-code="fr" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇫🇷 Français</span></a></li><li><a role="option" href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" data-code="pt-BR" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇧🇷 Português (Brasil)</span></a></li><li><a role="option" href="/ko/changelog/" hreflang="ko" lang="ko" data-code="ko" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇰🇷 한국어</span></a></li><li><a role="option" href="/ja/changelog/" hreflang="ja" lang="ja" data-code="ja" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇯🇵 日本語</span></a></li><li><a role="option" href="/ru/changelog/" hreflang="ru" lang="ru" data-code="ru" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇷🇺 Русский</span></a></li><li><a role="option" href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" data-code="zh-CN" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇨🇳 简体中文</span></a></li><li><a role="option" href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" data-code="zh-TW" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇹🇼 繁體中文</span></a></li><li><a role="option" href="/pl/changelog/" hreflang="pl" lang="pl" data-code="pl" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇵🇱 Polski</span></a></li><li><a role="option" href="/da/changelog/" hreflang="da" lang="da" data-code="da" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇰 Dansk</span></a></li><li><a role="option" href="/ar/changelog/" hreflang="ar" lang="ar" data-code="ar" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇸🇦 العربية</span></a></li><li><a role="option" href="/de/changelog/" hreflang="de" lang="de" data-code="de" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇩🇪 Deutsch</span></a></li><li><a role="option" href="/it/changelog/" hreflang="it" lang="it" data-code="it" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇹 Italiano</span></a></li><li><a role="option" href="/tr/changelog/" hreflang="tr" lang="tr" data-code="tr" aria-selected="true" aria-current="true" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt font-bold"><span class="whitespace-nowrap">🇹🇷 Türkçe</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 text-[color:var(--color-rausch-deep)]" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></a></li><li><a role="option" href="/hi/changelog/" hreflang="hi" lang="hi" data-code="hi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇮🇳 हिन्दी</span></a></li><li><a role="option" href="/ta/changelog/" hreflang="ta" lang="ta" data-code="ta" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇱🇰 தமிழ்</span></a></li><li><a role="option" href="/vi/changelog/" hreflang="vi" lang="vi" data-code="vi" aria-selected="false" class="flex items-center justify-between gap-3 rounded-lg px-3 py-1.5 text-sm hover:bg-paper-alt"><span class="whitespace-nowrap">🇻🇳 Tiếng Việt</span></a></li></ul></details><a href="https://github.com/Fighter90/career-ops-ui" class="btn-ghost !px-4 !py-2 text-sm " rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-[18px] w-[18px]" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub</span><span class="flex items-center gap-1 border-s border-line ps-2 text-ink-soft" data-gh-stars-badge><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="font-mono text-xs" data-gh-stars>102</span></span></a></div></nav></div></header><main id="main" class="container-site pt-24 pb-20 md:pt-28"><nav class="mb-6 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/tr/" class="hover:underline">Ana sayfa</a><span class="mx-1.5 text-ink-faint">/</span><a href="/tr/changelog/" class="hover:underline">Değişiklik günlüğü</a><span class="mx-1.5 text-ink-faint">/</span><span aria-current="page">Sayfa 4</span></nav><article class="mx-auto max-w-3xl"><div class="mb-8 flex flex-wrap items-center justify-between gap-4"><h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">Değişiklik günlüğü</h1><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CHANGELOG.tr.md" rel="noopener" class="btn-ghost !px-4 !py-2 text-sm"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>GitHub</a></div><p class="mb-8 text-ink-soft">Her önemli değişiklik, sürüm sürüm. Aynı dosya depoda yer alır ve 18 dilin tümüne çevrilmiştir.</p><div class="prose-help"><h2 id="12280--2026-08-29">[1.228.0] — 2026-08-29</h2>
+<p><strong>Eklendi — tarama kaynağı olarak Telegram kanalları ve <code>/api/scan-results</code> için sayfalı sorgu kipi.</strong></p>
+<h3 id="eklendi">Eklendi</h3>
+<ul>
+<li><strong>Telegram kanalları artık taranabilir bir kaynak.</strong> <code>portals.yml</code> içindeki <code>telegram_channels:</code> bloğu onları listeler; her biri herkese açık <code>https://t.me/s/&lt;kanal&gt;</code> önizlemesinden okunur. Kayıt defteri: <strong>85 → 86 kaynak</strong> (81 EN + 5 RU), <code>ALL_ADAPTERS</code> <strong>80 → 81</strong>. Telegram RSS yayımlamaz ve Bot API, botun yönetmediği bir kanalı okuyamaz — iki bariz yol da kapalı. <code>/s/</code> önizlemesi sunucuda üretilmiş düz HTML’dir: oturum yok, JS yok, çerez yok. 16 kanalda doğrulandı: 15’i çıplak bir GET’te 20’şer gönderi döndürdü.</li>
+<li><strong><code>GET /api/scan-results</code> sayfalı sorgu kipi kazandı.</strong> <code>?q=&lt;metin&gt;&amp;limit=50[&amp;region=ru|en][&amp;set=filtered|fresh][&amp;offset=N]</code> <code>{ total, returned, offset, limit, set, rows }</code> döndürür; <strong><code>total</code> sayfalamadan ÖNCEKİ sayıdır</strong>. Parametresiz haliyle rota yine tüm anlık görüntüyü döndürür — <code>#/scan</code> tablosu o biçime bağlıdır.</li>
+</ul>
+<h3 id="düzeltildi">Düzeltildi</h3>
+<ul>
+<li><strong>Telegram asistanı verinin bir kısmıyla yanıt veriyordu.</strong> Becerisi zaten <code>/api/scan-results</code>’ı gösteriyordu, ama rota yalnızca tüm anlık görüntüyü döndürebiliyordu — gerçek makinede yaklaşık 2 MB — ki bu bir ajanın bağlamına sığmaz. «Tüm Product Manager’ları bul» isteğine, anlık görüntüde yüzlercesi varken <strong>9</strong> eşleşme bildirdi ve «sınırlı bir yerel dizinle çalıştığını» söyledi. Doğruydu: uç noktayı görüyor ama sindiremiyordu. Sayfalı kiple aynı soru 2 KB tutuyor ve dürüst bir <code>total</code> döndürüyor. Beceri de yeniden yazıldı: <em>yeni</em> gönderileri özetlemeyi istiyordu, yani <code>filtered</code> yerine <code>fresh</code>’i işaret ediyordu.</li>
+</ul>
+<h3 id="notlar">Notlar</h3>
+<ul>
+<li><strong>Kanal gönderisi düzyazıdır, iş kaydı değil.</strong> Yapılandırılmış alan yok: başlık ilk anlamlı satırdan, şirket/konum/ücret açık etiketlerden alınır. <strong>Gerçek ilanları reklam ve derlemelerden ayırmak mevcut <code>title_filter</code>’a bırakılmıştır</strong> — diğer kaynaklar için zaten ayarlanmış olana. Bunlar ipucudur, liste değil.</li>
+<li><strong>Şirket asla tahmin edilmez.</strong> Etiket yoksa satır kanala atfedilir (<code>@rabotaphp</code>): yanlış bir işveren izleyiciye gerçek olarak girer.</li>
+<li><strong>Boş ayrıştırma bir hatadır, «ilan yok» değil.</strong> t.me gizli veya var olmayan bir kanala yönlendirmeyle yanıt verir; sıfır satır döndürmek sakin bir gün gibi okunur ve yapılandırmadaki yazım hatasını sonsuza dek gizler. <code>jobGeeks</code> tam da bunu yapar (HTTP 302) ve bilinçli olarak <strong>yapılandırılmadı</strong>.</li>
+<li>Uzaktan çalışma tespiti <code>\b</code> yerine Unicode sözcük sınırı kullanır; <code>\b</code> yalnızca ASCII bilir — v1.227.3’te başlık filtresinin düştüğü tuzağın aynısı, burada yayından önce bir testle yakalandı.</li>
+<li>15 kanal yapılandırıldı ve canlı doğrulandı: <strong>299 gönderi, 15/15 kanal</strong>. 30 yeni test. Testler: <strong>2865 → 2895</strong>.</li>
+<li><strong>The README test counts jumped by hundreds, and no, this release did not add them.</strong> The localized READMEs carried unit-test totals frozen at 1856 / 1945 / 1955 / 549 / 419 / 284 / 2527 depending on the file — each stale since a different release, and several contradicting the badge at the top of the same page. They now all read <strong>2895</strong>, verified by running the suite rather than by copying a badge. Playwright (70 / 90 / 12 → <strong>101</strong>), e2e smoke (20 → <strong>21</strong>), route modules (12 / 32 → <strong>37</strong>), smoke flows (12 → <strong>22</strong>) and the test-file count (218 → <strong>329</strong>) were stale in the same way. The <code>Total</code> row also repeated the unit count, so it under-summed the three suites below it; it now reads the real sum (<strong>3040</strong>).</li>
+</ul>
+<h2 id="12275--2026-08-29">[1.227.5] — 2026-08-29</h2>
+<p><strong>Düzeltildi — bölgesel tarama sunucunun belleğini tüketiyordu ve bir Playwright takımı kendi sökümünde kararsız biçimde düşüyordu.</strong></p>
+<h3 id="düzeltildi-1">Düzeltildi</h3>
+<ul>
+<li><strong>Bölgesel tarama sunucuyu OOM ile öldürüyordu.</strong> <code>ru-scanner</code>, <strong>tüm sorguların tüm ham sonuçlarını</strong> biriktirip yinelenenleri ayıklamayı ve süzmeyi ancak en sonda yapıyordu. Sorgu listesi bilerek yakın eşanlamlılarla dolu (<code>Golang</code>, <code>Go разработчик</code>, <code>Golang разработчик</code>, <code>Senior Go</code>…), yani aynı ilan her sorguda bir kez dönüyor ve dizi benzersiz sayının katlarını tutuyordu — üstelik ilan nesnesinin büyük kısmını oluşturan ve süzgeçlerin neredeyse tümünü attığı açıklamalarla birlikte. Ölçüm: 21 sorgulu gerçek bir koşuda <strong>742 MB</strong> yığın. Sunucu Node yığınını <strong>490 MB</strong> ile sınırlıyor (V8 bunu makinenin 956 MB RAM’ine göre belirliyor), bu yüzden tarama servisi <code>FATAL ERROR: Reached heap limit</code> ile deviriyordu — <strong>bir günde dört kez</strong>. Artık ayıklama ve süzme her sorguda yapılıyor; aynı koşu <strong>177 MB</strong>’a indi, %76 azalma. Raporlanan sayılar değişmedi: benzersiz toplamı URL dizgilerinden oluşan bir <code>Set</code> taşıyor.</li>
+<li><strong><code>net::ERR_SOCKET_NOT_CONNECTED</code> CI’ı rastgele düşürüyordu.</strong> Üç Playwright takımı, konsol hatası olmadığını doğrulamadan önce süren istekleri durdurmak için <code>window.stop()</code> çağırır. Chromium bu tek kasıtlı eylemi soketin durumuna göre <strong>üç</strong> farklı adla bildirir: iptalde <code>ERR_ABORTED</code>, yoldayken <code>ERR_EMPTY_RESPONSE</code>, soket çoktan gitmişse <code>ERR_SOCKET_NOT_CONNECTED</code>. Ortak filtre yalnızca ilk ikisini biliyordu. <code>tr</code> yerel taramasında ortaya çıktı; aynı çağrıyı yapan <code>playwright-forms</code> ve <code>playwright-smoke</code> da tek şanssız koşum uzaktaydı.</li>
+</ul>
+<h3 id="notlar-1">Notlar</h3>
+<ul>
+<li><strong>Neden ancak şimdi bozuldu.</strong> Ürün müdürü aramaları eklenince liste 14’ten 21 sorguya çıktı. Eski uygulamanın belleği toplam sonuç sayısıyla ölçekleniyordu, dolayısıyla %50 daha fazla sorgu makinenin tavanını aştı.</li>
+<li><strong>Ayıklama değişikliği davranışı korur ve bu iddia değil, test edilmiştir.</strong> <code>tests/ru-scanner-dedup-order.test.mjs</code> zor yönü sabitler — süzgeçlerden <strong>geçemeyen</strong> sonraki bir yineleme, geçmiş olan öncekini dışarı atmalıdır — ve eski uygulamaya karşı 200 rastgele denklik denetimi koşar.</li>
+<li><strong>Konsol süzgeci dar kalıyor.</strong> Yalnızca iptal edilmiş istek ailesi zararsızdır; reddedilen bağlantı, DNS hatası, sıfırlama, her 5xx ve yakalanmamış JS istisnaları hâlâ savı düşürür.</li>
+<li>İki hipotez gönderilmek yerine sınandı ve elendi: Caddy zaman aşımı (yapılandırma temiz, SSE için <code>flush_interval -1</code> doğru) ve Node’un varsayılan 5 dakikalık <code>requestTimeout</code> değeri (küçültülmüş bir yeniden üretim, uzun bir akış yanıtını kesmediğini gösterdi). Asıl kanıt, günlükteki <code>Reached heap limit</code> idi. Testler: <strong>2860 → 2865</strong>.</li>
+</ul>
+<h2 id="12274--2026-08-29">[1.227.4] — 2026-08-29</h2>
+<p><strong>Düzeltildi — <code>word:</code> / <code>stem:</code> <code>content_filter</code> tarafından hâlâ yok sayılıyordu; v1.227.3 yalnızca başlık filtresini düzeltmişti.</strong></p>
+<h3 id="düzeltildi-2">Düzeltildi</h3>
+<ul>
+<li><strong><code>content_filter</code> önekleri dikkate almıyordu.</strong> v1.227.3, <code>title_filter</code>’a üst projenin <code>word:</code> / <code>stem:</code> öneklerini öğretti ama <code>content_filter</code>’ı kendi ham <code>lower.includes(k)</code> çağrısıyla bıraktı; dolayısıyla orada önekli bir girdi hâlâ birebir metin olan <code>"word:java"</code> ile eşleniyordu — aynı sessiz no-op, bir filtre ötede. <code>content_filter</code> ilanın AÇIKLAMASINI okur ve varsayılanı hep düz alt dize olmuştur: bu yüzden çıplak bir olumsuz <code>java</code>, yalnızca „JavaScript“ten söz eden her ilanı eler; önek ise tek bir girdiyi bu varsayılandan çıkarma yoludur. Üst projenin <code>compileContentKeyword</code> işlevi aktarıldı: aynı önek düzeneğini paylaşır ama kısa anahtar kelimeleri bilinçli olarak <strong>sabitlemez</strong> — başlık filtresi 2–3 harfli kısaltmaları sabitler çünkü „Coordinator“ içindeki „COO“ her zaman yanlıştır; oysa bir düzyazı paragrafındaki kısa dizi çoğu kez kasıtlıdır (<code>aws</code>, <code>gcp</code>, <code>sql</code>, <code>go</code>).</li>
+</ul>
+<h3 id="notlar-2">Notlar</h3>
+<ul>
+<li><strong>v1.227.3 PR’sinin yapay zekâ incelemesinde bulundu</strong>; inceleme, kodun kendi yorumunun iddia ettiğini karşılamadığını fark etti — yorumda „<code>title_filter</code> / <code>content_filter</code>“ yazıyordu ama yalnızca başlık yolu bağlıydı. Yorum artık açıkça ayırıyor: önekleri iki filtre de tanır, kısaltmaları yalnızca başlık filtresi sabitler.</li>
+<li><strong>Yine o incelemeden doğrulandı ve değişmedi:</strong> 2–3 harfli kısaltma kuralını <code>\b</code> yerine Unicode sınırına taşımak ASCII’de birebir aynı davranır ve yalnızca olması gereken yerde daha katıdır — <code>COO_lead</code> ve <code>coo1</code> korunmaya devam eder (alt çizgi ve rakam her ikisinde de sözcük karakteridir), <code>Coordinator</code> korunur, „Директор COO“ ve „VP «Продукт»“ doğru biçimde elenir. 14 sınır durumu denetlendi.</li>
+<li>Öneksiz <code>content_filter</code> girdileri önceki eşleşmesini bayt bayt korur, boş veya eksik bir açıklama yine geçer ve içi boş bir <code>word:</code> / <code>stem:</code> her şeyle değil hiçbir şeyle eşleşir. <code>tests/content-filter.test.mjs</code> içinde 6 yeni durum. Testler: <strong>2852 → 2858</strong>.</li>
+</ul>
+<h2 id="12273--2026-08-29">[1.227.3] — 2026-08-29</h2>
+<p><strong>Düzeltildi — başlık filtresindeki <code>word:</code> / <code>stem:</code> önekleri sessizce yok sayılıyor, o filtre satırlarını etkisiz bırakıyordu.</strong></p>
+<h3 id="düzeltildi-3">Düzeltildi</h3>
+<ul>
+<li><strong>web-ui, üst projenin <code>word:</code> / <code>stem:</code> öneklerini uygulamıyordu.</strong> <code>title_filter</code> (ve <code>content_filter</code>) varsayılan olarak büyük/küçük harf duyarsız <strong>alt dize</strong> eşleşmesi yapar; bu yüzden çıplak bir olumsuz <code>intern</code> girdisi „International Product Manager“ ve „Internal Tools Engineer“ başlıklarını da eler. Bu varsayılanı tersine çevirmek yapılandırılmış her kurulumu bozacağından, üst proje kesinliği girdi başına isteğe bağlı yaptı: <code>word:intern</code> yalnızca tam sözcüğü, <code>stem:agent</code> ise bir sözcüğün başını eşler ve devam edebilir („Agentforce“ ile „Reagents“ı ayırır). web-ui’de ikisi de yoktu; girdiyi <strong>birebir metin</strong> olan <code>"word:intern"</code> şeklinde eşliyordu — böyle bir dizi hiçbir ilan başlığında geçmez. Satır sessiz bir no-op’a dönüştü: aynı <code>portals.yml</code> CLI’da doğru süzerken burada hiç süzmüyordu, dolayısıyla dışlanan her staj ilanı yine <code>#/scan</code> tablosuna ulaşıyordu. Üst projenin <code>title-keywords.mjs</code> dosyasından aktarıldı; yalnızca ASCII bilen ve aksanlı ya da Kiril başlıklarda sözcük ortasında eşleşen <code>\b</code> yerine Unicode farkında sözcük sınırı (<code>\p{L}\p{M}\p{N}_</code>) dahil.</li>
+</ul>
+<h3 id="notlar-3">Notlar</h3>
+<ul>
+<li><strong>Gerçek bir <code>portals.yml</code> incelenirken bulundu</strong>; oraya <code>word:intern</code> <strong>tam da</strong> çıplak <code>intern</code> girdisi „International Product Manager“ı elemesin diye yeni eklenmişti. Önek CLI’da çalışıyordu; web-ui sessizce tüm staj ilanlarını tutuyordu. Artık davranış aynı.</li>
+<li><strong>Varsayılanlar değişmedi.</strong> Öneksiz bir anahtar kelime önceki eşleşmesini korur: öbekler ve harf dışı karakter içeren her şey (<code>.NET</code>, <code>SAP </code>, <code>L&amp;D</code>) alt dize, 2–3 harfli kısaltmalar sözcük sınırına bağlı. İçi boş <code>word:</code> / <code>stem:</code> yazım hatası sayılır ve <strong>hiçbir şeyle</strong> eşleşmez — olumsuz olarak boş bir desen her başlıkla eşleşir ve tek bir başıboş iki nokta yüzünden tüm taramayı geçersiz kılardı.</li>
+<li>2–3 harfli kısaltma kuralı da aynı Unicode sınırını kullanıyor: önceden <code>\b</code> kullanıyordu, bu yüzden ASCII dışı başlıklarda <code>coo</code> ile <code>word:coo</code> ayrışıyordu — tek kuralın iki yazımı.</li>
+<li><code>tests/title-filter.test.mjs</code> içinde 6 yeni durum. Testler: <strong>2846 → 2852</strong>.</li>
+</ul>
+<h2 id="12272--2026-08-29">[1.227.2] — 2026-08-29</h2>
+<p><strong>Düzeltildi — dar telefonlarda <code>#/config</code> yana kayıyordu.</strong></p>
+<h3 id="düzeltildi-4">Düzeltildi</h3>
+<ul>
+<li><strong>MOBILE-1: <code>#/config</code> ≤ 352 px görünüm alanlarında yatay taşıyordu.</strong> Her select alanı <strong>satır içi</strong> bir <code>min-width: 300px</code> taşıyordu. Satır içi stil stil sayfasını yener, dolayısıyla denetim kabıyla birlikte küçülemiyordu: 320 px görünüm alanında select’in sağ kenarı 353 px’e düşüyor, sayfada yatay kaydırma oluşuyor ve denetimler sağ kenarın dışına itiliyordu. 18 sağlayıcı/model select’inin tamamı etkileniyordu (<code>cfg-llm-provider</code> ve tüm <code>cfg-*-model</code>). Artık <code>min-width: min(300px, 100%)</code> + <code>max-width: 100%</code>; rahat 300 px yalnızca yer varsa uygulanıyor. Eşikteki ve altındaki cihazlar: iPhone SE (1. nesil, 320 px), eski Android’ler, Galaxy Fold dış ekranı.</li>
+</ul>
+<h3 id="notlar-4">Notlar</h3>
+<ul>
+<li><strong>Önceki tüm mobil geçişlerin bunu neden kaçırdığı.</strong> 360 px ve 375 px taşmayı gizlemeye tam yetecek paya sahip ve Playwright takımları 1280 px genişliğinde bir pencerede koşuyor. CI’da 375 px’ten dar bir görünüm alanı hiç ölçülmemişti. Yeni <code>tests/playwright-narrow-viewport.mjs</code> form taşıyan rotaları <strong>320 px</strong>’te tarıyor ve herhangi bir yatay taşmada başarısız oluyor; mesajda en geniş öğeyi adlandırıyor. İkinci durum, hiçbir <code>#/config</code> select’inin görünüm alanını aşmadığını sabitliyor. Önce hatayı yeniden ürettiği doğrulandı (<code>scrollWidth 353 &gt; clientWidth 320</code>, sağ kenarı 353 olan 18 select). Playwright: <strong>99 → 101</strong>.</li>
+<li><strong>Bilinen ve bilinçli olarak henüz kapı altında değil: 280 px</strong> (Galaxy Fold dış ekranı) hâlâ ~5 px taşıyor, ama nedeni farklı — yapılandırma kartının <code>&lt;details&gt;</code> bloklarındaki uzun içerik ve 280 px görünüm alanına karşı 256 px’lik kenar çubuğu; bu sürümün düzelttiği satır içi <code>min-width</code> değil. Yaygın hiçbir telefonun bildirmediği bir genişliğe göre yeniden akıtmak ayrı bir iş; takımın <code>WIDTHS</code> listesi buna hazır.</li>
+<li>v1.227.1 QA istemi de düzeltildi: takip rotasını <code>#/modes/followup</code> olarak adlandırıyordu. Mode sayfaları çıplak slug ile kaydolur (<code>Router.register(cfg.slug)</code>), dolayısıyla rota <code>#/followup</code>’tır ve <code>#/modes/followup</code> doğru şekilde 404 verir. Yalnızca belge.</li>
+<li>Birim takımı <strong>2846</strong>’da değişmedi (yeni kapsam tarayıcı düzeyinde).</li>
+</ul>
+<h2 id="12271--2026-08-29">[1.227.1] — 2026-08-29</h2>
+<p><strong>Düzeltildi — yardımdaki kaynak dökümü kendisiyle tutmuyordu ve GitHub afişi uygulamada ham işaretleme olarak basılıyordu.</strong></p>
+<h3 id="düzeltildi-5">Düzeltildi</h3>
+<ul>
+<li><strong>§17 toplamı ve dökümü birbirini tutmuyordu.</strong> Tüm yardım paketleri „<code>server/lib/sources/</code> kaydı <strong>85</strong> adaptör içerir — <strong>78 İngilizce + 5 Rusça</strong>“ diyordu. 78 + 5 = 83, 85 değil; ja/ko’da sapma 77’ye (= 82) kadar gitmişti. Her yeni kaynak toplamı yükseltip terimi olduğu gibi bıraktığı için iki sayı birkaç sürümdür ayrışıyordu. Döküm artık 17 dilin tamamında <strong>80 EN + 5 RU</strong>. Bu görsellikten fazlası: <code>docs/help/&lt;lang&gt;.md</code>, „Ask the docs“un dayandığı TEK derlem; dolayısıyla kaç kaynak desteklendiğini soran kullanıcı tek bir cümleden birbiriyle çelişen iki sayı alıyordu.</li>
+<li><strong>Aynı cümle eskimiş bir sürüm çıpası tutuyordu.</strong> „<strong>v1.213.0</strong> itibarıyla kayıt …“ 16 dilde hayatta kalırken sayaç iki kez değişti (v1.219.0’da 83, v1.226.0’da 85). Çıpa v1.210.1’de elle bir kez onarılmış ve yeniden kaymıştı. Sürümsüz bir ifade lehine kaldırıldı — sayacın kendisi canlı kayda karşı doğrulanıyor ve eskiyemez.</li>
+<li><strong>Sağlayıcı afişi <code>#/help</code> başında kaçışlanmış işaretleme olarak basılıyordu.</strong> v1.225.0/v1.225.1, onun „<code>UI.md()</code> tarafından uygulamada kaldırıldığını (görsel desteği yok)“ kaydetmişti. Bu iki farklı şeyi karıştırıyor: <code>UI.md()</code> önce kaçışlar — herhangi bir markdown dönüşümünden önce kaynağın her baytını kaçışlar; bu doğru XSS sınırıdır ama kaldırmanın tam tersidir. Kimse afişi kaldırmıyordu çünkü kimse denemiyordu ve 17 dilin tamamı <code>#/help</code>i 268 karakterlik düz <code>&lt;p align="center"&gt;&lt;img src="https://…</code> ile açıyordu. Yeni ortak giriş (<code>server/lib/help-markdown.mjs::stripGithubOnlyBlocks</code>) okuma sırasında tek başına duran HTML görsel bloklarını atıyor — hem <code>GET /api/help/:lang</code> hem de docs-assistant derlemi için. Dosyalarda afiş kalıyor, dolayısıyla GitHub vitrini yine görünüyor.</li>
+<li><strong>Kadans panosundaki „#“ sütunu v1.117.0’dan beri boştu.</strong> <code>entry.appNum</code> okuyordu; oysa <code>followup-cadence.mjs</code> <code>num</code> yayıyor — <code>appNum</code> yükte hiç var olmadı. Artık ikisi de okunuyor. v1.227.0’daki „Next up“ satırı aynı hatayı devralmıştı, birlikte düzeltildi.</li>
+</ul>
+<h3 id="notlar-5">Notlar</h3>
+<ul>
+<li><strong>Dördü de kendilerini kollayan bir şey olmadığı için gözden kaçtı.</strong> Yardım kapıları (<code>canonical-docs-coverage</code>, <code>help-ui</code>, <code>help-ru-config-section</code>) BAŞLIK sayar — 32 H2 / 121 H3 — ve hiçbir test bir paragrafın içindeki sayıyı okumamış, yardım girişinin gerçekte ne sunduğuna bakmamıştı. İki yeni takım bunu kapatıyor: <code>tests/help-source-counts.test.mjs</code> (belirtilen toplam <code>SOURCES.length</code>e eşit; terimler canlı EN/RU bölünmesine eşit ve toplamı veriyor; paragraf sürüm sabitlemiyor) ve <code>tests/help-banner-strip.test.mjs</code> (afiş GitHub için diskte kalır, süzmeden asla sağ çıkmaz, her paketin ilk render satırı başlığıdır, süzme dar kalır ve iki tüketici de oradan geçer). İkisinin de commit öncesi tam bu hatalara karşı kırmızı düştüğü doğrulandı. Test paketi: <strong>2837 → 2846</strong>.</li>
+<li>Kayıt, tarayıcı veya rota sözleşmelerinde değişiklik yok; kaynaklar <strong>85</strong> (80 EN + 5 RU), <code>ALL_ADAPTERS</code> <strong>80</strong> olarak kalıyor.</li>
+</ul>
+<h2 id="12270--2026-08-28">[1.227.0] — 2026-08-28</h2>
+<p><strong>Eklendi — SEEK Hong Kong (JobsDB), takipler için yalnızca-zamanı-gelenler süzgeci ve gizli işverenlerin kendilerini sunan ajansı göstermesi.</strong></p>
+<h3 id="eklendi-1">Eklendi</h3>
+<ul>
+<li><strong>Mevcut Jobstreet/SEEK kaynağı üzerinden JobsDB Hong Kong.</strong> Hong Kong JobsDB markasıyla işliyor ama aynı v5 uç noktasının arkasındaki aynı SEEK platformunda duruyor; bu yüzden ayrı bir kaynağa gerek yok — host beyaz listesine <code>hk.jobsdb.com</code> ve <code>siteKey: HK-Main</code> yeterli. Kayıt defteri değişmiyor: <strong>85 kaynak</strong> (80 EN + 5 RU) ve <code>ALL_ADAPTERS</code> <strong>80</strong> — bu, mevcut bir adaptör üzerindeki yeni bir PAZAR, yeni bir adaptör değil.</li>
+<li><strong>Kadans panosunda yalnızca-zamanı-gelenler süzgeci</strong> (<code>#/modes/followup</code>). Yeni bir onay kutusu panoyu <em>şu anda</em> aksiyon alınabilir olanlarla sınırlıyor. Zamanın gelip gelmediği, üst projenin <code>followup-cadence.mjs</code> dosyasının zaten hesapladığı <code>urgency</code> alanından okunuyor (<code>urgent</code> / <code>overdue</code>) — asla izleyicinin <code>status</code> alanından değil; o alan <code>applied</code>/<code>responded</code>/<code>interview</code> değerlerini taşır ve hiçbir şeyle eşleşmezdi. Zamanı gelen bir şey yoksa pano, boş bir ekran göstermek yerine en yakın planlanmış takibi bildiriyor. Mantık, üst projedeki <code>followup-view.mjs</code> dosyasının aynası olan saf <code>public/js/lib/followup-view.js</code> modülünde yaşıyor.</li>
+<li><strong>Gizli işverenler, kendilerini sunan ajansa atfediliyor.</strong> İşvereni saklanan bir ilan izleyicide <code>?</code> olarak kaydedilir ve işe alım uzmanı <code>Via</code> sütununa yazılır. <code>#/tracker</code> çıplak bir <code>?</code> gösteriyordu; bu yüzden birden çok gizli satır birbirinden ayırt edilemiyor, logo çözücü de eşleştirecek bir şey bulamıyordu. Böyle bir satır artık <strong>“Gizli · &lt;ajans&gt; aracılığıyla”</strong> biçiminde okunuyor, logosunu ajans adından çözüyor ve arama kutusunda o adla bulunabiliyor. Yalnızca sunum — kanonik <code>company</code> alanının üzerine asla işe alım uzmanı yazılmıyor. Üst projedeki <code>company-presentation.mjs</code> dosyasının aynası olan yeni saf <code>public/js/lib/company-presentation.js</code> modülü.</li>
+</ul>
+<h3 id="düzeltildi-6">Düzeltildi</h3>
+<ul>
+<li><strong>Jobstreet/SEEK kullanımdan kaldırılmış bir uç noktayı çağırıyordu.</strong> Kaynak hâlâ SEEK’in emekliye ayırdığı chalice-search v4’e (<code>/api/chalice-search/v4/search</code>) işaret ediyordu; üst proje <code>/api/jobsearch/v5/search</code> adresine geçmiş, web-ui ise hiç takip etmemişti. Artık her Jobstreet/SEEK girdisi v5’i sorguluyor. v5 öğe biçimi doğal olarak okunuyor (iş URL’si <code>id</code> üzerinden kuruluyor, <code>locations[0].label</code>, <code>advertiser.description</code>, <code>salaryLabel</code>), v4’e özgü <code>solrFields</code> izdüşüm parametresi kalktı ve <code>portals.yml</code> dosyasında hâlâ ölü v4 yolunu sabitleyen bir girdi, pazar ana makine adını korurken yolu v5 üzerinde yeniden kuruluyor — kullanıcının düzenleme yapmasına gerek yok.</li>
+</ul>
+<h3 id="notlar-6">Notlar</h3>
+<ul>
+<li>career-ops 1.30.0 eşitliği (üst projenin HEAD’i <code>8d64f65</code> → <code>6cc46a4</code>; <code>VERSION</code> dosyası hâlâ 1.30.0 diyor — release-please <code>main</code>’in gerisinde). Aktarılmayanlar ve gerekçeleri: <strong>iCIMS JSON-LD konum doldurma</strong> — web-ui’nin iCIMS kaynağında hiç <code>enrichDate()</code> kancası yok (yalnızca liste sayfaları), dolayısıyla düzeltilecek bir kod yolu da yok; <strong>ölümcül olmayan CLI stderr (#1974)</strong> — web-ui’nin çalıştırıcısı başarısızlığa yalnızca çıkış koduna bakarak karar verir ve o buluşsal yönteme hiç sahip olmadı; <strong>Turbopack yol izleme</strong> — web-ui’de paketleyici yok; <strong><code>cv-sync-check</code> düzeltmeleri</strong> — salt okunur ve fail-soft biçimde aktarılıyor; <strong><code>scan.mjs</code> içinde Playwright sıralaması, Block H yanıtları, updater/doctor/<code>update-system</code> korumaları, özyinelemeli sözdizimi denetimi, Go panosu ve <code>jd-skill-gap</code>/<code>verify-cv-facts</code> öz-testlerine yapılan eklemeler</strong> — web-ui’nin çağırmadığı yalnızca-CLI yüzeyleri veya davranış değiştirmeyen öz-testler. Test paketi: <strong>2818 → 2837</strong>.</li>
+</ul>
+<h2 id="12260--2026-08-27">[1.226.0] — 2026-08-27</h2>
+<p><strong>Eklendi — iki Vietnam iş kaynağı: ITviec ve CareerViet.</strong></p>
+<h3 id="eklendi-2">Eklendi</h3>
+<ul>
+<li><strong>ITviec + CareerViet (Vietnam).</strong> Host-sabitlemeli iki Vietnam panosu <code>provider: itviec</code> / <code>provider: careerviet</code> girdileriyle tarayıcıya katılır: <strong>ITviec</strong> (itviec.com, teknoloji) ve <strong>CareerViet</strong> (careerviet.vn, geniş kapsam). İkisi de token gerektirmeyen HTML kazıyıcılardır; SSRF host-pin, yalnızca-HTTPS, şirket bazında fail-soft ve sayfa üst sınırları içerir. Kayıt artık <strong>85 kaynak</strong> (80 EN + 5 RU), <code>ALL_ADAPTERS</code> <strong>80</strong> taşır — ikisi de <code>#/scan</code> Kaynak filtresinde görünür.</li>
+</ul>
+<h3 id="notlar-7">Notlar</h3>
+<ul>
+<li>career-ops 1.30.0 paritesi (parentVersion 1.29.0 → 1.30.0). Taşınmadı (yalnızca CLI/topluluk veya zaten kapsanmış): Hired Wall, <code>/calibrate</code>, clean-markers, şablon paketleri, doctor, pdf/LaTeX ve web-ui’nin çağırmadığı eval/tracker/scan CLI’leri; <code>_html-to-text</code> düzeltmesi ve <code>roleFuzzyMatch</code> zaten vardı; <code>title-filter stem:</code> öneki ertelendi. Test paketi: <strong>2818</strong>.</li>
+</ul>
+<h2 id="12251--2026-08-27">[1.225.1] — 2026-08-27</h2>
+<p><strong>Düzeltildi — sağlayıcı logo afişi artık README ve yardımda görünüyor.</strong></p>
+<h3 id="düzeltildi-7">Düzeltildi</h3>
+<ul>
+<li>v1.225.0 afişi GitHub’da görünmüyordu: bağımsız <code>images/providers.svg</code> dosyasında GitHub’ın reddettiği geçersiz bir <code>font-family</code> (iç içe çift tırnak) vardı, <code>&lt;img&gt;</code> depo-göreli bir <code>src</code> kullanıyordu (ham HTML <code>&lt;img&gt;</code> GitHub’da göreli yolları çözmez) ve <code>&lt;p&gt;</code> bloğunda sondaki boş satır yoktu. Artık mutlak bir URL üzerinden işlenmiş bir <code>images/providers.png</code> gösteriyor, boş satırlarla ayrılmış olarak; SVG de geçerli XML’e düzeltildi.</li>
+</ul>
+<h3 id="notlar-8">Notlar</h3>
+<ul>
+<li>Yalnızca dokümanlar; kod veya test değişikliği yok. cvstart.org vitrini ve uygulamanın kutucukları zaten doğruydu (satır içi SVG, bu dosya değil).  <strong>2784</strong></li>
+</ul>
+<h2 id="12250--2026-08-27">[1.225.0] — 2026-08-27</h2>
+<p><strong>Eklendi — README ve yardım kılavuzunda bir sağlayıcı logo afişi.</strong></p>
+<h3 id="eklendi-3">Eklendi</h3>
+<ul>
+<li><strong>Sağlayıcı logo afişi.</strong> Tek ve kendi kendine yeten bir <code>images/providers.svg</code> — <strong>18 LLM sağlayıcısı</strong>, simge yayımlayan 11’i için <strong>gerçek marka logosu</strong> (<a href="https://simpleicons.org">simple-icons</a>, CC0) ve kalan 7’si için marka renkli monogram ile — artık README’nin (×17) ve uygulama içi yardım kılavuzunun başında. (Uygulama gerçek logo kutucuklarını kendisi çizer; afiş GitHub’da işlenir ve uygulamada XSS-güvenli işleyici tarafından kaldırılır.)</li>
+</ul>
+<h3 id="notlar-9">Notlar</h3>
+<ul>
+<li>Yalnızca dokümanlar — kod veya test değişikliği yok; SVG satır içidir (uzak kaynak yok). Tarama kaynakları değişmedi: <strong>83</strong>. Test paketi: <strong>2784</strong>.</li>
+</ul>
+<h2 id="12240--2026-08-26">[1.224.0] — 2026-08-26</h2>
+<p><strong>Değiştirildi — LLM sağlayıcı kutucukları artık gerçek marka logolarını gösteriyor.</strong></p>
+<h3 id="değiştirildi">Değiştirildi</h3>
+<ul>
+<li><strong>Gerçek sağlayıcı logoları.</strong> Sağlayıcı kutucukları — Ayarlardaki API anahtarı alanları, Kullanım satırları, pano çipi, Ayarların “Etkin” özeti, ⚡ değerlendirme sonucu ve karşılama afişi — artık açık kaynak simge yayımlayan 11 sağlayıcı için <strong>gerçek marka logosunu</strong> işliyor (Anthropic · Gemini · OpenAI · Qwen · OpenRouter · GitHub · DeepSeek · Kimi · MiniMax · Mistral · Ollama; <a href="https://simpleicons.org">simple-icons</a>’ten tek yollu SVG’ler, CC0). Yayımlanmış simgesi olmayan 7’si (Hermes · GLM/Z.ai · Grok · Together · Fireworks · BytePlus Ark · Volcengine Ark) marka renkli monogramı korur. Hâlâ <strong>yapısı gereği CSP-güvenli</strong>: logo yolu gömülü statik bir sabit — uzak kaynak yok, <code>innerHTML</code> yok.</li>
+</ul>
+<h3 id="notlar-10">Notlar</h3>
+<ul>
+<li>Rota veya davranış değişikliği yok; aynı <code>ProviderLogo.el(slug)</code> API’si. <code>provider-logo.js</code> büyüdü (gömülü logo yolları). Tarama kaynakları değişmedi: <strong>83</strong>. Test paketi: <strong>2784</strong>.</li>
+</ul>
+<h2 id="12230--2026-08-26">[1.223.0] — 2026-08-26</h2>
+<p><strong>Düzeltildi — başarılı bir ⚡ canlı değerlendirme hata olarak boyanıyordu; ayrıca OpenWorker coworker’ını doğrudan GitHub URL’sinden veya .zip’ten kurun.</strong></p>
+<h3 id="düzeltildi-8">Düzeltildi</h3>
+<ul>
+<li><strong>⚡ değerlendirme sonuç rozetinin tonu.</strong> Başarılı bir canlı değerlendirme artık başarısızlık gibi boyanmıyor. Süreç içi sağlayıcılar (OpenRouter, DeepSeek, …) alt süreç çıkış <code>code</code>’u döndürmez, bu yüzden katı <code>code === 0</code> yanlıştı ve her başarı <strong>kırmızı</strong> görünüyordu (“exit 0” yazarken). Ton artık sonucu izliyor — yalnızca sıfırdan farklı kodla çıkan bir alt süreç kırmızı boyar; kodsuz bir canlı sonuç <code>badge-ok</code>’tur ve “· exit N” son eki yalnızca gerçek bir çıkış kodu varken görünür.</li>
+</ul>
+<h3 id="değiştirildi-1">Değiştirildi</h3>
+<ul>
+<li><strong><a href="https://github.com/Fighter90/career-ops-coworker">OpenWorker coworker</a>’ını GitHub URL / .zip’ten kurun.</strong> Coworker’ın dokümantasyonu artık tek komutluk kurucuyu (<code>curl … | bash</code>, idempotent — mevcut career-ops / web-ui’yi yeniden kullanır) ve OpenWorker’daki üç kurulum yolunu (GitHub URL · <code>.zip</code> · tek dosya içe aktarma) <code>docs/integrations/openworker.md</code>, uygulama içi yardım §32 (×17) ve README’de açıklar.</li>
+</ul>
+<h3 id="notlar-11">Notlar</h3>
+<ul>
+<li>Uzun süredir açık olan bir kapsam boşluğu kapatıldı: Recruitee kaynağının artık v1.214.2 tırnaklı-açı düzeltmesi için uçtan uca bir testi var (bir etiket özniteliğindeki <code>&gt;</code> açıklamaya sızmamalı). Tarama kaynakları değişmedi: <strong>83</strong>. Test paketi: <strong>2783</strong>.</li>
+</ul>
+<h2 id="12220--2026-08-26">[1.222.0] — 2026-08-26</h2>
+<p><strong>Değiştirildi — genişletilmiş sağlayıcıların (DeepSeek … Volcengine Ark) alan ipuçları artık 17 dilin tamamında yerelleştirildi.</strong></p>
+<h3 id="değiştirildi-2">Değiştirildi</h3>
+<ul>
+<li><strong>Sağlayıcı alan ipuçları yerelleştirildi.</strong> v1.216.0–v1.217.0’te eklenen 11 OpenAI uyumlu sağlayıcının (DeepSeek · GLM/Z.ai · Kimi · MiniMax · Mistral · Grok · Together · Fireworks · Ollama · BytePlus Ark · Volcengine Ark) her <code>config.&lt;slug&gt;Hint</code> değeri — <strong>Ayarlar → API anahtarları</strong> altındaki API anahtarı, model ve temel URL ipuçları — artık İngilizceye geri düşmek yerine 17 dilin tamamına çevrildi. Kayıt URL’leri, model id’leri ve ⚡ canlı değerlendirme işareti aynen korunur.</li>
+</ul>
+<h3 id="notlar-12">Notlar</h3>
+<ul>
+<li>Davranış değişikliği yok — <code>field-specs.js</code> içindeki İngilizce <code>hintFallback</code> eksik bir anahtarı hâlâ korur ve yeni bir sözleşme testi, alan tanımlayıcılarının her <code>hintKey</code> değerinin 17 dilde çözümlendiğini doğrular. Tarama kaynakları değişmedi: <strong>83</strong>. Test paketi: <strong>2779</strong>.</li>
+</ul>
+<h2 id="12210--2026-08-26">[1.221.0] — 2026-08-26</h2>
+<p><strong>Güvenlik — tarayıcı fetch yolunda DNS-rebinding’e karşı derinlemesine savunma.</strong></p>
+<h3 id="güvenlik">Güvenlik</h3>
+<ul>
+<li>Tarayıcının HTTP çekirdeği (<code>server/lib/http-json.mjs</code> içindeki <code>fetchJson</code>/<code>fetchText</code>) artık her kaynağın ana bilgisayarını gerçek ağ yolunda çözüyor ve <strong>özel, loopback, link-local, CGNAT veya bulut meta veri adresine çözülürse bağlanmayı reddediyor</strong> — bir DNS-rebinding vektörünü kapatıyor. Tarayıcı ana bilgisayarları zaten genel alan adlarına sabitlenmiş, dolayısıyla bu derinlemesine savunmadır; kullanıcı URL yolunda zaten daha güçlü bağlantı sabitleme (<code>safe-fetch.mjs</code>) vardı. Koruma <strong>yalnızca</strong> gerçek <code>fetch</code> taşımasında çalışır — enjekte edilen test <code>fetchImpl</code>’i asla çözülmez.</li>
+</ul>
+<h3 id="notlar-13">Notlar</h3>
+<ul>
+<li>Sağlıklı bir taramada davranış değişmez. Tarama kaynakları değişmedi: <strong>83</strong>. Testler: <strong>2775</strong>.</li>
+</ul>
+<h2 id="12200--2026-08-26">[1.220.0] — 2026-08-26</h2>
+<p><strong>Eklendi — tek girişten birden çok Get on Board kategorisi tarayın.</strong></p>
+<h3 id="eklendi-4">Eklendi</h3>
+<ul>
+<li>Bir <code>getonbrd</code> girişi artık yalnızca <code>programming</code> akışı yerine <code>categories: [programming, operations-management, machine-learning-ai]</code> (ya da tek bir <code>category:</code>) ayarlayabilir; ilanlar kategoriler arasında URL’ye göre yinelenenlerden arındırılır, en fazla 12. Mevcut girişler aynı kalır (varsayılan hâlâ <code>programming</code>).</li>
+</ul>
+<h3 id="notlar-14">Notlar</h3>
+<ul>
+<li>Yalnızca sunucu; SSRF ana bilgisayar sabitlemesi (<a href="http://www.getonbrd.com">www.getonbrd.com</a>) ve <code>redirect:'error'</code> değişmez, geçersiz bir kategori slug’ı herhangi bir istekten önce reddedilir. Tarama kaynakları değişmedi: <strong>83</strong>. Testler: <strong>2771</strong>.</li>
+</ul>
+<h2 id="12190--2026-08-26">[1.219.0] — 2026-08-26</h2>
+<p><strong>Eklendi — Torre tarayıcıya katıldı ve artık her sağlayıcı etiketi doğru.</strong></p>
+<h3 id="eklendi-5">Eklendi</h3>
+<ul>
+<li><strong>Torre</strong> (<code>provider: torre</code>) — torre.ai’nin pan-Latin Amerika yetenek pazarı; Greenhouse/Lever/Ashby’ye ulaşmayan uzaktan roller taşıyan, kimlik doğrulaması gerektirmeyen açık bir arama; giriş başına tek sınırlı istek. Kayıt artık <strong>83</strong> kaynak içeriyor (78 İngilizce + 5 Rusça). Ayrıca karşılama afişinde aktif sağlayıcının monogramı.</li>
+</ul>
+<h3 id="düzeltildi-9">Düzeltildi</h3>
+<ul>
+<li>a16z Speedrun taraması, dönen bir panoda erken duruyordu (tarama ortasındaki kısa bir sayfa sonuncusu sanılıp ~300’de 149’a kırpılıyordu); artık akışın kendi <code>total_pages</code> değerine güveniyor. Karşılama afişi ise sağlayıcıyı 4 girişli bir haritadan çözüyordu (kalan 14 için ham slug gösteriyordu) — şimdi 18’in etiket+monogramını kullanıyor; Ayarlar’daki sağlayıcı notu 7’den 18’e çıkıyor.</li>
+</ul>
+<h3 id="notlar-15">Notlar</h3>
+<ul>
+<li>Get on Board’un giriş başına çoklu kategori seçeneği burada henüz bağlı değil (kaynak düzeyinde bir refactor gerekiyor). Testler: <strong>2768</strong>.</li>
+</ul>
+<h2 id="12180--2026-08-26">[1.218.0] — 2026-08-26</h2>
+<p><strong>Eklendi — sağlayıcının gösterildiği her yerde sağlayıcı rozetleri (ve doğru adlar).</strong></p>
+<h3 id="eklendi-6">Eklendi</h3>
+<ul>
+<li>Pano çipinde, Ayarlar’daki “Etkin” özetinde ve ⚡ değerlendirme sonucu başlığında sağlayıcı monogramları.</li>
+</ul>
+<h3 id="düzeltildi-10">Düzeltildi</h3>
+<ul>
+<li>Eski etiketler: üç ekran adı 5 girişli bir haritadan çözüyordu (değerlendirme sonucu Anthropic olmayan her sağlayıcıyı “Gemini” olarak yanlış etiketliyordu); artık paylaşılan <code>ProviderStatus.label</code> (18) kullanıyor. Anahtar sayısı “/ 7” gösteriyordu → 18. <code>LLM_PROVIDER</code> ipucunun slug listesi 17 dilin tümünde <code>ark</code> / <code>arkcn</code> kazandı.</li>
+</ul>
+<h3 id="notlar-16">Notlar</h3>
+<ul>
+<li>Yalnızca istemci, CSP güvenli. Sunucu değişikliği yok. Tarama kaynakları: <strong>82</strong>. Testler: <strong>2758</strong>.</li>
+</ul>
+<h2 id="12171--2026-08-26">[1.217.1] — 2026-08-26</h2>
+<p><strong>Test sağlamlaştırma — tüm sağlayıcı listesi için uç nokta kapsamı.</strong></p>
+<h3 id="eklendi-7">Eklendi</h3>
+<ul>
+<li><strong>Kimi, MiniMax, Mistral ve Fireworks</strong> için uç noktayı, varsayılan modeli ve Bearer kimlik doğrulamasını doğrulayan parametreli bir <code>run&lt;Provider&gt;</code> testi.</li>
+</ul>
+<h2 id="12170--2026-08-26">[1.217.0] — 2026-08-26</h2>
+<p><strong>Eklendi — Ark, LLM listesine katılıyor (18 sağlayıcı).</strong> ByteDance’in Doubao modelleri BytePlus Ark ve Volcengine Ark artık ⚡ canlı sağlayıcılar — aynı OpenAI uyumlu çekirdek ve bölgeye göre temel URL ile.</p>
+<h3 id="eklendi-8">Eklendi</h3>
+<ul>
+<li><strong>BytePlus Ark</strong> (<code>ARK_API_KEY</code>, uluslararası) ve <strong>Volcengine Ark</strong> (<code>ARK_CN_API_KEY</code>, Çin) — <code>runOpenAICompatible()</code> üzerinden OpenAI uyumlu Chat Completions. <code>ARK_MODEL</code> / <code>ARK_CN_MODEL</code> (bir Doubao model adı ya da <code>ep-…</code> uç nokta id’niz) ayarlayın; <code>ARK_BASE_URL</code> / <code>ARK_CN_BASE_URL</code> bölgeyi değiştirir. İkisi de <code>auto</code> sırasına (en sona) katılır; Ayarlar ve Kullanım’da monogramlarıyla görünür. Web arayüzü artık <strong>18 sağlayıcıyı</strong> canlı kapsıyor.</li>
+</ul>
+<h3 id="notlar-17">Notlar</h3>
+<ul>
+<li>Geri kalanla aynı güvenilir yapılandırma + http(s) şema denetimi yolu (asla iş ilanı URL’si için SSRF doğrulayıcısı değil). Tarama kaynakları değişmedi: <strong>82</strong>. Testler: <strong>2755</strong>.</li>
+</ul>
+<h2 id="12160--2026-08-26">[1.216.0] — 2026-08-26</h2>
+<p><strong>Eklendi — dokuz LLM sağlayıcısı daha, her birinin kendi marka karosu.</strong> ⚡ Canlı değerlendirmelerin artık DeepSeek, GLM (Z.ai), Kimi (Moonshot), MiniMax, Mistral, Grok (xAI), Together, Fireworks veya tamamen yerel Ollama üzerinden çalışabilir — bir anahtar kadar uzakta, her biri Ayarlar’daki alanının yanında bir monogramla işaretli.</p>
+<h3 id="eklendi-9">Eklendi</h3>
+<ul>
+<li><strong>Dokuz OpenAI uyumlu sağlayıcı.</strong> DeepSeek, GLM (Z.ai), Kimi (Moonshot), MiniMax, Mistral, Grok (xAI), Together AI, Fireworks AI ve <strong>Ollama</strong> (tamamen yerel, anahtarsız). <strong>Ayarlar</strong>’da bir anahtar — Ollama için <code>OLLAMA_BASE_URL</code> — girin; Hermes’ten sonra <code>auto</code> sırasına katılır; herhangi birini <code>LLM_PROVIDER</code> ile sabitleyin. Together, Thinking Machines’in <strong>Inkling</strong> modelini de (<code>thinkingmachines/Inkling</code>) barındırır. Web arayüzü artık <strong>16 sağlayıcıyı</strong> canlı kapsıyor.</li>
+<li><strong>Sağlayıcı monogramları.</strong> CSP güvenli, marka renginde bir baş harf karosu her sağlayıcıyı Ayarlar’daki anahtar alanının yanında ve Kullanım sayfasındaki satırında işaretler — satır içi SVG, harici logo yok, hiçbir şey cihazından çıkmaz.</li>
+</ul>
+<h3 id="notlar-18">Notlar</h3>
+<ul>
+<li>Sağlayıcıların temel URL’leri, <code>runOpenAICompatible()</code> üzerinden http(s) şema denetimiyle (Ollama’nın loopback’ine izin verilir) geçen güvenilir yapılandırmadır; asla iş ilanı URL’si için SSRF doğrulayıcısından geçmez. Tarama kaynakları değişmedi: <strong>82</strong>. Testler: <strong>2752</strong>.</li>
+</ul>
+<h2 id="12150--2026-08-26">[1.215.0] — 2026-08-26</h2>
+<p><strong>Eklendi — tüm iş aramanı OpenWorker’dan yürüt.</strong> Yeni bir coworker bu hattı Andrew Ng’nin açık kaynak yapay zekâ coworker uygulamasından yürütür ve uygulama içi yardım artık bunu kapsar, böylece Belgelere Sor asistanı sana yol gösterebilir.</p>
+<h3 id="eklendi-10">Eklendi</h3>
+<ul>
+<li><strong>OpenWorker coworker.</strong> Kodsuz bir <a href="https://github.com/andrewyng/openworker">OpenWorker</a> coworker’ı — <a href="https://github.com/Fighter90/career-ops-coworker">Fighter90/career-ops-coworker</a> — tüm iş aramayı (tara, puanla, uyarla, izle, takip et) yürütür ve <strong>bu panoyu başlatabilir</strong>, hepsi masaüstünde. 17 dilde sunulan tek dosyalık bir persona olup OpenWorker’ın kendi yükleyicisiyle kurulabilir olduğu doğrulanmıştır.</li>
+<li><strong>Yardım §32 “Run it from OpenWorker”</strong> (17 dilin tümü) bunu belgeler; böylece uygulama içi <strong>Belgelere Sor</strong> asistanı ve yüzen yardım düğmesi hakkında soruları yanıtlayabilir. Ayrıca açılış sayfası altbilgisinden, README’den, wiki’den ve <code>docs/integrations/openworker.md</code>’den bağlanmıştır.</li>
+</ul>
+<h3 id="notlar-19">Notlar</h3>
+<ul>
+<li>Yalnızca belgeler + site — uygulama kodu değişikliği yok. Tarama kaynakları <strong>82</strong>’de değişmedi. Test takımı: <strong>2742</strong>.</li>
+</ul>
+<h2 id="12142--2026-08-25">[1.214.2] — 2026-08-25</h2>
+<p><strong>Düzeltildi — paylaşılan HTML→metin hattı (Greenhouse / Recruitee açıklamaları) bir öznitelik değeri <code>&gt;</code> karakteri içerdiğinde artık etiket özniteliklerini açıklamaya sızdırmıyor.</strong></p>
+<h3 id="düzeltildi-11">Düzeltildi</h3>
+<ul>
+<li><strong>Öznitelik içinde <code>&gt;</code> bulunan HTML açıklamaları temiz biçimde ayıklanıyor.</strong> Greenhouse ve Recruitee açıklamalarının arkasındaki etiket ayıklayıcı ilk <code>&gt;</code>’de duran naif bir eşleşme kullanıyordu, bu yüzden <code>&lt;a title="salary &gt; 100k"&gt;</code> gibi bir etiket sondaki öznitelik metnini (<code>100k"&gt;</code>) açıklamada bırakıyordu. Artık tırnaklı öznitelik değerlerine (tek veya çift) saygı gösteriyor, varlıkları çözmeden <em>önce</em> işaretlemeyi ayıklıyor (bir öznitelik içindeki kodlanmış tırnak sahte bir sınırlayıcı olmasın diye) ve düz metinde sabit bir <code>&lt;&gt;</code>’i hâlâ koruyor.</li>
+</ul>
+<h3 id="notlar-20">Notlar</h3>
+<ul>
+<li>Test takımı: <strong>2742</strong>. Tarama kaynakları <strong>82</strong>’de değişmedi. Bu turda üst projeden başka yeni bir şey yok: kalan değişiklikler salt-okunur olarak aktarılıyor (follow-up / weekly-digest / rejection-latency / salary-gap düzeltmeleri web-ui değişikliği gerektirmiyor) ya da web-ui yüzeyi değil (harici bir X/Xquik BYO-key eklentisi, CLI/verify düzeltmeleri). İsteğe bağlı öğeler — SmartRecruiters ayrıntı açıklamaları, detect-reposts toplayıcı atlaması, <code>stem:</code> / <code>word:</code> başlık önekleri, DNS-rebinding sıkılaştırması — sırada bekliyor.</li>
+</ul>
+<h2 id="12141--2026-08-25">[1.214.1] — 2026-08-25</h2>
+<p><strong>Düzeltildi — Ashby iş açıklamaları artık Greenhouse ve Recruitee ile aynı uzunlukta kırpılıyor, böylece bir içerik filtresi üç panoda da aynı davranıyor ve tek bir pano tarama önbelleğini şişiremiyor.</strong></p>
+<h3 id="düzeltildi-12">Düzeltildi</h3>
+<ul>
+<li><strong>Ashby açıklamaları artık diğer panolarla aynı uzunluk sınırına uyuyor.</strong> v1.214.0 Ashby’nin ilan gövdesini içerik filtresine veriyordu, ama — 4000 karakterde kırpan Greenhouse ve Recruitee’nin aksine — Ashby’ninki sınırsız doğrudan eşleniyordu (bazıları 4 kat uzun). Böylece aynı <code>content_filter</code> kelimesi, yalnızca metinde nereye düştüğüne göre Ashby’de eşleşip Greenhouse’da eşleşmeyebiliyordu ve tek bir pano, <code>#/scan</code>’in yüklediği tarama önbelleğine yüzlerce KB ekleyebiliyordu. Ashby artık aynı 4000 karaktere kırpılıyor (metni zaten düz olduğundan kesiliyor, asla etiketten arındırılmıyor).</li>
+</ul>
+<h3 id="notlar-21">Notlar</h3>
+<ul>
+<li>Test takımı: <strong>2738</strong>. Tarama kaynakları <strong>82</strong>’de değişmedi.</li>
+</ul>
+<h2 id="12140--2026-08-25">[1.214.0] — 2026-08-25</h2>
+<p><strong>Düzeltildi — Greenhouse, Ashby ve Recruitee iş açıklamaları artık içerik filtresini besliyor, böylece kelime / ülke / vize filtreleri bu panolarla gerçekten eşleşiyor; ve “Associate &lt;kıdemli unvan&gt;” (akademik rütbeler dâhil) artık başlangıç seviyesi olarak yanlış sınıflandırılmıyor.</strong></p>
+<h3 id="düzeltildi-13">Düzeltildi</h3>
+<ul>
+<li><strong>İçerik filtreleri artık Greenhouse, Ashby ve Recruitee’de çalışıyor.</strong> Bu panolar artık her ilanın tam metnini açıklaması olarak taşıyor, böylece açıklamayı okuyan bir <code>content_filter</code> (ya da ülke / vize kelime filtresi) panoyu körlemesine geçirmek yerine ilan gövdesiyle eşleşiyor. Ashby ve Recruitee gövdeyi liste yükünde bedavaya veriyor; Greenhouse zaten veriyordu. Üçü de tek bir paylaşılan HTML→metin hattından geçiriliyor.</li>
+<li><strong>“Associate Director” / “Associate Professor” başlangıç değil, kıdemlidir.</strong> Kıdem sınıflandırıcısı (<code>skip_tiers:</code> tarafından kullanılır) “associate” kelimesini kıdemli bir unvanı önlese bile başlangıç seviyesi işareti sayıyordu. Artık “Associate &lt;kıdemli isim&gt;”—akademik rütbeler dâhil (Associate Professor, Associate Dean)—kıdemli okuyor, gerçek başlangıç varyantlarını (Associate Attorney, Associate Editor) başlangıç seviyesinde tutuyor ve baştaki “Intern, Associate Dean”i hâlâ staj olarak sınıflandırıyor.</li>
+</ul>
+<h3 id="notlar-22">Notlar</h3>
+<ul>
+<li>Test takımı: <strong>2736</strong>. Tarama kaynakları <strong>82</strong>’de değişmedi. Sonraya sıraya alındı: isteğe bağlı SmartRecruiters açıklama zenginleştirmesi (ilan başına bir detay isteği), detect-reposts’un <code>aggregator: true</code> pano atlaması ve sabitlenmiş kelime <code>stem:</code> / <code>word:</code> başlık önekleri — her biri varsayılan davranış değişikliği değil, isteğe bağlı bir yapılandırma. DNS-rebinding sıkılaştırması kendi güvenlik sürümü için hâlâ sırada.</li>
+</ul>
+<h2 id="12130--2026-08-22">[1.213.0] — 2026-08-22</h2>
+<p><strong>Eklendi — Singapur’un ulusal iş bankası MyCareersFuture bir tarama kaynağı olarak. Düzeltildi — Greenhouse ilanları artık içerik filtrelerinin çalışması için tam metnini taşıyor ve uzaktan Ashby rolleri yalnızca-şehir bir konumun arkasında gizlenmiyor.</strong></p>
+<h3 id="eklendi-11">Eklendi</h3>
+<ul>
+<li><strong>MyCareersFuture (Singapur)</strong> (mycareersfuture.gov.sg) — Workforce Singapore tarafından işletilen Singapur ulusal kamu iş bankası için yeni, token gerektirmeyen bir tarama kaynağı. <code>#/scan</code> sayfasındaki <strong>Kaynak</strong> filtresinden seçin ya da isteğe bağlı bir <code>keywords</code> listesiyle <code>provider: mycareersfuture</code> olan bir şirket ekleyin (yoksa Job Bank gibi profilinizin hedef rollerine düşer). Genel arama API’sini okur, ana bilgisayara sabitli, anahtarsız.</li>
+</ul>
+<h3 id="düzeltildi-14">Düzeltildi</h3>
+<ul>
+<li><strong>Greenhouse ilanları artık içeriğe göre filtrelenebiliyor.</strong> Greenhouse panoları ilanın tam gövdesiyle çekilir, ilanın açıklaması olarak düz metne çözülür — böylece açıklamayı okuyan bir <code>content_filter</code> (ya da ülke/vize kelime filtresi) artık Greenhouse ilanlarını körlemesine geçirmek yerine gerçekten eşleştirir.</li>
+<li><strong>Uzaktan Ashby rolleri artık bir şehir filtresiyle elenmiyor.</strong> Ashby çalışma modelini (Remote/Hybrid/Onsite) ofis şehrinden ayrı tutar, bu yüzden tamamen uzaktan bir rol hâlâ örn. “San Francisco” olarak okunuyordu — ve o şehri engelleyen bir konum filtresi kabul edebileceğiniz bir rolü gizliyordu. Rol uzaktansa artık konuma “Remote” eklenir ve ofise bağlı bir hibrit rolün yanlış etiketlenmemesi için <code>workplaceType</code>, eskimiş bir <code>isRemote</code> bayrağına üstün gelir.</li>
+</ul>
+<h3 id="notlar-23">Notlar</h3>
+<ul>
+<li>Tarama kaynakları: <strong>82</strong> (77 İngilizce + 5 Rusça). Test takımı: <strong>2724</strong>. Bir DNS-rebinding sıkılaştırması (bir ana bilgisayarın çözümlenen adresini bağlanmadan önce doğrulamak) özel bir sürüm için sıraya alındı — doğrudan bir port yerine web-ui’ye özgü bir tasarım gerektiriyor.</li>
+</ul>
+<h2 id="12121--2026-08-21">[1.212.1] — 2026-08-21</h2>
+<p><strong>Düzeltildi — cvstart.org açılış sayfası tarayıcının iş kaynaklarını eksik sayıyordu (80 gösteriyor ve Job Bank (Kanada)’yı atlıyordu); artık uygulamanın 81’iyle yeniden eşleşiyor ve ikisi ayrışırsa site derlemesi yüksek sesle başarısız oluyor.</strong></p>
+<h3 id="düzeltildi-15">Düzeltildi</h3>
+<ul>
+<li><strong>Açılış sayfasının “İş kaynakları” sayımı uygulamayla yeniden senkron.</strong> v1.212.0 sonrasında cvstart.org <strong>80</strong> pano gösteriyor ve yeni <strong>Job Bank (Kanada)</strong> çipi eksikti; oysa uygulama, tarama açılır menüsü ve yardım kılavuzu hepsi <strong>81</strong> listeliyordu. Açılış sayfası listesini canlı tarayıcı kaydını yükleyerek kurar ve bir kaynak, bir YAML bağımlılığını içeri alma biçimi yüzünden o derlemede yüklenemedi — böylece sessizce düştü. Job Bank artık bu bağımlılığı, uygulamanın geri kalanının tarama sırasında yaptığı gibi tembel yükler, dolayısıyla her zaman görünür.</li>
+<li><strong>Site derlemesi artık uyuşmayan bir kaynak sayısını yayımlamayı reddediyor.</strong> Kayıt, diskte var olandan daha az kaynak sayarsa (yüklenemeyen bir kaynağın izi), derleme yanlış sayıyı sessizce yayımlamak yerine açık bir mesajla başarısız olur.</li>
+</ul>
+<h3 id="notlar-24">Notlar</h3>
+<ul>
+<li>Uygulama davranışı değişmedi — tarayıcıda her zaman 81 kaynağın tümü vardı; yalnızca açılış sayfası etkilendi. Tarama kaynakları: <strong>81</strong> (76 İngilizce + 5 Rusça) — değişmedi. Test takımı: <strong>2687</strong>.</li>
+</ul>
+<h2 id="12120--2026-08-21">[1.212.0] — 2026-08-21</h2>
+<p><strong>Eklendi — Job Bank (Kanada), federal ulusal iş panosu. Kaldırıldı — EchoJobs (beslemesi artık bot korumasının arkasında). Düzeltildi — Consider tabanlı panolar yeniden sonuç döndürüyor ve çok konumlu Lever ilanları artık konumlarının yarısını gizlemiyor.</strong></p>
+<h3 id="eklendi-12">Eklendi</h3>
+<ul>
+<li><strong>Job Bank (Kanada)</strong> (jobbank.gc.ca) — hiçbir toplayıcının iyi kapsamadığı yüksek hacimli bir pano olan Kanada federal ulusal istihdam hizmeti için yeni, token gerektirmeyen bir tarama kaynağı. <code>#/scan</code> sayfasındaki <strong>Kaynak</strong> filtresinden seçin ya da isteğe bağlı bir <code>keywords</code> listesiyle <code>provider: jobbankca</code> olan bir şirket ekleyin (yoksa profilinizin hedef rollerine düşer). Genel ATOM beslemesini okur, ana bilgisayara sabitli, anahtarsız.</li>
+</ul>
+<h3 id="kaldırıldı">Kaldırıldı</h3>
+<ul>
+<li><strong>EchoJobs</strong> — emekliye ayrıldı. Genel beslemesi artık bot korumasının arkasında ve hiçbir şey döndürmüyor; onu tutmak yalnızca bir tarama yuvası harcıyordu.</li>
+</ul>
+<h3 id="düzeltildi-16">Düzeltildi</h3>
+<ul>
+<li><strong>Consider tabanlı panolar yeniden sonuç döndürüyor.</strong> Consider artık aramayı kabul etmeden önce anonim bir el sıkışma (oturum çerezi + CSRF belirteci eken bir GET) istiyor; onsuz istek sessizce reddediliyor ve pano boş görünüyordu.</li>
+<li><strong>Çok konumlu Lever ilanları artık konumlarının yarısını gizlemiyor.</strong> Lever bir birincil şehri <code>location</code>’a, geri kalanını <code>allLocations</code>’a koyar; yalnızca birincili okumak, Barselona VE Montevideo’da açık bir ilanı yalnızca-Barselona gibi gösteriyordu (ve bir konum filtresince yanlışlıkla eleniyordu). Artık ikisi birleştiriliyor.</li>
+</ul>
+<h3 id="notlar-25">Notlar</h3>
+<ul>
+<li>Sayfalanmış panolarda sayfalar arası tempo daha yumuşak (150 yerine 250 ms), tek ana bilgisayarlı kariyer sitelerine nezaketen. Tarama kaynakları: <strong>81</strong> (76 İngilizce + 5 Rusça) — değişmedi (Job Bank girdi, EchoJobs çıktı). Test takımı: <strong>2685</strong>.</li>
+</ul>
+<h2 id="12110--2026-08-19">[1.211.0] — 2026-08-19</h2>
+<p><strong>Eklendi — Yourator, Tayvanlı bir teknoloji iş panosu. Düzeltildi — başlık/şirket adındaki aksanlı varlıklar artık her yerde çözülüyor ve adında aksan olan bir şirket artık yanlışlıkla işaretlenmiyor.</strong></p>
+<h3 id="eklendi-13">Eklendi</h3>
+<ul>
+<li><strong>Yourator</strong> (yourator.co) — Tayvan teknoloji ve dijital iş pazarı için yeni, token gerektirmeyen bir tarama kaynağı. <code>#/scan</code> sayfasındaki <strong>Kaynak</strong> filtresinden seçin ya da <code>provider: yourator</code> olan bir şirket ekleyin. Genel JSON API’sini okur (anahtar yok, tarayıcı yok), panonun her sayfasını gezer ve her ilanın gerçek işveren bağlantısını (kendi ATS’i) izleme parametreleri temizlenmiş olarak verir.</li>
+</ul>
+<h3 id="düzeltildi-17">Düzeltildi</h3>
+<ul>
+<li><strong>Aksanlı adlandırılmış varlıklar artık her yerde çözülüyor.</strong> Paylaşılan HTML çözücü Latin-1 harflerini kazandı (<code>&amp;eacute;</code> → é, <code>&amp;ccedil;</code> → ç, …); böylece <code>D&amp;eacute;veloppeur</code> ya da <code>Fran&amp;ccedil;ais</code> yazan bir Avrupa panosu bu düz metni artık bir başlıkta, izleyicide veya üretilen bir belgede bırakmıyor. (Büyük harfler büyük kalır — <code>&amp;Eacute;</code> É’dir, é değil — ve <code>&amp;constructor;</code> gibi bir arama artık kendisine çözülür.)</li>
+<li><strong>Adında aksan olan bir şirket, kendi alan adında olduğu için artık yanlışlıkla işaretlenmiyor.</strong> “Işık” artık “isik” olarak katlanıp isik.com.tr ile eşleşiyor; “Société Générale” societegenerale.com ile eşleşiyor. Eski denetim aksanlı harfleri ASCII tabanına katlamak yerine siliyordu.</li>
+</ul>
+<h3 id="notlar-26">Notlar</h3>
+<ul>
+<li>Tarama kaynakları: <strong>81</strong> (76 İngilizce + 5 Rusça). Test takımı: <strong>2667</strong>.</li>
+</ul>
+<h2 id="12101--2026-08-19">[1.210.1] — 2026-08-19</h2>
+<p><strong>Düzeltildi — “&amp;” ya da tırnak içeren Habr Career ilan başlıkları ve şirket adları artık bozuk gelmiyor.</strong></p>
+<h3 id="düzeltildi-18">Düzeltildi</h3>
+<ul>
+<li>Habr Career kaynağı artık <strong>başlık</strong> ve <strong>şirket adı</strong> içindeki HTML varlıklarını ileri akmadan önce çözüyor. Sunucuda işlenen kartlar kaçışlı geliyor (“Changellenge &gt;&gt;”, “Demand Forecasting &amp; Inventory Optimization”, “ООО "М-ТЕХ"”); bu yüzden çözülmemiş bir “&amp;”, kendi “&amp;” başlık filtrenizde sessizce başarısız oluyordu — önceki sürümün diğer beş panoda kapattığı belirtinin aynısı — ve şirket adları izleyiciye ve raporlara bozuk ulaşıyordu. Varlık çözme artık etkilenen altı kaynağın tamamında tamamlandı.</li>
+</ul>
+<h3 id="notlar-27">Notlar</h3>
+<ul>
+<li>Test takımı: <strong>2644</strong>.</li>
+</ul>
+<h2 id="12100--2026-08-19">[1.210.0] — 2026-08-19</h2>
+<p><strong>Eklendi — Senjob, tarayıcının ilk Afrika iş ilan panosu (Senegal); beş panoda daha isabetli başlık eşleştirme.</strong></p>
+<h3 id="eklendi-14">Eklendi</h3>
+<ul>
+<li><strong>Senjob</strong> (senjob.com) — Senegal için yeni, token gerektirmeyen bir tarama kaynağı ve tarayıcının ilk Afrika panosu. <code>#/scan</code> sayfasındaki <strong>Kaynak</strong> filtresinden seçin ya da <code>provider: senjob</code> olan bir şirket ekleyin. Genel listeyi düz HTTP ile okur (anahtar yok, tarayıcı yok), her isteği senjob.com’a sabitler ve — HTML ayrıştırdığı için — birden hiçbir şey döndürmeyen bir listeyi işsiz bir ülke değil, bozuk bir pano (görünür bir hata) olarak ele alır.</li>
+</ul>
+<h3 id="düzeltildi-19">Düzeltildi</h3>
+<ul>
+<li><strong>İçinde “&amp;” olan başlıklar artık beş panoda ilan düşürmüyor</strong> — beesite, Cornerstone (csod), Hacker News “Who is hiring”, Phenom ve TKMS’te başlıklar HTML kaçışlı gelir; bu yüzden “R&amp;D Engineer” gibi bir roldeki kaçışlı “&amp;”, kendi “r&amp;d” anahtar kelimenizde başarısız olur ve ilan sessizce kaybolurdu (“sales &amp; marketing” vetosu da hiç tetiklenmezdi). Artık başlıklar — ve Phenom konumları — filtrelemeden önce çözülür.</li>
+</ul>
+<h3 id="notlar-28">Notlar</h3>
+<ul>
+<li>Tarama kaynakları: <strong>80</strong> (75 İngilizce + 5 Rusça). Test takımı: <strong>2643</strong>.</li>
+</ul>
+<h2 id="12090--2026-08-17">[1.209.0] — 2026-08-17</h2>
+<p><strong>Eklendi — uygulama içi yardım artık bir başvurunun sonucunu kaydetmeyi kapsıyor ve “Dokümana sor” seni oraya yönlendirebiliyor.</strong></p>
+<h3 id="eklendi-15">Eklendi</h3>
+<ul>
+<li>İzleyici yardımı (§11) 17 dilin tümünde bir “Bir sonucu kaydet” bölümü kazandı; <strong>Sonuç</strong> düğmesini anlatıyor: ne olduğunu seç (reddedildi / teklif / işe alındı / geri çevrildi / görmezden gelindi / mülakata geçti), ne yapacağını önizle, sonra kaydet — bu, sonucu not eder, gönderdiğin CV ve ön yazıyı arşivler ve satırın Durumunu senin yerine eşitler. Yüzen “Dokümana sor” yardımcısı bu kılavuzu okur, bu yüzden artık yalnızca Durumu elle düzenlemeni önermek yerine seni o düğmeye yönlendirir.</li>
+</ul>
+<h3 id="notlar-29">Notlar</h3>
+<ul>
+<li>Her yardım paketi artık 31 H2 / 119 H3 (önceden 118); eşlik bekçileri buna göre yükseltildi. Yalnızca belge — kod veya davranış değişikliği yok. Takım: <strong>2625</strong>.</li>
+</ul>
+<h2 id="12082--2026-08-16">[1.208.2] — 2026-08-16</h2>
+<p><strong>Düzeltildi — telefonda bildirim ve tema düğmeleri artık arama kutusunun üstünde durmuyor.</strong></p>
+<h3 id="düzeltildi-20">Düzeltildi</h3>
+<ul>
+<li>v1.208.1, üst çubuğun düğmelerinin sayfa başlığıyla çakışmasını önledi ama dar — en dar olmasa da — bir telefonda, özellikle düğme etiketleri uzun olan dillerde, çubuğun tamamı yine tek satıra sıkışıyor, böylece 🔔 ve 🌙 düğmeleri arama kutusunun üstüne binebiliyordu. İşlem düğmeleri (bildirimler, tema, Tanılama, Scan Aç) artık telefonda her zaman tam genişlikte kendi ikinci satırına iniyor; böylece arama kutusu tümüyle okunabilir kalıyor ve hiçbir şey çakışmıyor.</li>
+</ul>
+<h3 id="notlar-30">Notlar</h3>
+<ul>
+<li>Telefonda çubuğun işlem düğmeleri tam genişlikte ikinci bir satıra taşınarak, düzenin artan negatif alanı çakışma olarak dağıttığı kırılgan “neredeyse dolu satır” bandını ortadan kaldırıyor. Bir Playwright bekçisi artık tam tetikleyiciyi — 565–640px bandında uzun etiketli bir dil — yeniden üretiyor ve çubuğun denetimlerinin asla piksel paylaşmadığını doğruluyor. Takım: <strong>2621</strong>.</li>
+</ul>
+<h2 id="12081--2026-08-16">[1.208.1] — 2026-08-16</h2>
+<p><strong>Düzeltildi — telefonda üst çubuğun düğmeleri artık sayfayla çakışmıyor.</strong></p>
+<h3 id="düzeltildi-21">Düzeltildi</h3>
+<ul>
+<li>v1.208.0, dar ekranlarda üst çubuğun işlem düğmelerini (Tanılama, Scan Aç, bildirimler, tema) ikinci satıra kaydırıyordu ama çubuk sabit yükseklikte kaldığından, kaydırılan satır taşıp sayfa başlığının üstüne biniyordu. Çubuk artık satırlarını almak için <strong>büyüyor</strong> ve içerik altından akıyor.</li>
+</ul>
+<h3 id="notlar-31">Notlar</h3>
+<ul>
+<li>Çubuğun sabit <code>height</code> değeri <code>min-height</code> oldu; böylece her genişlikte içerikle birlikte büyüyor (masaüstü değişmedi). Bir Playwright bekçisi artık çubuğun sayfaya taşmadığını da denetliyor. Takım: <strong>2621</strong>.</li>
+</ul>
+<h2 id="12080--2026-08-16">[1.208.0] — 2026-08-16</h2>
+<p><strong>Düzeltildi — uygulama artık bir telefon ekranına sığıyor: yana kaydırma bitti.</strong></p>
+<h3 id="düzeltildi-22">Düzeltildi</h3>
+<ul>
+<li>Dar ekranda uygulamanın tamamı yana kayıyordu — üst çubuk, tablolar, yardım makaleleri ve ayar sekmeleri sağ kenarı aşıyordu. Artık her sayfa her genişliğe sığıyor: üst çubuk düğmeleri ikinci satıra kayar, geniş tablolar ve kod blokları kendi kutusunda kayar, yardım içindekiler tablosunu makalenin üstüne yığar, düğme/sekme satırları alt satıra geçer ve uzun yollar veya URL’ler sayfayı germek yerine satır kırar.</li>
+</ul>
+<h3 id="notlar-32">Notlar</h3>
+<ul>
+<li>Kök neden klasik flex/grid <strong>min-width: auto</strong> tuzağı ve birkaç sarmalanmamış geniş öğeydi; ızgara öğelerine <code>min-width: 0</code>, markdown/başlıklara <code>overflow-wrap</code>, kaydırılabilir bir markdown tablosu ve mobil kırılma noktasında yardım ızgarasının dikey yığılmasıyla düzeltildi. Bir Playwright bekçisi ana rotalarda <strong>375 px’te 0 yatay taşma</strong> doğrular. <code>tests/playwright-smoke.mjs</code>. Takım: <strong>2621</strong>.</li>
+</ul>
+<h2 id="12072--2026-08-16">[1.207.2] — 2026-08-16</h2>
+<p><strong>Düzeltildi — yapay zekâ planları ve kariyer yönlendirme profilleri artık ham kod dökümü olarak görünmüyor.</strong></p>
+<h3 id="düzeltildi-23">Düzeltildi</h3>
+<ul>
+<li>Bazı modeller tüm yanıtı bir <code>markdown … </code> kod çitine sarar. Bu olduğunda <strong>gelişim planı</strong> ve <strong>yönlendirme profili</strong>, başlıklı ve listeli bir belge yerine tek aralıklı kod bloğu olarak görünüyordu. Saran çit artık kaldırılıyor — yalnızca tüm yanıtı sardığında ve dil açıkça <code>markdown</code>/<code>md</code> olduğunda, böylece gerçek bir <code>python</code>/<code>js</code>/dilsiz ``` kod yanıtı olduğu gibi kalır.</li>
+</ul>
+<h3 id="notlar-33">Notlar</h3>
+<ul>
+<li>Ortak LLM temizleme adımında (<code>cleanLlmMarkdown</code>) tek seferde ele alındı, böylece tüm yapay zekâ rotaları yararlanır ve sarılmış yanıtın içindeki kod blokları korunur. <code>tests/llm-output.test.mjs</code> (+3). Takım: <strong>2621</strong>.</li>
+</ul>
+<h2 id="12071--2026-08-16">[1.207.1] — 2026-08-16</h2>
+<p><strong>Düzeltildi — açılış sayfası küçük telefonlarda artık yana taşmıyor.</strong></p>
+<h3 id="düzeltildi-24">Düzeltildi</h3>
+<ul>
+<li>Dar bir telefonda hero bölümü — başlık, giriş satırı ve kurulum terminali — sağ kenardan kırpılabiliyordu; çünkü uzun bir kurulum komutu ve düzen sütunları ekrana göre küçülmüyordu. Artık her genişliğe sığıyorlar; kurulum komutu kendi terminal kutusunun içinde kayıyor.</li>
+</ul>
+<h3 id="notlar-34">Notlar</h3>
+<ul>
+<li>Ayrıca, bir kaynağın geçici 404’ü yüzünden başarısız olabilen kararsız bir E2E duman testi sağlamlaştırıldı: artık komşu testler gibi zararsız ağ gürültüsünü (favicon / bağlantı / başarısız kaynak) yok sayıyor, gerçek betik hatalarını yakalamayı sürdürüyor. Uygulama davranışı değişmedi. Takım: <strong>2618</strong>.</li>
+</ul>
+<h2 id="12070--2026-08-15">[1.207.0] — 2026-08-15</h2>
+<p><strong>Eklendi — bir başvurunun sonucunu doğrudan takip tablosundan kaydedin.</strong></p>
+<h3 id="eklendi-16">Eklendi</h3>
+<ul>
+<li>Her takip satırına bir <strong>Sonuç</strong> işlemi geldi: ne olduğunu seçin (reddedildi, teklif alındı, işe alındı, teklif reddedildi, yanıt yok, mülakata geçti), isteğe bağlı bir not ekleyin, ortaya çıkan durumu <strong>önizleyin</strong> ve kaydedin. Kaydetmek gönderilen CV ve ön yazı dosyalarını arşivler ve takip tablosunu kanonik duruma senkronlar — elle düzenleme yerine tek, belirlenimci bir işlem.</li>
+</ul>
+<h3 id="notlar-35">Notlar</h3>
+<ul>
+<li>Yeni <code>POST /api/outcome</code>, sonuç CLI’sini aktarır: <code>dryRun:true</code> salt-okunur bir önizlemedir (satırı eşler, ortaya çıkan durumu bildirir, hiçbir şey yazmaz); gerçek çağrı kaydeder. Yazma güvenliği: sonuç türü bilinen kümeyle sınırlanır ve her metin alanı çağrıdan önce kontrol karakteri içerirse reddedilir (dizi argümanları, spawn — kabuk yok). <code>tests/outcome-route.test.mjs</code>. Takım: <strong>2618</strong>.</li>
+</ul>
+<h2 id="12060--2026-08-15">[1.206.0] — 2026-08-15</h2>
+<p><strong>Belgeler — uygulama içi yardım kılavuzu artık en yeni beş özelliği 17 dilin tamamında kapsıyor.</strong></p>
+<h3 id="eklendi-17">Eklendi</h3>
+<ul>
+<li>Yerleşik yardım kılavuzu — ve ona dayanarak yanıt veren «Yardıma sor» asistanı — artık yakın zamanda eklenen beş özelliği belgeliyor: <strong>Kurulum doktoru</strong> (Ayarlar — CV ve profilinizi eksikler ve kalan örnek veriler için denetler), <strong>ATS panolarını keşfet</strong> (Portallar — bir şirketin kariyer panosunu otomatik bulur), <strong>«hâlâ açık mı?» denetimi</strong> (Takip — ilanın hâlâ açık olup olmadığı), <strong>«önceki CV’yi yeniden kullan?» ipucu</strong> (CV Stüdyo — daha önce uyarlanmış bir CV yeni ilana uyduğunda bildirir) ve <strong>Beceri günlüğü</strong> (Analitik — öz değerlendirme puanlarını kaydet). Beş yeni alt bölüm, 17 dilin tamamına çevrildi.</li>
+</ul>
+<h3 id="notlar-36">Notlar</h3>
+<ul>
+<li>Kılavuz yapısı 31 H2 / 118 H3’e büyür, her dilde parite güvence altında. Başvuru belgeleri güncellendi: <code>docs/architecture/API.md</code> bu özelliklerin beş rotasını belgeliyor ve <code>CLAUDE.md</code> ile <code>docs/sdd/CONVENTIONS.md</code> içindeki rota/sürüm sayaçları güncel (36 rota modülü). Takım: <strong>2610</strong>.</li>
+</ul>
+<h2 id="12050--2026-08-15">[1.205.0] — 2026-08-15</h2>
+<p><strong>Eklendi — sınav/değerlendirme sonuçlarını kaydeden bir Beceri günlüğü.</strong></p>
+<h3 id="eklendi-18">Eklendi</h3>
+<ul>
+<li>Yeni bir <strong>Beceri günlüğü</strong> (Analitik → Beceri günlüğü) bir öz değerlendirmeyi kaydetmenizi sağlar — şirket, platform, beceri, puan % ve isteğe bağlı bir not — <code>data/assessments.tsv</code>’ye eklenir; geçmiş kayıtlar (en yeni önce) listelenir. Sıfır token, belirlenimci; dosya biçimini üst projenin CLI’si yönetir.</li>
+</ul>
+<h3 id="notlar-37">Notlar</h3>
+<ul>
+<li>Yeni <code>GET /api/assessments</code> (<code>assessment-log.mjs</code>’nin varsayılan JSON listesini aktarır; yumuşak başarısızlık <code>{available:false}</code>) + <code>POST /api/assessments</code> (açık yazma: alanlar <code>assessment-log.mjs add</code>’e <strong>dizi argümanları</strong> olarak geçirilir). Yazma güvenliği: kontrol karakteri içeren her metin alanı reddedilir (TAB bir sütunu bozar, yeni satır bir satır enjekte eder) → yazmadan önce 400; puan/eşik 0–100 ile sınırlı, uzunluklar sınırlı. <code>tests/assessments-route.test.mjs</code>. Takım: <strong>2610</strong>.</li>
+</ul>
+<h2 id="12040--2026-08-15">[1.204.0] — 2026-08-15</h2>
+<p><strong>Eklendi — Ayarlar’da eksik ya da örnek veri kalıntılı CV/profili işaretleyen bir “Kurulum doktoru” paneli.</strong></p>
+<h3 id="eklendi-19">Eklendi</h3>
+<ul>
+<li><strong>Ayarlar → Kurulum doktoru</strong> artık <code>cv.md</code> ve <code>config/profile.yml</code> dosyanızı sıfır token ile denetler ve <strong>engelleyici sorunları</strong> (eksik dosya/alan) ve <strong>uyarıları</strong> (kalan örnek/yer tutucu veriler, sabit kodlanmış metrikler) listeler — böylece eksik bir kurulumu, taramalarınızı ve uyarlamalarınızı zayıflatmadan yakalarsınız. Salt okunur; tek tıkla yeniden çalıştırılır.</li>
+</ul>
+<h3 id="notlar-38">Notlar</h3>
+<ul>
+<li>Yeni salt okunur <code>GET /api/cv-sync-check</code>, üst projenin <code>cv-sync-check.mjs</code>’sini aktarır; bu betik metin + bir çıkış kodu yazar (<code>--json</code> yok); rota, kararlı <code>ERROR:</code> / <code>WARN:</code> satırlarını hafifçe <code>{ok, errors[], warnings[]}</code> olarak ayrıştırır — başarıyı çıkış kodu değil, başlık belirler. Bağımsız kurulumlarda <code>{available:false}</code> ile yumuşak başarısızlık. <code>tests/cv-sync-check-route.test.mjs</code>. Takım: <strong>2602</strong>.</li>
+</ul>
+<h2 id="12030--2026-08-15">[1.203.0] — 2026-08-15</h2>
+<p><strong>Eklendi — CV Studio’da “önceki bir CV’yi yeniden kullan?” ipucu.</strong></p>
+<h3 id="eklendi-20">Eklendi</h3>
+<ul>
+<li><strong>CV Studio</strong>’da kayıtlı bir ilanı açtığınızda, uygulama artık onu diğer kayıtlı ilanlarınızla karşılaştırır (belirlenimci sözcük örtüşmesi, <strong>sıfır token</strong>) ve en yakınının o uyarlanmış CV’yi <strong>yeniden kullanmaya</strong>, <strong>düzeltmelerle</strong> yeniden kullanmaya yetip yetmediğini ya da <strong>yeni bir tane uyarlamanız</strong> gerektiğini söyler — böylece zaten hedeflediğiniz bir rol için sıfırdan başlamazsınız.</li>
+</ul>
+<h3 id="notlar-39">Notlar</h3>
+<ul>
+<li>Yeni salt okunur <code>GET /api/jds/:name/reuse</code>, üst projenin <code>jd-similarity.mjs</code>’sini (Jaccard örtüşmesi + kıdem koruması; JSON <code>{decision, score, reason}</code>) her önceki ilan için bir kez aktarır (fan-out 25 ile sınırlı, en iyisi kazanır); betik veya önceki ilanlar yoksa <code>{available:false}</code> ile yumuşak başarısızlık. <code>tests/jd-similarity-reuse-route.test.mjs</code>. Takım: <strong>2594</strong>.</li>
+</ul>
+<h2 id="12020--2026-08-15">[1.202.0] — 2026-08-15</h2>
+<p><strong>Eklendi — bir şirketin ATS iş panosunu #/portals’tan keşfedin ve izlemeye başlayın.</strong></p>
+<h3 id="eklendi-21">Eklendi</h3>
+<ul>
+<li><strong>#/portals</strong>’ta bir şirket adı yazın; uygulama <strong>Greenhouse, Ashby ve Lever</strong>’i genel panosu için yoklar — <strong>sıfır LLM, tarayıcı yok</strong> — ve mevcut olup şu anda ≥1 ilan listeleyen panoları gösterir. Tek tık, seçilen panoyu tarayıcınızın izlediği şirketlere ekler. Yoklama salt okunurdur; <code>portals.yml</code>’ye yazma yalnızca <strong>Ekle</strong>’ye tıklayınca olur.</li>
+</ul>
+<h3 id="notlar-40">Notlar</h3>
+<ul>
+<li>Yeni <code>server/lib/discover-ats.mjs</code> (sabit ana makine, karakter kümesi doğrulanmış slug’ı DNS sabitli <code>safeGet</code> ile yoklar, istek başına ≤12 yoklama) + <code>POST /api/portals/discover</code> (salt okunur) ve <code>POST /api/portals/track</code> (açık yazma: <code>withFileLock</code> + metin ekleme + yeniden ayrıştırma koruması + atomik yeniden adlandırma; yalnızca bilinen ATS ana makineleri, idempotent). Tarayıcının adaptör kaydını yeniden kullanır. i18n ×17. <code>tests/discover-ats-resolver.test.mjs</code> + <code>tests/discover-ats-route.test.mjs</code>. Takım: <strong>2588</strong>.</li>
+</ul>
+<h2 id="12010--2026-08-15">[1.201.0] — 2026-08-15</h2>
+<p><strong>Düzeltildi — yerelleştirilmiş veya değişken sütun başlıkları olan bir izleyici artık boş görünmüyor.</strong></p>
+<h3 id="düzeltildi-25">Düzeltildi</h3>
+<ul>
+<li><code>data/applications.md</code> dosyanız İngilizce olmayan veya değişken başlıklar kullanıyorsa — İspanyolca <code>empresa</code> / <code>puesto</code> / <code>estado</code> / <code>fecha</code> / <code>enlace</code> ya da <code>position</code> / <code>stage</code> / <code>link</code> — izleyici bunları yanlış anahtarlarla okuyup <strong>Şirket / Rol / Durum / Tarih / Bağlantı sütunlarını boş</strong> gösteriyordu. Artık bu başlıklar kanonik alan adlarına katlanıyor ve izleyici doğru görünüyor. Tamamen İngilizce bir izleyici eskisi gibi işlenir.</li>
+</ul>
+<h3 id="notlar-41">Notlar</h3>
+<ul>
+<li><code>parseApplications</code> (<code>server/lib/parsers.mjs</code>) içinde yeni <code>HEADER_ALIASES</code> tablosu + bir normalleştirme katlaması; bilinmeyen veya zaten kanonik başlıklar değişmeden geçer. <code>tests/tracker-header-aliases.test.mjs</code>. Takım: <strong>2563</strong>.</li>
+</ul>
+<h2 id="12000--2026-08-15">[1.200.0] — 2026-08-15</h2>
+<p><strong>Eklendi — takip listenizde ATS barındırmalı ilanlar için tek tıkla “hâlâ açık mı?” kontrolü.</strong></p>
+<h3 id="eklendi-22">Eklendi</h3>
+<ul>
+<li><strong>#/tracker</strong> üzerinde, URL’si Greenhouse / Lever / Ashby / Workday / SmartRecruiters ilanı olan bir başvuru artık <strong>“Hâlâ açık mı?”</strong> düğmesi gösteriyor. Tek tık, ATS’nin kendi genel JSON’unu sorgular — <strong>sıfır token, tarayıcı yok</strong> — ve <strong>Açık / Süresi dolmuş / Bilinmiyor</strong> gösterir; böylece her birini açmadan ölü ilanları fark edersiniz. Tasarımı gereği ihtiyatlı: yalnızca kesin 404/410 <em>Süresi dolmuş</em> sayılır; belirsiz olan <em>Bilinmiyor</em> kalır (asla yanlış <em>Süresi dolmuş</em>).</li>
+</ul>
+<h3 id="notlar-42">Notlar</h3>
+<ul>
+<li>Yeni <code>server/lib/liveness-core.mjs</code> + <code>liveness-api.mjs</code> ve salt okunur <code>GET /api/liveness?url=</code> (yazma yok, LLM yok). SSRF güvenli: URL <code>isValidJobUrl</code>’den geçer, ardından ATS API’sine yalnızca DNS sabitli <code>safeGet</code> ile sabit host ve karakter kümesi doğrulanmış yol parçalarıyla erişilir. <code>tests/liveness-core.test.mjs</code> + <code>tests/liveness-route.test.mjs</code>. Takım: <strong>2557</strong>.</li>
+</ul>
+<h2 id="11990--2026-08-15">[1.199.0] — 2026-08-15</h2>
+<p><strong>Düzeltildi — geniş tablolar artık kırpılmak yerine yatay kayıyor.</strong></p>
+<h3 id="düzeltildi-26">Düzeltildi</h3>
+<ul>
+<li><strong>Scan</strong> sayfasında (ve diğer tüm tablolarda — İzleyici, İstatistikler, Kullanım, Panel) pencereden geniş bir tablo <strong>kaydırma çubuğu olmadan kırpılıyor</strong> ve en sağdaki sütunlara erişilemiyordu. Geniş tablolar artık gerektiğinde <strong>yatay kaydırma çubuğu</strong> gösteriyor, böylece her sütun her genişlikte erişilebilir kalıyor.</li>
+</ul>
+<h3 id="notlar-43">Notlar</h3>
+<ul>
+<li><code>public/css/components.css</code> içindeki <code>.table-wrap</code>, <code>overflow: hidden</code> yerine <code>overflow-x: auto</code> oldu (mevcut <code>.reports-scroll</code> kabıyla aynı); yuvarlatılmış kenarlık korunur. <code>tests/table-wrap-scroll.test.mjs</code>. Takım: <strong>2540</strong>.</li>
+</ul>
+<h2 id="11980--2026-08-15">[1.198.0] — 2026-08-15</h2>
+<p><strong>Eklendi — tarama yeniden denemeleri artık üstel geri çekilme, jitter kullanıyor ve hız sınırlayıcının <code>Retry-After</code> başlığına uyuyor.</strong></p>
+<h3 id="eklendi-23">Eklendi</h3>
+<ul>
+<li>Bir iş ilanı panosu tarama sırasında kısa süreliğine hız sınırladığında veya hata verdiğinde (HTTP 429 / 5xx), yeniden deneme artık sabit kısa bir gecikme yerine <strong>üstel geri çekilme + jitter</strong> ile bekliyor — meşgul bir pano aynı tempoda tekrar tekrar dövülmüyor ve eşzamanlı yeniden denemeler yeniden aynı anda çarpışmıyor. Panonun gönderdiği <code>Retry-After</code> <strong>dikkate alınıyor</strong> (ancak sınırlandırılmış, böylece düşmanca bir <code>Retry-After: 86400</code> tüm taramayı durduramıyor). Kalıcı hatalar (404, reddedilen yönlendirmeler) hâlâ hemen başarısız oluyor — değişiklik yok.</li>
+</ul>
+<h3 id="notlar-44">Notlar</h3>
+<ul>
+<li><code>server/lib/http-json.mjs</code> içinde yeni <code>parseRetryAfterMs()</code> ve saf <code>computeRetryDelayMs()</code>; <code>fetchJson</code> artık ok olmayan bir yanıtta <code>.retryAfter</code> yakalıyor ve <code>fetchJsonWithRetry</code> isteğe bağlı bir <code>maxDelayMs</code> (varsayılan 8000) alıyor. <code>tests/http-json.test.mjs</code> (+9). Takım: <strong>2536</strong>.</li>
+</ul>
+<h2 id="11970--2026-08-14">[1.197.0] — 2026-08-14</h2>
+<p><strong>Eklendi — bir Getro VC iş ilan panosunu yalnızca <code>careers_url</code> ile takip edin; koleksiyon id’si kendiliğinden çözülür.</strong></p>
+<h3 id="eklendi-24">Eklendi</h3>
+<ul>
+<li>Takip edilen bir Getro panosu (b2venture, Earlybird, Point Nine, …) artık elle bulunan sayısal bir <code>getro_collection</code> gerektirmiyor. Panonun kendi <code>careers_url</code> değerini verin; id, ilk taramada o sayfadan <strong>kendiliğinden çözülür</strong> — SSRF’ye karşı güvenli tek bir GET, sayısal <code>network.id</code> değerini sayfanın gömülü verisinden doğrudan okur. Açık bir <code>getro_collection</code> yine önceliklidir ve getirmeyi tümüyle atlar.</li>
+</ul>
+<h3 id="notlar-45">Notlar</h3>
+<ul>
+<li><code>server/lib/sources/getro.mjs</code> içinde yeni <code>httpsCareersUrl()</code>, <code>extractCollectionId()</code> ve asenkron <code>resolveCollectionId()</code>; pano sayfası DNS’e sabitlenmiş, boyutu sınırlı <code>safeGet</code> ile getirilir ve çözülen id, <code>assertGetroUrl</code> tarafından hâlâ <code>api.getro.com</code> ana bilgisayarına sabitlenir. Adaptör artık id olmadan bile https <code>careers_url</code> taşıyan bir <code>provider: getro</code> girdisiyle eşleşir. <code>tests/sources-getro.test.mjs</code> (+8). Takım: <strong>2527</strong>.</li>
+</ul>
+<h2 id="11960--2026-08-14">[1.196.0] — 2026-08-14</h2>
+<p><strong>Düzeltildi (güvenlik) — Workday adaptörü bir <code>api</code> uç noktasını alt dize değil, ana bilgisayar adıyla doğrular.</strong></p>
+<h3 id="düzeltildi-27">Düzeltildi</h3>
+<ul>
+<li><code>portals.yml</code>’deki bir Workday <code>api:</code> değeri artık yalnızca <strong>ana bilgisayar adı</strong> <code>myworkdayjobs.com</code> (veya <code>.myworkdayjobs.com</code> alt alan adı) olduğunda kabul edilir. Eski kontrol bir alt dize eşleşmesiydi, bu yüzden dizeyi yalnızca içeren herhangi bir URL — örn. <code>https://example.com/?x=myworkdayjobs.com</code> — geçiyor ve uç nokta olarak kullanılabiliyordu. Gerçek Workday uç noktaları etkilenmez. (CodeQL tarafından bildirildi, #443.)</li>
+</ul>
+<h3 id="notlar-46">Notlar</h3>
+<ul>
+<li>Yeni <code>isWorkdayApi()</code> URL’yi ayrıştırır ve ana bilgisayarı kontrol eder (<code>server/lib/portals/adapters/workday.mjs</code>). <code>tests/workday-adapter-endpoint.test.mjs</code> (+1). Takım: <strong>2522</strong>.</li>
+</ul>
+<h2 id="11950--2026-08-14">[1.195.0] — 2026-08-14</h2>
+<p><strong>Performans (tarayıcı) — yeniden yayın tespiti büyük tarama geçmişlerinde hızlı kalıyor.</strong></p>
+<h3 id="performans">Performans</h3>
+<ul>
+<li>Yinelenen ilan tespiti büyük bir <code>scan-history.tsv</code>’de artık O(N²)’ye düşmüyor. Şirket bazında başlık gruplaması, her çift için tam bir <code>roleFuzzyMatch</code> ödeyen iç içe bir döngüydü; artık bir ters dizin — satırları tek geçişte tam başlığa göre kovalara ayır, sonra yalnızca ayırt edici (temel olmayan) bir belirteci paylaşan FARKLI kovalar arasında bulanık eşleştirme yap. <strong>Çıktı aynı</strong> — aynı yeniden yayın kümeleri — eski algoritmaya karşı 200+ rastgele geçmişte diferansiyel testle kanıtlandı.</li>
+</ul>
+<h3 id="notlar-47">Notlar</h3>
+<ul>
+<li><code>server/lib/detect-reposts.mjs</code> içinde <code>groupRowsByTitle</code> (diferansiyel test için dışa aktarıldı). <code>tests/detect-reposts-grouping.test.mjs</code> (+2). Takım: <strong>2521</strong>.</li>
+</ul>
+<h2 id="11940--2026-08-14">[1.194.0] — 2026-08-14</h2>
+<p><strong>Düzeltildi (tarayıcı) — tek segmentli URL’ye sahip Workday kariyer sayfaları artık doğru taranıyor.</strong></p>
+<h3 id="düzeltildi-28">Düzeltildi</h3>
+<ul>
+<li>Workday adaptörü artık yolu tek segment olan kariyer URL’lerini ayrıştırıyor — örn. <code>https://parsons.wd5.myworkdayjobs.com/Search</code>, <code>.../KBR_Careers</code>, <code>.../Careers</code>. Önceden site <code>External</code>’e düşüyor, adaptör yanlış CXS uç noktasına gidiyor ve bir sonda sağlıklı görünüp hiçbir şey döndürmeyebiliyordu. Artık yolun ilk boş olmayan segmentini site olarak alıyor (<code>en-US</code> gibi bir dil önekini atarak); belgelenen <code>/en-US/External</code> durumu değişmedi. (#255’te bildirildi.)</li>
+</ul>
+<h3 id="notlar-48">Notlar</h3>
+<ul>
+<li><code>server/lib/portals/adapters/workday.mjs</code> içinde yapısal yol ayrıştırma. <code>tests/workday-adapter-endpoint.test.mjs</code> (+7). Takım: <strong>2519</strong>.</li>
+</ul>
+<h2 id="11930--2026-08-14">[1.193.0] — 2026-08-14</h2>
+<p><strong>Eklendi (istatistikler) — hatırlatmaya değer mülakatları öne çıkaran bir “Mülakat sonrası sessizlik” sekmesi.</strong></p>
+<h3 id="eklendi-25">Eklendi</h3>
+<ul>
+<li><code>#/stats</code> içinde bir <strong>Mülakat sonrası sessizlik</strong> sekmesi: bir nezaket penceresini (varsayılan 30 gün) aşarak sessizleşen mülakatlar, aktif mülakatlarını ve takip panonu birleştirir — her birinin ne kadar süredir sessiz olduğu, son mülakat tarihi ve nedeniyle. Nazik bir hatırlatma/kapatma listesi; yalnızca öneri, asla bir ret iddiası değil. Token yok.</li>
+</ul>
+<h3 id="notlar-49">Notlar</h3>
+<ul>
+<li>Yeni <code>GET /api/stats/rejection-latency</code> rotası (fail-soft <code>{available:false}</code>). <code>tests/stats-rejection-latency-route.test.mjs</code> (+2). +10 i18n anahtarı ×17; <code>#/stats</code> help-hint 7→8 sekme. Takım: <strong>2510</strong>.</li>
+</ul>
+<h2 id="11920--2026-08-14">[1.192.0] — 2026-08-14</h2>
+<p><strong>Eklendi (cv-studio) — hiç sahip olmadığın sayıları yakalayan bir “CV’nizin gerçeklerini denetleyin” kapısı.</strong></p>
+<h3 id="eklendi-26">Eklendi</h3>
+<ul>
+<li><code>#/cv-studio</code> içinde bir <strong>CV’nizin gerçeklerini denetleyin</strong> kartı: uyarlanmış bir CV veya ön yazı yapıştırın ve öne sürülen her metriği ve olguyu gerçek CV, profil ve two-pager’ınızla karşılaştırın. <strong>pass / warn / block</strong> kararının yanı sıra tam olarak uydurma metrikleri, desteksiz olguları ve yasak / uyarı ifadelerini alırsınız. LLM yok; hiçbir şey yazılmaz.</li>
+</ul>
+<h3 id="notlar-50">Notlar</h3>
+<ul>
+<li>Yeni <code>POST /api/cv-studio/verify-facts</code> rotası: metni tek kullanımlık geçici bir dosyaya yazar ve <code>verify-cv-facts.mjs</code>’yi çalıştırır; betik block’ta 1 ile çıksa bile JSON kararına güvenir. <code>tests/cv-studio-verify-facts-route.test.mjs</code> (+4). +15 i18n anahtarı ×17. Takım: <strong>2508</strong>.</li>
+</ul>
+<h2 id="11910--2026-08-14">[1.191.0] — 2026-08-14</h2>
+<p><strong>Eklendi (istatistikler) — önce öğrenilecek becerileri sıralayan bir “Sırada ne öğrenmeli” sekmesi.</strong></p>
+<h3 id="eklendi-27">Eklendi</h3>
+<ul>
+<li><code>#/stats</code> içinde bir <strong>Sırada ne öğrenmeli</strong> sekmesi: tüm takip panosu genelinde beceri boşluğu özeti — düşük uyumu en sık batıran eksik beceriler, ağırlıklı (her raporda 5−uyum puanı) ve <strong>Critical / High / Medium</strong> kademeli — ayrıca CV/profilinin zaten kapsadıkları. Salt okunur, yalnızca öneri, token yok.</li>
+</ul>
+<h3 id="notlar-51">Notlar</h3>
+<ul>
+<li>Yeni <code>GET /api/stats/upskill</code> rotası (veri azken <code>{ error }</code> alanı; betik yokken <code>{available:false}</code>). <code>tests/stats-upskill-route.test.mjs</code> (+3). +15 i18n anahtarı ×17. Takım: <strong>2504</strong>.</li>
+</ul>
+<h2 id="11900--2026-08-14">[1.190.0] — 2026-08-14</h2>
+<p><strong>Eklendi (takip panosu) — hangi şirketlerin sana gerçekten yanıt verdiğini gösteren bir “Şirket geçmişi” paneli.</strong></p>
+<h3 id="eklendi-28">Eklendi</h3>
+<ul>
+<li><code>#/tracker</code> üzerinde bir <strong>Şirket geçmişi</strong> kartı: bir şirket seç ve salt okunur kanıt al — sana ne kadar yanıt verdiği (<strong>sana karşı sessiz</strong> / <strong>karışık</strong> / <strong>daha önce yanıt verdi</strong>) ve aynı ilanın tekrar tekrar <strong>yayınlanıp</strong> yayınlanmadığı — takip panonu, takip mesajlarını ve tarama geçmişini birleştirerek. Token yok; tarayıcı hiç çağrılmaz.</li>
+</ul>
+<h3 id="notlar-52">Notlar</h3>
+<ul>
+<li>Yeni <code>GET /api/stats/company-history[?company=]</code> rotası (fail-soft <code>{available:false}</code>). <code>tests/stats-company-history-route.test.mjs</code> (+3). +18 i18n anahtarı ×17. Takım: <strong>2501</strong>.</li>
+</ul>
+<h2 id="11890--2026-08-14">[1.189.0] — 2026-08-14</h2>
+<p><strong>Düzeltildi (tarayıcı) — Roma rakamıyla yazılan kıdem seviyeleri artık Latin olmayan başlıklarda da sayılıyor.</strong></p>
+<h3 id="düzeltildi-29">Düzeltildi</h3>
+<ul>
+<li><code>skip_tiers</code> arkasındaki kademe sınıflandırıcısı artık <strong>herhangi bir yazı sisteminde</strong> rol kelimesinden sonra gelen Roma rakamı seviye ekini (I / II / III / IV / V) okuyor — “Инженер III”, “エンジニア I”, “Ingénieur IV” — yalnızca ASCII kelimelerden sonra değil. Önceden Latin olmayan bir kelimeden sonraki seviye rakamı yok sayılıyor ve ilan <strong>mid</strong>’e düşüyordu, bu yüzden <code>skip_tiers: [senior]</code> veya <code>[entry]</code> onları atlıyordu.</li>
+</ul>
+<h3 id="notlar-53">Notlar</h3>
+<ul>
+<li><code>server/lib/classify-tier.mjs</code> içinde yazı sisteminden bağımsız lookbehind; ölü yinelenen <code>Sr.</code> eşleştiricisi kaldırıldı. <code>tests/classify-tier.test.mjs</code> (+1). Takım: <strong>2498</strong>.</li>
+</ul>
+<h2 id="11880--2026-08-14">[1.188.0] — 2026-08-14</h2>
+<p><strong>Düzeltildi (UI) — birincil eylem düğmeleri artık sayfa alt başlığına yapışık durmuyor.</strong></p>
+<h3 id="düzeltildi-30">Düzeltildi</h3>
+<ul>
+<li><strong>Haftalık mülakat özeti</strong>, <strong>Yatırım alan şirketler</strong>, <strong>Portallar</strong>, <strong>Kariyer planı</strong> ve <strong>Kariyer yönlendirmesi</strong> sayfalarındaki birincil eylem/kontrol satırı artık uygun bir üst kenar boşluğuna sahip; böylece düğme alt başlığa yaslanmak yerine altında nefes alıyor.</li>
+</ul>
+<h3 id="notlar-54">Notlar</h3>
+<ul>
+<li>Regresyon koruması <code>tests/lead-row-top-margin.test.mjs</code> (+5). Takım: <strong>2497</strong>.</li>
+</ul>
+<h2 id="11870--2026-08-14">[1.187.0] — 2026-08-14</h2>
+<p><strong>Düzeltildi (tarayıcı) — <code>skip_tiers</code> ayarı yeniden çalışıyor: kıdeme göre atlamak istediğiniz ilanlar eleniyor.</strong></p>
+<h3 id="düzeltildi-31">Düzeltildi</h3>
+<ul>
+<li><code>portals.yml</code>’deki bir <code>skip_tiers:</code> listesi (ör. <code>skip_tiers: [intern, entry]</code>) artık taramada dikkate alınıyor. Her ilanın başlığı bir kıdem düzeyine (intern / entry / mid / senior) sınıflandırılır ve düzeyi listenizdeyse elenir. Önceden tarama başlık / konum / içerik / güven filtrelerini çalıştırıyor ama düzey filtresi yoktu, bu yüzden <code>skip_tiers</code> sessizce yok sayılıyordu. Düzey sözcüğü olmayan başlıklar <strong>mid</strong>’e düşer (böylece <code>skip_tiers: [mid]</code> sıradan ilanların çoğunu da eler) ve sınıflandırıcı EN SOLDAKİ düzey sözcüğünü okur.</li>
+</ul>
+<h3 id="notlar-55">Notlar</h3>
+<ul>
+<li>Yeni saf modül <code>server/lib/classify-tier.mjs</code> (<code>classifyTier</code> + <code>buildTierFilter</code>), EN ve RU tarayıcılarının filtre zincirlerine bağlandı. <code>tests/classify-tier.test.mjs</code> (+7). Takım: <strong>2492</strong>.</li>
+</ul>
+<h2 id="11860--2026-08-14">[1.186.0] — 2026-08-14</h2>
+<p><strong>Eklendi (CV Studio) — bir “Beceri açığı” paneli: bir işin gerekli becerilerinden hangilerini CV’niz adlandırıyor, ima ediyor veya eksik.</strong></p>
+<h3 id="eklendi-29">Eklendi</h3>
+<ul>
+<li><strong>CV Studio</strong>’da yeni bir <strong>Beceri açığı</strong> paneli. Kayıtlı bir iş tanımı seçin; her gerekli beceriyi <strong>CV’nizde adlandırılan</strong>, <strong>CV’nizde ima edilen</strong> veya <strong>eksik</strong> olarak ayırır — LLM’siz kelime karşılaştırması, hiçbir şey yazılmaz. İlanda net bir gereksinim bölümü yoksa düşük güven notu görünür.</li>
+</ul>
+<h3 id="notlar-56">Notlar</h3>
+<ul>
+<li>Yeni <code>GET /api/jds/:name/skill-gap</code> (iş adı, argüman olmadan önce yol-temizlemesinden geçirilir ve <code>jds/</code> altında doğrulanır; betik yoksa <code>{available:false}</code>’e yumuşak geri dönüş). +13 i18n anahtarı ×17. Testler: <code>tests/jds-skill-gap-route.test.mjs</code> (+4, yol geçişi reddi dahil). Takım: <strong>2485</strong>.</li>
+</ul>
+<h2 id="11850--2026-08-14">[1.185.0] — 2026-08-14</h2>
+<p><strong>Eklendi (istatistik) — “Huni ve hız” sekmesi: huniniz piyasayla nasıl kıyaslanıyor ve aşamalar arasında ne kadar hızlı ilerliyorsunuz.</strong></p>
+<h3 id="eklendi-30">Eklendi</h3>
+<ul>
+<li><strong>İstatistik</strong>’teki yeni <strong>Huni ve hız</strong> sekmesi, piyasa kıyaslama aralıklarının yanında <strong>yanıt</strong> ve <strong>mülakat</strong> oranlarınızı (küçük örneklem ve seçim yanlılığı uyarılarıyla), tipik ilk yanıt penceresini aşan süregelen başvuruların bir <strong>bekleme listesini</strong> ve aşama başına <strong>medyan günü</strong> (Başvuruldu → Yanıtlandı → Mülakat → Teklif) gösterir — yavaş satırlar medyanları saptırmasın diye sağdan sansürlenir. Salt okunur ve sıfır token; yalnızca kendi takipçinizi okur.</li>
+</ul>
+<h3 id="notlar-57">Notlar</h3>
+<ul>
+<li>Yeni <code>GET /api/stats/funnel</code> (betik yoksa <code>{available:false}</code>’e yumuşak geri dönüş). +18 i18n anahtarı ×17. Testler: <code>tests/stats-funnel-route.test.mjs</code> (+2). Takım: <strong>2481</strong>.</li>
+</ul>
+<h2 id="11840--2026-08-14">[1.184.0] — 2026-08-14</h2>
+<p><strong>Düzeltildi (arayüz) — Panodaki hızlı işlem kutucukları artık düzgün bir ızgarada hizalanıyor.</strong></p>
+<h3 id="düzeltildi-32">Düzeltildi</h3>
+<ul>
+<li>Panoda (Komuta Merkezi) 3 kutucukluk bir grup 4 kutucukluktan daha geniş görünüyor, bu da bölümlerin sağ kenarını düzensiz bırakıyordu. Artık her grup eşit genişlikte sütunlar kullanıyor (geniş ekranda 4, pencere daraldıkça 3 / 2 / 1’e iniyor), böylece tüm kutucuklar aynı boyutta ve sağ kenarları hizalı.</li>
+</ul>
+<h3 id="notlar-58">Notlar</h3>
+<ul>
+<li>Yalnızca CSS (<code>.qa-grid</code>: <code>auto-fill</code> yerine sabit <code>repeat(N, minmax(0,1fr))</code>). <code>tests/dashboard-grid-align.test.mjs</code> ile korunuyor (+2). Takım: <strong>2479</strong>.</li>
+</ul>
+<h2 id="11830--2026-08-14">[1.183.0] — 2026-08-14</h2>
+<p><strong>Eklendi (tarayıcı) — daha akıllı yinelenen tespiti: takip bağlantısıyla yeniden yayımlanan aynı ilan artık iki kez görünmüyor.</strong></p>
+<h3 id="eklendi-31">Eklendi</h3>
+<ul>
+<li>Tarayıcı artık bir ilanı <strong>kanonik URL anahtarıyla</strong> tanıyor; böylece takip parametresiyle (<code>?utm_…</code>, <code>gclid</code>, …), <code>http</code> yerine <code>https</code>, ya da sondaki eğik çizgi / <code>#parça</code> ile yeniden yayımlanan aynı ilan, olduğu tek ilan olarak ele alınır — tarama sonuçlarında veya pipeline’da yinelenen satır yok ve zaten gördüğünüz bir ilana boşa değerlendirme yok. Gerçekten farklı ilanlar (<code>gh_jid</code> gibi korunan işlevsel bir id) hâlâ ayrı sayılır.</li>
+</ul>
+<h3 id="notlar-59">Notlar</h3>
+<ul>
+<li>Yeni <code>server/lib/url-key.mjs</code>, her iki tarayıcının dedup’ına ve pipeline yazıcısına bağlandı. Bilerek az normalleştirir — iki farklı ilanı asla birleştirmez. Testler: <code>tests/url-key.test.mjs</code> (+5), <code>tests/parsers.test.mjs</code> (+1). Takım: <strong>2477</strong> (+6).</li>
+</ul>
+<h2 id="11820--2026-08-14">[1.182.0] — 2026-08-14</h2>
+<p><strong>Düzeltildi (tarayıcı) — maaş aralıkları artık her dilde aynı görünüyor.</strong></p>
+<h3 id="düzeltildi-33">Düzeltildi</h3>
+<ul>
+<li>Tarama ve takipçi satırlarındaki maaş rakamları, İngilizce olmayan arayüzlere çevrilmeden sızan İngilizce “from” / “up to” sözcükleri yerine yerelden bağımsız <strong>≥</strong> ve <strong>≤</strong> sembollerini kullanıyor (ör. <code>≥ 120000 EUR</code>, <code>≤ 90000</code>). Tek yönlü aralık bildiren tüm panolara uygulanır (Getro, Remotli, Manfred, Agentic Jobs, JustJoin, Jobicy); çift yönlü aralıklar (<code>100000–150000 USD</code>) zaten nötrdü.</li>
+</ul>
+<h3 id="notlar-60">Notlar</h3>
+<ul>
+<li>Yalnızca görüntüleme — istemci maaş filtresi ön eke bakmadan sayıları ayrıştırır, filtreleme değişmez. Takım: <strong>2471</strong>.</li>
+</ul>
+<h2 id="11810--2026-08-14">[1.181.0] — 2026-08-14</h2>
+<p><strong>Eklendi (tarayıcı) — Getro iş panoları artık maaş, tüm konumları ve uzaktan ilanları gösteriyor.</strong></p>
+<h3 id="eklendi-32">Eklendi</h3>
+<ul>
+<li><strong>Getro</strong> tarayıcısı (fonların yetenek ağı panoları) artık her ilanda bir <strong>maaş</strong> (yıllık aralık + para birimi) gösteriyor, yalnızca ilkini değil <strong>tüm</strong> konumları listeliyor ve <strong>uzaktan</strong> ilanları etiketliyor. Taramanızdaki ve takipçinizdeki bir Getro ilanı artık diğer panolarla aynı maaş + konum ayrıntısını taşıyor.</li>
+</ul>
+<h3 id="notlar-61">Notlar</h3>
+<ul>
+<li>Yalnızca tarayıcı; yeni bağımlılık yok, rota / CSP / SSRF değişikliği yok. Testler: <code>tests/sources-getro.test.mjs</code> (+5). Takım: <strong>2470</strong> (+5).</li>
+</ul>
+<h2 id="11800--2026-08-14">[1.180.0] — 2026-08-14</h2>
+<p><strong>Düzeltildi (ORTA, raporlar) — <code>#/reports</code> listesi artık bir tablo ve bir Machine Summary yer tutucusunun gizlediği gerçek bir puan geri kazanıldı.</strong></p>
+<h3 id="düzeltildi-34">Düzeltildi</h3>
+<ul>
+<li><strong><code>#/reports</code> listesi 4 kartlık bir ızgara değil, bir tablodur (Rapor · Tarih · Meşruiyet · Puan).</strong> Uzun bir “Puan algılanmadı” çipi başlık sütununu neredeyse sıfıra sıkıştırıyor, ardından kart başlığındaki <code>overflow-wrap: anywhere</code> rapor adını harf harf bölüyordu. Artık her alanın kendi sütunu var, ad hücresi sözcüklerden bölünür ve dar ekranda tablo yatay kayar (yeni <code>.reports-scroll</code> konteyneri). Yeni i18n anahtarı <code>rep.colReport</code> ×17.</li>
+<li><strong>Gövdedeki gerçek bir puan (<code>**Итоговый балл:** 1.8 / 5</code>) artık bir Machine Summary yer tutucusu (<code>score: —</code>) tarafından gizlenmiyor.</strong> <code>## Machine Summary</code> bloğu sayısal olmayan veya aralık dışı bir puan taşıdığında, ayrıştırılmış puan yuvasını dolduruyor ve kalın değer-biçimi yedeğini engelliyordu; böylece gövdede gerçek bir <code>X / 5</code> olmasına rağmen rapor “Puan algılanmadı” gösteriyordu. <code>parseReportHeader</code> artık kullanılabilir bir sayı kalmadığında gövdenin değer-biçimini geri kazanır (adım 4.5).</li>
+</ul>
+<h3 id="notlar-62">Notlar</h3>
+<ul>
+<li>Yalnızca istemci + ayrıştırıcı; rota / CSP / SSRF / üst yazma değişikliği yok. Testler: <code>tests/reports-table.test.mjs</code> (+5), <code>tests/report-header-locale.test.mjs</code> (+2). Takım: <strong>2465</strong> (+7).</li>
+</ul>
+<h2 id="11790--2026-08-13">[1.179.0] — 2026-08-13</h2>
+<p><strong>Değiştirildi (LOW, tarayıcı) — 20 yinelenen HTML varlık çözücüsü ortak modülde birleştirildi (parite devamı, worklist’i kapatır).</strong></p>
+<h3 id="değiştirildi-3">Değiştirildi</h3>
+<ul>
+<li>20 kazıma tarama kaynağının her biri kendi <code>decodeEntities</code>/<code>decodeXmlEntities</code>’ini (+ bir <code>fromCodePoint</code> yardımcısı) taşıyordu — sürüklenmiş kopyalar (üçü <code>RangeError</code> fırlatabiliyordu, v1.172.0’de düzeltildi; diğerleri NUL/C0’a izin veriyor veya <code>&amp;#1a2;</code>’yi yanlış ayrıştırıyordu). Artık hepsi tek <code>server/lib/html-entities.mjs</code>’ten (XML 1.0 Char güvenli çözücü) geçiyor ve ~237 satır yineleme kaldırıldı. 8 RSS tarzı kaynak <code>&amp;nbsp;</code> çözümü kazandı (önceden yalnızca 5 varlık); cryptocurrencyjobs’un kasıtlı çift çözümü bir takma adla korundu. <code>hh</code> kendi çözücüsünü tutuyor (<code>&amp;mdash;</code>/<code>&amp;ndash;</code>’yi işler, ortak 6’nın dışında). Yeni bir nöbetçi test, herhangi bir kaynak yerel çözücü yeniden oluşturursa başarısız olur.</li>
+</ul>
+<h3 id="notlar-63">Notlar</h3>
+<ul>
+<li>Davranışı koruyan yeniden düzenleme; rota / CSP / SSRF / üst yazma değişikliği yok. Testler: <code>tests/decoder-consolidation.test.mjs</code> (+2). Takım: <strong>2458</strong> (+2).</li>
+</ul>
+<h2 id="11780--2026-08-13">[1.178.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (LOW, üst parite) — iki eski sabit üst projeye uyacak şekilde güncellendi (PARENT-SYNC GAP #4 + #5).</strong></p>
+<h3 id="düzeltildi-35">Düzeltildi</h3>
+<ul>
+<li><strong>Tarayıcı User-Agent (GAP #4)</strong> — <code>BROWSER_LIKE_USER_AGENT</code> (workable/workday/oraclecloud/a16z/eightfold tarafından WAF/bot geçitlerini aşmak için gönderilir) Chrome 131’den <strong>151</strong>’e yükseltildi, üst projenin <code>user-agent.mjs</code>’iyle uyumlu; eski bir sürüm daha sık engellenir. Bir <code>Chrome major ≥ 151</code> testiyle korunuyor.</li>
+<li><strong>Tracker durumları FALLBACK (GAP #5)</strong> — <code>states.mjs</code>’deki son çare <code>FALLBACK</code> (yalnızca canlı <code>templates/states.yml</code> okunamadığında kullanılır — taze klon / CI izole kök) üst projenin Türkçe durum takma adlarını (#2615) kazandı: değerlendirildi, başvuruldu, yanıt verildi, mülakat, teklif, reddedildi, iptal edildi, uygun değil, kabul edildi/işe alındı. Üretimde canlı dosya bunları zaten sağlıyordu.</li>
+</ul>
+<h3 id="notlar-64">Notlar</h3>
+<ul>
+<li>Yalnızca iki sabit; rota / CSP / SSRF / üst yazma değişikliği yok. Testler: <code>tests/http-json.test.mjs</code> (+1) + <code>tests/states.test.mjs</code> (+1). Takım: <strong>2456</strong> (+2).</li>
+</ul>
+<h2 id="11770--2026-08-13">[1.177.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (MEDIUM, tarayıcı) — arama API’sini oturum çerezleriyle koruyan kiracılarda csod (Cornerstone) 0 iş döndürüyordu (parent #2769, PARENT-SYNC GAP #1).</strong></p>
+<h3 id="düzeltildi-36">Düzeltildi</h3>
+<ul>
+<li>Bazı Cornerstone kiracıları kariyer sitesi açılış sayfasında oturum çerezleri ayarlar ve bu çerezler anonim bearer belirteciyle birlikte geri gelmezse arama API’sine <code>401 CSOD Unauthorized</code> yanıtı verir. <code>sources/csod.mjs</code> artık açılışı yeni bir <code>fetchResponse</code> yardımcısıyla okur, <code>Set-Cookie</code> değerlerinden bir <code>Cookie</code> başlığı kurar (<code>cookieHeaderFrom</code> — yalnızca ad=değer, jar semantiği) ve arama POST’unda yeniden gönderir. Yalnızca aynı köken (host sabitlenmiş + <code>redirect:'error'</code>), böylece oturum çerezleri asla üçüncü tarafa ulaşamaz; çerez ayarlamayan bir kiracı eskisi gibi davranır.</li>
+</ul>
+<h3 id="notlar-65">Notlar</h3>
+<ul>
+<li>Yeni <code>server/lib/http-json.mjs::fetchResponse</code> (eklemeli; mevcut kaynaklar etkilenmez). Rota / CSP / SSRF / üst yazma değişikliği yok. Testler: <code>tests/sources-parity-v1118a.test.mjs</code> (+1). Takım: <strong>2454</strong> (+1).</li>
+</ul>
+<h2 id="11760--2026-08-13">[1.176.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (MEDIUM, raporlar) — RU tablosunun listelemediği kalın bir etiket altındaki puan hâlâ “Score not detected” gösteriyordu (FIND-5).</strong></p>
+<h3 id="düzeltildi-37">Düzeltildi</h3>
+<ul>
+<li>İki RU raporu puanı <code>**Итоговый балл:** 1.8 / 5</code> / <code>**Скор:** 1.8 / 5</code> olarak yazıyordu — <code>REPORT_LABELS.ru</code>’nun saymadığı kalın etiketler (yalnızca “Оценка”/“Балл” bilir), bu yüzden puan ayrıştırılmadan kalıyordu. Eş anlamlı listesini büyütmek yerine, <code>parseReportHeader</code> artık <strong>değer biçimine</strong> düşüyor: herhangi bir kalın etiket altında /5 ölçütüne göre bir kesir. Dilden bağımsızdır, bir başlığa bağışıktır (<code>**</code> yok, <code>/5</code> değeri yok) ve <code>5/5/2026</code> gibi bir tarihi reddeder (paydaya negatif ileri bakış).</li>
+</ul>
+<h3 id="notlar-66">Notlar</h3>
+<ul>
+<li>Yalnızca sunucu ayrıştırıcı; rota / CSP / SSRF / üst yazma değişikliği yok. Testler: <code>tests/report-header-locale.test.mjs</code> (+2). Takım: <strong>2453</strong> (+2).</li>
+</ul>
+<h2 id="11750--2026-08-13">[1.175.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (LOW, sağlamlaştırma) — FIND-3 SEO açıklaması için bir regresyon nöbetçisi + null’a dayanıklı meşruiyet temizliği (AI-review takibi).</strong></p>
+<h3 id="düzeltildi-38">Düzeltildi</h3>
+<ul>
+<li><strong>SEO açıklaması parite nöbetçisi</strong> — her dilin <code>meta.desc</code> alanındaki sabit kodlu “~55”i kayıt defterinden türetilen <code>{adapters}</code> yer tutucusuyla değiştiren v1.174.0 düzeltmesinin testi yoktu, bu yüzden bir sonraki dil düzenlemesinde sessizce geri dönebiliyordu. Yeni, CI’dan yalıtılmış <code>tests/site-meta-desc-parity.test.mjs</code>, 17 <code>site/src/i18n/*.json</code> dosyasından biri yer tutucuyu kaybederse veya bir sayıyı yeniden sabit kodlarsa ya da <code>Landing.astro</code> onu üç açıklama meta’sına yerleştirmeyi bırakırsa başarısız olur.</li>
+<li><strong>Null’a dayanıklı meşruiyet temizliği</strong> — <code>stripEmphasis</code> boş girdi için “undefined” dizesi yerine <code>''</code> döndürür (alanlar dize olarak başlatılır, yani derinlemesine savunma).</li>
+</ul>
+<h3 id="notlar-67">Notlar</h3>
+<ul>
+<li>Test + ayrıştırıcıda tek satırlık bir nöbetçi; rota / CSP / SSRF / üst yazma değişikliği yok. Testler: <code>tests/site-meta-desc-parity.test.mjs</code> (+3). Takım: <strong>2451</strong> (+3).</li>
+</ul>
+<h2 id="11740--2026-08-13">[1.174.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (HIGH, raporlar) — yerelleştirilmiş raporlar “Score not detected” gösteriyordu; SEO açıklaması eskimişti.</strong></p>
+<h3 id="düzeltildi-39">Düzeltildi</h3>
+<ul>
+<li><strong>Puan ayrıştırma (FIND-1)</strong> — H1’i puan etiketi sözcüğünü içeren İngilizce olmayan bir rapor (<code># Оценка вакансии: &lt;başlık&gt;</code>) artık o başlığı puan sanmıyor. <code>parseReportHeader</code> şimdi yerelleştirilmiş <strong>kalın</strong> etikete (<code>**Оценка:** 1.5 / 5</code>) sabitleniyor, başlık satırlarını atlıyor ve etiketin iki noktaya bitişik olmasını istiyor — böylece “Score not detected” gösteren RU raporları gerçek puanını gösteriyor.</li>
+<li><strong>Meşruiyet rozeti (FIND-2)</strong> — değerden Markdown vurgusu temizleniyor, rozet “** High Confidence” yerine “High Confidence” gösteriyor.</li>
+<li><strong>Puan taşması</strong> — sonuna durum metni eklenmiş bir puan satırı (“1.8, Status: Evaluated, …”) yalnızca puana sıkıştırılıyor; <code>.score-pill</code> bir kaydırma-yok/taşma sınırı kazanıyor ve başlık sütunu daralabiliyor, böylece renkli rozet kart kenarından hiç taşmıyor.</li>
+<li><strong>SEO açıklaması (FIND-3)</strong> — cvstart.org’un meta / OG / Twitter açıklamaları (17 dilin tümü) “Scan ~55 job boards” değerini sabit kodluyordu, oysa gövde gerçek kayıt defterini sayıyordu (“~75”). Açıklama artık kayıt defterinden türetilen sayıyı yerleştiriyor, böylece bir daha kaymıyor.</li>
+</ul>
+<h3 id="notlar-68">Notlar</h3>
+<ul>
+<li>Sunucu ayrıştırıcı + istemci render/CSS + site i18n; rota / CSP / SSRF / üst yazma değişikliği yok. Testler: <code>tests/report-header-locale.test.mjs</code> (+4). Takım: <strong>2448</strong> (+4).</li>
+</ul>
+<h2 id="11730--2026-08-13">[1.173.0] — 2026-08-13</h2>
+<p><strong>Eklendi (LOW, yapılandırma) — Hermes, algılanan yapay zeka CLI listesine katıldı (career-ops paritesi).</strong></p>
+<h3 id="eklendi-33">Eklendi</h3>
+<ul>
+<li><code>#/config</code> → “Yapay Zeka CLI Araçları” sekmesi artık üst projenin yeni desteklediği aracı çalışma zamanı <strong>Hermes</strong>’i (Nous Research, ikili <code>hermes</code>) algılıyor. <code>server/lib/routes/cli-detect.mjs</code> içindeki sabit izin listesi 10’dan 11 araca çıkıyor; algılama salt okunur bir PATH taraması olarak kalıyor (hiçbir ikili asla çalıştırılmaz).</li>
+</ul>
+<h3 id="notlar-69">Notlar</h3>
+<ul>
+<li>i18n / rota / CSP / SSRF / üst yazma değişikliği yok; liste sabittir, asla girdi değildir. Takım: <strong>2444</strong> (cli-detect kanaryası 10 → 11 güncellendi).</li>
+</ul>
+<h2 id="11720--2026-08-13">[1.172.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (MEDIUM, tarayıcı) — bozuk bir HTML varlığı bir tarama kaynağını çökertebiliyordu (career-ops #2150 paritesi).</strong></p>
+<h3 id="düzeltildi-40">Düzeltildi</h3>
+<ul>
+<li><code>oraclecloud</code>, <code>gem</code> ve <code>dassault</code> kaynakları, sayısal HTML varlıklarını <code>String.fromCodePoint</code> öncesinde yalnızca zayıf bir <code>Number.isFinite</code> denetimiyle çözüyordu — <code>0x10FFFF</code> üzerindeki bir başvuru (ör. bozuk veya kötü niyetli bir akıştan <code>&amp;#99999999;</code>) yakalanmayan bir <code>RangeError</code> fırlatıp o kaynağın tüm ayrıştırmasını iptal ediyordu. Ortak bir modül <code>server/lib/html-entities.mjs</code> (üst projenin <code>_html-entities.mjs</code> dosyasını yansıtır) artık sayısal başvuruları XML 1.0 §2.2 Char kümesiyle sınırlar; böylece <code>String.fromCodePoint</code> asla fırlatamaz ve onaltılık ile ondalığı ayrı eşleştirdiği için <code>&amp;#1a2;</code> artık yanlış ayrıştırılmaz. Üç kaynak bunu içe aktarır.</li>
+</ul>
+<h3 id="notlar-70">Notlar</h3>
+<ul>
+<li>Geçerli akışlar için davranış değişmez; JS / i18n / rota / CSP / SSRF / üst yazma değişikliği yok. Kaynaklardaki kalan ~20 çözücü kopyasının birleştirilmesi <code>qa/PARENT-SYNC-WORKLIST-v1.26.0.md</code> içinde izleniyor.</li>
+<li>Testler: <code>tests/html-entities.test.mjs</code> (+7). Takım: <strong>2444</strong> (+7).</li>
+</ul>
+<h2 id="11710--2026-08-13">[1.171.0] — 2026-08-13</h2>
+<p><strong>Değiştirildi (DÜŞÜK, tasarım sistemi) — yazı ölçeği + z-index katman belirteçleri (D-4, ilk adım).</strong> Boyutlar ve katmanlama bileşen başına düz değerdi.</p>
+<h3 id="değiştirildi-4">Değiştirildi</h3>
+<ul>
+<li><strong>z-index katmanları</strong> — <code>--z-*</code> belirteçleri (<code>--z-topbar</code> … <code>--z-skiplink</code>) eklendi ve <strong>her z-index düz değeri taşındı</strong>. Değerler korundu, katmanlama aynı; yeni bir kanarya yeni sihirli sayıları yasaklıyor.</li>
+<li><strong>Yazı ölçeği</strong> — <code>--font-size-*</code> rampası (<code>xs 11</code> … <code>2xl 28</code>, taban = Inter 15px); bileşenlerin zaten kullandığı çekirdek boyutlar taşındı (görsel değişiklik yok). Rampa dışı değerler kademeli taşınır (<code>docs/UX-ROADMAP.md</code>).</li>
+</ul>
+<h3 id="notlar-71">Notlar</h3>
+<ul>
+<li>Yalnızca CSS belirteci; davranış/JS/i18n/rota/CSP/SSRF/yazma değişikliği yok. Piksel değişikliği yok. <code>tests/design-tokens-scale.test.mjs</code> (+3). Takım: <strong>2437</strong> (+3).</li>
+</ul>
+<h2 id="11700--2026-08-13">[1.170.0] — 2026-08-13</h2>
+<p><strong>Eklendi (DÜŞÜK) — uzun yapay zekâ oluşturmalarında dürüst ETA ipuçları (P4-ETA).</strong> Ağır oluşturmalar (kariyer planı ~40 sn, yönlendirme / pazar / networking ~30 sn, two-pager ~20 sn) süre hissi olmadan yalnızca “Oluşturuluyor…” gösteriyordu.</p>
+<h3 id="eklendi-34">Eklendi</h3>
+<ul>
+<li>Her uzun oluşturma düğmesinin yanında artık sönük bir <strong><code>⏱ ~Nsn</code></strong> ipucu var (<code>#/auto</code> ETA’sı gibi). Paylaşılan <code>.eta-hint</code> stili + iki genel anahtar (<code>common.eta</code> <code>~{n}s</code>, <code>common.etaTitle</code>).</li>
+</ul>
+<h3 id="notlar-72">Notlar</h3>
+<ul>
+<li>Yalnızca istemci; rota/CSP/SSRF/yazma değişikliği yok. +2 i18n anahtarı ×17 (anlık görüntü 1219 → 1221). <code>tests/generation-eta-hint.test.mjs</code> (+2). Takım: <strong>2434</strong> (+2).</li>
+</ul>
+<h2 id="11690--2026-08-13">[1.169.0] — 2026-08-13</h2>
+<p><strong>Eklendi (DÜŞÜK) — satır içi PDF önizleme (D-5).</strong> <code>GET /api/output/pdfs/:name</code>, <code>Content-Disposition: attachment</code> dayatıyordu; bu yüzden <code>#/cv</code>’deki “Aç” bağlantısı bile göstermek yerine indiriyordu.</p>
+<h3 id="eklendi-35">Eklendi</h3>
+<ul>
+<li><strong><code>?inline=1</code></strong>, AYNI temizlenmiş dosyayı <code>Content-Disposition: inline</code> ile sunar; tarayıcı yeni sekmede <strong>👁 Önizleme</strong> olarak işler. Varsayılan (parametresiz) hâlâ indirmedir. Yeni rota yok; aynı ad korumaları.</li>
+<li><code>#/cv</code> PDF listesindeki ilk düğme artık <strong>👁 Önizleme</strong> (İndir’in yanında). <code>cv.openPdf</code> “Aç” → “Önizleme” ×17.</li>
+</ul>
+<h3 id="notlar-73">Notlar</h3>
+<ul>
+<li>CSP/SSRF değişikliği yok — aynı <code>sanitizePathName</code>. Mevcut bir i18n anahtarı ×17 yeniden yazıldı (anlık görüntü 1219). <code>tests/output-pdfs.test.mjs</code> (+3). Takım: <strong>2432</strong> (+3).</li>
+</ul>
+<h2 id="11680--2026-08-13">[1.168.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (DÜŞÜK, a11y) — onay kutusu satırları artık WCAG 2.5.8’in 24×24 minimumunu karşılıyor (D-2).</strong> <code>#/scan</code>, <code>#/config</code>, <code>#/evaluate</code> ve <code>#/cv-studio</code> üzerindeki onay kutusu/radyo etiketleri ~22 px’lik bir bantta duruyordu.</p>
+<h3 id="düzeltildi-41">Düzeltildi</h3>
+<ul>
+<li>Kapsamı sınırlı <code>label:has(&gt; input[type="checkbox"/"radio"]) { min-height: 24px }</code> kuralı ≥24 px’lik bir bant garanti eder. Yalnızca <code>min-height</code> — etiketler zaten flex, hiçbir şey kaymaz; <code>.apply-checklist</code> (32 px) zaten uyumluydu.</li>
+</ul>
+<h3 id="notlar-74">Notlar</h3>
+<ul>
+<li>Yalnızca CSS; davranış/JS/i18n/rota/CSP/SSRF/yazma değişikliği yok. <code>tests/checkbox-target-size.test.mjs</code> (+1). Takım: <strong>2429</strong> (+1).</li>
+</ul>
+<h2 id="11670--2026-08-13">[1.167.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (DÜŞÜK, tasarım sistemi) — yükseltilmiş yüzeyler artık ince çizgilerden ayrışıyor (D-3).</strong> <code>--panel-2</code> / <code>--surface-elev1</code> tokenları, ince çizgiler <code>--line</code> / <code>--border</code> ile aynı <code>--slate</code> değerine çözümleniyordu, görsel ayrım yoktu.</p>
+<h3 id="düzeltildi-42">Düzeltildi</h3>
+<ul>
+<li>Temaya duyarlı özel bir token <strong><code>--elev</code></strong> (açık <code>#eef1f6</code> / koyu <code>#1e232e</code>, her iki temada <code>--slate</code>’ten farklı) artık yükseltilmiş yüzeyleri destekliyor; ince çizgiler <code>--slate</code>’te kalıyor. Kalan bulgular (D-2, D-4, D-5, P4-ETA) <code>docs/UX-ROADMAP.md</code>’de backlog.</li>
+</ul>
+<h3 id="notlar-75">Notlar</h3>
+<ul>
+<li>Yalnızca CSS token; davranış/JS/i18n/rota/CSP/SSRF/yazma değişikliği yok. <code>tests/elevation-token.test.mjs</code> (+2). Takım: <strong>2428</strong> (+2).</li>
+</ul>
+<h2 id="11660--2026-08-13">[1.166.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (DÜŞÜK) — rubrik terminolojisi artık kanonik belgeleri yansıtıyor.</strong> career-ops.org/docs “beş boyut artı bütünsel bir genel puan” diye tanımlıyor, ancak web-ui, cvstart.org ve wiki hepsi “altı boyutlu rubrik” diyordu (5 + 1 = 6, ama sözcükler uyuşmuyordu).</p>
+<h3 id="düzeltildi-43">Düzeltildi</h3>
+<ul>
+<li>Belgelerin ifadesi — <strong>“beş boyut artı bütünsel bir genel puan”</strong> — README ×17, cvstart.org sitesi ×17, yardım kılavuzu ×17, <code>docs/career-ops-canonical.md</code> ve wiki (Home ×17 + Features) genelinde tutarlı biçimde benimsendi.</li>
+</ul>
+<h3 id="notlar-76">Notlar</h3>
+<ul>
+<li>Yalnızca belge/pazarlama; kod/i18n anahtarı/rota/CSP/SSRF/yazma değişikliği yok. <code>tests/rubric-terminology.test.mjs</code> (+2). Takım: <strong>2426</strong> (+2).</li>
+</ul>
+<h2 id="11650--2026-08-13">[1.165.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (DÜŞÜK) — “Two-pager” terimi artık her dil içinde tutarlı.</strong> Arapçada kenar çubuğu Latin “Two-pager” gösterirken <code>&lt;h1&gt;</code> tamamen yerelleştirilmişti — aksi halde aynalanmış RTL gezinmesindeki tek Latin dizesi.</p>
+<h3 id="düzeltildi-44">Düzeltildi</h3>
+<ul>
+<li><strong>Karar uygulandı:</strong> dil başına <code>nav.twoPager</code> ve <code>twoPager.title</code> terimde uyuşur (ikisi de Latin ya da ikisi de yerelleştirilmiş). Yalnızca Arapça ayrıktı; gezinme etiketi artık yerelleştirildi (“الصفحتان”). Yeni bir kanarya, bir dil onları tekrar ayırırsa başarısız olur.</li>
+</ul>
+<h3 id="notlar-77">Notlar</h3>
+<ul>
+<li>Yalnızca metin; rota/CSP/SSRF/yazma değişikliği yok. Bir i18n değeri değişti (ar); yeni anahtar yok (anlık görüntü 1219). <code>tests/two-pager-term-consistency.test.mjs</code> (+2). Takım: <strong>2424</strong> (+2).</li>
+</ul>
+<h2 id="11640--2026-08-13">[1.164.0] — 2026-08-13</h2>
+<p><strong>Düzeltildi (DÜŞÜK) — üst çubuk arama yer tutucusu artık hiçbir dilde taşmıyor.</strong> “Find a company, role or URL…” arama çubuğu küçüldüğünde kırpılıyordu; “…or URL” yarısı asla görünmüyordu.</p>
+<h3 id="düzeltildi-45">Düzeltildi</h3>
+<ul>
+<li><code>top.search</code> (×17) artık kısa <strong>“Ara veya URL yapıştır”</strong> (her dilde ≤24 karakter), dar bir çubukta bile sığar ve URL ipucunu korur. <code>index.html</code> yedeği eşleşir; <code>aria-label</code> tam ayrıntıyı korur.</li>
+</ul>
+<h3 id="notlar-78">Notlar</h3>
+<ul>
+<li>Yalnızca metin; rota/CSP/SSRF/yazma değişikliği yok. Mevcut bir i18n anahtarı ×17 yeniden yazıldı (yeni yok; anlık görüntü 1219). <code>tests/search-placeholder-fit.test.mjs</code> (+2). Takım: <strong>2422</strong> (+2).</li>
+</ul>
+<hr>
+<p><em>career-ops-ui v1.271.36 · page 4/10 · mirror of the project changelog for cvstart.org</em></p>
+</div><nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Değişiklik günlüğü sayfaları"><a href="/tr/changelog/" aria-label="Sayfa 1" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">1</a><a href="/tr/changelog/2/" aria-label="Sayfa 2" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">2</a><a href="/tr/changelog/3/" aria-label="Sayfa 3" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">3</a><a href="/tr/changelog/4/" aria-label="Sayfa 4" aria-current="page" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-transparent bg-ink text-paper">4</a><a href="/tr/changelog/5/" aria-label="Sayfa 5" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">5</a><a href="/tr/changelog/6/" aria-label="Sayfa 6" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">6</a><a href="/tr/changelog/7/" aria-label="Sayfa 7" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">7</a><a href="/tr/changelog/8/" aria-label="Sayfa 8" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">8</a><a href="/tr/changelog/9/" aria-label="Sayfa 9" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">9</a><a href="/tr/changelog/10/" aria-label="Sayfa 10" class="rounded-full border px-3.5 py-1.5 text-sm font-semibold border-line text-ink-soft hover:bg-paper-alt hover:text-ink">10</a></nav></article></main><footer class="border-t border-line bg-paper py-14"><div class="container-site"><div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4"><nav aria-label="Ürün"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Ürün</h2><ul class="space-y-2"><li><a href="/tr/#how-it-works" class="text-sm text-ink-soft hover:text-ink hover:underline">Nasıl çalışır</a></li><li><a href="/tr/#features" class="text-sm text-ink-soft hover:text-ink hover:underline">Özellikler</a></li><li><a href="/tr/#screenshots" class="text-sm text-ink-soft hover:text-ink hover:underline">Ekran görüntüleri</a></li><li><a href="/tr/#compare" class="text-sm text-ink-soft hover:text-ink hover:underline">Karşılaştırma</a></li><li><a href="/tr/#faq" class="text-sm text-ink-soft hover:text-ink hover:underline">SSS</a></li></ul></nav><nav aria-label="Kaynaklar"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Kaynaklar</h2><ul class="space-y-2"><li><a href="/tr/help/" class="text-sm text-ink-soft hover:text-ink hover:underline">Yardım ve kılavuz</a></li><li><a href="/tr/methodology/" class="text-sm text-ink-soft hover:text-ink hover:underline">Metodoloji</a></li><li><a href="/tr/changelog/" class="text-sm text-ink-soft hover:text-ink hover:underline">Değişiklik günlüğü</a></li><li><a href="/tr/license/" class="text-sm text-ink-soft hover:text-ink hover:underline">MIT lisansı</a></li><li><a href="https://github.com/Fighter90/career-ops-ui#readme" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">README</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/docs/integrations/HERMES.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Hermes &amp; Telegram</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/releases" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Sürümler</a></li><li><a href="https://career-ops.org/docs" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops dokümanları</a></li><li><a href="https://career-ops.org/methodology" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">career-ops metodolojisi</a></li><li><a href="https://mokevnin.github.io/agentic-coding-design-patterns/en/" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">📘 Agentic Coding Design Patterns</a></li></ul></nav><nav aria-label="Topluluk"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Topluluk</h2><ul class="space-y-2"><li><a href="https://github.com/Fighter90/career-ops-ui" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">GitHub</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/issues" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Issue&#39;lar</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/wiki" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Wiki</a></li><li><a href="https://github.com/Fighter90/career-ops-coworker" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">OpenWorker coworker</a></li><li><a href="https://github.com/Fighter90/career-ops-ui/blob/main/CONTRIBUTING.md" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">Katkı</a></li><li><a href="https://career-ops.org/manifesto" rel="noopener" class="text-sm text-ink-soft hover:text-ink hover:underline">CareerOps Manifestosu</a></li></ul></nav><nav aria-label="Diller"><h2 class="mb-3 text-sm font-bold uppercase tracking-wide text-ink-faint">Diller</h2><ul class="flex flex-wrap gap-x-4 gap-y-2"><li><a href="/changelog/" hreflang="en" lang="en" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇬🇧 English</a></li><li><a href="/es/changelog/" hreflang="es" lang="es" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇪🇸 Español</a></li><li><a href="/fr/changelog/" hreflang="fr" lang="fr" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇫🇷 Français</a></li><li><a href="/pt-br/changelog/" hreflang="pt-BR" lang="pt-BR" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇧🇷 Português (Brasil)</a></li><li><a href="/ko/changelog/" hreflang="ko" lang="ko" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇰🇷 한국어</a></li><li><a href="/ja/changelog/" hreflang="ja" lang="ja" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇯🇵 日本語</a></li><li><a href="/ru/changelog/" hreflang="ru" lang="ru" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇷🇺 Русский</a></li><li><a href="/zh-cn/changelog/" hreflang="zh-CN" lang="zh-CN" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇨🇳 简体中文</a></li><li><a href="/zh-tw/changelog/" hreflang="zh-TW" lang="zh-TW" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇹🇼 繁體中文</a></li><li><a href="/pl/changelog/" hreflang="pl" lang="pl" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇵🇱 Polski</a></li><li><a href="/da/changelog/" hreflang="da" lang="da" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇰 Dansk</a></li><li><a href="/ar/changelog/" hreflang="ar" lang="ar" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇸🇦 العربية</a></li><li><a href="/de/changelog/" hreflang="de" lang="de" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇩🇪 Deutsch</a></li><li><a href="/it/changelog/" hreflang="it" lang="it" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇹 Italiano</a></li><li><a href="/tr/changelog/" hreflang="tr" lang="tr" aria-current="true" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline font-bold text-ink">🇹🇷 Türkçe</a></li><li><a href="/hi/changelog/" hreflang="hi" lang="hi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇮🇳 हिन्दी</a></li><li><a href="/ta/changelog/" hreflang="ta" lang="ta" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇱🇰 தமிழ்</a></li><li><a href="/vi/changelog/" hreflang="vi" lang="vi" class="whitespace-nowrap text-sm text-ink-soft hover:text-ink hover:underline">🇻🇳 Tiếng Việt</a></li></ul></nav></div><div class="mt-8 flex justify-center"><div style="font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif; border: 1px solid rgb(224, 224, 224); border-radius: 12px; padding: 20px; max-width: 500px; background: rgb(255, 255, 255); box-shadow: rgba(0, 0, 0, 0.05) 0px 2px 8px;"><div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;"><img alt="career-ops-ui" src="https://ph-files.imgix.net/c289ef7c-caa3-4f6b-847c-4585b8b176e6.png?auto=compress,format&amp;codec=mozjpeg&amp;cs=strip&amp;fit=crop&amp;h=80&amp;w=80" style="width: 64px; height: 64px; border-radius: 8px; object-fit: cover; flex-shrink: 0;"><div style="flex: 1 1 0%; min-width: 0px;"><h3 style="margin: 0px; font-size: 18px; font-weight: 600; color: rgb(26, 26, 26); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">career-ops-ui</h3><p style="margin: 4px 0px 0px; font-size: 14px; color: rgb(102, 102, 102); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">The open-source job search command center</p></div></div><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=embed&amp;utm_medium=post_embed" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 8px 16px; background: rgb(255, 97, 84); color: rgb(255, 255, 255); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">Check it out on Product Hunt →</a></div></div><div class="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-[0.8rem] text-ink-soft md:flex-row md:items-center md:justify-between"><p>© 2026 career-ops-ui ·<a href="/tr/license/" class="underline underline-offset-2">MIT lisansı</a></p><p>Oluşturan: <a href="https://sergey-cv.com/" rel="noopener author" class="underline underline-offset-2">Sergei Emelianov</a> · <a href="https://www.linkedin.com/in/sergey-emelyanov-in-job/" rel="noopener" class="underline underline-offset-2">LinkedIn</a></p><p>Resmî olmayan UI — career-ops / santifer ile bağlantılı değildir ve onlar tarafından onaylanmamıştır.</p></div><div class="mt-10 flex justify-center"><a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a></div></div></footer><div id="copy-live" class="sr-only" aria-live="polite"></div><script type="module" src="/_astro/Base.astro_astro_type_script_index_0_lang.BBDmsDnB.js"></script></body></html>
