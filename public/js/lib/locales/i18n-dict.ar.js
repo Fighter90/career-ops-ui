@@ -1838,6 +1838,9 @@ window.__I18N_DICT_AR = {
   "track.inlineStatusAria": "تغيير حالة الطلب",
   "track.statusUpdated": "تم تحديث الحالة إلى {state}",
   "track.statusUpdateFailed": "تعذّر تحديث الحالة",
+  "track.interestingOnly": "★ المثيرة للاهتمام فقط",
+  "track.interestingMark": "وضع علامة كمثيرة للاهتمام",
+  "track.interestingFailed": "تعذّر تحديث علامة الاهتمام",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "مؤكَّد بالأدلة: {list}",

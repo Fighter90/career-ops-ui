@@ -1838,6 +1838,9 @@ window.__I18N_DICT_PL = {
   "track.inlineStatusAria": "Zmień status aplikacji",
   "track.statusUpdated": "Status zaktualizowany na {state}",
   "track.statusUpdateFailed": "Nie udało się zaktualizować statusu",
+  "track.interestingOnly": "★ Tylko interesujące",
+  "track.interestingMark": "Oznacz jako interesującą",
+  "track.interestingFailed": "Nie udało się zaktualizować oznaczenia",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Potwierdzone dowodami: {list}",

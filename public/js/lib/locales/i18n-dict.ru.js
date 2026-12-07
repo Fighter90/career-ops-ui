@@ -1839,6 +1839,9 @@ window.__I18N_DICT_RU = {
   "track.inlineStatusAria": "Изменить статус заявки",
   "track.statusUpdated": "Статус обновлён: {state}",
   "track.statusUpdateFailed": "Не удалось обновить статус",
+  "track.interestingOnly": "★ Только интересные",
+  "track.interestingMark": "Отметить как интересную",
+  "track.interestingFailed": "Не удалось обновить отметку «интересная»",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Подтверждено фактами: {list}",

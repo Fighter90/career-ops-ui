@@ -1839,6 +1839,9 @@ window.__I18N_DICT_JA = {
   "track.inlineStatusAria": "応募ステータスを変更",
   "track.statusUpdated": "ステータスを更新しました: {state}",
   "track.statusUpdateFailed": "ステータスを更新できませんでした",
+  "track.interestingOnly": "★ 気になる求人のみ",
+  "track.interestingMark": "気になる求人としてマーク",
+  "track.interestingFailed": "マークを更新できませんでした",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "根拠により確認済み: {list}",

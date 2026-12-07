@@ -75,11 +75,15 @@ Router.register('tracker', async () => {
   const viewToggle = TS ? TS.createViewToggle({ t, onChange: () => onModeFlip() }) : null;
   const initialMode = viewToggle ? viewToggle.mode() : 'table';
   const PAGE_SIZE = TrackerRows.TABLE_PAGE_SIZE;
-  const [data, stagesData, commute] = await Promise.all([
+  const [data, stagesData, commute, interestingData] = await Promise.all([
     initialMode === 'kanban' ? TrackerRows.all() : TrackerRows.page(1),
     API.get('/api/tracker/stages').catch(() => ({ stages: [], aliases: {} })),
     API.get('/api/commute').catch(() => null),
+    API.get('/api/tracker/interesting').catch(() => ({ nums: [] })),
   ]);
+  // ★ shortlist — row numbers the user marked «interesting» (server-stored).
+  const interesting = new Set(((interestingData && interestingData.nums) || []).map(Number));
+  const isInteresting = (r) => interesting.has(Number(r && r.num));
   // CAR-236 — mode-aware row state. `rows` always feeds the ACTIVE view: the
   // funnel board sees ALL rows, the table sees one server page. `allRows`
   // caches the ALL-rows read for this mount (loaded eagerly above when the
@@ -162,6 +166,8 @@ Router.register('tracker', async () => {
   filterCommute.value = commutePrefs.maxMinutes == null ? '' : String(commutePrefs.maxMinutes);
   const showUnknown = c('input', { type: 'checkbox', checked: commutePrefs.showUnknown });
   const unknownLabel = c('label', { className: 'map-check' }, [showUnknown, t('commute.unknown', 'Show unknown drive time')]);
+  const interestingOnly = c('input', { type: 'checkbox', 'data-key': 'interesting-only' });
+  const interestingLabel = c('label', { className: 'map-check' }, [interestingOnly, t('track.interestingOnly', '★ Interesting only')]);
 
   // v1.131.0 — the CRM stage-tab strip. Replaces the v1.55.8 funnel chip bar +
   // the status <select>: a tab per canonical stage (from GET /api/tracker/stages,
@@ -244,7 +250,8 @@ Router.register('tracker', async () => {
   // ?status= does, so both paging paths agree on the total.
   function stageList() {
     if (!allRows) return null;
-    return activeStage ? allRows.filter((r) => fold(r.status) === activeStage) : allRows;
+    return allRows.filter((r) => (!activeStage || fold(r.status) === activeStage)
+      && (!interestingOnly.checked || isInteresting(r)));
   }
 
   // (Re)load the table for 1-based server page `n` — from the server while
@@ -279,6 +286,7 @@ Router.register('tracker', async () => {
     const out = [];
     for (const r of rows) {
       if (activeStage && fold(r.status) !== activeStage) continue;
+      if (interestingOnly.checked && !isInteresting(r)) continue;
       if (filterScore.value === '4' && (r.scoreNum ?? -1) < 4) continue;
       if (filterScore.value === '3' && (r.scoreNum ?? -1) < 3) continue;
       if (filterScore.value === '0' && (r.scoreNum ?? 0) >= 3) continue;
@@ -452,6 +460,22 @@ Router.register('tracker', async () => {
   ;[filterScore, filterText, filterCommute, showUnknown].forEach((el) =>
     el.addEventListener('input', () => { refreshView(); })
   );
+  // A shortlist must show every starred row, not just those on the current
+  // server page: the first tick loads ALL rows, and the table then pages
+  // locally over the starred subset (stageList).
+  interestingOnly.addEventListener('input', async () => {
+    if (interestingOnly.checked && !allRows) {
+      interestingOnly.disabled = true; // no re-toggle while the rows load
+      try { allRows = (await TrackerRows.all()).rows || []; } catch { /* keep page-local filtering */ }
+      interestingOnly.disabled = false;
+    }
+    if (allRows && viewModeNow() === 'table') {
+      pager.reset();
+      await loadTable(1);
+    } else {
+      refreshView();
+    }
+  });
   ;[filterCommute, showUnknown].forEach((el) => el.addEventListener('input', () => {
     MapPrefs?.saveCommute({ maxMinutes: filterCommute.value ? Number(filterCommute.value) : null, showUnknown: showUnknown.checked });
   }));
@@ -526,6 +550,57 @@ Router.register('tracker', async () => {
       sel.disabled = false;
     }
   }
+  // ★ toggle — marks a row «interesting» (POST /api/tracker/interesting).
+  // Optimistic: the star flips at once and rolls back on a failed write.
+  const interestingInFlight = new Set();
+  function interestingToggle(r) {
+    const num = Number(r.num);
+    if (!Number.isInteger(num) || num < 1) return null; // sentinel/backfill rows
+    const label = t('track.interestingMark', 'Mark as interesting') + (r.company ? ' — ' + r.company : '');
+    const btn = c('button', {
+      type: 'button',
+      className: 'btn btn-ghost btn-sm track-star',
+      'data-key': 'star-' + num,
+      'aria-label': label,
+      title: t('track.interestingMark', 'Mark as interesting'),
+    });
+    const paint = () => {
+      const on = interesting.has(num);
+      btn.textContent = on ? '★' : '☆';
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.style.color = on ? 'var(--warn)' : '';
+      // A rebuilt row (refreshView mid-save) must not allow a second write.
+      btn.disabled = interestingInFlight.has(num);
+    };
+    paint();
+    btn.addEventListener('click', async () => {
+      if (interestingInFlight.has(num)) return;
+      const next = !interesting.has(num);
+      if (next) interesting.add(num); else interesting.delete(num);
+      interestingInFlight.add(num);
+      paint();
+      let ok = false;
+      try {
+        await API.post('/api/tracker/interesting', { row: num, interesting: next });
+        ok = true;
+      } catch {
+        if (next) interesting.delete(num); else interesting.add(num);
+        UI.toast(t('track.interestingFailed', 'Could not update the interesting mark'), 'error');
+      } finally {
+        interestingInFlight.delete(num);
+        paint();
+      }
+      // An unmarked row leaves the «interesting only» view.
+      if (ok && !next && interestingOnly.checked) {
+        if (allRows && viewModeNow() === 'table') {
+          // Un-starring the last row of the last page steps back a page.
+          const lastPage = Math.max(1, Math.ceil(stageList().length / PAGE_SIZE));
+          loadTable(Math.min(pager.page + 1, lastPage));
+        } else refreshView();
+      }
+    });
+    return btn;
+  }
   function row(r) {
     // v1.128.0 — finer 4-tier tone (>=4.2/3.8/3.0) with a
     // letter-grade fallback, via the shared ScoreTone helper. Falls back to the
@@ -548,8 +623,9 @@ Router.register('tracker', async () => {
         ? t('track.confidentialVia', 'Confidential · via {via}').replace('{via}', pres.via)
         : t('track.confidential', 'Confidential employer'));
     const logo = window.CompanyLogo ? window.CompanyLogo.badge(r.url, pres.logoName) : null;
-    const companyCell = logo
-      ? c('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } }, [logo, c('span', null, companyLabel)])
+    const star = interestingToggle(r);
+    const companyCell = (logo || star)
+      ? c('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } }, [star, logo, c('span', null, companyLabel)].filter(Boolean))
       : companyLabel;
     return c('tr', null, [
       c('td', null, bulk ? bulk.checkCell(r) : null),
@@ -800,7 +876,7 @@ Router.register('tracker', async () => {
     c('div', { className: 'card mb-3' }, [
       tabBar,
       c('div', { className: 'flex gap-3', style: { flexWrap: 'wrap', alignItems: 'center' } }, [
-        filterScore, hasCommute ? filterCommute : null, hasCommute ? unknownLabel : null, filterText,
+        filterScore, hasCommute ? filterCommute : null, hasCommute ? unknownLabel : null, interestingLabel, filterText,
         viewToggle ? viewToggle.el : null,
       ].filter(Boolean)),
     ]),

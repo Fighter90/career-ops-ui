@@ -1839,6 +1839,9 @@ window.__I18N_DICT_ZH_CN = {
   "track.inlineStatusAria": "更改申请状态",
   "track.statusUpdated": "状态已更新为 {state}",
   "track.statusUpdateFailed": "无法更新状态",
+  "track.interestingOnly": "★ 仅感兴趣",
+  "track.interestingMark": "标记为感兴趣",
+  "track.interestingFailed": "无法更新感兴趣标记",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "证据已确认：{list}",

@@ -1845,6 +1845,9 @@ window.__I18N_DICT_EN = {
   "track.inlineStatusAria": "Change application status",
   "track.statusUpdated": "Status updated to {state}",
   "track.statusUpdateFailed": "Could not update the status",
+  "track.interestingOnly": "★ Interesting only",
+  "track.interestingMark": "Mark as interesting",
+  "track.interestingFailed": "Could not update the interesting mark",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Confirmed by evidence: {list}",

@@ -1839,6 +1839,9 @@ window.__I18N_DICT_KO = {
   "track.inlineStatusAria": "지원 상태 변경",
   "track.statusUpdated": "상태가 업데이트되었습니다: {state}",
   "track.statusUpdateFailed": "상태를 업데이트할 수 없습니다",
+  "track.interestingOnly": "★ 관심 공고만",
+  "track.interestingMark": "관심 공고로 표시",
+  "track.interestingFailed": "관심 표시를 업데이트할 수 없습니다",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "근거로 확인됨: {list}",

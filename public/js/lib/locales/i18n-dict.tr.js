@@ -1840,6 +1840,9 @@ window.__I18N_DICT_TR = {
   "track.inlineStatusAria": "Başvuru durumunu değiştir",
   "track.statusUpdated": "Durum güncellendi: {state}",
   "track.statusUpdateFailed": "Durum güncellenemedi",
+  "track.interestingOnly": "★ Yalnızca ilginç olanlar",
+  "track.interestingMark": "İlginç olarak işaretle",
+  "track.interestingFailed": "İlginç işareti güncellenemedi",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Kanıtlarla doğrulandı: {list}",

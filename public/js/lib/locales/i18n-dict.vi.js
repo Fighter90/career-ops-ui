@@ -1813,6 +1813,9 @@ window.__I18N_DICT_VI = {
   "track.inlineStatusAria": "Thay đổi trạng thái ứng tuyển",
   "track.statusUpdated": "Đã cập nhật trạng thái thành {state}",
   "track.statusUpdateFailed": "Không thể cập nhật trạng thái",
+  "track.interestingOnly": "★ Chỉ việc quan tâm",
+  "track.interestingMark": "Đánh dấu là quan tâm",
+  "track.interestingFailed": "Không thể cập nhật dấu quan tâm",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Được xác nhận bằng bằng chứng: {list}",
