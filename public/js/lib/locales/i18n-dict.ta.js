@@ -1825,6 +1825,9 @@ window.__I18N_DICT_TA = {
   "track.inlineStatusAria": "விண்ணப்ப நிலையை மாற்று",
   "track.statusUpdated": "நிலை புதுப்பிக்கப்பட்டது: {state}",
   "track.statusUpdateFailed": "நிலையைப் புதுப்பிக்க முடியவில்லை",
+  "track.interestingOnly": "★ ஆர்வமானவை மட்டும்",
+  "track.interestingMark": "ஆர்வமானதாகக் குறி",
+  "track.interestingFailed": "ஆர்வக் குறியைப் புதுப்பிக்க முடியவில்லை",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "ஆதாரத்தால் உறுதிப்படுத்தப்பட்டது: {list}",

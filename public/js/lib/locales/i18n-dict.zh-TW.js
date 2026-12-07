@@ -1840,6 +1840,9 @@ window.__I18N_DICT_ZH_TW = {
   "track.inlineStatusAria": "變更申請狀態",
   "track.statusUpdated": "狀態已更新為 {state}",
   "track.statusUpdateFailed": "無法更新狀態",
+  "track.interestingOnly": "★ 僅感興趣",
+  "track.interestingMark": "標記為感興趣",
+  "track.interestingFailed": "無法更新感興趣標記",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "證據已確認：{list}",

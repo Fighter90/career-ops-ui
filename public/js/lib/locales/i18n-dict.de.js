@@ -1838,6 +1838,9 @@ window.__I18N_DICT_DE = {
   "track.inlineStatusAria": "Bewerbungsstatus ändern",
   "track.statusUpdated": "Status aktualisiert auf {state}",
   "track.statusUpdateFailed": "Status konnte nicht aktualisiert werden",
+  "track.interestingOnly": "★ Nur interessante",
+  "track.interestingMark": "Als interessant markieren",
+  "track.interestingFailed": "Markierung „interessant“ konnte nicht gespeichert werden",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Durch Belege bestätigt: {list}",

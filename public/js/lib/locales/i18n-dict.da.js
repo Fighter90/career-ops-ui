@@ -1838,6 +1838,9 @@ window.__I18N_DICT_DA = {
   "track.inlineStatusAria": "Ændr ansøgningens status",
   "track.statusUpdated": "Status opdateret til {state}",
   "track.statusUpdateFailed": "Kunne ikke opdatere statussen",
+  "track.interestingOnly": "★ Kun interessante",
+  "track.interestingMark": "Markér som interessant",
+  "track.interestingFailed": "Kunne ikke opdatere markeringen",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Bekræftet af dokumentation: {list}",

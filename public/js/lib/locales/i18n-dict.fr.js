@@ -1838,6 +1838,9 @@ window.__I18N_DICT_FR = {
   "track.inlineStatusAria": "Changer le statut de la candidature",
   "track.statusUpdated": "Statut mis à jour : {state}",
   "track.statusUpdateFailed": "Impossible de mettre à jour le statut",
+  "track.interestingOnly": "★ Intéressantes uniquement",
+  "track.interestingMark": "Marquer comme intéressante",
+  "track.interestingFailed": "Impossible de mettre à jour la marque « intéressante »",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Confirmé par les preuves : {list}",
