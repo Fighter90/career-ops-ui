@@ -3,6 +3,16 @@
 
 > Questo changelog contiene ora la cronologia completa delle versioni. Le voci pubblicate prima della localizzazione italiana (v1.85.0) compaiono sotto nell'originale inglese — traduzione in attesa; il riferimento resta [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.36] — 2026-12-07
+
+### Corretto
+- **Tracker — lista ★ interessanti** (grazie @goldbillka, #689): una stella su ogni riga di `#/tracker` segna un annuncio come interessante, e il filtro «★ Solo interessanti» mostra solo le righe con la stella su tutte le pagine (anche in modalità Imbuto). I segni sono salvati in `data/tracker-interesting.json` tramite `GET/POST /api/tracker/interesting` (limite di frequenza, blocco file + scrittura atomica); `applications.md` non viene mai riscritto.
+- **Sito**: il blocco dei contributori su cvstart.org non mostra più l'identità di commit dell'assistente IA.
+
+### Note
+- Volutamente NON modificato: i segni sono legati al # di riga del tracker, quindi rinumerare le righe a mano può spostare una stella; il pulsante stella esiste solo in modalità Tabella.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Corretto

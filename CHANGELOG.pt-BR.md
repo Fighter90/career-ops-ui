@@ -3,6 +3,16 @@
 > **Nota** — este arquivo está integralmente traduzido para o português brasileiro. Cada entrada de versão foi reescrita em PT-BR técnico de qualidade editorial, preservando blocos de código, mensagens de commit, caminhos de arquivo, URLs, variáveis de ambiente, comandos e rótulos de link em sua forma original.
 > _As entradas a partir de [1.271.3] aguardam tradução — o original em inglês abaixo._
 
+## [1.271.36] — 2026-12-07
+
+### Corrigido
+- **Tracker — lista ★ de interessantes** (obrigado @goldbillka, #689): uma estrela em cada linha de `#/tracker` marca a vaga como interessante, e o filtro «★ Só interessantes» mostra apenas as linhas marcadas em todas as páginas (também no modo Funil). As marcas ficam em `data/tracker-interesting.json` via `GET/POST /api/tracker/interesting` (com limite de taxa, trava de arquivo + escrita atômica); `applications.md` nunca é reescrito.
+- **Site**: o bloco de contribuidores do cvstart.org não lista mais a identidade de commits do assistente de IA.
+
+### Notas
+- Deliberadamente NÃO alterado: as marcas usam o # da linha do tracker, então renumerar linhas à mão pode mover uma estrela; o botão de estrela só existe no modo Tabela.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Corrigido

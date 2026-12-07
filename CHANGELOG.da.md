@@ -3,6 +3,16 @@
 
 > **Oversættelsesnote.** Filen er oversat til dansk: de seneste poster (fra v1.77.0 og bagud, inkl. v1.76.0 / v1.75.2 / v1.75.1 / v1.75.0) er fuldt oversat til teknisk dansk. Ældre poster bevares på engelsk; versionsoverskrifter og datoer er identiske med den engelske kildefil.
 
+## [1.271.36] — 2026-12-07
+
+### Rettet
+- **Tracker — ★ interessant-liste** (tak @goldbillka, #689): en stjerne på hver række i `#/tracker` markerer et opslag som interessant, og filteret «★ Kun interessante» viser kun de stjernemarkerede rækker på tværs af alle sider (også i Tragt-tilstand). Markeringer gemmes i `data/tracker-interesting.json` via `GET/POST /api/tracker/interesting` (rate-begrænset, fillås + atomisk skrivning); `applications.md` omskrives aldrig.
+- **Site**: bidragyderblokken på cvstart.org viser ikke længere AI-assistentens commit-identitet.
+
+### Noter
+- Bevidst IKKE ændret: markeringer er knyttet til trackerens række-#, så manuel omnummerering kan flytte en stjerne; stjerneknappen findes kun i Tabel-tilstand.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Rettet

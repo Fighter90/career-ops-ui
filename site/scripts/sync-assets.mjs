@@ -411,6 +411,8 @@ if (!OFFLINE) {
     if (Array.isArray(data)) {
       contributors = data
         .filter((c) => c && c.type !== 'Bot' && !/\[bot\]$/i.test(c.login || ''))
+        // AI-assistant commit identities are not people — keep them off the landing.
+        .filter((c) => !['claude'].includes(String(c.login || '').toLowerCase()))
         .map((c) => ({
           login: c.login,
           avatar_url: c.avatar_url,

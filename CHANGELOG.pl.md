@@ -4,6 +4,16 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.36] — 2026-12-07
+
+### Naprawiono
+- **Tracker — lista ★ interesujących** (dzięki @goldbillka, #689): gwiazdka w każdym wierszu `#/tracker` oznacza ofertę jako interesującą, a filtr «★ Tylko interesujące» pokazuje tylko oznaczone wiersze ze wszystkich stron (także w trybie Lejek). Oznaczenia są zapisywane w `data/tracker-interesting.json` przez `GET/POST /api/tracker/interesting` (limit żądań, blokada pliku + zapis atomowy); `applications.md` nie jest przepisywany.
+- **Strona**: blok współtwórców na cvstart.org nie pokazuje już tożsamości commitów asystenta AI.
+
+### Uwagi
+- Celowo NIE zmieniono: oznaczenia są przypisane do numeru wiersza trackera (#), więc ręczna zmiana numeracji może przesunąć gwiazdkę; przycisk gwiazdki jest tylko w trybie Tabela.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Naprawiono

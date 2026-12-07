@@ -3,6 +3,16 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.36] — 2026-12-07
+
+### Behoben
+- **Tracker — ★ Merkliste** (danke @goldbillka, #689): ein Stern in jeder Zeile von `#/tracker` markiert eine Stelle als interessant, und der Filter «★ Nur interessante» zeigt nur die markierten Zeilen über alle Seiten hinweg (auch im Trichter-Modus). Markierungen werden über `GET/POST /api/tracker/interesting` in `data/tracker-interesting.json` gespeichert (Ratenlimit, Dateisperre + atomares Schreiben); `applications.md` wird nie umgeschrieben.
+- **Website**: Der Mitwirkenden-Block auf cvstart.org zeigt die Commit-Identität des KI-Assistenten nicht mehr.
+
+### Hinweise
+- Bewusst NICHT geändert: Markierungen hängen an der Zeilennummer (#) des Trackers, eine manuelle Umnummerierung kann also einen Stern verschieben; den Stern-Button gibt es nur im Tabellenmodus.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Behoben

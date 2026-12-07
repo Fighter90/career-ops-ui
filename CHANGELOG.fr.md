@@ -5,6 +5,16 @@
 > **Note de traduction (v1.61.0)** — le français a été ajouté comme 9e langue de l'interface. Ce fichier traduit les entrées récentes ; pour l'historique antérieur à la v1.55.0, voir le [🇬🇧 CHANGELOG anglais](CHANGELOG.md), qui reste la source normative.
 > ⏳ **Note de couverture** — ce fichier inclut désormais l'historique complet ; les entrées antérieures à la v1.61.0 figurent ci-dessous en anglais original, traduction en attente.
 
+## [1.271.36] — 2026-12-07
+
+### Corrigé
+- **Tracker — liste ★ des intéressantes** (merci @goldbillka, #689) : une étoile sur chaque ligne de `#/tracker` marque une offre comme intéressante, et le filtre « ★ Intéressantes uniquement » n'affiche que les lignes étoilées sur toutes les pages (aussi en mode Entonnoir). Les marques sont stockées dans `data/tracker-interesting.json` via `GET/POST /api/tracker/interesting` (limite de débit, verrou de fichier + écriture atomique) ; `applications.md` n'est jamais réécrit.
+- **Site** : le bloc des contributeurs de cvstart.org n'affiche plus l'identité de commit de l'assistant IA.
+
+### Notes
+- Volontairement NON modifié : les marques sont liées au # de ligne du tracker, donc renuméroter les lignes à la main peut déplacer une étoile ; le bouton étoile n'existe qu'en mode Tableau.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Corrigé

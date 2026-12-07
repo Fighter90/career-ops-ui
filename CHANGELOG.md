@@ -1,3 +1,13 @@
+## [1.271.36] — 2026-12-07
+
+### Fixed
+- **Tracker — ★ interesting shortlist** (thanks @goldbillka, #689): a star toggle on every `#/tracker` row marks a vacancy as interesting, and a «★ Interesting only» filter shows just the starred rows across all pages (Funnel mode too). Marks are stored in `data/tracker-interesting.json` via `GET/POST /api/tracker/interesting` (rate-limited, file lock + atomic write); `applications.md` is never rewritten.
+- **Site**: the contributors block on cvstart.org no longer lists the AI-assistant commit identity.
+
+### Notes
+- Deliberately NOT changed: marks are keyed by the tracker row #, so renumbering rows by hand can move a star; the star button exists only in Table mode.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Fixed

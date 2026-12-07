@@ -5,6 +5,16 @@
 > ⏳ **Nota de cobertura** — este archivo incluye ahora el historial completo; las entradas anteriores a la v1.12.0 aparecen en el original inglés a la espera de traducción.
 > _Las entradas a partir de [1.271.3] están pendientes de traducción — el original en inglés aparece abajo._
 
+## [1.271.36] — 2026-12-07
+
+### Corregido
+- **Tracker — lista ★ de interesantes** (gracias @goldbillka, #689): una estrella en cada fila de `#/tracker` marca una vacante como interesante, y el filtro «★ Solo interesantes» muestra solo las filas marcadas en todas las páginas (también en modo Embudo). Las marcas se guardan en `data/tracker-interesting.json` vía `GET/POST /api/tracker/interesting` (con límite de frecuencia, bloqueo de archivo + escritura atómica); `applications.md` nunca se reescribe.
+- **Sitio**: el bloque de colaboradores de cvstart.org ya no muestra la identidad de commits del asistente de IA.
+
+### Notas
+- Deliberadamente NO cambiado: las marcas usan el # de fila del tracker, así que renumerar filas a mano puede mover una estrella; el botón de estrella solo existe en el modo Tabla.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Corregido

@@ -3,6 +3,16 @@
 > Bu changelog artık tüm sürüm geçmişini içerir. Türkçe yerelleştirmenin eklenmesinden (v1.85.0) önce yayınlanan girdiler aşağıda İngilizce özgün hâliyle yer alır — çeviri bekliyor; asıl kaynak [🇬🇧 CHANGELOG.md](CHANGELOG.md)'dir.
 > _[1.271.3]'ten itibaren girdiler çeviri bekliyor — İngilizce orijinal aşağıda._
 
+## [1.271.36] — 2026-12-07
+
+### Düzeltildi
+- **Takipçi — ★ ilgi listesi** (teşekkürler @goldbillka, #689): `#/tracker` satırlarındaki yıldız bir ilanı ilgi çekici olarak işaretler; «★ Yalnızca ilgi çekenler» filtresi tüm sayfalardaki yıldızlı satırları gösterir (Huni modunda da). İşaretler `GET/POST /api/tracker/interesting` ile `data/tracker-interesting.json` dosyasında saklanır (hız sınırı, dosya kilidi + atomik yazma); `applications.md` asla yeniden yazılmaz.
+- **Site**: cvstart.org katkıda bulunanlar bloğu artık yapay zekâ asistanının commit kimliğini göstermiyor.
+
+### Notlar
+- Bilerek DEĞİŞTİRİLMEDİ: işaretler takipçi satır numarasına (#) bağlıdır, bu yüzden satırları elle yeniden numaralandırmak bir yıldızı kaydırabilir; yıldız düğmesi yalnızca Tablo modunda vardır.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Düzeltildi

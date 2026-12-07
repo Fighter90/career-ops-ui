@@ -3,6 +3,16 @@
 > Nhật ký này nay chứa đầy đủ lịch sử các bản phát hành. Các mục phát hành trước khi có bản địa hóa tiếng Việt (v1.254.0) xuất hiện bên dưới bằng bản gốc tiếng Anh — bản dịch còn đang chờ; bản chính thức là [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 > _Các mục từ [1.271.3] đang chờ dịch — bản gốc tiếng Anh bên dưới._
 
+## [1.271.36] — 2026-12-07
+
+### Đã sửa
+- **Tracker — danh sách ★ quan tâm** (cảm ơn @goldbillka, #689): dấu sao trên mỗi dòng của `#/tracker` đánh dấu một tin tuyển dụng là quan tâm, và bộ lọc «★ Chỉ mục quan tâm» chỉ hiện các dòng có sao trên mọi trang (cả ở chế độ Phễu). Dấu được lưu trong `data/tracker-interesting.json` qua `GET/POST /api/tracker/interesting` (giới hạn tần suất, khóa tệp + ghi nguyên tử); `applications.md` không bao giờ bị ghi lại.
+- **Trang web**: khối người đóng góp trên cvstart.org không còn hiển thị danh tính commit của trợ lý AI.
+
+### Ghi chú
+- Cố ý KHÔNG thay đổi: dấu gắn với số dòng (#) của tracker, nên đánh số lại dòng bằng tay có thể làm dấu sao lệch; nút sao chỉ có ở chế độ Bảng.
+
+
 ## [1.271.35] — 2026-12-07
 
 ### Đã sửa
