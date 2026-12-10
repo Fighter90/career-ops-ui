@@ -1062,7 +1062,7 @@ test('roundContext: without a journal there is no journal block — on any round
 test('orchestrator source: the develop loop reads the journal of the task and builds the executor’s round context through roundContext()', () => {
   const src = readFileSync(ORCHESTRATOR, 'utf8');
   const checkout = src.indexOf('await sh(developCheckout(branch, salvage))');
-  const read = src.indexOf('progressJournal(ROOT, issue.identifier)');
+  const read = src.indexOf('progressJournal(tree, issue.identifier)');
   const build = src.indexOf('REVIEW_NOTES: roundContext(');
   assert.ok(read !== -1, 'the journal is read from the task branch’s checkout');
   assert.ok(checkout < read, '…after the checkout that put the branch in the working tree');

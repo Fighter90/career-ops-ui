@@ -7,9 +7,14 @@
 // Usage:  node scripts/swarm/orchestrator.mjs [--max N] [--dry-run] [--no-release] [--rounds N]
 // Safety: claims only Linear issues labeled `swarm` in Todo; refuses a dirty tree;
 //         single-instance lock in .task-board/; failures comment on the issue.
+// Pipeline: tasks are prepared SWARM_PIPELINE_WIDTH (2) at a time, each lane in its own tree
+//           when prepared beside another, as wide as the free disk space allows
+//           (SWARM_MIN_FREE_KB, 1 GiB a lane); the release tail is one at a time under
+//           .task-board/release.lock and takes the fresh main in first.
 
 import { spawn } from 'node:child_process';
-import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync } from 'node:fs';
+import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync, statfsSync, symlinkSync, lstatSync, rmSync, statSync, renameSync } from 'node:fs';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { resolve } from 'node:path';
 
 const ROOT = process.cwd();
@@ -18,6 +23,13 @@ const STATE = resolve(ROOT, '.task-board');
 const LOGS = resolve(STATE, 'log');
 const TEAM = 'Carrer-ops-ui';
 const LABEL = 'swarm';
+
+// LANE — the store of the task a cycle step runs for. A command without an explicit
+// directory runs in the task's tree and a worker is started there, so two tasks prepared at
+// once never share a checkout; a log line carries the task's identifier, so their lines stay
+// apart in one cycle log. A task prepared alone runs in the train's own checkout, as every
+// task did before the pipeline.
+const LANE = new AsyncLocalStorage();
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -49,13 +61,14 @@ const LOCALES = {
 let logFile = null;
 const ts = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
 function log(msg) {
-  const line = `[${ts()}] ${msg}`;
+  const tag = LANE.getStore()?.tag;
+  const line = `[${ts()}] ${tag ? `[${tag}] ` : ''}${msg}`;
   console.log(line);
   if (logFile) appendFileSync(logFile, line + '\n');
 }
 const short = (s, n = 400) => String(s).replace(/\s+/g, ' ').trim().slice(0, n);
 
-function run(cmd, args_, { timeoutMs = 600_000, cwd = ROOT } = {}) {
+function run(cmd, args_, { timeoutMs = 600_000, cwd = LANE.getStore()?.tree ?? ROOT } = {}) {
   return new Promise((res) => {
     // detached: the worker gets its own process group, so the timeout can kill the
     // whole tree (opencode + any children holding the stdio pipes).
@@ -968,387 +981,665 @@ export function qaEvidenceLines({ version, attempt, of, id, settled, retryPauseM
   ];
 }
 
+// ---------- the pipeline (CAR-374) ----------
+// The train used to run one task at a time — about an hour each, half of it the gates, the
+// review and the release tail — while the develop fleet cut its branches in parallel. Now up
+// to `SWARM_PIPELINE_WIDTH` tasks are PREPARED at once (executor → gates → review →
+// documenter, each in a tree of its own) and only the release tail is one at a time: two
+// tails at once bump the same version and tag the same commit.
+
+// freeSpaceKb — the space free on the disk a path sits on, in KB as `df -k` counts it (the
+// blocks available to an ordinary user); null when it cannot be measured — never a guess.
+export function freeSpaceKb(path = ROOT) {
+  try {
+    const s = statfsSync(path);
+    return Math.floor((Number(s.bavail) * Number(s.bsize)) / 1024);
+  } catch { return null; }
+}
+
+const positiveInt = (value, fallback) => {
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback;
+};
+
+// What a lane costs on disk before it is opened: a tree of this repository is a few hundred
+// MB (140–370 MB each on 2026-12-04, when nine of them filled the disk and five agents died
+// on ENOSPC) — 1 GiB a lane.
+const DEFAULT_PIPELINE_WIDTH = 2;
+const DEFAULT_MIN_FREE_KB = 1048576;
+
+// pipelineWidth — how many tasks the train prepares at once. Every executor is its own
+// opencode process in its own tree, so a lane is opened only for each `SWARM_MIN_FREE_KB` of
+// free space, never more than `SWARM_PIPELINE_WIDTH`; short of space the pipeline narrows to
+// one lane, and a disk that cannot be measured counts as short — the train still runs, one
+// task at a time, as it did before. A value that is not a positive number is the default.
+export function pipelineWidth({ width, minFreeKb, freeKb } = {}) {
+  const perLane = positiveInt(minFreeKb ?? process.env.SWARM_MIN_FREE_KB, DEFAULT_MIN_FREE_KB);
+  const lanes = freeKb === null || freeKb === undefined ? 0 : Math.floor(freeKb / perLane);
+  return Math.max(1, Math.min(positiveInt(width ?? process.env.SWARM_PIPELINE_WIDTH, DEFAULT_PIPELINE_WIDTH), lanes));
+}
+
+// laneTree — a cycle step of one task, run in the lane of its tree: the step's shell commands
+// and workers run there (never in another task's checkout), and its log lines carry the task's
+// identifier. `step` is async; what it answers is what the lane answers.
+export const laneTree = (issue, tree, step) => LANE.run({ tree, tag: issue.identifier }, step);
+
+// taskTreePath — the checkout that is this task's own, beside the train's
+// (`train/parent/web-ui-<task>`, the identifier in lower case like the develop queue's
+// `wt/car-<n>`), or null for anything outside the clerk's identifier grammar.
+export function taskTreePath(identifier, root = ROOT) {
+  const id = String(identifier ?? '');
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(id)) return null;
+  return resolve(root, '..', `web-ui-${id.toLowerCase()}`);
+}
+
+// shellArg — one shell argument, whatever the path holds: a quote is written as '\''.
+const shellArg = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+const present = (p) => { try { lstatSync(p); return true; } catch { return false; } };
+
+// openTaskTree — the task's tree exists when this returns. Absent, it is created as a linked
+// worktree at origin/main (the stale registrations of deleted directories are pruned first);
+// present, it is left as it is — an interrupted cycle's tree still holds the task's journal.
+// Its node_modules is the train checkout's install, by symlink: the gates, the version bump
+// and the evals need it, an install per tree is minutes and hundreds of MB, and it is what
+// the develop queue does for its worktrees. A directory that exists but is no worktree of
+// this repository is never removed or reused: git refuses, and the refusal is the error.
+// `exec` is the shell runner; the tests hand in a scripted one.
+export async function openTaskTree(tree, { exec = sh, modules = resolve(ROOT, 'node_modules'), link = symlinkSync } = {}) {
+  if (!existsSync(tree)) {
+    await exec('git worktree prune');
+    const added = await exec(`git worktree add -q --detach ${shellArg(tree)} origin/main`);
+    if (added.code !== 0) throw new Error(`cannot create the task tree ${tree}: ${short(added.err || added.all || added.out || `exit ${added.code}`, 200)}`);
+  }
+  const install = resolve(tree, 'node_modules');
+  if (existsSync(modules) && !present(install)) link(modules, install);
+  return tree;
+}
+
+// removeTaskTree — the task's own tree once the task is finished (Linear Done, or Canceled):
+// the stale registrations pruned, the tree removed (`--force`: an interrupted agent leaves
+// untracked files), the registrations pruned again. Never the train's own checkout, and never
+// a failure: the issue is already closed, and the pipeline's failure comment on a shipped
+// task would be false. A directory that is no worktree of this repository stays — git
+// refuses, and the refusal is reported. It runs from the train's checkout: a tree cannot
+// remove itself. Returns the one-line summary it logs, or null for the train's own checkout.
+export async function removeTaskTree(tree, exec = sh) {
+  if (!tree || resolve(tree) === ROOT) return null;
+  const why = (r) => short(r.err || r.all || r.out || `exit ${r.code}`, 160);
+  const parts = [];
+  try {
+    await exec('git worktree prune', { cwd: ROOT });
+    if (!present(tree)) {
+      parts.push('no task tree');
+    } else {
+      const r = await exec(`git worktree remove --force ${shellArg(tree)}`, { cwd: ROOT });
+      parts.push(r.code === 0 ? `task tree ${tree} removed` : `task tree ${tree} NOT removed (${why(r)})`);
+      if (r.code === 0) await exec('git worktree prune', { cwd: ROOT });
+    }
+  } catch (e) {
+    parts.push(`FAILED (${short(String(e), 160)})`);
+  }
+  const summary = parts.join(' · ');
+  log(`  task tree hygiene: ${summary}`);
+  return summary;
+}
+
+// pidAlive — whether a process with this PID exists: EPERM means it exists and belongs to
+// another user.
+const pidAlive = (pid) => {
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+};
+
+// withReleaseLock — the release tail, strictly one at a time. The lock is a directory made
+// with one atomic mkdir, `.task-board/release.lock`, carrying its holder's PID in `pid`: the
+// lanes of one train — or two orchestrators on one board — can reach the tail together, and
+// two tails bump the same version and tag the same commit. A holder whose PID is dead is
+// stale and its lock is taken over; a live holder is waited for, polled. A lock without a
+// readable PID is given a grace period (its maker is between the mkdir and the write) and is
+// stale after it. The lock is released when `fn` returns or throws, and only when the PID in
+// it is still this process's own. `sleep` and `now` are injectable; the defaults are the real ones.
+export async function withReleaseLock(lock, fn, { sleep = sleepMs, now = Date.now, pollMs = 15_000, graceMs = 60_000, maxWaitMs = 6 * 60 * 60_000 } = {}) {
+  const pidIn = (dir) => {
+    try { return parseInt(readFileSync(resolve(dir, 'pid'), 'utf8').trim(), 10) || 0; } catch { return 0; }
+  };
+  // staleDir — a lock directory nobody holds: its PID is dead, or it carries none and is
+  // older than the grace period.
+  const staleDir = (dir) => {
+    const holder = pidIn(dir);
+    if (holder > 0) return !pidAlive(holder);
+    try { return now() - statSync(dir).mtimeMs > graceMs; } catch { return true; }
+  };
+  const started = now();
+  let polls = 0;
+  for (;;) {
+    try { mkdirSync(lock); break; } catch (e) { if (!e || e.code !== 'EEXIST') throw e; }
+    if (staleDir(lock)) {
+      // Claimed by an atomic rename before it is removed, so two waiters that found the same
+      // dead holder cannot both take the lock over — and looked at once more: a live holder
+      // whose lock was re-created in between is put back, not removed.
+      const gone = `${lock}.stale.${process.pid}`;
+      try { renameSync(lock, gone); } catch (e) { if (e.code !== 'ENOENT') throw e; continue; }
+      if (!staleDir(gone)) { try { renameSync(gone, lock); } catch {} continue; }
+      rmSync(gone, { recursive: true, force: true });
+      continue;
+    }
+    if (now() - started >= maxWaitMs) throw new Error(`the release lock is held by PID ${pidIn(lock)} for more than ${Math.round(maxWaitMs / 60_000)} min — the release tail did not run`);
+    await sleep(pollMs);
+    polls++;
+  }
+  try { writeFileSync(resolve(lock, 'pid'), String(process.pid)); }
+  catch (e) { rmSync(lock, { recursive: true, force: true }); throw e; }
+  log(`  release lock taken${polls ? ` after ${polls} poll(s)` : ''}`);
+  try { return await fn(); }
+  finally { if (pidIn(lock) === process.pid) rmSync(lock, { recursive: true, force: true }); }
+}
+
+// syncWithMain — before a release: has main moved on since the branch was cut — another
+// release of this train, a train beside it, a human PR? `git rev-list --count
+// HEAD..origin/main` after a fetch answers it; at zero nothing happens. Otherwise the branch
+// takes the fresh main in (`git merge --no-edit`), and the gates run AGAIN on the merged
+// tree: the review and the green gates were for the branch as it was, not for the branch on
+// top of a release it has never seen. A merge that does not go in cleanly is aborted and is
+// an error; so is a red gate — nothing is pushed, opened or tagged. It is the tail's FIRST
+// step, inside the release lock: checked any earlier, another tail could land a release in
+// between. `gate` runs the gates; `exec` is the shell runner — the tests script both.
+export async function syncWithMain(branch, gate, { exec = sh } = {}) {
+  const fetch = await exec('git fetch origin -q');
+  if (fetch.code !== 0) throw new Error(`cannot fetch origin before the release (exit ${fetch.code}): ${short(fetch.err || fetch.all || fetch.out, 200)}`);
+  const behind = parseInt((await exec('git rev-list --count HEAD..origin/main')).out.trim() || '0', 10);
+  if (!behind) return { behind: 0, gates: null };
+  log(`  main moved on by ${behind} commit(s) while this task was prepared — the branch takes it in, and the gates run again`);
+  await assertOnBranch(branch, 'merge', exec);
+  const merge = await exec('git merge --no-edit origin/main');
+  if (merge.code !== 0) {
+    await exec('git merge --abort');
+    throw new Error(`the fresh main does not merge into ${branch} (exit ${merge.code}): ${short(merge.all, 400)} — nothing is pushed, opened or tagged`);
+  }
+  await assertOnBranch(branch, 'regate', exec);
+  const gates = await gate();
+  if (!gates || gates.code !== 0) throw new Error('gates failed on the fresh main — nothing is pushed, opened or tagged');
+  return { behind, gates };
+}
+
+// runBatch — one conveyor batch: every task of it is PREPARED at once (prepare runs for
+// all of them before any is waited on to finish), then every prepared task is RELEASED
+// strictly one at a time, in the order the batch was picked. A task whose preparation
+// fails, or that has nothing to release (parked by --no-release, already merged, canceled),
+// releases nothing — and it does not stop the lane beside it, whose work is done and ships.
+// Nothing is lost either: after the batch's tails the first failure is thrown, so the run
+// ends as it always did, with that error. `prepare` and `release` are the cycle's two steps;
+// the tests hand in scripted ones.
+export async function runBatch(batch, { prepare, release } = {}) {
+  const settled = await Promise.allSettled(batch.map((task) => prepare(task)));
+  const failures = [];
+  for (let i = 0; i < settled.length; i++) {
+    const s = settled[i];
+    if (s.status === 'rejected') { failures.push(s.reason); continue; }
+    if (!s.value || s.value.ready === false) continue;
+    try { await release(s.value, batch[i]); } catch (e) { failures.push(e); }
+  }
+  if (failures.length) throw failures[0];
+}
+
 async function main() {
   if (!existsSync(resolve(ROOT, 'package.json'))) throw new Error('run from the web-ui repo root');
   mkdirSync(LOGS, { recursive: true });
   acquireLock(resolve(STATE, 'lock'));
 
   try {
-    for (let n = 0; n < MAX_TASKS; n++) {
-      logFile = resolve(LOGS, `cycle-${Date.now()}.log`);
-      log(`=== task ${n + 1}/${MAX_TASKS} ===`);
-
+    logFile = resolve(LOGS, `cycle-${Date.now()}.log`);
+    // (d) how many tasks are prepared at once: the configured width, by the free disk space
+    const width = PIN ? 1 : pipelineWidth();
+    log(`pipeline: ${width} lane(s)${PIN ? ` — pinned to ${PIN}` : ''}`);
+    for (let done = 0; done < MAX_TASKS;) {
       const clean = await sh('git status --porcelain');
       if (clean.out.trim()) throw new Error('working tree is not clean — aborting before pick');
       await sh('git fetch origin -q && git checkout -q --detach origin/main');
 
-      const issue = await pickIssue();
-      if (!issue) { log('queue empty — no Todo issues labeled `swarm`.'); break; }
-      log(`picked ${issue.identifier}: ${issue.title}`);
-      if (DRY) { log('dry-run: would claim → develop → gates → review → document → release → prod-QA → Done.'); break; }
-
-      const branch = `swarm/${issue.identifier.toLowerCase()}`;
-      let verdict = null, devStatus = null, devSummary = '', story = null, mergedDone = false;
-
-      try {
-        await claimIssue(issue);
-      } catch (e) { throw new Error(`claim: ${short(String(e))}`); }
-
-      try {
-        // ---- develop (executor ↔ reviewer loop, deterministic TESTER between rounds)
-        let reviewNotes = '';
-        let gatesOutput = '';
-        let round = 0;
-        for (; round < MAX_ROUNDS; round++) {
-          log(`-- round ${round + 1}/${MAX_ROUNDS}: develop`);
-          // v1.5: reuse a task branch that already carries salvaged work — wiping it
-          // with -B destroyed an executor's committed round (the run-5 class of loss).
-          // But an EMPTY stale branch (aborted run, zero commits ahead) is a
-          // liability: it pins the executor to a possibly ancient base (the run-6
-          // class: CAR-266 started on a pre-1.271.6 tree). developCheckout resets
-          // the former and continues the latter.
-          let salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
-          if (salvage === 0) {
-            // The branch is pushed at release time, so an interrupted cycle's finished
-            // work can exist ONLY on origin (the local branch was reset by an aborted
-            // start): restore it locally before the -B wipe erases it (CAR-287, twice
-            // in one morning).
-            const onOrigin = await sh(`git ls-remote --exit-code --heads origin ${branch} 2>/dev/null`);
-            if (onOrigin.code === 0) {
-              const originRef = `origin/${branch}`;
-              await sh(`git fetch origin -q ${branch}`);
-              const originAhead = parseInt((await sh(`git rev-list --count origin/main..$originRef 2>/dev/null || echo 0`)).out.trim() || '0', 10);
-              if (originAhead > 0) {
-                await sh(`git branch -f ${branch} ${originRef}`);
-                salvage = originAhead;
-                log(`  branch ${branch} restored from ${originRef} (${originAhead} commit(s))`);
-              }
-            }
-          }
-          await sh(developCheckout(branch, salvage));
-          if (salvage > 0) log(`  branch ${branch} carries ${salvage} salvaged commit(s) — continuing`);
-          // round 1 only: the note a parallel verification round left on this branch (priorVerification)
-          const prior = round === 0 ? priorVerification(STATE, issue.identifier) : '';
-          // The journal lives in the task branch's checkout, so it is read after the checkout.
-          const journal = progressJournal(ROOT, issue.identifier);
-          if (round > 0) log(journal ? `  progress journal handed to the executor (${journal.length} chars)` : '  no progress journal from an earlier round');
-          const dev = await worker('executor', {
-            IDENTIFIER: issue.identifier, TITLE: issue.title, ROUND: String(round + 1),
-            DESCRIPTION: `(fetch the full issue BODY of EXACTLY ${issue.identifier} — the issue named in this prompt's ISSUE header; never fetch or implement any other issue's body, even if a Linear search surfaces one; never read or judge the issue STATE — the orchestrator owns the lifecycle)`,
-            REVIEW_NOTES: roundContext({ round: round + 1, reviewNotes, journal, prior }),
-          }, { timeoutMs: EXEC_MS });
-          // The executor's round is over, and everything below measures HEAD — the commit
-          // count, the rescue's cherry-pick (which writes onto whatever is checked out) —
-          // so the checkout must still be the task branch.
-          await assertOnBranch(branch, 'salvage');
-          const commits = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
-          const dev1 = extractDev(dev.tail);
-          // The tree is the truth: a committed branch goes to the gates even if the
-          // executor's summary line claims otherwise (gates + review are the arbiters).
-          devStatus = commits > 0 ? 'done' : (dev1.status === 'done' ? 'blocked' : dev1.status);
-          devSummary = dev1.summary;
-          log(`  commits on branch: ${commits}; executor status: ${dev1.status} → using ${devStatus}`);
-          // Run-5 lesson: an executor that reports "already-implemented" may have FOUND
-          // its own lost work — a previous cycle's branch was recreated with -B and the
-          // commit survived only in the reflog. Rescue it instead of canceling.
-          if (devStatus !== 'done' && dev1.status !== 'not-reproducible') {
-            const found = await sh(`git log --all --grep="${issue.identifier}" --pretty=%H -5`, { timeoutMs: 60_000 });
-            // CAR-366: origin/main is asked on its own for the task's PR merges. The `--all`
-            // window is the five newest matches across every ref, and a released task's
-            // squash sits BELOW the stale copies of its own commits there (CAR-287: 5th of 20).
-            const shipped = await sh(`git log origin/main --fixed-strings --grep="${issue.identifier}" --grep="(#" --all-match --pretty=%H -50`, { timeoutMs: 60_000 });
-            const subjectOf = async (sha) => (await sh(`git log -1 --format=%s ${sha}`)).out.trim();
-            const cands = [];
-            for (const cand of found.out.trim().split('\n')) {
-              if (!/^[0-9a-f]{7,40}$/.test(cand)) continue;
-              const anc = await sh(`git merge-base --is-ancestor ${cand} origin/main && echo ancestor || echo fresh`);
-              cands.push({ sha: cand, merged: !anc.out.includes('fresh'), subject: await subjectOf(cand) });
-            }
-            for (const cand of shipped.out.trim().split('\n')) {
-              if (!/^[0-9a-f]{7,40}$/.test(cand) || cands.some((c) => c.sha === cand)) continue;
-              cands.push({ sha: cand, merged: true, subject: await subjectOf(cand) });
-            }
-            const pick = salvageDecision(cands, issue.identifier);
-            for (const c of pick.foreign) log(`  salvage candidate ${c.sha.slice(0, 9)} is ${c.owner}'s ("${c.subject.slice(0, 60)}") — another task's commit is never re-applied`);
-            const sha = pick.rescue;
-            const mergedSha = pick.merged ? pick.merged.sha : '';
-            if (pick.released) log(`  ${issue.identifier} is already released — its squash ${mergedSha.slice(0, 9)} is on origin/main; no commit is re-applied`);
-            if (!sha && mergedSha) {
-              // Run-6 truth: the executor's work is ALREADY merged to main — the task is
-              // done, not blocked. Close it with evidence instead of failing.
-              // FALSE-DONE guard (CAR-269, closed twice on infra commits): a merge
-              // candidate counts only when its subject carries a PR-squash marker
-              // `(#NNN)` — swarm work always lands through a PR, while infra/doc
-              // commits that merely MENTION the identifier ("… CAR-269 tracks …")
-              // are direct pushes without one.
-              const subj = pick.merged.subject;
-              if (!/\(#\d+\)\s*$/.test(subj)) {
-                log(`  salvage candidate ${mergedSha.slice(0, 9)} lacks a PR marker ("${subj.slice(0, 60)}") — not merged work, continuing`);
-              } else {
-                const ev = `**Already merged to main** — the executor's work is commit ${mergedSha.slice(0, 9)} (an ancestor of origin/main; CI green on the containing run). Nothing left to ship.`;
-                await doneIssue(issue, ev);
-                log(`already merged: ${mergedSha.slice(0, 9)} — issue closed as Done`);
-                mergedDone = true; break;
-              }
-            }
-            if (sha) {
-              log(`  reflog rescue: found lost work ${sha.slice(0, 9)} for ${issue.identifier} — cherry-picking`);
-              const cp = await sh(`git cherry-pick ${sha}`);
-              const after = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
-              if (cp.code === 0 && after > 0) {
-                devStatus = 'done'; devSummary = `(rescued from lost branch commit ${sha.slice(0, 9)}) ${devSummary}`;
-                log(`  rescued: ${after} commit(s) on the branch — proceeding to gates`);
-              } else {
-                await sh('git cherry-pick --abort');
-              }
-            }
-          }
-          if (devStatus !== 'done') break;
-
-          log('-- tester: deterministic gates (npm run test:ci)');
-          await assertOnBranch(branch, 'tester');
-          const gates = await sh('npm run test:ci', { timeoutMs: 30 * 60_000 });
-          gatesOutput = `${gates.all || ''}\n${gates.tail || ''}`;
-          // v1.7: the gate verdict is the EXIT CODE. node --test exits non-zero on any
-          // failure regardless of the reporter format (TAP prints "# pass N", the spec
-          // reporter prints "✔ …" — parse nothing, trust the code). A green run with a
-          // missing summary line is still green (run-12: worktree login shells resolve
-          // a different node whose spec reporter has no "# pass" at all).
-          if (gates.code !== 0) {
-            if (round + 1 < MAX_ROUNDS) {
-              reviewNotes = `The test gate failed. Output tail:\n${short(gates.all.slice(-1500), 1500)}`;
-              log(`  gates FAILED — feeding output back to the executor`);
-              continue;
-            }
-            throw new Error(`gates failed after ${MAX_ROUNDS} rounds`);
-          }
-          log('  gates green (exit 0)');
-
-          log(`-- round ${round + 1}: review`);
-          await assertOnBranch(branch, 'reviewer');
-          const diff = await sh(`git diff origin/main HEAD`);
-          const v = await reviewVerdict(reviewerVars({
-            identifier: issue.identifier, title: issue.title,
-            description: '(the executor fetched the issue body; judge the diff below)',
-            diff: diff.all,
-          }));
-          if (v.verdict === 'ACCEPT') { verdict = v; log('  verdict: ACCEPT'); break; }
-          reviewNotes = v.notes;
-          log(`  verdict: RETURN — ${short(v.notes, 160)}`);
+      // A batch is picked and claimed whole before any of it is prepared.
+      const batch = [];
+      for (let i = 0; i < Math.min(width, MAX_TASKS - done); i++) {
+        // A pick or a claim that fails after the first task leaves that task claimed: the
+        // batch is what was picked before the failure — never a task stranded In Progress.
+        let issue;
+        try { issue = await pickIssue(); }
+        catch (e) {
+          if (!batch.length) throw e;
+          log(`  pick failed — preparing the ${batch.length} task(s) picked before it (${short(String(e), 160)})`);
+          break;
         }
-        if (mergedDone) {
-          await cleanupWorktrees(issue.identifier);
-          log('finished: work already merged — issue closed as Done'); continue;
+        if (!issue) break;
+        log(`picked ${issue.identifier}: ${issue.title}`);
+        if (DRY) { log('dry-run: would claim → develop → gates → review → document → release → prod-QA → Done.'); break; }
+        try { await claimIssue(issue); }
+        catch (e) {
+          // The tasks claimed before it are still prepared; this one stays Todo for the next run.
+          if (!batch.length) throw new Error(`claim: ${short(String(e))}`);
+          log(`  claim failed for ${issue.identifier} — it stays Todo; preparing the ${batch.length} task(s) claimed before it (${short(String(e), 160)})`);
+          break;
         }
-        if (devStatus !== 'done') {
-          if (devStatus === 'blocked') {
-            await failIssue(issue, 'executor', 'reported blocked — the branch and the board are left for human review');
-            throw new Error('executor reported blocked');
-          }
-          await cancelIssue(issue, `executor reported "${devStatus}"`);
-          log(`finished: ${devStatus} — issue canceled`); continue;
-        }
-        if (!verdict) {
-          await failIssue(issue, 'review', `no ACCEPT in ${MAX_ROUNDS} rounds; branch ${branch} kept for human review`);
-          throw new Error(`review: no ACCEPT in ${MAX_ROUNDS} rounds`);
-        }
-
-        // ---- document (артист)
-        log('-- documenter');
-        await assertOnBranch(branch, 'documenter');
-        const stat = await sh(`git diff --stat origin/main HEAD`);
-        const doc = await worker('documenter', {
-          IDENTIFIER: issue.identifier, TITLE: issue.title,
-          DEV_SUMMARY: devSummary || '(no summary)', DIFF_STAT: short(stat.out, 1200),
-        }, { timeoutMs: 8 * 60_000 });
-        const fixed = after(doc.tail, 'CHLOG_FIXED:', 'CHLOG_NOTES:');
-        const notes = after(doc.tail, 'CHLOG_NOTES:', 'STORY:');
-        story = after(doc.tail, 'STORY:');
-        if (!fixed || !notes || !story) throw new Error('documenter output incomplete');
-        log(`  story: ${short(story, 120)}`);
-
-        if (NO_RELEASE) { log('--no-release: stopping after ACCEPT + document.'); break; }
-
-        // ---- release manager
-        log('-- release manager: PR');
-        // The first side effect of the cycle: the branch push, then the PR, then the tag.
-        await assertOnBranch(branch, 'release');
-        assertReviewed(verdict);
-        // v2.0: the dev loop commits the branch but never pushes — gh pr create
-        // with --head needs the branch ON ORIGIN (all three run-15 cycles died here).
-        const pushBr = await sh(`git push -u origin ${branch}`, { timeoutMs: 300_000 });
-        if (pushBr.code !== 0) throw new Error(`branch push failed: ${short(pushBr.all)}`);
-        const prBody = resolve(STATE, `pr-body-${issue.identifier}.md`);
-        writeFileSync(prBody, `${story}\n\nSwarm cycle: dev(${MAX_ROUNDS} rounds max) → gates → review(ACCEPT) → release.`);
-        const pr = await sh(`gh pr create --head ${branch} --title ${JSON.stringify(`${issue.identifier}: ${issue.title}`)} --body-file ${JSON.stringify(prBody)}`, { timeoutMs: 120_000 });
-        // a cycle that died after opening its PR runs again on the same branch: create
-        // then fails with "already exists", and the PR that exists is the one to continue
-        // with — its CI included (CAR-284: PR #662 was green while the gate misread a
-        // queued job, and the restarted cycle had nothing to continue with).
-        const prUrl = resolvePrUrl(pr.out, null)
-          || resolvePrUrl(null, (await sh(`gh pr view ${branch} --json url --jq .url`)).out);
-        if (!prUrl) throw new Error(`gh pr create failed: ${short(pr.all)}`);
-        const prNumber = prUrl.split('/').pop();
-        // The PR CI gate is the hard gate: the checks are polled until they settle, and
-        // anything but a clean pass stops the cycle. CAR-281 was merged with its checks pending.
-        const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 });
-        if (gate.code !== 0) throw new Error(`PR gate failed (exit ${gate.code}): ${short(gate.all.slice(-1200), 1200)}`);
-        const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch`, { timeoutMs: 300_000 });
-        if (merge.code !== 0) throw new Error(`pr merge failed: ${short(merge.all)}`);
-        log(`  merged: ${prUrl}`);
-
-        await sh('git fetch origin -q && git checkout -q --detach origin/main');
-        // capture the version this release moves AWAY from, before the bump
-        let uiPrevVer = null;
-        try { uiPrevVer = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')).version || null; } catch {}
-        const verOut = await sh('npm version patch --no-git-tag-version');
-        const ver = verOut.out.trim().replace(/^v/, '');
-        // README banners + badges rotate with the release (the release script
-        // used to rotate CHANGELOGs but never READMEs — three releases shipped
-        // with a stale EN lead before the manual sweeps caught up). oldVersion
-        // is the version this bump moved away from; testsCount comes from the
-        // gated tree.
-        log(`-- release manager: v${ver} (changelog ×18 + QA prompt)`);
-        // Baselines: the no-blanket-version-sweep grader reds every release
-        // commit whose SDD baselines still name the previous version (the
-        // v1.271.9/v1.271.10 class). Bump CONVENTIONS from the gated tree's
-        // own count; PROJECT-CONTEXT's repo-state record carries the same count
-        // as the end of its chain arrow (v1.271.18 shipped without one — CAR-283).
-        const testCount = captureTestCount(gatesOutput);
-        if (testCount !== null) {
-          const today2 = new Date().toISOString().slice(0, 10);
-          const convPath = resolve(ROOT, 'docs/sdd/CONVENTIONS.md');
-          try {
-            const conventions = readFileSync(convPath, 'utf8');
-            const prevCount = currentBaselineCount(conventions);
-            writeFileSync(convPath, baselineBump(conventions, `v${ver}`, testCount, today2));
-            const pcPath = resolve(ROOT, '.claude/PROJECT-CONTEXT.md');
-            writeFileSync(pcPath, repoStateRecord(readFileSync(pcPath, 'utf8'), {
-              version: `v${ver}`, count: testCount, date: today2, fallbackPrev: prevCount,
-              note: `${issue.title}, shipped by the agent swarm`,
-            }));
-          } catch (err) {
-            log(`  (baseline bump skipped: ${err && err.code === 'ENOENT' ? 'file absent' : 'write failure'})`);
-          }
-        } else {
-          log('  (baseline bump skipped: no test count in the gates output)');
-        }
-
-        const today = new Date().toISOString().slice(0, 10);
-        const entry = (fixedLabel, notesLabel) =>
-          `## [${ver}] — ${today}\n\n### ${fixedLabel}\n${fixed}\n\n### ${notesLabel}\n${notes}\n\n`;
-        const changelog = readFileSync('CHANGELOG.md', 'utf8');
-        writeFileSync('CHANGELOG.md', changelogInsert(changelog, entry('Fixed', 'Notes')));
-        for (const [file, [f, nn]] of Object.entries(LOCALES)) {
-          const p = resolve(ROOT, file);
-          try {
-            writeFileSync(p, changelogInsert(readFileSync(p, 'utf8'), entry(f, nn)));
-          } catch (err) {
-            if (err && err.code === 'ENOENT') log(`  (locale mirror absent — skipped: ${file})`);
-            else throw err; // a write failure (EROFS/EMFILE/…) must not masquerade as "absent"
-          }
-        }
-        mkdirSync(resolve(ROOT, 'qa/archive/superseded-prompts'), { recursive: true });
-        for (const f of readdirSync(resolve(ROOT, 'qa'))) {
-          if (/^QA-REGRESSION-PROMPT-v.+\.md$/.test(f)) {
-            const from = resolve(ROOT, 'qa', f); const to = resolve(ROOT, 'qa/archive/superseded-prompts', f);
-            await sh(`mv -f "${from}" "${to}"`);
-          }
-        }
-        writeFileSync(resolve(ROOT, `qa/QA-REGRESSION-PROMPT-v${ver}.md`),
-          `# QA regression prompt — v${ver}\n\nSwarm release (${issue.identifier}). Story: ${story}\n\n- Gates at ship time: see the CHANGELOG entry for ${ver} and the release workflow run.\n- Spot check: ${issue.title} behaves as described; no regressions on the touched surfaces.\n`);
-
-        // README banners + badges rotate with the release (the release script
-        // used to rotate CHANGELOGs but never READMEs — three releases shipped
-        // with a stale EN lead before the manual sweeps caught up). The lead
-        // 🆕 line takes v<ver>, the trail line takes the version this release
-        // moved away from, badges follow. Skipped when the pre-bump version
-        // is unknown (a hand-maintained banner is never guessed at).
-        if (uiPrevVer && uiPrevVer !== ver) {
-          const readmeFiles = ['README.md', ...readdirSync(ROOT).filter((n) => /^README\..+\.md$/.test(n))];
-          for (const f of readmeFiles) {
-            const rp = resolve(ROOT, f);
-            try {
-              writeFileSync(rp, rotateReadmeRelease(readFileSync(rp, 'utf8'), `v${ver}`, `v${uiPrevVer}`, testCount));
-            } catch (err) {
-              log(`  (README rotation skipped: ${f} — ${err && err.code === 'ENOENT' ? 'absent' : 'write failure'})`);
-            }
-          }
-        } else {
-          log('  (README rotation skipped: pre-bump version unknown)');
-        }
-
-        // package-lock.json carries the same version bump: left unstaged it dirtied the tree
-        // and the next cycle aborted on "working tree is not clean". HEAD is detached at
-        // origin/main here, so the push is HEAD → main — `git push origin main` pushed the
-        // stale local branch and the release commit never left the machine (CAR-281).
-        const relCommit = await sh(`git add CHANGELOG.md CHANGELOG.*.md README.md README.*.md qa/ package.json package-lock.json docs/sdd/CONVENTIONS.md .claude/PROJECT-CONTEXT.md && git commit -q -m ${JSON.stringify(`release: v${ver} (swarm ${issue.identifier})`)}`, { timeoutMs: 300_000 });
-        if (relCommit.code !== 0) throw new Error(`release commit failed: ${short(relCommit.all)}`);
-        // The release commit is graded before it reaches main. CI runs the repo-state
-        // evals on every push, but the swarm's own gates (npm run test:ci) do not — so
-        // v1.271.18 went to main with a broken test-count chain, turned it red, and the
-        // tag waited on a manual docs push (CAR-283). This is the command CI runs, on
-        // the committed tree; a red grade leaves the commit local.
-        // The site mirrors are gitignored and regenerated from the root CHANGELOGs by the
-        // site's own sync (its prebuild hook). Left as they were, every checkout that ever
-        // built the site fails the site-build-after-fanout grader on the new version — a
-        // false red that kept v1.271.19's release commit local the first time round.
-        await sh('(cd site && node scripts/sync-assets.mjs)', { timeoutMs: 5 * 60_000 });
-        const evals = await sh('node evals/workflow/run.mjs', { timeoutMs: 10 * 60_000 });
-        if (evals.code !== 0) {
-          const red = evals.all.split('\n').filter((l) => l.includes('✗')).join(' | ');
-          throw new Error(`release evals are red — the release commit stays local: ${short(red || evals.all, 1500)}`);
-        }
-        log(`  release evals: ${short(evals.out.split('\n').filter((l) => /pass · \d+ fail/.test(l)).pop() || 'green', 80)}`);
-        const relPush = await sh('git push origin HEAD:refs/heads/main', { timeoutMs: 300_000 });
-        if (relPush.code !== 0) throw new Error(`release push failed: ${short(relPush.all)}`);
-        // The release commit's own CI run — by sha, never "the latest run" — is the gate
-        // before the tag: a red main is not released.
-        const relSha = (await sh('git rev-parse HEAD')).out.trim();
-        const ci = await sh(runForShaCommand('ci.yml', relSha), { timeoutMs: 20 * 60_000 });
-        if (ci.code !== 0) throw new Error(`no main CI run for the release commit ${relSha.slice(0, 9)}: ${short(ci.all)}`);
-        const ciId = ci.out.trim().split('\n').filter(Boolean).pop();
-        const ciWatch = await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
-        if (ciWatch.code !== 0) throw new Error(`main CI is red for the release commit (run ${ciId}) — not tagging v${ver}`);
-
-        log('-- release manager: tag → Release → publish → Pages → deploy → verify');
-        const tag = await sh(`git tag v${ver} && git push origin v${ver}`);
-        if (tag.code !== 0) throw new Error(`tag push failed for v${ver}: ${short(tag.all)} — the release is not cut`);
-        const parentSha = (await sh('git -C ../ rev-parse --short HEAD')).out.trim() || 'main';
-        await sh('sleep 10');
-        const relId = (await sh(`gh run list --workflow=release.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const relWatch = await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
-        if (relWatch.code !== 0) throw new Error(`Release run ${relId} did not succeed`);
-        await sh('gh workflow run publish-package.yml --ref main && gh workflow run deploy-pages.yml --ref main');
-        await sh('sleep 15');
-        const pubId = (await sh(`gh run list --workflow=publish-package.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const pagId = (await sh(`gh run list --workflow=deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const pubWatch = await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
-        if (pubWatch.code !== 0) throw new Error(`publish-package run ${pubId} did not succeed`);
-        const pagWatch = await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
-        if (pagWatch.code !== 0) throw new Error(`Pages run ${pagId} did not succeed`);
-        await sh('gh workflow run deploy.yml --ref main -f mode=deploy -f ui_ref=' + `v${ver}` + ' -f parent_ref=' + parentSha);
-        await sh('sleep 15');
-        const depId = (await sh(`gh run list --workflow=deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const depWatch = await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
-        const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
-        if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
-
-        log('-- prod tester: remote-qa (perf) — settle wait, one retry on the 502 race');
-        const qa = await remoteQa({ version: ver, live: PROD_LIVE });
-
-        const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n${qaEvidenceLines(qa).map((l) => `- ${l}`).join('\n')}\n${qa.jobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
-        await doneIssue(issue, evidence);
-        await sh(`git branch -D ${branch}`);
-        await cleanupWorktrees(issue.identifier);
-        log(`=== DONE: ${issue.identifier} shipped as v${ver} ===`);
-      } catch (e) {
-        await reportCycleFailure(issue, e);
-        throw e;
+        batch.push(issue);
       }
+      if (DRY) break;
+      if (!batch.length) { log('queue empty — no Todo issues labeled `swarm`.'); break; }
+      log(`=== tasks ${done + 1}–${done + batch.length} of ${MAX_TASKS}: ${batch.map((i) => i.identifier).join(', ')} — prepared together, released one at a time ===`);
+      // (a) A task prepared beside another gets a tree of its own; alone, it runs in the
+      // train's own checkout, as every task did — and where the driver's HEAD sentinel
+      // reads it from the checkout line to the push line.
+      const treeOf = (issue) => (batch.length === 1 ? ROOT : taskTreePath(issue.identifier));
+      await runBatch(batch, {
+        prepare: async (issue) => {
+          const tree = treeOf(issue);
+          if (tree !== ROOT) await openTaskTree(tree);
+          const out = await laneTree(issue, tree, () => reported(issue, () => prepare(issue, tree)));
+          // Already merged, or canceled: the task is finished and its tree goes with it. A
+          // failure keeps the tree — the branch and the journal stay for the next run.
+          if (out.done && tree !== ROOT) await removeTaskTree(tree);
+          return out;
+        },
+        release: async (out, issue) => {
+          await laneTree(issue, treeOf(issue), () => reported(issue, () => ship(out, issue)));
+          if (treeOf(issue) !== ROOT) await removeTaskTree(treeOf(issue));
+        },
+      });
+      done += batch.length;
     }
   } finally {
     try { unlinkSync(resolve(STATE, 'lock')); } catch {}
+  }
+}
+
+// prepare — one task's cycle up to the release: the develop loop (executor ↔ reviewer, the
+// deterministic TESTER between rounds), then the documenter. It runs in the lane of its task
+// — the train's checkout or a tree of its own — and answers what the release tail needs:
+// `ready` (false for a parked, merged or canceled task — nothing to release), and `done`
+// when the task is finished without a release.
+async function prepare(issue, tree) {
+  const branch = `swarm/${issue.identifier.toLowerCase()}`;
+  let verdict = null, devStatus = null, devSummary = '', story = null, mergedDone = false;
+  // ---- develop (executor ↔ reviewer loop, deterministic TESTER between rounds)
+  let reviewNotes = '';
+  let gatesOutput = '';
+  let round = 0;
+  for (; round < MAX_ROUNDS; round++) {
+    log(`-- round ${round + 1}/${MAX_ROUNDS}: develop`);
+    // v1.5: reuse a task branch that already carries salvaged work — wiping it
+    // with -B destroyed an executor's committed round (the run-5 class of loss).
+    // But an EMPTY stale branch (aborted run, zero commits ahead) is a
+    // liability: it pins the executor to a possibly ancient base (the run-6
+    // class: CAR-266 started on a pre-1.271.6 tree). developCheckout resets
+    // the former and continues the latter.
+    let salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+    if (salvage === 0) {
+      // The branch is pushed at release time, so an interrupted cycle's finished
+      // work can exist ONLY on origin (the local branch was reset by an aborted
+      // start): restore it locally before the -B wipe erases it (CAR-287, twice
+      // in one morning).
+      const onOrigin = await sh(`git ls-remote --exit-code --heads origin ${branch} 2>/dev/null`);
+      if (onOrigin.code === 0) {
+        const originRef = `origin/${branch}`;
+        await sh(`git fetch origin -q ${branch}`);
+        const originAhead = parseInt((await sh(`git rev-list --count origin/main..$originRef 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+        if (originAhead > 0) {
+          await sh(`git branch -f ${branch} ${originRef}`);
+          salvage = originAhead;
+          log(`  branch ${branch} restored from ${originRef} (${originAhead} commit(s))`);
+        }
+      }
+    }
+    await sh(developCheckout(branch, salvage));
+    if (salvage > 0) log(`  branch ${branch} carries ${salvage} salvaged commit(s) — continuing`);
+    // round 1 only: the note a parallel verification round left on this branch (priorVerification)
+    const prior = round === 0 ? priorVerification(STATE, issue.identifier) : '';
+    // The journal lives in the task branch's checkout, so it is read after the checkout.
+    const journal = progressJournal(tree, issue.identifier);
+    if (round > 0) log(journal ? `  progress journal handed to the executor (${journal.length} chars)` : '  no progress journal from an earlier round');
+    const dev = await worker('executor', {
+      IDENTIFIER: issue.identifier, TITLE: issue.title, ROUND: String(round + 1),
+      DESCRIPTION: `(fetch the full issue BODY of EXACTLY ${issue.identifier} — the issue named in this prompt's ISSUE header; never fetch or implement any other issue's body, even if a Linear search surfaces one; never read or judge the issue STATE — the orchestrator owns the lifecycle)`,
+      REVIEW_NOTES: roundContext({ round: round + 1, reviewNotes, journal, prior }),
+    }, { timeoutMs: EXEC_MS });
+    // The executor's round is over, and everything below measures HEAD — the commit
+    // count, the rescue's cherry-pick (which writes onto whatever is checked out) —
+    // so the checkout must still be the task branch.
+    await assertOnBranch(branch, 'salvage');
+    const commits = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
+    const dev1 = extractDev(dev.tail);
+    // The tree is the truth: a committed branch goes to the gates even if the
+    // executor's summary line claims otherwise (gates + review are the arbiters).
+    devStatus = commits > 0 ? 'done' : (dev1.status === 'done' ? 'blocked' : dev1.status);
+    devSummary = dev1.summary;
+    log(`  commits on branch: ${commits}; executor status: ${dev1.status} → using ${devStatus}`);
+    // Run-5 lesson: an executor that reports "already-implemented" may have FOUND
+    // its own lost work — a previous cycle's branch was recreated with -B and the
+    // commit survived only in the reflog. Rescue it instead of canceling.
+    if (devStatus !== 'done' && dev1.status !== 'not-reproducible') {
+      const found = await sh(`git log --all --grep="${issue.identifier}" --pretty=%H -5`, { timeoutMs: 60_000 });
+      // CAR-366: origin/main is asked on its own for the task's PR merges. The `--all`
+      // window is the five newest matches across every ref, and a released task's
+      // squash sits BELOW the stale copies of its own commits there (CAR-287: 5th of 20).
+      const shipped = await sh(`git log origin/main --fixed-strings --grep="${issue.identifier}" --grep="(#" --all-match --pretty=%H -50`, { timeoutMs: 60_000 });
+      const subjectOf = async (sha) => (await sh(`git log -1 --format=%s ${sha}`)).out.trim();
+      const cands = [];
+      for (const cand of found.out.trim().split('\n')) {
+        if (!/^[0-9a-f]{7,40}$/.test(cand)) continue;
+        const anc = await sh(`git merge-base --is-ancestor ${cand} origin/main && echo ancestor || echo fresh`);
+        cands.push({ sha: cand, merged: !anc.out.includes('fresh'), subject: await subjectOf(cand) });
+      }
+      for (const cand of shipped.out.trim().split('\n')) {
+        if (!/^[0-9a-f]{7,40}$/.test(cand) || cands.some((c) => c.sha === cand)) continue;
+        cands.push({ sha: cand, merged: true, subject: await subjectOf(cand) });
+      }
+      const pick = salvageDecision(cands, issue.identifier);
+      for (const c of pick.foreign) log(`  salvage candidate ${c.sha.slice(0, 9)} is ${c.owner}'s ("${c.subject.slice(0, 60)}") — another task's commit is never re-applied`);
+      const sha = pick.rescue;
+      const mergedSha = pick.merged ? pick.merged.sha : '';
+      if (pick.released) log(`  ${issue.identifier} is already released — its squash ${mergedSha.slice(0, 9)} is on origin/main; no commit is re-applied`);
+      if (!sha && mergedSha) {
+        // Run-6 truth: the executor's work is ALREADY merged to main — the task is
+        // done, not blocked. Close it with evidence instead of failing.
+        // FALSE-DONE guard (CAR-269, closed twice on infra commits): a merge
+        // candidate counts only when its subject carries a PR-squash marker
+        // `(#NNN)` — swarm work always lands through a PR, while infra/doc
+        // commits that merely MENTION the identifier ("… CAR-269 tracks …")
+        // are direct pushes without one.
+        const subj = pick.merged.subject;
+        if (!/\(#\d+\)\s*$/.test(subj)) {
+          log(`  salvage candidate ${mergedSha.slice(0, 9)} lacks a PR marker ("${subj.slice(0, 60)}") — not merged work, continuing`);
+        } else {
+          const ev = `**Already merged to main** — the executor's work is commit ${mergedSha.slice(0, 9)} (an ancestor of origin/main; CI green on the containing run). Nothing left to ship.`;
+          await doneIssue(issue, ev);
+          log(`already merged: ${mergedSha.slice(0, 9)} — issue closed as Done`);
+          mergedDone = true; break;
+        }
+      }
+      if (sha) {
+        log(`  reflog rescue: found lost work ${sha.slice(0, 9)} for ${issue.identifier} — cherry-picking`);
+        const cp = await sh(`git cherry-pick ${sha}`);
+        const after = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
+        if (cp.code === 0 && after > 0) {
+          devStatus = 'done'; devSummary = `(rescued from lost branch commit ${sha.slice(0, 9)}) ${devSummary}`;
+          log(`  rescued: ${after} commit(s) on the branch — proceeding to gates`);
+        } else {
+          await sh('git cherry-pick --abort');
+        }
+      }
+    }
+    if (devStatus !== 'done') break;
+
+    log('-- tester: deterministic gates (npm run test:ci)');
+    await assertOnBranch(branch, 'tester');
+    const gates = await sh('npm run test:ci', { timeoutMs: 30 * 60_000 });
+    gatesOutput = `${gates.all || ''}\n${gates.tail || ''}`;
+    // v1.7: the gate verdict is the EXIT CODE. node --test exits non-zero on any
+    // failure regardless of the reporter format (TAP prints "# pass N", the spec
+    // reporter prints "✔ …" — parse nothing, trust the code). A green run with a
+    // missing summary line is still green (run-12: worktree login shells resolve
+    // a different node whose spec reporter has no "# pass" at all).
+    if (gates.code !== 0) {
+      if (round + 1 < MAX_ROUNDS) {
+        reviewNotes = `The test gate failed. Output tail:\n${short(gates.all.slice(-1500), 1500)}`;
+        log(`  gates FAILED — feeding output back to the executor`);
+        continue;
+      }
+      throw new Error(`gates failed after ${MAX_ROUNDS} rounds`);
+    }
+    log('  gates green (exit 0)');
+
+    log(`-- round ${round + 1}: review`);
+    await assertOnBranch(branch, 'reviewer');
+    const diff = await sh(`git diff origin/main HEAD`);
+    const v = await reviewVerdict(reviewerVars({
+      identifier: issue.identifier, title: issue.title,
+      description: '(the executor fetched the issue body; judge the diff below)',
+      diff: diff.all,
+    }));
+    if (v.verdict === 'ACCEPT') { verdict = v; log('  verdict: ACCEPT'); break; }
+    reviewNotes = v.notes;
+    log(`  verdict: RETURN — ${short(v.notes, 160)}`);
+  }
+  if (mergedDone) {
+    await cleanupWorktrees(issue.identifier);
+    log('finished: work already merged — issue closed as Done');
+    return { ready: false, done: true };
+  }
+  if (devStatus !== 'done') {
+    if (devStatus === 'blocked') {
+      await failIssue(issue, 'executor', 'reported blocked — the branch and the board are left for human review');
+      throw new Error('executor reported blocked');
+    }
+    await cancelIssue(issue, `executor reported "${devStatus}"`);
+    log(`finished: ${devStatus} — issue canceled`);
+    return { ready: false, done: true };
+  }
+  if (!verdict) {
+    await failIssue(issue, 'review', `no ACCEPT in ${MAX_ROUNDS} rounds; branch ${branch} kept for human review`);
+    throw new Error(`review: no ACCEPT in ${MAX_ROUNDS} rounds`);
+  }
+
+  // ---- document (артист)
+  log('-- documenter');
+  await assertOnBranch(branch, 'documenter');
+  const stat = await sh(`git diff --stat origin/main HEAD`);
+  const doc = await worker('documenter', {
+    IDENTIFIER: issue.identifier, TITLE: issue.title,
+    DEV_SUMMARY: devSummary || '(no summary)', DIFF_STAT: short(stat.out, 1200),
+  }, { timeoutMs: 8 * 60_000 });
+  const fixed = after(doc.tail, 'CHLOG_FIXED:', 'CHLOG_NOTES:');
+  const notes = after(doc.tail, 'CHLOG_NOTES:', 'STORY:');
+  story = after(doc.tail, 'STORY:');
+  if (!fixed || !notes || !story) throw new Error('documenter output incomplete');
+  log(`  story: ${short(story, 120)}`);
+
+  if (NO_RELEASE) { log('--no-release: stopping after ACCEPT + document.'); return { ready: false }; }
+
+  return { ready: true, verdict, story, devSummary, gatesOutput, fixed, notes };
+}
+
+// ship — the release tail and Linear Done. The tail runs under the release lock, strictly
+// one at a time, and its first step is the fresh main (syncWithMain): the review and the
+// green gates were for the branch as it was cut. The Done evidence, the branch and the
+// worktree hygiene follow the lock, so the next tail starts while the clerk writes.
+async function ship(out, issue) {
+  const branch = `swarm/${issue.identifier.toLowerCase()}`;
+  const { verdict, story, fixed, notes, gatesOutput: gated } = out;
+  let gatesOutput = gated;
+  // The release is cut in the lane's tree: a task prepared beside another carries its own checkout.
+  const tree = LANE.getStore()?.tree ?? ROOT;
+  const { ver, prUrl, qa, today } = await withReleaseLock(resolve(STATE, 'release.lock'), async () => {
+    // ---- release manager
+    log('-- release manager: PR');
+    // (в) Another release may have landed on main while this task was prepared — the lane
+    // beside it, another train, a human PR. The branch takes it in and the gates run again,
+    // before anything is pushed.
+    const sync = await syncWithMain(branch, async () => {
+      const again = await sh('npm run test:ci', { timeoutMs: 30 * 60_000 });
+      gatesOutput = again.all;
+      return again;
+    });
+    if (sync.gates) log('  gates green on the fresh main (exit 0)');
+    // The first side effect of the cycle: the branch push, then the PR, then the tag.
+    await assertOnBranch(branch, 'release');
+    assertReviewed(verdict);
+    // v2.0: the dev loop commits the branch but never pushes — gh pr create
+    // with --head needs the branch ON ORIGIN (all three run-15 cycles died here).
+    const pushBr = await sh(`git push -u origin ${branch}`, { timeoutMs: 300_000 });
+    if (pushBr.code !== 0) throw new Error(`branch push failed: ${short(pushBr.all)}`);
+    const prBody = resolve(STATE, `pr-body-${issue.identifier}.md`);
+    writeFileSync(prBody, `${story}\n\nSwarm cycle: dev(${MAX_ROUNDS} rounds max) → gates → review(ACCEPT) → release.`);
+    const pr = await sh(`gh pr create --head ${branch} --title ${JSON.stringify(`${issue.identifier}: ${issue.title}`)} --body-file ${JSON.stringify(prBody)}`, { timeoutMs: 120_000 });
+    // a cycle that died after opening its PR runs again on the same branch: create
+    // then fails with "already exists", and the PR that exists is the one to continue
+    // with — its CI included (CAR-284: PR #662 was green while the gate misread a
+    // queued job, and the restarted cycle had nothing to continue with).
+    const prUrl = resolvePrUrl(pr.out, null)
+      || resolvePrUrl(null, (await sh(`gh pr view ${branch} --json url --jq .url`)).out);
+    if (!prUrl) throw new Error(`gh pr create failed: ${short(pr.all)}`);
+    const prNumber = prUrl.split('/').pop();
+    // The PR CI gate is the hard gate: the checks are polled until they settle, and
+    // anything but a clean pass stops the cycle. CAR-281 was merged with its checks pending.
+    const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 });
+    if (gate.code !== 0) throw new Error(`PR gate failed (exit ${gate.code}): ${short(gate.all.slice(-1200), 1200)}`);
+    const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch`, { timeoutMs: 300_000 });
+    if (merge.code !== 0) throw new Error(`pr merge failed: ${short(merge.all)}`);
+    log(`  merged: ${prUrl}`);
+
+    await sh('git fetch origin -q && git checkout -q --detach origin/main');
+    // capture the version this release moves AWAY from, before the bump
+    let uiPrevVer = null;
+    try { uiPrevVer = JSON.parse(readFileSync(resolve(tree, 'package.json'), 'utf8')).version || null; } catch {}
+    const verOut = await sh('npm version patch --no-git-tag-version');
+    const ver = verOut.out.trim().replace(/^v/, '');
+    // README banners + badges rotate with the release (the release script
+    // used to rotate CHANGELOGs but never READMEs — three releases shipped
+    // with a stale EN lead before the manual sweeps caught up). oldVersion
+    // is the version this bump moved away from; testsCount comes from the
+    // gated tree.
+    log(`-- release manager: v${ver} (changelog ×18 + QA prompt)`);
+    // Baselines: the no-blanket-version-sweep grader reds every release
+    // commit whose SDD baselines still name the previous version (the
+    // v1.271.9/v1.271.10 class). Bump CONVENTIONS from the gated tree's
+    // own count; PROJECT-CONTEXT's repo-state record carries the same count
+    // as the end of its chain arrow (v1.271.18 shipped without one — CAR-283).
+    const testCount = captureTestCount(gatesOutput);
+    if (testCount !== null) {
+      const today2 = new Date().toISOString().slice(0, 10);
+      const convPath = resolve(tree, 'docs/sdd/CONVENTIONS.md');
+      try {
+        const conventions = readFileSync(convPath, 'utf8');
+        const prevCount = currentBaselineCount(conventions);
+        writeFileSync(convPath, baselineBump(conventions, `v${ver}`, testCount, today2));
+        const pcPath = resolve(tree, '.claude/PROJECT-CONTEXT.md');
+        writeFileSync(pcPath, repoStateRecord(readFileSync(pcPath, 'utf8'), {
+          version: `v${ver}`, count: testCount, date: today2, fallbackPrev: prevCount,
+          note: `${issue.title}, shipped by the agent swarm`,
+        }));
+      } catch (err) {
+        log(`  (baseline bump skipped: ${err && err.code === 'ENOENT' ? 'file absent' : 'write failure'})`);
+      }
+    } else {
+      log('  (baseline bump skipped: no test count in the gates output)');
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const entry = (fixedLabel, notesLabel) =>
+      `## [${ver}] — ${today}\n\n### ${fixedLabel}\n${fixed}\n\n### ${notesLabel}\n${notes}\n\n`;
+    const changelog = readFileSync(resolve(tree, 'CHANGELOG.md'), 'utf8');
+    writeFileSync('CHANGELOG.md', changelogInsert(changelog, entry('Fixed', 'Notes')));
+    for (const [file, [f, nn]] of Object.entries(LOCALES)) {
+      const p = resolve(tree, file);
+      try {
+        writeFileSync(p, changelogInsert(readFileSync(p, 'utf8'), entry(f, nn)));
+      } catch (err) {
+        if (err && err.code === 'ENOENT') log(`  (locale mirror absent — skipped: ${file})`);
+        else throw err; // a write failure (EROFS/EMFILE/…) must not masquerade as "absent"
+      }
+    }
+    mkdirSync(resolve(tree, 'qa/archive/superseded-prompts'), { recursive: true });
+    for (const f of readdirSync(resolve(tree, 'qa'))) {
+      if (/^QA-REGRESSION-PROMPT-v.+\.md$/.test(f)) {
+        const from = resolve(tree, 'qa', f); const to = resolve(tree, 'qa/archive/superseded-prompts', f);
+        await sh(`mv -f "${from}" "${to}"`);
+      }
+    }
+    writeFileSync(resolve(tree, `qa/QA-REGRESSION-PROMPT-v${ver}.md`),
+      `# QA regression prompt — v${ver}\n\nSwarm release (${issue.identifier}). Story: ${story}\n\n- Gates at ship time: see the CHANGELOG entry for ${ver} and the release workflow run.\n- Spot check: ${issue.title} behaves as described; no regressions on the touched surfaces.\n`);
+
+    // README banners + badges rotate with the release (the release script
+    // used to rotate CHANGELOGs but never READMEs — three releases shipped
+    // with a stale EN lead before the manual sweeps caught up). The lead
+    // 🆕 line takes v<ver>, the trail line takes the version this release
+    // moved away from, badges follow. Skipped when the pre-bump version
+    // is unknown (a hand-maintained banner is never guessed at).
+    if (uiPrevVer && uiPrevVer !== ver) {
+      const readmeFiles = ['README.md', ...readdirSync(tree).filter((n) => /^README\..+\.md$/.test(n))];
+      for (const f of readmeFiles) {
+        const rp = resolve(tree, f);
+        try {
+          writeFileSync(rp, rotateReadmeRelease(readFileSync(rp, 'utf8'), `v${ver}`, `v${uiPrevVer}`, testCount));
+        } catch (err) {
+          log(`  (README rotation skipped: ${f} — ${err && err.code === 'ENOENT' ? 'absent' : 'write failure'})`);
+        }
+      }
+    } else {
+      log('  (README rotation skipped: pre-bump version unknown)');
+    }
+
+    // package-lock.json carries the same version bump: left unstaged it dirtied the tree
+    // and the next cycle aborted on "working tree is not clean". HEAD is detached at
+    // origin/main here, so the push is HEAD → main — `git push origin main` pushed the
+    // stale local branch and the release commit never left the machine (CAR-281).
+    const relCommit = await sh(`git add CHANGELOG.md CHANGELOG.*.md README.md README.*.md qa/ package.json package-lock.json docs/sdd/CONVENTIONS.md .claude/PROJECT-CONTEXT.md && git commit -q -m ${JSON.stringify(`release: v${ver} (swarm ${issue.identifier})`)}`, { timeoutMs: 300_000 });
+    if (relCommit.code !== 0) throw new Error(`release commit failed: ${short(relCommit.all)}`);
+    // The release commit is graded before it reaches main. CI runs the repo-state
+    // evals on every push, but the swarm's own gates (npm run test:ci) do not — so
+    // v1.271.18 went to main with a broken test-count chain, turned it red, and the
+    // tag waited on a manual docs push (CAR-283). This is the command CI runs, on
+    // the committed tree; a red grade leaves the commit local.
+    // The site mirrors are gitignored and regenerated from the root CHANGELOGs by the
+    // site's own sync (its prebuild hook). Left as they were, every checkout that ever
+    // built the site fails the site-build-after-fanout grader on the new version — a
+    // false red that kept v1.271.19's release commit local the first time round.
+    await sh('(cd site && node scripts/sync-assets.mjs)', { timeoutMs: 5 * 60_000 });
+    const evals = await sh('node evals/workflow/run.mjs', { timeoutMs: 10 * 60_000 });
+    if (evals.code !== 0) {
+      const red = evals.all.split('\n').filter((l) => l.includes('✗')).join(' | ');
+      throw new Error(`release evals are red — the release commit stays local: ${short(red || evals.all, 1500)}`);
+    }
+    log(`  release evals: ${short(evals.out.split('\n').filter((l) => /pass · \d+ fail/.test(l)).pop() || 'green', 80)}`);
+    const relPush = await sh('git push origin HEAD:refs/heads/main', { timeoutMs: 300_000 });
+    if (relPush.code !== 0) throw new Error(`release push failed: ${short(relPush.all)}`);
+    // The release commit's own CI run — by sha, never "the latest run" — is the gate
+    // before the tag: a red main is not released.
+    const relSha = (await sh('git rev-parse HEAD')).out.trim();
+    const ci = await sh(runForShaCommand('ci.yml', relSha), { timeoutMs: 20 * 60_000 });
+    if (ci.code !== 0) throw new Error(`no main CI run for the release commit ${relSha.slice(0, 9)}: ${short(ci.all)}`);
+    const ciId = ci.out.trim().split('\n').filter(Boolean).pop();
+    const ciWatch = await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
+    if (ciWatch.code !== 0) throw new Error(`main CI is red for the release commit (run ${ciId}) — not tagging v${ver}`);
+
+    log('-- release manager: tag → Release → publish → Pages → deploy → verify');
+    const tag = await sh(`git tag v${ver} && git push origin v${ver}`);
+    if (tag.code !== 0) throw new Error(`tag push failed for v${ver}: ${short(tag.all)} — the release is not cut`);
+    const parentSha = (await sh('git -C ../ rev-parse --short HEAD')).out.trim() || 'main';
+    await sh('sleep 10');
+    const relId = (await sh(`gh run list --workflow=release.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+    const relWatch = await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
+    if (relWatch.code !== 0) throw new Error(`Release run ${relId} did not succeed`);
+    await sh('gh workflow run publish-package.yml --ref main && gh workflow run deploy-pages.yml --ref main');
+    await sh('sleep 15');
+    const pubId = (await sh(`gh run list --workflow=publish-package.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+    const pagId = (await sh(`gh run list --workflow=deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+    const pubWatch = await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
+    if (pubWatch.code !== 0) throw new Error(`publish-package run ${pubId} did not succeed`);
+    const pagWatch = await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
+    if (pagWatch.code !== 0) throw new Error(`Pages run ${pagId} did not succeed`);
+    await sh('gh workflow run deploy.yml --ref main -f mode=deploy -f ui_ref=' + `v${ver}` + ' -f parent_ref=' + parentSha);
+    await sh('sleep 15');
+    const depId = (await sh(`gh run list --workflow=deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+    const depWatch = await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
+    const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
+    if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
+
+    log('-- prod tester: remote-qa (perf) — settle wait, one retry on the 502 race');
+    const qa = await remoteQa({ version: ver, live: PROD_LIVE });
+
+    return { ver, prUrl, qa, today };
+  });
+  const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n${qaEvidenceLines(qa).map((l) => `- ${l}`).join('\n')}\n${qa.jobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
+  await doneIssue(issue, evidence);
+  await sh(`git branch -D ${branch}`);
+  await cleanupWorktrees(issue.identifier);
+  log(`=== DONE: ${issue.identifier} shipped as v${ver} ===`);
+}
+
+// reported — a failed step of a cycle is reported on its issue, then rethrown: nothing after
+// a failure continues that task's cycle.
+async function reported(issue, step) {
+  try { return await step(); }
+  catch (e) {
+    await reportCycleFailure(issue, e);
+    throw e;
   }
 }
 

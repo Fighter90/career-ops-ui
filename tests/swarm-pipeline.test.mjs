@@ -1,0 +1,510 @@
+// The swarm's pipeline (CAR-374) — N tasks prepared at once, the release tail one at a time.
+//
+// The train ran one task at a time: about an hour each, half of it the gates, the review and
+// the release tail, while the develop fleet cut its branches in parallel. With ~50 tasks in
+// the queue that is two days. Now the phases before the tail — executor → gates → review →
+// documenter — run for up to `SWARM_PIPELINE_WIDTH` tasks at once, each in a tree of its own,
+// and the tails take turns through `.task-board/release.lock`: two tails at once bump the
+// same version and tag the same commit.
+//
+// The conveyor, the lock, the width and the fresh-main sync are exercised on scripted
+// steps — what runs only inside main() is pinned on the source, like the other phases.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readlinkSync, realpathSync, symlinkSync, rmSync, utimesSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import {
+  freeSpaceKb, pipelineWidth, taskTreePath, openTaskTree, removeTaskTree,
+  withReleaseLock, syncWithMain, runBatch, laneTree, assertOnBranch,
+} from '../scripts/swarm/orchestrator.mjs';
+
+const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
+const README = new URL('../scripts/swarm/README.md', import.meta.url);
+const MINUTE = 60_000;
+
+// ── (d) the width of the pipeline, by the free space ──
+
+test('freeSpaceKb: a positive number of KB on a disk that answers, null on one that cannot be asked', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-disk-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const free = freeSpaceKb(dir);
+  assert.ok(Number.isInteger(free) && free > 0, `a measured disk answers KB (${free})`);
+  assert.equal(freeSpaceKb(join(dir, 'no-such-volume')), null, 'never a guess');
+});
+
+test('pipelineWidth: a lane for each SWARM_MIN_FREE_KB of free space, at most SWARM_PIPELINE_WIDTH, never fewer than one', () => {
+  const GIB = 1048576;
+  assert.equal(pipelineWidth({ width: 4, minFreeKb: GIB, freeKb: 10 * GIB }), 4, 'space for all four');
+  assert.equal(pipelineWidth({ width: 4, minFreeKb: GIB, freeKb: 2.5 * GIB }), 2, 'space for two');
+  assert.equal(pipelineWidth({ width: 2, minFreeKb: GIB, freeKb: 1.5 * GIB }), 1, 'less than two lanes: narrowed to one');
+  assert.equal(pipelineWidth({ width: 2, minFreeKb: GIB, freeKb: 10_000 }), 1, 'short of even one lane: the train still runs');
+  assert.equal(pipelineWidth({ width: 2, minFreeKb: GIB, freeKb: null }), 1, 'a disk that cannot be measured counts as short');
+  assert.equal(pipelineWidth({ width: 2, minFreeKb: GIB, freeKb: undefined }), 1);
+  assert.equal(pipelineWidth({ width: 3, minFreeKb: 2 * GIB, freeKb: 5 * GIB }), 2, 'the threshold is the environment’s');
+  assert.equal(pipelineWidth({ width: 0, minFreeKb: GIB, freeKb: 50 * GIB }), 2, 'a width that is not positive is the default (2)');
+  assert.equal(pipelineWidth({ width: 'x', minFreeKb: GIB, freeKb: 50 * GIB }), 2);
+  assert.equal(pipelineWidth({ width: 5, minFreeKb: -1, freeKb: 50 * GIB }), 5, 'a threshold that is not positive falls back to 1 GiB a lane');
+  assert.equal(pipelineWidth({ width: 5, minFreeKb: -1, freeKb: 3 * GIB }), 3);
+});
+
+test('pipelineWidth: the defaults are read from the environment — SWARM_PIPELINE_WIDTH=2, SWARM_MIN_FREE_KB=1 GiB', () => {
+  const saved = { w: process.env.SWARM_PIPELINE_WIDTH, m: process.env.SWARM_MIN_FREE_KB };
+  try {
+    delete process.env.SWARM_PIPELINE_WIDTH;
+    delete process.env.SWARM_MIN_FREE_KB;
+    assert.equal(pipelineWidth({ freeKb: 1048576 }), 1, 'unset: one GiB of free space is exactly one lane');
+    assert.equal(pipelineWidth({ freeKb: 2 * 1048576 }), 2, '…and two GiB the default two');
+    process.env.SWARM_PIPELINE_WIDTH = '3';
+    process.env.SWARM_MIN_FREE_KB = '524288';
+    assert.equal(pipelineWidth({ freeKb: 1.5 * 1048576 }), 3, 'a 512 MB threshold: three lanes fit');
+    assert.equal(pipelineWidth({ width: 1, freeKb: 9 * 1048576 }), 1, 'an explicit width wins over the environment');
+  } finally {
+    for (const [k, v] of [['SWARM_PIPELINE_WIDTH', saved.w], ['SWARM_MIN_FREE_KB', saved.m]]) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
+  }
+});
+
+// ── the task's own tree ──
+
+test('taskTreePath: beside the train’s checkout, named after the task in lower case — or nothing', () => {
+  assert.equal(taskTreePath('CAR-374', '/sandbox/scratch/train/parent/web-ui'), '/sandbox/scratch/train/parent/web-ui-car-374');
+  for (const bad of ['', 'CAR-', 'car-374', 'CAR-374; rm -rf /', undefined]) {
+    assert.equal(taskTreePath(bad, '/sandbox/scratch/train/parent/web-ui'), null, JSON.stringify(bad));
+  }
+});
+
+// A scripted shell: every call is recorded with its options and answered from the script.
+const SCRIPTED = (...answers) => {
+  const ran = [];
+  const exec = async (cmd, opts) => { ran.push([cmd, opts]); return answers[ran.length - 1]; };
+  return { ran, exec };
+};
+const OK = { code: 0, out: '', err: '' };
+
+test('openTaskTree: an absent tree is created as a worktree at origin/main and shares the train’s install', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-tree-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const train = join(dir, 'parent', 'web-ui');
+  mkdirSync(train, { recursive: true });
+  const tree = join(dir, 'parent', 'web-ui-car-374');
+  const install = join(train, 'node_modules');
+  mkdirSync(install);
+  const links = [];
+  const shell = SCRIPTED(OK, OK);
+  assert.equal(await openTaskTree(tree, { exec: shell.exec, modules: install, link: (a, b) => links.push([a, b]) }), tree);
+  assert.deepEqual(shell.ran.map(([c]) => c), ['git worktree prune', `git worktree add -q --detach '${tree}' origin/main`], 'the stale registrations go first, then the worktree');
+  assert.deepEqual(links, [[install, join(tree, 'node_modules')]], 'the install is linked, not copied and not installed');
+});
+
+test('openTaskTree: a tree that is already there is reused as it is — the journal of an interrupted cycle survives', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-tree-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const train = join(dir, 'web-ui');
+  mkdirSync(train);
+  const tree = join(dir, 'web-ui-car-374');
+  mkdirSync(tree);
+  mkdirSync(join(tree, '.swarm'));
+  writeFileSync(join(tree, '.swarm', 'progress.md'), '# Progress journal — CAR-374');
+  const install = join(train, 'node_modules');
+  mkdirSync(install);
+  const shell = SCRIPTED();
+  await openTaskTree(tree, { exec: shell.exec, modules: install });
+  assert.deepEqual(shell.ran, [], 'no git command: the tree is not re-created');
+  assert.ok(existsSync(join(tree, '.swarm', 'progress.md')), 'the journal is where it was');
+  assert.equal(readlinkSync(join(tree, 'node_modules')), install, 'the install is a symlink');
+  // An install that is already linked is left alone — and a train checkout without one links nothing.
+  const again = join(dir, 'web-ui-car-371');
+  mkdirSync(again);
+  await openTaskTree(again, { exec: shell.exec, modules: join(train, 'no-install') });
+  assert.deepEqual(shell.ran, []);
+  assert.equal(existsSync(join(again, 'node_modules')), false, 'nothing to link: nothing is linked');
+});
+
+test('openTaskTree: a tree git refuses to create is an error naming it — nothing is linked', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-tree-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const tree = join(dir, 'web-ui-car-374');
+  const install = join(dir, 'node_modules');
+  mkdirSync(install);
+  const links = [];
+  const shell = SCRIPTED(OK, { code: 128, out: '', err: "fatal: '/sandbox/x' already exists" });
+  await assert.rejects(
+    openTaskTree(tree, { exec: shell.exec, modules: install, link: (a, b) => links.push([a, b]) }),
+    (e) => /cannot create the task tree/.test(e.message) && /already exists/.test(e.message),
+  );
+  assert.deepEqual(links, []);
+});
+
+test('removeTaskTree: the finished task’s tree is removed from the train’s checkout — pruned, removed, pruned again', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-tree-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const tree = join(dir, 'web-ui-car-374');
+  mkdirSync(tree);
+  const shell = SCRIPTED(OK, OK, OK);
+  const summary = await removeTaskTree(tree, shell.exec);
+  assert.deepEqual(shell.ran, [
+    ['git worktree prune', { cwd: process.cwd() }],
+    [`git worktree remove --force '${tree}'`, { cwd: process.cwd() }],
+    ['git worktree prune', { cwd: process.cwd() }],
+  ], 'never from inside the tree it removes');
+  assert.equal(summary, `task tree ${tree} removed`);
+  // …and a path with a space and a quote reaches the shell as ONE argument.
+  const odd = join(dir, "od d'sk", 'web-ui-car-374');
+  mkdirSync(odd, { recursive: true });
+  const quoted = SCRIPTED(OK, OK);
+  await removeTaskTree(odd, quoted.exec);
+  const arg = quoted.ran[1][0].slice('git worktree remove --force '.length);
+  assert.equal(spawnSync('bash', ['-c', `printf '%s' ${arg}`], { encoding: 'utf8' }).stdout, odd);
+});
+
+test('removeTaskTree: already gone, refused, or the train’s own checkout — reported, never thrown', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-tree-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const tree = join(dir, 'web-ui-car-374');
+  const gone = SCRIPTED(OK);
+  assert.equal(await removeTaskTree(tree, gone.exec), 'no task tree', 'only the prune ran');
+  assert.deepEqual(gone.ran.map(([c]) => c), ['git worktree prune']);
+  mkdirSync(tree);
+  const refused = SCRIPTED(OK, { code: 1, out: '', err: `fatal: '${tree}' is not a working tree` });
+  assert.match(await removeTaskTree(tree, refused.exec), /NOT removed \(fatal: .*is not a working tree\)/, 'a directory that is no worktree stays');
+  assert.deepEqual(refused.ran.map(([c]) => c).slice(2), [], 'nothing is pruned again after a refusal');
+  assert.equal(await removeTaskTree(process.cwd()), null, 'the train’s own checkout is never a target');
+  assert.equal(await removeTaskTree(null), null);
+});
+
+// The tree's lifecycle on a REAL repository, the way the operator's train is laid out: a bare
+// origin, a clone, and the train as a linked worktree of that clone. The orchestrator reads
+// its root from the working directory and its role prompts under it, so the repository
+// carries them; the orchestrator itself is imported from this repository by its URL.
+test('openTaskTree / removeTaskTree: on a real repository the task gets a linked worktree beside the train sharing its install — gone once the task is over', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-repo-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (cwd, ...args) => {
+    const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    assert.equal(r.status, 0, `git ${args.join(' ')}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const origin = join(dir, 'origin.git');
+  mkdirSync(origin);
+  git(origin, 'init', '-q', '--bare');
+  const human = join(dir, 'human');
+  mkdirSync(join(human, 'scripts', 'swarm', 'roles'), { recursive: true });
+  git(human, 'init', '-q');
+  writeFileSync(join(human, 'package.json'), '{"name":"web-ui"}\n');
+  for (const role of ['executor', 'reviewer', 'documenter', 'clerk']) {
+    writeFileSync(join(human, 'scripts', 'swarm', 'roles', `${role}.md`), readFileSync(new URL(`../scripts/swarm/roles/${role}.md`, import.meta.url)));
+  }
+  mkdirSync(join(human, 'node_modules'));
+  git(human, 'add', '.');
+  git(human, '-c', 'user.name=t', '-c', 'user.email=t@example.org', 'commit', '-qm', 'init');
+  git(human, 'branch', '-M', 'main');
+  git(human, 'remote', 'add', 'origin', origin);
+  git(human, 'push', '-q', '-u', 'origin', 'main');
+  // The train: a linked worktree of the clone, nested in a directory of the parent — the
+  // task trees go beside it. Its install is a symlink, as the operator's bootstrap makes it.
+  const train = join(dir, 'parent', 'web-ui');
+  mkdirSync(join(dir, 'parent'));
+  git(human, 'worktree', 'add', '-q', '--detach', train, 'origin/main');
+  symlinkSync(join(human, 'node_modules'), join(train, 'node_modules'));
+
+  const script = [
+    `import * as swarm from ${JSON.stringify(ORCHESTRATOR.href)};`,
+    "import { existsSync, readlinkSync, readdirSync } from 'node:fs';",
+    "const tree = swarm.taskTreePath('CAR-374');",
+    "await swarm.openTaskTree(tree);",
+    "const out = { tree, existed: existsSync(tree), install: readlinkSync(tree + '/node_modules'), beside: readdirSync(tree + '/..').sort() };",
+    "await swarm.removeTaskTree(tree);",
+    "console.log(JSON.stringify({ ...out, gone: !existsSync(tree) }));",
+  ].join('\n');
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: train, encoding: 'utf8', timeout: 60_000 });
+  assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`);
+  const out = JSON.parse(child.stdout.trim().split('\n').pop());
+  // The working directory git and node report is the physical path (a temp dir may sit behind
+  // a symbolic link), and the task's install is the train's — itself a link to the clone's.
+  const real = realpathSync(dir);
+  assert.deepEqual(out, {
+    tree: join(real, 'parent', 'web-ui-car-374'),
+    existed: true,
+    install: join(real, 'parent', 'web-ui', 'node_modules'),
+    beside: ['web-ui', 'web-ui-car-374'],
+    gone: true,
+  }, 'a worktree at the task’s path, the train’s install linked, and nothing left after the task');
+  assert.equal(realpathSync(join(dir, 'parent', 'web-ui', 'node_modules')), realpathSync(join(human, 'node_modules')), 'the linked install resolves to the clone’s');
+  assert.equal(git(train, 'worktree', 'list', '--porcelain').includes('web-ui-car-374'), false, 'no registration left behind');
+});
+
+// ── (б) the release lock ──
+
+// A clock the lock polls on: every wait advances it by the time slept, without sleeping.
+const lockClock = () => {
+  const waits = [];
+  let clock = Date.now();
+  return { waits, sleep: async (ms) => { waits.push(ms); clock += ms; await turn(); }, now: () => clock };
+};
+const turn = () => new Promise((r) => setImmediate(r));
+const lockDir = (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-release-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return join(dir, 'release.lock');
+};
+
+test('withReleaseLock: two tails that arrive together run one at a time — the second waits for the first, then runs', async (t) => {
+  const lock = lockDir(t);
+  const order = [];
+  const c = lockClock();
+  const first = withReleaseLock(lock, async () => {
+    order.push('A in', readFileSync(join(lock, 'pid'), 'utf8'));
+      order.push('A out');
+    return 'a';
+  }, c);
+  const second = withReleaseLock(lock, async () => { order.push('B in', 'B out'); return 'b'; }, c);
+  assert.deepEqual(await Promise.all([first, second]), ['a', 'b']);
+  assert.deepEqual(order, ['A in', String(process.pid), 'A out', 'B in', 'B out'], 'never both inside; the lock names its holder');
+  assert.ok(c.waits.length >= 1, 'the second polled while the first held the lock');
+  assert.equal(existsSync(lock), false, 'released at the end');
+});
+
+test('withReleaseLock: the lock is released when the tail throws — the next tail is not locked out', async (t) => {
+  const lock = lockDir(t);
+  await assert.rejects(withReleaseLock(lock, async () => { throw new Error('PR gate failed'); }, lockClock()), /PR gate failed/);
+  assert.equal(existsSync(lock), false, 'released in finally');
+  assert.equal(await withReleaseLock(lock, () => 'next', lockClock()), 'next');
+});
+
+test('withReleaseLock: a lock whose holder is dead is taken over at once — no poll', async (t) => {
+  const lock = lockDir(t);
+  mkdirSync(lock);
+  const deadPid = spawnSync('true').pid; // a process that has exited by now
+  writeFileSync(join(lock, 'pid'), String(deadPid));
+  const c = lockClock();
+  assert.equal(await withReleaseLock(lock, () => 'took over', c), 'took over');
+  assert.deepEqual(c.waits, [], 'a dead holder is not waited for');
+  assert.equal(existsSync(lock), false);
+  // A PID that is not a number at all, in a lock older than the grace period, is dead too.
+  mkdirSync(lock);
+  writeFileSync(join(lock, 'pid'), 'garbage');
+  const old = new Date(Date.now() - 10 * MINUTE);
+  utimesSync(lock, old, old);
+  assert.equal(await withReleaseLock(lock, () => 'took over', { ...c, now: Date.now }), 'took over');
+});
+
+test('withReleaseLock: a lock without a PID is given its grace period, then taken over', async (t) => {
+  const lock = lockDir(t);
+  mkdirSync(lock); // its maker is between the mkdir and the write
+  let clock = Date.now();
+  const c = { waits: [], sleep: async (ms) => { c.waits.push(ms); clock += ms; await turn(); }, now: () => clock };
+  const run = withReleaseLock(lock, () => 'in', { ...c, graceMs: MINUTE });
+  const result = await run;
+  assert.equal(result, 'in', 'stale after the grace period (60 s): taken over on a poll after it');
+  assert.ok(c.waits.length >= 4 && c.waits.length <= 5, `a fresh lock is waited for through the grace period, not judged stale (${c.waits.length} polls)`);
+  assert.ok(c.waits.every((ms) => ms === 15_000), '…every 15 s');
+  assert.equal(existsSync(lock), false);
+});
+
+test('withReleaseLock: a live holder is waited for up to the limit, and the wait names it', async (t) => {
+  const lock = lockDir(t);
+  mkdirSync(lock);
+  writeFileSync(join(lock, 'pid'), String(process.pid)); // this test process is alive
+  const c = lockClock();
+  await assert.rejects(
+    withReleaseLock(lock, () => 'never', { ...c, maxWaitMs: MINUTE }),
+    (e) => /the release lock is held by PID \d+ for more than 1 min/.test(e.message),
+  );
+  assert.equal(c.waits.length, 4, 'polled at 0, 15, 30, 45 s — then the limit is reached');
+  assert.equal(existsSync(lock), true, 'a lock this process does not hold is left where it is');
+});
+
+test('withReleaseLock: the lock is released only when the PID in it is still this process’s own', async (t) => {
+  const lock = lockDir(t);
+  const out = await withReleaseLock(lock, async () => {
+    assert.equal(existsSync(lock), true);
+    writeFileSync(join(lock, 'pid'), String(process.ppid), 'utf8'); // someone else's now
+    return 'done';
+  }, lockClock());
+  assert.equal(out, 'done');
+  assert.equal(existsSync(lock), true, 'not ours any more: not removed');
+});
+
+// ── (в) the fresh main ──
+
+const ON = (branch) => ({ code: 0, out: `${branch}\n` });
+const GATES = { code: 0, out: '# pass 9100', err: '' };
+
+test('syncWithMain: a branch that has all of main is released as it is — no merge, no second gates', async () => {
+  const shell = SCRIPTED(OK, { code: 0, out: '0\n' });
+  const gates = [];
+  const r = await syncWithMain('swarm/car-374', async () => { gates.push(1); return GATES; }, { exec: shell.exec });
+  assert.deepEqual(r, { behind: 0, gates: null });
+  assert.deepEqual(shell.ran.map(([c]) => c), ['git fetch origin -q', 'git rev-list --count HEAD..origin/main']);
+  assert.deepEqual(gates, []);
+});
+
+test('syncWithMain: main moved on — the branch takes it in and the gates run again, on the merged tree', async () => {
+  const shell = SCRIPTED(OK, { code: 0, out: '3\n' }, ON('swarm/car-374'), { code: 0, out: 'Merge made by the ort strategy.' }, ON('swarm/car-374'));
+  const r = await syncWithMain('swarm/car-374', async () => GATES, { exec: shell.exec });
+  assert.deepEqual(r, { behind: 3, gates: GATES });
+  assert.deepEqual(shell.ran.map(([c]) => c), [
+    'git fetch origin -q', 'git rev-list --count HEAD..origin/main',
+    'git symbolic-ref --short HEAD', 'git merge --no-edit origin/main',
+    'git symbolic-ref --short HEAD',
+  ], 'the HEAD sentinel before the merge and before the gates');
+});
+
+test('syncWithMain: a merge that does not go in is aborted and is an error — the gates never run', async () => {
+  const shell = SCRIPTED(OK, { code: 0, out: '2\n' }, ON('swarm/car-374'), { code: 1, out: 'CONFLICT (content): Merge conflict in tests/x.test.mjs', err: '', all: 'CONFLICT (content): Merge conflict in tests/x.test.mjs' });
+  const gates = [];
+  await assert.rejects(
+    syncWithMain('swarm/car-374', async () => { gates.push(1); return GATES; }, { exec: shell.exec }),
+    (e) => /the fresh main does not merge into swarm\/car-374/.test(e.message) && /CONFLICT/.test(e.message),
+  );
+  assert.equal(shell.ran.at(-1)[0], 'git merge --abort', 'the tree is put back');
+  assert.deepEqual(gates, []);
+});
+
+test('syncWithMain: red gates on the merged main stop the release; so do a foreign HEAD and a failed fetch', async () => {
+  const red = SCRIPTED(OK, { code: 0, out: '1\n' }, ON('swarm/car-374'), OK, ON('swarm/car-374'));
+  await assert.rejects(syncWithMain('swarm/car-374', async () => ({ code: 1 }), { exec: red.exec }), /gates failed on the fresh main/);
+  // The HEAD is not the task branch: the sentinel stops it before anything is merged.
+  const foreign = SCRIPTED(OK, { code: 0, out: '1\n' }, ON('swarm/car-287'));
+  await assert.rejects(syncWithMain('swarm/car-374', async () => GATES, { exec: foreign.exec }), /HEAD sentinel \(merge\)/);
+  assert.ok(!foreign.ran.some(([c]) => c.startsWith('git merge')), 'no merge on a foreign checkout');
+  // The fetch itself failed: the answer about main cannot be trusted.
+  const offline = SCRIPTED({ code: 1, out: '', err: 'fatal: unable to access' });
+  await assert.rejects(syncWithMain('swarm/car-374', async () => GATES, { exec: offline.exec }), /cannot fetch origin before the release/);
+});
+
+// ── (a) the conveyor ──
+
+// A conveyor with everything observable replaced: a prepare and a release of `units` turns of
+// the event loop each, recording when each step of each task starts and ends on a shared clock.
+function conveyor() {
+  const events = [];
+  let clock = 0;
+  const turn = () => new Promise((r) => setImmediate(() => { clock++; r(); }));
+  const step = (name, units) => async (...args) => {
+    const task = args.at(-1); // prepare(task) and release(ready, task) alike
+    events.push([`${name} ${task} start`, clock]);
+    for (let i = 0; i < units; i++) await turn();
+    events.push([`${name} ${task} end`, clock]);
+    return { ready: true, task };
+  };
+  const at = (name) => { const e = events.find(([n]) => n === name); assert.ok(e, `the conveyor must reach: ${name}`); return e[1]; };
+  return { events, at, prepare: step('prepare', 3), release: step('release', 3) };
+}
+
+// The red-first case of the issue: two tasks reach the release together. Before, the second
+// waited for the first's whole cycle; now it waits only for the tail.
+test('runBatch: two tasks that reach the release together — the second is prepared beside the first and waits only for its tail', async () => {
+  const c = conveyor();
+  await runBatch(['CAR-1', 'CAR-2'], { prepare: c.prepare, release: c.release });
+  assert.ok(c.at('prepare CAR-2 start') < c.at('prepare CAR-1 end'), 'the second task is prepared while the first still is — not after its release');
+  assert.ok(c.at('prepare CAR-2 end') < c.at('release CAR-1 end'), 'the second is ready before the first tail is over');
+  assert.ok(c.at('release CAR-1 end') <= c.at('release CAR-2 start'), '…and its tail waits for the first tail');
+  assert.ok(c.at('prepare CAR-2 end') <= c.at('release CAR-1 start'), 'every task of the batch is prepared before any tail starts');
+  const [a0, a1] = [c.at('release CAR-1 start'), c.at('release CAR-1 end')];
+  const [b0, b1] = [c.at('release CAR-2 start'), c.at('release CAR-2 end')];
+  assert.ok(a1 <= b0 || b1 <= a0, 'two tails never run at once');
+  assert.ok(c.at('release CAR-2 start') < c.at('release CAR-1 end') + 3 + 1, 'the second tail starts as soon as the first is over — nothing is prepared in between');
+});
+
+test('runBatch: a lane that fails is reported and releases nothing — the lane beside it still ships, and the failure is not lost', async () => {
+  const released = [];
+  const boom = new Error('gates failed after 3 rounds');
+  const prepare = async (task) => { if (task === 'CAR-1') throw boom; return { ready: true, task }; };
+  await assert.rejects(
+    runBatch(['CAR-1', 'CAR-2'], { prepare, release: async (ready) => { released.push(ready.task); } }),
+    (e) => e === boom,
+    'the first failure of the batch ends the run with its own error',
+  );
+  assert.deepEqual(released, ['CAR-2'], 'a failed lane does not stop the task prepared beside it');
+  released.length = 0;
+  // A tail that fails does not lock the next one out either.
+  await assert.rejects(
+    runBatch(['CAR-1', 'CAR-2'], {
+      prepare: async (task) => ({ ready: true, task }),
+      release: async (ready) => { released.push(ready.task); if (ready.task === 'CAR-1') throw boom; },
+    }),
+    (e) => e === boom,
+  );
+  assert.deepEqual(released, ['CAR-1', 'CAR-2']);
+});
+
+test('runBatch: a task with nothing to release — parked, merged, canceled — releases nothing and fails nobody', async () => {
+  const released = [];
+  await runBatch(['CAR-1', 'CAR-2', 'CAR-3'], {
+    prepare: async (task) => ({ ready: task !== 'CAR-2', task }),
+    release: async (ready) => { released.push(ready.task); },
+  });
+  assert.deepEqual(released, ['CAR-1', 'CAR-3']);
+  await runBatch([], { prepare: async () => assert.fail('nothing to prepare'), release: async () => assert.fail('nothing to release') });
+});
+
+// The lane itself, on a real repository: a step's shell commands run in the lane's tree. The
+// HEAD sentinel reads `git symbolic-ref` through the cycle's own shell, so it is the probe.
+test('laneTree: a cycle step’s commands run in the lane’s tree — not in the checkout the train was started from', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-lane-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  assert.equal(spawnSync('git', ['init', '-q'], { cwd: dir }).status, 0);
+  assert.equal(spawnSync('git', ['checkout', '-q', '-b', 'swarm/car-999'], { cwd: dir }).status, 0);
+  // Outside any lane the same sentinel reads this repository's HEAD — not that branch.
+  await assert.rejects(assertOnBranch('swarm/car-999', 'tester'), /HEAD sentinel \(tester\)/);
+  await laneTree({ identifier: 'CAR-999' }, dir, () => assertOnBranch('swarm/car-999', 'tester'));
+  // …and what the lane answers is what its step answered.
+  assert.equal(await laneTree({ identifier: 'CAR-999' }, dir, async () => 42), 42);
+  await assert.rejects(laneTree({ identifier: 'CAR-999' }, dir, async () => { throw new Error('a failed step'); }), /a failed step/);
+});
+
+// ── the wiring inside main() ──
+
+const source = () => readFileSync(ORCHESTRATOR, 'utf8');
+const at = (src, needle) => {
+  const i = src.indexOf(needle);
+  assert.ok(i !== -1, `the orchestrator must contain: ${needle}`);
+  return i;
+};
+
+test('orchestrator source: a task prepared beside another gets a tree of its own; alone, it runs in the train’s checkout', () => {
+  const src = source();
+  assert.ok(src.includes('batch.length === 1 ? ROOT : taskTreePath(issue.identifier)'), 'alone in the train’s checkout, side by side in a tree per task');
+  assert.ok(src.includes('if (tree !== ROOT) await openTaskTree(tree);'), 'the tree is opened before the cycle enters it');
+  assert.equal([...src.matchAll(/laneTree\(issue, /g)].length, 2, 'both cycle steps run in the lane of their task');
+  assert.ok(/cwd = LANE\.getStore\(\)\?\.tree \?\? ROOT/.test(src), 'a command without an explicit directory runs in the lane’s tree');
+  assert.equal([...src.matchAll(/await removeTaskTree\(/g)].length, 2, 'the tree is removed on the exits that finish a task: prepared-and-closed, and shipped');
+  assert.ok(src.includes('if (out.done && tree !== ROOT) await removeTaskTree(tree);'), '…only when the task is finished, never on a failure or a parking');
+});
+
+test('orchestrator source: the release tail runs under the release lock, and the fresh main is its first step — before the sentinel, the push, the PR and the tag', () => {
+  const src = source();
+  const lock = at(src, 'await withReleaseLock(resolve(STATE, \'release.lock\')');
+  assert.ok(at(src, 'const qa = await remoteQa(') < at(src, "log(`=== DONE:"), 'the tail ends before Linear Done');
+  assert.ok(lock < at(src, 'await syncWithMain(branch,'), 'the fresh main is checked inside the lock');
+  assert.ok(at(src, 'await syncWithMain(branch,') < at(src, "await assertOnBranch(branch, 'release')"), '…before the release sentinel');
+  const closed = at(src, 'return { ver, prUrl, qa, today };\n  });');
+  assert.ok(at(src, 'const qa = await remoteQa(') < closed && closed < at(src, 'await doneIssue(issue, evidence)'), 'the lock is released before Linear Done');
+});
+
+test('orchestrator source: the width is the pipeline’s — a pinned run is one lane — and the picks follow the clean tree and the checkout', () => {
+  const src = source();
+  assert.ok(src.includes('const width = PIN ? 1 : pipelineWidth();'), 'the width of the run');
+  assert.ok(at(src, "sh('git status --porcelain')") < at(src, 'await pickIssue()'), 'a clean tree is required before the pick');
+  assert.ok(at(src, 'git fetch origin -q && git checkout -q --detach origin/main') < at(src, 'await pickIssue()'), '…and the train’s checkout is reset first');
+  assert.ok(at(src, 'await pickIssue()') < at(src, 'await claimIssue(issue)'), 'each task is claimed before the next is picked');
+  assert.ok(at(src, 'await claimIssue(issue)') < at(src, 'await runBatch(batch,'), '…and the batch is prepared only when it is picked');
+  assert.ok(src.includes('reported(issue, () => prepare(issue, tree))') && src.includes('reported(issue, () => ship(out, issue))'), 'a failure of either step is reported on its issue');
+});
+
+test('the swarm README documents the pipeline and the release lock, in generic words', () => {
+  const readme = readFileSync(README, 'utf8');
+  const start = readme.indexOf('## The pipeline');
+  assert.ok(start !== -1, 'the pipeline has a section of its own');
+  const end = readme.indexOf('\n## ', start + 1);
+  const section = readme.slice(start, end === -1 ? undefined : end);
+  for (const needle of ['SWARM_PIPELINE_WIDTH', 'SWARM_MIN_FREE_KB', 'release.lock', 'pid', 'stale', 'gates run again', 'web-ui-<task>', 'one at a time']) {
+    assert.ok(section.includes(needle), `the section must say: ${needle}`);
+  }
+  assert.doesNotMatch(section, /\/Users\/|\/home\/|[A-Za-z]:\\\\/, 'no machine-specific absolute path');
+  assert.ok(!readme.includes('The orchestrator creates no worktree'), 'the stale claim is gone: a task prepared beside another gets a worktree');
+});
