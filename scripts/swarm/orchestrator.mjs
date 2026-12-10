@@ -13,7 +13,7 @@
 //           .task-board/release.lock and takes the fresh main in first.
 
 import { spawn } from 'node:child_process';
-import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync, statfsSync, symlinkSync, lstatSync, rmSync, statSync, renameSync } from 'node:fs';
+import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync, statfsSync, symlinkSync, lstatSync, rmSync, statSync, renameSync, copyFileSync } from 'node:fs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { resolve } from 'node:path';
 
@@ -1084,6 +1084,45 @@ export async function removeTaskTree(tree, exec = sh) {
   return summary;
 }
 
+// carryJournal — the task's progress journal moves with the task between the train's checkout
+// and a tree of its own. The executor reads `.swarm/progress.md` where it works, and that is
+// not always where the last round wrote it: a tree kept by an earlier run still holds the
+// journal while the next run prepares the task alone, and a fresh tree has none while the
+// checkout does. Only THIS task's journal moves — a file naming another task is never taken —
+// and whole (the file, not the slice the prompt carries); where the task already has a journal
+// at least as new, nothing moves. Answers whether one moved, and never throws: a journal that
+// cannot be read or copied is lost, not a failed cycle.
+export function carryJournal(from, to, identifier) {
+  try {
+    if (!from || !to || resolve(from) === resolve(to)) return false;
+    const file = resolve(from, '.swarm', 'progress.md');
+    const target = resolve(to, '.swarm', 'progress.md');
+    if (!progressJournal(from, identifier)) return false;
+    if (progressJournal(to, identifier) && statSync(target).mtimeMs >= statSync(file).mtimeMs) return false;
+    mkdirSync(resolve(to, '.swarm'), { recursive: true });
+    copyFileSync(file, target);
+    return true;
+  } catch { return false; }
+}
+
+// retireTaskTree — the tree an earlier run left for THIS task, taken away before a cycle that
+// prepares it alone. A lane that failed, was parked or was killed keeps its tree, and the tree
+// keeps the task's branch checked out: git checks a branch out in one worktree at a time, so
+// the train's checkout would be refused it. The journal goes into the checkout first — the
+// executor reads it there — then the tree goes; the branch and its commits are the
+// repository's and stay. Nothing left → null. A tree that survives the attempt is an error:
+// the branch may be held there, and the cycle must not run an executor on a HEAD that is not
+// the task's branch.
+export async function retireTaskTree(issue) {
+  const tree = taskTreePath(issue && issue.identifier);
+  if (!tree || resolve(tree) === ROOT || !present(tree)) return null;
+  const carried = carryJournal(tree, ROOT, issue.identifier);
+  log(`  the tree an earlier run left for ${issue.identifier} is retired before the lone cycle${carried ? ' — its progress journal goes into the checkout' : ''}`);
+  const summary = await removeTaskTree(tree);
+  if (present(tree)) throw new Error(`the tree an earlier run left for ${issue.identifier} could not be removed (${summary}) — a branch checked out there is refused to the train's checkout`);
+  return summary;
+}
+
 // pidAlive — whether a process with this PID exists: EPERM means it exists and belongs to
 // another user.
 const pidAlive = (pid) => {
@@ -1230,7 +1269,12 @@ async function main() {
       await runBatch(batch, {
         prepare: async (issue) => {
           const tree = treeOf(issue);
+          // A tree an earlier run left for this task holds its branch, and git checks a branch
+          // out in one worktree at a time: a lone cycle retires it before it enters the checkout.
+          if (tree === ROOT) await retireTaskTree(issue);
           if (tree !== ROOT) await openTaskTree(tree);
+          // The checkout's journal of this task goes into the tree: the executor reads it where it works.
+          if (tree !== ROOT) carryJournal(ROOT, tree, issue.identifier);
           const out = await laneTree(issue, tree, () => reported(issue, () => prepare(issue, tree)));
           // Already merged, or canceled: the task is finished and its tree goes with it. A
           // failure keeps the tree — the branch and the journal stay for the next run.
@@ -1525,7 +1569,7 @@ async function ship(out, issue) {
     const entry = (fixedLabel, notesLabel) =>
       `## [${ver}] — ${today}\n\n### ${fixedLabel}\n${fixed}\n\n### ${notesLabel}\n${notes}\n\n`;
     const changelog = readFileSync(resolve(tree, 'CHANGELOG.md'), 'utf8');
-    writeFileSync('CHANGELOG.md', changelogInsert(changelog, entry('Fixed', 'Notes')));
+    writeFileSync(resolve(tree, 'CHANGELOG.md'), changelogInsert(changelog, entry('Fixed', 'Notes')));
     for (const [file, [f, nn]] of Object.entries(LOCALES)) {
       const p = resolve(tree, file);
       try {

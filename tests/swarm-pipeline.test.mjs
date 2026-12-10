@@ -16,7 +16,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readlinkSync, real
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import {
-  freeSpaceKb, pipelineWidth, taskTreePath, openTaskTree, removeTaskTree,
+  freeSpaceKb, pipelineWidth, taskTreePath, openTaskTree, removeTaskTree, retireTaskTree, carryJournal,
   withReleaseLock, syncWithMain, runBatch, laneTree, assertOnBranch,
 } from '../scripts/swarm/orchestrator.mjs';
 
@@ -175,11 +175,11 @@ test('removeTaskTree: already gone, refused, or the train’s own checkout — r
   assert.equal(await removeTaskTree(null), null);
 });
 
-// The tree's lifecycle on a REAL repository, the way the operator's train is laid out: a bare
-// origin, a clone, and the train as a linked worktree of that clone. The orchestrator reads
-// its root from the working directory and its role prompts under it, so the repository
-// carries them; the orchestrator itself is imported from this repository by its URL.
-test('openTaskTree / removeTaskTree: on a real repository the task gets a linked worktree beside the train sharing its install — gone once the task is over', async (t) => {
+// A REAL repository, the way the operator's train is laid out: a bare origin, a clone, and the
+// train as a linked worktree of that clone. The orchestrator reads its root from the working
+// directory and its role prompts under it, so the repository carries them; the orchestrator
+// itself is imported from this repository by its URL.
+function trainRepo(t) {
   const dir = mkdtempSync(join(tmpdir(), 'swarm-repo-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const git = (cwd, ...args) => {
@@ -209,6 +209,20 @@ test('openTaskTree / removeTaskTree: on a real repository the task gets a linked
   mkdirSync(join(dir, 'parent'));
   git(human, 'worktree', 'add', '-q', '--detach', train, 'origin/main');
   symlinkSync(join(human, 'node_modules'), join(train, 'node_modules'));
+  return { dir, human, train, git };
+}
+
+// The orchestrator run from the train's checkout, as the train runs it: a child process whose
+// working directory is the train; its last output line is whatever the script prints as JSON.
+const inTrain = (train, script) => spawnSync(process.execPath, ['--input-type=module', '-e', script], { cwd: train, encoding: 'utf8', timeout: 60_000 });
+const lastLine = (child) => {
+  assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`);
+  return JSON.parse(child.stdout.trim().split('\n').pop());
+};
+
+// The tree's lifecycle on that repository.
+test('openTaskTree / removeTaskTree: on a real repository the task gets a linked worktree beside the train sharing its install — gone once the task is over', async (t) => {
+  const { dir, human, train, git } = trainRepo(t);
 
   const script = [
     `import * as swarm from ${JSON.stringify(ORCHESTRATOR.href)};`,
@@ -233,6 +247,113 @@ test('openTaskTree / removeTaskTree: on a real repository the task gets a linked
     gone: true,
   }, 'a worktree at the task’s path, the train’s install linked, and nothing left after the task');
   assert.equal(realpathSync(join(dir, 'parent', 'web-ui', 'node_modules')), realpathSync(join(human, 'node_modules')), 'the linked install resolves to the clone’s');
+  assert.equal(git(train, 'worktree', 'list', '--porcelain').includes('web-ui-car-374'), false, 'no registration left behind');
+});
+
+// ── a tree an earlier run left ──
+
+// A lane that failed, was parked, or was killed keeps its tree — with the task's branch in
+// it: git checks a branch out in one worktree at a time. The next run of that task may be a
+// LONE one, in the train's checkout, where that checkout is then refused. The tree is retired
+// before such a cycle, and the journal — which the executor reads where it works — moves with
+// the task.
+const JOURNAL = (id) => `# Progress journal — ${id}\n\n## State\n- half a round is committed\n`;
+const journalAt = (root) => { try { return readFileSync(join(root, '.swarm', 'progress.md'), 'utf8'); } catch { return null; } };
+const writeJournal = (root, text) => { mkdirSync(join(root, '.swarm'), { recursive: true }); writeFileSync(join(root, '.swarm', 'progress.md'), text); };
+const aged = (file, ms) => { const past = new Date(Date.now() - ms); utimesSync(file, past, past); };
+
+test('carryJournal: the journal of THIS task follows the task — whole, and only the newer one', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-journal-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const checkout = join(dir, 'web-ui');
+  const tree = join(dir, 'web-ui-car-374');
+  mkdirSync(checkout);
+  mkdirSync(tree);
+  assert.equal(carryJournal(tree, checkout, 'CAR-374'), false, 'no journal anywhere: nothing moves');
+  assert.equal(journalAt(checkout), null, '…and nothing is written');
+  assert.equal(carryJournal(tree, tree, 'CAR-374'), false, 'the same directory');
+  // Whole: the prompt carries a 4000-character slice of a journal, the file carries all of it.
+  const long = JOURNAL('CAR-374') + '- a rejected approach\n'.repeat(400);
+  assert.ok(long.length > 4000);
+  writeJournal(tree, long);
+  aged(join(tree, '.swarm', 'progress.md'), 5 * MINUTE);
+  assert.equal(carryJournal(tree, checkout, 'CAR-374'), true, 'the checkout holds no journal of the task: it moves');
+  assert.equal(journalAt(checkout), long, 'the file, not the slice');
+  assert.equal(carryJournal(tree, checkout, 'CAR-374'), false, 'an older journal never replaces the task’s newer one');
+  assert.equal(journalAt(checkout), long);
+  const newer = JOURNAL('CAR-374') + '\n## Next step\n- the gates\n';
+  writeJournal(tree, newer);
+  assert.equal(carryJournal(tree, checkout, 'CAR-374'), true, 'the tree’s is the newer one now: it replaces the checkout’s');
+  assert.equal(journalAt(checkout), newer);
+  // Another task's journal is never this task's to move.
+  writeJournal(tree, JOURNAL('CAR-287'));
+  assert.equal(carryJournal(tree, checkout, 'CAR-374'), false, 'the tree holds CAR-287’s journal');
+  assert.equal(journalAt(checkout), newer, 'the task’s own journal stays where it was');
+  // …and a file naming another task is no journal of this task either: it is replaced, however new.
+  const fresh = join(dir, 'web-ui-car-374-fresh');
+  mkdirSync(fresh);
+  writeJournal(fresh, JOURNAL('CAR-287'));
+  assert.equal(carryJournal(checkout, fresh, 'CAR-374'), true, 'a tree prepared for the task takes the checkout’s journal along');
+  assert.equal(journalAt(fresh), newer);
+  assert.equal(carryJournal(null, checkout, 'CAR-374'), false);
+  assert.equal(carryJournal(tree, checkout, ''), false, 'no task: nothing moves');
+});
+
+test('a tree left by an earlier run holds the task’s branch — retired before a lone cycle, its journal carried into the checkout', async (t) => {
+  const { train, git } = trainRepo(t);
+  const BRANCH = 'swarm/car-374';
+  const JOURNAL_TEXT = JOURNAL('CAR-374');
+  const script = [
+    `import * as swarm from ${JSON.stringify(ORCHESTRATOR.href)};`,
+    "import { spawnSync } from 'node:child_process';",
+    "import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';",
+    "const sh = (cwd, cmd) => { const r = spawnSync('bash', ['-lc', cmd], { cwd, encoding: 'utf8' }); return { code: r.status, out: r.stdout.trim() }; };",
+    `const branch = ${JSON.stringify(BRANCH)};`,
+    "const checkout = process.cwd();",
+    "const tree = await swarm.openTaskTree(swarm.taskTreePath('CAR-374'));",
+    // The lane checks the branch out as every lane does; a round that was interrupted leaves a
+    // commit on it, an untracked leftover, and the journal.
+    "const laneCheckout = sh(tree, swarm.developCheckout(branch, 0)).code;",
+    "sh(tree, 'git -c user.name=t -c user.email=t@example.org commit -q --allow-empty -m wip');",
+    "writeFileSync(tree + '/leftover.txt', 'untracked');",
+    "mkdirSync(tree + '/.swarm');",
+    `writeFileSync(tree + '/.swarm/progress.md', ${JSON.stringify(JOURNAL_TEXT)});`,
+    "const refusedWhileHeld = [sh(checkout, swarm.developCheckout(branch, 1)).code, sh(checkout, swarm.developCheckout(branch, 0)).code];",
+    "console.log(JSON.stringify({ hazard: refusedWhileHeld }));",
+    "const retired = await swarm.retireTaskTree({ identifier: 'CAR-374' });",
+    "const checkoutNow = sh(checkout, swarm.developCheckout(branch, 1));",
+    "const out = {",
+    '  laneCheckout, retired, checkoutNow: checkoutNow.code,',
+    "  head: sh(checkout, 'git symbolic-ref --short HEAD').out,",
+    "  ahead: sh(checkout, 'git rev-list --count origin/main..HEAD').out,",
+    "  journal: readFileSync(checkout + '/.swarm/progress.md', 'utf8'),",
+    '  gone: !existsSync(tree),',
+    "  again: await swarm.retireTaskTree({ identifier: 'CAR-374' }),",
+    '};',
+    // …and back the other way: the next run prepares the task in a fresh tree, and the journal goes along.
+    "await swarm.openTaskTree(tree);",
+    "out.carriedBack = swarm.carryJournal(checkout, tree, 'CAR-374');",
+    "out.inTree = existsSync(tree + '/.swarm/progress.md') ? readFileSync(tree + '/.swarm/progress.md', 'utf8') : null;",
+    "await swarm.removeTaskTree(tree);",
+    "console.log(JSON.stringify(out));",
+  ].join('\n');
+  const child = inTrain(train, script);
+  const out = lastLine(child);
+  // The fixture must be the blocked state, or the rest would pass for nothing: git checks a
+  // branch out in one worktree at a time, so while the lane holds it the train's checkout is
+  // refused — in both forms the develop checkout takes.
+  const hazard = JSON.parse(child.stdout.split('\n').find((l) => l.startsWith('{"hazard"')));
+  assert.equal(out.laneCheckout, 0);
+  assert.ok(hazard.hazard.every((code) => code !== 0), `the fixture must reproduce the block: the checkout in the train is refused while the lane holds the branch, got ${hazard.hazard}`);
+  assert.match(out.retired, /task tree .* removed/, 'the tree is gone before the cycle enters the checkout');
+  assert.equal(out.checkoutNow, 0, '…and the same checkout that was refused succeeds');
+  assert.equal(out.head, BRANCH, 'HEAD is the task branch where the executor will work');
+  assert.equal(out.ahead, '1', 'the branch and its commits are not the tree’s: they survive it');
+  assert.equal(out.journal, JOURNAL_TEXT, 'the journal of the interrupted round is in the checkout, where the next executor reads');
+  assert.equal(out.gone, true);
+  assert.equal(out.again, null, 'nothing left to retire: a second call is nothing, and never an error');
+  assert.equal(out.carriedBack, true, 'prepared in a tree next time, the task takes its journal along');
+  assert.equal(out.inTree, JOURNAL_TEXT);
   assert.equal(git(train, 'worktree', 'list', '--porcelain').includes('web-ui-car-374'), false, 'no registration left behind');
 });
 
@@ -472,8 +593,32 @@ test('orchestrator source: a task prepared beside another gets a tree of its own
   assert.ok(src.includes('if (tree !== ROOT) await openTaskTree(tree);'), 'the tree is opened before the cycle enters it');
   assert.equal([...src.matchAll(/laneTree\(issue, /g)].length, 2, 'both cycle steps run in the lane of their task');
   assert.ok(/cwd = LANE\.getStore\(\)\?\.tree \?\? ROOT/.test(src), 'a command without an explicit directory runs in the lane’s tree');
-  assert.equal([...src.matchAll(/await removeTaskTree\(/g)].length, 2, 'the tree is removed on the exits that finish a task: prepared-and-closed, and shipped');
+  assert.equal([...src.matchAll(/await removeTaskTree\(/g)].length, 3, 'the tree is removed on the exits that finish a task — prepared-and-closed, and shipped — and ahead of a lone cycle, when an earlier run left one');
   assert.ok(src.includes('if (out.done && tree !== ROOT) await removeTaskTree(tree);'), '…only when the task is finished, never on a failure or a parking');
+});
+
+test('orchestrator source: a task prepared alone retires the tree an earlier run left for it before its cycle — and a task prepared in a tree takes the checkout’s journal along', () => {
+  const src = source();
+  const cycle = at(src, 'reported(issue, () => prepare(issue, tree))');
+  const retire = at(src, 'if (tree === ROOT) await retireTaskTree(issue);');
+  assert.ok(retire < cycle, 'the branch is freed before the cycle enters the checkout');
+  const carry = at(src, 'carryJournal(ROOT, tree, issue.identifier)');
+  assert.ok(at(src, 'if (tree !== ROOT) await openTaskTree(tree);') < carry && carry < cycle, 'the journal goes into the tree once the tree is there, before the cycle');
+});
+
+test('orchestrator source: no file is reached through a path relative to the working directory — what a lane writes lands in the lane’s tree', () => {
+  const src = source();
+  // A relative path is resolved against the PROCESS's working directory — the train's checkout,
+  // whatever tree the lane runs in. The English changelog was written that way once: read from
+  // the lane's tree and saved into the train's, so a release prepared beside another shipped
+  // without its entry and left the train's checkout dirty.
+  const FS = 'readFileSync|writeFileSync|appendFileSync|readdirSync|unlinkSync|rmSync|statSync|lstatSync|existsSync|mkdirSync|statfsSync|openSync|copyFileSync|cpSync';
+  const firstArgument = new RegExp('\\b(?:' + FS + ')\\(\\s*([\'"`])(?![/])', 'g');
+  const secondArgument = /\b(?:renameSync|copyFileSync)\(\s*[^,()]+,\s*(['"`])(?![/])/g;
+  const offenders = [...src.matchAll(firstArgument), ...src.matchAll(secondArgument)]
+    .map((m) => `line ${src.slice(0, m.index).split('\n').length}: ${m[0]}`);
+  assert.deepEqual(offenders, [], 'a file reached by a relative path is read or written in the train’s checkout, not in the lane’s tree');
+  assert.ok(!/\bprocess\.chdir\(/.test(src), 'the working directory stays the train’s: a lane is bound by its store, never by a chdir');
 });
 
 test('orchestrator source: the release tail runs under the release lock, and the fresh main is its first step — before the sentinel, the push, the PR and the tag', () => {
@@ -502,7 +647,7 @@ test('the swarm README documents the pipeline and the release lock, in generic w
   assert.ok(start !== -1, 'the pipeline has a section of its own');
   const end = readme.indexOf('\n## ', start + 1);
   const section = readme.slice(start, end === -1 ? undefined : end);
-  for (const needle of ['SWARM_PIPELINE_WIDTH', 'SWARM_MIN_FREE_KB', 'release.lock', 'pid', 'stale', 'gates run again', 'web-ui-<task>', 'one at a time']) {
+  for (const needle of ['SWARM_PIPELINE_WIDTH', 'SWARM_MIN_FREE_KB', 'release.lock', 'pid', 'stale', 'gates run again', 'web-ui-<task>', 'one at a time', 'retired', 'journal']) {
     assert.ok(section.includes(needle), `the section must say: ${needle}`);
   }
   assert.doesNotMatch(section, /\/Users\/|\/home\/|[A-Za-z]:\\\\/, 'no machine-specific absolute path');

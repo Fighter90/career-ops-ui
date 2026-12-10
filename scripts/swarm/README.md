@@ -134,7 +134,9 @@ batches:
   the train checkout's install, by symlink. A task prepared **alone** runs in the train's own
   checkout, as every task did.
 - **Released one at a time.** The release tail is strictly sequential — two tails at once bump
-  the same version and tag the same commit. Each tail takes `.task-board/release.lock` before
+  the same version and tag the same commit — and it is cut in the lane's own tree: every file
+  it writes (the changelogs, the baselines, the QA prompt) is the tree's, never the train
+  checkout's. Each tail takes `.task-board/release.lock` before
   its first side effect: a directory made with one atomic `mkdir`, carrying its holder's `pid`
   in a file of that name. A live holder is waited for; a **stale** lock — its PID is dead, or
   it carries none and is older than a minute — is taken over, claimed by an atomic rename
@@ -160,6 +162,14 @@ HEAD sentinel before every phase that trusts the tree — and it is reported on 
 while the lane beside it still ships. The failures are not lost: after the batch's tails the
 first one ends the run. A finished task's tree is removed after Linear Done, or Canceled; a
 failed or parked task keeps its tree, its branch and its journal for the next run.
+
+A kept tree holds the task's branch, and git checks a branch out in one worktree at a time:
+the next run would be refused that branch in the train's checkout. So a cycle that prepares
+the task **alone** has the tree **retired** first (`retireTaskTree`) — its journal goes into the
+checkout, then the tree goes; the branch and its commits are the repository's and stay. A
+tree prepared for the task next time takes the checkout's journal along (`carryJournal`): only
+the task's own journal moves, only the newer of two, and whole. In other words, the **journal
+follows the task** — see [Progress journal](#progress-journal).
 
 ## Feeding tasks to the swarm
 
@@ -280,6 +290,11 @@ reads the journal at the start of a round and rewrites it before it finishes
 to the RETURN notes (`roundContext` in `orchestrator.mjs`) — and only when it names the task:
 the worktree outlives a cycle, so the file present may be the previous task's
 (`progressJournal`). `.swarm/` is gitignored: the journal never reaches a diff or `main`.
+
+Since [the pipeline](#the-pipeline-n-tasks-prepared-at-once-one-release-at-a-time) a task
+works in more than one checkout — alone in the train's, beside another in a tree of its own —
+so the journal moves with it (`carryJournal`): out of a tree before a lone cycle, into a fresh
+tree before a prepared one. Only the task's own journal moves, and only the newer of two.
 
 ## Deliberate v1 simplifications
 
