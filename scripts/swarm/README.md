@@ -132,7 +132,9 @@ batches:
   identifier in lower case), created as a linked worktree at `origin/main` and reused while
   the task lives — an interrupted cycle's tree still holds its journal. Its `node_modules` is
   the train checkout's install, by symlink. A task prepared **alone** runs in the train's own
-  checkout, as every task did.
+  checkout, as every task did. The lanes of a batch start together, so the branch checkout
+  names no upstream (`--no-track`): a tracking start point writes the repository's shared
+  `.git/config`, and one of two lanes checking out at the same instant lost the lock.
 - **Released one at a time.** The release tail is strictly sequential — two tails at once bump
   the same version and tag the same commit — and it is cut in the lane's own tree: every file
   it writes (the changelogs, the baselines, the QA prompt) is the tree's, never the train
@@ -153,14 +155,18 @@ batches:
   so a lane is opened only for each `SWARM_MIN_FREE_KB` of free space (default **1 GiB** — a
   tree is a few hundred MB; on 2026-12-04 nine worktrees filled the disk and five agents died
   on `ENOSPC`), never more than `SWARM_PIPELINE_WIDTH`. Short of space the pipeline narrows to
-  **one** lane, and a disk that cannot be measured counts as short — the train still runs.
+  **one** lane, and a disk that cannot be measured counts as short — the train still runs. The
+  space is measured before **every batch**, as the disk is then: a tree an earlier batch kept
+  is already taken off.
 
 `--max` stays "tasks this run" (default 1): the pipeline engages from `--max 2`, and a run
 pinned with `SWARM_PIN_ISSUE` is one lane wide. What a lane costs when it fails is unchanged —
-three develop rounds, then blocked; `--no-release` parks the task after ACCEPT + document; a
-HEAD sentinel before every phase that trusts the tree — and it is reported on its own issue
-while the lane beside it still ships. The failures are not lost: after the batch's tails the
-first one ends the run. A finished task's tree is removed after Linear Done, or Canceled; a
+three develop rounds, then blocked; `--no-release` parks the task after ACCEPT + document —
+and the run ends with that batch, as a parked task always ended it; a HEAD sentinel before
+every phase that trusts the tree; and every step of a lane is **reported** on its own issue —
+making its checkout ready included, so a tree that cannot be opened or retired never leaves a
+claimed task with nothing but its "claimed" comment — while the lane beside it still ships.
+The failures are not lost: after the batch's tails the first one ends the run. A finished task's tree is removed after Linear Done, or Canceled; a
 failed or parked task keeps its tree, its branch and its journal for the next run.
 
 A kept tree holds the task's branch, and git checks a branch out in one worktree at a time:
@@ -169,7 +175,11 @@ the task **alone** has the tree **retired** first (`retireTaskTree`) — its jou
 checkout, then the tree goes; the branch and its commits are the repository's and stay. A
 tree prepared for the task next time takes the checkout's journal along (`carryJournal`): only
 the task's own journal moves, only the newer of two, and whole. In other words, the **journal
-follows the task** — see [Progress journal](#progress-journal).
+follows the task** — see [Progress journal](#progress-journal). A directory at the task's path
+that **is not a worktree of this repository** — a plain one, or one of another repository — is
+refused by name and never reused or removed: `openTaskTree` reads the worktree list before it
+reuses a path. And a checkout git refuses stops the round before an executor starts: nothing
+is prepared on a HEAD that is not the task's branch.
 
 ## Feeding tasks to the swarm
 
@@ -208,6 +218,12 @@ keep that from happening again:
 - **The operator's driver runs each cycle from a dedicated git worktree** — never the
   human's checkout — and resets it to `origin/main` before every cycle. Whatever an
   interactive session does to another checkout cannot move the cycle's HEAD.
+- **A run wider than one lane is not for that driver's sentinel.** From `--max 2` without a pin
+  the train's checkout stays detached at `origin/main` for the whole batch: the tasks' branches
+  are in their [lane trees](#the-pipeline-n-tasks-prepared-at-once-one-release-at-a-time), and
+  the checkout and push lines are tagged per task. A sentinel that reads the train's checkout
+  sees no task branch there — such a driver keeps its cycles one lane wide (a pin, or
+  `--max 1`).
 - **A HEAD sentinel guards the tree.** The driver runs one between the cycle's checkout line
   and its push line. The orchestrator runs its own (`assertOnBranch`:
   `git symbolic-ref --short HEAD` must equal the task branch) before every phase that trusts

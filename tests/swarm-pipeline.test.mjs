@@ -15,9 +15,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readlinkSync, realpathSync, symlinkSync, rmSync, utimesSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
-  freeSpaceKb, pipelineWidth, taskTreePath, openTaskTree, removeTaskTree, retireTaskTree, carryJournal,
-  withReleaseLock, syncWithMain, runBatch, laneTree, assertOnBranch,
+  freeSpaceKb, pipelineWidth, namesWorktree, taskTreePath, openTaskTree, removeTaskTree, retireTaskTree, carryJournal,
+  withReleaseLock, syncWithMain, runBatch, prepareLane, laneTree, assertOnBranch,
 } from '../scripts/swarm/orchestrator.mjs';
 
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
@@ -95,11 +96,17 @@ test('openTaskTree: an absent tree is created as a worktree at origin/main and s
   const links = [];
   const shell = SCRIPTED(OK, OK);
   assert.equal(await openTaskTree(tree, { exec: shell.exec, modules: install, link: (a, b) => links.push([a, b]) }), tree);
-  assert.deepEqual(shell.ran.map(([c]) => c), ['git worktree prune', `git worktree add -q --detach '${tree}' origin/main`], 'the stale registrations go first, then the worktree');
+  assert.deepEqual(shell.ran, [
+    ['git worktree prune', { cwd: process.cwd() }],
+    [`git worktree add -q --detach '${tree}' origin/main`, { cwd: process.cwd() }],
+  ], 'the stale registrations go first, then the worktree — both from the train’s checkout: the lane may be entered already, and the tree does not exist yet');
   assert.deepEqual(links, [[install, join(tree, 'node_modules')]], 'the install is linked, not copied and not installed');
 });
 
-test('openTaskTree: a tree that is already there is reused as it is — the journal of an interrupted cycle survives', async (t) => {
+// `git worktree list --porcelain` as git prints it: the main worktree first, then the linked ones.
+const porcelain = (...paths) => paths.map((p) => `worktree ${p}\nHEAD 1234567\n\n`).join('');
+
+test('openTaskTree: the task’s own worktree is reused as it is — the worktree list is read, nothing is added — and the journal of an interrupted cycle survives', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'swarm-tree-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const train = join(dir, 'web-ui');
@@ -110,17 +117,40 @@ test('openTaskTree: a tree that is already there is reused as it is — the jour
   writeFileSync(join(tree, '.swarm', 'progress.md'), '# Progress journal — CAR-374');
   const install = join(train, 'node_modules');
   mkdirSync(install);
-  const shell = SCRIPTED();
-  await openTaskTree(tree, { exec: shell.exec, modules: install });
-  assert.deepEqual(shell.ran, [], 'no git command: the tree is not re-created');
+  const shell = SCRIPTED({ code: 0, out: porcelain('/sandbox/human', tree) });
+  assert.equal(await openTaskTree(tree, { exec: shell.exec, modules: install }), tree);
+  assert.deepEqual(shell.ran, [['git worktree list --porcelain', { cwd: process.cwd() }]], 'no second add: the tree is the task’s own worktree');
   assert.ok(existsSync(join(tree, '.swarm', 'progress.md')), 'the journal is where it was');
   assert.equal(readlinkSync(join(tree, 'node_modules')), install, 'the install is a symlink');
   // An install that is already linked is left alone — and a train checkout without one links nothing.
   const again = join(dir, 'web-ui-car-371');
   mkdirSync(again);
-  await openTaskTree(again, { exec: shell.exec, modules: join(train, 'no-install') });
-  assert.deepEqual(shell.ran, []);
+  const listed = SCRIPTED({ code: 0, out: porcelain(again) });
+  await openTaskTree(again, { exec: listed.exec, modules: join(train, 'no-install') });
+  assert.deepEqual(listed.ran.map(([c]) => c), ['git worktree list --porcelain']);
   assert.equal(existsSync(join(again, 'node_modules')), false, 'nothing to link: nothing is linked');
+});
+
+test('openTaskTree: a directory that is no worktree of this repository is refused by name — never reused, never removed, nothing linked', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-tree-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const tree = join(dir, 'web-ui-car-374');
+  mkdirSync(tree);
+  writeFileSync(join(tree, 'not-mine.txt'), 'someone else’s directory');
+  const install = join(dir, 'node_modules');
+  mkdirSync(install);
+  const links = [];
+  const foreign = SCRIPTED({ code: 0, out: porcelain('/sandbox/human', '/sandbox/elsewhere/web-ui-car-374') });
+  await assert.rejects(
+    openTaskTree(tree, { exec: foreign.exec, modules: install, link: (a, b) => links.push([a, b]) }),
+    (e) => e.message.startsWith(`${tree} is there and is not a worktree of this repository`),
+  );
+  assert.deepEqual(foreign.ran.map(([c]) => c), ['git worktree list --porcelain'], 'nothing is added, pruned or removed');
+  assert.deepEqual(links, []);
+  assert.equal(existsSync(join(tree, 'not-mine.txt')), true, 'left exactly as it was');
+  // The list itself unreadable is its own error, never "not a worktree".
+  const blind = SCRIPTED({ code: 128, out: '', err: 'fatal: not a git repository' });
+  await assert.rejects(openTaskTree(tree, { exec: blind.exec, modules: install }), /cannot read the worktree list/);
 });
 
 test('openTaskTree: a tree git refuses to create is an error naming it — nothing is linked', async (t) => {
@@ -193,7 +223,9 @@ function trainRepo(t) {
   const human = join(dir, 'human');
   mkdirSync(join(human, 'scripts', 'swarm', 'roles'), { recursive: true });
   git(human, 'init', '-q');
-  writeFileSync(join(human, 'package.json'), '{"name":"web-ui"}\n');
+  writeFileSync(join(human, 'package.json'), `${JSON.stringify({ name: 'web-ui', scripts: { 'test:ci': 'node -e 0' } })}\n`);
+  // …and ignores what a run creates in the train: the board, the journal, the linked install.
+  writeFileSync(join(human, '.gitignore'), 'node_modules\n.task-board/\n.swarm/\n');
   for (const role of ['executor', 'reviewer', 'documenter', 'clerk']) {
     writeFileSync(join(human, 'scripts', 'swarm', 'roles', `${role}.md`), readFileSync(new URL(`../scripts/swarm/roles/${role}.md`, import.meta.url)));
   }
@@ -248,6 +280,51 @@ test('openTaskTree / removeTaskTree: on a real repository the task gets a linked
   }, 'a worktree at the task’s path, the train’s install linked, and nothing left after the task');
   assert.equal(realpathSync(join(dir, 'parent', 'web-ui', 'node_modules')), realpathSync(join(human, 'node_modules')), 'the linked install resolves to the clone’s');
   assert.equal(git(train, 'worktree', 'list', '--porcelain').includes('web-ui-car-374'), false, 'no registration left behind');
+});
+
+test('namesWorktree: what `git worktree list --porcelain` names, compared as the disk has it', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'swarm-listed-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const linked = join(dir, 'parent', 'web-ui-car-374');
+  mkdirSync(linked, { recursive: true });
+  const list = porcelain('/sandbox/human', realpathSync(linked), '/sandbox/other/web-ui-car-375');
+  assert.equal(namesWorktree(list, linked), true, 'a temp dir may sit behind a symbolic link: the same directory');
+  assert.equal(namesWorktree(list, '/sandbox/human'), true);
+  assert.equal(namesWorktree(list, join(dir, 'parent', 'web-ui-car-374', '..')), false, 'another directory');
+  assert.equal(namesWorktree(list, join(dir, 'web-ui-car-374')), false, 'the same name elsewhere is another directory');
+  assert.equal(namesWorktree(porcelain('/sandbox/human'), linked), false);
+  assert.equal(namesWorktree('', linked), false);
+  assert.equal(namesWorktree(null, linked), false);
+  assert.equal(namesWorktree(list, null), false);
+});
+
+test('openTaskTree / retireTaskTree: on a real repository a plain directory at the task’s path is refused by name and left alone — it holds no branch, so a lone cycle goes on', async (t) => {
+  const { train, git } = trainRepo(t);
+  const script = [
+    `import * as swarm from ${JSON.stringify(ORCHESTRATOR.href)};`,
+    "import { spawnSync } from 'node:child_process';",
+    "import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';",
+    "const sh = (cwd, cmd) => { const r = spawnSync('bash', ['-lc', cmd], { cwd, encoding: 'utf8' }); return { code: r.status, out: r.stdout.trim() }; };",
+    "const tree = swarm.taskTreePath('CAR-375');",
+    "mkdirSync(tree);",
+    "writeFileSync(tree + '/not-mine.txt', 'the operator’s');",
+    "const out = { refused: null };",
+    "try { await swarm.openTaskTree(tree); } catch (e) { out.refused = e.message; }",
+    "out.left = existsSync(tree + '/not-mine.txt');",
+    'out.linked = existsSync(tree + "/node_modules");',
+    "out.retired = await swarm.retireTaskTree({ identifier: 'CAR-375' });",
+    'out.stillThere = existsSync(tree + "/not-mine.txt");',
+    "rmSync(tree, { recursive: true, force: true });",
+    'out.opened = (await swarm.openTaskTree(tree)) === tree;',
+    "out.detached = sh(tree, 'git symbolic-ref -q HEAD').code !== 0;",
+    "await swarm.removeTaskTree(tree);",
+    "console.log(JSON.stringify(out));",
+  ].join('\n');
+  const out = lastLine(inTrain(train, script));
+  assert.ok(out.refused.startsWith(`${join(realpathSync(train), '..', 'web-ui-car-375')} is there and is not a worktree of this repository`), out.refused);
+  assert.deepEqual([out.left, out.linked, out.retired, out.stillThere], [true, false, null, true], 'never reused, never removed, never a tree to retire');
+  assert.deepEqual([out.opened, out.detached], [true, true], 'the same path, once the task’s own worktree, is its tree');
+  assert.equal(git(train, 'worktree', 'list', '--porcelain').includes('web-ui-car-375'), false, 'no registration left behind');
 });
 
 // ── a tree an earlier run left ──
@@ -563,6 +640,71 @@ test('runBatch: a task with nothing to release — parked, merged, canceled — 
   await runBatch([], { prepare: async () => assert.fail('nothing to prepare'), release: async () => assert.fail('nothing to release') });
 });
 
+test('runBatch: answers what its lanes answered — a task parked by --no-release is visible to the run', async () => {
+  const outs = await runBatch(['CAR-1', 'CAR-2', 'CAR-3'], {
+    prepare: async (task) => ({ ready: false, parked: task === 'CAR-2', done: task !== 'CAR-2' }),
+    release: async () => assert.fail('nothing is ready'),
+  });
+  assert.deepEqual(outs, [
+    { ready: false, parked: false, done: true },
+    { ready: false, parked: true, done: false },
+    { ready: false, parked: false, done: true },
+  ], 'each lane’s answer, in the order of the batch');
+  // A lane that failed answers nothing; its failure is still the run’s.
+  const boom = new Error('gates failed after 3 rounds');
+  await assert.rejects(
+    runBatch(['CAR-1', 'CAR-2'], { prepare: async (task) => { if (task === 'CAR-1') throw boom; return { ready: false, parked: true }; }, release: async () => assert.fail('nothing is ready') }),
+    (e) => e === boom,
+  );
+});
+
+// A lane's cycle as main() runs it: the checkout is made ready, then the phases — both inside the
+// lane, both REPORTED. The steps are scripted; `report` is what a failure reaches.
+const LANE_STEPS = (over) => ({ report: async () => assert.fail('nothing failed'), ...over });
+
+test('prepareLane: alone, the tree an earlier run left is retired before the cycle enters the checkout; beside another, the tree is opened and takes the checkout’s journal along', async () => {
+  const issue = { identifier: 'CAR-374', title: 'a task' };
+  const answer = { ready: true };
+  const alone = [];
+  assert.equal(await prepareLane(issue, process.cwd(), LANE_STEPS({
+    retire: async (i) => { alone.push(['retire', i]); },
+    open: async () => assert.fail('alone: no tree of its own'),
+    carry: () => assert.fail('alone: no journal to carry'),
+    cycle: async (i, tree) => { alone.push(['cycle', i, tree]); return answer; },
+  })), answer);
+  assert.deepEqual(alone, [['retire', issue], ['cycle', issue, process.cwd()]]);
+  const tree = '/sandbox/parent/web-ui-car-374';
+  const beside = [];
+  await prepareLane(issue, tree, LANE_STEPS({
+    retire: async () => assert.fail('beside another: nothing to retire'),
+    open: async (t) => { beside.push(['open', t]); },
+    carry: (from, to, id) => { beside.push(['carry', from, to, id]); },
+    cycle: async (i, t) => { beside.push(['cycle', t]); return answer; },
+  }));
+  assert.deepEqual(beside, [['open', tree], ['carry', process.cwd(), tree, 'CAR-374'], ['cycle', tree]], 'the tree, then the journal, then the cycle — in that order');
+});
+
+test('prepareLane: a checkout that cannot be made ready is reported on its issue like a failed phase — and the cycle never starts', async () => {
+  const issue = { identifier: 'CAR-374', title: 'a task' };
+  for (const [tree, step, message] of [
+    [process.cwd(), 'retire', 'the tree an earlier run left for CAR-374 could not be removed'],
+    ['/sandbox/parent/web-ui-car-374', 'open', 'cannot create the task tree /sandbox/parent/web-ui-car-374: No space left on device'],
+  ]) {
+    const boom = new Error(message);
+    const reports = [];
+    await assert.rejects(
+      prepareLane(issue, tree, {
+        report: async (i, e) => { reports.push([i, e]); },
+        [step]: async () => { throw boom; },
+        cycle: async () => assert.fail(`${step}: no executor runs on a checkout that is not ready`),
+      }),
+      (e) => e === boom,
+      `${step}: the run still ends with the error`,
+    );
+    assert.deepEqual(reports, [[issue, boom]], `${step}: the failure reaches the issue, as every failure after the claim always did`);
+  }
+});
+
 // The lane itself, on a real repository: a step's shell commands run in the lane's tree. The
 // HEAD sentinel reads `git symbolic-ref` through the cycle's own shell, so it is the probe.
 test('laneTree: a cycle step’s commands run in the lane’s tree — not in the checkout the train was started from', async (t) => {
@@ -590,20 +732,24 @@ const at = (src, needle) => {
 test('orchestrator source: a task prepared beside another gets a tree of its own; alone, it runs in the train’s checkout', () => {
   const src = source();
   assert.ok(src.includes('batch.length === 1 ? ROOT : taskTreePath(issue.identifier)'), 'alone in the train’s checkout, side by side in a tree per task');
-  assert.ok(src.includes('if (tree !== ROOT) await openTaskTree(tree);'), 'the tree is opened before the cycle enters it');
+  assert.ok(src.includes('if (tree !== ROOT) await open(tree);'), 'the tree is opened before the cycle enters it');
   assert.equal([...src.matchAll(/laneTree\(issue, /g)].length, 2, 'both cycle steps run in the lane of their task');
   assert.ok(/cwd = LANE\.getStore\(\)\?\.tree \?\? ROOT/.test(src), 'a command without an explicit directory runs in the lane’s tree');
   assert.equal([...src.matchAll(/await removeTaskTree\(/g)].length, 3, 'the tree is removed on the exits that finish a task — prepared-and-closed, and shipped — and ahead of a lone cycle, when an earlier run left one');
   assert.ok(src.includes('if (out.done && tree !== ROOT) await removeTaskTree(tree);'), '…only when the task is finished, never on a failure or a parking');
 });
 
-test('orchestrator source: a task prepared alone retires the tree an earlier run left for it before its cycle — and a task prepared in a tree takes the checkout’s journal along', () => {
+test('orchestrator source: a lane’s whole cycle — its checkout made ready, then the phases — is one reported step', () => {
   const src = source();
-  const cycle = at(src, 'reported(issue, () => prepare(issue, tree))');
-  const retire = at(src, 'if (tree === ROOT) await retireTaskTree(issue);');
-  assert.ok(retire < cycle, 'the branch is freed before the cycle enters the checkout');
-  const carry = at(src, 'carryJournal(ROOT, tree, issue.identifier)');
-  assert.ok(at(src, 'if (tree !== ROOT) await openTaskTree(tree);') < carry && carry < cycle, 'the journal goes into the tree once the tree is there, before the cycle');
+  const lane = at(src, 'const out = await prepareLane(issue, tree);');
+  assert.ok(at(src, 'prepare: async (issue) => {') < lane && lane < at(src, 'if (out.done && tree !== ROOT) await removeTaskTree(tree);'), 'every lane of the batch goes through prepareLane');
+  const start = at(src, 'return laneTree(issue, tree, () => reported(issue, async () => {');
+  const reported = at(src, '}, report));', start);
+  const cycle = at(src, 'return cycle(issue, tree);');
+  for (const step of ['if (tree === ROOT) await retire(issue);', 'if (tree !== ROOT) await open(tree);', 'carry(ROOT, tree, issue.identifier);']) {
+    assert.ok(start < at(src, step) && at(src, step) < cycle, `inside the lane and inside reported, before the cycle: ${step}`);
+  }
+  assert.ok(cycle < reported, 'the cycle too runs inside reported');
 });
 
 test('orchestrator source: no file is reached through a path relative to the working directory — what a lane writes lands in the lane’s tree', () => {
@@ -633,12 +779,142 @@ test('orchestrator source: the release tail runs under the release lock, and the
 
 test('orchestrator source: the width is the pipeline’s — a pinned run is one lane — and the picks follow the clean tree and the checkout', () => {
   const src = source();
-  assert.ok(src.includes('const width = PIN ? 1 : pipelineWidth();'), 'the width of the run');
+  assert.ok(src.includes('const width = PIN ? 1 : pipelineWidth({ freeKb: freeSpaceKb() });'), 'the width of the batch, from the free space the train’s disk has');
   assert.ok(at(src, "sh('git status --porcelain')") < at(src, 'await pickIssue()'), 'a clean tree is required before the pick');
   assert.ok(at(src, 'git fetch origin -q && git checkout -q --detach origin/main') < at(src, 'await pickIssue()'), '…and the train’s checkout is reset first');
   assert.ok(at(src, 'await pickIssue()') < at(src, 'await claimIssue(issue)'), 'each task is claimed before the next is picked');
   assert.ok(at(src, 'await claimIssue(issue)') < at(src, 'await runBatch(batch,'), '…and the batch is prepared only when it is picked');
-  assert.ok(src.includes('reported(issue, () => prepare(issue, tree))') && src.includes('reported(issue, () => ship(out, issue))'), 'a failure of either step is reported on its issue');
+  assert.ok(src.includes('const out = await prepareLane(issue, tree);') && src.includes('reported(issue, () => ship(out, issue))'), 'a failure of either step is reported on its issue');
+});
+
+test('orchestrator source: the width is measured for every batch, from the disk as it is then', () => {
+  const src = source();
+  const measured = at(src, 'pipelineWidth({ freeKb: freeSpaceKb() })');
+  const batch = at(src, 'await runBatch(batch,');
+  const loop = src.lastIndexOf('for (let done = 0; done < MAX_TASKS;)', measured);
+  assert.ok(loop !== -1 && loop < measured, 'inside the batch loop');
+  assert.ok(src.indexOf('for (let done = 0; done < MAX_TASKS;)') < measured && src.indexOf('await pickIssue()') > measured, 'ahead of the pick that fills the batch');
+  assert.equal([...src.matchAll(/pipelineWidth\(/g)].length, 2, 'the width is asked in exactly one place — the run — and defined in one');
+  assert.ok(!/pipelineWidth\(\)/.test(src), 'never without the measurement: unmeasured space is zero lanes');
+});
+
+test('orchestrator source: --no-release still ends the run — a parked task is never followed by another batch', () => {
+  const src = source();
+  assert.ok(src.includes("if (NO_RELEASE) { log('--no-release: parked after ACCEPT + document.'); return { ready: false, parked: true }; }"), 'a parked task says so');
+  const stop = at(src, 'if (parked.some((out) => out && out.parked))');
+  assert.ok(at(src, 'await runBatch(batch,') < stop && stop < at(src, 'done += batch.length;'), 'the run stops with the batch that parked a task, before the next is picked');
+});
+
+test('orchestrator source: a checkout git refuses stops the round before an executor starts', () => {
+  const src = source();
+  const checkout = at(src, 'const checkedOut = await sh(developCheckout(branch, salvage));');
+  const refused = at(src, 'if (checkedOut.code !== 0) throw new Error(`cannot check out ${branch}');
+  assert.ok(checkout < refused && refused < at(src, "const dev = await worker('executor',"), 'the exit code of the checkout is read before the executor is started');
+});
+
+// The orchestrator run for real, as the train runs it — in a fixture train, with a stand-in for
+// the workers' CLI on the child's PATH. Its own log answers what the run decided; the stand-in
+// notes every call it got (one line each) and where each executor ran.
+function runTrain(t, { args = [], env = {}, picks = [], script = A_CYCLE, before = () => {} } = {}) {
+  const repo = trainRepo(t);
+  before(repo);
+  const bin = mkdtempSync(join(tmpdir(), 'swarm-cli-'));
+  t.after(() => rmSync(bin, { recursive: true, force: true }));
+  const cli = join(bin, 'opencode');
+  const notes = (name) => (existsSync(`${cli}.${name}`) ? readFileSync(`${cli}.${name}`, 'utf8').split('\n').filter(Boolean) : []);
+  writeFileSync(`${cli}.answers`, picks.length ? `${picks.join('\n')}\n` : '');
+  // One line per call (`opencode run <prompt>`: the prompt is the second argument), its newlines folded.
+  writeFileSync(cli, ['#!/bin/sh', 'printf \'%s\n\' "$(printf \'%s\' "$2" | tr \'\\n\' \' \')" >> "$0.calls"', script, 'echo CLERK_OK', ''].join('\n'), { mode: 0o755 });
+  const child = spawnSync(process.execPath, [fileURLToPath(ORCHESTRATOR), ...args], {
+    cwd: repo.train, encoding: 'utf8', timeout: 120_000,
+    env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, SWARM_MIN_FREE_KB: '1', SWARM_PIPELINE_WIDTH: '', ...env },
+  });
+  return { ...repo, child, calls: notes('calls'), lanes: notes('lanes') };
+}
+
+// The stand-in a whole cycle can run on: the clerk picks from a list in turn and acknowledges
+// its other operations; an executor commits one empty round on the branch it finds checked out
+// and reports done; the reviewer accepts; the documenter writes its three blocks.
+const A_CYCLE = [
+  'case "$2" in',
+  '  *"Read-only. In Linear team"*)',
+  '    k=$(( $(cat "$0.picks" 2>/dev/null || echo 0) + 1 )); echo "$k" > "$0.picks"',
+  '    answer=$(sed -n "${k}p" "$0.answers"); printf \'CLERK_OK %s\n\' "${answer:-SWARM_PICK::NONE}"',
+  '    ;;',
+  '  *"You are the EXECUTOR agent"*)',
+  '    id=$(printf \'%s\' "$2" | sed -n \'s/^.*ISSUE: \\([A-Z][A-Z0-9]*-[0-9]*\\) — .*$/\\1/p\' | head -n 1)',
+  '    printf \'executor %s %s\n\' "$id" "$(pwd -P)" >> "$0.lanes"',
+  '    git -c user.name=t -c user.email=t@example.org commit -q --allow-empty -m "fix(x): a round on the branch — $id"',
+  '    printf \'DEV_SUMMARY:\nstatus: done\ntests: none\nrisk: none\n\'',
+  '    ;;',
+  '  *"You are the REVIEWER agent"*) printf \'Analysis.\n\nVERDICT: ACCEPT\n\' ;;',
+  '  *"You are the DOCUMENTER"*) printf \'CHLOG_FIXED:\n- the pipeline\nCHLOG_NOTES:\n- nothing else\nSTORY:\nA story.\n\' ;;',
+  'esac',
+].join('\n');
+const PICK = /Read-only\. In Linear team/;
+const CLAIM = /Operation: for issue (CAR-\d+) \(id [^)]+\) set state to "In Progress"/;
+const UNPINNED = { SWARM_PIN_ISSUE: '' };
+const taskTree = (train, id) => join(train, '..', `web-ui-${id.toLowerCase()}`);
+
+test('a run opens as many lanes as the disk has room for — the width is the measured one, not one by default', (t) => {
+  const { child, calls } = runTrain(t, { args: ['--dry-run', '--max', '2'], env: UNPINNED });
+  assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`);
+  assert.match(child.stdout, /\] pipeline: 2 lane\(s\)$/m, 'two lanes by default on a disk with room for them');
+  assert.equal(calls.filter((c) => PICK.test(c)).length, 1, '…and the run went on to its pick — one, then the empty queue ends the dry run');
+  // Short of space the pipeline narrows: one lane, whatever the width says.
+  const narrow = runTrain(t, { args: ['--dry-run', '--max', '2'], env: { ...UNPINNED, SWARM_MIN_FREE_KB: String(2 ** 40) } });
+  assert.equal(narrow.child.status, 0, narrow.child.stdout);
+  assert.match(narrow.child.stdout, /\] pipeline: 1 lane\(s\)$/m);
+  // …and a pinned run is one lane wide whatever the disk has.
+  const pinned = runTrain(t, { args: ['--dry-run', '--max', '2'], env: { SWARM_PIN_ISSUE: 'CAR-374' } });
+  assert.equal(pinned.child.status, 0, pinned.child.stdout);
+  assert.match(pinned.child.stdout, /\] pipeline: 1 lane\(s\) — pinned to CAR-374$/m);
+});
+
+// The conveyor as the issue tells it: two tasks are prepared at once, each in a tree of its own,
+// and `--no-release` still ends the run with the batch that parked them.
+test('two tasks are prepared side by side, each executor in the tree of its own task — the train’s checkout untouched — and a parked batch ends the run', (t) => {
+  const { train, git, child, calls, lanes } = runTrain(t, {
+    args: ['--max', '3', '--no-release'],
+    env: UNPINNED,
+    picks: ['SWARM_PICK::id-374::CAR-374::First task', 'SWARM_PICK::id-375::CAR-375::Second task', 'SWARM_PICK::id-376::CAR-376::Third task'],
+  });
+  assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`);
+  assert.match(child.stdout, /\] pipeline: 2 lane\(s\)$/m);
+  const lines = child.stdout.trim().split('\n');
+  assert.match(lines.at(-1), /\] --no-release: a task of this batch is parked after ACCEPT \+ document — the run stops here, as a parked task always ended it\.$/, '…and the parked batch is the run’s last');
+  assert.equal(lines.filter((l) => l.endsWith('--no-release: parked after ACCEPT + document.')).length, 2, 'both lanes parked');
+  const real = realpathSync(train);
+  for (const id of ['CAR-374', 'CAR-375']) {
+    const tree = taskTree(real, id);
+    assert.equal(git(tree, 'symbolic-ref', '--short', 'HEAD'), `swarm/${id.toLowerCase()}`, `${id}: its tree, on its branch`);
+    assert.match(git(tree, 'log', '-1', '--format=%s'), new RegExp(`— ${id}$`), `${id}: the executor's round is committed on the branch`);
+    assert.ok(lanes.includes(`executor ${id} ${tree}`), `${id}: the executor ran in the tree of its own task (${lanes.join(' | ')})`);
+    assert.equal(git(tree, 'rev-list', '--count', 'origin/main..HEAD'), '1', `${id}: nothing of another task is on its branch`);
+  }
+  assert.equal(calls.filter((c) => PICK.test(c)).length, 2, 'two picks — the third task is never picked: the parked batch ended the run');
+  assert.deepEqual(calls.filter((c) => CLAIM.test(c)).map((c) => c.match(CLAIM)[1]), ['CAR-374', 'CAR-375'], '…two claims, and nothing of CAR-376');
+  assert.equal(existsSync(taskTree(real, 'CAR-376')), false);
+  assert.equal(git(train, 'status', '--porcelain'), '', 'the train’s checkout is as clean as it began');
+  assert.equal(spawnSync('git', ['symbolic-ref', '-q', 'HEAD'], { cwd: train }).status, 1, '…and detached at origin/main: no lane ran there');
+});
+
+// A directory at a lane's path that is no worktree of this repository: the lane fails before any
+// executor starts, the failure is on its issue, and the lane beside it still runs its cycle.
+test('a lane whose path is no worktree fails before an executor starts, is reported on its issue — and the lane beside it still runs', (t) => {
+  const notMine = (dir) => { mkdirSync(join(dir, 'parent', 'web-ui-car-375')); writeFileSync(join(dir, 'parent', 'web-ui-car-375', 'not-mine.txt'), 'the operator’s'); };
+  const { train, dir, git, child, calls, lanes } = runTrain(t, {
+    args: ['--max', '2', '--no-release'], env: UNPINNED, before: (repo) => notMine(repo.dir),
+    picks: ['SWARM_PICK::id-374::CAR-374::First task', 'SWARM_PICK::id-375::CAR-375::Second task'],
+  });
+  assert.equal(child.status, 1, `${child.stdout}\n${child.stderr}`);
+  assert.match(child.stderr, /SWARM ERROR: .*web-ui-car-375 is there and is not a worktree of this repository/);
+  const failed = calls.find((c) => c.includes('add comment to issue CAR-375'));
+  assert.ok(failed && /⚠️ Swarm failed at step pipeline: .*is not a worktree of this repository/.test(failed), `the failure is commented on the issue of the lane (${calls.filter((c) => /add comment/.test(c)).join(' | ')})`);
+  assert.ok(!lanes.some((l) => l.startsWith('executor CAR-375 ')), 'no executor ran for the refused lane');
+  assert.ok(lanes.some((l) => l.startsWith('executor CAR-374 ')), 'the lane beside it still ran its cycle');
+  assert.equal(existsSync(join(dir, 'parent', 'web-ui-car-375', 'not-mine.txt')), true, 'the directory is left as it was');
+  assert.equal(git(train, 'status', '--porcelain'), '', 'the train’s checkout is untouched');
 });
 
 test('the swarm README documents the pipeline and the release lock, in generic words', () => {
@@ -647,7 +923,7 @@ test('the swarm README documents the pipeline and the release lock, in generic w
   assert.ok(start !== -1, 'the pipeline has a section of its own');
   const end = readme.indexOf('\n## ', start + 1);
   const section = readme.slice(start, end === -1 ? undefined : end);
-  for (const needle of ['SWARM_PIPELINE_WIDTH', 'SWARM_MIN_FREE_KB', 'release.lock', 'pid', 'stale', 'gates run again', 'web-ui-<task>', 'one at a time', 'retired', 'journal']) {
+  for (const needle of ['SWARM_PIPELINE_WIDTH', 'SWARM_MIN_FREE_KB', 'release.lock', 'pid', 'stale', 'gates run again', 'web-ui-<task>', 'one at a time', 'retired', 'journal', 'every batch', 'parked', 'is not a worktree', 'reported']) {
     assert.ok(section.includes(needle), `the section must say: ${needle}`);
   }
   assert.doesNotMatch(section, /\/Users\/|\/home\/|[A-Za-z]:\\\\/, 'no machine-specific absolute path');

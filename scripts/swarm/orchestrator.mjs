@@ -13,7 +13,7 @@
 //           .task-board/release.lock and takes the fresh main in first.
 
 import { spawn } from 'node:child_process';
-import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync, statfsSync, symlinkSync, lstatSync, rmSync, statSync, renameSync, copyFileSync } from 'node:fs';
+import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync, statfsSync, symlinkSync, lstatSync, rmSync, statSync, renameSync, copyFileSync, realpathSync } from 'node:fs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { resolve } from 'node:path';
 
@@ -297,10 +297,15 @@ export async function reportCycleFailure(issue, error, { requeue = requeueIssue,
 // developCheckout — the develop-phase branch checkout contract: an empty stale
 // branch (left by an aborted run, zero commits ahead of origin/main) is
 // refreshed onto current main; a branch carrying salvaged work is checked out
-// as-is (the v1.5 no-wipe rule).
+// as-is (the v1.5 no-wipe rule). The refresh names NO upstream on purpose
+// (`--no-track`): a tracking start point makes git write the branch into the
+// repository's shared `.git/config`, and the lanes of one batch check out at
+// the same instant — one of two lost the config lock and its checkout failed
+// (measured: 2 of 3 two-lane runs). The release tail sets the upstream itself
+// (`git push -u`); nothing reads it before.
 export function developCheckout(branch, salvageCount) {
   return salvageCount === 0
-    ? `git checkout -q -B ${branch} origin/main`
+    ? `git checkout -q --no-track -B ${branch} origin/main`
     : `git checkout -q ${branch}`;
 }
 
@@ -1037,18 +1042,37 @@ export function taskTreePath(identifier, root = ROOT) {
 const shellArg = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 const present = (p) => { try { lstatSync(p); return true; } catch { return false; } };
 
+// namesWorktree — whether `git worktree list --porcelain` names this directory, compared as
+// the disk has it (a temp dir may sit behind a symbolic link). The task's tree is reused only
+// when it is a worktree of this repository.
+export function namesWorktree(porcelain, tree) {
+  if (!tree) return false;
+  const real = (p) => { try { return realpathSync(resolve(p)); } catch { return resolve(p); } };
+  const want = real(tree);
+  return String(porcelain ?? '').split('\n')
+    .filter((line) => line.startsWith('worktree '))
+    .some((line) => real(line.slice('worktree '.length)) === want);
+}
+
 // openTaskTree — the task's tree exists when this returns. Absent, it is created as a linked
 // worktree at origin/main (the stale registrations of deleted directories are pruned first);
-// present, it is left as it is — an interrupted cycle's tree still holds the task's journal.
+// present, it must be the task's own worktree and is left as it is — an interrupted cycle's
+// tree still holds the task's journal. Anything else at the path — a plain directory, a
+// worktree of another repository — is refused by name and never removed or reused: a lane
+// would run its cycle in a checkout that is not the task's, and on every retry.
 // Its node_modules is the train checkout's install, by symlink: the gates, the version bump
 // and the evals need it, an install per tree is minutes and hundreds of MB, and it is what
-// the develop queue does for its worktrees. A directory that exists but is no worktree of
-// this repository is never removed or reused: git refuses, and the refusal is the error.
+// the develop queue does for its worktrees. Both git commands run from the train's checkout:
+// the lane may be entered already, and the tree does not exist yet.
 // `exec` is the shell runner; the tests hand in a scripted one.
 export async function openTaskTree(tree, { exec = sh, modules = resolve(ROOT, 'node_modules'), link = symlinkSync } = {}) {
-  if (!existsSync(tree)) {
-    await exec('git worktree prune');
-    const added = await exec(`git worktree add -q --detach ${shellArg(tree)} origin/main`);
+  if (present(tree)) {
+    const known = await exec('git worktree list --porcelain', { cwd: ROOT });
+    if (known.code !== 0) throw new Error(`cannot read the worktree list of ${ROOT} (exit ${known.code}): ${short(known.err || known.all || known.out, 200)}`);
+    if (!namesWorktree(known.out, tree)) throw new Error(`${tree} is there and is not a worktree of this repository — the task is not prepared in it; remove or rename the directory`);
+  } else {
+    await exec('git worktree prune', { cwd: ROOT });
+    const added = await exec(`git worktree add -q --detach ${shellArg(tree)} origin/main`, { cwd: ROOT });
     if (added.code !== 0) throw new Error(`cannot create the task tree ${tree}: ${short(added.err || added.all || added.out || `exit ${added.code}`, 200)}`);
   }
   const install = resolve(tree, 'node_modules');
@@ -1113,12 +1137,20 @@ export function carryJournal(from, to, identifier) {
 // repository's and stay. Nothing left → null. A tree that survives the attempt is an error:
 // the branch may be held there, and the cycle must not run an executor on a HEAD that is not
 // the task's branch.
-export async function retireTaskTree(issue) {
+export async function retireTaskTree(issue, exec = sh) {
   const tree = taskTreePath(issue && issue.identifier);
   if (!tree || resolve(tree) === ROOT || !present(tree)) return null;
+  // A directory that is no worktree of this repository was never a lane: it holds no branch,
+  // so it refuses the checkout nothing. It is left where it is and the cycle goes on — a
+  // checkout refused for another reason stops at its own exit code.
+  const known = await exec('git worktree list --porcelain', { cwd: ROOT });
+  if (known.code === 0 && !namesWorktree(known.out, tree)) {
+    log(`  ${tree} is there and is not a worktree of this repository — left as it is; it holds no branch of ${issue.identifier}`);
+    return null;
+  }
   const carried = carryJournal(tree, ROOT, issue.identifier);
   log(`  the tree an earlier run left for ${issue.identifier} is retired before the lone cycle${carried ? ' — its progress journal goes into the checkout' : ''}`);
-  const summary = await removeTaskTree(tree);
+  const summary = await removeTaskTree(tree, exec);
   if (present(tree)) throw new Error(`the tree an earlier run left for ${issue.identifier} could not be removed (${summary}) — a branch checked out there is refused to the train's checkout`);
   return summary;
 }
@@ -1130,9 +1162,10 @@ const pidAlive = (pid) => {
 };
 
 // withReleaseLock — the release tail, strictly one at a time. The lock is a directory made
-// with one atomic mkdir, `.task-board/release.lock`, carrying its holder's PID in `pid`: the
-// lanes of one train — or two orchestrators on one board — can reach the tail together, and
-// two tails bump the same version and tag the same commit. A holder whose PID is dead is
+// with one atomic mkdir, `.task-board/release.lock`, carrying its holder's PID in `pid`: two
+// tails at once would bump the same version and tag the same commit. The conveyor awaits each
+// tail and `.task-board/lock` refuses a second orchestrator on one board; the lock is the
+// belt under both — whoever reaches the tail, one at a time. A holder whose PID is dead is
 // stale and its lock is taken over; a live holder is waited for, polled. A lock without a
 // readable PID is given a grace period (its maker is between the mkdir and the write) and is
 // stale after it. The lock is released when `fn` returns or throws, and only when the PID in
@@ -1206,8 +1239,9 @@ export async function syncWithMain(branch, gate, { exec = sh } = {}) {
 // fails, or that has nothing to release (parked by --no-release, already merged, canceled),
 // releases nothing — and it does not stop the lane beside it, whose work is done and ships.
 // Nothing is lost either: after the batch's tails the first failure is thrown, so the run
-// ends as it always did, with that error. `prepare` and `release` are the cycle's two steps;
-// the tests hand in scripted ones.
+// ends as it always did, with that error. What it answers is what its lanes answered — a
+// lane that failed answers null — so the run sees a task the lanes parked (`--no-release`).
+// `prepare` and `release` are the cycle's two steps; the tests hand in scripted ones.
 export async function runBatch(batch, { prepare, release } = {}) {
   const settled = await Promise.allSettled(batch.map((task) => prepare(task)));
   const failures = [];
@@ -1218,6 +1252,7 @@ export async function runBatch(batch, { prepare, release } = {}) {
     try { await release(s.value, batch[i]); } catch (e) { failures.push(e); }
   }
   if (failures.length) throw failures[0];
+  return settled.map((one) => (one.status === 'fulfilled' ? one.value : null));
 }
 
 async function main() {
@@ -1227,10 +1262,13 @@ async function main() {
 
   try {
     logFile = resolve(LOGS, `cycle-${Date.now()}.log`);
-    // (d) how many tasks are prepared at once: the configured width, by the free disk space
-    const width = PIN ? 1 : pipelineWidth();
-    log(`pipeline: ${width} lane(s)${PIN ? ` — pinned to ${PIN}` : ''}`);
     for (let done = 0; done < MAX_TASKS;) {
+      // (d) how many tasks this batch prepares at once: the configured width, by the free disk
+      // space — MEASURED, for every batch, from the disk as it is then, so a tree an earlier
+      // batch kept is already taken off. The measurement is passed in on purpose: asked without
+      // it, the width is one lane for an unmeasured disk, and the pipeline never engages.
+      const width = PIN ? 1 : pipelineWidth({ freeKb: freeSpaceKb() });
+      log(`pipeline: ${width} lane(s)${PIN ? ` — pinned to ${PIN}` : ''}`);
       const clean = await sh('git status --porcelain');
       if (clean.out.trim()) throw new Error('working tree is not clean — aborting before pick');
       await sh('git fetch origin -q && git checkout -q --detach origin/main');
@@ -1266,16 +1304,10 @@ async function main() {
       // train's own checkout, as every task did — and where the driver's HEAD sentinel
       // reads it from the checkout line to the push line.
       const treeOf = (issue) => (batch.length === 1 ? ROOT : taskTreePath(issue.identifier));
-      await runBatch(batch, {
+      const parked = await runBatch(batch, {
         prepare: async (issue) => {
           const tree = treeOf(issue);
-          // A tree an earlier run left for this task holds its branch, and git checks a branch
-          // out in one worktree at a time: a lone cycle retires it before it enters the checkout.
-          if (tree === ROOT) await retireTaskTree(issue);
-          if (tree !== ROOT) await openTaskTree(tree);
-          // The checkout's journal of this task goes into the tree: the executor reads it where it works.
-          if (tree !== ROOT) carryJournal(ROOT, tree, issue.identifier);
-          const out = await laneTree(issue, tree, () => reported(issue, () => prepare(issue, tree)));
+          const out = await prepareLane(issue, tree);
           // Already merged, or canceled: the task is finished and its tree goes with it. A
           // failure keeps the tree — the branch and the journal stay for the next run.
           if (out.done && tree !== ROOT) await removeTaskTree(tree);
@@ -1286,11 +1318,35 @@ async function main() {
           if (treeOf(issue) !== ROOT) await removeTaskTree(treeOf(issue));
         },
       });
+      // `--no-release` parks a task after ACCEPT + document, and a parked task ended the run
+      // before the pipeline: the batch it was prepared in is the run's last.
+      if (parked.some((out) => out && out.parked)) {
+        log('--no-release: a task of this batch is parked after ACCEPT + document — the run stops here, as a parked task always ended it.');
+        break;
+      }
       done += batch.length;
     }
   } finally {
     try { unlinkSync(resolve(STATE, 'lock')); } catch {}
   }
+}
+
+// prepareLane — one lane of a batch as the run executes it: inside the lane of the task's
+// tree, its checkout is made ready and then the cycle runs — ONE reported step. Before the
+// pipeline everything after the claim sat in one try/catch that reported the failure on the
+// issue; a tree that cannot be retired or opened is a failure like any other, and it must
+// reach the issue too — never a claimed task with nothing but its "claimed" comment. Alone,
+// the tree an earlier run left for the task holds its branch, and git checks a branch out in
+// one worktree at a time: it is retired before the cycle enters the checkout. Beside another,
+// the task's tree is opened and takes the checkout's journal along. `cycle` is the cycle;
+// `report` is what a failure reaches; the tests script all of them.
+export async function prepareLane(issue, tree, { open = openTaskTree, retire = retireTaskTree, carry = carryJournal, cycle = prepare, report } = {}) {
+  return laneTree(issue, tree, () => reported(issue, async () => {
+    if (tree === ROOT) await retire(issue);
+    if (tree !== ROOT) await open(tree);
+    if (tree !== ROOT) carry(ROOT, tree, issue.identifier);
+    return cycle(issue, tree);
+  }, report));
 }
 
 // prepare — one task's cycle up to the release: the develop loop (executor ↔ reviewer, the
@@ -1331,7 +1387,11 @@ async function prepare(issue, tree) {
         }
       }
     }
-    await sh(developCheckout(branch, salvage));
+    // The exit code is read: a checkout git refuses (a dirty reused tree, a branch held in
+    // another worktree) leaves HEAD somewhere else, and an executor started there works a
+    // whole round on a tree that is not the task's before the first sentinel stops the cycle.
+    const checkedOut = await sh(developCheckout(branch, salvage));
+    if (checkedOut.code !== 0) throw new Error(`cannot check out ${branch} in ${tree} (exit ${checkedOut.code}): ${short(checkedOut.err || checkedOut.all || checkedOut.out, 300)} — the round stops before an executor starts`);
     if (salvage > 0) log(`  branch ${branch} carries ${salvage} salvaged commit(s) — continuing`);
     // round 1 only: the note a parallel verification round left on this branch (priorVerification)
     const prior = round === 0 ? priorVerification(STATE, issue.identifier) : '';
@@ -1475,7 +1535,7 @@ async function prepare(issue, tree) {
   if (!fixed || !notes || !story) throw new Error('documenter output incomplete');
   log(`  story: ${short(story, 120)}`);
 
-  if (NO_RELEASE) { log('--no-release: stopping after ACCEPT + document.'); return { ready: false }; }
+  if (NO_RELEASE) { log('--no-release: parked after ACCEPT + document.'); return { ready: false, parked: true }; }
 
   return { ready: true, verdict, story, devSummary, gatesOutput, fixed, notes };
 }
@@ -1678,11 +1738,13 @@ async function ship(out, issue) {
 }
 
 // reported — a failed step of a cycle is reported on its issue, then rethrown: nothing after
-// a failure continues that task's cycle.
-async function reported(issue, step) {
+// a failure continues that task's cycle. `report` stands in for the reporting; the tests
+// hand one in.
+async function reported(issue, step, report) {
   try { return await step(); }
   catch (e) {
-    await reportCycleFailure(issue, e);
+    if (report) await report(issue, e);
+    else await reportCycleFailure(issue, e);
     throw e;
   }
 }

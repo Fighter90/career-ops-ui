@@ -53,7 +53,10 @@ gates, git/gh operations are deterministic code. No LLM ever runs git or gh.
 
 ## Deliberately NOT done (v1)
 
-- No worktree isolation (sequential single-task cycles; parallelism is a follow-up).
+- Worktree isolation only for a task prepared beside another (CAR-374: up to
+  `SWARM_PIPELINE_WIDTH` tasks are prepared at once, each in its own `train/parent/web-ui-<task>`
+  tree, and the release tail is one at a time under `.task-board/release.lock`); a task prepared
+  alone runs in the train's checkout. See `scripts/swarm/README.md`, *The pipeline*.
 - Changelog entries ×18 locales are **labeled EN stubs** (CI parity passes; the per-locale
   translation fan-out stays a human/subagent polish step).
 - `remote-qa` runs with `perf=true` only; `-f live=true` (19 × LLM) stays opt-in via

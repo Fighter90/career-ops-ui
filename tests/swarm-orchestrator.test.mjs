@@ -105,8 +105,8 @@ test('acquireLock: still refuses a lock held by a live process', () => {
 test('developCheckout: an empty stale branch is reset onto origin/main', () => {
   assert.equal(
     developCheckout('swarm/car-266', 0),
-    'git checkout -q -B swarm/car-266 origin/main',
-    'zero salvaged commits → -B refresh (the stale-base fix)',
+    'git checkout -q --no-track -B swarm/car-266 origin/main',
+    'zero salvaged commits → -B refresh (the stale-base fix), with no upstream: a tracking start point writes the shared .git/config, and two lanes check out at once (CAR-374)',
   );
 });
 
