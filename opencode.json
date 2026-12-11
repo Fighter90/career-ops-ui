@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md",
+    "CONTEXT.md",
+    "PROGRESS.md",
+    ".claude/PROJECT-CONTEXT.md",
+    "docs/sdd/HANDOFF.md",
+    "docs/sdd/PLAN.md",
+    "docs/sdd/BACKLOG.md",
+    "docs/sdd/TRACEABILITY.md",
+    "docs/sdd/CONVENTIONS.md"
+  ],
+  "mcp": {
+    "servers": {
+      "linear": {
+        "type": "remote",
+        "url": "https://mcp.linear.app/mcp"
+      }
+    },
+    "lovable": {
+      "type": "remote",
+      "url": "https://mcp.lovable.dev"
+    }
+  }
+}

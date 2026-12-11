@@ -1,0 +1,801 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+ * Design tokens — Airbnb-inspired light theme (see site/README.md).
+ * ------------------------------------------------------------------------- */
+@theme {
+  --color-ink: #222222;
+  --color-ink-soft: #6a6a6a;
+  --color-ink-faint: #b0b0b0;
+  --color-paper: #ffffff;
+  --color-paper-alt: #f7f7f7;
+  --color-line: #ebebeb;
+  --color-line-strong: #dddddd;
+  --color-rausch: #ff385c;
+  --color-rausch-deep: #c41e3d; /* AA-contrast variant for small text */
+  --color-ok: #008a05;
+  --color-warn: #c13515;
+  --color-night: #1a1a1a; /* the single dark section */
+
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    'Noto Sans', 'Hiragino Sans', 'Noto Sans CJK SC', 'Noto Sans CJK TC',
+    'Noto Sans CJK JP', 'Noto Sans CJK KR', 'Noto Naskh Arabic', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --radius-card: 16px;
+  --radius-big: 24px;
+
+  --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-rausch) 18%, white);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* CJK / Arabic pages fall back to system stacks — never load CJK webfonts. */
+:lang(ja) body, :lang(ko) body, :lang(zh-CN) body, :lang(zh-TW) body {
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Components
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-[1160px] px-6;
+  }
+
+  .section {
+    @apply py-16 md:py-24 lg:py-28;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.95rem] font-semibold transition duration-200 ease-out;
+  }
+  .btn-primary {
+    @apply text-white;
+    background: linear-gradient(90deg, #e61e4d, #d70466 50%, #bd1e59);
+  }
+  .btn-primary:hover {
+    filter: brightness(0.94);
+    transform: scale(1.02);
+  }
+  .btn-secondary {
+    @apply border border-ink bg-paper text-ink;
+  }
+  .btn-secondary:hover {
+    @apply bg-paper-alt;
+  }
+  .btn-ghost {
+    @apply border border-line text-ink;
+  }
+  .btn-ghost:hover {
+    @apply border-line-strong bg-paper-alt;
+  }
+
+  .card {
+    @apply rounded-[16px] border border-line bg-paper p-6 transition duration-200 ease-out;
+    box-shadow: var(--shadow-rest);
+  }
+  .card:hover {
+    @apply border-line-strong;
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .icon-chip {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-full;
+    background: #fff1f3;
+    color: var(--color-rausch-deep);
+  }
+
+  .eyebrow-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-paper-alt px-3 py-1 text-[0.8rem] font-semibold text-ink;
+  }
+
+  .prose-help {
+    @apply text-ink;
+    max-width: 70ch;
+    /* Long identifiers, URLs and unbroken CJK+code runs must wrap instead of
+       widening the page (they pushed /help and /changelog 176–1225px past a
+       390px screen, and ja/zh changelog past 1366px). */
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .prose-help h2 {
+    @apply mt-12 mb-4 text-2xl font-bold tracking-tight scroll-mt-24;
+  }
+  .prose-help h3 {
+    @apply mt-8 mb-3 text-xl font-semibold scroll-mt-24;
+  }
+  .prose-help h4 {
+    @apply mt-6 mb-2 text-lg font-semibold;
+  }
+  .prose-help p,
+  .prose-help ul,
+  .prose-help ol {
+    @apply mb-4 text-[1rem] leading-7 text-ink;
+  }
+  .prose-help ul {
+    @apply list-disc ps-6;
+  }
+  .prose-help ol {
+    @apply list-decimal ps-6;
+  }
+  .prose-help li {
+    @apply mb-1.5;
+  }
+  .prose-help a {
+    color: var(--color-rausch-deep);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .prose-help code {
+    @apply rounded bg-paper-alt px-1.5 py-0.5 font-mono text-[0.85em] border border-line;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .prose-help pre {
+    @apply mb-4 overflow-x-auto rounded-[12px] bg-[#1a1a1a] p-4 text-[0.85rem] leading-6;
+  }
+  .prose-help pre code {
+    @apply border-0 bg-transparent p-0 text-[#f2f2f2];
+  }
+  .prose-help table {
+    @apply mb-4 w-full border-collapse text-[0.92rem];
+    display: block;
+    overflow-x: auto;
+  }
+  .prose-help th,
+  .prose-help td {
+    @apply border border-line px-3 py-2 text-start align-top;
+  }
+  .prose-help th {
+    @apply bg-paper-alt font-semibold;
+  }
+  .prose-help blockquote {
+    @apply mb-4 border-s-4 border-line ps-4 text-ink-soft;
+  }
+  .prose-help img {
+    @apply max-w-full rounded-[12px] border border-line;
+  }
+  .prose-help hr {
+    @apply my-8 border-line;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Header state
+ * ------------------------------------------------------------------------- */
+.site-header {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  border-bottom: 1px solid transparent;
+}
+.site-header.scrolled {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom-color: var(--color-line);
+}
+/* Without backdrop-filter support the translucent fill would let content show
+   through — fall back to an opaque header. */
+@supports not ((backdrop-filter: blur(4px)) or (-webkit-backdrop-filter: blur(4px))) {
+  .site-header.scrolled {
+    background: var(--color-paper);
+  }
+}
+/* Users who ask for reduced transparency get the solid header, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .site-header.scrolled {
+    background: var(--color-paper);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Mobile fullscreen menu */
+.mobile-menu[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Language switcher (native <details> fallback; JS only enhances)
+ * ------------------------------------------------------------------------- */
+.lang-switcher summary {
+  list-style: none;
+  cursor: pointer;
+}
+.lang-switcher summary::-webkit-details-marker {
+  display: none;
+}
+.lang-menu {
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+}
+
+/* ---------------------------------------------------------------------------
+ * Install terminal
+ * ------------------------------------------------------------------------- */
+.terminal {
+  border-radius: var(--radius-card);
+  background: #1a1a1a;
+  color: #e8e8e8;
+  box-shadow: var(--shadow-hover);
+}
+.install-tab[aria-selected='true'] {
+  color: #ffffff;
+  border-bottom-color: var(--color-rausch);
+}
+/* Without JS every panel is visible (stacked); with JS, tabs control them. */
+html.js .install-panel[hidden] {
+  display: none;
+}
+html:not(.js) .install-panel {
+  display: block !important;
+}
+html:not(.js) .needs-js {
+  display: none !important;
+}
+
+/* Copy button icon swap (explicit display overrides — [hidden] alone loses
+   to author display rules; hard-won lesson from the SPA, v1.58.35). */
+.copy-btn .i-check {
+  display: none;
+}
+.copy-btn.copied .i-check {
+  display: block;
+}
+.copy-btn.copied .i-copy {
+  display: none;
+}
+
+/* Cascading "log" lines in the curl tab */
+.term-log {
+  opacity: 1;
+}
+html.js .terminal:not(.played) .term-log {
+  opacity: 0;
+}
+.terminal.played .term-log {
+  animation: log-in 0.35s ease-out forwards;
+}
+.terminal.played .term-log:nth-child(2) {
+  animation-delay: 0.35s;
+}
+.terminal.played .term-log:nth-child(3) {
+  animation-delay: 0.7s;
+}
+@keyframes log-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .terminal:not(.played) .term-log {
+    opacity: 1;
+  }
+  .terminal.played .term-log {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Reveal-on-scroll — content is ALWAYS visible without JS; the .js class is
+ * added by an inline head script, and IntersectionObserver adds .in.
+ * ------------------------------------------------------------------------- */
+html.js .reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+}
+html.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+/* Hero orchestrated stagger */
+html.js .hero-seq {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: hero-in 0.55s ease-out forwards;
+}
+html.js .hero-seq-1 { animation-delay: 0ms; }
+html.js .hero-seq-2 { animation-delay: 80ms; }
+html.js .hero-seq-3 { animation-delay: 160ms; }
+@keyframes hero-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal,
+  html.js .hero-seq {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Compare table: sticky first column on horizontal scroll (mobile) */
+.compare-scroll {
+  overflow-x: auto;
+}
+.compare-scroll th:first-child,
+.compare-scroll td:first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--color-paper);
+  z-index: 1;
+}
+
+/* RTL chevron mirroring */
+[dir='rtl'] .mirror-rtl {
+  transform: scaleX(-1);
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  top: -6rem;
+  z-index: 100;
+  transition: top 0.15s ease;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* ---------------------------------------------------------------------------
+ * CAR-133 — landing v2: hero parallax, simulated demo, screenshot slots,
+ * numbers band, staggered reveals.
+ *
+ * Motion contract (the whole point of this block's structure): the DEFAULT
+ * rendering is the static end-state. Every animation/parallax rule lives
+ * inside `@media (prefers-reduced-motion: no-preference)` (parallax adds
+ * the fine-pointer guard) — under reduce or with JS off, nothing moves.
+ * ------------------------------------------------------------------------ */
+
+/* Hero decorative blobs (base = static, invisible-noop without transforms) */
+.hero-blob {
+  position: absolute;
+  z-index: 0;
+  width: 420px;
+  height: 420px;
+  border-radius: 9999px;
+  filter: blur(72px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.hero-blob-1 {
+  top: -80px;
+  inset-inline-start: -100px;
+  background: radial-gradient(circle, rgba(255, 56, 92, 0.28), transparent 70%);
+}
+.hero-blob-2 {
+  bottom: -60px;
+  inset-inline-end: -80px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(0, 166, 153, 0.22), transparent 70%);
+}
+
+/* Parallax — JS only sets --plx; applied strictly here. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html.js [data-parallax] {
+    transform: translateY(var(--plx, 0px));
+    will-change: transform;
+  }
+}
+
+/* ---------------------------------------------------- hero video underlay
+ * aixle-style ambient motion behind the landing hero. Layering (bottom →
+ * top): .hero-media (poster background + <video> + paper wash overlay) →
+ * .hero-blob* brand glows → hero content.
+ *
+ * Motion contract (same as the block above): the DEFAULT rendering is the
+ * static end-state — the media layer shows the poster and the wash; the
+ * <video> only displays on wide viewports with motion allowed, and
+ * cross-fades in over the poster. Mobile (<640px), reduced-motion and
+ * JS-off visitors all get the identical static poster + wash, never the
+ * video. The layer is pointer-events:none and aria-hidden — purely
+ * decorative.
+ *
+ * Palette: the wash is the site's own paper white at varying alphas —
+ * the video reads as faint texture under cvstart's light theme while ink
+ * text keeps AA (worst case ≈ ink-soft #6a6a6a over the 0.94 wash ≈
+ * 4.7:1). No new hues are introduced.
+ * ---------------------------------------------------------------------- */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('/assets/hero-poster.jpg');
+  background-size: cover;
+  background-position: center;
+}
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* static end-state: hidden unless the gate below allows it */
+  display: none;
+}
+/* The wash: a near-opaque paper field across the text column (left, all
+   heights), opening toward the lower right so the swarm motion reads
+   clearly around the demo card, then a bottom melt into solid paper so
+   the hero hands off seamlessly into the next section. */
+.hero-video-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 68%,
+      rgba(255, 255, 255, 0.55) 90%,
+      var(--color-paper) 100%
+    ),
+    linear-gradient(
+      100deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.94) 48%,
+      rgba(255, 255, 255, 0.78) 64%,
+      rgba(255, 255, 255, 0.38) 86%,
+      rgba(255, 255, 255, 0.38) 100%
+    );
+}
+[dir='rtl'] .hero-video-overlay {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0) 68%,
+      rgba(255, 255, 255, 0.55) 90%,
+      var(--color-paper) 100%
+    ),
+    linear-gradient(
+      260deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.94) 48%,
+      rgba(255, 255, 255, 0.78) 64%,
+      rgba(255, 255, 255, 0.38) 86%,
+      rgba(255, 255, 255, 0.38) 100%
+    );
+}
+/* Below the lg breakpoint the hero is single-column: text spans the FULL
+   width, so the diagonal's open right edge would leave ink-soft words over
+   raw poster/video texture (~2.2:1 worst case). A uniform strong paper wash
+   keeps ≥4.5:1 everywhere text lives; the swarm reads as a faint shimmer.
+   Both selectors keep the [dir='rtl'] rule from outranking the override. */
+@media (max-width: 1023px) {
+  .hero-video-overlay,
+  [dir='rtl'] .hero-video-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.95) 55%,
+      rgba(255, 255, 255, 0.88) 75%,
+      var(--color-paper) 100%
+    );
+  }
+}
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .hero-video {
+    display: block;
+    opacity: 0;
+    animation: hero-video-in 0.9s ease-out 0.15s forwards;
+  }
+}
+@keyframes hero-video-in {
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------- simulated demo panel */
+.demo {
+  position: relative;
+  /* top padding reserves the badge row — the lane heads must never
+     collide with the «Simulated demo» chip */
+  padding: 46px 16px 14px;
+  background: linear-gradient(180deg, var(--color-paper) 0%, var(--color-paper-alt) 100%);
+}
+.demo-badge {
+  position: absolute;
+  top: 11px;
+  inset-inline-end: 12px;
+  z-index: 2;
+  border-radius: 9999px;
+  background: var(--color-rausch-deep); /* white on #c41e3d ≈ 6:1, AA */
+  color: #ffffff;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.demo-lanes {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1.25fr auto 1fr;
+  gap: 8px;
+  min-height: 236px;
+}
+.demo-lane {
+  position: relative;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-paper-alt);
+  padding: 40px 8px 10px;
+}
+.demo-lane-head {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+.demo-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+.demo-dot-scan { background: var(--color-rausch); }
+.demo-dot-eval { background: var(--color-warn); }
+.demo-dot-track { background: var(--color-ok); }
+.demo-arrow {
+  align-self: center;
+  color: var(--color-ink-faint); /* decorative glyph, aria-hidden */
+  font-size: 1rem;
+}
+.demo-row {
+  position: absolute;
+  top: 58px;
+  z-index: 1;
+  width: 152px;
+  padding: 9px 11px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-rest);
+}
+.demo-row-1 { inset-inline-start: 4%; }
+.demo-row-2 { inset-inline-start: 40%; }
+.demo-row-3 { inset-inline-start: 72.5%; }
+.demo-row-title {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-ink);
+}
+.demo-row-src {
+  display: inline-block;
+  margin-top: 5px;
+  border-radius: 9999px;
+  background: var(--color-paper-alt);
+  border: 1px solid var(--color-line);
+  padding: 1px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--color-ink-soft);
+}
+.demo-score {
+  position: absolute;
+  top: -9px;
+  inset-inline-end: -9px;
+  border-radius: 9999px;
+  border: 1.5px solid currentColor;
+  background: var(--color-paper);
+  padding: 1px 7px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.demo-row-1 .demo-score { color: var(--color-ok); }
+.demo-row-2 .demo-score { color: var(--color-warn); }
+.demo-row-3 .demo-score { color: var(--color-ink-soft); }
+.demo-chip {
+  position: absolute;
+  bottom: -10px;
+  inset-inline-start: 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-paper);
+  padding: 2px 8px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}
+.demo-note {
+  margin-top: 12px;
+  font-size: 0.72rem;
+  color: var(--color-ink-soft);
+}
+
+/* Static composition: score visible once evaluated, chip once tracked. */
+.demo-score,
+.demo-chip {
+  opacity: 0;
+  transform: scale(0.85);
+}
+.demo-row-2 .demo-score,
+.demo-row-3 .demo-score,
+.demo-row-3 .demo-chip {
+  opacity: 1;
+  transform: none;
+}
+
+/* Motion layer — the ONLY place the demo animates. Rows share one 13.5s
+   flow (scan → evaluate → track → fade), staggered 4.5s apart via
+   --demo-delay (negative = mid-flow on load). Children keep the same
+   duration/delay so score and status pop in sync with the row's lane. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .demo-row {
+    inset-inline-start: 4%; /* keyframes own `left` from here on */
+    animation: demo-flow 13.5s linear infinite;
+    animation-delay: var(--demo-delay, 0s);
+  }
+  html.js .demo-row .demo-score {
+    opacity: 1;
+    transform: none;
+    animation: demo-score-pop 13.5s linear infinite;
+    animation-delay: var(--demo-delay, 0s);
+  }
+  html.js .demo-row .demo-chip {
+    opacity: 1;
+    transform: none;
+    animation: demo-chip-pop 13.5s linear infinite;
+    animation-delay: var(--demo-delay, 0s);
+  }
+  /* Narrow screens travel a tighter path (see demo-flow-sm). */
+  @media (max-width: 640px) {
+    html.js .demo-row {
+      animation-name: demo-flow-sm;
+    }
+  }
+}
+@keyframes demo-flow {
+  0% { left: 4%; opacity: 0; }
+  4% { opacity: 1; }
+  20% { left: 4%; }
+  30% { left: 40%; }
+  44% { left: 40%; }
+  54% { left: 72.5%; }
+  90% { left: 72.5%; opacity: 1; }
+  100% { left: 72.5%; opacity: 0; }
+}
+@keyframes demo-score-pop {
+  0%, 27% { opacity: 0; transform: scale(0.6); }
+  34% { opacity: 1; transform: scale(1); }
+  90% { opacity: 1; transform: scale(1); }
+  95%, 100% { opacity: 0; transform: scale(0.9); }
+}
+@keyframes demo-chip-pop {
+  0%, 52% { opacity: 0; transform: scale(0.7); }
+  59% { opacity: 1; transform: scale(1); }
+  90% { opacity: 1; transform: scale(1); }
+  95%, 100% { opacity: 0; transform: scale(0.9); }
+}
+/* Compact phones: the board would clip a 152px row at 72.5% — narrower
+   rows on tighter lane anchors, and a second keyframe set (keyframes are
+   global, so the switch happens by animation-name, not redefinition). */
+@media (max-width: 640px) {
+  .demo { padding: 42px 12px 12px; }
+  .demo-lanes { min-height: 196px; grid-template-columns: 1fr 1.15fr 1fr; gap: 6px; }
+  .demo-lane-head { font-size: 0.5rem; inset-inline-start: 6px; letter-spacing: 0; }
+  .demo-row { width: 98px; padding: 6px 8px 10px; top: 46px; }
+  .demo-row-title { font-size: 0.6rem; }
+  .demo-row-src { font-size: 0.56rem; margin-top: 3px; }
+  .demo-score { font-size: 0.6rem; top: -8px; inset-inline-end: -6px; }
+  .demo-chip { font-size: 0.56rem; inset-inline-start: 6px; }
+  .demo-row-2 { inset-inline-start: 36%; }
+  .demo-row-3 { inset-inline-start: 66.5%; }
+  .demo-arrow { display: none; }
+}
+@keyframes demo-flow-sm {
+  0% { left: 4%; opacity: 0; }
+  4% { opacity: 1; }
+  20% { left: 4%; }
+  30% { left: 36%; }
+  44% { left: 36%; }
+  54% { left: 66.5%; }
+  90% { left: 66.5%; opacity: 1; }
+  100% { left: 66.5%; opacity: 0; }
+}
+
+/* Light-theme tab bar for the screenshot switcher (the dark-terminal
+   .install-tab selected style is overridden by this later rule). */
+.shots-tablist {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-line);
+}
+.shots-tab {
+  white-space: nowrap;
+}
+.shots-tab[aria-selected='true'] {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-rausch);
+}
+.shots-panel {
+  margin-top: 18px;
+}
+
+/* -------------------------------------------------------- numbers band */
+.num-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.num-value {
+  font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.num-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+}
+.num-note {
+  margin-top: 1.4rem;
+  max-width: 64ch;
+  font-size: 0.84rem;
+  color: var(--color-ink-soft);
+}
+
+/* Staggered reveal (cards in a row cascade in). Gated: without motion
+   preference every .reveal is already forced visible by the reduce block. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal-d2 { transition-delay: 60ms; }
+  html.js .reveal-d3 { transition-delay: 120ms; }
+  html.js .reveal-d4 { transition-delay: 180ms; }
+  html.js .reveal-d5 { transition-delay: 240ms; }
+  html.js .reveal-d6 { transition-delay: 300ms; }
+}
