@@ -219,8 +219,8 @@ test('orchestrator source: a failed cycle is reported through reportCycleFailure
   assert.ok(/await reportCycleFailure\(issue, e\);\s*throw e;/.test(src.slice(report)), 'reported, then rethrown: nothing after a failure continues the cycle');
   assert.match(
     src.slice(at(src, 'if (isMain) {')),
-    /main\(\)\.then\([\s\S]*?swarmErrorLine\(e\)[\s\S]*?process\.exit\(1\)/,
-    'the run ends with the explicit error line',
+    /main\(\)\.then\([\s\S]*?swarmErrorLine\(e\)[\s\S]*?process\.exit\(/,
+    'the run ends with the explicit error line (and its exit code: 1, or 3 for an infrastructure failure — tests/swarm-watchdog.test.mjs)',
   );
 });
 
