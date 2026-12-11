@@ -3,6 +3,55 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.36] — 2026-12-07
+
+### Behoben
+- **Tracker — ★ Merkliste** (danke @goldbillka, #689): ein Stern in jeder Zeile von `#/tracker` markiert eine Stelle als interessant, und der Filter «★ Nur interessante» zeigt nur die markierten Zeilen über alle Seiten hinweg (auch im Trichter-Modus). Markierungen werden über `GET/POST /api/tracker/interesting` in `data/tracker-interesting.json` gespeichert (Ratenlimit, Dateisperre + atomares Schreiben); `applications.md` wird nie umgeschrieben.
+- **Website**: Der Mitwirkenden-Block auf cvstart.org zeigt die Commit-Identität des KI-Assistenten nicht mehr.
+
+### Hinweise
+- Bewusst NICHT geändert: Markierungen hängen an der Zeilennummer (#) des Trackers, eine manuelle Umnummerierung kann also einen Stern verschieben; den Stern-Button gibt es nur im Tabellenmodus.
+
+
+## [1.271.35] — 2026-12-07
+
+### Behoben
+- **Entfernt**: Die ukrainische Sprache (uk) ist aus dem gesamten Projekt entfernt — die App (Sprachumschalter, Wörterbuch, Hilfeleitfaden, Antwortsprache des LLM), die Landingpage cvstart.org (keine /uk/-Seiten, hreflang- oder Sitemap-Einträge), README.uk.md und CHANGELOG.uk.md samt Übersetzungslinks in jeder README und jedem CHANGELOG sowie das Wiki. Das Projekt unterstützt jetzt 18 Sprachen.
+
+### Hinweise
+- Ein auf Ukrainisch eingestellter Browser oder eine gespeicherte `uk`-Auswahl öffnet jetzt auf Englisch. Bestehende Berichte mit ukrainischer Blocknummerierung (А–Ж, «Оцінка») werden weiterhin korrekt gelesen.
+- Bewusst NICHT geändert: historische CHANGELOG-Einträge und die Behandlung des Landes/Standorts Vereinigtes Königreich (`UK`).
+
+
+## [1.271.34] — 2026-12-06
+
+### Behoben
+- **Fix**: `GET /api/scan-results` no longer re-parses and re-annotates the whole `data/last-scan.json` on every call — the served snapshot is memoized on the mtime+size of `last-scan.json` and `profile.yml`. Concurrent scan/map mounts during Remote QA had pushed the production viewer past its V8 heap limit (systemd restart, 502 meanwhile).
+- **Fix**: the swarm cycle log copies every character of a prod-probe verdict (status, error text, answered version) from a constant alphabet, never from the network answer — CodeQL `js/http-to-file-access` #829/#830 closed.
+- **Site & README**: a video overview section (RU page → Russian video, every other locale → English) opens in the existing popup; the READMEs link the new overview video instead of the retired preview.
+
+### Hinweise
+- Deliberately NOT changed: the scan payload shape, paging and the 4000-row cap; other heavy endpoints (pipeline, reports, tracker) are untouched in this patch.
+
+
+## [1.271.33] — 2026-12-05
+
+### Behoben
+- **Fix**: a reviewer timeout in the swarm is no longer treated as approval — an unreviewed change can no longer proceed to release without a verdict (as CAR-366 did).
+
+### Hinweise
+- Deliberately NOT changed: the reviewer's own criteria and prompts, and the manual (non-swarm) ship train — only how the orchestrator handles a timed-out review.
+
+
+## [1.271.32] — 2026-12-05
+
+### Behoben
+- **Fix**: the swarm orchestrator no longer launches remote QA while production is still settling after a deploy, which produced 502s on every route; it now waits for the server to stabilise first.
+
+### Hinweise
+- Deliberately NOT changed: the deploy workflow and the remote QA checks themselves; only the moment the orchestrator starts remote QA moved.
+
+
 ## [1.271.31] — 2026-12-05
 
 ### Behoben

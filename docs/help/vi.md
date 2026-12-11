@@ -2214,11 +2214,11 @@ Mỗi mục trong ngăn kéo hiện:
 
 ## 19. Bản địa hóa ứng dụng sang ngôn ngữ của bạn
 
-Giao diện có bản cho 19 ngôn ngữ (English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Українська, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). Mọi nhãn trên màn hình đến từ một từ điển bản dịch, và bạn có thể thêm hay sửa một ngôn ngữ mà không đụng đến lô gic ứng dụng.
+Giao diện có bản cho 18 ngôn ngữ (English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). Mọi nhãn trên màn hình đến từ một từ điển bản dịch, và bạn có thể thêm hay sửa một ngôn ngữ mà không đụng đến lô gic ứng dụng.
 
 **Bản dịch nằm ở đâu.** Từ v1.60.0 mỗi ngôn ngữ là một tệp riêng dưới `public/js/lib/locales/` — `i18n-dict.en.js`, `i18n-dict.es.js`, `i18n-dict.ru.js`, v.v. — một danh sách đơn giản các cặp `'key': 'text'`. Một `i18n-dict.aliases.js` dùng chung cho phép các khóa luôn phải đọc giống nhau (một nhãn thanh bên và tiêu đề trang của nó) trỏ về một bản dịch. `i18n-dict.js` gộp chúng lại lúc trang tải; bạn không bao giờ sửa nó.
 
-**Sửa hay thêm một cụm từ.** Mở tệp cho ngôn ngữ của bạn, tìm khóa (vd `'nav.scan'`) và sửa văn bản. Để thêm một nhãn hoàn toàn mới, thêm cùng khóa đó vào **tất cả 19** tệp ngôn ngữ với giá trị đã dịch, rồi tham chiếu nó trong trang qua `t('your.key')`. Chạy `npm test` — nó thất bại nếu ngôn ngữ nào thiếu khóa, nên không gì được đem đi dở dạng.
+**Sửa hay thêm một cụm từ.** Mở tệp cho ngôn ngữ của bạn, tìm khóa (vd `'nav.scan'`) và sửa văn bản. Để thêm một nhãn hoàn toàn mới, thêm cùng khóa đó vào **tất cả 18** tệp ngôn ngữ với giá trị đã dịch, rồi tham chiếu nó trong trang qua `t('your.key')`. Chạy `npm test` — nó thất bại nếu ngôn ngữ nào thiếu khóa, nên không gì được đem đi dở dạng.
 
 **Thêm cả một ngôn ngữ mới.** Chép `i18n-dict.en.js` thành `i18n-dict.<code>.js`, dịch mọi giá trị, rồi đăng ký mã trong `i18n.js` (danh sách ngôn ngữ + tự phát hiện trình duyệt), trong bộ lắp ráp `i18n-dict.js`, và thêm một dòng `<script>` trong `index.html`. Danh sách kiểm tra đầy đủ — kể cả ảnh chụp test và các tệp đồng hành help / README — nằm trong `docs/LOCALIZATION.md`.
 

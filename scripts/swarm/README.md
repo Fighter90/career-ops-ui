@@ -47,8 +47,8 @@
 | **Tester** | **no LLM** | Deterministic gates `npm run test:ci`; a red run feeds its output tail back to the executor | — |
 | **Reviewer** | GLM, **fresh context** | Sees ONLY the diff and the issue (never the executor's reasoning). Verdict `VERDICT: ACCEPT` / `VERDICT: RETURN: notes`, plus a non-blocking `style:` list — see [the review contract](#the-review-contract) | `roles/reviewer.md` |
 | **Documenter** | GLM | The human story: changelog bullet + a Notes bullet with the deliberate non-goal + 3-sentence `STORY:` | `roles/documenter.md` |
-| **Release manager** | no LLM | PR → CI → squash-merge → `npm version patch` → changelog ×19 (label-stub entries) → QA-prompt rotation → tag → Release → publish → Pages → deploy → `ok=true` | orchestrator code |
-| **Prod tester** | no LLM | `remote-qa.yml -f perf=true` (live via `SWARM_REMOTE_QA_LIVE=1`) → job verdicts | orchestrator code |
+| **Release manager** | no LLM | PR → CI → squash-merge → `npm version patch` → changelog ×18 (label-stub entries) → QA-prompt rotation → tag → Release → publish → Pages → deploy → `ok=true` | orchestrator code |
+| **Prod tester** | no LLM | the prod settle wait, then `remote-qa.yml -f perf=true` (live via `SWARM_REMOTE_QA_LIVE=1`) — one retry on the 502 race → job verdicts + the attempt | orchestrator code |
 
 **All LLM roles run on one model, GLM-5.3** (owner directive). The review is independent
 because of the **fresh context**: the reviewer receives only the task and the diff, never
@@ -77,16 +77,44 @@ the template and its assembly are pinned in `tests/swarm-orchestrator.test.mjs`)
   template owns the tags, `reviewerVars()` supplies the bare diff (capped at 60 KB), and
   `fillTemplate()` inserts every value verbatim.
 
+## A reviewer timeout is not an approval
+
+Round 3/3 of the CAR-366 cycle (2026-12-05) logged `[reviewer] finished code=null` — the
+12-minute clock killed the reviewer — and the cycle went on: reviewer → clerk → documenter →
+release manager: PR. The killed reviewer had printed no verdict, so the verdict was "missing";
+the verdict clerk (the pass that turns a finished analysis lacking a verdict line into one) was
+asked about an analysis that did not exist, answered ACCEPT, and a branch went to release with
+no review verdict at all. The rules since (`reviewVerdict` in `orchestrator.mjs`, pinned in
+`tests/swarm-review-timeout.test.mjs`):
+
+- **A killed review is never read.** A reviewer killed by its clock (`code=null`, or the
+  `-999` of the runner's own fallback) is not parsed for a verdict — a killed worker's partial
+  text can restate the template's own `VERDICT:` line — and is never handed to the verdict
+  clerk.
+- **One retry, with a doubled timeout** (12 → 24 minutes), the same review. The retry is judged
+  like any finished review: the reviewer's own verdict, else the verdict clerk's reading of
+  its analysis.
+- **No verdict after the retry — the cycle stops**: `SWARM ERROR: review timeout`, exit 1,
+  nothing pushed, opened or tagged. The branch is kept and **the issue returns to Todo**
+  (label intact), so the next run picks it up and continues the branch — a timeout is the
+  infrastructure's failure, not the task's; unlike every other failure, it does not leave the
+  issue In Progress for a human.
+- **The release tail checks for itself.** `assertReviewed` runs after the release HEAD
+  sentinel and before the push: no `ACCEPT` verdict in hand, no PR — whatever the loop's
+  bookkeeping says.
+- A finished review that printed nothing has no analysis to approve: the verdict clerk is not
+  consulted, and the round is a RETURN.
+
 ## Cycle, step by step
 
 1. **Pick** — the clerk finds the first Todo issue labeled `swarm` → `SWARM_PICK::id::CAR-xxx::title`.
 2. **Claim** — the clerk sets In Progress + a "🎯 Swarm claimed" comment.
 3. **Develop** — `git checkout -B swarm/car-xxx origin/main`; the executor codes red-first.
 4. **Tester** — `npm run test:ci`; green → continue, red → the output tail goes back to the executor.
-5. **Review** — the reviewer judges the diff. `ACCEPT` → continue; `RETURN` → notes → the executor (max 3 rounds, then blocked).
+5. **Review** — the reviewer judges the diff. `ACCEPT` → continue; `RETURN` → notes → the executor (max 3 rounds, then blocked). A reviewer killed by its clock is not a verdict: one retry with a doubled timeout, then `SWARM ERROR: review timeout` and the issue returns to Todo — see [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval).
 6. **Document** — the documenter writes the changelog bullets + `STORY:`.
-7. **Release** — PR → CI → squash → `npm version patch` → changelog ×19 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
-8. **Prod test** — `remote-qa.yml -f perf=true` → all job verdicts.
+7. **Release** — PR → CI → squash → `npm version patch` → changelog ×18 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
+8. **Prod test** — the [prod settle wait](#prod-settle-wait-and-the-qa-retry), then `remote-qa.yml -f perf=true` → all job verdicts; a run that is red by the 502 / `Failed-to-fetch` race is retried once.
 9. **Done** — the clerk: Linear Done + an evidence comment (PR, version, runs, story). Branch deleted, then the [worktree hygiene](#worktree-hygiene-after-done) step removes what the pre-development left behind.
 
 ## Feeding tasks to the swarm
@@ -105,6 +133,9 @@ the template and its assembly are pinned in `tests/swarm-orchestrator.test.mjs`)
 - Any failure → the clerk comments `⚠️ Swarm failed at <step>` on the issue; the issue stays
   In Progress; the branch is kept for a human. The board is the source of truth: the
   orchestrator is restartable and resumes from the board.
+- The one exception is a **review timeout**: the issue returns to **Todo** (label intact, the
+  branch kept), so the next run continues it — see
+  [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval).
 - A HEAD sentinel before every phase that trusts the tree (tester, reviewer, documenter,
   release): HEAD must be the task branch, or the cycle aborts before any push, PR or tag —
   see *Isolated worktree and the HEAD sentinel* below.
@@ -154,6 +185,43 @@ queue's own disk gate stayed; the train cleans up from its side (`cleanupWorktre
   the cycle log, never thrown: the issue is already Done, and the pipeline's failure comment
   on a shipped task would be false.
 
+## Prod settle wait and the QA retry
+
+Remote QA used to be dispatched the moment the deploy answered `ok=true` (CAR-373). On
+2026-12-05 (v1.271.28, run 47476381150) the «prod — all routes × all locales» job then
+collected 502s on every route for eight and a half minutes and went red, while the same
+job was green on the releases before and after — a race between the dispatch and the
+production settle, not a defect of the task. The cycle failed after the release had
+already shipped. The prod tester (`remoteQa` in `orchestrator.mjs`, pinned in
+`tests/swarm-orchestrator.test.mjs`) does three things about it:
+
+- **Settle wait before every dispatch.** `GET <origin>/api/ping` — the liveness route the
+  edge serves without credentials: `{ ok, version }`, where `version` is what the process
+  loaded at boot, so a deploy that copied files without restarting answers the previous
+  release — is polled until it answers healthy **3 times in a row, 20 s apart**: HTTP 200,
+  `ok: true` and exactly the released version. Anything else (a 502, a timeout, the
+  previous release) starts the row again. The wait is bounded at **20 min**: a production
+  that does not settle is an error (`prod did not settle …`) and nothing is dispatched.
+- **One retry on the race.** A red run whose failed-step log carries a `502` or a
+  `Failed to fetch` **finding** of the regression report — an `http`, `http-error` or
+  `console-error` row; `no-title` / `lang` rows may sit beside them, because that is what
+  a page that never loaded leaves behind — is dispatched **once more** after a 3 min pause
+  and a fresh settle wait. Only the second result is the verdict: a red second run is an
+  error, and a red run without that finding (another status, the live-LLM table, a runner
+  failure) is an error at once — never a retry on a guess.
+- **The attempt is in the release summary.** The Linear evidence says which attempt the
+  QA passed on — `attempt 1 of 1`, or `attempt 2 of 2` with the red first run's id — and
+  what the settle wait saw.
+
+`PROD_URL` is read from the orchestrator's own environment: the same name as the
+workflow's secret, an `https://` origin and nothing else. Without it the settle wait is
+**skipped and said so** in the evidence (`PROD_URL is not set …`) — the retry and the
+attempt line still apply, and a cycle is never blocked on a missing variable. The hostname
+is never written into this repository.
+
+What the wait cannot see: a production that keeps answering `/api/ping` while it is still
+busy passes as settled. The single retry is what covers that case.
+
 ## Progress journal
 
 Between the executor's rounds the task keeps a memory: `.swarm/progress.md` in the task
@@ -168,7 +236,7 @@ the worktree outlives a cycle, so the file present may be the previous task's
 
 ## Deliberate v1 simplifications
 
-- Changelog ×19 locales are **label-stubbed EN entries** (CI parity passes; translation
+- Changelog ×18 locales are **label-stubbed EN entries** (CI parity passes; translation
   remains a separate human step).
 - No worktree isolation inside the orchestrator — cycles are sequential, and parallelism is
   a follow-up. The isolation from the human's checkout is the driver's dedicated worktree
@@ -180,10 +248,10 @@ the worktree outlives a cycle, so the file present may be the previous task's
 The release phase is deterministic code in `orchestrator.mjs`, executed by the release
 manager after ACCEPT:
 
-- `npm version patch`, then CHANGELOG ×19 (the entry lands **below** each locale's
+- `npm version patch`, then CHANGELOG ×18 (the entry lands **below** each locale's
   preamble — the `changelogInsert` guard), QA prompt for the new version (the previous
   one moves to `qa/archive/superseded-prompts/`).
-- **README ×19 banner rotation** (`rotateReadmeRelease`): the 🆕 lead takes the new
+- **README ×18 banner rotation** (`rotateReadmeRelease`): the 🆕 lead takes the new
   version, the old lead is demoted into the trail line, the release/tests badges and the
   lead's trailing localized test count follow. The user directive «при каждом пуше
   актуализировать Readme» is also enforced out-of-band by

@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const HELP_LOCALES = ['en', 'es', 'pt-BR', 'ko-KR', 'ja', 'ru', 'zh-CN', 'zh-TW',
-  'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
 
 /** Split a help bundle into numbered-H2 sections; returns `## N.` … `## next.` */
 function numberedSection(text, n, next) {

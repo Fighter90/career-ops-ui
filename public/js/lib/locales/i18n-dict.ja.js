@@ -549,7 +549,6 @@ window.__I18N_DICT_JA = {
   'scan.chip.dynamic': "キーワード",
   'scan.dryRun': "ドライラン (書込なし)",
   'scan.companyLbl': "会社 (オプション)",
-  'scan.boosted': "ブースト",
   'batch-prompt.deprecated': "このルートは非推奨です。標準の Batch evaluate ページは #/batch にあります(TSV エディタ + 並列ランナー)。このレガシー prompt-builder は v1.17.0 で削除されます。",
   'batch-prompt.goCanonical': "#/batch を開く",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1840,6 +1839,9 @@ window.__I18N_DICT_JA = {
   "track.inlineStatusAria": "応募ステータスを変更",
   "track.statusUpdated": "ステータスを更新しました: {state}",
   "track.statusUpdateFailed": "ステータスを更新できませんでした",
+  "track.interestingOnly": "★ 気になる求人のみ",
+  "track.interestingMark": "気になる求人としてマーク",
+  "track.interestingFailed": "マークを更新できませんでした",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "根拠により確認済み: {list}",

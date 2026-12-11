@@ -549,7 +549,6 @@ window.__I18N_DICT_IT = {
   'scan.chip.dynamic': "Parole chiave",
   'scan.dryRun': "Prova a vuoto (nessuna scrittura)",
   'scan.companyLbl': "Azienda (opzionale)",
-  'scan.boosted': "potenziato",
   'batch-prompt.deprecated': "Questa route è deprecata. La pagina canonica di Valutazione batch è ora su #/batch (editor TSV + runner parallelo). Questo generatore di prompt legacy sarà rimosso nella v1.17.0.",
   'batch-prompt.goCanonical': "Apri #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1839,6 +1838,9 @@ window.__I18N_DICT_IT = {
   "track.inlineStatusAria": "Modifica lo stato della candidatura",
   "track.statusUpdated": "Stato aggiornato a {state}",
   "track.statusUpdateFailed": "Impossibile aggiornare lo stato",
+  "track.interestingOnly": "★ Solo interessanti",
+  "track.interestingMark": "Segna come interessante",
+  "track.interestingFailed": "Impossibile aggiornare il segno di interesse",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Confermato da evidenze: {list}",

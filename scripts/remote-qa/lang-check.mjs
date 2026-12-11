@@ -9,7 +9,7 @@
  */
 const SCRIPT = {
   ar: /[؀-ۿ]/u, hi: /[ऀ-ॿ]/u, ko: /[가-힯]/u,
-  ru: /[Ѐ-ӿ]/u, uk: /[Ѐ-ӿ]/u,
+  ru: /[Ѐ-ӿ]/u,
   // v1.248.2 — Tamil (U+0B80–U+0BFF): the 18th UI locale was missing here, so
   // a live ta evaluation fell through to the English stop-word table and could
   // read as "not in ta" even when it was pure Tamil prose.
@@ -73,7 +73,6 @@ export function languageOk(text, locale) {
   }
   if (locale === 'zh-CN' || locale === 'zh-TW') return scriptShare(t, locale).own > 0.3;
   if (SCRIPT[locale]) {
-    if (locale === 'uk' && !/[іїєґ]/i.test(t)) return false; // Ukrainian, not Russian
     if (locale === 'ru' && /[іїєґ]/i.test(t) && !/[ыэъё]/i.test(t)) return false;
     return scriptShare(t, locale).own > 0.3; // tech terms (Kubernetes, AWS) stay Latin
   }

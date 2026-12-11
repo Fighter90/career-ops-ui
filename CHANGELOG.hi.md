@@ -3,6 +3,55 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.36] — 2026-12-07
+
+### ठीक किया गया
+- **ट्रैकर — ★ दिलचस्प सूची** (धन्यवाद @goldbillka, #689): `#/tracker` की हर पंक्ति में एक स्टार किसी वैकेंसी को दिलचस्प के रूप में चिह्नित करता है, और «★ केवल दिलचस्प» फ़िल्टर सभी पेजों में सिर्फ़ स्टार वाली पंक्तियाँ दिखाता है (फ़नल मोड में भी)। निशान `GET/POST /api/tracker/interesting` के ज़रिए `data/tracker-interesting.json` में सहेजे जाते हैं (रेट-लिमिट, फ़ाइल लॉक + एटॉमिक राइट); `applications.md` कभी दोबारा नहीं लिखा जाता।
+- **साइट**: cvstart.org के योगदानकर्ता ब्लॉक में अब AI सहायक की कमिट पहचान नहीं दिखती।
+
+### नोट्स
+- जानबूझकर नहीं बदला गया: निशान ट्रैकर की पंक्ति संख्या (#) से जुड़े हैं, इसलिए हाथ से पंक्तियों का क्रमांक बदलने पर स्टार खिसक सकता है; स्टार बटन सिर्फ़ टेबल मोड में है।
+
+
+## [1.271.35] — 2026-12-07
+
+### ठीक किया गया
+- **हटाया गया**: यूक्रेनी भाषा (uk) पूरे प्रोजेक्ट से हटा दी गई है — ऐप (भाषा स्विचर, शब्दकोश, सहायता गाइड, LLM उत्तर भाषा), cvstart.org लैंडिंग (अब कोई /uk/ पेज, hreflang या साइटमैप प्रविष्टि नहीं), README.uk.md और CHANGELOG.uk.md तथा हर README और CHANGELOG के अनुवाद लिंक, और विकी। प्रोजेक्ट अब 18 भाषाओं में है।
+
+### नोट्स
+- यूक्रेनी पर सेट ब्राउज़र या सहेजा गया `uk` चुनाव अब अंग्रेज़ी में खुलता है। यूक्रेनी ब्लॉक क्रमांकन (А–Ж, «Оцінка») वाली मौजूदा रिपोर्टें अब भी सही ढंग से पढ़ी जाती हैं।
+- जानबूझकर नहीं बदला गया: पुरानी CHANGELOG प्रविष्टियाँ और यूनाइटेड किंगडम (`UK`) देश/स्थान का प्रबंधन।
+
+
+## [1.271.34] — 2026-12-06
+
+### ठीक किया गया
+- **Fix**: `GET /api/scan-results` no longer re-parses and re-annotates the whole `data/last-scan.json` on every call — the served snapshot is memoized on the mtime+size of `last-scan.json` and `profile.yml`. Concurrent scan/map mounts during Remote QA had pushed the production viewer past its V8 heap limit (systemd restart, 502 meanwhile).
+- **Fix**: the swarm cycle log copies every character of a prod-probe verdict (status, error text, answered version) from a constant alphabet, never from the network answer — CodeQL `js/http-to-file-access` #829/#830 closed.
+- **Site & README**: a video overview section (RU page → Russian video, every other locale → English) opens in the existing popup; the READMEs link the new overview video instead of the retired preview.
+
+### नोट्स
+- Deliberately NOT changed: the scan payload shape, paging and the 4000-row cap; other heavy endpoints (pipeline, reports, tracker) are untouched in this patch.
+
+
+## [1.271.33] — 2026-12-05
+
+### ठीक किया गया
+- **Fix**: a reviewer timeout in the swarm is no longer treated as approval — an unreviewed change can no longer proceed to release without a verdict (as CAR-366 did).
+
+### नोट्स
+- Deliberately NOT changed: the reviewer's own criteria and prompts, and the manual (non-swarm) ship train — only how the orchestrator handles a timed-out review.
+
+
+## [1.271.32] — 2026-12-05
+
+### ठीक किया गया
+- **Fix**: the swarm orchestrator no longer launches remote QA while production is still settling after a deploy, which produced 502s on every route; it now waits for the server to stabilise first.
+
+### नोट्स
+- Deliberately NOT changed: the deploy workflow and the remote QA checks themselves; only the moment the orchestrator starts remote QA moved.
+
+
 ## [1.271.31] — 2026-12-05
 
 ### ठीक किया गया

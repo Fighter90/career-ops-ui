@@ -5,6 +5,55 @@
 > ⏳ **Nota de cobertura** — este archivo incluye ahora el historial completo; las entradas anteriores a la v1.12.0 aparecen en el original inglés a la espera de traducción.
 > _Las entradas a partir de [1.271.3] están pendientes de traducción — el original en inglés aparece abajo._
 
+## [1.271.36] — 2026-12-07
+
+### Corregido
+- **Tracker — lista ★ de interesantes** (gracias @goldbillka, #689): una estrella en cada fila de `#/tracker` marca una vacante como interesante, y el filtro «★ Solo interesantes» muestra solo las filas marcadas en todas las páginas (también en modo Embudo). Las marcas se guardan en `data/tracker-interesting.json` vía `GET/POST /api/tracker/interesting` (con límite de frecuencia, bloqueo de archivo + escritura atómica); `applications.md` nunca se reescribe.
+- **Sitio**: el bloque de colaboradores de cvstart.org ya no muestra la identidad de commits del asistente de IA.
+
+### Notas
+- Deliberadamente NO cambiado: las marcas usan el # de fila del tracker, así que renumerar filas a mano puede mover una estrella; el botón de estrella solo existe en el modo Tabla.
+
+
+## [1.271.35] — 2026-12-07
+
+### Corregido
+- **Eliminado**: el idioma ucraniano (uk) se ha quitado de todo el proyecto: la app (selector de idioma, diccionario, guía de ayuda, idioma de respuesta del LLM), la landing cvstart.org (sin páginas /uk/, hreflang ni entradas de sitemap), README.uk.md y CHANGELOG.uk.md con los enlaces de traducción en cada README y CHANGELOG, y la wiki. El proyecto ahora tiene 18 idiomas.
+
+### Notas
+- Un navegador en ucraniano, o una elección `uk` guardada, ahora abre en inglés. Los informes existentes con numeración ucraniana de bloques (А–Ж, «Оцінка») se siguen leyendo correctamente.
+- Deliberadamente NO cambiado: las entradas históricas del CHANGELOG y el manejo del país/ubicación Reino Unido (`UK`).
+
+
+## [1.271.34] — 2026-12-06
+
+### Corregido
+- **Fix**: `GET /api/scan-results` no longer re-parses and re-annotates the whole `data/last-scan.json` on every call — the served snapshot is memoized on the mtime+size of `last-scan.json` and `profile.yml`. Concurrent scan/map mounts during Remote QA had pushed the production viewer past its V8 heap limit (systemd restart, 502 meanwhile).
+- **Fix**: the swarm cycle log copies every character of a prod-probe verdict (status, error text, answered version) from a constant alphabet, never from the network answer — CodeQL `js/http-to-file-access` #829/#830 closed.
+- **Site & README**: a video overview section (RU page → Russian video, every other locale → English) opens in the existing popup; the READMEs link the new overview video instead of the retired preview.
+
+### Notas
+- Deliberately NOT changed: the scan payload shape, paging and the 4000-row cap; other heavy endpoints (pipeline, reports, tracker) are untouched in this patch.
+
+
+## [1.271.33] — 2026-12-05
+
+### Corregido
+- **Fix**: a reviewer timeout in the swarm is no longer treated as approval — an unreviewed change can no longer proceed to release without a verdict (as CAR-366 did).
+
+### Notas
+- Deliberately NOT changed: the reviewer's own criteria and prompts, and the manual (non-swarm) ship train — only how the orchestrator handles a timed-out review.
+
+
+## [1.271.32] — 2026-12-05
+
+### Corregido
+- **Fix**: the swarm orchestrator no longer launches remote QA while production is still settling after a deploy, which produced 502s on every route; it now waits for the server to stabilise first.
+
+### Notas
+- Deliberately NOT changed: the deploy workflow and the remote QA checks themselves; only the moment the orchestrator starts remote QA moved.
+
+
 ## [1.271.31] — 2026-12-05
 
 ### Corregido
@@ -289,7 +338,7 @@
 
 Todos los cambios destacables de **career-ops-ui**. Formato según [Keep a Changelog](https://keepachangelog.com/es/1.1.0/), versionado [SemVer](https://semver.org/lang/es/).
 
-Traducciones: [🇬🇧 English](CHANGELOG.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇺🇦 Українська](CHANGELOG.uk.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
+Traducciones: [🇬🇧 English](CHANGELOG.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
 
 
 

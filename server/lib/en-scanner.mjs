@@ -1389,7 +1389,7 @@ function appendSkippedHistory(jobs) {
   return rows.length;
 }
 
-const LAST_SCAN_PATH = PATHS.applications.replace(/applications\.md$/, 'last-scan.json');
+export const LAST_SCAN_PATH = PATHS.applications.replace(/applications\.md$/, 'last-scan.json');
 
 /**
  * R-12 — why a finished scan must NOT overwrite the saved snapshot, or null

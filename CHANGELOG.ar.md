@@ -4,6 +4,55 @@
 > **ملاحظة بشأن الترجمة (v1.70.0)** — أُضيفت العربية كإحدى ثلاث لغات واجهة جديدة. يترجم هذا الملف أحدث الإدخالات؛ السجل الكامل في [🇬🇧 CHANGELOG الإنجليزي](CHANGELOG.md) وهو المرجع المعتمد.
 > ⏳ **ملاحظة تغطية** — يتضمن هذا الملف الآن السجل الكامل؛ الإدخالات السابقة لإضافة العربية تظهر أدناه بالإنجليزية الأصلية بانتظار الترجمة.
 
+## [1.271.36] — 2026-12-07
+
+### أُصلح
+- **المتتبع — قائمة ★ المهمة** (شكرًا @goldbillka، #689): نجمة في كل صف من `#/tracker` تحدد الوظيفة كمثيرة للاهتمام، وفلتر «★ المهمة فقط» يعرض الصفوف المميزة بنجمة فقط عبر كل الصفحات (وفي وضع القمع أيضًا). تُحفظ العلامات في `data/tracker-interesting.json` عبر `GET/POST /api/tracker/interesting` (مع حد للطلبات، وقفل ملف + كتابة ذرية)؛ ولا يُعاد كتابة `applications.md` أبدًا.
+- **الموقع**: لم تعد كتلة المساهمين في cvstart.org تعرض هوية الالتزامات الخاصة بمساعد الذكاء الاصطناعي.
+
+### ملاحظات
+- لم يُغيَّر عمدًا: ترتبط العلامات برقم صف المتتبع (#)، لذا قد تنتقل النجمة عند إعادة ترقيم الصفوف يدويًا؛ زر النجمة موجود في وضع الجدول فقط.
+
+
+## [1.271.35] — 2026-12-07
+
+### أُصلح
+- **أُزيل**: أُزيلت اللغة الأوكرانية (uk) من المشروع بالكامل — التطبيق (مُبدِّل اللغة، القاموس، دليل المساعدة، لغة استجابة النموذج)، وصفحة cvstart.org (لا صفحات /uk/ ولا hreflang ولا مدخلات في خريطة الموقع)، وملفا README.uk.md وCHANGELOG.uk.md مع روابط الترجمة في كل README وCHANGELOG، والويكي. يدعم المشروع الآن 18 لغة.
+
+### ملاحظات
+- المتصفح المضبوط على الأوكرانية أو اختيار `uk` المحفوظ يفتح الآن بالإنجليزية. التقارير الحالية ذات ترقيم الكتل الأوكراني (А–Ж، «Оцінка») ما زالت تُقرأ بشكل صحيح.
+- لم يُغيَّر عمدًا: مدخلات CHANGELOG التاريخية ومعالجة الدولة/الموقع المملكة المتحدة (`UK`).
+
+
+## [1.271.34] — 2026-12-06
+
+### أُصلح
+- **Fix**: `GET /api/scan-results` no longer re-parses and re-annotates the whole `data/last-scan.json` on every call — the served snapshot is memoized on the mtime+size of `last-scan.json` and `profile.yml`. Concurrent scan/map mounts during Remote QA had pushed the production viewer past its V8 heap limit (systemd restart, 502 meanwhile).
+- **Fix**: the swarm cycle log copies every character of a prod-probe verdict (status, error text, answered version) from a constant alphabet, never from the network answer — CodeQL `js/http-to-file-access` #829/#830 closed.
+- **Site & README**: a video overview section (RU page → Russian video, every other locale → English) opens in the existing popup; the READMEs link the new overview video instead of the retired preview.
+
+### ملاحظات
+- Deliberately NOT changed: the scan payload shape, paging and the 4000-row cap; other heavy endpoints (pipeline, reports, tracker) are untouched in this patch.
+
+
+## [1.271.33] — 2026-12-05
+
+### أُصلح
+- **Fix**: a reviewer timeout in the swarm is no longer treated as approval — an unreviewed change can no longer proceed to release without a verdict (as CAR-366 did).
+
+### ملاحظات
+- Deliberately NOT changed: the reviewer's own criteria and prompts, and the manual (non-swarm) ship train — only how the orchestrator handles a timed-out review.
+
+
+## [1.271.32] — 2026-12-05
+
+### أُصلح
+- **Fix**: the swarm orchestrator no longer launches remote QA while production is still settling after a deploy, which produced 502s on every route; it now waits for the server to stabilise first.
+
+### ملاحظات
+- Deliberately NOT changed: the deploy workflow and the remote QA checks themselves; only the moment the orchestrator starts remote QA moved.
+
+
 ## [1.271.31] — 2026-12-05
 
 ### أُصلح
@@ -280,7 +329,7 @@
 
 جميع التغييرات المهمة في **career-ops-ui**. التنسيق وفق [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)، والإصدارات وفق [SemVer](https://semver.org/).
 
-الترجمات: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇺🇦 Українська](CHANGELOG.uk.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
+الترجمات: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
 
 
 

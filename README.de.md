@@ -3,23 +3,23 @@
 > Eine schlanke, dokumentationsartige Weboberfläche für die KI-Jobsuche-Pipeline [career-ops](https://github.com/Fighter90/career-ops).
 > Durchsuchen, bewerten, tiefgehend recherchieren, bewerben und jedes Angebot verfolgen — alles aus einem einzigen Browser-Tab, statt zwischen Claude Code, Terminals und Markdown-Dateien hin- und herzuspringen.
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | **🇩🇪 Deutsch** | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | **🇩🇪 Deutsch** | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
 _Inoffizielle Oberfläche — nicht mit career-ops / santifer verbunden oder von diesen unterstützt._
 
-[![tests](https://img.shields.io/badge/tests-8996%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-9058%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.31-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.31)
+[![release](https://img.shields.io/badge/release-v1.271.36-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.36)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Neueste Version — v1.271.31 — v1.271.16** — die **Parent-Sync-Welle, ausgeliefert von einem Schwarm aus 6 Agenten**: eine NEUE Scan-Quelle **rexx-systems** (Karriereseiten auf dem markengebundenen Host des Arbeitgebers über einen rexx-CNAME — expliziter `provider: rexx`-Pin, Registry **141 = 136 EN + 5 RU · 136 Adapter**); das **Lever-Gehalt** wird aus `salaryRange` mit Jahresisierung auf Ashby-Basis gelesen (stündlich ×2080, wöchentlich ×52, monatlich ×12); **workable**- und **bamboohr**-Stellendaten tragen die ATS-native listingIdentity (Shortcode/Tenant + id, Opaque-id-Regeln, URL-Dedup-Fallback); **avature** verwirft `javascript:`/`data:`/`mailto:`-Links und beendet seinen Durchlauf nicht mehr auf einer Seite, deren Links sämtlich verworfen wurden; **gupy** verwirft vertrauliche Karriereseiten zusätzlich anhand ihres Platzhalter-Logos und der `confidencia`-Tenant-Subdomain. Tests: 8996.
+> **🆕 Neueste Version — v1.271.36 — v1.271.16** — die **Parent-Sync-Welle, ausgeliefert von einem Schwarm aus 6 Agenten**: eine NEUE Scan-Quelle **rexx-systems** (Karriereseiten auf dem markengebundenen Host des Arbeitgebers über einen rexx-CNAME — expliziter `provider: rexx`-Pin, Registry **141 = 136 EN + 5 RU · 136 Adapter**); das **Lever-Gehalt** wird aus `salaryRange` mit Jahresisierung auf Ashby-Basis gelesen (stündlich ×2080, wöchentlich ×52, monatlich ×12); **workable**- und **bamboohr**-Stellendaten tragen die ATS-native listingIdentity (Shortcode/Tenant + id, Opaque-id-Regeln, URL-Dedup-Fallback); **avature** verwirft `javascript:`/`data:`/`mailto:`-Links und beendet seinen Durchlauf nicht mehr auf einer Seite, deren Links sämtlich verworfen wurden; **gupy** verwirft vertrauliche Karriereseiten zusätzlich anhand ihres Platzhalter-Logos und der `confidencia`-Tenant-Subdomain. Tests: 9058.
 >
-> **Vorherige Version — v1.271.30 — v1.271.15** — **CAR-269 geschlossen: die Coverage-Schuld abgetragen**. Jede zuvor befreite Datei misst jetzt real über der Schwelle — jd-parse 78,77→98,62 % Zweige, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — und die Ausnahmenliste enthält keinen Produktquellcode (+39 Tests; drei `node:coverage ignore`-Marker auf toten defensiven Zweigen). Der Salvage-Pfad des Schwarms verlangt jetzt ein PR-Squash-Marker, bevor Arbeit Done genannt wird (CAR-269 war zweimal fälschlich als Done geschlossen worden durch Infra-Commits, die den Bezeichner nur erwähnten).
+> **Vorherige Version — v1.271.35 — v1.271.15** — **CAR-269 geschlossen: die Coverage-Schuld abgetragen**. Jede zuvor befreite Datei misst jetzt real über der Schwelle — jd-parse 78,77→98,62 % Zweige, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — und die Ausnahmenliste enthält keinen Produktquellcode (+39 Tests; drei `node:coverage ignore`-Marker auf toten defensiven Zweigen). Der Salvage-Pfad des Schwarms verlangt jetzt ein PR-Squash-Marker, bevor Arbeit Done genannt wird (CAR-269 war zweimal fälschlich als Done geschlossen worden durch Infra-Commits, die den Bezeichner nur erwähnten).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -27,9 +27,9 @@ _Inoffizielle Oberfläche — nicht mit career-ops / santifer verbunden oder von
 > 📜 Vollständige Versionshistorie: **[CHANGELOG.de.md](CHANGELOG.de.md)**.
 
 <!-- DO NOT REVERT: locale-specific dashboard screenshot (dashboard-de.png). Each README uses its own ./images/dashboard-<locale>.png — never replace with dashboard-en.png. Generated by scripts/capture-dashboard-screenshots.mjs. -->
-[![career-ops-ui — Kommandozentrale](./images/dashboard-de.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui — Kommandozentrale](./images/dashboard-de.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ Vorschau ansehen](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ Vorschau ansehen](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ Neu: jede Stelle auf einer Karte
 
@@ -294,7 +294,7 @@ npm start
 | **Profile**      | Schreibgeschützte Ansicht von `config/profile.yml` + Archetypen — UI-freundliche Zusammenfassung.                                         |
 | **App settings** | UI-interner Editor für Schlüssel der übergeordneten `.env`: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, Modell-Overrides, Port / Host. Geheimnisse beim Lesen maskiert. |
 | **Health**       | Alle Setup-Prüfungen in OK / OPTIONAL / FAIL-Badges + Schaltflächen zum Ausführen von `doctor.mjs` und `verify-pipeline.mjs`.           |
-| **Help**         | In-App-Markdown-Benutzerhandbuch (`/#/help`), lokalisiert für alle 19 unterstützten Sprachen (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / uk / da / ar / de / it / tr / hi / ta / vi). |
+| **Help**         | In-App-Markdown-Benutzerhandbuch (`/#/help`), lokalisiert für alle 18 unterstützten Sprachen (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / da / ar / de / it / tr / hi / ta / vi). |
 | **Activity log** | Prüfpfad jeder zustandsverändernden Anfrage (Schreibvorgänge, Ausführungen, Scans). Geheimnisse geschwärzt. |
 | **Notifications** 🔔 *(v1.58.34 / v1.58.35)* | Glocke in der oberen Leiste mit rotem Ungelesen-Badge. Klicken Sie, um eine einschiebbare Schublade mit den letzten 50 Toasts (pro Tab, pro Sitzung) einzublenden — Success / Error / Info-progress, jeweils mit einem lokalisierten Zeitstempel, der menschlichen Nachricht und jedem in ein `<details>` eingebetteten `(METHOD /path · HTTP NNN)`-Postfix. Help **§18** dokumentiert jede Kategorie. Die Schublade öffnet sich **nur** beim Klick auf die Glocke (oder per Tastatur Enter / Space); schließt über ×, Esc oder erneutes Klicken auf die Glocke. |
 | **Karriereaufgaben** | `#/tasks` — ein persönliches Kanban-Board in der Gruppe Wachstum für Ihre eigene Karrierearbeit (Interview-Vorbereitung, Lernen, Networking), getrennt vom Bewerbungs-Tracker: die Spalten **Backlog / In Progress / Done**, in denen Ziehen die Statusänderung IST (ein einziger kanonischer API-Zug, optimistisch mit Rücksetzen), Tastatur ←/→ + Enter, ein Status-Dropdown pro Karte auf dem Handy, Schnellanlegen pro Spalte und ein Detaildialog (Notizen / Priorität / Tags). Lokal zuerst gespeichert in `data/career-tasks.json`. |
@@ -432,7 +432,7 @@ career-ops-ui/
    ├─ url-validation.test.mjs    # SSRF reject sweep (FIX-M3 + M6 + M7)
    ├─ cv-xss.test.mjs        # stripDangerousMarkdown round-trip
    ├─ jd-sanitize.test.mjs   # sanitizeJobDescription
-   ├─ help.test.mjs / help-ui.test.mjs    # i18n parity across all 19 locales
+   ├─ help.test.mjs / help-ui.test.mjs    # i18n parity across all 18 locales
    ├─ playwright-smoke.mjs   # 22 browser flows (CV save, tracker, pipeline, evaluate, config, etc.)
    └─ e2e{,-comprehensive}.mjs   # full Playwright walkthrough
 ```
@@ -557,7 +557,7 @@ Wenn `run: true` bei `/api/deep` oder `/api/mode/:slug` gesetzt ist, bevorzugt d
 npm test                       # 7243 unit/integration tests
 npm run test:e2e               # 21 smoke e2e (boots own server)
 npm run test:e2e:full          # 23 comprehensive e2e
-npm run test:e2e:browser       # 176 Playwright browser (smoke + full-cycle + forms + locale-sweep ×19 + theme)
+npm run test:e2e:browser       # 176 Playwright browser (smoke + full-cycle + forms + locale-sweep ×18 + theme)
 npm run test:coverage          # same as `npm test` plus V8 coverage
 ```
 
@@ -646,7 +646,7 @@ Für die Bewertung der Produktionsreife (Deployment-Gates, Risikoregister, aufge
 
 career-ops ist am besten **immer an** — scannt, während du schläfst, aus jedem Browser erreichbar. Um den ganzen Stack auf einen kleinen Server zu legen — die übergeordnete **career-ops**-Pipeline, diesen **career-ops-ui**-Viewer und die **Engine**, die die KI ausführt (dein **Claude-Abo** über die Claude-Code-CLI, ein lokales **Hermes**-Gateway oder Provider-API-Schlüssel) — richte einen VPS ein (Node ≥ 18), installiere das Parent + dieses Repo, wähle deine Engine und stelle den Viewer hinter einen **HTTPS-Reverse-Proxy mit Authentifizierung**, während die Sicherheits-Invarianten (CSP, SSRF-Guard, XSS-Grenze, keine Secrets in Logs) intakt bleiben.
 
-📖 Die integrierte **Hilfe §31** („Den ganzen Stack in der Cloud betreiben“) führt Schritt für Schritt in allen 19 Sprachen; die Betreiber-Checkliste ist [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), und die [Cloud-Deployment-Wiki-Seite](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) enthält die Referenztabellen.
+📖 Die integrierte **Hilfe §31** („Den ganzen Stack in der Cloud betreiben“) führt Schritt für Schritt in allen 18 Sprachen; die Betreiber-Checkliste ist [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), und die [Cloud-Deployment-Wiki-Seite](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) enthält die Referenztabellen.
 
 ---
 
@@ -663,14 +663,14 @@ career-ops ist am besten **immer an** — scannt, während du schläfst, aus jed
 
 ## Lokalisierung
 
-Die UI wird mit **19 Sprachen** ausgeliefert — `en`, `es`, `fr`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Seit **v1.60.0 (I18N-SPLIT)** liegen die Übersetzungen **eine Datei pro Sprache** unter [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, jede eine flache `key → string`-Tabelle — plus eine gemeinsame `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) fügt sie zu `window.__I18N_DICT` zusammen; [`i18n.js`](public/js/lib/i18n.js) löst `t('key', 'fallback')` auf. Kein Build-Schritt, kein Laufzeit-Fetch — ein Übersetzer bearbeitet eine einzelne Sprachdatei isoliert.
+Die UI wird mit **18 Sprachen** ausgeliefert — `en`, `es`, `fr`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Seit **v1.60.0 (I18N-SPLIT)** liegen die Übersetzungen **eine Datei pro Sprache** unter [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, jede eine flache `key → string`-Tabelle — plus eine gemeinsame `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) fügt sie zu `window.__I18N_DICT` zusammen; [`i18n.js`](public/js/lib/i18n.js) löst `t('key', 'fallback')` auf. Kein Build-Schritt, kein Laufzeit-Fetch — ein Übersetzer bearbeitet eine einzelne Sprachdatei isoliert.
 
 **Eine Zeichenkette hinzufügen oder ändern:**
 
 ```js
 // public/js/lib/locales/i18n-dict.en.js   →   'scan.newButton': 'Run scan',
 // public/js/lib/locales/i18n-dict.es.js   →   'scan.newButton': 'Ejecutar búsqueda',
-// …add the same key to all 19 locale files (parity is gated)
+// …add the same key to all 18 locale files (parity is gated)
 ```
 
 Verwenden Sie sie dann über `data-i18n="scan.newButton"` im Markup oder `t('scan.newButton')` im JS und führen Sie `npm test` aus. Um eine brandneue Sprache hinzuzufügen, registrieren Sie sie in `i18n.js` (`LANGS` + `detect()`), im Assembler, in `index.html` und im Locale-aufzählenden Tooling.
@@ -806,7 +806,7 @@ Aktualisieren Sie die Health-Seite — jede erforderliche Prüfung sollte grün 
 5. Berichte landen in `reports/`, der Tracker in `data/applications.md`, die Live-Tiefenrecherche in `interview-prep/`. Alles in der UI sichtbar.
 
 > Übersetzungen dieser Anleitung liegen in jeder sprachspezifischen README:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 ---
 

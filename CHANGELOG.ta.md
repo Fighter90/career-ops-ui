@@ -3,6 +3,55 @@
 > இந்த மாற்றப் பதிவு இப்போது முழு வெளியீட்டு வரலாற்றையும் கொண்டுள்ளது. தமிழ் மொழியாக்கம் (v1.245.0) சேர்க்கப்படுவதற்கு முன் வெளியிடப்பட்ட பதிவுகள் கீழே ஆங்கில அசல் வடிவில் உள்ளன — மொழிபெயர்ப்பு நிலுவையில் உள்ளது; அதிகாரப்பூர்வ ஆவணம் [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 > _[1.271.3] முதல் பதிவுகள் மொழிபெயர்ப்பு நிலுவையில் உள்ளன — ஆங்கில அசல் கீழே._
 
+## [1.271.36] — 2026-12-07
+
+### சரி செய்யப்பட்டது
+- **டிராக்கர் — ★ ஆர்வப் பட்டியல்** (நன்றி @goldbillka, #689): `#/tracker` இன் ஒவ்வொரு வரியிலும் உள்ள நட்சத்திரம் ஒரு வேலையை ஆர்வமானதாகக் குறிக்கிறது; «★ ஆர்வமானவை மட்டும்» வடிகட்டி எல்லா பக்கங்களிலும் நட்சத்திரமிட்ட வரிகளை மட்டும் காட்டுகிறது (புனல் பயன்முறையிலும்). குறிகள் `GET/POST /api/tracker/interesting` வழியாக `data/tracker-interesting.json` இல் சேமிக்கப்படுகின்றன (கோரிக்கை வரம்பு, கோப்புப் பூட்டு + அணு எழுதுதல்); `applications.md` மீண்டும் எழுதப்படுவதில்லை.
+- **தளம்**: cvstart.org பங்களிப்பாளர் பகுதியில் AI உதவியாளரின் commit அடையாளம் இனி காட்டப்படாது.
+
+### குறிப்புகள்
+- வேண்டுமென்றே மாற்றப்படவில்லை: குறிகள் டிராக்கர் வரி எண்ணுடன் (#) இணைக்கப்பட்டுள்ளன, எனவே கையால் எண்களை மாற்றினால் நட்சத்திரம் நகரலாம்; நட்சத்திரப் பொத்தான் அட்டவணை பயன்முறையில் மட்டுமே உள்ளது.
+
+
+## [1.271.35] — 2026-12-07
+
+### சரி செய்யப்பட்டது
+- **நீக்கப்பட்டது**: உக்ரேனிய மொழி (uk) முழு திட்டத்திலிருந்தும் நீக்கப்பட்டது — செயலி (மொழித் தேர்வி, அகராதி, உதவி வழிகாட்டி, LLM பதில் மொழி), cvstart.org இறங்குபக்கம் (/uk/ பக்கங்கள், hreflang, sitemap பதிவுகள் இல்லை), README.uk.md, CHANGELOG.uk.md மற்றும் ஒவ்வொரு README, CHANGELOG-இலும் உள்ள மொழிபெயர்ப்பு இணைப்புகள், மற்றும் விக்கி. திட்டம் இப்போது 18 மொழிகளில் உள்ளது.
+
+### குறிப்புகள்
+- உக்ரேனிய மொழிக்கு அமைக்கப்பட்ட உலாவி அல்லது சேமித்த `uk` தேர்வு இப்போது ஆங்கிலத்தில் திறக்கும். உக்ரேனிய தொகுதி எண்ணிடலுடன் (А–Ж, «Оцінка») உள்ள பழைய அறிக்கைகள் இன்னும் சரியாகப் படிக்கப்படுகின்றன.
+- வேண்டுமென்றே மாற்றப்படவில்லை: பழைய CHANGELOG பதிவுகள் மற்றும் ஐக்கிய இராச்சியம் (`UK`) நாடு/இடம் கையாளுதல்.
+
+
+## [1.271.34] — 2026-12-06
+
+### சரி செய்யப்பட்டது
+- **Fix**: `GET /api/scan-results` no longer re-parses and re-annotates the whole `data/last-scan.json` on every call — the served snapshot is memoized on the mtime+size of `last-scan.json` and `profile.yml`. Concurrent scan/map mounts during Remote QA had pushed the production viewer past its V8 heap limit (systemd restart, 502 meanwhile).
+- **Fix**: the swarm cycle log copies every character of a prod-probe verdict (status, error text, answered version) from a constant alphabet, never from the network answer — CodeQL `js/http-to-file-access` #829/#830 closed.
+- **Site & README**: a video overview section (RU page → Russian video, every other locale → English) opens in the existing popup; the READMEs link the new overview video instead of the retired preview.
+
+### குறிப்புகள்
+- Deliberately NOT changed: the scan payload shape, paging and the 4000-row cap; other heavy endpoints (pipeline, reports, tracker) are untouched in this patch.
+
+
+## [1.271.33] — 2026-12-05
+
+### சரி செய்யப்பட்டது
+- **Fix**: a reviewer timeout in the swarm is no longer treated as approval — an unreviewed change can no longer proceed to release without a verdict (as CAR-366 did).
+
+### குறிப்புகள்
+- Deliberately NOT changed: the reviewer's own criteria and prompts, and the manual (non-swarm) ship train — only how the orchestrator handles a timed-out review.
+
+
+## [1.271.32] — 2026-12-05
+
+### சரி செய்யப்பட்டது
+- **Fix**: the swarm orchestrator no longer launches remote QA while production is still settling after a deploy, which produced 502s on every route; it now waits for the server to stabilise first.
+
+### குறிப்புகள்
+- Deliberately NOT changed: the deploy workflow and the remote QA checks themselves; only the moment the orchestrator starts remote QA moved.
+
+
 ## [1.271.31] — 2026-12-05
 
 ### சரி செய்யப்பட்டது
@@ -283,7 +332,7 @@
 
 
 
-மொழிபெயர்ப்புகள்: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇺🇦 Українська](CHANGELOG.uk.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
+மொழிபெயர்ப்புகள்: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇰🇷 한국어](CHANGELOG.ko-KR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
 
 ---
 

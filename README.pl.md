@@ -3,35 +3,35 @@
 > Przejrzysty interfejs webowy w stylu dokumentacji technicznej dla potoku wyszukiwania pracy opartego na AI — [career-ops](https://github.com/Fighter90/career-ops).
 > Przeglądaj oferty, oceniaj je, analizuj szczegółowo, aplikuj i śledź każdą ofertę z jednej karty przeglądarki — zamiast przeskakiwać między Claude Code, terminalem a plikami markdown.
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | **🇵🇱 Polski** | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | **🇵🇱 Polski** | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
 > Tłumaczenia tego przewodnika znajdują się w README dla każdego języka:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 _Nieoficjalny interfejs — niepowiązany z career-ops / santifer ani przez nich nieautoryzowany._
 
-[![tests](https://img.shields.io/badge/tests-8996%20passed-brightgreen)](#testy)
+[![tests](https://img.shields.io/badge/tests-9058%20passed-brightgreen)](#testy)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#testy)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#testy)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#wymagania)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.31-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.31)
+[![release](https://img.shields.io/badge/release-v1.271.36-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.36)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Najnowsze wydanie — v1.271.31** — **fala parent-sync**, wydana przez rój 6 agentów: NOWE źródło skanowania **rexx-systems** (strony karier pod marką pracodawcy na CNAME rexx — jawne przypięcie `provider: rexx`, rejestr **141 = 136 EN + 5 RU · 136 adapters**); pensje **Lever** czytane z `salaryRange` z rocznym uśrednianiem na zasadzie Ashby (godzinowa ×2080, tygodniowa ×52, miesięczna ×12); ogłoszenia **workable** i **bamboohr** niosą natywną dla ATS tożsamość listingIdentity (shortcode/dzierżawca + id, reguły identyfikatorów nieprzezroczystych, fallback dedupu po URL); **avature** odrzuca linki `javascript:`/`data:`/`mailto:` i nie kończy już obchodu na stronie, z której odrzucono wszystkie linki; **gupy** odrzuca też poufne strony karier po placeholdernym logo i po subdomenie dzierżawy `confidencia`. Testy: 8996.
+> **🆕 Najnowsze wydanie — v1.271.36** — **fala parent-sync**, wydana przez rój 6 agentów: NOWE źródło skanowania **rexx-systems** (strony karier pod marką pracodawcy na CNAME rexx — jawne przypięcie `provider: rexx`, rejestr **141 = 136 EN + 5 RU · 136 adapters**); pensje **Lever** czytane z `salaryRange` z rocznym uśrednianiem na zasadzie Ashby (godzinowa ×2080, tygodniowa ×52, miesięczna ×12); ogłoszenia **workable** i **bamboohr** niosą natywną dla ATS tożsamość listingIdentity (shortcode/dzierżawca + id, reguły identyfikatorów nieprzezroczystych, fallback dedupu po URL); **avature** odrzuca linki `javascript:`/`data:`/`mailto:` i nie kończy już obchodu na stronie, z której odrzucono wszystkie linki; **gupy** odrzuca też poufne strony karier po placeholdernym logo i po subdomenie dzierżawy `confidencia`. Testy: 9058.
 >
-> **Poprzednie wydanie — v1.271.30** — **CAR-269 zamknięty: dług pokrycia spłacony**. Każdy wcześniej zwolniony plik mierzy teraz realnie powyżej progu — jd-parse 78,77→98,62 % gałęzi, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — a lista zwolnień nie zawiera żadnego źródła produktu (+39 testów; trzy znaczniki `node:coverage ignore` na martwych gałęziach defensywnych). Ścieżka salvage roju wymaga teraz znacznika PR-squash, zanim praca zostanie uznana za Done (CAR-269 był już dwukrotnie zamykany jako Done przez commity infrastrukturalne, które jedynie wymieniały identyfikator). Testy: 8411.
+> **Poprzednie wydanie — v1.271.35** — **CAR-269 zamknięty: dług pokrycia spłacony**. Każdy wcześniej zwolniony plik mierzy teraz realnie powyżej progu — jd-parse 78,77→98,62 % gałęzi, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — a lista zwolnień nie zawiera żadnego źródła produktu (+39 testów; trzy znaczniki `node:coverage ignore` na martwych gałęziach defensywnych). Ścieżka salvage roju wymaga teraz znacznika PR-squash, zanim praca zostanie uznana za Done (CAR-269 był już dwukrotnie zamykany jako Done przez commity infrastrukturalne, które jedynie wymieniały identyfikator). Testy: 8411.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
 >
 > 📜 Pełna historia wydań: **[CHANGELOG.pl.md](CHANGELOG.pl.md)**.
 
-[![career-ops-ui](./images/dashboard-pl.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui](./images/dashboard-pl.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ Zobacz zapowiedź](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ Zobacz zapowiedź](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ Nowość: każda oferta na mapie
 
@@ -105,7 +105,7 @@ career-ops działa jako polecenia slash **wewnątrz** asystenta kodującego AI �
 | **Tracker** | Filtrowana tabela aplikacji nad `data/applications.md` |
 | **CV** | Edytor markdown na żywo z podglądem bocznym i ochroną XSS |
 | **Zdrowie systemu** | Odznaki stanu konfiguracji; uruchamianie `doctor.mjs` jednym kliknięciem |
-| **Pomoc** | Wbudowana dokumentacja w 19 językach (włącznie z polskim) |
+| **Pomoc** | Wbudowana dokumentacja w 18 językach (włącznie z polskim) |
 | **Raporty** | Przeglądanie każdego raportu z `reports/` z rozparsowanym nagłówkiem (Score / Legitimacy / URL) |
 | **Statystyki** | Wielozakładkowe `#/stats`: raport AI o rynku, analityka własnego potoku, trendy po rolach, wzorce odrzuceń, lifetime + salary-gap, **lejek i szybkość**, **„czego się uczyć dalej”**. Eksport Markdown / PDF / DOCX |
 | **CV Studio** | `#/cv-studio` — humanize (voice-match), dopasowane CV + list motywacyjny, panel skill-gap, deterministyczna ocena CV, maskowanie PII w przeglądarce, bramka prawdziwości faktów |
@@ -294,7 +294,7 @@ Pełną listę endpointów z kształtem żądań/odpowiedzi znajdziesz w angiels
 
 career-ops działa najlepiej **zawsze włączony** — skanuje, gdy śpisz, dostępny z dowolnej przeglądarki. Aby umieścić cały stack na małym serwerze — nadrzędny pipeline **career-ops**, tę przeglądarkę **career-ops-ui** oraz **silnik** uruchamiający AI (Twoja **subskrypcja Claude** przez CLI Claude Code, lokalna brama **Hermes**, lub klucze API) — postaw VPS (Node ≥ 18), zainstaluj rodzica + to repo, wybierz silnik i wystaw przeglądarkę za **odwrotnym proxy HTTPS z uwierzytelnianiem**, zachowując nienaruszone niezmienniki bezpieczeństwa (CSP, guard SSRF, granica XSS, brak sekretów w logach).
 
-📖 Wbudowana **Pomoc §31** („Uruchom cały stack w chmurze”) prowadzi krok po kroku we wszystkich 19 językach; lista kontrolna operatora to [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), a [wiki wdrożenia w chmurze](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) zawiera tabele referencyjne.
+📖 Wbudowana **Pomoc §31** („Uruchom cały stack w chmurze”) prowadzi krok po kroku we wszystkich 18 językach; lista kontrolna operatora to [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), a [wiki wdrożenia w chmurze](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) zawiera tabele referencyjne.
 
 ## Agent Hermes + Telegram
 
@@ -321,9 +321,9 @@ Oficjalna strona: [career-ops.org](https://career-ops.org) · Dokumentacja: [car
 
 ## Lokalizacja
 
-Interfejs ma **19 lokalizacji** — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Od **v1.60.0 (I18N-SPLIT)** tłumaczenia leżą **po jednym pliku na język** w [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, płaska tabela `klucz → string` — plus wspólny `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) składa je w `window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) rozwiązuje `t('klucz', 'fallback')`. Bez kroku build, bez fetch — tłumacz edytuje jeden plik języka.
+Interfejs ma **18 lokalizacji** — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Od **v1.60.0 (I18N-SPLIT)** tłumaczenia leżą **po jednym pliku na język** w [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, płaska tabela `klucz → string` — plus wspólny `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) składa je w `window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) rozwiązuje `t('klucz', 'fallback')`. Bez kroku build, bez fetch — tłumacz edytuje jeden plik języka.
 
-**Dodać lub zmienić napis:** dodaj ten sam klucz do wszystkich 19 plików lokalizacji (paritet jest pod bramką), użyj przez `data-i18n="scan.newButton"` albo `t('scan.newButton')` w JS i uruchom `npm test`. Żeby dodać zupełnie nowy język, zarejestruj go w `i18n.js` (`LANGS` + `detect()`), assemblerze, `index.html` i narzędziach liczących lokalizacje.
+**Dodać lub zmienić napis:** dodaj ten sam klucz do wszystkich 18 plików lokalizacji (paritet jest pod bramką), użyj przez `data-i18n="scan.newButton"` albo `t('scan.newButton')` w JS i uruchom `npm test`. Żeby dodać zupełnie nowy język, zarejestruj go w `i18n.js` (`LANGS` + `detect()`), assemblerze, `index.html` i narzędziach liczących lokalizacje.
 
 📖 **Pełny przewodnik:** [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md) — układ wg lokalizacji, mechanizm `@alias`, dodawanie nowej lokalizacji krok po kroku i wszystkie bramki i18n CI.
 

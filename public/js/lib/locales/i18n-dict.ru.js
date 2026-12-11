@@ -549,7 +549,6 @@ window.__I18N_DICT_RU = {
   'scan.chip.dynamic': "Ключевые слова",
   'scan.dryRun': "Dry run (без записи)",
   'scan.companyLbl': "Компания (опционально)",
-  'scan.boosted': "буст",
   'batch-prompt.deprecated': "Этот роут устарел. Канонический Batch evaluate теперь на #/batch (TSV редактор + параллельный раннер). Этот legacy prompt-builder будет удалён в v1.17.0.",
   'batch-prompt.goCanonical': "Открыть #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1840,6 +1839,9 @@ window.__I18N_DICT_RU = {
   "track.inlineStatusAria": "Изменить статус заявки",
   "track.statusUpdated": "Статус обновлён: {state}",
   "track.statusUpdateFailed": "Не удалось обновить статус",
+  "track.interestingOnly": "★ Только интересные",
+  "track.interestingMark": "Отметить как интересную",
+  "track.interestingFailed": "Не удалось обновить отметку «интересная»",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Подтверждено фактами: {list}",

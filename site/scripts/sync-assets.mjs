@@ -175,7 +175,7 @@ function rewriteRootLinks(md) {
 
 const clIndex = {}; // lang -> { pages, months: [{ ym, page, lastPage, count }] }
 const clFiles = readdirSync(ROOT).filter((f) => /^CHANGELOG(\.[A-Za-z-]+)?\.md$/.test(f));
-if (clFiles.length < 18) fail(`expected >=18 CHANGELOG files, found ${clFiles.length}`);
+if (clFiles.length < 17) fail(`expected >=17 CHANGELOG files, found ${clFiles.length}`);
 
 const { countReleases, splitChangelog, auditCoverage, englishRuns } = await import(
   pathToFileURL(join(ROOT, 'scripts', 'changelog-parity.mjs')).href
@@ -411,6 +411,8 @@ if (!OFFLINE) {
     if (Array.isArray(data)) {
       contributors = data
         .filter((c) => c && c.type !== 'Bot' && !/\[bot\]$/i.test(c.login || ''))
+        // AI-assistant commit identities are not people — keep them off the landing.
+        .filter((c) => !['claude'].includes(String(c.login || '').toLowerCase()))
         .map((c) => ({
           login: c.login,
           avatar_url: c.avatar_url,
@@ -430,7 +432,7 @@ const facts = {
   adaptersRu,
   tests,
   providers,
-  locales: 19,
+  locales: 18,
   stars,
   contributors,
   repoUrl: REPO_URL,

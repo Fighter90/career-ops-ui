@@ -549,7 +549,6 @@ window.__I18N_DICT_ZH_TW = {
   'scan.chip.dynamic': "關鍵字",
   'scan.dryRun': "乾運行 (不寫入)",
   'scan.companyLbl': "公司 (可選)",
-  'scan.boosted': "提升",
   'batch-prompt.deprecated': "此路由已棄用。規範的 Batch evaluate 頁面現在位於 #/batch (TSV 編輯器 + 並行執行器)。此舊版 prompt-builder 將在 v1.17.0 中移除。",
   'batch-prompt.goCanonical': "開啟 #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1841,6 +1840,9 @@ window.__I18N_DICT_ZH_TW = {
   "track.inlineStatusAria": "變更申請狀態",
   "track.statusUpdated": "狀態已更新為 {state}",
   "track.statusUpdateFailed": "無法更新狀態",
+  "track.interestingOnly": "★ 僅感興趣",
+  "track.interestingMark": "標記為感興趣",
+  "track.interestingFailed": "無法更新感興趣標記",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "證據已確認：{list}",

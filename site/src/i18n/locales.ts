@@ -37,7 +37,6 @@ export const LOCALES: readonly Locale[] = [
   { code: 'zh-CN', slug: 'zh-cn', endonym: '简体中文', flag: '🇨🇳', dir: 'ltr', file: 'zh-CN', ogLocale: 'zh_CN' },
   { code: 'zh-TW', slug: 'zh-tw', endonym: '繁體中文', flag: '🇹🇼', dir: 'ltr', file: 'zh-TW', ogLocale: 'zh_TW' },
   { code: 'pl', slug: 'pl', endonym: 'Polski', flag: '🇵🇱', dir: 'ltr', file: 'pl', ogLocale: 'pl_PL' },
-  { code: 'uk', slug: 'uk', endonym: 'Українська', flag: '🇺🇦', dir: 'ltr', file: 'uk', ogLocale: 'uk_UA' },
   { code: 'da', slug: 'da', endonym: 'Dansk', flag: '🇩🇰', dir: 'ltr', file: 'da', ogLocale: 'da_DK' },
   { code: 'ar', slug: 'ar', endonym: 'العربية', flag: '🇸🇦', dir: 'rtl', file: 'ar', ogLocale: 'ar_AR' },
   { code: 'de', slug: 'de', endonym: 'Deutsch', flag: '🇩🇪', dir: 'ltr', file: 'de', ogLocale: 'de_DE' },
