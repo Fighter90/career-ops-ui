@@ -109,27 +109,101 @@ no review verdict at all. The rules since (`reviewVerdict` in `orchestrator.mjs`
 
 1. **Pick** — the clerk finds the first Todo issue labeled `swarm` → `SWARM_PICK::id::CAR-xxx::title`.
 2. **Claim** — the clerk sets In Progress + a "🎯 Swarm claimed" comment.
-3. **Develop** — `git checkout -B swarm/car-xxx origin/main`; the executor codes red-first.
+3. **Develop** — `git checkout --no-track -B swarm/car-xxx origin/main`; the executor codes red-first.
 4. **Tester** — `npm run test:ci`; green → continue, red → the output tail goes back to the executor.
 5. **Review** — the reviewer judges the diff. `ACCEPT` → continue; `RETURN` → notes → the executor (max 3 rounds, then blocked). A reviewer killed by its clock is not a verdict: one retry with a doubled timeout, then `SWARM ERROR: review timeout` and the issue returns to Todo — see [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval).
 6. **Document** — the documenter writes the changelog bullets + `STORY:`.
-7. **Release** — PR → CI → squash → `npm version patch` → changelog ×18 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
+7. **Release** — under the [release lock](#the-pipeline-n-tasks-prepared-at-once-one-release-at-a-time), one tail at a time: the fresh main is taken in first when it moved on, then PR → CI → squash → `npm version patch` → changelog ×18 → QA prompt → tag `vX.Y.Z` → Release → publish → Pages → `deploy.yml` → grep `ok=true version=…`.
 8. **Prod test** — the [prod settle wait](#prod-settle-wait-and-the-qa-retry), then `remote-qa.yml -f perf=true` → all job verdicts; a run that is red by the 502 / `Failed-to-fetch` race is retried once.
 9. **Done** — the clerk: Linear Done + an evidence comment (PR, version, runs, story). Branch deleted, then the [worktree hygiene](#worktree-hygiene-after-done) step removes what the pre-development left behind.
+
+## The pipeline: N tasks prepared at once, one release at a time
+
+The train used to run one task at a time — about an hour each, half of it the gates, the review
+and the release tail — while the develop fleet cut its branches in parallel. With ~50 tasks in
+the queue that is two days. Since CAR-374 (`runBatch`, `pipelineWidth`, `withReleaseLock` and
+`syncWithMain` in `orchestrator.mjs`, pinned in `tests/swarm-pipeline.test.mjs`) a run works in
+batches:
+
+- **Prepared together.** A batch of up to `SWARM_PIPELINE_WIDTH` tasks (default **2**) is picked
+  and claimed whole, then the phases before the release — executor → gates → review →
+  documenter — run for all of it at once. The lanes of one batch never share a checkout: a
+  task prepared **beside another** gets a tree of its own, `train/parent/web-ui-<task>` (the
+  identifier in lower case), created as a linked worktree at `origin/main` and reused while
+  the task lives — an interrupted cycle's tree still holds its journal. Its `node_modules` is
+  the train checkout's install, by symlink. A task prepared **alone** runs in the train's own
+  checkout, as every task did. The lanes of a batch start together, so the branch checkout
+  names no upstream (`--no-track`): a tracking start point writes the repository's shared
+  `.git/config`, and one of two lanes checking out at the same instant lost the lock.
+- **Released one at a time.** The release tail is strictly sequential — two tails at once bump
+  the same version and tag the same commit — and it is cut in the lane's own tree: every file
+  it writes (the changelogs, the baselines, the QA prompt) is the tree's, never the train
+  checkout's. Each tail takes `.task-board/release.lock` before
+  its first side effect: a directory made with one atomic `mkdir`, carrying its holder's `pid`
+  in a file of that name. A live holder is waited for; a **stale** lock — its PID is dead, or
+  it carries none and is older than a minute — is taken over, claimed by an atomic rename
+  before it is removed so two waiters cannot both take it. The lock is released when the tail
+  ends, and only when the PID in it is still its holder's; Linear Done follows the lock.
+- **The fresh main, before the release.** A second lane releases on top of the first one's
+  release. Inside the lock, before anything is pushed, `git fetch` and
+  `git rev-list --count HEAD..origin/main` tell whether main moved on since the branch was
+  cut; when it did, the branch takes the fresh main in (`git merge --no-edit origin/main`) and
+  the **gates run again** on the merged tree — the review and the green gates were for the
+  branch as it was. A merge that does not go in cleanly is aborted and is an error, and so is
+  a red gate: nothing is pushed, opened or tagged.
+- **The width follows the disk.** Every executor is its own `opencode` process in its own tree,
+  so a lane is opened only for each `SWARM_MIN_FREE_KB` of free space (default **1 GiB** — a
+  tree is a few hundred MB; on 2026-12-04 nine worktrees filled the disk and five agents died
+  on `ENOSPC`), never more than `SWARM_PIPELINE_WIDTH`. Short of space the pipeline narrows to
+  **one** lane, and a disk that cannot be measured counts as short — the train still runs. The
+  space is measured before **every batch**, as the disk is then: a tree an earlier batch kept
+  is already taken off.
+
+`--max` stays "tasks this run" (default 1): the pipeline engages from `--max 2`, and a run
+pinned with `SWARM_PIN_ISSUE` is one lane wide. What a lane costs when it fails is unchanged —
+three develop rounds, then blocked; `--no-release` parks the task after ACCEPT + document —
+and the run ends with that batch, as a parked task always ended it; a HEAD sentinel before
+every phase that trusts the tree; and every step of a lane is **reported** on its own issue —
+making its checkout ready included, so a tree that cannot be opened, retired or created never
+leaves a claimed task with nothing but its "claimed" comment: the report is a clerk's worker,
+started from the train's own checkout, never in a lane's tree — a tree git failed to create
+leaves no directory to start a process in. The lane beside it still ships. The failures are not
+lost: after the batch's tails the first one ends the run. A finished task's tree is removed
+after Linear Done, or Canceled; a failed or parked task keeps its tree, its branch and its
+journal for the next run.
+
+A kept tree holds the task's branch, and git checks a branch out in one worktree at a time:
+the next run would be refused that branch in the train's checkout. So a cycle that prepares
+the task **alone** has the tree **retired** first (`retireTaskTree`) — its journal goes into the
+checkout, then the tree goes; the branch and its commits are the repository's and stay. The
+tree is removed with `--force` and no cleanliness check: whatever an interrupted round left
+**uncommitted** in it is discarded with it — prepared beside another, the same tree is reused
+as it is and the leftovers stay. Before the pipeline those leftovers sat in the train's
+checkout and stopped the run instead. A
+tree prepared for the task next time takes the checkout's journal along (`carryJournal`): only
+the task's own journal moves, only the newer of two, and whole. In other words, the **journal
+follows the task** — see [Progress journal](#progress-journal). A directory at the task's path
+that **is not a worktree of this repository** — a plain one, or one of another repository — is
+refused by name and never reused or removed: `openTaskTree` reads the worktree list before it
+reuses a path. And a checkout git refuses stops the round before an executor starts: nothing
+is prepared on a HEAD that is not the task's branch.
 
 ## Feeding tasks to the swarm
 
 1. Create a Linear issue in the **Carrer-ops-ui** team: a one-line actionable title, the
    description carries the acceptance criteria. Keep it SMALL — one cycle ships one task.
 2. Set state **Todo** and add the label **`swarm`** — that label is the ONLY claim trigger.
-3. Run the orchestrator (`--max 1` per task, or `--max 3` for a queue). A daemon variant is
-   any scheduler that reruns the command (cron / launchd); the lock file makes reruns safe.
+3. Run the orchestrator (`--max 1` per task, or `--max 3` for a queue — from `--max 2` the
+   [pipeline](#the-pipeline-n-tasks-prepared-at-once-one-release-at-a-time) prepares tasks
+   side by side, as wide as the free disk space allows). A daemon variant is any scheduler
+   that reruns the command (cron / launchd); the lock file makes reruns safe.
 
 ## Safety valves
 
 - Only Todo issues labeled `swarm` are claimed — the owner opts each task in.
 - `--max N` (default 1) · `--dry-run` (pick + plan only) · `--no-release` (stop after ACCEPT) · `--rounds N`.
-- A clean tree is required; the `.task-board/lock` file blocks a second instance.
+- A clean tree is required; the `.task-board/lock` file blocks a second instance, and the
+  `.task-board/release.lock` directory keeps the release tails one at a time.
 - Any failure → the clerk comments `⚠️ Swarm failed at <step>` on the issue; the issue stays
   In Progress; the branch is kept for a human. The board is the source of truth: the
   orchestrator is restartable and resumes from the board.
@@ -151,6 +225,12 @@ keep that from happening again:
 - **The operator's driver runs each cycle from a dedicated git worktree** — never the
   human's checkout — and resets it to `origin/main` before every cycle. Whatever an
   interactive session does to another checkout cannot move the cycle's HEAD.
+- **A run wider than one lane is not for that driver's sentinel.** From `--max 2` without a pin
+  the train's checkout stays detached at `origin/main` for the whole batch: the tasks' branches
+  are in their [lane trees](#the-pipeline-n-tasks-prepared-at-once-one-release-at-a-time), and
+  the checkout and push lines are tagged per task. A sentinel that reads the train's checkout
+  sees no task branch there — such a driver keeps its cycles one lane wide (a pin, or
+  `--max 1`).
 - **A HEAD sentinel guards the tree.** The driver runs one between the cycle's checkout line
   and its push line. The orchestrator runs its own (`assertOnBranch`:
   `git symbolic-ref --short HEAD` must equal the task branch) before every phase that trusts
@@ -234,14 +314,19 @@ to the RETURN notes (`roundContext` in `orchestrator.mjs`) — and only when it 
 the worktree outlives a cycle, so the file present may be the previous task's
 (`progressJournal`). `.swarm/` is gitignored: the journal never reaches a diff or `main`.
 
+Since [the pipeline](#the-pipeline-n-tasks-prepared-at-once-one-release-at-a-time) a task
+works in more than one checkout — alone in the train's, beside another in a tree of its own —
+so the journal moves with it (`carryJournal`): out of a tree before a lone cycle, into a fresh
+tree before a prepared one. Only the task's own journal moves, and only the newer of two.
+
 ## Deliberate v1 simplifications
 
 - Changelog ×18 locales are **label-stubbed EN entries** (CI parity passes; translation
   remains a separate human step).
-- No worktree isolation inside the orchestrator — cycles are sequential, and parallelism is
-  a follow-up. The isolation from the human's checkout is the driver's dedicated worktree
-  (see *Isolated worktree and the HEAD sentinel* above). The orchestrator creates no
-  worktree, and removes only the task's own after Done (see *Worktree hygiene after Done*).
+- The orchestrator creates a worktree only for a task prepared beside another (see
+  *The pipeline* above); a task prepared alone runs in the checkout the driver dedicated to
+  the cycle (see *Isolated worktree and the HEAD sentinel* above). After Done or Canceled it
+  removes the task's trees (see *Worktree hygiene after Done*).
 
 ## What the release step does (v1.5+)
 

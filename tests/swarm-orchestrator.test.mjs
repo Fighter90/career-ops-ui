@@ -105,8 +105,8 @@ test('acquireLock: still refuses a lock held by a live process', () => {
 test('developCheckout: an empty stale branch is reset onto origin/main', () => {
   assert.equal(
     developCheckout('swarm/car-266', 0),
-    'git checkout -q -B swarm/car-266 origin/main',
-    'zero salvaged commits → -B refresh (the stale-base fix)',
+    'git checkout -q --no-track -B swarm/car-266 origin/main',
+    'zero salvaged commits → -B refresh (the stale-base fix), with no upstream: a tracking start point writes the shared .git/config, and two lanes check out at once (CAR-374)',
   );
 });
 
@@ -1062,7 +1062,7 @@ test('roundContext: without a journal there is no journal block — on any round
 test('orchestrator source: the develop loop reads the journal of the task and builds the executor’s round context through roundContext()', () => {
   const src = readFileSync(ORCHESTRATOR, 'utf8');
   const checkout = src.indexOf('await sh(developCheckout(branch, salvage))');
-  const read = src.indexOf('progressJournal(ROOT, issue.identifier)');
+  const read = src.indexOf('progressJournal(tree, issue.identifier)');
   const build = src.indexOf('REVIEW_NOTES: roundContext(');
   assert.ok(read !== -1, 'the journal is read from the task branch’s checkout');
   assert.ok(checkout < read, '…after the checkout that put the branch in the working tree');
