@@ -4,6 +4,163 @@
 > ⏳ **참고** — 이 파일은 이제 전체 릴리스 이력을 담고 있습니다. v1.12.0 이전의 6개 항목은 영어 원문 그대로 수록되어 있습니다(번역 대기).
 > _[1.271.3]부터의 항목은 번역 대기 중입니다 — 영어 원문은 아래에 있습니다._
 
+## [1.271.36] — 2026-12-07
+
+### 수정
+- **트래커 — ★ 관심 목록** (@goldbillka 님 감사합니다, #689): `#/tracker`의 각 행에 있는 별 토글로 공고를 관심 항목으로 표시하고, «★ 관심 항목만» 필터로 모든 페이지에서 별표 행만 볼 수 있습니다(퍼널 모드 포함). 표시는 `GET/POST /api/tracker/interesting`을 통해 `data/tracker-interesting.json`에 저장됩니다(요청 제한, 파일 잠금 + 원자적 쓰기). `applications.md`는 다시 쓰지 않습니다.
+- **사이트**: cvstart.org 기여자 블록에 더 이상 AI 어시스턴트 커밋 계정이 표시되지 않습니다.
+
+### 참고
+- 의도적으로 변경하지 않음: 표시는 트래커 행 번호(#) 기준이므로 행 번호를 직접 바꾸면 별이 다른 행으로 옮겨질 수 있습니다. 별 버튼은 표 모드에만 있습니다.
+
+
+## [1.271.35] — 2026-12-07
+
+### 수정
+- **제거**: 우크라이나어(uk)를 프로젝트 전체에서 제거했습니다 — 앱(언어 선택기, 사전, 도움말 가이드, LLM 응답 언어), cvstart.org 랜딩(/uk/ 페이지, hreflang, 사이트맵 항목 없음), README.uk.md와 CHANGELOG.uk.md 및 모든 README·CHANGELOG의 번역 링크, 그리고 위키. 이제 프로젝트는 18개 언어를 제공합니다.
+
+### 참고
+- 우크라이나어로 설정된 브라우저나 저장된 `uk` 선택은 이제 영어로 열립니다. 우크라이나어 블록 번호(А–Ж, «Оцінка»)를 쓴 기존 보고서는 계속 올바르게 읽힙니다.
+- 의도적으로 변경하지 않음: 과거 CHANGELOG 항목과 영국(`UK`) 국가/위치 처리.
+
+
+## [1.271.34] — 2026-12-06
+
+### 수정
+- **Fix**: `GET /api/scan-results` no longer re-parses and re-annotates the whole `data/last-scan.json` on every call — the served snapshot is memoized on the mtime+size of `last-scan.json` and `profile.yml`. Concurrent scan/map mounts during Remote QA had pushed the production viewer past its V8 heap limit (systemd restart, 502 meanwhile).
+- **Fix**: the swarm cycle log copies every character of a prod-probe verdict (status, error text, answered version) from a constant alphabet, never from the network answer — CodeQL `js/http-to-file-access` #829/#830 closed.
+- **Site & README**: a video overview section (RU page → Russian video, every other locale → English) opens in the existing popup; the READMEs link the new overview video instead of the retired preview.
+
+### 참고
+- Deliberately NOT changed: the scan payload shape, paging and the 4000-row cap; other heavy endpoints (pipeline, reports, tracker) are untouched in this patch.
+
+
+## [1.271.33] — 2026-12-05
+
+### 수정
+- **Fix**: a reviewer timeout in the swarm is no longer treated as approval — an unreviewed change can no longer proceed to release without a verdict (as CAR-366 did).
+
+### 참고
+- Deliberately NOT changed: the reviewer's own criteria and prompts, and the manual (non-swarm) ship train — only how the orchestrator handles a timed-out review.
+
+
+## [1.271.32] — 2026-12-05
+
+### 수정
+- **Fix**: the swarm orchestrator no longer launches remote QA while production is still settling after a deploy, which produced 502s on every route; it now waits for the server to stabilise first.
+
+### 참고
+- Deliberately NOT changed: the deploy workflow and the remote QA checks themselves; only the moment the orchestrator starts remote QA moved.
+
+
+## [1.271.31] — 2026-12-05
+
+### 수정
+- **Added** trajectory graders to the workflow evals: `changed_paths` catches out-of-scope files and forbidden edits (user data, guard modules, workflows); `command_seen` requires each narrow test to run as `node --test <file>`, so a green gate cannot hide an undisciplined run.
+
+### 참고
+- Deliberately NOT changed: product code and the swarm orchestrator — the graders live in the eval harness only, and a live session is graded through `--trajectory <record.json>` on `node evals/workflow/run.mjs`.
+
+
+## [1.271.30] — 2026-12-05
+
+### 수정
+- **Fix** — the swarm orchestrator now cleans up worktrees and branches once a release is done, so finished work no longer piles up as endless stale worktrees and leftover branches in the repository.
+
+### 참고
+- Deliberately NOT changed: nothing is removed before a release is finished — in-flight task worktrees and branches are left alone, and pre-release behaviour stays as it was.
+
+
+## [1.271.29] — 2026-12-05
+
+### 수정
+- **Changed**: the swarm reviewer role now asks for counterexamples, provable findings and a check for tests bent to pass, so review findings can be verified; the orchestrator, README and tests were updated to match.
+
+### 참고
+- Deliberately NOT changed: the other swarm role prompts; this change touches only the reviewer role, the orchestrator, its README and tests.
+
+
+## [1.271.28] — 2026-12-05
+
+### 수정
+- **Added**: a round progress journal at `.swarm/progress.md`, written by the swarm orchestrator between executor rounds, so the run leaves a readable record of its progress instead of console output alone.
+
+### 참고
+- Deliberately NOT changed: how executor rounds themselves are dispatched (worktrees, branches, gates) and the Linear status flow; the journal only records progress and is not a new gate.
+
+
+## [1.271.27] — 2026-12-05
+
+### 수정
+- **Fix**: the swarm cycle now runs in an isolated worktree, and a guard between phases checks that HEAD is still the task branch, so no phase can quietly run against the wrong branch.
+
+### 참고
+- Deliberately NOT changed: the other role prompts (only the executor's is updated) and the application code itself — this is swarm tooling only, with no new dependency.
+
+
+## [1.271.26] — 2026-12-05
+
+### 수정
+- **Fix**: Greenhouse postings now give `content_filter` the full job text, office data is covered as well, and a `descriptions-omitted` marker plus clearer scan-summary wording shows when descriptions were left out.
+
+### 참고
+- Deliberately NOT changed: the `content_filter` matching rules themselves; only the job text Greenhouse hands to the filter.
+
+
+## [1.271.25] — 2026-12-04
+
+### 수정
+- **Fix** — Rippling postings spanning multiple offices now fold into one row (all locations kept) and carry the country in their location, so multi-site roles no longer fragment into separate scan rows.
+
+### 참고
+- Deliberately NOT changed: other scan sources — this folds only the Rippling board's multi-location rows; scanner-wide location handling stays untouched.
+
+
+## [1.271.24] — 2026-12-04
+
+### 수정
+- **Added** full-feed walking for the Teamtailor source: boards with more than 100 vacancies are now scanned completely, with locations, Remote markers and labels parsed into each job row.
+
+### 참고
+- Deliberately NOT changed: the `tracked_companies` entry format in portals.yml — existing Teamtailor entries keep working without any user edits.
+
+
+## [1.271.23] — 2026-12-04
+
+### 수정
+- **Added**: per-entry `title_filter` for tracked companies, a server-side workplace filter in the scan pipeline, and Washington DC location matching — filtering is no longer one-size-fits-all across all sources.
+
+### 참고
+- Deliberately NOT changed: the global filter semantics — entries in `portals.yml` without their own `title_filter` keep the existing global behavior, with no defaults added.
+
+
+## [1.271.22] — 2026-12-04
+
+### 수정
+- **Fix** — Repost detection now enforces a minimum span between listings and skips aggregator sources, closing pre-range drift that flagged unchanged jobs as reposts in scan history.
+
+### 참고
+- Deliberately NOT changed: aggregator boards themselves — they remain scan sources; only repost clustering skips them, and the duplicate-URL dedup key logic is untouched.
+
+
+## [1.271.21] — 2026-12-03
+
+### 수정
+- **Fix** Hardened the scanner transport: board-cache keys now include request headers, the private-address guard recognizes IPv6 transition forms, and Cloudflare-challenge pages fail loudly instead of parsing as empty boards.
+
+### 참고
+- Deliberately NOT changed: per-source fetch logic and cache eviction behavior — only cache keying, private-range validation and challenge detection were touched.
+
+
+## [1.271.20] — 2026-11-29
+
+### 수정
+- **Fix** — HTML stripping in `routes/auto-pipeline` and `routes/pipeline` could go quadratic on large input; new linear helpers in `html-to-text.mjs` replace it, and `cv-voice`/`jd-parse` now share them, so long job posts no longer stall the request.
+
+### 참고
+- Deliberately NOT changed: the strip semantics themselves — output text, sanitizer rules and route contracts stay byte-compatible, so no i18n string or caller had to move; only the internal algorithm changed.
+
+
 ## [1.271.19] — 2026-11-29
 
 ### 수정
@@ -173,7 +330,7 @@
 
 **career-ops-ui** 의 모든 주요 변경 사항을 기록합니다. 형식은 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 를 따르며, 버전은 [Semantic Versioning](https://semver.org/) 을 준수합니다.
 
-번역: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇺🇦 Українська](CHANGELOG.uk.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
+번역: [🇬🇧 English](CHANGELOG.md) · [🇪🇸 Español](CHANGELOG.es.md) · [🇧🇷 Português](CHANGELOG.pt-BR.md) · [🇯🇵 日本語](CHANGELOG.ja.md) · [🇷🇺 Русский](CHANGELOG.ru.md) · [🇨🇳 简体中文](CHANGELOG.zh-CN.md) · [🇹🇼 繁體中文](CHANGELOG.zh-TW.md) · [🇫🇷 Français](CHANGELOG.fr.md) · [🇵🇱 Polski](CHANGELOG.pl.md) · [🇩🇰 Dansk](CHANGELOG.da.md) · [🇸🇦 العربية](CHANGELOG.ar.md) · [🇩🇪 Deutsch](CHANGELOG.de.md) · [🇮🇹 Italiano](CHANGELOG.it.md) · [🇹🇷 Türkçe](CHANGELOG.tr.md) · [🇮🇳 हिन्दी](CHANGELOG.hi.md) · [🇻🇳 Tiếng Việt](CHANGELOG.vi.md)
 
 
 

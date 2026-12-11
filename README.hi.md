@@ -3,25 +3,25 @@
 > [career-ops](https://github.com/Fighter90/career-ops) AI जॉब-सर्च पाइपलाइन के लिए एक साफ़-सुथरा, docs-स्टाइल वेब इंटरफ़ेस।
 > Claude Code, टर्मिनल और मार्कडाउन फ़ाइलों के बीच उछलने के बजाय — एक ही ब्राउज़र टैब से हर ऑफ़र को खोजें, आँकें, गहराई से जाँचें, आवेदन करें और ट्रैक करें।
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | **🇮🇳 हिन्दी** | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | **🇮🇳 हिन्दी** | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
 _ग़ैर-आधिकारिक UI — career-ops / santifer से न तो संबद्ध है और न ही उसका समर्थन प्राप्त है।_
 
 🌐 **वेबसाइट: [cvstart.org](https://cvstart.org)** — बहुभाषी लैंडिंग + यूज़र गाइड (स्रोत [`site/`](site/) में)।
 
-[![tests](https://img.shields.io/badge/tests-8644%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-9058%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.19-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.19)
+[![release](https://img.shields.io/badge/release-v1.271.36-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.36)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 नवीनतम रिलीज़ — v1.271.19 — v1.271.16** — **6 एजेंटों के झुंड द्वारा भेजी गई parent-sync लहर**: नया स्कैन स्रोत **rexx-systems** (rexx CNAME पर नियोक्ता के ब्रांडेड होस्ट पर करियर साइटें — स्पष्ट `provider: rexx` पिन, रजिस्ट्री **141 = 136 EN + 5 RU · 136 एडेप्टर**); **Lever वेतन** `salaryRange` से Ashby आधार पर वार्षिकीकरण के साथ पढ़ा जाता है (प्रति घंटा ×2080, साप्ताहिक ×52, मासिक ×12); **workable** और **bamboohr** पोस्टिंग ATS-नेटिव listingIdentity रखते हैं (shortcode/टेनेंट + id, ओपेक-id नियम, URL डीडुप फ़ॉलबैक); **avature** `javascript:`/`data:`/`mailto:` लिंक हटाता है और जिस पृष्ठ के सभी लिंक हटा दिए गए थे उस पर अब चालना समाप्त नहीं करता; **gupy** प्लेसहोल्डर लोगो और `confidencia` टेनेंट सबडोमेन से गोपनीय करियर पृष्ठों को भी हटाता है। टेस्ट 8644।
+> **🆕 नवीनतम रिलीज़ — v1.271.36 — v1.271.16** — **6 एजेंटों के झुंड द्वारा भेजी गई parent-sync लहर**: नया स्कैन स्रोत **rexx-systems** (rexx CNAME पर नियोक्ता के ब्रांडेड होस्ट पर करियर साइटें — स्पष्ट `provider: rexx` पिन, रजिस्ट्री **141 = 136 EN + 5 RU · 136 एडेप्टर**); **Lever वेतन** `salaryRange` से Ashby आधार पर वार्षिकीकरण के साथ पढ़ा जाता है (प्रति घंटा ×2080, साप्ताहिक ×52, मासिक ×12); **workable** और **bamboohr** पोस्टिंग ATS-नेटिव listingIdentity रखते हैं (shortcode/टेनेंट + id, ओपेक-id नियम, URL डीडुप फ़ॉलबैक); **avature** `javascript:`/`data:`/`mailto:` लिंक हटाता है और जिस पृष्ठ के सभी लिंक हटा दिए गए थे उस पर अब चालना समाप्त नहीं करता; **gupy** प्लेसहोल्डर लोगो और `confidencia` टेनेंट सबडोमेन से गोपनीय करियर पृष्ठों को भी हटाता है। टेस्ट 9058।
 >
-> **पिछला — v1.271.18 — v1.271.15** — **CAR-269 बंद: कवरेज ऋण चुकाया गया**। पहले मुफ़्त किया गया हर फ़ाइल अब वास्तव में दहलीज़ के ऊपर मापा जाता है — jd-parse 78.77→98.62 % शाखाएँ, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — और मुफ़्त सूची में कोई उत्पाद स्रोत नहीं (+39 टेस्ट; मृत रक्षात्मक शाखाओं पर तीन `node:coverage ignore` चिह्न)। झुंड का सैल्वेज पथ अब काम को Done कहने से पहले PR-squash चिह्न मांगता है (CAR-269 दो बार केवल पहचानकर्ता का उल्लेख करने वाले इंफ्रा कमिट्स द्वारा Done के रूप में गलती से बंद किया गया था)।
+> **पिछला — v1.271.35 — v1.271.15** — **CAR-269 बंद: कवरेज ऋण चुकाया गया**। पहले मुफ़्त किया गया हर फ़ाइल अब वास्तव में दहलीज़ के ऊपर मापा जाता है — jd-parse 78.77→98.62 % शाखाएँ, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — और मुफ़्त सूची में कोई उत्पाद स्रोत नहीं (+39 टेस्ट; मृत रक्षात्मक शाखाओं पर तीन `node:coverage ignore` चिह्न)। झुंड का सैल्वेज पथ अब काम को Done कहने से पहले PR-squash चिह्न मांगता है (CAR-269 दो बार केवल पहचानकर्ता का उल्लेख करने वाले इंफ्रा कमिट्स द्वारा Done के रूप में गलती से बंद किया गया था)।
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -29,9 +29,9 @@ _ग़ैर-आधिकारिक UI — career-ops / santifer से न �
 > 📜 पूरा रिलीज़ इतिहास: **[CHANGELOG.hi.md](CHANGELOG.hi.md)**.
 
 <!-- DO NOT REVERT: this is the EN README; localized clones MUST switch to their own ./images/dashboard-<locale>.png (es / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW). Generated by scripts/capture-dashboard-screenshots.mjs. -->
-[![career-ops-ui — Command Center](./images/dashboard-hi.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui — Command Center](./images/dashboard-hi.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ पूर्वावलोकन देखें](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ पूर्वावलोकन देखें](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ नया: हर पोस्टिंग मानचित्र पर
 
@@ -297,7 +297,7 @@ http://127.0.0.1:4317 खोलें। Pipeline काउंटर को अ�
 | **Profile**      | `config/profile.yml` + archetypes का रीड-ओनली दृश्य — UI-फ़्रेंडली सारांश।                                         |
 | **App settings** | पैरेंट `.env` keys के लिए इन-UI एडिटर: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, मॉडल ओवरराइड, पोर्ट / होस्ट। सीक्रेट्स पढ़ने पर मास्क्ड। |
 | **Health**       | OK / OPTIONAL / FAIL बैज में सभी सेटअप जाँचें + `doctor.mjs` और `verify-pipeline.mjs` चलाने के लिए बटन।           |
-| **Help**         | इन-ऐप मार्कडाउन यूज़र गाइड (`/#/help`), सभी 19 समर्थित भाषाओं के लिए लोकलाइज़्ड (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / uk / da / ar / de / it / tr / hi / ta / vi)। |
+| **Help**         | इन-ऐप मार्कडाउन यूज़र गाइड (`/#/help`), सभी 18 समर्थित भाषाओं के लिए लोकलाइज़्ड (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / da / ar / de / it / tr / hi / ta / vi)। |
 | **Activity log** | हर स्टेट-बदलने वाले अनुरोध (writes, runs, scans) का ऑडिट ट्रेल। सीक्रेट्स रीडैक्टेड। |
 | **Notifications** 🔔 *(v1.58.34 / v1.58.35)* | लाल unread बैज के साथ टॉप-बार बेल। क्लिक करने पर पिछले 50 टोस्ट (प्रति टैब, प्रति सेशन) की सूची वाला ड्रॉअर स्लाइड-इन होता है — Success / Error / Info-progress, हर एक के साथ एक लोकलाइज़्ड टाइमस्टैंप, मानवीय संदेश, और किसी भी `(METHOD /path · HTTP NNN)` पोस्टफ़िक्स के साथ जो एक `<details>` में समेट दिया गया है। Help **§18** हर श्रेणी का दस्तावेज़ीकरण करता है। ड्रॉअर **केवल** बेल क्लिक (या कीबोर्ड Enter / Space) पर खुलता है; ×, Esc, या बेल पर फिर क्लिक करने से बंद होता है। |
 | **करियर कार्य** | `#/tasks` — Growth समूह में आपके अपने करियर काम (इंटरव्यू की तैयारी, सीखना, आउटरीच) के लिए व्यक्तिगत कानबन, एप्लिकेशन ट्रैकर से अलग: **Backlog / In Progress / Done** कॉलम जिनके बीच ड्रैग करना ही स्टेटस बदलाव है (एक कैनोनिकल API मूव, रिवर्ट के साथ ऑप्टिमिस्टिक), कीबोर्ड ←/→ + Enter, मोबाइल पर कार्ड-वार स्टेटस सेलेक्ट, हर कॉलम में क्विक-ऐड, और डिटेल्स मोडल (नोट्स / प्रायोरिटी / टैग्स)। लोकल-फ़र्स्ट स्टोरेज — `data/career-tasks.json`। |
@@ -435,7 +435,7 @@ career-ops-ui/
    ├─ url-validation.test.mjs    # SSRF रिजेक्ट स्वीप (FIX-M3 + M6 + M7)
    ├─ cv-xss.test.mjs        # stripDangerousMarkdown राउंड-ट्रिप
    ├─ jd-sanitize.test.mjs   # sanitizeJobDescription
-   ├─ help.test.mjs / help-ui.test.mjs    # सभी 19 लोकेल में i18n पैरिटी
+   ├─ help.test.mjs / help-ui.test.mjs    # सभी 18 लोकेल में i18n पैरिटी
    ├─ playwright-smoke.mjs   # 22 ब्राउज़र फ़्लो (CV सेव, tracker, pipeline, evaluate, config, आदि)
    └─ e2e{,-comprehensive}.mjs   # पूर्ण Playwright वॉकथ्रू
 ```
@@ -560,7 +560,7 @@ event: error    data: { message }
 npm test                       # 7243 यूनिट/इंटीग्रेशन टेस्ट
 npm run test:e2e               # 21 स्मोक e2e (अपना सर्वर खुद बूट करता है)
 npm run test:e2e:full          # 23 व्यापक e2e
-npm run test:e2e:browser       # 176 Playwright ब्राउज़र (smoke + full-cycle + forms + locale-sweep ×19 + theme)
+npm run test:e2e:browser       # 176 Playwright ब्राउज़र (smoke + full-cycle + forms + locale-sweep ×18 + theme)
 npm run test:coverage          # `npm test` जैसा ही, साथ में V8 कवरेज
 ```
 
@@ -649,7 +649,7 @@ Claude Code के अंदर मौजूदा `/career-ops apply` Playwrigh
 
 career-ops **हमेशा चालू** रहने पर सर्वोत्तम है — जब आप सोते हैं तब स्कैन करता है, किसी भी ब्राउज़र से पहुँच योग्य। पूरे स्टैक को एक छोटे सर्वर पर रखने के लिए — पैरेंट **career-ops** पाइपलाइन, यह **career-ops-ui** व्यूअर, और AI चलाने वाला **इंजन** (Claude Code CLI के माध्यम से आपकी **Claude सदस्यता**, एक स्थानीय **Hermes** गेटवे, या प्रदाता API कुंजियाँ) — एक VPS (Node ≥ 18) तैयार करें, पैरेंट + यह रिपॉज़िटरी इंस्टॉल करें, अपना इंजन चुनें, और सुरक्षा अपरिवर्तनीयताओं (CSP, SSRF गार्ड, XSS सीमा, लॉग में कोई रहस्य नहीं) को बरकरार रखते हुए व्यूअर को **प्रमाणीकरण सहित HTTPS रिवर्स प्रॉक्सी** के पीछे प्रकट करें।
 
-📖 इन-ऐप **सहायता §31** ("पूरे स्टैक को क्लाउड में चलाएँ") सभी 19 भाषाओं में चरण-दर-चरण मार्गदर्शन देती है; ऑपरेटर चेकलिस्ट [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md) है, और [क्लाउड परिनियोजन wiki पृष्ठ](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) में संदर्भ तालिकाएँ हैं।
+📖 इन-ऐप **सहायता §31** ("पूरे स्टैक को क्लाउड में चलाएँ") सभी 18 भाषाओं में चरण-दर-चरण मार्गदर्शन देती है; ऑपरेटर चेकलिस्ट [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md) है, और [क्लाउड परिनियोजन wiki पृष्ठ](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) में संदर्भ तालिकाएँ हैं।
 
 ---
 
@@ -666,14 +666,14 @@ career-ops **हमेशा चालू** रहने पर सर्वो�
 
 ## स्थानीयकरण
 
-यह UI **19 लोकेल** शिप करता है — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`। **v1.60.0 (I18N-SPLIT)** से अनुवाद [`public/js/lib/locales/`](public/js/lib/locales/) के अंतर्गत **प्रति लोकेल एक फ़ाइल** में रहते हैं — `i18n-dict.<lang>.js`, प्रत्येक एक फ़्लैट `key → string` टेबल है — साथ ही एक साझा `i18n-dict.aliases.js`। [`i18n-dict.js`](public/js/lib/i18n-dict.js) इन्हें `window.__I18N_DICT` में असेंबल करता है; [`i18n.js`](public/js/lib/i18n.js) `t('key', 'fallback')` को रिज़ॉल्व करता है। कोई बिल्ड स्टेप नहीं, कोई रनटाइम fetch नहीं — एक अनुवादक अलगाव में एक ही भाषा फ़ाइल को संपादित करता है।
+यह UI **18 लोकेल** शिप करता है — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`। **v1.60.0 (I18N-SPLIT)** से अनुवाद [`public/js/lib/locales/`](public/js/lib/locales/) के अंतर्गत **प्रति लोकेल एक फ़ाइल** में रहते हैं — `i18n-dict.<lang>.js`, प्रत्येक एक फ़्लैट `key → string` टेबल है — साथ ही एक साझा `i18n-dict.aliases.js`। [`i18n-dict.js`](public/js/lib/i18n-dict.js) इन्हें `window.__I18N_DICT` में असेंबल करता है; [`i18n.js`](public/js/lib/i18n.js) `t('key', 'fallback')` को रिज़ॉल्व करता है। कोई बिल्ड स्टेप नहीं, कोई रनटाइम fetch नहीं — एक अनुवादक अलगाव में एक ही भाषा फ़ाइल को संपादित करता है।
 
 **एक स्ट्रिंग जोड़ें या बदलें:**
 
 ```js
 // public/js/lib/locales/i18n-dict.en.js   →   'scan.newButton': 'Run scan',
 // public/js/lib/locales/i18n-dict.es.js   →   'scan.newButton': 'Ejecutar búsqueda',
-// …वही की सभी 19 लोकेल फ़ाइलों में जोड़ें (पैरिटी गेटेड है)
+// …वही की सभी 18 लोकेल फ़ाइलों में जोड़ें (पैरिटी गेटेड है)
 ```
 
 फिर इसे मार्कअप में `data-i18n="scan.newButton"` के ज़रिए या JS में `t('scan.newButton')` के ज़रिए उपयोग करें, और `npm test` चलाएँ। बिल्कुल नई भाषा जोड़ने के लिए, इसे `i18n.js` (`LANGS` + `detect()`), असेंबलर, `index.html`, और लोकेल-सूचीबद्ध करने वाले टूलिंग में रजिस्टर करें।
@@ -834,7 +834,7 @@ Health पेज रीफ़्रेश करें — हर आवश्�
    लाइव डीप-रिसर्च `interview-prep/` में उतरती है। सब कुछ UI में दिखाई देता है।
 
 > इस गाइड के अनुवाद प्रत्येक भाषा-विशिष्ट README में उपलब्ध हैं:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 ---
 

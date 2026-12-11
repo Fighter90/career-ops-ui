@@ -39,7 +39,7 @@ const LOCALES = {
   'CHANGELOG.ko-KR.md': ['수정', '참고'], 'CHANGELOG.ja.md': ['修正', 'メモ'],
   'CHANGELOG.ru.md': ['Исправлено', 'Примечания'], 'CHANGELOG.zh-CN.md': ['修复', '备注'],
   'CHANGELOG.zh-TW.md': ['修復', '備註'], 'CHANGELOG.fr.md': ['Corrigé', 'Notes'],
-  'CHANGELOG.pl.md': ['Naprawiono', 'Uwagi'], 'CHANGELOG.uk.md': ['Виправлено', 'Примітки'],
+  'CHANGELOG.pl.md': ['Naprawiono', 'Uwagi'],
   'CHANGELOG.da.md': ['Rettet', 'Noter'], 'CHANGELOG.ar.md': ['أُصلح', 'ملاحظات'],
   'CHANGELOG.de.md': ['Behoben', 'Hinweise'], 'CHANGELOG.it.md': ['Corretto', 'Note'],
   'CHANGELOG.tr.md': ['Düzeltildi', 'Notlar'], 'CHANGELOG.hi.md': ['ठीक किया गया', 'नोट्स'],
@@ -81,9 +81,33 @@ const sh = async (cmd, opts) => {
   return r;
 };
 
+// fillTemplate — a role prompt with its `{{KEY}}` placeholders replaced by the worker's
+// variables, each value taken as it is. The replacement is a FUNCTION on purpose. A
+// string replacement reads the dollar-prefixed replacement patterns of
+// String.prototype.replace in the VALUE — and a diff touches shell scripts and regex
+// escapes routinely — then re-writes the prompt around them: the matched placeholder
+// where the value's text stood, or the prompt's own head or tail spliced into the middle
+// of a diff. A function's return value is inserted verbatim.
+export function fillTemplate(template, vars) {
+  let prompt = template;
+  for (const [k, v] of Object.entries(vars)) prompt = prompt.replaceAll(`{{${k}}}`, () => String(v ?? ''));
+  return prompt;
+}
+
+// reviewerVars — the variables of the reviewer's prompt. The template carries the ONE
+// structural <DIFF> pair (it is the template that promises "between <DIFF> tags"); the
+// value is the diff text alone, bounded at 60 KB. Wrapped here as well — the shape the
+// orchestrator used before CAR-362 — the opening tag reached the reviewer twice before
+// every diff (the CAR-294 cycle log).
+export function reviewerVars({ identifier, title, description, diff }) {
+  return {
+    IDENTIFIER: identifier, TITLE: title, DESCRIPTION: description,
+    DIFF: String(diff ?? '').slice(0, 60_000),
+  };
+}
+
 async function worker(role, vars, { timeoutMs = 25 * 60_000 } = {}) {
-  let prompt = ROLES[role];
-  for (const [k, v] of Object.entries(vars)) prompt = prompt.replaceAll(`{{${k}}}`, v ?? '');
+  const prompt = fillTemplate(ROLES[role], vars);
   log(`  [${role}] GLM worker started (timeout ${Math.round(timeoutMs / 60000)}m)`);
   const r = await run('opencode', ['run', prompt], { timeoutMs });
   const tail = r.all.slice(-4000);
@@ -98,8 +122,8 @@ const after = (text, marker, until) => {
   return text.slice(i + marker.length, j > 0 ? j : undefined).trim();
 };
 
-async function clerk(op) {
-  const r = await worker('clerk', { OP: op }, { timeoutMs: 6 * 60_000 });
+async function clerk(op, run = worker) {
+  const r = await run('clerk', { OP: op }, { timeoutMs: 6 * 60_000 });
   if (!r.tail.includes('CLERK_OK')) throw new Error(`clerk failed: ${short(r.tail)}`);
   return r.tail;
 }
@@ -159,6 +183,93 @@ const extractVerdict = (all) => {
   return { verdict: 'RETURN', notes: 'reviewer produced no verdict — treat as RETURN' };
 };
 
+// REVIEW_MS — the reviewer's clock.
+const REVIEW_MS = 12 * 60_000;
+// …and the code on the error a review timeout raises: reportCycleFailure tells it by this
+// from a defect of the task.
+const REVIEW_TIMEOUT = 'SWARM_REVIEW_TIMEOUT';
+
+// killedByClock — a worker that never finished because its clock ran out: `close` reported
+// no exit code (the process was signalled — the CAR-366 cycle log reads
+// `[reviewer] finished code=null`), or run()'s own fallback did (-999: orphaned
+// grandchildren still held the pipes).
+const killedByClock = (r) => r.code === null || r.code === -999;
+const minutes = (ms) => `${Math.round(ms / 60_000)}m`;
+const reviewTimeout = (why) => Object.assign(new Error(`review timeout — ${why}`), { code: REVIEW_TIMEOUT });
+
+// reviewVerdict — one round's review: the reviewer's verdict on the diff, or the error that
+// ends the cycle. A review nobody finished is not an approval. CAR-366 (2026-12-05): the
+// round-3 reviewer was killed by its 12-minute clock; its output was empty, so the verdict
+// was "missing", the verdict clerk was asked about an analysis that did not exist, answered
+// ACCEPT, and the release tail opened the PR. Since then:
+//   - a killed review is never read — not parsed for a verdict (a killed worker's partial
+//     text can restate the template's own VERDICT line), never handed to the verdict clerk;
+//   - it is retried ONCE, with a doubled clock, and the retry is judged like any finished
+//     review;
+//   - no verdict after the retry — killed again, or finished without one — ends the cycle
+//     with `review timeout`: nothing is pushed, opened or tagged, and the issue goes back to
+//     Todo (reportCycleFailure).
+// A review that finished is judged as before: its own verdict line, else (it analyzed but
+// skipped the template — v1.9) the verdict clerk's reading of its analysis. A review that
+// printed nothing has no analysis to approve, so the clerk is not consulted.
+// `run` is the worker runner; the tests hand in a scripted one.
+export async function reviewVerdict(vars, { timeoutMs = REVIEW_MS, run = worker } = {}) {
+  const judge = async (rev) => {
+    let v = extractVerdict(rev.all || rev.tail);
+    if (v.verdict === 'RETURN' && /no verdict/.test(v.notes) && (rev.out || '').trim()) {
+      // v1.9 meta-verdict: the reviewer analyzed but skipped the template —
+      // a tiny verdict-only worker turns the analysis into a machine verdict.
+      log('  verdict missing from the review — running the meta-verdict pass');
+      const meta = await run('clerk', {
+        OP: `You are a VERDICT CLERK, not a reviewer. Another agent reviewed a code diff and produced this analysis:\n---\n${short(rev.all, 2200)}\n---\nThe deterministic test gates are GREEN. Decide: does the analysis name merge-blocking defects (logic errors, security, scope violations, broken tests), or does it read as an approving review?\nPrint EXACTLY one line as the last line:\nVERDICT: ACCEPT  (analysis is approving / no blocking defects)\nor\nVERDICT: RETURN  (analysis names blocking defects)\nNothing else after that line.`,
+      }, { timeoutMs: 6 * 60_000 });
+      const mv = extractVerdict(meta.all || meta.tail);
+      if (mv.verdict === 'ACCEPT') { v = { verdict: 'ACCEPT', notes: '' }; log('  meta-verdict: ACCEPT'); }
+      else if (!/no verdict/.test(mv.notes)) { v = mv; log('  meta-verdict: RETURN'); }
+    }
+    return v;
+  };
+  const first = await run('reviewer', vars, { timeoutMs });
+  if (!killedByClock(first)) return judge(first);
+  log(`  reviewer killed by its clock (${minutes(timeoutMs)}) — no verdict; one retry with a doubled timeout (${minutes(2 * timeoutMs)})`);
+  const retry = await run('reviewer', vars, { timeoutMs: 2 * timeoutMs });
+  if (killedByClock(retry)) {
+    log('  the retry was killed too — the cycle stops here: nothing is pushed, opened or tagged');
+    throw reviewTimeout(`the reviewer gave no verdict in two runs (${minutes(timeoutMs)}, then ${minutes(2 * timeoutMs)})`);
+  }
+  const v = await judge(retry);
+  if (v.verdict !== 'ACCEPT' && /no verdict/.test(v.notes)) {
+    log('  the retry finished without a verdict — the cycle stops here: nothing is pushed, opened or tagged');
+    throw reviewTimeout('the retry finished but gave no verdict');
+  }
+  return v;
+}
+
+// requeueIssue — the one failure that sends an issue BACK to Todo instead of leaving it In
+// Progress for a human: a review timeout is the infrastructure's failure, not the task's.
+// The label stays, so the next run picks the issue up again and the round salvage restores
+// its branch. `run` is the worker runner; the tests hand in a scripted one.
+export const requeueIssue = (i, why, run) => clerk(
+  `Operation: for issue ${i.identifier} set state "Todo" and add comment: "↩️ Swarm: ${why} — returned to Todo; the branch is kept, the next run continues it."\nResult line: SWARM_TODO::<identifier>`,
+  run,
+);
+
+// reportCycleFailure — how a failed cycle is reported on its issue. A review timeout returns
+// it to Todo; should the clerk be unreachable, the timeout is still reported as a failed
+// step — never lost. Every other failure keeps its `⚠️ Swarm failed at <step>` comment, and
+// the issue stays In Progress. `requeue` and `fail` are the two clerk operations; the tests
+// hand in scripted ones.
+export async function reportCycleFailure(issue, error, { requeue = requeueIssue, fail = failIssue } = {}) {
+  if (!(error && error.code === REVIEW_TIMEOUT)) return fail(issue, 'pipeline', String(error));
+  try {
+    await requeue(issue, error.message);
+    log(`  ${issue.identifier} returned to Todo — the branch is kept, the next run continues it`);
+  } catch (e) {
+    log(`  (could not return ${issue.identifier} to Todo: ${short(String(e))})`);
+    await fail(issue, 'review', error.message);
+  }
+}
+
 /**
  * Single-instance lock with stale-holder takeover (live-run regression ×2: a
  * SIGKILLed orchestrator never runs its cleanup unlink, and every next launch
@@ -178,6 +289,47 @@ export function developCheckout(branch, salvageCount) {
   return salvageCount === 0
     ? `git checkout -q -B ${branch} origin/main`
     : `git checkout -q ${branch}`;
+}
+
+// assertOnBranch — the HEAD sentinel every phase of a cycle passes first. CAR-294
+// (2026-12-04): an interactive session in the SAME checkout cherry-picked another task's
+// commits into the task branch and switched the checkout to swarm/car-287. The
+// orchestrator counts and gates HEAD, so the tester reported green on the foreign tree and
+// the reviewer was handed a diff reverting v1.271.25 — a manual stop kept it from the push.
+// Each phase that trusts the tree (and the rescue's cherry-pick, which writes onto whatever
+// is checked out) first reads `git symbolic-ref --short HEAD` and throws unless it names
+// the task branch — ahead of every push, PR and tag. A detached HEAD prints nothing and
+// exits 128: no branch name is a mismatch, never a pass. `exec` is the shell runner; the
+// tests hand in a scripted one.
+export async function assertOnBranch(branch, phase, exec = sh) {
+  const head = await exec('git symbolic-ref --short HEAD');
+  const on = String(head.out || '').trim();
+  if (head.code === 0 && on === branch) {
+    log(`  HEAD sentinel (${phase}): on ${branch}`);
+    return;
+  }
+  // No output: a detached HEAD (git exits 128) — or a checkout git cannot read at all.
+  // Git's own last line tells the operator which.
+  const where = on
+    ? `HEAD is on "${on}"`
+    : `HEAD is detached or unreadable ("git symbolic-ref --short HEAD" exited ${head.code}${head.err ? `: ${short(head.err, 100)}` : ''})`;
+  const why = on === branch
+    ? `"git symbolic-ref --short HEAD" exited ${head.code} (printed "${on}")`
+    : `${where}, not on the task branch "${branch}"`;
+  log(`  HEAD sentinel (${phase}): ${why} — aborting before the ${phase} phase; nothing is pushed, opened or tagged`);
+  throw new Error(`HEAD sentinel (${phase}): ${why} — aborted before the ${phase} phase ran`);
+}
+
+// assertReviewed — the review sentinel of the release tail. The develop loop records a
+// verdict only for an ACCEPT and its own exit already refuses to leave without one; this is
+// the tail's check, the way assertOnBranch is the tree's: the first side effect of the cycle
+// — the branch push — happens only with an ACCEPT verdict in hand, whatever the loop's
+// bookkeeping says. CAR-366 reached its PR on a verdict the clerk invented for a review that
+// never finished.
+export function assertReviewed(verdict) {
+  if (!verdict || verdict.verdict !== 'ACCEPT') {
+    throw new Error(`release refused: no ACCEPT review verdict (${verdict ? `the review says ${verdict.verdict}` : 'no review verdict was recorded'}) — nothing is pushed, opened or tagged`);
+  }
 }
 
 // changelogInsert — the release-manager's entry insertion. The locale mirrors
@@ -348,14 +500,23 @@ export function acquireLock(lock) {
   throw new Error(`another swarm instance holds the lock (.task-board/lock) — holder PID ${holder}`);
 }
 
-// prGateCommand — the PR CI gate as one shell command. Two defects found live
-// (2026-11-28, CAR-281/CAR-282): `--require-passing` does not exist in gh 2.98
-// (the gate exited 1 on "unknown flag" and the first PR was merged unchecked),
-// and a just-opened PR has no checks registered yet. The command waits until
-// the PR has checks, watches to the end, then reads the authoritative JSON
-// buckets: a fail, a cancel or a still-pending check is a failure.
-export function prGateCommand(prRef, { attempts = 30, sleepSec = 10 } = {}) {
+// prGateCommand — the PR CI gate as one shell command. It POLLS the authoritative JSON
+// buckets until they settle and never rests on `gh pr checks --watch`: gh's watch loop
+// breaks out on ANY failed refresh (a transient API error, an empty rollup for a moment)
+// and exits non-zero, and the bucket read right after saw a queued job as a failure —
+// PR #662 (CAR-284) was green all along while the train stopped on "Unit + integration
+// (node 18) pending". Earlier live defects (2026-11-28, CAR-281/CAR-282): gh 2.98 has no
+// `--require-passing` (the gate exited 1 on "unknown flag" and the first PR was merged
+// unchecked), and a just-opened PR has no checks registered yet.
+//   - a fail or a cancel settles the gate at once: a real failure is never waited out;
+//   - a still-pending check keeps it polling up to maxSec (a hung job is a failure too);
+//   - a failed read is retried, up to five times in a row;
+//   - no checks registered within the first window is a failure.
+export function prGateCommand(prRef, { attempts = 30, sleepSec = 10, pollSec = 20, maxSec = 90 * 60 } = {}) {
   if (!/^\d+$/.test(String(prRef))) throw new Error(`PR number must be digits, got "${String(prRef).slice(0, 40)}"`);
+  for (const [name, value] of Object.entries({ attempts, sleepSec, pollSec, maxSec })) {
+    if (!/^\d+$/.test(String(value))) throw new Error(`${name} must be a non-negative integer, got "${String(value).slice(0, 20)}"`);
+  }
   return `n=0
 for i in $(seq 1 ${attempts}); do
   n=$(gh pr view ${prRef} --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)
@@ -363,14 +524,126 @@ for i in $(seq 1 ${attempts}); do
   sleep ${sleepSec}
 done
 [ "\${n:-0}" -gt 0 ] || { echo "no checks were registered for PR ${prRef} in $(( ${attempts} * ${sleepSec} ))s"; exit 1; }
-gh pr checks ${prRef} --watch --interval 20 --fail-fast || true
-bad=$(gh pr checks ${prRef} --json bucket --jq '[.[] | select(.bucket == "fail" or .bucket == "pending" or .bucket == "cancel")] | length' 2>/dev/null || echo 1)
-if [ "\${bad:-1}" != "0" ]; then
-  echo "PR ${prRef}: \${bad} check(s) not passing"
-  gh pr checks ${prRef} --json bucket,name --jq '.[] | select(.bucket != "pass" and .bucket != "skipping") | "  " + .bucket + "  " + .name' 2>/dev/null || true
-  exit 1
-fi
-echo "PR ${prRef}: all checks passed"`;
+unread=0; waited=0
+while :; do
+  if ! counts=$(gh pr checks ${prRef} --json bucket --jq '[(map(select(.bucket == "fail" or .bucket == "cancel")) | length), (map(select(.bucket == "pending")) | length)] | @tsv' 2>/dev/null); then
+    unread=$((unread + 1))
+    [ "\${unread}" -lt 5 ] || { echo "PR ${prRef}: the checks could not be read \${unread} times in a row"; exit 1; }
+    sleep ${sleepSec}; waited=$((waited + ${sleepSec})); continue
+  fi
+  unread=0
+  failed=\${counts%%$'\\t'*}; pending=\${counts##*$'\\t'}
+  if [ "\${failed:-0}" -gt 0 ]; then
+    echo "PR ${prRef}: a check failed or was cancelled"
+    gh pr checks ${prRef} --json bucket,name --jq '.[] | select(.bucket == "fail" or .bucket == "cancel") | "  " + .bucket + "  " + .name' 2>/dev/null || true
+    exit 1
+  fi
+  if [ "\${pending:-0}" -gt 0 ]; then
+    [ "\${waited}" -lt ${maxSec} ] || { echo "PR ${prRef}: still pending after $(( ${maxSec} / 60 )) min"; exit 1; }
+    sleep ${pollSec}; waited=$((waited + ${pollSec})); continue
+  fi
+  echo "PR ${prRef}: all checks passed"
+  exit 0
+done`;
+}
+
+// resolvePrUrl — the PR the release manager gates and merges: the one `gh pr create`
+// printed, else the one the branch already has (a cycle that died after opening its PR
+// runs again on the same branch, create then fails with "already exists", and the PR
+// that exists is the one to continue with — its CI included), else null.
+export function resolvePrUrl(createOutput, existingUrl) {
+  const created = String(createOutput || '').match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+/);
+  if (created) return created[0];
+  const existing = String(existingUrl || '').trim().match(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/);
+  return existing ? existing[0] : null;
+}
+
+// priorVerification — the note a parallel verification round left for the executor
+// (.task-board/verified-<IDENTIFIER>.md: what it verified and pinned, with its commits).
+// The executor's round on a pre-developed branch is the dearest part of a cycle (≈60 model
+// turns, ~25 minutes), and under the plan's 5-hour quota it is paid for twice when the same
+// verification was already done in parallel. The note lets the executor confirm instead of
+// rediscover; the gates and the review still judge the branch as a whole.
+export function priorVerification(dir, identifier) {
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(String(identifier))) return '';
+  try { return readFileSync(resolve(dir, `verified-${identifier}.md`), 'utf8').trim().slice(0, 1500); } catch { return ''; }
+}
+
+// progressJournal — the executor's round journal (.swarm/progress.md in the task branch's
+// checkout): state, next step, known problems, rejected approaches. CAR-354: round 2/3 and a
+// reviewer RETURN start from a fresh context, and an executor that had lost it repeated the
+// experiments an earlier round had already rejected (CAR-287, attempts 2 and 3). The journal
+// is the executor's own record, so it is passed on only when it names THIS task: the worktree
+// outlives a cycle and an ignored file survives its reset, so the file present may be the
+// previous task's. Absent, blank or foreign → nothing, and the caller passes no block.
+// Bounded: the journal rides in the prompt, next to the RETURN notes.
+export function progressJournal(root, identifier) {
+  const id = String(identifier ?? '');
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(id)) return '';
+  let text = '';
+  try { text = readFileSync(resolve(root, '.swarm', 'progress.md'), 'utf8').trim(); } catch { return ''; }
+  if (!text) return '';
+  return new RegExp(`(^|[^A-Za-z0-9])${id}(?![A-Za-z0-9])`).test(text) ? text.slice(0, 4000) : '';
+}
+
+// roundContext — what the executor is told beyond the issue: the block appended to "This is
+// development round N." in roles/executor.md, assembled in the order the executor needs it.
+//   - the gates' tail or the reviewer's notes — every round that has them;
+//   - the progress journal — rounds ≥ 2 only (CAR-354): round 1 of a fresh task has no
+//     earlier round to remember, and a restarted cycle reads the file itself (the role
+//     prompt has the executor read it at the start of every round);
+//   - the parallel verification note — round 1 only, see priorVerification.
+export function roundContext({ round, reviewNotes = '', journal = '', prior = '' }) {
+  let out = reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '';
+  if (round >= 2 && journal) {
+    out += `\n\nPROGRESS JOURNAL — your own record from an earlier round of this task, pasted in by the orchestrator. It is what was already tried: do not repeat a rejected approach and do not reopen a known problem unless what you see now disproves it.\n${journal}`;
+  }
+  if (prior) {
+    out += `\n\nPRIOR VERIFICATION OF THIS BRANCH — done earlier with the executor's rules by a parallel agent; its commits are on the branch:\n${prior}\nConfirm it instead of rediscovering it: check what it says it verified and pinned, run the tests it names, and look only for gaps it does not cover. A concrete gap is still yours to fix.`;
+  }
+  return out;
+}
+
+// taskOfSubject — the task a commit subject names as its owner, or null when it names none.
+// The swarm writes an owner in two places: the executor's commits END with the identifier
+// (`fix(x): what (parent #7478) — CAR-293`, under GitHub's squash marker once merged:
+// `… — CAR-293 (#678)`), and the PR title the orchestrator opens STARTS with it
+// (`CAR-287: title (#668)`). An identifier anywhere else is a mention, not an owner:
+// `release: v1.271.25 (swarm CAR-293)` names the task and is still not its work.
+// Identifiers follow the clerk's grammar (parsePickOutput): upper case.
+export function taskOfSubject(subject) {
+  const s = String(subject ?? '').trim().replace(/\s*\(#\d+\)$/, '');
+  const end = s.match(/(?:^|[^A-Za-z0-9-])([A-Z][A-Z0-9]*-\d+)$/);
+  if (end) return end[1];
+  const start = s.match(/^([A-Z][A-Z0-9]*-\d+)(?![A-Za-z0-9-])/);
+  return start ? start[1] : null;
+}
+
+// salvageDecision — the reflog rescue's verdict on the commits that mention the issue (the
+// `--all` window plus origin/main's own PR merges), newest first; each carries its sha, its
+// subject and whether it is already an ancestor of origin/main. Two commits are never
+// re-applied (CAR-366):
+//   - another task's: its subject names that task as the owner, however loudly the body
+//     mentions this issue. It is no evidence of this task's work either.
+//   - any commit of a task that is already RELEASED: its own squash is on origin/main, so
+//     the commits still mentioning it are stale copies, not lost work. CAR-287's four sit
+//     ABOVE its squash in the `--all` window (stale local branches, an un-pruned
+//     remote-tracking ref and a backup branch keep its pre-squash commits reachable);
+//     cherry-picked, they re-ship — or revert — a released change.
+// `merged` is what the Done path may take as evidence: the task's squash when there is one,
+// else the newest already-merged commit that is not another task's — the CAR-269 guard
+// there still demands the PR marker.
+export function salvageDecision(cands, identifier) {
+  const foreign = [];
+  let fresh = '', merged = null, squash = null;
+  for (const c of cands) {
+    const owner = taskOfSubject(c.subject);
+    if (owner && owner !== identifier) { foreign.push({ ...c, owner }); continue; }
+    if (!c.merged) { if (!fresh) fresh = c.sha; continue; } // newest own unmerged match
+    if (!merged) merged = c;
+    if (!squash && owner === identifier && /\(#\d+\)\s*$/.test(c.subject)) squash = c;
+  }
+  return { rescue: squash ? '' : fresh, merged: squash || merged, released: !!squash, foreign };
 }
 
 // runForShaCommand — the workflow run of exactly the given commit on main, or a
@@ -397,6 +670,304 @@ export function jobsAllGreen(jobsText) {
   return lines.every((l) => /: (success|skipped)$/.test(l));
 }
 
+// taskWorktreePaths — the worktrees that are the pre-development of THIS task, as
+// `git worktree list --porcelain` names them. The develop queue (outside this repository)
+// checks every task out in its own worktree on `dev/<task>`, in a directory named
+// `develop/wt/<task>`; an agent that wandered off the branch still leaves that directory
+// behind, so both name the task. The main worktree is listed first and is never answered:
+// the janitor below must not aim `worktree remove` at the human's checkout, whatever
+// branch it is on (git refuses that too). Nothing matches → [].
+export function taskWorktreePaths(porcelain, identifier) {
+  const id = String(identifier ?? '');
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(id)) return [];
+  const task = id.toLowerCase();
+  const found = [];
+  let first = true, path = null, mine = false;
+  for (const line of String(porcelain ?? '').split('\n')) {
+    if (line.startsWith('worktree ')) {
+      if (mine) found.push(path);
+      path = first ? null : line.slice('worktree '.length);
+      mine = path !== null && path.endsWith(`/develop/wt/${task}`);
+      first = false;
+    } else if (path && line === `branch refs/heads/dev/${task}`) {
+      mine = true;
+    }
+  }
+  if (mine) found.push(path);
+  return found;
+}
+
+// cleanupWorktrees — the janitor at the tail of a SUCCESSFUL cycle (CAR-364). On
+// 2026-12-04 nine worktrees of the parallel pre-development filled the disk to 100%:
+// five agents died on ENOSPC and the train stopped at a release tail — nothing removed a
+// task's worktree and its `dev/<task>` branch once the task was Done. After Linear Done
+// this removes what is left of THIS task, each step only on what exists, so a second run
+// finds nothing and still ends well: the worktree (`--force`: an interrupted agent leaves
+// untracked files, which a clean-only removal refuses; a locked one is git's to keep), the
+// stale registrations of every worktree, the local branch. A refusal is reported, never
+// thrown — the issue is already Done, and the pipeline's catch would comment "swarm
+// failed" on a shipped task. `exec` is the shell runner; the tests hand in a scripted one.
+// Returns the one-line summary it logs, or null for something that is not a task identifier.
+export async function cleanupWorktrees(identifier, exec = sh) {
+  const id = String(identifier ?? '');
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(id)) return null;
+  const dev = `dev/${id.toLowerCase()}`;
+  const why = (r) => short(r.err || r.all || r.out || `exit ${r.code}`, 160);
+  const parts = [];
+  try {
+    const wts = taskWorktreePaths((await exec('git worktree list --porcelain')).out, id);
+    if (!wts.length) parts.push('no worktree');
+    for (const wt of wts) {
+      // One shell argument, whatever the path holds: a quote is written as '\''.
+      const r = await exec(`git worktree remove --force '${wt.replace(/'/g, `'\\''`)}'`);
+      parts.push(r.code === 0 ? `worktree ${wt} removed` : `worktree ${wt} NOT removed (${why(r)})`);
+    }
+    const prune = await exec('git worktree prune');
+    parts.push(prune.code === 0 ? 'pruned' : `prune FAILED (${why(prune)})`);
+    // show-ref --verify --quiet: exit 0 for an existing branch, 1 for a missing one.
+    if ((await exec(`git show-ref --verify --quiet refs/heads/${dev}`)).code === 0) {
+      const del = await exec(`git branch -D ${dev}`);
+      parts.push(del.code === 0 ? `${dev} deleted` : `${dev} NOT deleted (${why(del)})`);
+    } else {
+      parts.push(`no ${dev} branch`);
+    }
+  } catch (e) {
+    parts.push(`FAILED (${short(String(e), 160)})`);
+  }
+  const summary = parts.join(' · ');
+  log(`  worktree hygiene: ${summary}`);
+  return summary;
+}
+
+// ---------- prod tester ----------
+// CAR-373: remote QA was dispatched the moment the deploy answered ok=true. Run
+// 47476381150 (v1.271.28, 2026-12-05) then collected 502s on every route for eight and a
+// half minutes and went red, while the same job was green on the releases before and
+// after — a race with the production settle, not a defect of the task. The prod tester
+// waits for the production now (awaitProdSettled), retries the race once (remoteQa) and
+// names the attempt in the evidence (qaEvidenceLines).
+
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+// What the evidence says when there is no origin to ask — the one signal the owner gets.
+const PROD_ORIGIN_MISSING = "PROD_URL is not set (or is not an https origin) in the orchestrator's environment";
+
+// prodProbeOrigin — the deployed web-ui's origin the settle probe polls: `PROD_URL` from
+// the orchestrator's own environment (the workflow's own name for it), an https origin
+// and nothing else ("https://example.org"). Unset, or anything else → null, and the wait
+// is skipped with a notice. The hostname is deliberately not this repository's to know —
+// CI keeps it a secret and every remote-QA script redacts it — so it is never defaulted.
+export function prodProbeOrigin(env = process.env) {
+  const origin = String(env.PROD_URL ?? '').trim().replace(/\/+$/, '');
+  if (!origin) return null;
+  try {
+    const u = new URL(origin);
+    if (u.protocol === 'https:' && u.pathname === '/' && !u.username && !u.password && !u.search && !u.hash) return origin;
+  } catch { /* not a URL */ }
+  return null;
+}
+
+// pingProbe — one GET of `<origin>/api/ping`, the route the edge serves without
+// credentials: `{ ok: true, version }`, where version is what the PROCESS loaded at boot
+// (routes/health.mjs) — a deploy that copied files without restarting answers the
+// previous release. An observation, never a throw: a timeout, a reset or a refused
+// connection is `{ status: 0, error }`, for pingVerdict to name.
+export async function pingProbe(url, { timeoutMs = 15_000, fetchImpl = globalThis.fetch } = {}) {
+  try {
+    const res = await fetchImpl(url, { headers: { accept: 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(timeoutMs) });
+    return { status: res.status, body: (await res.text()).slice(0, 2048) };
+  } catch (e) {
+    // The cause's code says the most (ECONNREFUSED, ENOTFOUND, ECONNRESET); a DOMException
+    // is its name (TimeoutError); fetch's own bare TypeError says nothing, its message does.
+    const why = e?.cause?.code || (e?.name === 'TypeError' ? e?.message : e?.name) || e;
+    return { status: 0, error: short(why, 80) };
+  }
+}
+
+// pingVerdict — what one probe answer means for the release: 'ok' only for HTTP 200,
+// ok:true and exactly the released version. Anything else is the reason it was not.
+export function pingVerdict(probe, version) {
+  const status = probe?.status ?? 0;
+  if (!status) return `no answer (${probe?.error ? fromAlphabet(probe.error, ERROR_CHARS, 80) : 'request failed'})`;
+  if (status !== 200) return `http ${fromAlphabet(status, DIGITS, 3)}`;
+  let body;
+  try { body = JSON.parse(probe.body); } catch { return 'http 200 with a non-JSON body'; }
+  if (body?.ok !== true) return 'http 200 without ok:true';
+  if (body.version !== version) return `version ${loggableVersion(body.version)}, expected ${version}`;
+  return 'ok';
+}
+
+// fromAlphabet — network text as it may reach the cycle log (CodeQL js/http-to-file-access
+// #829/#830): every character is COPIED FROM the constant alphabet, never from the answer —
+// a character the alphabet lacks becomes '?'. So the log line carries no byte of the response
+// (status, body or error text), only characters this file itself spells.
+const DIGITS = '0123456789';
+const ERROR_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ._:-';
+export function fromAlphabet(value, alphabet, max) {
+  const text = String(value ?? '').slice(0, max);
+  let out = '';
+  for (const ch of text) {
+    let copy = '?';
+    for (const allowed of alphabet) if (allowed === ch) { copy = allowed; break; }
+    out += copy;
+  }
+  return out;
+}
+
+// loggableVersion — the version a probe answered, as it may be written to the cycle log:
+// only a plain x.y.z is carried over, its characters copied from DIGITS and '.'; anything
+// else is '?'.
+export function loggableVersion(v) {
+  if (typeof v !== 'string' || !/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(v)) return '?';
+  return fromAlphabet(v, `${DIGITS}.`, 20);
+}
+
+// awaitProdSettled — the wait before every remote-QA dispatch. `/api/ping` is polled until
+// it answers healthy `needed` times in a row, `intervalMs` apart — HTTP 200, ok:true and
+// exactly the released version; anything else (a 502, a timeout, the previous release
+// still loaded) starts the row again. Bounded at `maxWaitMs`: a production that does not
+// settle is an error, and nothing is dispatched. Without an origin there is nothing to
+// ask — the wait is skipped and says so: never a guessed host, and never a cycle blocked
+// on a missing variable. `probe`, `sleep` and `now` are injectable; the defaults are the
+// real ones. The origin never reaches a log line or an error: /api/ping is all they name.
+export async function awaitProdSettled({ origin, version, probe = pingProbe, sleep = sleepMs, now = Date.now, needed = 3, intervalMs = 20_000, maxWaitMs = 20 * 60_000, timeoutMs = 15_000 }) {
+  if (!origin) {
+    log(`  prod settle wait: skipped — ${PROD_ORIGIN_MISSING}`);
+    return { skipped: PROD_ORIGIN_MISSING, probes: 0 };
+  }
+  const started = now();
+  let row = 0, probes = 0, healthy = 0, last = '';
+  for (;;) {
+    const verdict = pingVerdict(await probe(`${origin}/api/ping`, { timeoutMs }), version);
+    probes++;
+    if (verdict === 'ok') healthy++, row++;
+    else row = 0, last = verdict;
+    log(`  prod probe ${probes} (/api/ping): ${verdict}${verdict === 'ok' ? ` — ${row}/${needed}` : ''}`);
+    if (row >= needed) {
+      log(`  prod settled: ${needed} healthy probes in a row at version ${version}`);
+      return { skipped: false, needed, probes, healthy, elapsedMs: now() - started };
+    }
+    if (now() - started + intervalMs > maxWaitMs) {
+      throw new Error(`prod did not settle within ${Math.round(maxWaitMs / 60_000)} min after the deploy — ${probes} probe(s) of /api/ping, last answer: ${last}`);
+    }
+    await sleep(intervalMs);
+  }
+}
+
+// qaSettleRace — whether a RED run failed by the settle race: its failed-step log carries
+// a 502 or a `Failed to fetch` FINDING of the regression report — an `http` /
+// `http-error` / `console-error` row (`| ja | health | http-error | 502 /api/health |`,
+// `| pt-BR | / | http | shell returned 502 |`). Presence, not "every finding": the three
+// real red runs also carry `no-title` / `lang` rows, which is what a page that never
+// loaded leaves behind. Anchored on the kind cell on purpose — a provider's own `502` in
+// the live-LLM table (run 47439644554) and `502` inside a timestamp (run 45117341651) are
+// not the race. The report escapes a pipe inside a cell as `\|` and a backslash as `\\`,
+// so a detail is escape pairs and plain characters: a backslash is ONLY the first half of
+// a pair — the one way to advance keeps the scan linear (a class that also took a lone
+// backslash had two, and stalled on a malformed row).
+export function qaSettleRace(failedLog) {
+  for (const row of String(failedLog ?? '').matchAll(/\|\s*(?:http|http-error|console-error)\s*\|((?:\\.|[^|\\\n])*)\|/g)) {
+    if (/\b502\b|Failed to fetch/.test(row[1])) return true;
+  }
+  return false;
+}
+
+// NEWEST_QA_RUN — the newest `workflow_dispatch` run of remote-qa.yml, or nothing when there
+// is none. `workflow_dispatch` is the only event `gh workflow run` creates; `--event` keeps a
+// push to claude/** (the same workflow runs its site and link jobs for those) and the weekly
+// schedule out of the answer — neither is a dispatch, and either can register while a poll waits.
+const NEWEST_QA_RUN = "gh run list --workflow=remote-qa.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty'";
+
+// qaRunIdCommand — the run a `gh workflow run` dispatch just created, or a failure. gh
+// 2.98 prints no id for a dispatch, so the run is identified by what changed: the NEWEST
+// dispatch run — the same read remoteQa takes right before the dispatch (`previous`, ''
+// when there was none) — is polled until it is another run than that one. A dispatch is not
+// listed the instant it is made, so the first polls normally still name `previous`; for
+// the QA retry `previous` is the red run this cycle has just watched, and answering the
+// second dispatch with it would read its verdict twice. The newest run is compared, never
+// a list filtered and then read: what sits behind the newest is OLDER runs, and a dispatch
+// not listed yet would be answered by the one just behind (the first version did exactly
+// that — CAR-373 review — and on a workflow of hundreds of runs that is every dispatch).
+export function qaRunIdCommand(previous = '', { attempts = 18, sleepSec = 10 } = {}) {
+  if (!/^\d*$/.test(String(previous))) throw new Error(`run id must be digits or empty, got "${String(previous).slice(0, 40)}"`);
+  for (const [name, value] of Object.entries({ attempts, sleepSec })) {
+    if (!/^\d+$/.test(String(value))) throw new Error(`${name} must be a non-negative integer, got "${String(value).slice(0, 20)}"`);
+  }
+  return `prev='${previous}'
+id=
+for i in $(seq 1 ${attempts}); do
+  id=$(${NEWEST_QA_RUN})
+  if [ -n "$id" ] && [ "$id" != "$prev" ]; then break; fi
+  id=
+  sleep ${sleepSec}
+done
+[ -n "$id" ] || { echo "no remote-qa.yml run was registered"; exit 1; }
+echo "$id"`;
+}
+
+// remoteQa — the prod tester: the settle wait, the dispatch, the verdict — and, when the
+// first run is red by the settle race, ONE retry whose result is the verdict.
+//   - before every dispatch: awaitProdSettled;
+//   - the run is identified by qaRunIdCommand (the newest dispatch run, once it is not the
+//     one that was newest right before the dispatch), watched, and its jobs read; green only
+//     when the watch exited 0 AND every job succeeded or was skipped (jobsAllGreen);
+//   - a red run is read once (`--log-failed`): the race signature (qaSettleRace) earns a
+//     pause and a second dispatch, nothing else does — a red second run, a red run without
+//     the signature, or a log that cannot be read are the verdict at once;
+//   - the result names the attempt, and qaEvidenceLines writes it into the Done evidence.
+// `exec` is the shell runner; the tests hand in a scripted one, with a scripted probe,
+// sleep and clock.
+export async function remoteQa({ exec = sh, live = false, version, origin = prodProbeOrigin(), probe, sleep = sleepMs, now = Date.now,
+  needed, intervalMs, maxWaitMs, timeoutMs, retryPauseMs = 3 * 60_000 } = {}) {
+  const dispatch = `gh workflow run remote-qa.yml --ref main -f perf=true${live ? ' -f live=true' : ''}`;
+  const runs = [];
+  for (let attempt = 1; ; attempt++) {
+    const settled = await awaitProdSettled({ origin, version, probe, sleep, now, needed, intervalMs, maxWaitMs, timeoutMs });
+    // What is newest RIGHT BEFORE the dispatch — not before the wait, which can take minutes.
+    const before = await exec(NEWEST_QA_RUN);
+    if (before.code !== 0) throw new Error(`cannot read the newest remote-qa run (exit ${before.code}): ${short(before.err || before.all || before.out, 200)}`);
+    const previous = before.out.trim();
+    if (previous && !/^\d+$/.test(previous)) throw new Error(`cannot identify the newest remote-qa run ("${short(previous, 60)}") — nothing dispatched`);
+    const sent = await exec(dispatch);
+    if (sent.code !== 0) throw new Error(`remote QA could not be dispatched (exit ${sent.code}): ${short(sent.err || sent.all || sent.out, 300)}`);
+    const found = await exec(qaRunIdCommand(previous));
+    if (found.code !== 0) throw new Error(`no remote-qa run was registered for attempt ${attempt}: ${short(found.all || found.out, 300)}`);
+    const id = found.out.trim().split('\n').filter(Boolean).pop();
+    if (!/^\d+$/.test(id ?? '')) throw new Error(`cannot identify the remote-qa run of attempt ${attempt} ("${short(id, 60)}") — nothing watched`);
+    const watch = await exec(`gh run watch ${id} --exit-status`, { timeoutMs: 90 * 60_000 });
+    const jobs = (await exec(`gh run view ${id} --json jobs --jq '.jobs[] | "\\(.name): \\(.conclusion)"'`)).out.trim();
+    const green = watch.code === 0 && jobsAllGreen(jobs);
+    runs.push({ attempt, id, jobs, green, settled });
+    if (green) {
+      log(`  remote QA green — attempt ${attempt} of ${runs.length} (run ${id})`);
+      return { version, attempt, of: runs.length, id, jobs, green, settled, retryPauseMs, runs };
+    }
+    log(`  remote QA red — attempt ${attempt} (run ${id}): ${short(jobs, 300)}`);
+    const final = `remote QA is not green (attempt ${attempt} of ${attempt}, run ${id}): ${short(jobs, 600)}`;
+    if (attempt > 1) throw new Error(final);
+    const failedLog = await exec(`gh run view ${id} --log-failed`);
+    if (failedLog.code !== 0) throw new Error(`${final} — no retry: its failed-step log could not be read (exit ${failedLog.code})`);
+    if (!qaSettleRace(failedLog.all)) throw new Error(`${final} — no retry: its failed-step log carries no 502 / Failed-to-fetch finding`);
+    log(`  attempt ${attempt} was red by the 502 / Failed-to-fetch race — one retry after a ${Math.round(retryPauseMs / 60_000)} min pause`);
+    await sleep(retryPauseMs);
+  }
+}
+
+// qaEvidenceLines — the two bullets the Linear Done evidence carries about the prod test:
+// what the settle wait saw, and which attempt the QA passed on — `attempt 1 of 1`, or
+// `attempt 2 of 2` with the red first run named.
+export function qaEvidenceLines({ version, attempt, of, id, settled, retryPauseMs, runs }) {
+  const wait = settled.skipped
+    ? `skipped — ${settled.skipped}`
+    : `${settled.needed} healthy probes in a row at version ${version} — ${settled.probes} probe(s) over ${Math.round(settled.elapsedMs / 1000)} s`;
+  const retried = attempt === 1
+    ? ''
+    : ` — attempt 1 (run ${runs[0].id}) was red by the 502 / Failed-to-fetch race and was retried once after a ${Math.round(retryPauseMs / 60_000)} min pause`;
+  return [
+    `Prod settle wait${attempt === 1 ? '' : ` (attempt ${attempt})`}: ${wait}`,
+    `Prod QA (remote-qa perf): attempt ${attempt} of ${of}, run ${id}${retried}`,
+  ];
+}
+
 async function main() {
   if (!existsSync(resolve(ROOT, 'package.json'))) throw new Error('run from the web-ui repo root');
   mkdirSync(LOGS, { recursive: true });
@@ -417,7 +988,7 @@ async function main() {
       if (DRY) { log('dry-run: would claim → develop → gates → review → document → release → prod-QA → Done.'); break; }
 
       const branch = `swarm/${issue.identifier.toLowerCase()}`;
-      let accepted = null, devStatus = null, devSummary = '', story = null, mergedDone = false;
+      let verdict = null, devStatus = null, devSummary = '', story = null, mergedDone = false;
 
       try {
         await claimIssue(issue);
@@ -436,14 +1007,40 @@ async function main() {
           // liability: it pins the executor to a possibly ancient base (the run-6
           // class: CAR-266 started on a pre-1.271.6 tree). developCheckout resets
           // the former and continues the latter.
-          const salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+          let salvage = parseInt((await sh(`git rev-list --count origin/main..${branch} 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+          if (salvage === 0) {
+            // The branch is pushed at release time, so an interrupted cycle's finished
+            // work can exist ONLY on origin (the local branch was reset by an aborted
+            // start): restore it locally before the -B wipe erases it (CAR-287, twice
+            // in one morning).
+            const onOrigin = await sh(`git ls-remote --exit-code --heads origin ${branch} 2>/dev/null`);
+            if (onOrigin.code === 0) {
+              const originRef = `origin/${branch}`;
+              await sh(`git fetch origin -q ${branch}`);
+              const originAhead = parseInt((await sh(`git rev-list --count origin/main..$originRef 2>/dev/null || echo 0`)).out.trim() || '0', 10);
+              if (originAhead > 0) {
+                await sh(`git branch -f ${branch} ${originRef}`);
+                salvage = originAhead;
+                log(`  branch ${branch} restored from ${originRef} (${originAhead} commit(s))`);
+              }
+            }
+          }
           await sh(developCheckout(branch, salvage));
           if (salvage > 0) log(`  branch ${branch} carries ${salvage} salvaged commit(s) — continuing`);
+          // round 1 only: the note a parallel verification round left on this branch (priorVerification)
+          const prior = round === 0 ? priorVerification(STATE, issue.identifier) : '';
+          // The journal lives in the task branch's checkout, so it is read after the checkout.
+          const journal = progressJournal(ROOT, issue.identifier);
+          if (round > 0) log(journal ? `  progress journal handed to the executor (${journal.length} chars)` : '  no progress journal from an earlier round');
           const dev = await worker('executor', {
             IDENTIFIER: issue.identifier, TITLE: issue.title, ROUND: String(round + 1),
             DESCRIPTION: `(fetch the full issue BODY of EXACTLY ${issue.identifier} — the issue named in this prompt's ISSUE header; never fetch or implement any other issue's body, even if a Linear search surfaces one; never read or judge the issue STATE — the orchestrator owns the lifecycle)`,
-            REVIEW_NOTES: reviewNotes ? `\nREVIEWER RETURNED THIS CHANGE WITH NOTES — address every point:\n${reviewNotes}` : '',
+            REVIEW_NOTES: roundContext({ round: round + 1, reviewNotes, journal, prior }),
           }, { timeoutMs: EXEC_MS });
+          // The executor's round is over, and everything below measures HEAD — the commit
+          // count, the rescue's cherry-pick (which writes onto whatever is checked out) —
+          // so the checkout must still be the task branch.
+          await assertOnBranch(branch, 'salvage');
           const commits = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
           const dev1 = extractDev(dev.tail);
           // The tree is the truth: a committed branch goes to the gates even if the
@@ -456,13 +1053,26 @@ async function main() {
           // commit survived only in the reflog. Rescue it instead of canceling.
           if (devStatus !== 'done' && dev1.status !== 'not-reproducible') {
             const found = await sh(`git log --all --grep="${issue.identifier}" --pretty=%H -5`, { timeoutMs: 60_000 });
-            let sha = '', mergedSha = '';
+            // CAR-366: origin/main is asked on its own for the task's PR merges. The `--all`
+            // window is the five newest matches across every ref, and a released task's
+            // squash sits BELOW the stale copies of its own commits there (CAR-287: 5th of 20).
+            const shipped = await sh(`git log origin/main --fixed-strings --grep="${issue.identifier}" --grep="(#" --all-match --pretty=%H -50`, { timeoutMs: 60_000 });
+            const subjectOf = async (sha) => (await sh(`git log -1 --format=%s ${sha}`)).out.trim();
+            const cands = [];
             for (const cand of found.out.trim().split('\n')) {
               if (!/^[0-9a-f]{7,40}$/.test(cand)) continue;
               const anc = await sh(`git merge-base --is-ancestor ${cand} origin/main && echo ancestor || echo fresh`);
-              if (anc.out.includes('fresh')) { sha = cand; break; } // newest non-merged match
-              if (!mergedSha) mergedSha = cand; // newest already-merged match
+              cands.push({ sha: cand, merged: !anc.out.includes('fresh'), subject: await subjectOf(cand) });
             }
+            for (const cand of shipped.out.trim().split('\n')) {
+              if (!/^[0-9a-f]{7,40}$/.test(cand) || cands.some((c) => c.sha === cand)) continue;
+              cands.push({ sha: cand, merged: true, subject: await subjectOf(cand) });
+            }
+            const pick = salvageDecision(cands, issue.identifier);
+            for (const c of pick.foreign) log(`  salvage candidate ${c.sha.slice(0, 9)} is ${c.owner}'s ("${c.subject.slice(0, 60)}") — another task's commit is never re-applied`);
+            const sha = pick.rescue;
+            const mergedSha = pick.merged ? pick.merged.sha : '';
+            if (pick.released) log(`  ${issue.identifier} is already released — its squash ${mergedSha.slice(0, 9)} is on origin/main; no commit is re-applied`);
             if (!sha && mergedSha) {
               // Run-6 truth: the executor's work is ALREADY merged to main — the task is
               // done, not blocked. Close it with evidence instead of failing.
@@ -471,7 +1081,7 @@ async function main() {
               // `(#NNN)` — swarm work always lands through a PR, while infra/doc
               // commits that merely MENTION the identifier ("… CAR-269 tracks …")
               // are direct pushes without one.
-              const subj = (await sh(`git log -1 --format=%s ${mergedSha}`)).out.trim();
+              const subj = pick.merged.subject;
               if (!/\(#\d+\)\s*$/.test(subj)) {
                 log(`  salvage candidate ${mergedSha.slice(0, 9)} lacks a PR marker ("${subj.slice(0, 60)}") — not merged work, continuing`);
               } else {
@@ -496,6 +1106,7 @@ async function main() {
           if (devStatus !== 'done') break;
 
           log('-- tester: deterministic gates (npm run test:ci)');
+          await assertOnBranch(branch, 'tester');
           const gates = await sh('npm run test:ci', { timeoutMs: 30 * 60_000 });
           gatesOutput = `${gates.all || ''}\n${gates.tail || ''}`;
           // v1.7: the gate verdict is the EXIT CODE. node --test exits non-zero on any
@@ -514,30 +1125,21 @@ async function main() {
           log('  gates green (exit 0)');
 
           log(`-- round ${round + 1}: review`);
-          const diff = await sh(`git diff origin/main...HEAD`);
-          const rev = await worker('reviewer', {
-            IDENTIFIER: issue.identifier, TITLE: issue.title,
-            DESCRIPTION: '(the executor fetched the issue body; judge the diff below)',
-            DIFF: `<DIFF>\n${diff.all.slice(0, 60_000)}\n</DIFF>`,
-          }, { timeoutMs: 12 * 60_000 });
-          let v = extractVerdict(rev.all || rev.tail);
-          if (v.verdict === 'RETURN' && /no verdict/.test(v.notes)) {
-            // v1.9 meta-verdict: the reviewer analyzed but skipped the template —
-            // a tiny verdict-only worker turns the analysis into a machine verdict.
-            log('  verdict missing from the review — running the meta-verdict pass');
-            const meta = await worker('clerk', {
-              OP: `You are a VERDICT CLERK, not a reviewer. Another agent reviewed a code diff and produced this analysis:\n---\n${short(rev.all, 2200)}\n---\nThe deterministic test gates are GREEN. Decide: does the analysis name merge-blocking defects (logic errors, security, scope violations, broken tests), or does it read as an approving review?\nPrint EXACTLY one line as the last line:\nVERDICT: ACCEPT  (analysis is approving / no blocking defects)\nor\nVERDICT: RETURN  (analysis names blocking defects)\nNothing else after that line.`,
-            }, { timeoutMs: 6 * 60_000 });
-            const mv = extractVerdict(meta.all || meta.tail);
-            if (mv.verdict === 'ACCEPT') { v = { verdict: 'ACCEPT', notes: '' }; log('  meta-verdict: ACCEPT'); }
-            else if (!/no verdict/.test(mv.notes)) { v = mv; log('  meta-verdict: RETURN'); }
-          }
-          if (v.verdict === 'ACCEPT') { accepted = true; log('  verdict: ACCEPT'); break; }
-          accepted = false;
+          await assertOnBranch(branch, 'reviewer');
+          const diff = await sh(`git diff origin/main HEAD`);
+          const v = await reviewVerdict(reviewerVars({
+            identifier: issue.identifier, title: issue.title,
+            description: '(the executor fetched the issue body; judge the diff below)',
+            diff: diff.all,
+          }));
+          if (v.verdict === 'ACCEPT') { verdict = v; log('  verdict: ACCEPT'); break; }
           reviewNotes = v.notes;
           log(`  verdict: RETURN — ${short(v.notes, 160)}`);
         }
-        if (mergedDone) { log('finished: work already merged — issue closed as Done'); continue; }
+        if (mergedDone) {
+          await cleanupWorktrees(issue.identifier);
+          log('finished: work already merged — issue closed as Done'); continue;
+        }
         if (devStatus !== 'done') {
           if (devStatus === 'blocked') {
             await failIssue(issue, 'executor', 'reported blocked — the branch and the board are left for human review');
@@ -546,14 +1148,15 @@ async function main() {
           await cancelIssue(issue, `executor reported "${devStatus}"`);
           log(`finished: ${devStatus} — issue canceled`); continue;
         }
-        if (!accepted) {
+        if (!verdict) {
           await failIssue(issue, 'review', `no ACCEPT in ${MAX_ROUNDS} rounds; branch ${branch} kept for human review`);
           throw new Error(`review: no ACCEPT in ${MAX_ROUNDS} rounds`);
         }
 
         // ---- document (артист)
         log('-- documenter');
-        const stat = await sh(`git diff --stat origin/main...HEAD`);
+        await assertOnBranch(branch, 'documenter');
+        const stat = await sh(`git diff --stat origin/main HEAD`);
         const doc = await worker('documenter', {
           IDENTIFIER: issue.identifier, TITLE: issue.title,
           DEV_SUMMARY: devSummary || '(no summary)', DIFF_STAT: short(stat.out, 1200),
@@ -568,6 +1171,9 @@ async function main() {
 
         // ---- release manager
         log('-- release manager: PR');
+        // The first side effect of the cycle: the branch push, then the PR, then the tag.
+        await assertOnBranch(branch, 'release');
+        assertReviewed(verdict);
         // v2.0: the dev loop commits the branch but never pushes — gh pr create
         // with --head needs the branch ON ORIGIN (all three run-15 cycles died here).
         const pushBr = await sh(`git push -u origin ${branch}`, { timeoutMs: 300_000 });
@@ -575,11 +1181,16 @@ async function main() {
         const prBody = resolve(STATE, `pr-body-${issue.identifier}.md`);
         writeFileSync(prBody, `${story}\n\nSwarm cycle: dev(${MAX_ROUNDS} rounds max) → gates → review(ACCEPT) → release.`);
         const pr = await sh(`gh pr create --head ${branch} --title ${JSON.stringify(`${issue.identifier}: ${issue.title}`)} --body-file ${JSON.stringify(prBody)}`, { timeoutMs: 120_000 });
-        const prUrl = (pr.out.match(/https:\/\/github\.com\/\S+/) || [])[0];
+        // a cycle that died after opening its PR runs again on the same branch: create
+        // then fails with "already exists", and the PR that exists is the one to continue
+        // with — its CI included (CAR-284: PR #662 was green while the gate misread a
+        // queued job, and the restarted cycle had nothing to continue with).
+        const prUrl = resolvePrUrl(pr.out, null)
+          || resolvePrUrl(null, (await sh(`gh pr view ${branch} --json url --jq .url`)).out);
         if (!prUrl) throw new Error(`gh pr create failed: ${short(pr.all)}`);
         const prNumber = prUrl.split('/').pop();
-        // The PR CI gate is the hard gate: wait for the checks to register, watch them to
-        // the end, stop on anything but a pass. CAR-281 was merged with its checks pending.
+        // The PR CI gate is the hard gate: the checks are polled until they settle, and
+        // anything but a clean pass stops the cycle. CAR-281 was merged with its checks pending.
         const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 });
         if (gate.code !== 0) throw new Error(`PR gate failed (exit ${gate.code}): ${short(gate.all.slice(-1200), 1200)}`);
         const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch`, { timeoutMs: 300_000 });
@@ -597,7 +1208,7 @@ async function main() {
         // with a stale EN lead before the manual sweeps caught up). oldVersion
         // is the version this bump moved away from; testsCount comes from the
         // gated tree.
-        log(`-- release manager: v${ver} (changelog ×19 + QA prompt)`);
+        log(`-- release manager: v${ver} (changelog ×18 + QA prompt)`);
         // Baselines: the no-blanket-version-sweep grader reds every release
         // commit whose SDD baselines still name the previous version (the
         // v1.271.9/v1.271.10 class). Bump CONVENTIONS from the gated tree's
@@ -678,6 +1289,11 @@ async function main() {
         // v1.271.18 went to main with a broken test-count chain, turned it red, and the
         // tag waited on a manual docs push (CAR-283). This is the command CI runs, on
         // the committed tree; a red grade leaves the commit local.
+        // The site mirrors are gitignored and regenerated from the root CHANGELOGs by the
+        // site's own sync (its prebuild hook). Left as they were, every checkout that ever
+        // built the site fails the site-build-after-fanout grader on the new version — a
+        // false red that kept v1.271.19's release commit local the first time round.
+        await sh('(cd site && node scripts/sync-assets.mjs)', { timeoutMs: 5 * 60_000 });
         const evals = await sh('node evals/workflow/run.mjs', { timeoutMs: 10 * 60_000 });
         if (evals.code !== 0) {
           const red = evals.all.split('\n').filter((l) => l.includes('✗')).join(' | ');
@@ -718,20 +1334,16 @@ async function main() {
         const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
         if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
 
-        log('-- prod tester: remote-qa (perf)');
-        await sh(`gh workflow run remote-qa.yml --ref main -f perf=true${PROD_LIVE ? ' -f live=true' : ''}`);
-        await sh('sleep 15');
-        const rqId = (await sh(`gh run list --workflow=remote-qa.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const rqWatch = await sh(`gh run watch ${rqId} --exit-status`, { timeoutMs: 90 * 60_000 });
-        const rqJobs = (await sh(`gh run view ${rqId} --json jobs --jq '.jobs[] | "\\(.name): \\(.conclusion)"'`)).out.trim();
-        if (rqWatch.code !== 0 || !jobsAllGreen(rqJobs)) throw new Error(`remote QA is not green (run ${rqId}): ${short(rqJobs, 600)}`);
+        log('-- prod tester: remote-qa (perf) — settle wait, one retry on the 502 race');
+        const qa = await remoteQa({ version: ver, live: PROD_LIVE });
 
-        const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n- Prod QA (remote-qa perf):\n${rqJobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
+        const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n${qaEvidenceLines(qa).map((l) => `- ${l}`).join('\n')}\n${qa.jobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
         await doneIssue(issue, evidence);
         await sh(`git branch -D ${branch}`);
+        await cleanupWorktrees(issue.identifier);
         log(`=== DONE: ${issue.identifier} shipped as v${ver} ===`);
       } catch (e) {
-        await failIssue(issue, 'pipeline', String(e));
+        await reportCycleFailure(issue, e);
         throw e;
       }
     }
@@ -741,10 +1353,21 @@ async function main() {
 }
 
 
+// swarmErrorLine — the line a failed run ends with: the error's own message, not
+// `Error: message` between the marker and its cause (`SWARM ERROR: review timeout` is what
+// the cycle log is searched for).
+export const swarmErrorLine = (e) => `SWARM ERROR: ${String((e && e.message) || e).slice(0, 500)}`;
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === decodeURIComponent(new URL(import.meta.url).pathname);
 if (isMain) {
   main().then(
     () => process.exit(0),
-    (e) => { console.error(`SWARM ERROR: ${String(e).slice(0, 500)}`); process.exit(1); },
+    (e) => {
+      const line = swarmErrorLine(e);
+      console.error(line);
+      // The cycle log keeps the reason the run ended, not only the lines before it.
+      if (logFile) { try { appendFileSync(logFile, `[${ts()}] ${line}\n`); } catch {} }
+      process.exit(1);
+    },
   );
 }

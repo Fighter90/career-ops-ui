@@ -10,6 +10,13 @@
  * re-listing. Such clusters are almost certainly the same opening being
  * re-listed by the employer — a signal of stale pipelines / ghost postings.
  *
+ * Since CAR-289 a cluster must also SPAN at least MIN_REPOST_SPAN_DAYS (1):
+ * `first_seen` is a scanner observation date, so a whole company is swept at
+ * once and two URLs sharing a first_seen date are concurrent openings — the
+ * opposite of a re-listing. Companies passed in as aggregator keys (a
+ * multi-employer board under one name) are skipped entirely, because an
+ * identical title there is a different employer's job.
+ *
  * web-ui scan-history.tsv columns (written by en-scanner.mjs / ru-scanner.mjs):
  *   date \t source \t id \t company \t title \t url
  * (No status column — web-ui only ever writes fresh "added" rows.)
@@ -27,6 +34,25 @@ import { normalizeTextKey } from './text-key.mjs';
 import { normalizeUrl } from './url-key.mjs';
 
 export const DEFAULT_WINDOW_DAYS = 90;
+
+// Smallest first_seen span a cluster may have and still count as a repost
+// (CAR-289, parent 2026-08-21). `first_seen` is when the SCANNER first saw a
+// URL, not when the employer posted it: a whole company is swept at once, so
+// two URLs sharing a first_seen date were listed CONCURRENTLY — that is the
+// signature of parallel openings, and the exact opposite of a repost, which
+// requires the role to reappear LATER. A cluster whose members all come from
+// one sweep therefore spans 0 days and cannot be evidence of reposting at
+// all. 1, not a larger figure: scans run on an irregular cadence, so a
+// genuine repost caught on two consecutive scan days spans exactly 1 and must
+// survive. The load-bearing part is that 0 is excluded.
+export const MIN_REPOST_SPAN_DAYS = 1;
+
+// Set or Map — both answer .has(key), and every caller only asks that. Keeps
+// a hand-built Set working in tests while a loader returns a Map (the
+// parent's aggregator config loader does exactly that).
+export function isKeyLookup(value) {
+  return value instanceof Set || value instanceof Map;
+}
 
 function parseDate(dateStr) {
   const iso = String(dateStr || '').trim();
@@ -50,7 +76,8 @@ function daysBetween(d1, d2) {
 export function parseScanHistory(content) {
   if (typeof content !== 'string') return [];
   const rows = [];
-  for (const line of content.split('\n')) {
+  // #7941 — CRLF line endings never ride into a cell as a trailing `\r`.
+  for (const line of content.split(/\r?\n/)) {
     if (!line.trim()) continue;
     const cols = line.split('\t');
     if (cols.length < 5) continue;
@@ -81,11 +108,28 @@ export function parseScanHistory(content) {
 
 /**
  * Detect repost clusters across a list of scan-history rows.
+ *
+ * Two constraints separate a repost from look-alikes (CAR-289, parent
+ * 2026-08-21/#2703):
+ *   - `minSpan` — the cluster's deduped first→last span must be at least this
+ *     many days. Two URLs first seen on the same date were listed side by
+ *     side in one sweep — parallel openings, not a re-listing.
+ *   - `aggregators` — an optional Set/Map of company keys whose boards carry
+ *     many employers' postings under one name. An identical title there is a
+ *     different employer's job, so those companies are skipped entirely.
+ *     Keys must be in the SAME space the company keys use (normalizeTextKey).
+ *     Both parameters are optional: an omitted `aggregators` skips nothing
+ *     (the pre-#2703 behaviour), while an omitted `minSpan` means the parent's
+ *     1-day floor — which IS the behaviour change existing callers receive:
+ *     a same-sweep pair no longer reads as a repost.
+ *
  * @param {Array} rows
  * @param {number} [windowDays]
+ * @param {number} [minSpan]
+ * @param {Set<string>|Map<string, unknown>} [aggregators]
  * @returns {Array<{company,role,repostCount,firstSeen,lastSeen,daysSpan,appearances}>}
  */
-export function detectReposts(rows, windowDays = DEFAULT_WINDOW_DAYS) {
+export function detectReposts(rows, windowDays = DEFAULT_WINDOW_DAYS, minSpan = MIN_REPOST_SPAN_DAYS, aggregators = null) {
   if (!Array.isArray(rows)) return [];
   const valid = rows
     .filter((r) =>
@@ -107,10 +151,16 @@ export function detectReposts(rows, windowDays = DEFAULT_WINDOW_DAYS) {
     byCompany.get(key).push(row);
   }
 
+  // The aggregator skip is keyed on the same company keys above and passed in
+  // rather than read from disk here, so this stays a pure function of its
+  // arguments — which is what lets the tests drive it.
+  const skip = isKeyLookup(aggregators) ? aggregators : null;
+
   const clusters = [];
-  for (const [, groupRows] of byCompany) {
+  for (const [key, groupRows] of byCompany) {
     if (groupRows.length < 2) continue;
-    clusters.push(...detectRepostsInGroup(groupRows, windowDays));
+    if (skip && skip.has(key)) continue;
+    clusters.push(...detectRepostsInGroup(groupRows, windowDays, minSpan));
   }
   return clusters.sort((a, b) => (a.lastSeen < b.lastSeen ? 1 : -1));
 }
@@ -154,7 +204,7 @@ export function sourceHost(url) {
 // windowDays. The sub-clusters are DISJOINT: a row that closed one cluster
 // does not seed the next with its predecessors, or the same sightings were
 // reported twice.
-function detectRepostsInGroup(rows, windowDays) {
+function detectRepostsInGroup(rows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) {
   const titleGroups = groupRowsByTitle(rows);
 
   const results = [];
@@ -170,7 +220,7 @@ function detectRepostsInGroup(rows, windowDays) {
     }
     for (const sameSource of bySource.values()) {
       if (sameSource.length < 2) continue;
-      results.push(...windowCluster(sameSource, windowDays));
+      results.push(...windowCluster(sameSource, windowDays, minSpan));
     }
   }
   return results;
@@ -179,7 +229,7 @@ function detectRepostsInGroup(rows, windowDays) {
 // Window-clusters one same-company, same-title, same-source group. The
 // sub-clusters are DISJOINT: a row that closed one cluster does not seed the
 // next with its predecessors, or the same sightings were reported twice.
-function windowCluster(rows, windowDays) {
+function windowCluster(rows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) {
   const sorted = [...rows].sort((a, b) => (a.date < b.date ? -1 : 1));
   const results = [];
   let cluster = [];
@@ -190,14 +240,14 @@ function windowCluster(rows, windowDays) {
       cluster.push(row);
     } else {
       if (cluster.length >= 2) {
-        const built = buildRepostCluster(cluster, windowDays);
+        const built = buildRepostCluster(cluster, windowDays, minSpan);
         if (built) results.push(built);
       }
       cluster = [row];
     }
   }
   if (cluster.length >= 2) {
-    const built = buildRepostCluster(cluster, windowDays);
+    const built = buildRepostCluster(cluster, windowDays, minSpan);
     if (built) results.push(built);
   }
   return results;
@@ -342,7 +392,13 @@ export function groupRowsByTitle(rows) {
 // dedup hit, not a repost) and the first→last span is within windowDays. Rows
 // sharing a url collapse to their earliest sighting. "Same url" is the url-key
 // form, so a utm_/tracking variant of one posting is not a repost of it.
-function buildRepostCluster(clusterRows, windowDays) {
+//
+// `minSpan` is the span floor (CAR-289, parent 2026-08-21): a cluster whose
+// deduped first→last span is shorter is a single-sweep sighting set —
+// concurrent openings, not a re-listing. Applied to the OVERALL span, so a
+// same-day sighting joining a real repost pair cannot drag the span down to 0
+// and suppress it.
+function buildRepostCluster(clusterRows, windowDays, minSpan = MIN_REPOST_SPAN_DAYS) {
   const byUrl = new Map();
   for (const row of clusterRows) {
     const key = normalizeUrl(row.url) || row.url;
@@ -356,6 +412,7 @@ function buildRepostCluster(clusterRows, windowDays) {
   const last = sorted[sorted.length - 1];
   const span = daysBetween(first.date, last.date);
   if (span > windowDays) return null;
+  if (span < minSpan) return null;
 
   return {
     company: clusterRows[0].company,

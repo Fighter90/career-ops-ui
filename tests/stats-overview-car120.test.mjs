@@ -534,7 +534,7 @@ test('new CAR-120 strings ship with EN fallbacks (and in all 19 dicts — see th
 });
 
 test('every CAR-120 dict key exists in ALL 19 locale files (Opus r2 finding 1)', () => {
-  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   const KEYS = [
     'stats.tabOverview', 'stats.ovVacanciesBySource', 'stats.ovPostingsByWeek',
     'stats.ovSalaryByGrade', 'stats.ovStageVelocity', 'stats.ovClickHintScan',

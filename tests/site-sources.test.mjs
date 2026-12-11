@@ -17,7 +17,7 @@ import { SOURCES } from '../server/lib/sources/registry.mjs';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const SITE = resolve(ROOT, 'site');
-const SITE_LOCALES = ['en', 'es', 'fr', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi'];
+const SITE_LOCALES = ['en', 'es', 'fr', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi'];
 
 test('Sources.astro exists and is wired into the landing + header nav', () => {
   assert.ok(existsSync(resolve(SITE, 'src', 'components', 'Sources.astro')), 'Sources.astro missing');

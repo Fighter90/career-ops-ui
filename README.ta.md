@@ -3,23 +3,23 @@
 > [career-ops](https://github.com/Fighter90/career-ops) AI வேலை-தேடல் பைப்லைனுக்கான தொழில்நுட்ப ஆவண நடையிலான, சுருக்கமான web இடைமுகம்.
 > வேலைவாய்ப்புகளைத் தேடுங்கள், மதிப்பிடுங்கள், ஆழமான ஆராய்ச்சி செய்யுங்கள், விண்ணப்பித்து, ஆஃபர்களைக் கண்காணியுங்கள் — எல்லாம் ஒரே உலாவித் தாவலில்; Claude Code, டெர்மினல் மற்றும் markdown கோப்புகளுக்கு இடையிலான தொடர்ச்சியான மாற்றங்கள் இல்லை.
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | **🇱🇰 தமிழ்** | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | **🇱🇰 தமிழ்** | [🇻🇳 Tiếng Việt](README.vi.md)
 
 _அதிகாரப்பூர்வமற்ற இடைமுகம் — career-ops / santifer உடன் எந்தத் தொடர்பும் அல்ல, அவர்களால் அங்கீகரிக்கப்படவும் இல்லை._
 
-[![tests](https://img.shields.io/badge/tests-8644%20passed-brightgreen)](#சோதனைகள்)
+[![tests](https://img.shields.io/badge/tests-9058%20passed-brightgreen)](#சோதனைகள்)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#சோதனைகள்)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#சோதனைகள்)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#தேவைகள்)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.19-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.19)
+[![release](https://img.shields.io/badge/release-v1.271.36-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.36)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 சமீபத்திய வெளியீடு — v1.271.19** — **parent-sync wave**, 6-agent swarm மூலம் வழங்கப்பட்டது: புதிய **rexx-systems** scan source (rexx CNAME-இல் இயங்கும் முதலாளி-பிராண்ட் career sites — வெளிப்படையான `provider: rexx` pin, registry **141 = 136 EN + 5 RU · 136 adapters**); **Lever salary** இப்போது `salaryRange`-இலிருந்து Ashby-அடிப்படை ஆண்டு-மாற்றத்துடன் படிக்கப்படுகிறது (மணிநேரம் ×2080, வாரம் ×52, மாதம் ×12); **workable** மற்றும் **bamboohr** postings ATS-சொந்த listingIdentity-ஐ சுமக்கின்றன (shortcode/tenant + id, opaque-id விதிகள், URL-dedup fallback); **avature** `javascript:`/`data:`/`mailto:` இணைப்புகளை drop செய்கிறது, மேலும் அனைத்து இணைப்புகளும் drop செய்யப்பட்ட பக்கத்தில் தன் walk-ஐ இனி முடிக்காது; **gupy** confidential career pages-ஐ அவற்றின் placeholder logo மற்றும் `confidencia` tenant subdomain மூலமும் drop செய்கிறது. டெஸ்ட்கள் 8644.
+> **🆕 சமீபத்திய வெளியீடு — v1.271.36** — **parent-sync wave**, 6-agent swarm மூலம் வழங்கப்பட்டது: புதிய **rexx-systems** scan source (rexx CNAME-இல் இயங்கும் முதலாளி-பிராண்ட் career sites — வெளிப்படையான `provider: rexx` pin, registry **141 = 136 EN + 5 RU · 136 adapters**); **Lever salary** இப்போது `salaryRange`-இலிருந்து Ashby-அடிப்படை ஆண்டு-மாற்றத்துடன் படிக்கப்படுகிறது (மணிநேரம் ×2080, வாரம் ×52, மாதம் ×12); **workable** மற்றும் **bamboohr** postings ATS-சொந்த listingIdentity-ஐ சுமக்கின்றன (shortcode/tenant + id, opaque-id விதிகள், URL-dedup fallback); **avature** `javascript:`/`data:`/`mailto:` இணைப்புகளை drop செய்கிறது, மேலும் அனைத்து இணைப்புகளும் drop செய்யப்பட்ட பக்கத்தில் தன் walk-ஐ இனி முடிக்காது; **gupy** confidential career pages-ஐ அவற்றின் placeholder logo மற்றும் `confidencia` tenant subdomain மூலமும் drop செய்கிறது. டெஸ்ட்கள் 9058.
 >
-> **முந்தைய வெளியீடு — v1.271.18** — **CAR-269 மூடப்பட்டது: coverage கடன் திருப்பிச் செலுத்தப்பட்டது**. முன்பு விலக்கு அளிக்கப்பட்ட ஒவ்வொரு file-உம் இப்போது உண்மையிலேயே வரம்புக்கு மேல் அளவிடப்படுகிறது — jd-parse 78.77→98.62 % branches, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — மேலும் விலக்குப் பட்டியலில் எந்த product source-உம் இல்லை (+39 டெஸ்ட்கள்; இறந்த defensive branches-இல் மூன்று `node:coverage ignore` markers). Swarm-இன் salvage path இப்போது வேலையை Done என்று அழைக்கும் முன் ஒரு PR-squash marker-ஐக் கட்டாயப்படுத்துகிறது (CAR-269 அடையாளத்தை வெறுமனே குறிப்பிட்ட infra commits மூலம் இருமுறை Done என தவறாக மூடப்பட்டிருந்தது). டெஸ்ட்கள் 8450.
+> **முந்தைய வெளியீடு — v1.271.35** — **CAR-269 மூடப்பட்டது: coverage கடன் திருப்பிச் செலுத்தப்பட்டது**. முன்பு விலக்கு அளிக்கப்பட்ட ஒவ்வொரு file-உம் இப்போது உண்மையிலேயே வரம்புக்கு மேல் அளவிடப்படுகிறது — jd-parse 78.77→98.62 % branches, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — மேலும் விலக்குப் பட்டியலில் எந்த product source-உம் இல்லை (+39 டெஸ்ட்கள்; இறந்த defensive branches-இல் மூன்று `node:coverage ignore` markers). Swarm-இன் salvage path இப்போது வேலையை Done என்று அழைக்கும் முன் ஒரு PR-squash marker-ஐக் கட்டாயப்படுத்துகிறது (CAR-269 அடையாளத்தை வெறுமனே குறிப்பிட்ட infra commits மூலம் இருமுறை Done என தவறாக மூடப்பட்டிருந்தது). டெஸ்ட்கள் 8450.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -27,9 +27,9 @@ _அதிகாரப்பூர்வமற்ற இடைமுகம் �
 > 📜 முழு வெளியீட்டு வரலாறு: **[CHANGELOG.ta.md](CHANGELOG.ta.md)**.
 
 <!-- DO NOT REVERT: locale-specific dashboard screenshot (dashboard-ru.png). Each README uses its own ./images/dashboard-<locale>.png — never replace with dashboard-en.png. Generated by scripts/capture-dashboard-screenshots.mjs. -->
-[![career-ops-ui — கட்டளை மையம்](./images/dashboard-ta.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui — கட்டளை மையம்](./images/dashboard-ta.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ முன்தோற்றத்தைப் பார்](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ முன்தோற்றத்தைப் பார்](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ புதியது: எல்லா வேலைவாய்ப்புகளும் ஒரு வரைபடத்தில்
 
@@ -197,10 +197,10 @@ web-ui/
 │   ├── index.html          # குறியீடு-மட்டும் SPA shell (bundler இல்லை)
 │   └── js/
 │       ├── app.js          # தொடக்கம், lang switcher, theme
-│       ├── lib/            # i18n (19 மொழிகள்), api, ui, format
+│       ├── lib/            # i18n (18 மொழிகள்), api, ui, format
 │       └── views/          # ஒரு பக்கத்திற்கு ஒரு பார்வை
 ├── tests/                  # 7096 unit (baseline @ v1.267.2) — node --test, கணினி முழுவதும் CI-isolated
-└── docs/                   # உதவி வழிகாட்டிகள் ×19, LOCALIZATION, SDD
+└── docs/                   # உதவி வழிகாட்டிகள் ×18, LOCALIZATION, SDD
 ```
 
 ### ஏன் build இல்லை
@@ -288,7 +288,7 @@ Nous Research-இன் Hermes ஒரு திறந்த தன்னிய�
 
 ## Localizing
 
-இடைமுகம் **19 மொழிகளில்** வருகிறது (English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Українська, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). பக்கப்பட்டியின் அடிக்குறிப்பில் உள்ள `<select>` இல் மொழியை மாற்றவும்; தேர்வு உலாவிக்கு நினைவில் இருக்கும். புதிய மொழியைச் சேர்க்கும் படிப்படியான வழிகாட்டி [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md) இல் உள்ளது.
+இடைமுகம் **18 மொழிகளில்** வருகிறது (English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). பக்கப்பட்டியின் அடிக்குறிப்பில் உள்ள `<select>` இல் மொழியை மாற்றவும்; தேர்வு உலாவிக்கு நினைவில் இருக்கும். புதிய மொழியைச் சேர்க்கும் படிப்படியான வழிகாட்டி [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md) இல் உள்ளது.
 
 ## 📘 இந்த repository எப்படி agents மூலம் கட்டப்படுகிறது
 
@@ -382,7 +382,7 @@ Health பக்கத்தை மறுஏற்றம் செய்யு�
 5. அறிக்கைகள் `reports/`-இல், ட்ரேக்கர் `data/applications.md`-இல், ஆழ்-ஆய்வு `interview-prep/`-இல் — எல்லாம் UI-இல் கிடைக்கும்.
 
 > இந்த வழிகாட்டியின் மொழிபெயர்ப்புகள் ஒவ்வொரு மொழியின் README-இல் உள்ளன:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 ---
 

@@ -85,7 +85,7 @@ Each view file:
 
 | Module | Exposes | Purpose |
 |---|---|---|
-| `i18n.js` + `i18n-dict.js` + `i18n-dict.aliases.js` + `locales/i18n-dict.<lang>.js` (×19) | `window.I18n` | Locale loading, `t()`, `data-i18n` walker, RTL flip. |
+| `i18n.js` + `i18n-dict.js` + `i18n-dict.aliases.js` + `locales/i18n-dict.<lang>.js` (×18) | `window.I18n` | Locale loading, `t()`, `data-i18n` walker, RTL flip. |
 | `nav-v2.js` / `nav-v2-core.js` | `window.NavV2` | Sidebar v2 + Cmd/Ctrl+K palette (core = pure state machine, unit-tested). |
 | `scan-results.js` | `window.ScanResults` | `#/scan` results rendering (rows, facets, pagination) extracted from the view. |
 | `tracker-stages.js` | `window.TrackerStages` | Canonical stage funnel: `foldStatus` + `stageCounts` from `GET /api/tracker/stages`. |
@@ -182,7 +182,7 @@ Mobile-first. `@media (max-width: 900px)` toggles the sidebar drawer (off-canvas
 1. Pick a route name. Update `index.html` sidebar `<a data-route="...">` if the route deserves nav placement.
 2. Add `public/js/views/<name>.js` with a single `Router.register(...)` call.
 3. Add the script tag to `index.html` (after `router.js`, before `app.js`). If the view is a v2-style feature, add a `v2-<name>.css` sheet in the same PR instead of growing the base sheets.
-4. Add i18n keys to **all 19** per-locale files under `public/js/lib/locales/i18n-dict.<lang>.js`, then regenerate `tests/fixtures/i18n-dict.snapshot.json` (parity is gated by CI).
+4. Add i18n keys to **all 18** per-locale files under `public/js/lib/locales/i18n-dict.<lang>.js`, then regenerate `tests/fixtures/i18n-dict.snapshot.json` (parity is gated by CI).
 5. Add an E2E step in `tests/e2e-comprehensive.mjs` covering the happy path.
 6. If the view fetches a new endpoint, document it in `API.md` and (if it writes parent files) `DATA-FLOWS.md`.
 

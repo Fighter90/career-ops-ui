@@ -35,7 +35,7 @@ const CSS = readFileSync(resolve(SITE, 'src', 'styles', 'global.css'), 'utf8');
 
 const SITE_LOCALES = [
   'en', 'es', 'fr', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW',
-  'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi',
+  'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi',
 ];
 
 const NO_PREF = 'prefers-reduced-motion: no-preference';
@@ -300,7 +300,7 @@ test('CAR-138 — site page facts derive from facts.json, never typed by hand', 
     en: 'Vietnamese', ru: 'вьетнамский', ar: 'الفيتنامية', da: 'vietnamesisk',
     de: 'Vietnamesisch', es: 'vietnamita', fr: 'vietnamien', hi: 'वियतनामी',
     it: 'vietnamita', ja: 'ベトナム語', ko: '베트남어', pl: 'wietnamski',
-    'pt-BR': 'vietnamita', ta: 'வியட்நாமீஸ்', tr: 'Vietnamca', uk: "в'єтнамська",
+    'pt-BR': 'vietnamita', ta: 'வியட்நாமீஸ்', tr: 'Vietnamca',
     vi: 'Tiếng Việt', 'zh-CN': '越南语', 'zh-TW': '越南文',
   };
   assert.equal(Object.keys(VI).length, SITE_LOCALES.length, 'the Vietnamese word map must cover every site locale');
@@ -376,7 +376,7 @@ test('CAR-138 tail: JSON-LD inLanguage is derived from LOCALES — every locale 
   const i18nDir = resolve(SITE, 'src', 'i18n');
   const localeFiles = readdirSync(i18nDir).filter((f) => f.endsWith('.json'));
   const codes = localeFiles.map((f) => JSON.parse(readFileSync(resolve(i18nDir, f), 'utf8')));
-  assert.equal(codes.length >= 19, true, 'at least 19 locale files expected');
+  assert.equal(codes.length >= 18, true, 'at least 18 locale files expected');
   const localesTs = readFileSync(resolve(SITE, 'src', 'i18n', 'locales.ts'), 'utf8');
   for (const f of localeFiles) {
     const code = f.replace('.json', '');

@@ -554,7 +554,6 @@ window.__I18N_DICT_TA = {
   'scan.chip.dynamic': "முக்கிய சொற்கள்",
   'scan.dryRun': "ஒலி-சோதனை (எழுதாது)",
   'scan.companyLbl': "நிறுவனம் (விருப்பத்தேர்வு)",
-  'scan.boosted': "ஊக்குவிக்கப்பட்டது",
   'batch-prompt.deprecated': "இந்த வழி நீக்கப்பட்டது. அதிகாரப்பூர்வ Batch evaluate பக்கம் இப்போது #/batch இல் (TSV எடிட்டர் + இணை ரன்னர்). இந்த பழைய பிராம்ட்-உருவாக்கி v1.17.0-இல் நீக்கப்படும்.",
   'batch-prompt.goCanonical': "#/batch-ஐத் திற",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1826,6 +1825,9 @@ window.__I18N_DICT_TA = {
   "track.inlineStatusAria": "விண்ணப்ப நிலையை மாற்று",
   "track.statusUpdated": "நிலை புதுப்பிக்கப்பட்டது: {state}",
   "track.statusUpdateFailed": "நிலையைப் புதுப்பிக்க முடியவில்லை",
+  "track.interestingOnly": "★ ஆர்வமானவை மட்டும்",
+  "track.interestingMark": "ஆர்வமானதாகக் குறி",
+  "track.interestingFailed": "ஆர்வக் குறியைப் புதுப்பிக்க முடியவில்லை",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "ஆதாரத்தால் உறுதிப்படுத்தப்பட்டது: {list}",

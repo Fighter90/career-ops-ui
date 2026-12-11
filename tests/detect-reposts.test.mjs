@@ -16,6 +16,13 @@ import {
   sourceHost,
   DEFAULT_WINDOW_DAYS,
 } from '../server/lib/detect-reposts.mjs';
+// Namespace import (not a named one): before the CAR-289 port the
+// MIN_REPOST_SPAN_DAYS export does not exist, and a missing NAMED export
+// would fail this whole file at load — hiding the behavioral red of the
+// tests below behind a module-graph error instead of assertion failures.
+import * as detectRepostsModule from '../server/lib/detect-reposts.mjs';
+const { MIN_REPOST_SPAN_DAYS } = detectRepostsModule;
+import { normalizeTextKey } from '../server/lib/text-key.mjs';
 
 // web-ui scan-history.tsv columns: date \t source \t id \t company \t title \t url
 const TSV = [
@@ -265,4 +272,129 @@ test('sourceHost CAR-186: a trailing-dot host is the same site; unparseable stay
   assert.equal(sourceHost('https://linkedin.com./jobs/1'), sourceHost('https://www.linkedin.com/jobs/2'));
   assert.equal(sourceHost('https://boards.greenhouse.io./acme/jobs/1'), 'greenhouse.io');
   assert.equal(sourceHost('not a url'), 'not a url', 'unparseable keeps the raw string');
+});
+
+// Parent #7941 — a scan-history file written with CRLF line endings (a Windows
+// edit, a sync tool) must read as rows, not as rows with a trailing carriage
+// return riding on the last cell.
+test('parseScanHistory: CRLF rows are read without trailing carriage returns (#7941)', () => {
+  const rows = parseScanHistory([
+    '2026-01-10\tgreenhouse\ta\tAcme\tData Engineer\thttps://boards.greenhouse.io/acme/jobs/1',
+    '2026-01-15\tgreenhouse\tb\tAcme\tData Engineer\thttps://boards.greenhouse.io/acme/jobs/2',
+  ].join('\r\n') + '\r\n');
+  assert.equal(rows.length, 2, 'both CRLF rows parse');
+  for (const r of rows) {
+    assert.doesNotMatch(r.url, /\r$/, `the url cell carries no CR — got: ${JSON.stringify(r.url)}`);
+    assert.doesNotMatch(r.company, /\r$/);
+    assert.doesNotMatch(r.title, /\r$/);
+    assert.doesNotMatch(String(r.dateStr), /\r$/);
+    assert.doesNotMatch(r.source, /\r$/);
+  }
+  // The cluster still forms: a CRLF file is not a set of one-row strangers.
+  const clusters = detectReposts(rows, 90);
+  assert.equal(clusters.length, 1);
+  assert.equal(clusters[0].repostCount, 2);
+});
+
+test('parseScanHistory: CRLF web-ui rows (url in the last read cell) stay clean too', () => {
+  const rows = parseScanHistory(
+    '2026-01-10\tgreenhouse\ta\tAcme\tData Engineer\thttps://boards.greenhouse.io/acme/jobs/1\t\r\n'
+    + '2026-01-11\tgreenhouse\tb\tAcme\tData Engineer\thttps://boards.greenhouse.io/acme/jobs/2\t2026-06-01\r\n',
+  );
+  assert.equal(rows.length, 2);
+  assert.doesNotMatch(rows[0].url, /\r$/, 'a 7-cell row closing on an empty cell reads clean');
+  assert.doesNotMatch(rows[1].url, /\r$/, 'the url cell never carries the row terminator');
+// ============================================================================
+});
+
+// CAR-289 (parent 2026-08-21 span floor + #2703 aggregator skip, P-R1 drift):
+// the two constraints that separate a repost from a CONCURRENT opening and
+// from a multi-employer board. Row shape mirrors parseScanHistory's output.
+// ============================================================================
+const row289 = (url, dateStr, overrides = {}) => ({
+  url,
+  date: new Date(`${dateStr}T00:00:00Z`),
+  dateStr,
+  title: 'Data Engineer',
+  company: 'Acme',
+  source: 'greenhouse',
+  ...overrides,
+});
+
+test('detectReposts CAR-289: MIN_REPOST_SPAN_DAYS exports the parent default of 1 day', () => {
+  assert.equal(MIN_REPOST_SPAN_DAYS, 1);
+});
+
+test('detectReposts CAR-289: same-day different URLs are concurrent openings, not a repost', () => {
+  // first_seen is a SCANNER observation date, not the posting date: a whole
+  // company is swept at once, so two URLs sharing a first_seen date were
+  // listed side by side in one sweep — the signature of parallel openings,
+  // the exact opposite of a repost, which requires the role to reappear
+  // LATER. A zero-day span carries no evidence of re-listing at all.
+  const rows = [row289('https://x.com/1', '2026-01-01'), row289('https://x.com/2', '2026-01-01')];
+  assert.equal(detectReposts(rows, 90).length, 0, 'same-day sweep -> not flagged');
+});
+
+test('detectReposts CAR-289: one day apart is the smallest real signal and still flags', () => {
+  // The floor reads as "a zero span is not evidence", not "close sightings
+  // are suspicious": scans run on an irregular cadence, so a genuine repost
+  // caught on two consecutive scan days spans exactly 1 and must survive.
+  const rows = [row289('https://x.com/1', '2026-01-01'), row289('https://x.com/2', '2026-01-02')];
+  assert.equal(detectReposts(rows, 90).length, 1, '1-day span clears the default floor');
+});
+
+test('detectReposts CAR-289: window=0 admits same-day clusters only — the default floor rejects them', () => {
+  const rows = [row289('https://x.com/1', '2026-01-01'), row289('https://x.com/2', '2026-01-01')];
+  assert.equal(detectReposts(rows, 0).length, 0, 'the two bounds have no overlap: window 0 + floor 1 flags nothing');
+  assert.equal(detectReposts(rows, 0, 0).length, 1, 'with the floor lowered to 0 the pair is flagged — proving the floor was the bound');
+});
+
+test('detectReposts CAR-289: a custom minSpan raises the floor', () => {
+  const rows = [row289('https://x.com/1', '2026-01-01'), row289('https://x.com/2', '2026-01-04')];
+  assert.equal(detectReposts(rows, 90).length, 1, 'a 3-day span clears the default 1-day floor');
+  assert.equal(detectReposts(rows, 90, 7).length, 0, 'but not a 7-day floor');
+});
+
+test('detectReposts CAR-289: a same-day third sighting joins the real cluster rather than suppressing it', () => {
+  // The floor applies to the DEDUPED cluster's overall first→last span, not
+  // to each consecutive pair — otherwise a same-day sighting could drag a
+  // real repost pair's span down to 0 and hide it.
+  const rows = [
+    row289('https://x.com/1', '2026-01-08'),
+    row289('https://x.com/2', '2026-02-11'),
+    row289('https://x.com/3', '2026-02-11'),
+  ];
+  const clusters = detectReposts(rows, 90);
+  assert.equal(clusters.length, 1, 'one cluster');
+  assert.equal(clusters[0].repostCount, 3, 'all three sightings are appearances');
+  assert.equal(clusters[0].daysSpan, 34, 'the span is the real 34 days, not the 0-day tail');
+});
+
+test('detectReposts CAR-289: a company marked aggregator is skipped, keyed — not globally', () => {
+  // #2703: an identical title on a multi-employer board is a different
+  // employer's job — the one case where same-company + same-title does not
+  // mean the same opening. The skip is keyed per company; omitting or
+  // emptying the set changes nothing (pre-#2703 behaviour for existing
+  // callers).
+  const genuine = [row289('https://x.com/1', '2026-01-08'), row289('https://x.com/2', '2026-02-11')];
+  assert.equal(detectReposts(genuine, 90, MIN_REPOST_SPAN_DAYS, new Set(['acme'])).length, 0, 'the marked company produces no clusters');
+  assert.equal(detectReposts(genuine, 90, MIN_REPOST_SPAN_DAYS, new Set(['someoneelse'])).length, 1, 'a DIFFERENT company in the set leaves this one detected');
+  assert.equal(detectReposts(genuine, 90, MIN_REPOST_SPAN_DAYS, new Set()).length, 1, 'an empty set changes nothing');
+  assert.equal(detectReposts(genuine, 90, MIN_REPOST_SPAN_DAYS, null).length, 1, 'a null set changes nothing');
+  assert.equal(detectReposts(genuine, 90, MIN_REPOST_SPAN_DAYS, undefined).length, 1, 'an omitted set changes nothing (existing callers unaffected)');
+  // A Map works like a Set — the parent's loader returns a Map.
+  assert.equal(detectReposts(genuine, 90, MIN_REPOST_SPAN_DAYS, new Map([['acme', 'Acme']])).length, 0, 'a Map of keys is a valid lookup');
+});
+
+test('detectReposts CAR-289: aggregator keys must live in the row company-key space', () => {
+  // The key space must match what rows are keyed by (normalizeTextKey), or
+  // the Set silently never matches — a skip that quietly does nothing is
+  // worse than no skip at all.
+  const rows = [
+    row289('https://x.com/1', '2026-01-08', { company: 'Acme Inc.' }),
+    row289('https://x.com/2', '2026-02-11', { company: 'ACME, INC' }),
+  ];
+  const key = normalizeTextKey('Acme Inc.');
+  assert.equal(key, normalizeTextKey('ACME, INC'), 'name variants share one normalized key');
+  assert.equal(detectReposts(rows, 90, MIN_REPOST_SPAN_DAYS, new Set([key])).length, 0, 'the skip matches the normalized row key');
 });

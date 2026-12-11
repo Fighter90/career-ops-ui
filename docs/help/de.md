@@ -2353,11 +2353,11 @@ Jeder Schubladeneintrag zeigt:
 
 ## 19. Die App in Ihre Sprache lokalisieren
 
-Die Oberfläche wird in 19 Sprachen ausgeliefert (English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Українська, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). Jede Bildschirmbeschriftung stammt aus einem Übersetzungswörterbuch, und Sie können eine Sprache hinzufügen oder korrigieren, ohne die App-Logik zu berühren.
+Die Oberfläche wird in 18 Sprachen ausgeliefert (English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). Jede Bildschirmbeschriftung stammt aus einem Übersetzungswörterbuch, und Sie können eine Sprache hinzufügen oder korrigieren, ohne die App-Logik zu berühren.
 
 **Wo die Übersetzungen leben.** Seit v1.60.0 ist jede Sprache ihre eigene Datei unter `public/js/lib/locales/` — `i18n-dict.en.js`, `i18n-dict.es.js`, `i18n-dict.ru.js` und so weiter — eine einfache Liste von `'key': 'text'`-Paaren. Ein gemeinsames `i18n-dict.aliases.js` lässt Schlüssel, die immer identisch lauten müssen (eine Seitenleistenbeschriftung und ihr Seitentitel), auf eine Übersetzung zeigen. `i18n-dict.js` führt sie alle beim Laden der Seite zusammen; Sie bearbeiten es nie.
 
-**Eine Phrase korrigieren oder hinzufügen.** Öffnen Sie die Datei für Ihre Sprache, finden Sie den Schlüssel (z. B. `'nav.scan'`) und bearbeiten Sie den Text. Um eine brandneue Beschriftung hinzuzufügen, fügen Sie denselben Schlüssel zu **allen 19** Sprachdateien mit dem übersetzten Wert hinzu und referenzieren Sie ihn dann in der Seite über `t('your.key')`. Führen Sie `npm test` aus — es schlägt fehl, wenn einer Sprache der Schlüssel fehlt, sodass nichts halb übersetzt ausgeliefert wird.
+**Eine Phrase korrigieren oder hinzufügen.** Öffnen Sie die Datei für Ihre Sprache, finden Sie den Schlüssel (z. B. `'nav.scan'`) und bearbeiten Sie den Text. Um eine brandneue Beschriftung hinzuzufügen, fügen Sie denselben Schlüssel zu **allen 18** Sprachdateien mit dem übersetzten Wert hinzu und referenzieren Sie ihn dann in der Seite über `t('your.key')`. Führen Sie `npm test` aus — es schlägt fehl, wenn einer Sprache der Schlüssel fehlt, sodass nichts halb übersetzt ausgeliefert wird.
 
 **Eine ganz neue Sprache hinzufügen.** Kopieren Sie `i18n-dict.en.js` nach `i18n-dict.<code>.js`, übersetzen Sie jeden Wert und registrieren Sie dann den Code in `i18n.js` (die Sprachliste + die Browser-Auto-Erkennung), im `i18n-dict.js`-Assembler und fügen Sie eine `<script>`-Zeile in `index.html` hinzu. Die vollständige Checkliste — einschließlich des Test-Snapshots und der Hilfe-/README-Begleitdateien — steht in `docs/LOCALIZATION.md`.
 

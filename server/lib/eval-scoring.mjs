@@ -3,7 +3,7 @@
  * made DETERMINISTIC in v1.268.1 (CAR-239), re-DEEPENED by CAR-245.
  *
  * The 2026-11-05 prod acceptance gate failed the two-step contract's promise:
- * one synthetic JD × 19 locales scored 2.5–4.0 (spread 1.5; gate ≤ 0.5), and
+ * one synthetic JD × 18 locales scored 2.5–4.0 (spread 1.5; gate ≤ 0.5), and
  * repeating the SAME locale drifted too (en 3.2→3.0, ru 3.2→2.5). Root cause:
  * the scoring step was still a creative measurement — temperature 0.1, no
  * seed, and the model itself wrote the global score as a free 0–5 decimal.
@@ -22,7 +22,7 @@
  *   3. The scoring step runs at temperature 0 with a fixed seed where the
  *      provider accepts one, and self-consistency (median of N parallel
  *      samples) where it does not — see eval-two-step.mjs.
- *   4. The scoring INPUT is byte-identical across all 19 locales — the JD
+ *   4. The scoring INPUT is byte-identical across all 18 locales — the JD
  *      fence tag is derived from sha256(jd) (was Math.random, which also
  *      made the scoring input non-reproducible byte-for-byte), so the cache
  *      key in scoring-cache.mjs can be locale-independent.
@@ -208,7 +208,7 @@ function localeLabel(lang) {
   const names = {
     en: 'English', es: 'Spanish', 'pt-BR': 'Brazilian Portuguese', ko: 'Korean',
     ja: 'Japanese', ru: 'Russian', 'zh-CN': 'Simplified Chinese', 'zh-TW': 'Traditional Chinese',
-    fr: 'French', pl: 'Polish', uk: 'Ukrainian', da: 'Danish', ar: 'Arabic',
+    fr: 'French', pl: 'Polish', da: 'Danish', ar: 'Arabic',
     de: 'German', it: 'Italian', tr: 'Turkish', hi: 'Hindi', ta: 'Tamil', vi: 'Vietnamese',
   };
   return names[base] || names[lang] || 'English';

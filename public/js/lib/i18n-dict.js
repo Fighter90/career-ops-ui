@@ -46,7 +46,7 @@
  */
 window.__I18N_DICT = (function buildDict() {
   // en first: it is the fallback locale and the parity reference.
-  const LANGS = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const LANGS = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   const TABLES = {
     en: window.__I18N_DICT_EN,
     es: window.__I18N_DICT_ES,
@@ -58,7 +58,6 @@ window.__I18N_DICT = (function buildDict() {
     'zh-TW': window.__I18N_DICT_ZH_TW,
     fr: window.__I18N_DICT_FR,
     pl: window.__I18N_DICT_PL,
-    uk: window.__I18N_DICT_UK,
     da: window.__I18N_DICT_DA,
     ar: window.__I18N_DICT_AR,
     de: window.__I18N_DICT_DE,

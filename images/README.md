@@ -7,8 +7,8 @@ supply (synced into `site/src/assets/screenshots/` by
 
 | Files | Used by |
 |---|---|
-| `dashboard-{en,ru,es,pt-BR,ko-KR,ja,zh-CN,zh-TW,pl,uk,da,ar,de,it,tr,hi,ta,vi}.png` (×19) | `README*.md` hero image + the landing Dashboard tab (per locale) |
-| `job-map-<locale>.png` (×19, same locale set) | landing Job-map section (per locale, en fallback) |
+| `dashboard-{en,ru,es,pt-BR,ko-KR,ja,zh-CN,zh-TW,pl,uk,da,ar,de,it,tr,hi,ta,vi}.png` (×18) | `README*.md` hero image + the landing Dashboard tab (per locale) |
+| `job-map-<locale>.png` (×18, same locale set) | landing Job-map section (per locale, en fallback) |
 | `scan-en.png`, `pipeline-en.png`, `tracker-en.png`, `reports-en.png` | landing screenshot tabs (EN captures) |
 | `ru/scan-ru.png`, `ru/pipeline-ru.png`, `ru/tracker-ru.png`, `ru/reports-ru.png` | localized README/landing supply (deliberate; sync-assets only walks `images/*.png`) |
 
@@ -24,8 +24,8 @@ re-runs overwrite the PNGs.
 # Make sure the server is running
 npm start &
 
-node scripts/capture-dashboard-screenshots.mjs   # dashboard-<locale>.png ×19
-node scripts/capture-map-screenshots.mjs         # job-map-<locale>.png ×19
+node scripts/capture-dashboard-screenshots.mjs   # dashboard-<locale>.png ×18
+node scripts/capture-map-screenshots.mjs         # job-map-<locale>.png ×18
 ```
 
 Each dashboard capture is a viewport of `#/dashboard` after switching the

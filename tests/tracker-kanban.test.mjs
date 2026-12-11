@@ -248,7 +248,7 @@ test('kanban.css exists, sits under the hard LOC limit, and stays token-based', 
 
 // ── 5 · i18n — the kanban.* keys exist in all 19 locales ────────────────────
 
-const I18N_LANGS = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+const I18N_LANGS = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
 const KANBAN_KEYS = [
   'kanban.title', 'kanban.hint', 'kanban.tab', 'kanban.boardAria', 'kanban.colAria',
   'kanban.cardAria', 'kanban.cardMenu', 'kanban.emptyHint', 'kanban.dropHere',
