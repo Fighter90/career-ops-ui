@@ -718,10 +718,11 @@ re-deriving, re-deciding and re-breaking the same things.
 
 | File | What it is | Read it when |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Domain dictionary: one accepted name per concept, with the rejected variants marked *do not use*. | **First.** It settles the confusions this repo actually pays for — `source` vs `adapter` (123 vs 118, and why both are right), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Domain dictionary: one accepted name per concept, the synonyms marked *avoid*, a short definition and the file that defines each term. | **First.** It settles the confusions this repo actually pays for — `source` vs `adapter` (and why both counts are right), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | The canonical text for the two registries — `source` vs `adapter` and their counts — and the notes behind some rows of the dictionary in `docs/DOMAIN.md`. | When a count is in question, or the reasoning behind a term. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Working state: what is done, the next step, known issues, and **abandoned approaches**. | At the start of any session. Git shows what changed; this says where the work stands and what was already tried and rejected. |
 | **[`docs/adr/`](docs/adr/)** | Numbered decision records — context, decision, consequences, and what would make us revisit. | Before changing anything a record covers. The record decides, not the current release. |
-| **[`CLAUDE.md`](CLAUDE.md)** | A one-screen index pointing at the three above. | Automatically, by the agent. Deliberately *not* a knowledge base — a long one gets skimmed and then ignored. |
+| **[`CLAUDE.md`](CLAUDE.md)** | A one-screen index pointing at the four above. | Automatically, by the agent. Deliberately *not* a knowledge base — a long one gets skimmed and then ignored. |
 | **[`evals/workflow/`](evals/workflow/)** | A fixed task set with graders that check the *pipeline's* behaviour, not the product's. | Before and after changing a skill, a prompt or a tool. |
 | **[`.claude/skills/`](.claude/skills/)** | Packaged workflows. `parent-sync` runs a whole parity release in nine gated phases. | Instead of improvising a release. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Executable guardrails — a deterministic floor that fails hard, plus an advisory AI layer that never blocks. | It runs itself. |
@@ -750,9 +751,9 @@ never read as green.
 
 A stale dictionary is worse than none, so the work of writing these is part of the
 release itself — `parent-sync` Phase 0 loads them and Phase 8 routes what was learned
-back into them. Add a term to `CONTEXT.md` in the same commit that introduces the
-concept; open an ADR when a choice would look arbitrary in six months; record a rejected
-approach in `PROGRESS.md` the moment it is rejected.
+back into them. Add a term to `docs/DOMAIN.md` in the same commit that introduces
+the concept; open an ADR when a choice would look arbitrary in six months; record a
+rejected approach in `PROGRESS.md` the moment it is rejected.
 
 Which patterns from the book are actually implemented here — and which are not — is
 audited on the [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices)

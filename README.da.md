@@ -691,10 +691,11 @@ genudlede, genbeslutte og genødelægge de samme ting.
 
 | Fil | Hvad det er | Læs den, når |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Domæneordbog: ét godkendt navn pr. begreb, med de afviste varianter markeret *må ikke bruges*. | **Først.** Den afgør de forvirringer, dette repository rent faktisk betaler for — `source` vs. `adapter` (123 vs. 118, og hvorfor begge har ret), `mirror` vs. `relay`, `telegram` vs. `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Domæneordbog: ét godkendt navn pr. begreb, synonymerne markeret *undgå*, en kort definition og den fil, der definerer hvert begreb. | **Først.** Den afgør de forvirringer, dette repository rent faktisk betaler for — `source` vs. `adapter` (og hvorfor begge optællinger har ret), `mirror` vs. `relay`, `telegram` vs. `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | Den kanoniske tekst for de to registre — `source` vs. `adapter` og deres optællinger — og noterne bag nogle af ordbogens rækker i `docs/DOMAIN.md`. | Når en optælling er i tvivl, eller begrundelsen bag et begreb. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Arbejdstilstand: hvad der er gjort, næste skridt, kendte problemer og **opgivne tilgange**. | Ved starten af enhver session. Git viser, hvad der er ændret; denne fil siger, hvor arbejdet står, og hvad der allerede er forsøgt og forkastet. |
 | **[`docs/adr/`](docs/adr/)** | Nummererede beslutningsprotokoller — kontekst, beslutning, konsekvenser, og hvad der ville få os til at genoverveje. | Før du ændrer noget, en protokol dækker. Det er protokollen, der bestemmer, ikke den aktuelle udgivelse. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Et ét-skærms-indeks, der peger på de tre ovenfor. | Automatisk, af agenten. Bevidst *ikke* en videnbase — en lang en bliver skimmet og derefter ignoreret. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Et ét-skærms-indeks, der peger på de fire ovenfor. | Automatisk, af agenten. Bevidst *ikke* en videnbase — en lang en bliver skimmet og derefter ignoreret. |
 | **[`evals/workflow/`](evals/workflow/)** | Et fast sæt opgaver med bedømmere, der tjekker *pipelinens* adfærd, ikke produktets. | Før og efter du ændrer et skill, en prompt eller et værktøj. |
 | **[`.claude/skills/`](.claude/skills/)** | Pakkede workflows. `parent-sync` kører en hel paritetsudgivelse i ni gatede faser. | I stedet for at improvisere en udgivelse. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Eksekverbare autoværn — et deterministisk gulv, der fejler hårdt, plus et rådgivende AI-lag, der aldrig blokerer. | Det kører sig selv. |
@@ -723,8 +724,8 @@ tjek, der ikke kan køre, må aldrig fremstå grønt.
 
 En forældet ordbog er værre end ingen, så arbejdet med at skrive disse er en del af
 selve udgivelsen — `parent-sync` Fase 0 indlæser dem, og Fase 8 dirigerer det, der
-blev lært, tilbage i dem. Tilføj et begreb til `CONTEXT.md` i det samme commit, der
-introducerer konceptet; åbn en ADR, når et valg ville se vilkårligt ud om seks
+blev lært, tilbage i dem. Tilføj et begreb til `docs/DOMAIN.md` i det samme commit,
+der introducerer konceptet; åbn en ADR, når et valg ville se vilkårligt ud om seks
 måneder; registrér en forkastet tilgang i `PROGRESS.md` i samme øjeblik, den forkastes.
 
 Hvilke mønstre fra bogen der faktisk er implementeret her — og hvilke der ikke er —

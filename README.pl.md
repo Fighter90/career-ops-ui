@@ -388,10 +388,11 @@ zamiast na nowo wyprowadzać wnioski, podejmować te same decyzje i psuć te sam
 
 | Plik | Czym jest | Kiedy go czytać |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Słownik domenowy: jedna zaakceptowana nazwa na pojęcie, z odrzuconymi wariantami oznaczonymi jako *nie używać*. | **Najpierw.** Rozstrzyga nieporozumienia, za które to repozytorium faktycznie płaci — `source` kontra `adapter` (123 vs 118, i dlaczego oba są poprawne), `mirror` kontra `relay`, `telegram` kontra `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Słownik domenowy: jedna zaakceptowana nazwa na pojęcie, synonimy oznaczone jako *unikać*, krótka definicja i plik, który definiuje każdy termin. | **Najpierw.** Rozstrzyga nieporozumienia, za które to repozytorium faktycznie płaci — `source` kontra `adapter` (i dlaczego obie liczby są poprawne), `mirror` kontra `relay`, `telegram` kontra `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | Kanoniczny tekst dwóch rejestrów — `source` kontra `adapter` i ich liczby — oraz noty za niektórymi wierszami słownika w `docs/DOMAIN.md`. | Gdy liczba jest wątpliwa albo gdy chodzi o uzasadnienie terminu. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Stan prac: co jest zrobione, kolejny krok, znane problemy oraz **porzucone podejścia**. | Na początku każdej sesji. Git pokazuje, co się zmieniło; ten plik mówi, na jakim etapie jest praca i co już wypróbowano i odrzucono. |
 | **[`docs/adr/`](docs/adr/)** | Numerowane rejestry decyzji — kontekst, decyzja, konsekwencje oraz co skłoniłoby nas do ponownego rozważenia. | Przed zmianą czegokolwiek, co obejmuje dany rejestr. To rejestr decyduje, nie bieżące wydanie. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Indeks na jeden ekran, wskazujący na trzy powyższe pliki. | Automatycznie, przez agenta. Celowo *nie* jest bazą wiedzy — długi plik jest tylko przeglądany pobieżnie, a potem ignorowany. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Indeks na jeden ekran, wskazujący na cztery powyższe pliki. | Automatycznie, przez agenta. Celowo *nie* jest bazą wiedzy — długi plik jest tylko przeglądany pobieżnie, a potem ignorowany. |
 | **[`evals/workflow/`](evals/workflow/)** | Stały zestaw zadań z ewaluatorami sprawdzającymi zachowanie *potoku*, a nie produktu. | Przed i po zmianie skilla, prompta lub narzędzia. |
 | **[`.claude/skills/`](.claude/skills/)** | Zapakowane przepływy pracy. `parent-sync` przeprowadza całe wydanie parytetowe w dziewięciu bramkowanych fazach. | Zamiast improwizować wydanie. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Wykonywalne zabezpieczenia — deterministyczna podłoga, która twardo kończy się błędem, plus doradcza warstwa AI, która nigdy nie blokuje. | Uruchamia się sama. |
@@ -421,7 +422,7 @@ jak zielona.
 
 Nieaktualny słownik jest gorszy niż jego brak, więc praca nad pisaniem tych dokumentów
 jest częścią samego wydania — Faza 0 `parent-sync` je wczytuje, a Faza 8 kieruje z
-powrotem do nich to, czego się nauczono. Dodaj termin do `CONTEXT.md` w tym samym
+powrotem do nich to, czego się nauczono. Dodaj termin do `docs/DOMAIN.md` w tym samym
 commicie, który wprowadza dane pojęcie; otwórz ADR, gdy decyzja wyglądałaby na dowolną
 za sześć miesięcy; zapisz odrzucone podejście w `PROGRESS.md` w chwili, gdy zostaje
 odrzucone.

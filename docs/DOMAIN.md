@@ -28,8 +28,9 @@ a `::symbol` suffix is dropped first; a directory named alone, a placeholder and
 a path written without backticks are not read; what counts as grounded is R-15
 in [`docs/sdd/TRACEABILITY.md`](sdd/TRACEABILITY.md). Its other half,
 `tests/domain-doc-entry-points.test.mjs`, fails on any entry point that names
-`CONTEXT.md` as the vocabulary. A renamed file or a new source turns it red
-until this page is updated.
+`CONTEXT.md` as the vocabulary — `README.md` and its locale mirrors included: each
+carries this page's row first and names `CONTEXT.md` only beside it. A renamed
+file or a new source turns it red until this page is updated.
 
 ## Live counts
 

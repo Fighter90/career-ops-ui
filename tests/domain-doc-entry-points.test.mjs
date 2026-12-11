@@ -14,11 +14,18 @@
  *     points back, and no other entry point (the files opencode.json loads,
  *     CLAUDE.md, every packaged skill, the SDD index) calls CONTEXT.md the
  *     vocabulary, so where a new term goes is said once, from every file that
- *     says it.
+ *     says it;
+ *   - README.md and each of its locale mirrors carries the table row that sends
+ *     a reader to the page first, and names CONTEXT.md only beside the page. The
+ *     READMEs taught the opposite rule while every instruction file said the
+ *     right one, and nothing could see it: a mirror is read in its own language,
+ *     which no word list follows, so there the pair of files is the rule.
  *
  * Not checked, and not claimed: among the entry points only the naming is read —
  * a paragraph that names CONTEXT.md and the page together is not judged for which
- * of the two it calls the vocabulary; the ADRs are not in the set.
+ * of the two it calls the vocabulary; the ADRs and the wiki are not in the set;
+ * and a README that carries the row and no instruction at all passes — it teaches
+ * nothing false, and where an instruction sits is not read in a mirror's language.
  *
  * CI-isolated: reads only files inside this repo, no parent-project dependency,
  * no network, no server boot.
@@ -82,6 +89,25 @@ function callsContextTheDictionary(text) {
     .flatMap((unit) => unit.filter((p) => NAMES_CONTEXT.test(p.line)).map((p) => p.at));
 }
 
+// README_FILES — README.md and its locale mirrors, read from the root of the tree. A README
+// is an entry point too: a contributor, and an agent told to read it, learns there where a
+// new term goes — and its mirrors are written in other languages.
+const README_FILES = readdirSync(ROOT).filter((name) => /^README.*\.md$/.test(name)).sort();
+
+// namesContextAlone — the units of a README that name CONTEXT.md and never the page. No
+// word list can tell a paragraph that talks terms from one that does not in every
+// language a mirror is written in, so the pair of files is the whole rule: CONTEXT.md may
+// be named only beside the page.
+const namesContextAlone = (text) => units(text)
+  .filter((unit) => unit.some((p) => NAMES_CONTEXT.test(p.line))
+    && !unit.some((p) => p.line.includes('DOMAIN.md')))
+  .flatMap((unit) => unit.filter((p) => NAMES_CONTEXT.test(p.line)).map((p) => p.at));
+
+// rowOfThePage — the README has a table row whose first cell is the page: the row a reader
+// is sent to first. The cell is read by its content, so bold, a link and the wording are
+// the translator's.
+const rowOfThePage = (text) => /^\|\s*[^|\n]*docs\/DOMAIN\.md[^|\n]*\|/m.test(text);
+
 test('docs/DOMAIN.md exists; AGENTS.md points at it in exactly one line, CONTEXT.md points back', () => {
   assert.ok(exists(DOC), `${DOC} is present`);
   const pointers = read('AGENTS.md').split('\n').filter((line) => line.includes(DOC));
@@ -116,4 +142,29 @@ test('no other entry point calls CONTEXT.md the vocabulary', () => {
     'its registries in `CONTEXT.md`.',
   ].join('\n');
   assert.deepEqual(callsContextTheDictionary(written), [1, 3, 6]);
+});
+
+test('no README sends a reader to CONTEXT.md alone', () => {
+  assert.ok(README_FILES.includes('README.md') && README_FILES.length > 1,
+    'README.md and its locale mirrors are found at the root of the tree');
+  assert.deepEqual(README_FILES.filter((file) => !rowOfThePage(read(file))), [],
+    'every README, the locale mirrors included, has the table row that sends a reader to docs/DOMAIN.md first');
+  const stale = README_FILES.flatMap((file) => namesContextAlone(read(file)).map((at) => `${file}:${at}`));
+  assert.deepEqual(stale, [],
+    'a README paragraph or table row that names CONTEXT.md must name docs/DOMAIN.md too — CONTEXT.md holds the two registries and the notes behind the terms, not the place a new term goes');
+  // What the check reads, on a hand-written text in a language no word list follows: the
+  // stale row; an instruction wrapped over two lines; the row that names both files; the
+  // instruction repointed.
+  const written = [
+    '| **[`CONTEXT.md`](CONTEXT.md)** | Wörterbuch des Fachgebiets |',
+    'Fügen Sie `CONTEXT.md` einen Begriff',
+    'im selben Commit hinzu.',
+    '',
+    '| **[`CONTEXT.md`](CONTEXT.md)** | die Notizen hinter den Zeilen von `docs/DOMAIN.md` |',
+    '',
+    'Fügen Sie `docs/DOMAIN.md` einen Begriff im selben Commit hinzu.',
+  ].join('\n');
+  assert.deepEqual(namesContextAlone(written), [1, 2]);
+  assert.deepEqual(callsContextTheDictionary(written), [],
+    'and the word list that reads the instruction files does not see any of it — that is why a README is read by the pair of files');
 });

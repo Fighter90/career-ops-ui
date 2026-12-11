@@ -692,10 +692,11 @@ edebilmesidir.
 
 | Dosya | Ne olduğu | Ne zaman okunur |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Alan sözlüğü: her kavram için kabul edilmiş tek bir ad, reddedilen varyantlar *kullanma* olarak işaretlenmiş. | **Önce bu.** Bu deponun gerçekten bedelini ödediği karışıklıkları çözer — `source` ile `adapter` (123'e karşı 118, ve ikisinin de neden doğru olduğu), `mirror` ile `relay`, `telegram` ile `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Alan sözlüğü: her kavram için kabul edilmiş tek bir ad, *kullanılmayacak* şekilde işaretlenmiş eş anlamlılar, kısa bir tanım ve her terimi tanımlayan dosya. | **Önce bu.** Bu deponun gerçekten bedelini ödediği karışıklıkları çözer — `source` ile `adapter` (ve iki sayımın da neden doğru olduğu), `mirror` ile `relay`, `telegram` ile `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | İki kaydın (`source` ile `adapter`) kanonik metni, sayımlarıyla — ve `docs/DOMAIN.md` sözlüğündeki bazı satırların arkasındaki notlar. | Bir sayım ya da bir terimin arkasındaki gerekçe şüpheli olduğunda. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Çalışma durumu: ne tamamlandı, sıradaki adım, bilinen sorunlar ve **terk edilmiş yaklaşımlar**. | Her oturumun başında. Git neyin değiştiğini gösterir; bu dosya işin nerede durduğunu ve daha önce nelerin denenip reddedildiğini söyler. |
 | **[`docs/adr/`](docs/adr/)** | Numaralandırılmış karar kayıtları — bağlam, karar, sonuçlar ve bizi yeniden gözden geçirmeye ne iter. | Bir kaydın kapsadığı herhangi bir şeyi değiştirmeden önce. Karar veren kayıttır, mevcut sürüm değil. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Yukarıdaki üç dosyaya işaret eden tek ekranlık bir dizin. | Otomatik olarak, ajan tarafından. Bilinçli biçimde bir bilgi tabanı *değildir* — uzun olanı göz gezdirilir ve sonra göz ardı edilir. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Yukarıdaki dört dosyaya işaret eden tek ekranlık bir dizin. | Otomatik olarak, ajan tarafından. Bilinçli biçimde bir bilgi tabanı *değildir* — uzun olanı göz gezdirilir ve sonra göz ardı edilir. |
 | **[`evals/workflow/`](evals/workflow/)** | Ürünün değil, *hattın (pipeline)* davranışını kontrol eden değerlendiricilerle sabit bir görev kümesi. | Bir skill'i, bir prompt'u ya da bir aracı değiştirmeden önce ve sonra. |
 | **[`.claude/skills/`](.claude/skills/)** | Paketlenmiş iş akışları. `parent-sync`, tam bir eşdeğerlik sürümünü dokuz kapılı aşamada çalıştırır. | Bir sürümü doğaçlama yapmak yerine. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Çalıştırılabilir korkuluklar — sert biçimde başarısız olan belirlenimci bir taban, artı asla engellemeyen tavsiye niteliğinde bir YZ katmanı. | Kendi kendine çalışır. |
@@ -724,9 +725,9 @@ kontrol asla yeşil görünmemelidir.
 
 Bayat bir sözlük, hiç sözlük olmamasından daha kötüdür, bu yüzden bunları yazma işi sürümün
 kendisinin bir parçasıdır — `parent-sync` Aşama 0 bunları yükler ve Aşama 8 öğrenilenleri
-yeniden bunlara yönlendirir. Kavramı tanıtan commit'in aynısında `CONTEXT.md`'ye bir terim
-ekleyin; bir seçim altı ay içinde keyfi görünecekse bir ADR açın; reddedilen bir yaklaşımı
-reddedildiği anda `PROGRESS.md`'ye kaydedin.
+yeniden bunlara yönlendirir. Kavramı tanıtan commit'in aynısında `docs/DOMAIN.md` dosyasına
+bir terim ekleyin; bir seçim altı ay içinde keyfi görünecekse bir ADR açın; reddedilen bir
+yaklaşımı reddedildiği anda `PROGRESS.md`'ye kaydedin.
 
 Kitaptaki hangi kalıpların burada gerçekten uygulandığı — ve hangilerinin uygulanmadığı —
 [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices) wiki
