@@ -30,7 +30,8 @@ in [`docs/sdd/TRACEABILITY.md`](sdd/TRACEABILITY.md). Its other half,
 `tests/domain-doc-entry-points.test.mjs`, fails on any entry point that names
 `CONTEXT.md` as the vocabulary — `README.md` and its locale mirrors included: each
 carries this page's row first and names `CONTEXT.md` only beside it. A renamed
-file or a new source turns it red until this page is updated.
+file, a new source, a new locale file or a new route module turns it red until
+this page is updated.
 
 ## Live counts
 

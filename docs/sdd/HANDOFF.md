@@ -112,7 +112,9 @@ npm run test:coverage:gate      # coverage ratchet (scripts/coverage-baseline.js
 2. 18 locale files ×2 (`README.<L>.md`, `CHANGELOG.<L>.md`) — one sub-agent per locale; English
    source of truth; the file's own section labels; exactly one `## [X.Y.Z]` per file.
    If the source count changed: help ×18 §17 sentence, `CONTEXT.md`, `docs/DOMAIN.md`
-   (its Live counts table — `tests/domain-doc.test.mjs` fails until it is edited).
+   (its Live counts table — `tests/domain-doc.test.mjs` fails until it is edited; the same
+   table pins the UI locales and the route modules, so a new locale file or a newly wired
+   route module reddens the same gate).
 3. `cd site && npm run build` **after** all 18 changelogs are final; then
    `grep -L 'X.Y.Z' site/src/content/changelog/*.md` must print nothing.
 4. Gates (above). Commit (`Co-Authored-By:` trailer), push branch, `gh pr create`.
