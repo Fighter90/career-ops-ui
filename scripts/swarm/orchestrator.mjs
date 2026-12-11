@@ -119,10 +119,12 @@ export function reviewerVars({ identifier, title, description, diff }) {
   };
 }
 
-async function worker(role, vars, { timeoutMs = 25 * 60_000 } = {}) {
+// worker — one role's `opencode run`, started where a lane's commands run unless a directory is
+// given (`cwd`).
+async function worker(role, vars, { timeoutMs = 25 * 60_000, cwd } = {}) {
   const prompt = fillTemplate(ROLES[role], vars);
   log(`  [${role}] GLM worker started (timeout ${Math.round(timeoutMs / 60000)}m)`);
-  const r = await run('opencode', ['run', prompt], { timeoutMs });
+  const r = await run('opencode', ['run', prompt], { timeoutMs, cwd });
   const tail = r.all.slice(-4000);
   log(`  [${role}] finished code=${r.code}`);
   log(`  [${role}] tail: ${short(tail, 600)}`);
@@ -135,8 +137,12 @@ const after = (text, marker, until) => {
   return text.slice(i + marker.length, j > 0 ? j : undefined).trim();
 };
 
+// clerk — a Linear operation, never work in a lane's tree: its worker starts in the train's
+// checkout, whatever lane asks for it. A lane whose tree could not be created has no directory
+// to start a process in (git removes the half-made tree), and the failure reported from there
+// died with its worker — the issue stayed In Progress with nothing but its "claimed" comment.
 async function clerk(op, run = worker) {
-  const r = await run('clerk', { OP: op }, { timeoutMs: 6 * 60_000 });
+  const r = await run('clerk', { OP: op }, { timeoutMs: 6 * 60_000, cwd: ROOT });
   if (!r.tail.includes('CLERK_OK')) throw new Error(`clerk failed: ${short(r.tail)}`);
   return r.tail;
 }
@@ -1285,7 +1291,12 @@ async function main() {
           log(`  pick failed — preparing the ${batch.length} task(s) picked before it (${short(String(e), 160)})`);
           break;
         }
-        if (!issue) break;
+        // A dry run ends at its first answer, so an empty queue says so here, where the pick loop
+        // stops for it — not after the dry-run break, which an empty queue never reaches.
+        if (!issue) {
+          if (DRY) log('queue empty — no Todo issues labeled `swarm`.');
+          break;
+        }
         log(`picked ${issue.identifier}: ${issue.title}`);
         if (DRY) { log('dry-run: would claim → develop → gates → review → document → release → prod-QA → Done.'); break; }
         try { await claimIssue(issue); }

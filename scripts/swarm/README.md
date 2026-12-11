@@ -109,7 +109,7 @@ no review verdict at all. The rules since (`reviewVerdict` in `orchestrator.mjs`
 
 1. **Pick** — the clerk finds the first Todo issue labeled `swarm` → `SWARM_PICK::id::CAR-xxx::title`.
 2. **Claim** — the clerk sets In Progress + a "🎯 Swarm claimed" comment.
-3. **Develop** — `git checkout -B swarm/car-xxx origin/main`; the executor codes red-first.
+3. **Develop** — `git checkout --no-track -B swarm/car-xxx origin/main`; the executor codes red-first.
 4. **Tester** — `npm run test:ci`; green → continue, red → the output tail goes back to the executor.
 5. **Review** — the reviewer judges the diff. `ACCEPT` → continue; `RETURN` → notes → the executor (max 3 rounds, then blocked). A reviewer killed by its clock is not a verdict: one retry with a doubled timeout, then `SWARM ERROR: review timeout` and the issue returns to Todo — see [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval).
 6. **Document** — the documenter writes the changelog bullets + `STORY:`.
@@ -164,15 +164,22 @@ pinned with `SWARM_PIN_ISSUE` is one lane wide. What a lane costs when it fails 
 three develop rounds, then blocked; `--no-release` parks the task after ACCEPT + document —
 and the run ends with that batch, as a parked task always ended it; a HEAD sentinel before
 every phase that trusts the tree; and every step of a lane is **reported** on its own issue —
-making its checkout ready included, so a tree that cannot be opened or retired never leaves a
-claimed task with nothing but its "claimed" comment — while the lane beside it still ships.
-The failures are not lost: after the batch's tails the first one ends the run. A finished task's tree is removed after Linear Done, or Canceled; a
-failed or parked task keeps its tree, its branch and its journal for the next run.
+making its checkout ready included, so a tree that cannot be opened, retired or created never
+leaves a claimed task with nothing but its "claimed" comment: the report is a clerk's worker,
+started from the train's own checkout, never in a lane's tree — a tree git failed to create
+leaves no directory to start a process in. The lane beside it still ships. The failures are not
+lost: after the batch's tails the first one ends the run. A finished task's tree is removed
+after Linear Done, or Canceled; a failed or parked task keeps its tree, its branch and its
+journal for the next run.
 
 A kept tree holds the task's branch, and git checks a branch out in one worktree at a time:
 the next run would be refused that branch in the train's checkout. So a cycle that prepares
 the task **alone** has the tree **retired** first (`retireTaskTree`) — its journal goes into the
-checkout, then the tree goes; the branch and its commits are the repository's and stay. A
+checkout, then the tree goes; the branch and its commits are the repository's and stay. The
+tree is removed with `--force` and no cleanliness check: whatever an interrupted round left
+**uncommitted** in it is discarded with it — prepared beside another, the same tree is reused
+as it is and the leftovers stay. Before the pipeline those leftovers sat in the train's
+checkout and stopped the run instead. A
 tree prepared for the task next time takes the checkout's journal along (`carryJournal`): only
 the task's own journal moves, only the newer of two, and whole. In other words, the **journal
 follows the task** — see [Progress journal](#progress-journal). A directory at the task's path

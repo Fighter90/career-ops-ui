@@ -18,7 +18,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   freeSpaceKb, pipelineWidth, namesWorktree, taskTreePath, openTaskTree, removeTaskTree, retireTaskTree, carryJournal,
-  withReleaseLock, syncWithMain, runBatch, prepareLane, laneTree, assertOnBranch,
+  withReleaseLock, syncWithMain, runBatch, prepareLane, laneTree, assertOnBranch, requeueIssue,
 } from '../scripts/swarm/orchestrator.mjs';
 
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
@@ -705,6 +705,19 @@ test('prepareLane: a checkout that cannot be made ready is reported on its issue
   }
 });
 
+// The report itself is a clerk's worker, and a worker is a process started in a directory. A
+// lane whose tree git could not create has none — so the clerk is never started in a lane's
+// tree: from the train's own checkout, whatever lane asks for it.
+test('a clerk asked from inside a lane starts its worker in the train’s checkout — never in the lane’s tree, which may not be there to start a process in', async () => {
+  const asked = [];
+  const answer = { code: 0, out: '', err: '', all: 'CLERK_OK SWARM_TODO::CAR-374', tail: 'CLERK_OK SWARM_TODO::CAR-374' };
+  await laneTree({ identifier: 'CAR-374' }, '/sandbox/parent/web-ui-car-374', () => requeueIssue(
+    { identifier: 'CAR-374' }, 'a review timeout',
+    async (role, vars, opts) => { asked.push([role, opts]); return answer; },
+  ));
+  assert.deepEqual(asked, [['clerk', { timeoutMs: 6 * 60_000, cwd: process.cwd() }]], 'the directory is the train’s checkout, not the lane the clerk was asked from');
+});
+
 // The lane itself, on a real repository: a step's shell commands run in the lane's tree. The
 // HEAD sentinel reads `git symbolic-ref` through the cycle's own shell, so it is the probe.
 test('laneTree: a cycle step’s commands run in the lane’s tree — not in the checkout the train was started from', async (t) => {
@@ -861,6 +874,7 @@ test('a run opens as many lanes as the disk has room for — the width is the me
   assert.equal(child.status, 0, `${child.stdout}\n${child.stderr}`);
   assert.match(child.stdout, /\] pipeline: 2 lane\(s\)$/m, 'two lanes by default on a disk with room for them');
   assert.equal(calls.filter((c) => PICK.test(c)).length, 1, '…and the run went on to its pick — one, then the empty queue ends the dry run');
+  assert.match(child.stdout, /\] queue empty — no Todo issues labeled `swarm`\.$/m, '…and says so: a dry run ends at its first answer, so the empty queue is named where the pick loop stops for it');
   // Short of space the pipeline narrows: one lane, whatever the width says.
   const narrow = runTrain(t, { args: ['--dry-run', '--max', '2'], env: { ...UNPINNED, SWARM_MIN_FREE_KB: String(2 ** 40) } });
   assert.equal(narrow.child.status, 0, narrow.child.stdout);
@@ -917,15 +931,48 @@ test('a lane whose path is no worktree fails before an executor starts, is repor
   assert.equal(git(train, 'status', '--porcelain'), '', 'the train’s checkout is untouched');
 });
 
+// A lane whose tree git cannot CREATE — a disk that fills mid-checkout, any git error. Git
+// answers non-zero and removes the half-made tree: nothing is left at the lane's path. The
+// failure report is a clerk's worker, and no process starts in a directory that is not there —
+// the issue would have stayed In Progress with nothing but its "claimed" comment.
+test('a lane whose tree cannot be created — nothing left at its path — is reported on its issue, from the train’s checkout; the lane beside it still runs', (t) => {
+  const { train, dir, git, child, calls, lanes } = runTrain(t, {
+    args: ['--max', '2', '--no-release'], env: UNPINNED,
+    picks: ['SWARM_PICK::id-374::CAR-374::First task', 'SWARM_PICK::id-375::CAR-375::Second task'],
+    // The checkout of one lane dies the way it does on a full disk: the tree gains a file that
+    // needs a filter, and the filter fails in that lane's tree alone — git exits 128, removes
+    // the half-made tree and its registration. (Real git, both 2.36 and 2.54.)
+    before: ({ human, git: inClone }) => {
+      writeFileSync(join(human, '.gitattributes'), 'leftover.txt filter=swarm-disk\n');
+      writeFileSync(join(human, 'leftover.txt'), 'a file of the tree\n');
+      inClone(human, 'add', '.');
+      inClone(human, '-c', 'user.name=t', '-c', 'user.email=t@example.org', 'commit', '-qm', 'a filtered file');
+      inClone(human, 'push', '-q', 'origin', 'main');
+      inClone(human, 'config', 'filter.swarm-disk.clean', 'cat');
+      inClone(human, 'config', 'filter.swarm-disk.required', 'true');
+      inClone(human, 'config', 'filter.swarm-disk.smudge', 'case "$(pwd)" in *web-ui-car-375*) echo "fatal: No space left on device" >&2; exit 128;; esac; cat');
+    },
+  });
+  assert.equal(existsSync(join(dir, 'parent', 'web-ui-car-375')), false, 'the state of the finding: git failed, and nothing is left at the lane’s path');
+  assert.equal(child.status, 1, `${child.stdout}\n${child.stderr}`);
+  assert.match(child.stderr, /SWARM ERROR: cannot create the task tree .*web-ui-car-375: .*No space left on device/);
+  const failed = calls.find((c) => c.includes('add comment to issue CAR-375'));
+  assert.ok(failed && /⚠️ Swarm failed at step pipeline: .*cannot create the task tree/.test(failed), `the failure is commented on the issue of the lane, from a directory that exists (${calls.filter((c) => /add comment/.test(c)).join(' | ')}\n${child.stdout})`);
+  assert.ok(!lanes.some((l) => l.startsWith('executor CAR-375 ')), 'no executor ran for the lane');
+  assert.ok(lanes.some((l) => l.startsWith('executor CAR-374 ')), 'the lane beside it still ran its cycle');
+  assert.equal(git(train, 'status', '--porcelain'), '', 'the train’s checkout is untouched');
+});
+
 test('the swarm README documents the pipeline and the release lock, in generic words', () => {
   const readme = readFileSync(README, 'utf8');
   const start = readme.indexOf('## The pipeline');
   assert.ok(start !== -1, 'the pipeline has a section of its own');
   const end = readme.indexOf('\n## ', start + 1);
   const section = readme.slice(start, end === -1 ? undefined : end);
-  for (const needle of ['SWARM_PIPELINE_WIDTH', 'SWARM_MIN_FREE_KB', 'release.lock', 'pid', 'stale', 'gates run again', 'web-ui-<task>', 'one at a time', 'retired', 'journal', 'every batch', 'parked', 'is not a worktree', 'reported']) {
+  for (const needle of ['SWARM_PIPELINE_WIDTH', 'SWARM_MIN_FREE_KB', 'release.lock', 'pid', 'stale', 'gates run again', 'web-ui-<task>', 'one at a time', 'retired', 'journal', 'every batch', 'parked', 'is not a worktree', 'reported', "started from the train's own checkout", 'uncommitted']) {
     assert.ok(section.includes(needle), `the section must say: ${needle}`);
   }
   assert.doesNotMatch(section, /\/Users\/|\/home\/|[A-Za-z]:\\\\/, 'no machine-specific absolute path');
   assert.ok(!readme.includes('The orchestrator creates no worktree'), 'the stale claim is gone: a task prepared beside another gets a worktree');
+  assert.ok(readme.includes('git checkout --no-track -B swarm/car-xxx origin/main'), 'the cycle step names the checkout the develop phase runs: without an upstream');
 });
