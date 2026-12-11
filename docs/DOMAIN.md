@@ -30,8 +30,8 @@ moves, this table is regenerated together with the count gates — never by hand
 |---|---|---|
 | sources | **141** — 136 EN + 5 RU | the registry web-ui boots from, `server/lib/sources/registry.mjs` |
 | adapters | **136** | the walk registry, `server/lib/portals/registry.mjs::ALL_ADAPTERS` |
-| UI locales | **19** | the dictionary files in `public/js/lib/locales/` |
-| route modules | **40** | the modules wired in `server/index.mjs`, one file each in `server/lib/routes/` |
+| UI locales | **18** | the dictionary files in `public/js/lib/locales/` |
+| route modules | **41** | the modules wired in `server/index.mjs`, one file each in `server/lib/routes/` |
 
 ## 1. Sourcing — what a scan walks
 
@@ -127,6 +127,6 @@ moves, this table is regenerated together with the count gates — never by hand
 | **ship train** | The fixed release sequence every release runs, patches included: gates, PR, CI, squash-merge, tag, Release, publish, Pages, the resumecraft.ru deploy and its verify, the wiki. In the swarm, *the train* is everything after the executor: Tester, Reviewer, Documenter, Release manager, Prod tester. | `docs/sdd/HANDOFF.md`, `scripts/swarm/README.md` | deploy (one step of it), release pipeline (*pipeline* is the inbox), rollout |
 | **stand** | One of the two running instances the regression is run on: local (`127.0.0.1:4317`) and prod (resumecraft.ru). Every release is checked on both. | `docs/sdd/HANDOFF.md`, `CLAUDE.md` | environment, env (that is the `.env` file), server |
 | **executor** | The agent that implements one Linear issue on the task branch — already checked out, and HEAD must stay on it — red-first, runs the narrow tests as `node --test <file>`, commits, and prints `DEV_SUMMARY`. | `scripts/swarm/roles/executor.md`, `scripts/swarm/README.md` | developer, coder, agent (say which role) |
-| **reviewer** | The agent that judges the diff in a fresh context: it sees the diff and the issue, never the executor's reasoning. Its verdict is `ACCEPT` or `RETURN`; every finding names a defect, the condition under which it shows, and a proof. | `scripts/swarm/roles/reviewer.md`, `scripts/swarm/README.md` | linter, QA, approver |
+| **reviewer** | The agent that judges the diff in a fresh context: it sees the diff and the issue, never the executor's reasoning. Its verdict is `ACCEPT` or `RETURN`; every finding names a defect, the condition under which it shows, and a proof. A reviewer killed by its clock leaves no verdict and is no approval: one retry, then the cycle stops and the issue returns to Todo. | `scripts/swarm/roles/reviewer.md`, `scripts/swarm/README.md`, `tests/swarm-review-timeout.test.mjs` | linter, QA, approver |
 | **round** | One executor pass over the task. A `RETURN` starts the next round with the findings and the progress journal; after three the task is blocked. | `scripts/swarm/roles/executor.md`, `scripts/swarm/README.md` | attempt, iteration, cycle (the whole pick-to-Done run of one task) |
 | **progress journal** | `.swarm/progress.md` — the executor's memory between rounds: state, next step, known problems, discarded approaches. Gitignored, so it never reaches a diff or `main`. | `scripts/swarm/README.md`, `scripts/swarm/roles/executor.md` | changelog, PROGRESS.md (the project-wide state file), notes |
