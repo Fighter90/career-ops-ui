@@ -11,7 +11,7 @@
 import { spawn } from 'node:child_process';
 import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { guardedWorker, readQuotaState, writeQuotaState, gateInfra, infraFailure, INFRA_CODE, probeFallback } from './watchdog.mjs';
+import { guardedWorker, readQuotaState, writeQuotaState, gateInfra, infraFailure, pauseRefusal, INFRA_CODE, probeFallback } from './watchdog.mjs';
 
 const ROOT = process.cwd();
 const SWARM = resolve(ROOT, 'scripts/swarm');
@@ -1011,7 +1011,7 @@ async function main() {
       // An infrastructure failure before the pick touches no issue: it is tagged, so the
       // run ends as infrastructure (exit code 3) and the driver returns the attempt.
       const pause = readQuotaState(QUOTA_FILE).paused;
-      if (pause) throw infraFailure('quota', `paused until ${pause.until} — ${pause.reason} (${pause.phrase}); no worker is started`);
+      if (pause) throw pauseRefusal(pause);
       const clean = await sh('git status --porcelain');
       if (clean.out.trim()) throw infraFailure('tree', 'working tree is not clean — aborting before pick');
       const reset = await sh('git fetch origin -q && git checkout -q --detach origin/main');

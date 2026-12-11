@@ -230,6 +230,18 @@ test('guardedWorker: a worker that merely printed the phrase is not an exhaustio
   }
 });
 
+test('guardedWorker: a paused train starts no worker — not even the clerk that would report the pause', async () => {
+  // A pause is written mid-cycle (the executor ran out); the clerks that follow — returning
+  // the issue to Todo, reporting the failure — are workers too. Launched, each would die on
+  // the same quota and push the pause further out.
+  const paused = { until: '2026-12-11T05:38:17.000Z', since: '2026-12-09T16:32:49.000Z', reason: 'no fallback model is configured', phrase: 'Limit Exhausted' };
+  const shell = LAUNCH([OK_RUN]);
+  const { said, saved, run } = setup(shell, { fallback: 'prov/m' });
+  await assert.rejects(run({ state: { model: null, paused } }), (e) => e.kind === 'quota' && /paused until 2026-12-11T05:38:17\.000Z — no fallback model is configured \(Limit Exhausted\); no worker is started/.test(e.message));
+  assert.deepEqual(models(shell), [], 'nothing was launched, nothing was probed');
+  assert.deepEqual([said.length, saved.length], [0, 0], 'and the pause itself is left as it is — not written again, not extended');
+});
+
 // ── the pause and the switch, as the next orchestrator finds them ──
 
 test('readQuotaState: an expired pause and an expired switch are nothing; a missing or corrupt file is an empty state', (t) => {
@@ -388,7 +400,7 @@ test('orchestrator source: a tree that could not be reset aborts before the pick
 test('orchestrator source: the quota pause is consulted before the pick — a paused train starts no worker', () => {
   const src = source();
   assert.ok(at(src, 'const pause = readQuotaState(QUOTA_FILE).paused;') < at(src, 'const issue = await pickIssue();'));
-  assert.match(src, /if \(pause\) throw infraFailure\('quota', `paused until \$\{pause\.until\}[^`]*no worker is started`\);/);
+  assert.match(src, /if \(pause\) throw pauseRefusal\(pause\);/, 'the same refusal guardedWorker raises for a worker');
 });
 
 test('orchestrator source: a red gate is judged for infrastructure before the round is spent', () => {

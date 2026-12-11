@@ -136,7 +136,9 @@ that exited 128 was written down and the cycle went on to the pick.
 - **Otherwise the train pauses** — no fallback configured, the probe failed, or the fallback
   itself ran out. The alert is the `SWARM QUOTA: … PAUSED until …` line of the cycle log; the
   pause is in the same state file; the cycle ends as an infrastructure failure, and every
-  later orchestrator start refuses before the pick — no worker is started. The pause lasts
+  later orchestrator start refuses before the pick — no worker is started, inside a cycle
+  too (`pauseRefusal`: the clerks that would report the pause are workers as well, and each
+  would die on the same quota and push the pause further out). The pause lasts
   until the reset instant the worker named — read as UTC, because its zone is the provider's
   and is not known here — and never less than `SWARM_QUOTA_PAUSE_MIN` (default 60) minutes:
   a wrong zone costs one more dead cycle per pause, never a relaunch storm.

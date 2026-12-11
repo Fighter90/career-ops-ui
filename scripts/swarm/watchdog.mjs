@@ -173,6 +173,12 @@ export function writeQuotaState(file, state) {
   return state;
 }
 
+// pauseRefusal — what a paused train answers any worker with, in the alert's own words. It
+// holds inside a cycle too: the clerks that follow a pause (the issue returned to Todo, the
+// failure reported) are workers — launched, each would die on the same quota and push the
+// pause further out.
+export const pauseRefusal = (paused) => infraFailure('quota', `paused until ${paused.until} — ${paused.reason} (${paused.phrase}); no worker is started`);
+
 // guardedWorker — one LLM worker under the watchdog. `launch(prompt, model, timeoutMs)`
 // runs it (model null = the CLI's default); `save` persists a new state and `say` prints
 // the alert. A worker that exited non-zero after its CLI reported an exhausted limit is
@@ -181,6 +187,7 @@ export function writeQuotaState(file, state) {
 // failure. A worker that finished, or was killed by its clock, is returned as it is: its
 // output may quote the phrase while the CLI reported nothing.
 export async function guardedWorker({ prompt, timeoutMs, state, fallback, launch, probe, now = Date.now(), save = () => {}, say = () => {} }) {
+  if (state.paused) throw pauseRefusal(state.paused);
   let model = state.model || null;
   let r = await launch(prompt, model, timeoutMs);
   for (;;) {
