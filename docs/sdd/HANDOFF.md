@@ -111,7 +111,8 @@ npm run test:coverage:gate      # coverage ratchet (scripts/coverage-baseline.js
    `.claude/PROJECT-CONTEXT.md` repo state; `PROGRESS.md`.
 2. 18 locale files ×2 (`README.<L>.md`, `CHANGELOG.<L>.md`) — one sub-agent per locale; English
    source of truth; the file's own section labels; exactly one `## [X.Y.Z]` per file.
-   If the source count changed: help ×18 §17 sentence, `CONTEXT.md`, `CLAUDE.md`.
+   If the source count changed: help ×18 §17 sentence, `CONTEXT.md`, `docs/DOMAIN.md`
+   (its Live counts table — `tests/domain-doc.test.mjs` fails until it is edited).
 3. `cd site && npm run build` **after** all 18 changelogs are final; then
    `grep -L 'X.Y.Z' site/src/content/changelog/*.md` must print nothing.
 4. Gates (above). Commit (`Co-Authored-By:` trailer), push branch, `gh pr create`.
@@ -170,7 +171,7 @@ shared registry/gate files) → wire registry + regenerate gate lists from the l
 
 | What | Where |
 |---|---|
-| Vocabulary (`source` vs `adapter`, `mirror` vs `relay`) | `CONTEXT.md` |
+| Vocabulary (`source` vs `adapter`, `mirror` vs `relay`) | `docs/DOMAIN.md`; `CONTEXT.md` for the two registries and the notes behind the terms |
 | Decisions | `docs/adr/` |
 | Specs (the only folder) | `docs/sdd/specs/` (template `_TEMPLATE.md`) |
 | Invariant → gate matrix | `docs/sdd/TRACEABILITY.md` |
