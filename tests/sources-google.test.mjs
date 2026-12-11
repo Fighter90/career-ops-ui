@@ -591,6 +591,31 @@ test('google: fetchGoogle — page 1 with posting links but no parsed cards thro
     'a markup change must not read as an empty board');
 });
 
+test('google: fetchGoogle — page 1 with no posting links is not an unparsable page: [] when the page says "0 results", otherwise web-ui\'s zero-card throw (#7320)', async () => {
+  // The parent's "page 1 with no posting links still returns []": only the
+  // bare listing link, which is not a posting. The #7320 checks are for a
+  // page that LINKS to postings; this one links to none, so no card is
+  // expected and nothing is marked.
+  const html = '<!doctype html><a href="jobs/results/?location=US">all</a>';
+  assert.equal(countPostingLinks(html), 0, 'the bare listing link is not a posting');
+  const serve = (text) => fetchGoogle(BASE, {
+    fetchImpl: async () => ({ ok: true, status: 200, text: async () => text }),
+    sleep: noSleep,
+    company: { name: 'Google', google: { full_board: true } },
+  });
+  // web-ui keeps its own zero-card guard for this page (a deliberate
+  // deviation from the parent, see the source header): no posting link AND
+  // no explicit "no results" text is a markup change and throws; a page that
+  // says it is empty returns [] as in the parent.
+  await assert.rejects(
+    () => serve(html),
+    /parsed 0 postings/,
+    'a link-less page that does not say it is empty never reads as an empty board');
+  const [jobs, logged] = await captureErrors(() => serve(`${html}<p>0 results</p>`));
+  assert.deepEqual(jobs, [], 'a link-less page that says it has no results is an empty board');
+  assert.equal(logged.length, 0, 'nothing to mark: no cap, no unread posting, no unparsable page');
+});
+
 test('google: fetchGoogle — an unparsable later page ends the walk, warns, and marks the result partial (#7320)', async () => {
   const odd = (id) => `<a href="jobs/results/${id}-role">x</a>`;
   let n = 0;
