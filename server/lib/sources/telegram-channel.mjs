@@ -8,7 +8,8 @@
  * are not duplicates and the parent ships both side by side: they draw the line
  * between "a post" and "a job posting" in different places.
  *
- *   telegram          — every post becomes a row; an unlabelled one is
+ *   telegram          — a post becomes a row when it has a text body and a
+ *                       line that reads as a title; an unlabelled one is
  *                       attributed to the channel handle. High recall, and the
  *                       user's `title_filter` does the separating.
  *   telegram-channel  — a post becomes a row ONLY when it names an employer AND

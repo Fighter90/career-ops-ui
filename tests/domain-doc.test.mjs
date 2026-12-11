@@ -15,8 +15,8 @@
  *     by name; and the terms the issue names by hand must each have a row;
  *   - the telegram row states the contract its source keeps — a post with no text
  *     body is no row, title_filter separates the postings — and cites the test that
- *     pins it: "every post becomes a row" is what the strict reader's header says
- *     of this reader, and it is not true;
+ *     pins it. It must not say "every post becomes a row": the source skips a
+ *     text-less post;
  *   - every path the page quotes is grounded — a backticked path or a relative
  *     link. A quoted one exists in the repo; or it is a parent-layer path web-ui
  *     itself names in server/lib/paths.mjs (`data/pipeline.md` lives outside this
