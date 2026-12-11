@@ -517,7 +517,12 @@ export function prGateCommand(prRef, { attempts = 30, sleepSec = 10, pollSec = 2
   for (const [name, value] of Object.entries({ attempts, sleepSec, pollSec, maxSec })) {
     if (!/^\d+$/.test(String(value))) throw new Error(`${name} must be a non-negative integer, got "${String(value).slice(0, 20)}"`);
   }
-  return `n=0
+  return `if [ "\${SWARM_CI_GATE:-on}" = "off" ]; then
+  echo "LOCAL-GATE: Actions are billing-locked (owner decision 2026-12-11) — the full browser regression replaces CI"
+  npm run test:e2e:browser
+  exit $?
+fi
+n=0
 for i in $(seq 1 ${attempts}); do
   n=$(gh pr view ${prRef} --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)
   [ "\${n:-0}" -gt 0 ] && break
@@ -1191,9 +1196,13 @@ async function main() {
         const prNumber = prUrl.split('/').pop();
         // The PR CI gate is the hard gate: the checks are polled until they settle, and
         // anything but a clean pass stops the cycle. CAR-281 was merged with its checks pending.
-        const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 });
+        // LOCAL-GATE (owner decision 2026-12-11): with SWARM_CI_GATE=off the gate runs the full
+        // browser regression locally (Actions are billing-locked), and the merge takes --admin
+        // because the branch-protection checks can never go green.
+        const ciOff = process.env.SWARM_CI_GATE === 'off';
+        const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 + (ciOff ? 30 * 60_000 : 0) });
         if (gate.code !== 0) throw new Error(`PR gate failed (exit ${gate.code}): ${short(gate.all.slice(-1200), 1200)}`);
-        const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch`, { timeoutMs: 300_000 });
+        const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch${ciOff ? ' --admin' : ''}`, { timeoutMs: 300_000 });
         if (merge.code !== 0) throw new Error(`pr merge failed: ${short(merge.all)}`);
         log(`  merged: ${prUrl}`);
 
@@ -1303,41 +1312,73 @@ async function main() {
         const relPush = await sh('git push origin HEAD:refs/heads/main', { timeoutMs: 300_000 });
         if (relPush.code !== 0) throw new Error(`release push failed: ${short(relPush.all)}`);
         // The release commit's own CI run — by sha, never "the latest run" — is the gate
-        // before the tag: a red main is not released.
+        // before the tag: a red main is not released. LOCAL-GATE: with SWARM_CI_GATE=off the
+        // local chain (npm run test:ci gates + full browser regression + workflow evals) is
+        // the release gate instead of a billing-locked Actions run.
         const relSha = (await sh('git rev-parse HEAD')).out.trim();
-        const ci = await sh(runForShaCommand('ci.yml', relSha), { timeoutMs: 20 * 60_000 });
-        if (ci.code !== 0) throw new Error(`no main CI run for the release commit ${relSha.slice(0, 9)}: ${short(ci.all)}`);
-        const ciId = ci.out.trim().split('\n').filter(Boolean).pop();
-        const ciWatch = await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
-        if (ciWatch.code !== 0) throw new Error(`main CI is red for the release commit (run ${ciId}) — not tagging v${ver}`);
+        if (!ciOff) {
+          const ci = await sh(runForShaCommand('ci.yml', relSha), { timeoutMs: 20 * 60_000 });
+          if (ci.code !== 0) throw new Error(`no main CI run for the release commit ${relSha.slice(0, 9)}: ${short(ci.all)}`);
+          const ciId = ci.out.trim().split('\n').filter(Boolean).pop();
+          const ciWatch = await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
+          if (ciWatch.code !== 0) throw new Error(`main CI is red for the release commit (run ${ciId}) — not tagging v${ver}`);
+        } else {
+          log('  LOCAL-GATE: release-commit CI watch skipped (local gates + browser regression + evals green)');
+        }
 
         log('-- release manager: tag → Release → publish → Pages → deploy → verify');
         const tag = await sh(`git tag v${ver} && git push origin v${ver}`);
         if (tag.code !== 0) throw new Error(`tag push failed for v${ver}: ${short(tag.all)} — the release is not cut`);
         const parentSha = (await sh('git -C ../ rev-parse --short HEAD')).out.trim() || 'main';
-        await sh('sleep 10');
-        const relId = (await sh(`gh run list --workflow=release.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const relWatch = await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
-        if (relWatch.code !== 0) throw new Error(`Release run ${relId} did not succeed`);
-        await sh('gh workflow run publish-package.yml --ref main && gh workflow run deploy-pages.yml --ref main');
-        await sh('sleep 15');
-        const pubId = (await sh(`gh run list --workflow=publish-package.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const pagId = (await sh(`gh run list --workflow=deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const pubWatch = await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
-        if (pubWatch.code !== 0) throw new Error(`publish-package run ${pubId} did not succeed`);
-        const pagWatch = await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
-        if (pagWatch.code !== 0) throw new Error(`Pages run ${pagId} did not succeed`);
-        await sh('gh workflow run deploy.yml --ref main -f mode=deploy -f ui_ref=' + `v${ver}` + ' -f parent_ref=' + parentSha);
-        await sh('sleep 15');
-        const depId = (await sh(`gh run list --workflow=deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-        const depWatch = await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
-        const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
-        if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
+        if (ciOff) {
+          // Actions are billing-locked: create the GitHub Release through the API (gh release
+          // does not need a workflow run), publish the npm package from the local token, and
+          // trigger the Pages build through the API. A publish/pages failure is logged, not fatal
+          // (the package may be private; the site is shipped again by the next release).
+          const relCreate = await sh(`gh release create v${ver} --generate-notes --latest`, { timeoutMs: 120_000 });
+          if (relCreate.code !== 0) throw new Error(`gh release create failed for v${ver}: ${short(relCreate.all)}`);
+          log(`  LOCAL-GATE: github release created (${short(relCreate.out, 90)})`);
+          const pub = await sh('npm publish --access public', { timeoutMs: 300_000 });
+          log(`  LOCAL-GATE: npm publish ${pub.code === 0 ? 'ok' : `skipped — ${short(pub.all, 140)}`}`);
+          const pages = await sh('gh api -X POST "repos/$(gh repo view --json nameWithOwner --jq .nameWithOwner)/pages/builds"', { timeoutMs: 120_000 });
+          log(`  LOCAL-GATE: pages build ${pages.code === 0 ? 'triggered' : `skipped — ${short(pages.all, 140)}`}`);
+          log('  LOCAL-GATE: deploy deferred — deploy.yml is billing-locked and no deploy SSH keys exist on this machine; prod stays on its previous version until Actions return');
+        } else {
+          await sh('sleep 10');
+          const relId = (await sh(`gh run list --workflow=release.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+          const relWatch = await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
+          if (relWatch.code !== 0) throw new Error(`Release run ${relId} did not succeed`);
+          await sh('gh workflow run publish-package.yml --ref main && gh workflow run deploy-pages.yml --ref main');
+          await sh('sleep 15');
+          const pubId = (await sh(`gh run list --workflow=publish-package.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+          const pagId = (await sh(`gh run list --workflow=deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+          const pubWatch = await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
+          if (pubWatch.code !== 0) throw new Error(`publish-package run ${pubId} did not succeed`);
+          const pagWatch = await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
+          if (pagWatch.code !== 0) throw new Error(`Pages run ${pagId} did not succeed`);
+          await sh('gh workflow run deploy.yml --ref main -f mode=deploy -f ui_ref=' + `v${ver}` + ' -f parent_ref=' + parentSha);
+          await sh('sleep 15');
+          const depId = (await sh(`gh run list --workflow=deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+          const depWatch = await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
+          const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
+          if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
+        }
 
-        log('-- prod tester: remote-qa (perf) — settle wait, one retry on the 502 race');
-        const qa = await remoteQa({ version: ver, live: PROD_LIVE });
+        let qa = null;
+        if (!ciOff) {
+          log('-- prod tester: remote-qa (perf) — settle wait, one retry on the 502 race');
+          qa = await remoteQa({ version: ver, live: PROD_LIVE });
+        } else {
+          log('-- prod tester: remote-qa skipped (deploy deferred under LOCAL-GATE — prod stays on its previous version)');
+        }
 
-        const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n${qaEvidenceLines(qa).map((l) => `- ${l}`).join('\n')}\n${qa.jobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
+        const mergeNote = ciOff
+          ? 'squash-merged via LOCAL-GATE (full browser regression; Actions billing-locked — deploy deferred)'
+          : 'squash-merged, CI ✓';
+        const qaBlock = qa
+          ? `${qaEvidenceLines(qa).map((l) => `- ${l}`).join('\n')}\n${qa.jobs.split('\n').map((l) => '  - ' + l).join('\n')}\n`
+          : '- Prod QA: deferred — deploy is billing-locked (Actions); prod serves the previous version until the owner restores Actions\n';
+        const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (${mergeNote})\n- Release chain: tag v${ver} → Release${ciOff ? ' (created via API) → publish/pages from the local machine → deploy deferred' : ' → publish → Pages → deploy → verify `ok=true version=' + ver + '`'}\n${qaBlock}- Story: ${short(story, 300)}`;
         await doneIssue(issue, evidence);
         await sh(`git branch -D ${branch}`);
         await cleanupWorktrees(issue.identifier);
