@@ -26,9 +26,10 @@ parentheses — the shapes the gate reads name by name.
 and grounds every link and every backticked path here that is shaped like one —
 a `::symbol` suffix is dropped first; a directory named alone, a placeholder and
 a path written without backticks are not read; what counts as grounded is R-15
-in [`docs/sdd/TRACEABILITY.md`](sdd/TRACEABILITY.md). It fails too on any other
-entry point that names `CONTEXT.md` as the vocabulary. A renamed file or a new
-source turns it red until this page is updated.
+in [`docs/sdd/TRACEABILITY.md`](sdd/TRACEABILITY.md). Its other half,
+`tests/domain-doc-entry-points.test.mjs`, fails on any entry point that names
+`CONTEXT.md` as the vocabulary. A renamed file or a new source turns it red
+until this page is updated.
 
 ## Live counts
 
