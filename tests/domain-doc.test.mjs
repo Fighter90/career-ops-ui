@@ -12,8 +12,9 @@
  *   - the file exists, AGENTS.md points at it in exactly one line, and CONTEXT.md
  *     points back, so where a new term goes is said from both sides;
  *   - at least 20 term rows, one row per name, each with a definition and a
- *     canonical source — rows are found by their table header, and the terms the
- *     issue names by hand must each have a row;
+ *     canonical source — rows are found by their table header; a compound term
+ *     cell (an alias, a "vs" contrast, two tiers round a slash) is checked name
+ *     by name; and the terms the issue names by hand must each have a row;
  *   - every path the page quotes is grounded — a backticked path or a relative
  *     link. A quoted one exists in the repo; or it is a parent-layer path web-ui
  *     itself names in server/lib/paths.mjs (`data/pipeline.md` lives outside this
@@ -194,6 +195,32 @@ function termTables(doc) {
   return tables(doc).filter((t) => sameHeader(t.header, TERM_HEADER)).flatMap((t) => t.rows);
 }
 
+// namesOf — the names a term cell claims. A compound cell claims every part: an
+// alias in parentheses (`dedup key (url-key)`), a contrast joined by "vs", two
+// tiers round a slash.
+const namesOf = (cell) => cell.replace(/[`*]/g, '').split(/[(),/]|\s+vs\s+/)
+  .map((part) => part.trim()).filter(Boolean);
+
+// duplicateNames — for each term row in order, the names it claims that a row
+// above it claimed already. Every part is compared before any is registered, so
+// a compound cell cannot take a name that has a row: the whole cell is not what
+// is compared, only its names.
+function duplicateNames(rows) {
+  const names = new Set();
+  const again = [];
+  for (const { line, cells: row } of rows) {
+    const term = row[0] || '';
+    const parts = namesOf(term);
+    for (const part of parts) {
+      if (names.has(fold(part))) {
+        again.push(`${DOC}:${line + 1}: "${term}" defines "${part}" a second time — one name per concept`);
+      }
+    }
+    parts.forEach((n) => names.add(fold(n)));
+  }
+  return again;
+}
+
 test('docs/DOMAIN.md exists; AGENTS.md points at it in exactly one line, CONTEXT.md points back', () => {
   assert.ok(exists(DOC), `${DOC} is present`);
   const pointers = read('AGENTS.md').split('\n').filter((line) => line.includes(DOC));
@@ -207,21 +234,52 @@ test('at least 20 terms, one row per name, each defined with a canonical source'
   const rows = termTables(readDoc());
   assert.ok(rows.length >= MIN_TERMS, `${DOC} defines ${rows.length} terms, fewer than ${MIN_TERMS}`);
 
-  const names = new Set();
+  assert.deepEqual(duplicateNames(rows), [], `${DOC} defines a name in two rows — one row per name`);
+
   for (const { line, cells: row } of rows) {
     const at = `${DOC}:${line + 1}`;
     assert.equal(row.length, TERM_HEADER.length,
       `${at}: a term row is Term, Definition, Canonical source, Avoid (write — when there is nothing to avoid)`);
     const [term, definition, source] = row;
     assert.ok(term, `${at}: empty term`);
-    assert.ok(!names.has(fold(term)), `${at}: "${term}" is defined twice — one name per concept`);
-    term.replace(/[`*]/g, '').split(/[(),]/).map(fold).filter(Boolean).forEach((n) => names.add(n));
     assert.ok(definition.split(/\s+/).length >= 3, `${at} "${term}": the definition is missing`);
     assert.ok(tokens(source).some(isPathLike), `${at} "${term}": the canonical source names no file`);
   }
+  const names = new Set(rows.flatMap((r) => namesOf(r.cells[0] || '').map(fold)));
   for (const wanted of NAMED_BY_THE_ISSUE) {
     assert.ok(names.has(wanted), `${DOC} has no term for "${wanted}", which the issue names`);
   }
+});
+
+test('a compound term row cannot take a name a row above it already claims', () => {
+  const header = '| Term | Definition | Canonical source | Avoid |\n|---|---|---|---|';
+  const pageOf = (...termCells) => [
+    header,
+    ...termCells.map((cell) => `| ${cell} | a definition of it | \`CONTEXT.md\` | — |`),
+  ].join('\n');
+  const wording = (finding) => finding.slice(finding.indexOf(': ') + 2);
+  // Each pair is the exploit: the row the page has, then a compound row built from its
+  // names, and every name that row takes a second time. The whole shadow cell is new, so
+  // a check that reads only the whole cell lets it through.
+  for (const [row, shadow, taken] of [
+    ['**scan**', '**scan (one run)**', ['scan']],
+    ['**dedup key (`url-key`)**', '**url-key (dedup key)**', ['url-key', 'dedup key']],
+    ['**hard expired / soft expired**', '**soft expired**', ['soft expired']],
+    ['**telegram** vs **telegram-channel**', '**telegram-channel**', ['telegram-channel']],
+  ]) {
+    assert.deepEqual(duplicateNames(termTables(pageOf(row))), [], `"${row}" alone claims each name once`);
+    assert.deepEqual(duplicateNames(termTables(pageOf(row, shadow))).map(wording),
+      taken.map((name) => `"${shadow}" defines "${name}" a second time — one name per concept`),
+      `"${shadow}" below "${row}" takes a name that row already claims`);
+  }
+  // The same row slipped under the page's own scan row is caught at its line.
+  const page = readDoc();
+  const scanRow = '| **scan** |';
+  assert.ok(page.includes(scanRow), `${DOC} has the scan row`);
+  const scanLine = page.slice(0, page.indexOf(scanRow)).split('\n').length;
+  const shadow = '| **scan (one run)** | a second row for scan | `CONTEXT.md` | — |';
+  assert.deepEqual(duplicateNames(termTables(page.replace(scanRow, `${scanRow}\n${shadow}`))),
+    [`${DOC}:${scanLine + 1}: "**scan (one run)**" defines "scan" a second time — one name per concept`]);
 });
 
 test('every path the dictionary quotes is grounded in the tree', () => {
