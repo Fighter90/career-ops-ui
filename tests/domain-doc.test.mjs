@@ -9,18 +9,31 @@
  * drifted that way before a gate existed. This source-static gate holds the page
  * to what the issue asked for:
  *
- *   - the file exists, and AGENTS.md points at it in exactly one line;
+ *   - the file exists, AGENTS.md points at it in exactly one line, and CONTEXT.md
+ *     points back, so where a new term goes is said from both sides;
  *   - at least 20 term rows, one row per name, each with a definition and a
  *     canonical source — rows are found by their table header, and the terms the
  *     issue names by hand must each have a row;
  *   - every path the page quotes is grounded — a backticked path or a relative
- *     link. A quoted one exists in the repo, or it is a parent-layer path web-ui
- *     itself names in server/lib/paths.mjs (`data/pipeline.md` lives outside
- *     this repo, so existence cannot vouch for it — PATHS can), or its file
- *     name is written in a repo file the same row cites (`data/last-scan.json`
- *     is derived, not listed in PATHS); a link must resolve from docs/;
+ *     link. A quoted one exists in the repo; or it is a parent-layer path web-ui
+ *     itself names in server/lib/paths.mjs (`data/pipeline.md` lives outside this
+ *     repo, so existence cannot vouch for it — PATHS can); or it lies outside this
+ *     repo's tree — under a root paths.mjs names or .gitignore keeps out
+ *     (`.swarm/`), or a bare name (a parent script web-ui runs) — and a file the
+ *     same row cites writes its full path (`data/last-scan.json` is derived, not
+ *     listed in PATHS). A path of this repo is never grounded by a mention: a
+ *     renamed module fails while the row still cites a file that names it. A link
+ *     must resolve from docs/;
  *   - the live counts it states equal the live registry — the rows are located by
  *     their name, never by the number, so a wrong number cannot hide the row.
+ *
+ * Not checked, and not claimed: the export a `path::symbol` token names (the path
+ * is — the symbol is dropped first, so a renamed export passes), a directory named
+ * alone (`tests/`, `reports/` — no second segment, so not shaped like a path), a
+ * token with a placeholder (`qa/QA-REGRESSION-PROMPT-v<version>.md`), and a bare
+ * name that does not exist — it is taken on a mention alone, because a parent
+ * script has no directory to tell it by, so a renamed root file that a cited file
+ * still names passes too.
  *
  * CI-isolated: reads only files inside this repo, no parent-project dependency,
  * no network, no server boot. The registries are imported the same way
@@ -44,21 +57,6 @@ const NAMED_BY_THE_ISSUE = [
   'salarytext', 'profile', 'scan', 'prescore', 'assessmentlog', 'autopipeline',
 ];
 
-const EN_COUNT = SOURCES.filter((s) => s.region === 'en').length;
-const RU_COUNT = SOURCES.filter((s) => s.region === 'ru').length;
-const LOCALE_FILES = readdirSync(resolve(ROOT, 'public/js/lib/locales'))
-  .filter((f) => f.startsWith('i18n-dict.') && f.endsWith('.js') && f !== 'i18n-dict.aliases.js');
-const ROUTE_FILES = readdirSync(resolve(ROOT, 'server/lib/routes')).filter((f) => f.endsWith('.mjs'));
-const LIVE_COUNTS = {
-  sources: {
-    fragments: [`**${SOURCES.length}**`, `${EN_COUNT} EN + ${RU_COUNT} RU`],
-    actual: `${SOURCES.length} sources (${EN_COUNT} EN + ${RU_COUNT} RU)`,
-  },
-  adapters: { fragments: [`**${ALL_ADAPTERS.length}**`], actual: `${ALL_ADAPTERS.length} adapters` },
-  'UI locales': { fragments: [`**${LOCALE_FILES.length}**`], actual: `${LOCALE_FILES.length} UI locales` },
-  'route modules': { fragments: [`**${ROUTE_FILES.length}**`], actual: `${ROUTE_FILES.length} route modules` },
-};
-
 const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
 const exists = (rel) => existsSync(resolve(ROOT, rel));
 const isFile = (rel) => {
@@ -68,6 +66,27 @@ const isFile = (rel) => {
     return false;
   }
 };
+
+const EN_COUNT = SOURCES.filter((s) => s.region === 'en').length;
+const RU_COUNT = SOURCES.filter((s) => s.region === 'ru').length;
+const LOCALE_FILES = readdirSync(resolve(ROOT, 'public/js/lib/locales'))
+  .filter((f) => f.startsWith('i18n-dict.') && f.endsWith('.js') && f !== 'i18n-dict.aliases.js');
+// wiredRouteCount — route modules as the page reads them: one `register<Topic>Routes(app)`
+// line each in server/index.mjs. A file under server/lib/routes/ that is not wired is not
+// a module, and an import that names the function is not a wiring.
+const wiredRouteCount = (index) => index.split('\n')
+  .filter((line) => /^\s*register[A-Za-z]+Routes\(app\s*[,)]/.test(line)).length;
+const WIRED_ROUTES = wiredRouteCount(read('server/index.mjs'));
+const LIVE_COUNTS = {
+  sources: {
+    fragments: [`**${SOURCES.length}**`, `${EN_COUNT} EN + ${RU_COUNT} RU`],
+    actual: `${SOURCES.length} sources (${EN_COUNT} EN + ${RU_COUNT} RU)`,
+  },
+  adapters: { fragments: [`**${ALL_ADAPTERS.length}**`], actual: `${ALL_ADAPTERS.length} adapters` },
+  'UI locales': { fragments: [`**${LOCALE_FILES.length}**`], actual: `${LOCALE_FILES.length} UI locales` },
+  'route modules': { fragments: [`**${WIRED_ROUTES}**`], actual: `${WIRED_ROUTES} route modules` },
+};
+
 const fold = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 const tokens = (text) => [...String(text).matchAll(/`([^`]+)`/g)].map((m) => m[1]);
 
@@ -118,30 +137,52 @@ const PARENT_PATHS = new Set(
     .filter(Boolean),
 );
 
+// outsideRepo — where a path that does not exist may still be real: outside this repo's
+// tree. The parent layer is every root paths.mjs names (`data`, `config`, `reports`); the
+// scratch is every root .gitignore keeps out of the tree (`.swarm`); a bare name is a
+// parent script web-ui runs by its name (`assessment-log.mjs`). Everything else is a path
+// of this repo and must exist.
+const ROOT_OF = (path) => path.split('/')[0];
+const PARENT_ROOTS = new Set([...PARENT_PATHS].map(ROOT_OF));
+const IGNORED_ROOTS = new Set(read('.gitignore').split('\n')
+  .map((line) => line.trim())
+  .filter((line) => /^\/?[A-Za-z0-9_.-]+\/?$/.test(line))
+  .map((line) => line.replace(/^\//, '').replace(/\/$/, '')));
+const outsideRepo = (path) => !path.includes('/') || PARENT_ROOTS.has(ROOT_OF(path)) || IGNORED_ROOTS.has(ROOT_OF(path));
+
 const fileText = new Map();
 function textOf(rel) {
   if (!fileText.has(rel)) fileText.set(rel, read(rel));
   return fileText.get(rel);
 }
 
-const ungroundedLinks = (text) => [...text.matchAll(/\]\(([^)\s]+)\)/g)]
+// fileExists is injectable so a test can report one path gone and watch the gate
+// notice: a renamed module is the one thing this gate exists for, and it cannot be
+// produced by renaming a file in the tree.
+const ungroundedLinks = (text, fileExists = exists) => [...text.matchAll(/\]\(([^)\s]+)\)/g)]
   .map((m) => m[1])
   .filter((target) => !/^(https?:|mailto:|#)/i.test(target))
-  .filter((target) => !exists(normalize(join('docs', target.split('#')[0]))))
+  .filter((target) => !fileExists(normalize(join('docs', target.split('#')[0]))))
   .map((target) => `a link to ${target}`);
 
-function ungrounded(text, cited) {
+// citedBodies — the text of the repo files a term row's Canonical source names.
+const citedBodies = (cellsOfRow) => tokens(cellsOfRow[2] || '')
+  .filter(isPathLike).map(cleanPath).filter(isFile).map(textOf);
+
+function ungrounded(text, cited, fileExists = exists) {
   const out = [];
   for (const token of tokens(text)) {
     if (!isPathLike(token)) continue;
     const path = cleanPath(token);
-    if (exists(path)) continue;
+    if (fileExists(path)) continue;
     if (PARENT_PATHS.has(path) || [...PARENT_PATHS].some((p) => p.startsWith(`${path}/`))) continue;
-    const name = path.split('/').pop();
-    if (cited.some((body) => body.includes(name))) continue;
+    // A file the row cites vouches only for what lies outside this repo, and only by
+    // the full path: a basename is what an import or a stale doc writes next to a
+    // module that is gone.
+    if (outsideRepo(path) && cited.some((body) => body.includes(path))) continue;
     out.push(token);
   }
-  return [...out, ...ungroundedLinks(text)];
+  return [...out, ...ungroundedLinks(text, fileExists)];
 }
 
 function readDoc() {
@@ -153,11 +194,13 @@ function termTables(doc) {
   return tables(doc).filter((t) => sameHeader(t.header, TERM_HEADER)).flatMap((t) => t.rows);
 }
 
-test('docs/DOMAIN.md exists and AGENTS.md points at it in exactly one line', () => {
+test('docs/DOMAIN.md exists; AGENTS.md points at it in exactly one line, CONTEXT.md points back', () => {
   assert.ok(exists(DOC), `${DOC} is present`);
   const pointers = read('AGENTS.md').split('\n').filter((line) => line.includes(DOC));
   assert.equal(pointers.length, 1, `AGENTS.md carries exactly one line that points at ${DOC}`);
   assert.match(pointers[0], /[Tt]erms|термины/, 'the pointer line says the terms live there');
+  assert.ok(read('CONTEXT.md').includes(DOC),
+    `CONTEXT.md points back at ${DOC} — where a new term goes is stated from both sides`);
 });
 
 test('at least 20 terms, one row per name, each defined with a canonical source', () => {
@@ -188,13 +231,76 @@ test('every path the dictionary quotes is grounded in the tree', () => {
 
   const loose = ungrounded(lines.filter((_, i) => !termLines.has(i)).join('\n'), []);
   for (const { line, text, cells: row } of rows) {
-    const cited = tokens(row[2] || '').filter(isPathLike).map(cleanPath).filter(isFile).map(textOf);
-    for (const token of ungrounded(text, cited)) {
+    for (const token of ungrounded(text, citedBodies(row))) {
       loose.push(`${DOC}:${line + 1}: \`${token}\``);
     }
   }
   assert.deepEqual(loose, [],
     `${DOC} quotes or links a path the tree does not know (a renamed file, or one that was never committed):`);
+});
+
+test('a path of this repo that does not exist is loose, whatever a file the row cites says', () => {
+  const rowOf = (term) => {
+    const row = termTables(readDoc()).find((r) => fold(r.cells[0]) === fold(term));
+    assert.ok(row, `${DOC} has no row for "${term}"`);
+    return row;
+  };
+  const loose = (row, text, fileExists = exists) => ungrounded(text, citedBodies(row.cells), fileExists).map(cleanPath);
+  const stood = [];
+
+  // A renamed module stays quoted, and a file its row still cites keeps naming it — by
+  // its basename (an import) or by its full path (a doc). Neither says the file is there.
+  for (const [term, gone, namesIt] of [
+    ['repost', 'server/lib/role-matcher.mjs', 'server/lib/detect-reposts.mjs'],
+    ['evaluate', 'server/lib/eval-two-step.mjs', 'server/lib/routes/llm.mjs'],
+    ['quarantine', 'server/lib/scan-quarantine.mjs', 'CONTEXT.md'],
+  ]) {
+    const row = rowOf(term);
+    assert.ok(row.cells[2].includes(`\`${namesIt}\``), `${DOC}:${row.line + 1}: the row cites ${namesIt}`);
+    assert.ok(textOf(namesIt).includes(gone.split('/').pop()), `${namesIt} names ${gone}`);
+    const absent = (rel) => rel !== gone && exists(rel);
+    if (!loose(row, row.text, absent).includes(gone)) stood.push(`${DOC}:${row.line + 1}: ${gone}`);
+  }
+  // An invented path beside a file the row cites: the cited file names itself.
+  const score = rowOf('score');
+  const cited = 'server/lib/eval-scoring.mjs';
+  assert.ok(score.cells[2].includes(`\`${cited}::`), `${DOC}:${score.line + 1}: the row cites ${cited}`);
+  assert.ok(textOf(cited).includes(cited.split('/').pop()), `${cited} names itself`);
+  const invented = 'server/lib/no-such-dir/eval-scoring.mjs';
+  if (!loose(score, `${score.text} (\`${invented}\`)`).includes(invented)) stood.push(invented);
+
+  assert.deepEqual(stood, [], 'gone from the tree, and still the page quotes it as a file that is there');
+});
+
+test('only a path outside this repo is grounded by the file that names it', () => {
+  const never = () => false;
+  // The parent layer and the ignored scratch: the full path, written in a file the row cites.
+  assert.deepEqual(ungrounded('`data/last-scan.json`', ['"data/last-scan.json"'], never), []);
+  assert.deepEqual(ungrounded('`.swarm/progress.md`', ['.swarm/progress.md'], never), []);
+  assert.deepEqual(ungrounded('`assessment-log.mjs`', ['assessment-log.mjs'], never), []);
+  assert.deepEqual(ungrounded('`data/scan-quarantine.json`', ['scan-quarantine.json'], never),
+    ['data/scan-quarantine.json'], 'a basename is not a mention');
+  assert.deepEqual(ungrounded('`data/no-such.json`', ['"data/last-scan.json"'], never),
+    ['data/no-such.json'], 'and a file the row does not name is not grounded at all');
+  // This repo's own paths must exist: a mention vouches for none of them, in code or in a doc.
+  for (const own of [
+    'server/lib/no-such.mjs', 'public/js/no-such.js', 'tests/no-such.test.mjs', 'scripts/no-such.mjs',
+    'docs/no-such.md', '.claude/skills/no-such/SKILL.md', 'qa/no-such.md',
+  ]) {
+    assert.deepEqual(ungrounded(`\`${own}\``, [own, own.split('/').pop()], never), [own], own);
+  }
+});
+
+test('route modules are counted where they are wired, not where they are filed', () => {
+  const index = [
+    'import { registerScanRoutes } from "./lib/routes/scan.mjs";', // an import names it; it does not wire it
+    'export function createApp() {',
+    '  registerScanRoutes(app);',
+    '  registerLlmRoutes(app, opts);',
+    '  // registerOldRoutes(app);', // commented out
+    '}',
+  ].join('\n');
+  assert.equal(wiredRouteCount(index), 2);
 });
 
 test('the live counts the dictionary states equal the live registry', () => {

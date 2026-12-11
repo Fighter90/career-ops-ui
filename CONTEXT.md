@@ -8,6 +8,10 @@ code or duplicate it. Terms only — implementation detail belongs in
 Keep this file current in the same commit that introduces or renames a concept.
 A term agreed in conversation but not written here will be re-invented next session.
 
+This file keeps the registry pairs. The rest of the vocabulary — and every new
+term — goes to [docs/DOMAIN.md](docs/DOMAIN.md), which repeats those rows so the
+dictionary reads in one place and defers to this file where they differ.
+
 ---
 
 ## The two registries — the single most confused pair in this project
