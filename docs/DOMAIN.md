@@ -6,25 +6,34 @@
 > over whether "prescore" is a web-ui feature, or over `source` against
 > `adapter`, is a defect of the vocabulary, not of the task.
 >
-> [`CONTEXT.md`](../CONTEXT.md) stays the canonical text for the registry pairs
-> (`source` vs `adapter`, `mirror` vs `relay`, the two telegram sources, the
-> liveness tiers); those rows are repeated here only so the vocabulary reads in
-> one place, and CONTEXT.md wins if they ever differ. Code conventions are in
+> [`CONTEXT.md`](../CONTEXT.md) stays the canonical text for the two registries —
+> `source` against `adapter`, their counts and the five sources without an
+> adapter — and keeps the reasoning behind some rows (parent, mirror and relay,
+> scanning, the `telegram` pair, the liveness tiers, the release terms). Those two
+> rows are repeated here so the vocabulary reads in one place, and CONTEXT.md wins
+> if they ever differ; for every other row this page holds the definition and wins
+> where the two differ. Code conventions are in
 > [`docs/sdd/CONVENTIONS.md`](sdd/CONVENTIONS.md), standing decisions in
 > [`docs/adr/`](adr/).
 
 **How to read a row.** *Avoid* lists synonyms and near-misses: a word can be
 fine in prose and still be the wrong name for a concept in a task, a test or a
 review note. *Canonical source* is the file that defines the term — read it
-before redefining the word. To add a term, add a row in the same four columns.
-`tests/domain-doc.test.mjs` checks every path quoted or linked here against the
-tree and the counts below against the live registry: a renamed file or a new
+before redefining the word. To add a term, add a row in the same four columns; a
+row that carries two names joins them with `vs`, a `/` or an alias in
+parentheses — the shapes the gate reads name by name.
+`tests/domain-doc.test.mjs` checks the counts below against the live registry,
+and grounds every link and every backticked path here that is shaped like one —
+a `::symbol` suffix is dropped first; a directory named alone, a placeholder and
+a path written without backticks are not read; what counts as grounded is R-15
+in [`docs/sdd/TRACEABILITY.md`](sdd/TRACEABILITY.md). A renamed file or a new
 source turns it red until this page is updated.
 
 ## Live counts
 
-Asserted against the tree by `tests/domain-doc.test.mjs`. When the registry
-moves, this table is regenerated together with the count gates — never by hand.
+Asserted against the tree by `tests/domain-doc.test.mjs`. No script writes this
+table: when the registry moves, it is edited by hand in the same change as the
+count gates, and verified by the gate — the edit vouches for nothing.
 
 | Count | Value | Read from |
 |---|---|---|
@@ -43,13 +52,14 @@ moves, this table is regenerated together with the count gates — never by hand
 | **portal entry** | One row of the user's `portals.yml` under `tracked_companies:` — the employer board the EN scanner walks. | `CONTEXT.md`, `server/lib/portals/registry.mjs::resolveAdapter` | company, ATS, board (an entry *points at* a board) |
 | **source** | One module under `server/lib/sources/` exporting `meta { value, label, region }`, auto-discovered at boot. A source is `region: 'en'` or `'ru'` and drives the `#/scan` Source dropdown. | `CONTEXT.md`, `server/lib/sources/registry.mjs` | provider (in web-ui code a provider is an LLM provider), adapter, scraper |
 | **adapter** | One EN fetch walk: a module under `server/lib/portals/adapters/` plus its row in `ALL_ADAPTERS`, implementing `matches(company)` and `buildEndpoint(company)`. There is one per EN source; the RU sources are dispatched by `RU_DISPATCH` and have none. | `CONTEXT.md`, `server/lib/portals/registry.mjs`, `server/lib/ru-scanner.mjs` | source (every adapter has a source; the RU sources have no adapter), provider |
+| **telegram** vs **telegram-channel** | Two deliberately different sources over the same `t.me` channel-preview pages, not duplicates: `telegram` is the recall-leaning reader — every post becomes a scan row; `telegram-channel` is the strict one — a post becomes a row only when it names an employer *and* links to a vacancy page. Both are kept on purpose against upstream, which consolidated onto one (ADR-0001). | `CONTEXT.md`, `docs/adr/0001-keep-both-telegram-sources.md`, `server/lib/sources/telegram.mjs`, `server/lib/sources/telegram-channel.mjs` | duplicate sources, "the telegram source" (say which of the two), channel |
 | **scan** | One run of the in-process EN and RU scanners over the configured sources: it appends new URLs to the pipeline, rows to the scan history and the result to the snapshot. `GET /api/stream/scan` (an SSE stream); view `#/scan`. | `CONTEXT.md`, `server/lib/en-scanner.mjs`, `server/lib/ru-scanner.mjs` | crawl, sweep, "the results" (what `GET /api/scan-results` serves is the *snapshot*) |
 | **snapshot** | The saved result of the last scan, `data/last-scan.json` — per scanner kind, `fresh` and `filtered` rows — served by `GET /api/scan-results`. An aborted, failed or single-company scan never replaces it with an emptier one (R-12); rows whose source failed this run are *carried* from the previous one. | `server/lib/en-scanner.mjs::saveLastScan`, `tests/scan-snapshot-safety.test.mjs` | cache, results, history (that is the *scan history*) |
 | **scan history** | The append-only log of every scanned URL, `data/scan-history.tsv`: the dedup set for later scans and the input of the repost detector. A web-ui row is `date, source, id, company, title, url, closes_at`; a parent row leads with the URL and carries a status. | `server/lib/detect-reposts.mjs`, `server/lib/posting-close.mjs` | activity log (`data/activity.jsonl`), history, log |
 | **quarantine** | The list of portal entries whose source returned a *permanent* failure (404/410), `data/scan-quarantine.json`; skipped on later scans and retried after `RETRY_AFTER_DAYS`. A temporary failure is never quarantined. | `CONTEXT.md`, `server/lib/scan-quarantine.mjs` | blacklist, blocklist |
 | **partial board** | A board read only in part — a page cap, a 429, a fetch error. A source reports it as `jobs.truncated = { reason, fetched, total }` (the legacy `<name>Truncated` tags still count) and the scan lists it in `partialSources`. | `server/lib/board-truncation.mjs`, `server/lib/en-scanner.mjs` | truncated source (a legacy tag name), incomplete scan |
 | **scan filters** | The `portals.yml` predicates a scan row must pass to be kept: `title_filter`, `location_filter`, `content_filter`, `workplace_filter`, `years_min`, `skip_tiers`. Annotations — trust score, title fit — are not filters: they never drop a row. | `server/lib/location-filter.mjs`, `server/lib/jd-years.mjs`, `server/lib/classify-tier.mjs`, `server/lib/en-scanner.mjs` | rules, exclusions, gates (a *gate* is a command that must pass) |
-| **title fit** | A free keyword estimate of a scan row's title against the profile's target roles — band `strong`, `related` or `weak` — attached as `fit` when the snapshot is *served*, never stored and never a filter. Not an evaluation and not a score. | `server/lib/title-fit.mjs` | fit score, prescore (the parent's name for a different gate — see *prescore*), relevance |
+| **title fit** | A free keyword estimate of a scan row's title against the profile's target roles — band `strong`, `related` or `weak` — attached as `fit` when the snapshot is *served*, never stored and never a filter. Not an evaluation and not a score. | `server/lib/title-fit.mjs` | fit score (the ◎ two-pager heuristic, `public/js/lib/fit-score.js` — a different concept, and one scan tooltip's name for the evaluation's A–G *score*), prescore (the parent's name for a different gate — see *prescore*), relevance |
 | **cooldown** | The re-apply window: a scanned row is skipped while the `re_apply_windows` of `config/profile.yml` say the same company was applied to recently for that role. | `server/lib/cooldown.mjs` | dedup (that is the dedup key's job), mute, block |
 
 ## 2. Judging a posting
@@ -74,7 +84,7 @@ moves, this table is regenerated together with the count gates — never by hand
 | **score** | A report's global 0–5 number, computed once by `computeFinalScore()` from the block sub-scores (A–F weigh 1, G weighs 0) — the model never writes it. Read back only from the `---SCORE_SUMMARY---` block. | `server/lib/eval-scoring.mjs::computeFinalScore`, `server/lib/eval-validate.mjs` | rating, grade, fit (*title fit* is not a score) |
 | **report** | The saved evaluation, a markdown file under `reports/`: H1 `# Evaluation: {Company} — {Role}`, the A–G blocks and the machine-readable `---SCORE_SUMMARY---` block. Saved exclusively — a duplicate slug answers 409. | `server/lib/eval-scoring.mjs::assembleReport`, `server/lib/report-save.mjs::saveReportExclusive`, `server/lib/routes/reports.mjs` | evaluation file (the *evaluation* is the act), summary, brief |
 | **prescore** | **Not a web-ui concept.** In the parent it is an opt-in heuristic gate (`pipeline.prescore.enabled`, #7813) that spares the LLM an obvious no; web-ui has no such gate and does not call the script. The only look-alike here is auto-pipeline's local `preScore` — the score read from the model's answer before the report is accepted. | `docs/sdd/specs/2026-11-28-parent-sync-wave/04-mirror-libs-and-scan.md`, `server/lib/routes/auto-pipeline.mjs` | title fit, the scoring step, any web-ui "prescore" feature (a task that says *prescore* means the parent's gate: mirror it deliberately or record a *no-port*) |
-| **tracker** | `data/applications.md` — the markdown table of every evaluation and application; `GET` and `POST /api/tracker`, view `#/tracker`. One line of it is a *tracker row*; the row's status is a *state*. | `server/lib/routes/tracker.mjs`, `server/lib/parsers.mjs::parseApplications` | pipeline, CRM, applications (the file's name — the *tracker* is the view and the route) |
+| **tracker** | `data/applications.md` — the markdown table of every evaluation and application; `GET` and `POST /api/tracker`, view `#/tracker`. One line of it is a *tracker row*; its status cell is raw text, which *folds* to a *state*. | `server/lib/routes/tracker.mjs`, `server/lib/parsers.mjs::parseApplications` | pipeline, CRM, applications (the file's name — the *tracker* is the view and the route) |
 | **state** | One canonical application status from the parent's `templates/states.yml`, read live by `server/lib/states.mjs`; web-ui's fallback copy mirrors ten of them (`evaluated`, `applied`, `responded`, `assessment`, `interview`, `offer`, `rejected`, `discarded`, `skip`, `hired`), but the live file decides. Other spellings are aliases that fold into a state for display. | `server/lib/states.mjs`, `public/js/lib/tracker-stages.js::foldStatus` | status (the raw cell text, which only *folds* to a state), stage (the UI's grouping of states), assessment log (unrelated — next row) |
 | **assessment log** | The parent's `assessment-log.mjs`: an append-only log of *received skills assessments*, one TSV row per event in `data/assessments.tsv`, relayed by `GET` and `POST /api/assessments` (fail-soft when the script is absent). An event type of its own — not a score, not a report, and not the `assessment` tracker state. | `server/lib/routes/assessments.mjs` | assessment (the tracker *state* — an online assessment or screening), skills score, evaluation |
 

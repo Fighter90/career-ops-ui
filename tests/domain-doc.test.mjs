@@ -9,8 +9,9 @@
  * drifted that way before a gate existed. This source-static gate holds the page
  * to what the issue asked for:
  *
- *   - the file exists, AGENTS.md points at it in exactly one line, and CONTEXT.md
- *     points back, so where a new term goes is said from both sides;
+ *   - the file exists, AGENTS.md points at it in exactly one line — the only
+ *     line of AGENTS.md that says where the vocabulary lives — and CONTEXT.md
+ *     points back, so where a new term goes is said once, from both files;
  *   - at least 20 term rows, one row per name, each with a definition and a
  *     canonical source — rows are found by their table header; a compound term
  *     cell (an alias, a "vs" contrast, two tiers round a slash) is checked name
@@ -34,7 +35,9 @@
  * token with a placeholder (`qa/QA-REGRESSION-PROMPT-v<version>.md`), and a bare
  * name that does not exist — it is taken on a mention alone, because a parent
  * script has no directory to tell it by, so a renamed root file that a cited file
- * still names passes too.
+ * still names passes too; and two names joined inside a term cell by any other
+ * word than parentheses, a slash or "vs" (`**scan — one run**`) are read as one
+ * name, so that row is not caught.
  *
  * CI-isolated: reads only files inside this repo, no parent-project dependency,
  * no network, no server boot. The registries are imported the same way
@@ -197,8 +200,9 @@ function termTables(doc) {
 
 // namesOf — the names a term cell claims. A compound cell claims every part: an
 // alias in parentheses (`dedup key (url-key)`), a contrast joined by "vs", two
-// tiers round a slash.
-const namesOf = (cell) => cell.replace(/[`*]/g, '').split(/[(),/]|\s+vs\s+/)
+// tiers round a slash — the three shapes the page says a row with two names takes.
+const namesOf = (cell) => cell.replace(/[`*]/g, '').split(/[(),/]/)
+  .flatMap((part) => part.split(/\s+vs\s+/i))
   .map((part) => part.trim()).filter(Boolean);
 
 // duplicateNames — for each term row in order, the names it claims that a row
@@ -226,6 +230,11 @@ test('docs/DOMAIN.md exists; AGENTS.md points at it in exactly one line, CONTEXT
   const pointers = read('AGENTS.md').split('\n').filter((line) => line.includes(DOC));
   assert.equal(pointers.length, 1, `AGENTS.md carries exactly one line that points at ${DOC}`);
   assert.match(pointers[0], /[Tt]erms|термины/, 'the pointer line says the terms live there');
+  // Where the vocabulary lives is said once: a second line that sends the reader to another
+  // file hands an executor two rules for where a new term goes.
+  const saysWhere = read('AGENTS.md').split('\n').filter((line) => /\bvocabular/i.test(line));
+  assert.deepEqual(saysWhere, pointers,
+    'only the pointer line of AGENTS.md says where the vocabulary lives');
   assert.ok(read('CONTEXT.md').includes(DOC),
     `CONTEXT.md points back at ${DOC} — where a new term goes is stated from both sides`);
 });

@@ -1,16 +1,22 @@
-# CONTEXT.md — domain dictionary
+# CONTEXT.md — the two registries, and the notes behind some terms
 
-One accepted name per concept. Variants are listed as **do not use**, because a
+The vocabulary — one accepted name per concept, the synonyms to avoid, the file
+that defines each term — lives in [docs/DOMAIN.md](docs/DOMAIN.md). Add or rename
+a term there, in the same commit that introduces or renames the concept: a term
+agreed in conversation and not written on that page will be re-invented next
+session, and a term written only here does not enter the vocabulary.
+
+This file is the canonical text for one thing, **the two registries** — `source`
+against `adapter`, their counts and the five sources without an adapter. That
+page repeats those two rows so the dictionary reads in one place, and defers to
+this file where they differ. The other sections keep the reasoning behind some of
+the page's rows (parent, mirror and relay, scanning, liveness, the release terms):
+they are notes on the vocabulary, not a second dictionary — where a note and the
+page differ, the page wins, and the note is corrected in the same commit. A
 session that picks a different name for an existing concept will rename working
-code or duplicate it. Terms only — implementation detail belongs in
+code or duplicate it, which is why the **do not use** notes below stay. Terms
+only — implementation detail belongs in
 [docs/sdd/CONVENTIONS.md](docs/sdd/CONVENTIONS.md), decisions in [docs/adr/](docs/adr/).
-
-Keep this file current in the same commit that introduces or renames a concept.
-A term agreed in conversation but not written here will be re-invented next session.
-
-This file keeps the registry pairs. The rest of the vocabulary — and every new
-term — goes to [docs/DOMAIN.md](docs/DOMAIN.md), which repeats those rows so the
-dictionary reads in one place and defers to this file where they differ.
 
 ---
 
@@ -87,7 +93,7 @@ only annotates. **Do not use** "trust filter".
 
 **dedup key** — the canonical posting-URL key from `server/lib/url-key.mjs`
 (`normalizeUrl`, `promoteKnownFragmentIdentity`). Two URLs for the same posting must
-collapse to one key so a re-listing is recognised rather than recorded as a new job.
+collapse to one key so a *duplicate* is recognised rather than recorded as a new job.
 
 **repost** — the same job listed again, detected by `server/lib/detect-reposts.mjs`
 over scan history. Distinct from a **duplicate**, which is the same posting reached by
