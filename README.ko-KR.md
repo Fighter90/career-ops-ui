@@ -17,9 +17,9 @@ _비공식 UI — career-ops / santifer와 제휴하거나 보증받지 않았�
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 최신 릴리스 — v1.271.36** — 6-에이전트 스웜이 출시한 **parent-sync 웨이브**: 새로운 **rexx-systems** 스캔 소스(rexx CNAME 위에서 운영되는 고용주 브랜드 커리어 사이트 — 명시적 `provider: rexx` 핀, 레지스트리 **141 = 136 EN + 5 RU · 136 adapters**); **Lever 급여**가 `salaryRange`에서 Ashby 기준 연율화로 읽힙니다(시간당 ×2080, 주당 ×52, 월당 ×12); **workable**과 **bamboohr** 공고는 ATS 고유의 listingIdentity(쇼트코드/테넌트 + id, 불투명 id 규칙, URL 중복 제거 폴백)를 전달합니다; **avature**는 `javascript:`/`data:`/`mailto:` 링크를 버리고 링크가 모두 버려진 페이지에서 더는 탐색을 끝내지 않습니다; **gupy**도 자리표시자 로고와 `confidencia` 테넌트 서브도메인으로 기밀 커리어 페이지를 버립니다. 테스트 9058.
+> **🆕 최신 릴리스 — v1.271.37** — 6-에이전트 스웜이 출시한 **parent-sync 웨이브**: 새로운 **rexx-systems** 스캔 소스(rexx CNAME 위에서 운영되는 고용주 브랜드 커리어 사이트 — 명시적 `provider: rexx` 핀, 레지스트리 **141 = 136 EN + 5 RU · 136 adapters**); **Lever 급여**가 `salaryRange`에서 Ashby 기준 연율화로 읽힙니다(시간당 ×2080, 주당 ×52, 월당 ×12); **workable**과 **bamboohr** 공고는 ATS 고유의 listingIdentity(쇼트코드/테넌트 + id, 불투명 id 규칙, URL 중복 제거 폴백)를 전달합니다; **avature**는 `javascript:`/`data:`/`mailto:` 링크를 버리고 링크가 모두 버려진 페이지에서 더는 탐색을 끝내지 않습니다; **gupy**도 자리표시자 로고와 `confidencia` 테넌트 서브도메인으로 기밀 커리어 페이지를 버립니다. 테스트 9058.
 >
-> **이전 버전 — v1.271.35** — **CAR-269 종료: 커버리지 부채 상환**. 이전에 예외였던 모든 파일이 이제 실제로 기준선 위로 측정됩니다 — jd-parse 78.77→98.62 % 분기, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — 그리고 예외 목록에는 제품 소스가 하나도 없습니다(+39 테스트; 구조적으로 죽은 방어 분기에 붙은 세 개의 `node:coverage ignore` 마커). 이제 스웜의 salvage 경로는 작업을 Done이라 부르기 전에 PR-스쿼시 마커를 요구합니다(CAR-269는 식별자만 언급한 인프라 커밋에 의해 두 번이나 Done으로 닫혔었습니다).
+> **이전 버전 — v1.271.36** — **CAR-269 종료: 커버리지 부채 상환**. 이전에 예외였던 모든 파일이 이제 실제로 기준선 위로 측정됩니다 — jd-parse 78.77→98.62 % 분기, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — 그리고 예외 목록에는 제품 소스가 하나도 없습니다(+39 테스트; 구조적으로 죽은 방어 분기에 붙은 세 개의 `node:coverage ignore` 마커). 이제 스웜의 salvage 경로는 작업을 Done이라 부르기 전에 PR-스쿼시 마커를 요구합니다(CAR-269는 식별자만 언급한 인프라 커밋에 의해 두 번이나 Done으로 닫혔었습니다).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -658,10 +658,11 @@ UI는 **18개 언어**를 제공합니다 — `en`, `es`, `pt-BR`, `ko`, `ja`, `
 
 | 파일 | 무엇인가 | 언제 읽는가 |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | 도메인 사전: 개념당 하나의 승인된 이름과、*사용 금지*로 표시된 기각 변형어。 | **가장 먼저。** 이 저장소가 실제로 대가를 치르는 혼동을 정리합니다 — `source` 대 `adapter`(123 대 118、그리고 왜 둘 다 옳은지)、`mirror` 대 `relay`、`telegram` 대 `telegram-channel`。 |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | 도메인 사전: 개념당 하나의 승인된 이름、*피할 것*으로 표시된 동의어、짧은 정의와 각 용어를 정의하는 파일。 | **가장 먼저。** 이 저장소가 실제로 대가를 치르는 혼동을 정리합니다 — `source` 대 `adapter`(그리고 왜 두 집계 모두 옳은지)、`mirror` 대 `relay`、`telegram` 대 `telegram-channel`。 |
+| **[`CONTEXT.md`](CONTEXT.md)** | 두 레지스트리의 표준 텍스트 — `source` 대 `adapter`와 그 집계 — 및 `docs/DOMAIN.md` 사전 일부 행 뒤에 있는 설명. | 집계가 의심될 때, 또는 용어 뒤의 논리가 궁금할 때. |
 | **[`PROGRESS.md`](PROGRESS.md)** | 작업 상태: 무엇이 끝났는지、다음 단계、알려진 이슈、그리고 **포기한 접근법**。 | 모든 세션을 시작할 때。Git은 무엇이 바뀌었는지 보여주지만、이 문서는 작업이 어느 지점에 있고 무엇을 이미 시도했다가 기각했는지 말해줍니다。 |
 | **[`docs/adr/`](docs/adr/)** | 번호가 매겨진 의사결정 기록 — 맥락、결정、결과、그리고 무엇이 재검토를 촉발할지。 | 어떤 기록이 다루는 내용을 바꾸기 전에。현재 릴리스가 아니라 그 기록이 결정합니다。 |
-| **[`CLAUDE.md`](CLAUDE.md)** | 위 세 가지를 가리키는 한 화면짜리 색인。 | 자동으로、에이전트에 의해。의도적으로 지식 베이스가 *아닙니다* — 길어지면 훑어보고 넘어가다가 결국 무시되기 때문입니다。 |
+| **[`CLAUDE.md`](CLAUDE.md)** | 위 네 가지를 가리키는 한 화면짜리 색인。 | 자동으로、에이전트에 의해。의도적으로 지식 베이스가 *아닙니다* — 길어지면 훑어보고 넘어가다가 결국 무시되기 때문입니다。 |
 | **[`evals/workflow/`](evals/workflow/)** | 제품이 아니라 *파이프라인*의 동작을 확인하는 채점기가 딸린 고정된 작업 집합。 | 스킬、프롬프트、도구를 바꾸기 전과 후에。 |
 | **[`.claude/skills/`](.claude/skills/)** | 패키지화된 워크플로。`parent-sync`는 아홉 개의 게이트로 나뉜 단계에서 전체 패리티 릴리스를 실행합니다。 | 릴리스를 즉흥적으로 처리하는 대신。 |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | 실행 가능한 안전장치 — 가차 없이 실패하는 결정론적 최저선에、절대 막지 않는 권고용 AI 레이어를 더한 것。 | 저절로 실행됩니다。 |
@@ -683,7 +684,7 @@ node evals/workflow/run.mjs --task qa-prompt-mandatory
 
 ### 계속 진실되게 유지하기
 
-낡은 사전은 없는 것보다 나쁘므로、이 문서들을 작성하는 작업 자체가 릴리스의 일부입니다 — `parent-sync`의 0단계가 이들을 불러오고、8단계가 배운 것을 다시 이들에게 되돌려 넣습니다。개념을 도입하는 바로 그 커밋에서 `CONTEXT.md`에 용어를 추가하세요。여섯 달 뒤에 자의적으로 보일 결정이라면 ADR을 여세요。기각된 접근법은 기각되는 그 순간 `PROGRESS.md`에 기록하세요。
+낡은 사전은 없는 것보다 나쁘므로、이 문서들을 작성하는 작업 자체가 릴리스의 일부입니다 — `parent-sync`의 0단계가 이들을 불러오고、8단계가 배운 것을 다시 이들에게 되돌려 넣습니다。개념을 도입하는 바로 그 커밋에서 `docs/DOMAIN.md`에 용어를 추가하세요。여섯 달 뒤에 자의적으로 보일 결정이라면 ADR을 여세요。기각된 접근법은 기각되는 그 순간 `PROGRESS.md`에 기록하세요。
 
 책에 나온 패턴 중 실제로 여기에 구현된 것 — 그리고 구현되지 않은 것 — 은 [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices) 위키 페이지에서 감사됩니다。
 

@@ -17,9 +17,9 @@ _Interfaccia non ufficiale — non affiliata né approvata da career-ops / santi
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Ultima release — v1.271.36 — v1.271.16** — l'**onda parent-sync, spedita da uno sciame di 6 agenti**: una NUOVA fonte di scansione **rexx-systems** (siti carriera sul host brandizzato del datore di lavoro tramite CNAME rexx — pin esplicito `provider: rexx`, registro **141 = 136 EN + 5 RU · 136 adattatori**); lo **stipendio Lever** viene letto da `salaryRange` con annualizzazione in base Ashby (orario ×2080, settimanale ×52, mensile ×12); gli annunci **workable** e **bamboohr** portano la listingIdentity nativa dell'ATS (shortcode/tenant + id, regole opaque-id, fallback alla dedup per URL); **avature** scarta i link `javascript:`/`data:`/`mailto:` e non termina più la camminata su una pagina i cui link sono stati tutti scartati; **gupy** scarta anche le pagine carriera confidenziali tramite il logo segnaposto e il sottodominio tenant `confidencia`. Test 9058.
+> **🆕 Ultima release — v1.271.37 — v1.271.16** — l'**onda parent-sync, spedita da uno sciame di 6 agenti**: una NUOVA fonte di scansione **rexx-systems** (siti carriera sul host brandizzato del datore di lavoro tramite CNAME rexx — pin esplicito `provider: rexx`, registro **141 = 136 EN + 5 RU · 136 adattatori**); lo **stipendio Lever** viene letto da `salaryRange` con annualizzazione in base Ashby (orario ×2080, settimanale ×52, mensile ×12); gli annunci **workable** e **bamboohr** portano la listingIdentity nativa dell'ATS (shortcode/tenant + id, regole opaque-id, fallback alla dedup per URL); **avature** scarta i link `javascript:`/`data:`/`mailto:` e non termina più la camminata su una pagina i cui link sono stati tutti scartati; **gupy** scarta anche le pagine carriera confidenziali tramite il logo segnaposto e il sottodominio tenant `confidencia`. Test 9058.
 >
-> **Precedente — v1.271.35 — v1.271.15** — **CAR-269 chiuso: il debito di copertura è stato saldato**. Ogni file precedentemente esentato ora misura realmente sopra la soglia — jd-parse 78.77→98.62 % di rami, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — e la lista delle esenzioni non contiene sorgenti di prodotto (+39 test; tre marcatori `node:coverage ignore` su rami difensivi morti). Il percorso di salvataggio dello sciame ora richiede un marcatore PR-squash prima di dichiarare Done (CAR-269 era stato chiuso come Done due volte da commit di infrastruttura che si limitavano a menzionare l'identificatore).
+> **Precedente — v1.271.36 — v1.271.15** — **CAR-269 chiuso: il debito di copertura è stato saldato**. Ogni file precedentemente esentato ora misura realmente sopra la soglia — jd-parse 78.77→98.62 % di rami, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — e la lista delle esenzioni non contiene sorgenti di prodotto (+39 test; tre marcatori `node:coverage ignore` su rami difensivi morti). Il percorso di salvataggio dello sciame ora richiede un marcatore PR-squash prima di dichiarare Done (CAR-269 era stato chiuso come Done due volte da commit di infrastruttura che si limitavano a menzionare l'identificatore).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -691,10 +691,11 @@ invece di ri-derivare, ri-decidere e ri-rompere di nuovo le stesse cose.
 
 | File | Cos'è | Quando leggerlo |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Dizionario di dominio: un nome accettato per ogni concetto, con le varianti respinte contrassegnate come *da non usare*. | **Per primo.** Risolve le confusioni che questo repo paga davvero — `source` vs `adapter` (123 vs 118, e perché sono entrambi corretti), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Dizionario di dominio: un nome accettato per ogni concetto, i sinonimi contrassegnati come *evitare*, una definizione breve e il file che definisce ogni termine. | **Per primo.** Risolve le confusioni che questo repo paga davvero — `source` vs `adapter` (e perché entrambi i conteggi sono corretti), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | Il testo canonico dei due registri — `source` vs `adapter` e i loro conteggi — e le note dietro alcune righe del dizionario in `docs/DOMAIN.md`. | Quando è in dubbio un conteggio, o il ragionamento dietro un termine. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Stato di lavoro: cosa è fatto, il prossimo passo, i problemi noti e gli **approcci abbandonati**. | All'inizio di ogni sessione. Git mostra cosa è cambiato; questo dice a che punto è il lavoro e cosa è già stato provato e respinto. |
 | **[`docs/adr/`](docs/adr/)** | Verbali di decisione numerati — contesto, decisione, conseguenze e cosa ci farebbe tornare a riconsiderarla. | Prima di cambiare qualcosa che un verbale copre. Decide il verbale, non la release attuale. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Un indice di una sola schermata che rimanda ai tre file sopra. | Automaticamente, dall'agente. Deliberatamente *non* una base di conoscenza — una lunga viene scorsa in fretta e poi ignorata. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Un indice di una sola schermata che rimanda ai quattro file sopra. | Automaticamente, dall'agente. Deliberatamente *non* una base di conoscenza — una lunga viene scorsa in fretta e poi ignorata. |
 | **[`evals/workflow/`](evals/workflow/)** | Un insieme fisso di task con valutatori che controllano il comportamento della *pipeline*, non quello del prodotto. | Prima e dopo aver modificato una skill, un prompt o uno strumento. |
 | **[`.claude/skills/`](.claude/skills/)** | Flussi di lavoro impacchettati. `parent-sync` esegue un'intera release di parità in nove fasi con gate. | Invece di improvvisare una release. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Barriere di protezione eseguibili — una soglia deterministica che fallisce senza appello, più uno strato AI consultivo che non blocca mai. | Si esegue da sé. |
@@ -723,9 +724,9 @@ può essere eseguito non deve mai apparire verde.
 
 Un dizionario obsoleto è peggio di nessun dizionario, quindi il lavoro di scriverli fa parte
 della release stessa — `parent-sync` Fase 0 li carica e la Fase 8 riporta ciò che è stato
-appreso in essi. Aggiungete un termine a `CONTEXT.md` nello stesso commit che introduce il
-concetto; aprite un ADR quando una scelta sembrerebbe arbitraria tra sei mesi; registrate un
-approccio respinto in `PROGRESS.md` nel momento in cui viene respinto.
+appreso in essi. Aggiungete un termine a `docs/DOMAIN.md` nello stesso commit che introduce
+il concetto; aprite un ADR quando una scelta sembrerebbe arbitraria tra sei mesi; registrate
+un approccio respinto in `PROGRESS.md` nel momento in cui viene respinto.
 
 Quali pattern del libro siano effettivamente implementati qui — e quali no — viene verificato
 nella pagina wiki [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices).

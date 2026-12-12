@@ -17,9 +17,9 @@ _非官方介面 — 與 career-ops / santifer 無關聯，亦未獲其認可。
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 最新版本 — v1.271.36** — **parent-sync 波次**，由 6 個代理組成的 swarm 發布：全新的 **rexx-systems** 掃描來源（在 rexx CNAME 上以雇主品牌網域呈現的招募網站——僅限以 `provider: rexx` 明確指定，註冊表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪資**改讀 `salaryRange`，並以 Ashby 同基準年化（時薪 ×2080、週薪 ×52、月薪 ×12）；**workable** 與 **bamboohr** 的職缺帶有 ATS 原生的 listingIdentity（shortcode／租戶 + id、opaque-id 規則、URL 去重回退）；**avature** 捨棄 `javascript:`／`data:`／`mailto:` 連結，且走訪不再因整頁連結全遭捨棄而提前結束；**gupy** 另依佔位標誌與 `confidencia` 租戶子網域捨棄機密招募頁面。測試 9058。
+> **🆕 最新版本 — v1.271.37** — **parent-sync 波次**，由 6 個代理組成的 swarm 發布：全新的 **rexx-systems** 掃描來源（在 rexx CNAME 上以雇主品牌網域呈現的招募網站——僅限以 `provider: rexx` 明確指定，註冊表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪資**改讀 `salaryRange`，並以 Ashby 同基準年化（時薪 ×2080、週薪 ×52、月薪 ×12）；**workable** 與 **bamboohr** 的職缺帶有 ATS 原生的 listingIdentity（shortcode／租戶 + id、opaque-id 規則、URL 去重回退）；**avature** 捨棄 `javascript:`／`data:`／`mailto:` 連結，且走訪不再因整頁連結全遭捨棄而提前結束；**gupy** 另依佔位標誌與 `confidencia` 租戶子網域捨棄機密招募頁面。測試 9058。
 >
-> **前一版本 — v1.271.35** — **CAR-269 結案：覆蓋率欠帳清償**。先前豁免的每個檔案現在實測均高於門檻——jd-parse 78.77→98.62 % 分支覆蓋率，talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 %——豁免清單不再包含任何產品原始碼（+39 個測試；三個針對死防禦分支的 `node:coverage ignore` 標記）。swarm 的搶救路徑現在要求先有 PR-squash 標記，才能將工作標為 Done（CAR-269 曾兩次被僅在提交訊息中提及該識別碼的基礎設施提交誤標為 Done）。
+> **前一版本 — v1.271.36** — **CAR-269 結案：覆蓋率欠帳清償**。先前豁免的每個檔案現在實測均高於門檻——jd-parse 78.77→98.62 % 分支覆蓋率，talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 %——豁免清單不再包含任何產品原始碼（+39 個測試；三個針對死防禦分支的 `node:coverage ignore` 標記）。swarm 的搶救路徑現在要求先有 PR-squash 標記，才能將工作標為 Done（CAR-269 曾兩次被僅在提交訊息中提及該識別碼的基礎設施提交誤標為 Done）。
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -660,10 +660,11 @@ career-ops **常開** 時最佳 —— 在你睡覺時掃描,可從任何瀏覽�
 
 | 檔案 | 是什麼 | 何時讀 |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | 領域詞典：每個概念對應一個被採納的名稱，被否決的變體標為*不要使用*。 | **第一個讀。** 它解決了這個儲存庫真正付出代價的那些混淆——`source` 與 `adapter`（123 對 118，以及為什麼兩者都對）、`mirror` 與 `relay`、`telegram` 與 `telegram-channel`。 |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | 領域詞典：每個概念對應一個被採納的名稱，同義詞標為*避免*，並附簡短定義和定義每個術語的檔案。 | **第一個讀。** 它解決了這個儲存庫真正付出代價的那些混淆——`source` 與 `adapter`（以及為什麼兩個數字都對）、`mirror` 與 `relay`、`telegram` 與 `telegram-channel`。 |
+| **[`CONTEXT.md`](CONTEXT.md)** | 兩份註冊表的權威文本——`source` 與 `adapter` 及其數量——以及 `docs/DOMAIN.md` 詞典中部分條目背後的說明。 | 當某個數量存疑，或想了解某個術語背後的理由時。 |
 | **[`PROGRESS.md`](PROGRESS.md)** | 工作狀態：已完成的、下一步、已知問題，以及**被放棄的方案**。 | 每次工作階段開始時。Git 顯示改動了什麼；這份檔案說明工作現在處於什麼階段，以及哪些方案已經試過又被否決。 |
 | **[`docs/adr/`](docs/adr/)** | 編號的決策紀錄——背景、決策、後果，以及什麼情況會讓人重新考慮它。 | 在修改某條紀錄所涉及的內容之前。做主的是紀錄，不是目前這個發布版本。 |
-| **[`CLAUDE.md`](CLAUDE.md)** | 一螢幕之內的索引，指向上面三份檔案。 | 由代理自動讀取。它刻意*不是*知識庫——太長的檔案只會被草草翻過然後被忽略。 |
+| **[`CLAUDE.md`](CLAUDE.md)** | 一螢幕之內的索引，指向上面四份檔案。 | 由代理自動讀取。它刻意*不是*知識庫——太長的檔案只會被草草翻過然後被忽略。 |
 | **[`evals/workflow/`](evals/workflow/)** | 一組固定任務，配有檢查*流水線*行為（而非產品行為）的評分器。 | 在修改某個技能、提示詞或工具之前和之後。 |
 | **[`.claude/skills/`](.claude/skills/)** | 打包好的工作流。`parent-sync` 會以九個受控階段，完成一次完整的對等發布。 | 用它取代臨時拼湊一次發布。 |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | 可執行的護欄——一條會硬性失敗的確定性底線，外加一層從不阻擋的建議性 AI 檢查。 | 它會自己執行。 |
@@ -685,7 +686,7 @@ node evals/workflow/run.mjs --task qa-prompt-mandatory
 
 ### 讓它們保持真實
 
-過時的詞典比沒有詞典更糟，所以維護這些檔案本身就是發布流程的一部分——`parent-sync` 的第 0 階段會載入它們，第 8 階段則把學到的東西寫回去。在引入某個概念的同一次提交裡，把對應的術語加進 `CONTEXT.md`；當某個決定在六個月後可能顯得隨意時，就開一份 ADR；一個方案被否決的那一刻，就把它記錄進 `PROGRESS.md`。
+過時的詞典比沒有詞典更糟，所以維護這些檔案本身就是發布流程的一部分——`parent-sync` 的第 0 階段會載入它們，第 8 階段則把學到的東西寫回去。在引入某個概念的同一次提交裡，把對應的術語加進 `docs/DOMAIN.md`；當某個決定在六個月後可能顯得隨意時，就開一份 ADR；一個方案被否決的那一刻，就把它記錄進 `PROGRESS.md`。
 
 書中的哪些模式在這裡真正落地了、哪些沒有，記錄在 [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices) 維基頁面上。
 
