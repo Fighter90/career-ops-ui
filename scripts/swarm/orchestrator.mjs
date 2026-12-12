@@ -11,6 +11,7 @@
 import { spawn } from 'node:child_process';
 import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { guardedWorker, readQuotaState, writeQuotaState, gateInfra, infraFailure, pauseRefusal, INFRA_CODE, probeFallback } from './watchdog.mjs';
 
 const ROOT = process.cwd();
 const SWARM = resolve(ROOT, 'scripts/swarm');
@@ -106,10 +107,23 @@ export function reviewerVars({ identifier, title, description, diff }) {
   };
 }
 
+// launchWorker — one `opencode run`. A model is named only when the quota watchdog switched
+// to one (`--model <provider/model>`); otherwise the CLI's default model runs.
+const launchWorker = (prompt, model, timeoutMs) => run('opencode', ['run', ...(model ? ['--model', model] : []), prompt], { timeoutMs });
+
 async function worker(role, vars, { timeoutMs = 25 * 60_000 } = {}) {
   const prompt = fillTemplate(ROLES[role], vars);
   log(`  [${role}] GLM worker started (timeout ${Math.round(timeoutMs / 60000)}m)`);
-  const r = await run('opencode', ['run', prompt], { timeoutMs });
+  // Under the quota watchdog (scripts/swarm/watchdog.mjs): a worker whose CLI reported an
+  // exhausted limit is switched — once, to a probed fallback — or the train is paused and
+  // the cycle ends as an infrastructure failure.
+  const r = await guardedWorker({
+    prompt, timeoutMs, state: readQuotaState(QUOTA_FILE), fallback: FALLBACK,
+    launch: launchWorker,
+    probe: (model) => probeFallback(model, { launch: launchWorker }),
+    save: (state) => writeQuotaState(QUOTA_FILE, state),
+    say: log,
+  });
   const tail = r.all.slice(-4000);
   log(`  [${role}] finished code=${r.code}`);
   log(`  [${role}] tail: ${short(tail, 600)}`);
@@ -149,6 +163,12 @@ export function parsePickOutput(out) {
 const PIN = process.env.SWARM_PIN_ISSUE || ''; // parallel instances pin their task
 // Big waves (parent-sync ports) outgrow the 25-minute default: raise via env.
 const EXEC_MS = (Number(process.env.SWARM_EXECUTOR_TIMEOUT_MIN) || 25) * 60_000;
+// The quota watchdog's state (scripts/swarm/watchdog.mjs) and the one model a switch may
+// go to: SWARM_FALLBACK_MODEL as `<provider>/<model>` — probed before any work runs on it.
+// Anything else in the variable is ignored: an exhausted quota then pauses the train.
+const QUOTA_FILE = resolve(STATE, 'quota-watchdog.json');
+const FALLBACK_MODEL = String(process.env.SWARM_FALLBACK_MODEL || '').trim();
+const FALLBACK = /^[\w.-]+\/[\w.:@/-]+$/.test(FALLBACK_MODEL) ? FALLBACK_MODEL : '';
 
 async function pickIssue() {
   const op = PIN
@@ -254,19 +274,23 @@ export const requeueIssue = (i, why, run) => clerk(
   run,
 );
 
-// reportCycleFailure — how a failed cycle is reported on its issue. A review timeout returns
-// it to Todo; should the clerk be unreachable, the timeout is still reported as a failed
-// step — never lost. Every other failure keeps its `⚠️ Swarm failed at <step>` comment, and
-// the issue stays In Progress. `requeue` and `fail` are the two clerk operations; the tests
-// hand in scripted ones.
+// reportCycleFailure — how a failed cycle is reported on its issue. A review timeout and
+// an infrastructure failure (scripts/swarm/watchdog.mjs: a drifted HEAD, a full disk, an
+// exhausted quota — never the task's doing) return the issue to Todo instead of leaving it
+// In Progress for a human: the label stays, so the next run picks the issue up again and the
+// round salvage restores its branch. Should the clerk be unreachable, the failure is still
+// reported as a failed step — never lost. Every other failure keeps its `⚠️ Swarm failed at
+// <step>` comment and the issue stays In Progress. `requeue` and `fail` are the two clerk
+// operations; the tests hand in scripted ones.
 export async function reportCycleFailure(issue, error, { requeue = requeueIssue, fail = failIssue } = {}) {
-  if (!(error && error.code === REVIEW_TIMEOUT)) return fail(issue, 'pipeline', String(error));
+  const notTheTask = error && (error.code === REVIEW_TIMEOUT || error.code === INFRA_CODE);
+  if (!notTheTask) return fail(issue, 'pipeline', String(error));
   try {
     await requeue(issue, error.message);
     log(`  ${issue.identifier} returned to Todo — the branch is kept, the next run continues it`);
   } catch (e) {
     log(`  (could not return ${issue.identifier} to Todo: ${short(String(e))})`);
-    await fail(issue, 'review', error.message);
+    await fail(issue, error.code === REVIEW_TIMEOUT ? 'review' : 'infrastructure', error.message);
   }
 }
 
@@ -317,7 +341,7 @@ export async function assertOnBranch(branch, phase, exec = sh) {
     ? `"git symbolic-ref --short HEAD" exited ${head.code} (printed "${on}")`
     : `${where}, not on the task branch "${branch}"`;
   log(`  HEAD sentinel (${phase}): ${why} — aborting before the ${phase} phase; nothing is pushed, opened or tagged`);
-  throw new Error(`HEAD sentinel (${phase}): ${why} — aborted before the ${phase} phase ran`);
+  throw infraFailure('head-drift', `HEAD sentinel (${phase}): ${why} — aborted before the ${phase} phase ran`);
 }
 
 // assertReviewed — the review sentinel of the release tail. The develop loop records a
@@ -979,13 +1003,19 @@ async function main() {
   acquireLock(resolve(STATE, 'lock'));
 
   try {
+    if (FALLBACK_MODEL && !FALLBACK) log(`  SWARM_FALLBACK_MODEL is not a \'<provider>/<model>\' — ignored: an exhausted quota pauses the train`);
     for (let n = 0; n < MAX_TASKS; n++) {
       logFile = resolve(LOGS, `cycle-${Date.now()}.log`);
       log(`=== task ${n + 1}/${MAX_TASKS} ===`);
 
+      // An infrastructure failure before the pick touches no issue: it is tagged, so the
+      // run ends as infrastructure (exit code 3) and the driver returns the attempt.
+      const pause = readQuotaState(QUOTA_FILE).paused;
+      if (pause) throw pauseRefusal(pause);
       const clean = await sh('git status --porcelain');
-      if (clean.out.trim()) throw new Error('working tree is not clean — aborting before pick');
-      await sh('git fetch origin -q && git checkout -q --detach origin/main');
+      if (clean.out.trim()) throw infraFailure('tree', 'working tree is not clean — aborting before pick');
+      const reset = await sh('git fetch origin -q && git checkout -q --detach origin/main');
+      if (reset.code !== 0) throw infraFailure('tree', `working tree could not be reset to origin/main (git exited ${reset.code}) — aborting before pick${reset.err ? `: ${short(reset.err, 200)}` : ''}`);
 
       const issue = await pickIssue();
       if (!issue) { log('queue empty — no Todo issues labeled `swarm`.'); break; }
@@ -997,7 +1027,7 @@ async function main() {
 
       try {
         await claimIssue(issue);
-      } catch (e) { throw new Error(`claim: ${short(String(e))}`); }
+      } catch (e) { throw e?.code === INFRA_CODE ? e : new Error(`claim: ${short(String(e))}`); }
 
       try {
         // ---- develop (executor ↔ reviewer loop, deterministic TESTER between rounds)
@@ -1120,6 +1150,10 @@ async function main() {
           // missing summary line is still green (run-12: worktree login shells resolve
           // a different node whose spec reporter has no "# pass" at all).
           if (gates.code !== 0) {
+            // A gate that failed on infrastructure (a full disk) is not the task's red:
+            // feeding it back spends a round on a failure nobody can fix in the diff.
+            const infra = gateInfra(gates.all);
+            if (infra) throw infraFailure(infra, `the test gate failed on infrastructure (${infra}) — the round is not spent. Output tail:\n${short(gates.all.slice(-1500), 1500)}`);
             if (round + 1 < MAX_ROUNDS) {
               reviewNotes = `The test gate failed. Output tail:\n${short(gates.all.slice(-1500), 1500)}`;
               log(`  gates FAILED — feeding output back to the executor`);
@@ -1408,7 +1442,7 @@ if (isMain) {
       console.error(line);
       // The cycle log keeps the reason the run ended, not only the lines before it.
       if (logFile) { try { appendFileSync(logFile, `[${ts()}] ${line}\n`); } catch {} }
-      process.exit(1);
+      process.exit(e && e.code === INFRA_CODE ? 3 : 1);
     },
   );
 }

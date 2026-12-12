@@ -13,12 +13,15 @@ Your job is to preflight, launch, babysit, and report — the orchestrator does 
 
 ```bash
 git -C <repo> status --porcelain        # must be EMPTY
-git -C <repo> rev-parse --abbrev-ref HEAD   # must be `main`
+git -C <repo> worktree list             # <repo> must be a DEDICATED worktree, not a checkout an interactive session shares
 opencode --version                      # the worker CLI must exist
 ```
 
 `<repo>` is this repository root. If the tree is dirty, commit or stash FIRST (never launch
-the swarm on a dirty tree — it self-checks and aborts). If tasks should come from a queue of
+the swarm on a dirty tree — it self-checks and aborts). The current branch does not matter:
+the orchestrator fetches and detaches to `origin/main` itself. The worktree does: CAR-294
+(2026-12-04) ran a cycle in the human's own checkout, an interactive session switched HEAD
+mid-cycle, and the gates went green on a foreign tree. If tasks should come from a queue of
 N, note the user's N (default 1).
 
 ## 2. Launch
@@ -53,10 +56,18 @@ When a run fails:
 3. Known landmines (do not re-learn them the hard way):
    - `git push` on a branch without upstream silently no-ops — always push `origin main`
      explicitly from your own commits;
-   - never run the swarm from a non-`main` branch; `checkout -B` recreates task branches
-     and the reflog-rescue (v1.2) recovers lost work automatically;
-   - the executor runs with `opencode run --auto` (owner-directed autonomy); all other
-     roles are permission-gated on purpose.
+   - always run the swarm in a dedicated worktree: a task branch with salvaged commits is
+     continued, not recreated (`developCheckout`), and the reflog rescue re-applies only
+     that task's own, unreleased commits (`salvageDecision`);
+   - every role runs as `opencode run` under the config the launch inherits — the
+     orchestrator passes no `--auto` and gates no role; a permission an agent lacks comes
+     from that config, not from its role;
+   - exit code 3 and `SWARM ERROR: infra failure (<kind>)` are the infrastructure's failure
+     (a dirty tree, a drifted HEAD, a full disk, an exhausted quota): the issue is returned
+     to Todo and the attempt is not the task's — there is nothing to fix in the diff;
+   - `SWARM QUOTA: … PAUSED until …` means the plan's limit is exhausted and no worker will
+     start before that instant: wait, or set `SWARM_FALLBACK_MODEL=<provider>/<model>` (it is
+     probed before any work runs on it).
 
 ## 5. Report
 

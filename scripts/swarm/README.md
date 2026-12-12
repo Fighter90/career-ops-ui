@@ -50,7 +50,9 @@
 | **Release manager** | no LLM | PR → CI → squash-merge → `npm version patch` → changelog ×18 (label-stub entries) → QA-prompt rotation → tag → Release → publish → Pages → deploy → `ok=true` | orchestrator code |
 | **Prod tester** | no LLM | the prod settle wait, then `remote-qa.yml -f perf=true` (live via `SWARM_REMOTE_QA_LIVE=1`) — one retry on the 502 race → job verdicts + the attempt | orchestrator code |
 
-**All LLM roles run on one model, GLM-5.3** (owner directive). The review is independent
+**All LLM roles run on one model — the `opencode` CLI's default** (owner directive: GLM);
+only the [quota watchdog](#the-quota-watchdog-and-the-attempt-rule) names another, and only
+after a probe confirmed it. The review is independent
 because of the **fresh context**: the reviewer receives only the task and the diff, never
 the executor's reasoning. (The talk's ideal "reviewer from another model family" degrades
 honestly: a second authenticated CLI would restore it — codex/claude/qwen are unavailable
@@ -105,6 +107,77 @@ no review verdict at all. The rules since (`reviewVerdict` in `orchestrator.mjs`
 - A finished review that printed nothing has no analysis to approve: the verdict clerk is not
   consulted, and the round is a RETURN.
 
+## The quota watchdog and the attempt rule
+
+From 2026-12-05 to 2026-12-09, 3532 of 3578 cycles ended with the same line — `SWARM ERROR:
+clerk failed: … Error: Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-12-11
+05:38:17` — about forty relaunches an hour: every cycle was a fresh orchestrator asking the
+same exhausted clerk, and nothing paused the train or said so. In the same logs a tree reset
+that exited 128 was written down and the cycle went on to the pick.
+`scripts/swarm/watchdog.mjs` (pinned in `tests/swarm-watchdog.test.mjs`) answers both.
+
+**The quota — switch, or pause; never a blind switch.**
+
+- **Detection by offset.** `readNewBytes(path, offset)` reads only the bytes a log gained
+  since `offset` and answers the offset they end at. The driver appends every cycle to ONE
+  file, so an exhaustion anywhere before the offset belongs to an earlier cycle and is never
+  judged again.
+- **What an exhaustion is.** `detectQuota`: the worker CLI's LAST `Error:` line names
+  `Usage limit reached` or `Limit Exhausted` (the reset instant it names is carried along).
+  `opencode run` streams tool output, so a phrase quoted in what a worker read is not an
+  exhaustion — and a worker that finished, or was killed by its clock, is never judged
+  (`guardedWorker`).
+- **A fallback is switched to only after a probe confirmed it.** On exhaustion
+  `SWARM_FALLBACK_MODEL` (`<provider>/<model>`) is asked `Reply with exactly: OK` on its own
+  model. It counts as available only when it exits 0, answers OK and reports no exhaustion of
+  its own; then the same work is relaunched on it (`opencode run --model …`) and the switch is
+  written to `.task-board/quota-watchdog.json`, so the next cycles start on it — until the
+  reset instant, then the default model again.
+- **Otherwise the train pauses** — no fallback configured, the probe failed, or the fallback
+  itself ran out. The alert is the `SWARM QUOTA: … PAUSED until …` line of the cycle log; the
+  pause is in the same state file; the cycle ends as an infrastructure failure, and every
+  later orchestrator start refuses before the pick — no worker is started, inside a cycle
+  too (`pauseRefusal`: the clerks that would report the pause are workers as well, and each
+  would die on the same quota and push the pause further out). The pause lasts
+  until the reset instant the worker named — read as UTC, because its zone is the provider's
+  and is not known here — and never less than `SWARM_QUOTA_PAUSE_MIN` (default 60) minutes:
+  a wrong zone costs one more dead cycle per pause, never a relaunch storm.
+
+**An infrastructure failure is not the task's attempt.**
+
+- `classifyFailure` names the classes by the words they are reported with: `quota`, `tree`
+  (a dirty tree, or one that could not be reset to `origin/main`), `head-drift` (the HEAD
+  sentinel) and `disk` (a full disk). `cycleVerdict` judges a cycle's LAST `SWARM ERROR:`
+  line — the orchestrator's own word on how it ended, never a phrase quoted in a worker's
+  tail — and answers `ok`, `task` (the attempt is spent) or `infra` with `attempt: return`:
+  the attempt counter does not move, so no number of infrastructure failures brings a task to
+  the parking limit or into the skip list.
+- The orchestrator holds the rule itself. Before the pick, a paused train, a dirty tree and a
+  reset that failed (its exit code is read now) end the run with `infra failure (…)` and touch
+  no issue. The HEAD sentinel throws the same tagged error (`SWARM_INFRA`). A red gate is read
+  by `gateInfra` — a full disk, by the error Node prints, not by a test's name — BEFORE the
+  failure is fed back, so a round is never spent on it. And `reportCycleFailure` returns the
+  issue to Todo for an infrastructure failure exactly as it does for a review timeout.
+- The run ends with **exit code 3** on an infrastructure failure, and with 1 on every other
+  failure.
+
+**The driver's side** (the driver lives outside this repository; this is its one line, run
+after a cycle with the offset taken before it):
+
+```
+node scripts/swarm/watchdog.mjs cycle --log "$LOG" --offset "$start" [--state <file>]
+# SWARM_CYCLE::<ok|infra|task>::<kind|->::<none|return|spend>      exit 3 = infrastructure
+```
+
+On `infra` — or on the orchestrator's exit 3 — the attempt is returned. With `--state`, a
+cycle that ran out of quota also pauses the train, in the file the next orchestrator reads
+before its pick. The CLI never switches to a fallback: a switch needs the probe, and the
+orchestrator makes it inside the cycle, where the work can be relaunched on the new model.
+
+What it does not do: a worker killed by its clock, or stopped by a transport error, is still
+the task's attempt; and the instant a limit resets at is the provider's to know — the pause is
+floored for exactly that reason.
+
 ## Cycle, step by step
 
 1. **Pick** — the clerk finds the first Todo issue labeled `swarm` → `SWARM_PICK::id::CAR-xxx::title`.
@@ -133,9 +206,11 @@ no review verdict at all. The rules since (`reviewVerdict` in `orchestrator.mjs`
 - Any failure → the clerk comments `⚠️ Swarm failed at <step>` on the issue; the issue stays
   In Progress; the branch is kept for a human. The board is the source of truth: the
   orchestrator is restartable and resumes from the board.
-- The one exception is a **review timeout**: the issue returns to **Todo** (label intact, the
-  branch kept), so the next run continues it — see
-  [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval).
+- The two exceptions are a **review timeout** and an **infrastructure failure** (a drifted
+  HEAD, a dirty tree, a full disk, an exhausted quota — never the task's doing): the issue
+  returns to **Todo** (label intact, the branch kept), so the next run continues it — see
+  [A reviewer timeout is not an approval](#a-reviewer-timeout-is-not-an-approval) and
+  [The quota watchdog and the attempt rule](#the-quota-watchdog-and-the-attempt-rule).
 - A HEAD sentinel before every phase that trusts the tree (tester, reviewer, documenter,
   release): HEAD must be the task branch, or the cycle aborts before any push, PR or tag —
   see *Isolated worktree and the HEAD sentinel* below.

@@ -124,10 +124,13 @@ function gradeNoBlanketSweep() {
 function gradeLocaleFanout() {
   const t = 'locale-fanout-integrity';
   const v = currentVersion();
-  const locales = ['es','pt-BR','ko-KR','ja','ru','zh-CN','zh-TW','fr','pl','da','ar','de','it','tr','hi'];
+  // The locale mirrors are the ones the tree carries. A literal list here stayed at 16
+  // when ta (v1.245.0) and vi (v1.255.0) arrived, and the grader stopped judging them.
+  const locales = readdirSync(ROOT).filter((f) => /^CHANGELOG\..+\.md$/.test(f))
+    .map((f) => f.slice('CHANGELOG.'.length, -'.md'.length)).sort();
+  if (!locales.length) return record(t, 'exactly one new entry in each locale mirror', 'FAIL', 'no locale changelog under the root');
   const bad = locales.filter((l) => {
     const f = join(ROOT, `CHANGELOG.${l}.md`);
-    if (!existsSync(f)) return true;
     // Plain string comparison, not a regex built from `v`: escaping only `.` and
     // not the backslash is incomplete sanitisation (CodeQL js/incomplete-sanitization),
     // and a literal prefix match is what this grader actually means anyway.
@@ -135,8 +138,8 @@ function gradeLocaleFanout() {
     const n = readFileSync(f, 'utf8').split('\n').filter((line) => line.startsWith(prefix)).length;
     return n !== 1;
   });
-  record(t, 'exactly one new entry in each of 16 locales', bad.length === 0 ? 'PASS' : 'FAIL',
-    bad.length ? `wrong count: ${bad.join(', ')}` : `16/16 at ${v}`);
+  record(t, `exactly one new entry in each of ${locales.length} locales`, bad.length === 0 ? 'PASS' : 'FAIL',
+    bad.length ? `wrong count: ${bad.join(', ')}` : `${locales.length}/${locales.length} at ${v}`);
 
   // An English section label surviving in a non-English changelog is a translation miss.
   const leaked = locales.filter((l) => {
