@@ -352,10 +352,11 @@ Phần-lớn-dự-án-này được-viết-bằng-các-coding-agent. Đó là-m�
 
 | Tệp | Là-gì | Đọc-khi-nào |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Từ-điển-miền: một-tên-được-chấp-nhận-mỗi-khái-niệm, các-biến-thể-bị-loại-được-đánh-dấu-*đừng-dùng*. | **Trước-tiên.** Nó-dẹp-những-lẫn-lộn repo-này-thực-sự-trả-giá — `source` vs `adapter`, `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Từ-điển-miền: một-tên-được-chấp-nhận-mỗi-khái-niệm, các-đồng-nghĩa-đánh-dấu-*tránh*, một-định-nghĩa-ngắn-và-tệp-định-nghĩa-mỗi-thuật-ngữ. | **Trước-tiên.** Nó-dẹp-những-lẫn-lộn repo-này-thực-sự-trả-giá — `source` vs `adapter`, `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | Văn-bản-chuẩn-của-hai-đăng-ký — `source` vs `adapter` và-số-lượng-của-chúng — cùng-các-ghi-chú-đằng-sau-một-số-dòng-của-từ-điển-trong-`docs/DOMAIN.md`. | Khi-nghi-ngờ-về-số-lượng, hoặc-về-lý-do-đằng-sau-một-thuật-ngữ. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Trạng-thái-làm-việc: đã-làm-gì, bước-tiếp, vấn-đề-đã-biết, và-các-**hướng-đã-bị-bỏ**. | Đầu-mỗi-session. Git-cho-thấy-gì-đổi; tệp-này nói-công-việc-đang-ở-đâu và-cái-gì-đã-thử-và-bị-loại. |
 | **[`docs/adr/`](docs/adr/)** | Các-bản-ghi-quyết-định-đánh-số — bối-cảnh, quyết-định, hệ-quả, và-cái-gì-sẽ-khiến-xem-lại. | Trước-khi-đổi-mọi-thứ-một-bản-ghi-đang-bao-phủ. Bản-ghi-quyết-định, không-phải-release-hiện-tại. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Một-màn-hình-index-trỏ-về-ba-tệp-trên. | Tự-động, bởi-agent. Cố-ý *không-phải*-cơ-sở-tri-thức — tệp-dài-bị-lướt-rồi-bị-bỏ-quên. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Một-màn-hình-index-trỏ-về-bốn-tệp-trên. | Tự-động, bởi-agent. Cố-ý *không-phải*-cơ-sở-tri-thức — tệp-dài-bị-lướt-rồi-bị-bỏ-quên. |
 | **[`evals/workflow/`](evals/workflow/)** | Bộ-task-cố-định với-grader kiểm-hành-vi-của-*pipeline*, không-phải-sản-phẩm. | Trước-và-sau-khi-đổi-skill / prompt / công-cụ. |
 | **[`.claude/skills/`](.claude/skills/)** | Các-quy-trình-đóng-gói; `parent-sync` chạy-một-release-parity-nguyên-vẹn qua-9-giai-đoạn-có-gate. | Thay-vì-tự-bổ-trình-một-release. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Lan-can-thực-thi-được — sàn-xác-định-fail-cứng, cộng-một-tầng-AI-tư-vấn-không-bao-giờ-chặn. | Tự-chạy. |
@@ -371,7 +372,7 @@ node evals/workflow/run.mjs --task qa-prompt-mandatory
 
 Mỗi-grader trong-`evals/workflow/tasks.yml` ứng-với-một-lỗi-đã-từng-lên-sản-phẩm — một-attribution-lịch-sử-bị-ghi-đè, một-build-site chạy-giữa-fan-out, một-no-port-bị-sót. Kết-quả và-quỹ-đạo được-chấm-riêng, và-grader-nào-không-thể-quyết-được-từ-repo sẽ-báo-`SKIP` thay-vì-pass-trong-im-lặng: một-kiểm-tra-không-chạy-được không-bao-giờ-được-đọc-là-xanh.
 
-Từ-điển-cũ-tệ-hon-không-có, nên-việc-viết-những-tài-liệu-này là-một-phần-của-chính-release — Phase-0 của-`parent-sync` nạp-chúng và-Phase-8 đưa-lại-cho-chúng-cái-đã-học. Thêm-thuật-ngữ-vào-`CONTEXT.md` trong-cùng-commit-giới-thiệu-khái-niệm; mở-ADR khi-một-lựa-chọn-sẽ-trông-tuỳ-ý-sau-sáu-tháng; ghi-hướng-đã-loại vào-`PROGRESS.md` ngay-lúc-loại-nó.
+Từ-điển-cũ-tệ-hon-không-có, nên-việc-viết-những-tài-liệu-này là-một-phần-của-chính-release — Phase-0 của-`parent-sync` nạp-chúng và-Phase-8 đưa-lại-cho-chúng-cái-đã-học. Thêm-thuật-ngữ-vào-`docs/DOMAIN.md` trong-cùng-commit-giới-thiệu-khái-niệm; mở-ADR khi-một-lựa-chọn-sẽ-trông-tuỳ-ý-sau-sáu-tháng; ghi-hướng-đã-loại vào-`PROGRESS.md` ngay-lúc-loại-nó.
 
 Những-pattern-nào-từ-sách-thực-sự-được-áp-dụng-ở-đây — và-những-pattern-nào-không — được-kiểm-toán trên-trang-wiki-[Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices).
 

@@ -652,10 +652,11 @@ La majeure partie de ce projet est écrite avec des agents de codage. C'est une 
 
 | Fichier | Ce que c'est | À lire quand |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Dictionnaire du domaine : un nom retenu par concept, les variantes rejetées marquées *à ne pas utiliser*. | **En premier.** Il tranche les confusions que ce dépôt paie réellement — `source` contre `adapter` (123 contre 118, et pourquoi les deux ont raison), `mirror` contre `relay`, `telegram` contre `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Dictionnaire du domaine : un nom retenu par concept, les synonymes marqués *à éviter*, une définition courte et le fichier qui définit chaque terme. | **En premier.** Il tranche les confusions que ce dépôt paie réellement — `source` contre `adapter` (et pourquoi les deux comptes ont raison), `mirror` contre `relay`, `telegram` contre `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | Le texte canonique des deux registres — `source` contre `adapter` et leurs comptes — et les notes derrière quelques lignes du dictionnaire dans `docs/DOMAIN.md`. | Quand un compte est en doute, ou le raisonnement derrière un terme. |
 | **[`PROGRESS.md`](PROGRESS.md)** | État des travaux : ce qui est fait, la prochaine étape, les problèmes connus, et les **approches abandonnées**. | Au début de chaque session. Git montre ce qui a changé ; ce fichier dit où en est le travail et ce qui a déjà été essayé puis rejeté. |
 | **[`docs/adr/`](docs/adr/)** | Des fiches de décision numérotées — contexte, décision, conséquences, et ce qui ferait revenir dessus. | Avant de modifier quoi que ce soit qu'une fiche couvre. C'est la fiche qui décide, pas la release en cours. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Un index tenant sur un écran, pointant vers les trois fichiers ci-dessus. | Automatiquement, par l'agent. Délibérément *pas* une base de connaissances — une longue se parcourt en diagonale, puis s'ignore. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Un index tenant sur un écran, pointant vers les quatre fichiers ci-dessus. | Automatiquement, par l'agent. Délibérément *pas* une base de connaissances — une longue se parcourt en diagonale, puis s'ignore. |
 | **[`evals/workflow/`](evals/workflow/)** | Un ensemble de tâches fixe, avec des évaluateurs qui vérifient le comportement du *pipeline*, pas celui du produit. | Avant et après avoir modifié un skill, un prompt ou un outil. |
 | **[`.claude/skills/`](.claude/skills/)** | Des workflows packagés. `parent-sync` mène une release de parité complète en neuf phases contrôlées. | Au lieu d'improviser une release. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Des garde-fous exécutables — un plancher déterministe qui bloque net, plus une couche IA consultative qui ne bloque jamais. | Il s'exécute de lui-même. |
@@ -677,7 +678,7 @@ Chaque évaluateur de `evals/workflow/tasks.yml` correspond à une erreur qui a 
 
 ### Les garder à jour
 
-Un dictionnaire obsolète est pire que son absence, donc écrire ces fichiers fait partie de la release elle-même — la phase 0 de `parent-sync` les charge, et la phase 8 y réinjecte ce qui a été appris. Ajoutez un terme à `CONTEXT.md` dans le même commit qui introduit le concept ; ouvrez une ADR quand un choix paraîtrait arbitraire dans six mois ; consignez une approche rejetée dans `PROGRESS.md` au moment même où elle est rejetée.
+Un dictionnaire obsolète est pire que son absence, donc écrire ces fichiers fait partie de la release elle-même — la phase 0 de `parent-sync` les charge, et la phase 8 y réinjecte ce qui a été appris. Ajoutez un terme à `docs/DOMAIN.md` dans le même commit qui introduit le concept ; ouvrez une ADR quand un choix paraîtrait arbitraire dans six mois ; consignez une approche rejetée dans `PROGRESS.md` au moment même où elle est rejetée.
 
 Les patterns du livre réellement implémentés ici — et ceux qui ne le sont pas — sont audités sur la page wiki [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices).
 

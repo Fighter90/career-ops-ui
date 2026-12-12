@@ -658,10 +658,11 @@ A maior parte deste projeto é escrita com agentes de codificação. Essa é uma
 
 | Arquivo | O que é | Leia quando |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Dicionário de domínio: um nome aceito por conceito, com as variantes rejeitadas marcadas como *não usar*. | **Primeiro.** Resolve as confusões que este repositório realmente paga — `source` vs `adapter` (123 vs 118, e por que ambos estão certos), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Dicionário de domínio: um nome aceito por conceito, os sinônimos marcados como *evitar*, uma definição curta e o arquivo que define cada termo. | **Primeiro.** Resolve as confusões que este repositório realmente paga — `source` vs `adapter` (e por que ambas as contagens estão certas), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | O texto canônico dos dois registros — `source` vs `adapter` e suas contagens — e as notas por trás de algumas linhas do dicionário em `docs/DOMAIN.md`. | Quando uma contagem estiver em dúvida, ou o raciocínio por trás de um termo. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Estado de trabalho: o que está pronto, o próximo passo, problemas conhecidos e **abordagens abandonadas**. | No início de qualquer sessão. O Git mostra o que mudou; isto diz em que ponto o trabalho está e o que já foi tentado e rejeitado. |
 | **[`docs/adr/`](docs/adr/)** | Registros de decisão numerados — contexto, decisão, consequências, e o que nos faria reconsiderar. | Antes de mudar qualquer coisa que um registro cubra. Quem decide é o registro, não a release atual. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Um índice de uma única tela apontando para os três acima. | Automaticamente, pelo agente. Deliberadamente *não* é uma base de conhecimento — uma longa é folheada por cima e depois ignorada. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Um índice de uma única tela apontando para os quatro acima. | Automaticamente, pelo agente. Deliberadamente *não* é uma base de conhecimento — uma longa é folheada por cima e depois ignorada. |
 | **[`evals/workflow/`](evals/workflow/)** | Um conjunto fixo de tarefas com avaliadores que checam o comportamento do *pipeline*, não o do produto. | Antes e depois de mudar uma skill, um prompt ou uma ferramenta. |
 | **[`.claude/skills/`](.claude/skills/)** | Fluxos de trabalho empacotados. `parent-sync` roda uma release de paridade inteira em nove fases com portões. | Em vez de improvisar uma release. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Guarda-corpos executáveis — um piso determinístico que falha sem dó, mais uma camada consultiva de IA que nunca bloqueia. | Ele se executa sozinho. |
@@ -683,7 +684,7 @@ Cada avaliador em `evals/workflow/tasks.yml` corresponde a um erro que já foi l
 
 ### Mantendo-os verdadeiros
 
-Um dicionário desatualizado é pior que nenhum, então o trabalho de escrever estes documentos faz parte da própria release — a Fase 0 do `parent-sync` os carrega e a Fase 8 devolve a eles o que foi aprendido. Adicione um termo ao `CONTEXT.md` no mesmo commit que introduz o conceito; abra um ADR quando uma escolha pudesse parecer arbitrária daqui a seis meses; registre uma abordagem rejeitada no `PROGRESS.md` no momento em que ela é rejeitada.
+Um dicionário desatualizado é pior que nenhum, então o trabalho de escrever estes documentos faz parte da própria release — a Fase 0 do `parent-sync` os carrega e a Fase 8 devolve a eles o que foi aprendido. Adicione um termo ao `docs/DOMAIN.md` no mesmo commit que introduz o conceito; abra um ADR quando uma escolha pudesse parecer arbitrária daqui a seis meses; registre uma abordagem rejeitada no `PROGRESS.md` no momento em que ela é rejeitada.
 
 Quais padrões do livro estão de fato implementados aqui — e quais não estão — é auditado na página da wiki [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices).
 
