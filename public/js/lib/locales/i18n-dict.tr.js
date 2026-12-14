@@ -1843,6 +1843,15 @@ window.__I18N_DICT_TR = {
   "track.interestingOnly": "★ Yalnızca ilginç olanlar",
   "track.interestingMark": "İlginç olarak işaretle",
   "track.interestingFailed": "İlginç işareti güncellenemedi",
+  "track.companyType": "Şirket türü",
+  "track.companyTypeAny": "Tüm şirket türleri",
+  "track.companyType.product": "Ürün",
+  "track.companyType.outsourcing": "Dış kaynak",
+  "track.companyType.outstaffing": "Personel kiralama",
+  "track.companyType.mixed": "Ürün + hizmet",
+  "track.companyType.agency": "İşe alım ajansı",
+  "track.companyType.other": "Diğer",
+  "track.companyType.unknown": "Bilinmiyor",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Kanıtlarla doğrulandı: {list}",

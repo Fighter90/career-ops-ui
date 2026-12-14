@@ -1841,6 +1841,15 @@ window.__I18N_DICT_FR = {
   "track.interestingOnly": "★ Intéressantes uniquement",
   "track.interestingMark": "Marquer comme intéressante",
   "track.interestingFailed": "Impossible de mettre à jour la marque « intéressante »",
+  "track.companyType": "Type d'entreprise",
+  "track.companyTypeAny": "Tout type d'entreprise",
+  "track.companyType.product": "Produit",
+  "track.companyType.outsourcing": "Sous-traitance",
+  "track.companyType.outstaffing": "Mise à disposition",
+  "track.companyType.mixed": "Produit + services",
+  "track.companyType.agency": "Cabinet de recrutement",
+  "track.companyType.other": "Autre",
+  "track.companyType.unknown": "Inconnu",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Confirmé par les preuves : {list}",

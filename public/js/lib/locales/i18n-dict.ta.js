@@ -1828,6 +1828,15 @@ window.__I18N_DICT_TA = {
   "track.interestingOnly": "★ ஆர்வமானவை மட்டும்",
   "track.interestingMark": "ஆர்வமானதாகக் குறி",
   "track.interestingFailed": "ஆர்வக் குறியைப் புதுப்பிக்க முடியவில்லை",
+  "track.companyType": "நிறுவன வகை",
+  "track.companyTypeAny": "எந்த நிறுவன வகையும்",
+  "track.companyType.product": "தயாரிப்பு",
+  "track.companyType.outsourcing": "அவுட்சோர்சிங்",
+  "track.companyType.outstaffing": "அவுட்ஸ்டாஃபிங்",
+  "track.companyType.mixed": "தயாரிப்பு + சேவைகள்",
+  "track.companyType.agency": "ஆட்சேர்ப்பு நிறுவனம்",
+  "track.companyType.other": "மற்றவை",
+  "track.companyType.unknown": "தெரியவில்லை",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "ஆதாரத்தால் உறுதிப்படுத்தப்பட்டது: {list}",

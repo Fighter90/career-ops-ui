@@ -1841,6 +1841,15 @@ window.__I18N_DICT_DA = {
   "track.interestingOnly": "★ Kun interessante",
   "track.interestingMark": "Markér som interessant",
   "track.interestingFailed": "Kunne ikke opdatere markeringen",
+  "track.companyType": "Virksomhedstype",
+  "track.companyTypeAny": "Enhver virksomhedstype",
+  "track.companyType.product": "Produkt",
+  "track.companyType.outsourcing": "Outsourcing",
+  "track.companyType.outstaffing": "Outstaffing",
+  "track.companyType.mixed": "Produkt + services",
+  "track.companyType.agency": "Rekrutteringsbureau",
+  "track.companyType.other": "Andet",
+  "track.companyType.unknown": "Ukendt",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Bekræftet af dokumentation: {list}",

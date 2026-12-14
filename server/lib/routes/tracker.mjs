@@ -19,6 +19,7 @@ import { canonicalizeStatus, readCanonicalStates, canonicalLabels } from '../sta
 import { runTrackedScript } from '../runner.mjs';
 import { writeRateLimit } from '../rate-limit.mjs';
 import { parseJsonStdout, sanitizeDetail } from '../parent-relay.mjs';
+import { annotateCompanyTypes } from '../company-type.mjs';
 // CAR-181 — import another tracker's CSV export. Pure planning lives in
 // lib/tracker-import.mjs; this route only validates, locks and writes.
 import {
@@ -41,10 +42,12 @@ export function registerTrackerRoutes(app) {
   // The funnel is computed over the FULL history regardless of the
   // status filter so the #/tracker chips always show every bucket.
   app.get('/api/tracker', (req, res) => {
+    // Every returned row carries `companyType` (lib/company-type.mjs) for
+    // the #/tracker «Company type» filter.
     const all = safeReadApps();
     const { page, pageSize, status } = req.query || {};
     if (page === undefined && pageSize === undefined && status === undefined) {
-      return res.json({ rows: all }); // legacy shape — untouched
+      return res.json({ rows: annotateCompanyTypes(all) }); // legacy shape
     }
     // Fold each raw status to its canonical bucket so a
     // Spanish/legacy label the writer may emit (e.g. "contratada",
@@ -61,7 +64,7 @@ export function registerTrackerRoutes(app) {
     const ps = Math.min(500, Math.max(1, parseInt(pageSize, 10) || 25));
     const pg = Math.max(1, parseInt(page, 10) || 1);
     const start = (pg - 1) * ps;
-    const rows = wanted.slice(start, start + ps);
+    const rows = annotateCompanyTypes(wanted.slice(start, start + ps));
     res.json({ rows, total, page: pg, pageSize: ps, funnel });
   });
 

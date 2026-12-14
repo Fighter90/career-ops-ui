@@ -1841,6 +1841,15 @@ window.__I18N_DICT_AR = {
   "track.interestingOnly": "★ المثيرة للاهتمام فقط",
   "track.interestingMark": "وضع علامة كمثيرة للاهتمام",
   "track.interestingFailed": "تعذّر تحديث علامة الاهتمام",
+  "track.companyType": "نوع الشركة",
+  "track.companyTypeAny": "أي نوع شركة",
+  "track.companyType.product": "منتج",
+  "track.companyType.outsourcing": "تعهيد",
+  "track.companyType.outstaffing": "توفير الكوادر",
+  "track.companyType.mixed": "منتج + خدمات",
+  "track.companyType.agency": "وكالة توظيف",
+  "track.companyType.other": "أخرى",
+  "track.companyType.unknown": "غير معروف",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "مؤكَّد بالأدلة: {list}",

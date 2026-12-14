@@ -1842,6 +1842,15 @@ window.__I18N_DICT_KO = {
   "track.interestingOnly": "★ 관심 공고만",
   "track.interestingMark": "관심 공고로 표시",
   "track.interestingFailed": "관심 표시를 업데이트할 수 없습니다",
+  "track.companyType": "회사 유형",
+  "track.companyTypeAny": "모든 회사 유형",
+  "track.companyType.product": "제품 회사",
+  "track.companyType.outsourcing": "아웃소싱",
+  "track.companyType.outstaffing": "아웃스태핑",
+  "track.companyType.mixed": "제품 + 서비스",
+  "track.companyType.agency": "채용 에이전시",
+  "track.companyType.other": "기타",
+  "track.companyType.unknown": "알 수 없음",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "근거로 확인됨: {list}",

@@ -1842,6 +1842,15 @@ window.__I18N_DICT_JA = {
   "track.interestingOnly": "★ 気になる求人のみ",
   "track.interestingMark": "気になる求人としてマーク",
   "track.interestingFailed": "マークを更新できませんでした",
+  "track.companyType": "企業タイプ",
+  "track.companyTypeAny": "すべての企業タイプ",
+  "track.companyType.product": "自社プロダクト",
+  "track.companyType.outsourcing": "受託開発",
+  "track.companyType.outstaffing": "SES・人材派遣",
+  "track.companyType.mixed": "プロダクト＋受託",
+  "track.companyType.agency": "人材紹介会社",
+  "track.companyType.other": "その他",
+  "track.companyType.unknown": "不明",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "根拠により確認済み: {list}",

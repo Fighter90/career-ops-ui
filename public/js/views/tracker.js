@@ -168,6 +168,21 @@ Router.register('tracker', async () => {
   const unknownLabel = c('label', { className: 'map-check' }, [showUnknown, t('commute.unknown', 'Show unknown drive time')]);
   const interestingOnly = c('input', { type: 'checkbox', 'data-key': 'interesting-only' });
   const interestingLabel = c('label', { className: 'map-check' }, [interestingOnly, t('track.interestingOnly', '★ Interesting only')]);
+  // Company type — the server tags each row (`companyType`: the company card in
+  // data/companies.json, else the report's Block D classification).
+  const COMPANY_TYPES = ['product', 'outsourcing', 'outstaffing', 'mixed', 'agency', 'other', 'unknown'];
+  const COMPANY_TYPE_EN = {
+    product: 'Product', outsourcing: 'Outsourcing', outstaffing: 'Outstaffing', mixed: 'Product + services',
+    agency: 'Recruiting agency', other: 'Other', unknown: 'Unknown',
+  };
+  const filterType = c('select', {
+    className: 'select', style: { maxWidth: '200px' }, 'data-key': 'company-type',
+    'aria-label': t('track.companyType', 'Company type'),
+  }, [
+    c('option', { value: '' }, t('track.companyTypeAny', 'Any company type')),
+    ...COMPANY_TYPES.map((k) => c('option', { value: k }, t(`track.companyType.${k}`, COMPANY_TYPE_EN[k]))),
+  ]);
+  const typeOk = (r) => !filterType.value || (r.companyType || 'unknown') === filterType.value;
 
   // v1.131.0 — the CRM stage-tab strip. Replaces the v1.55.8 funnel chip bar +
   // the status <select>: a tab per canonical stage (from GET /api/tracker/stages,
@@ -251,7 +266,7 @@ Router.register('tracker', async () => {
   function stageList() {
     if (!allRows) return null;
     return allRows.filter((r) => (!activeStage || fold(r.status) === activeStage)
-      && (!interestingOnly.checked || isInteresting(r)));
+      && (!interestingOnly.checked || isInteresting(r)) && typeOk(r));
   }
 
   // (Re)load the table for 1-based server page `n` — from the server while
@@ -287,6 +302,7 @@ Router.register('tracker', async () => {
     for (const r of rows) {
       if (activeStage && fold(r.status) !== activeStage) continue;
       if (interestingOnly.checked && !isInteresting(r)) continue;
+      if (!typeOk(r)) continue;
       if (filterScore.value === '4' && (r.scoreNum ?? -1) < 4) continue;
       if (filterScore.value === '3' && (r.scoreNum ?? -1) < 3) continue;
       if (filterScore.value === '0' && (r.scoreNum ?? 0) >= 3) continue;
@@ -463,11 +479,21 @@ Router.register('tracker', async () => {
   // A shortlist must show every starred row, not just those on the current
   // server page: the first tick loads ALL rows, and the table then pages
   // locally over the starred subset (stageList).
-  interestingOnly.addEventListener('input', async () => {
-    if (interestingOnly.checked && !allRows) {
-      interestingOnly.disabled = true; // no re-toggle while the rows load
-      try { allRows = (await TrackerRows.all()).rows || []; } catch { /* keep page-local filtering */ }
-      interestingOnly.disabled = false;
+  // The company-type filter works the same way: every row of that type, not
+  // just the current server page's.
+  // A select stays enabled (disabling it would drop keyboard focus); one
+  // shared load serves every change made while it runs.
+  let allRowsLoad = null;
+  async function onWholeHistoryFilter(el, active) {
+    if (active && !allRows) {
+      const box = el.type === 'checkbox';
+      if (box) el.disabled = true; // no re-toggle while the rows load
+      allRowsLoad = allRowsLoad || TrackerRows.all()
+        .then((d) => { allRows = allRows || d.rows || []; })
+        .catch(() => { /* keep page-local filtering */ })
+        .finally(() => { allRowsLoad = null; });
+      await allRowsLoad;
+      if (box) el.disabled = false;
     }
     if (allRows && viewModeNow() === 'table') {
       pager.reset();
@@ -475,7 +501,9 @@ Router.register('tracker', async () => {
     } else {
       refreshView();
     }
-  });
+  }
+  interestingOnly.addEventListener('input', () => onWholeHistoryFilter(interestingOnly, interestingOnly.checked));
+  filterType.addEventListener('input', () => onWholeHistoryFilter(filterType, Boolean(filterType.value)));
   ;[filterCommute, showUnknown].forEach((el) => el.addEventListener('input', () => {
     MapPrefs?.saveCommute({ maxMinutes: filterCommute.value ? Number(filterCommute.value) : null, showUnknown: showUnknown.checked });
   }));
@@ -876,7 +904,7 @@ Router.register('tracker', async () => {
     c('div', { className: 'card mb-3' }, [
       tabBar,
       c('div', { className: 'flex gap-3', style: { flexWrap: 'wrap', alignItems: 'center' } }, [
-        filterScore, hasCommute ? filterCommute : null, hasCommute ? unknownLabel : null, interestingLabel, filterText,
+        filterScore, filterType, hasCommute ? filterCommute : null, hasCommute ? unknownLabel : null, interestingLabel, filterText,
         viewToggle ? viewToggle.el : null,
       ].filter(Boolean)),
     ]),

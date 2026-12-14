@@ -1842,6 +1842,15 @@ window.__I18N_DICT_ES = {
   "track.interestingOnly": "★ Solo interesantes",
   "track.interestingMark": "Marcar como interesante",
   "track.interestingFailed": "No se pudo actualizar la marca de interés",
+  "track.companyType": "Tipo de empresa",
+  "track.companyTypeAny": "Cualquier tipo de empresa",
+  "track.companyType.product": "Producto",
+  "track.companyType.outsourcing": "Outsourcing",
+  "track.companyType.outstaffing": "Outstaffing",
+  "track.companyType.mixed": "Producto + servicios",
+  "track.companyType.agency": "Agencia de reclutamiento",
+  "track.companyType.other": "Otro",
+  "track.companyType.unknown": "Desconocido",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Confirmado por evidencia: {list}",

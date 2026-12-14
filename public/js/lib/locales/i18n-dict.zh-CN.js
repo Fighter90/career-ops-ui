@@ -1842,6 +1842,15 @@ window.__I18N_DICT_ZH_CN = {
   "track.interestingOnly": "★ 仅感兴趣",
   "track.interestingMark": "标记为感兴趣",
   "track.interestingFailed": "无法更新感兴趣标记",
+  "track.companyType": "公司类型",
+  "track.companyTypeAny": "任意公司类型",
+  "track.companyType.product": "产品型",
+  "track.companyType.outsourcing": "外包",
+  "track.companyType.outstaffing": "人力外派",
+  "track.companyType.mixed": "产品 + 服务",
+  "track.companyType.agency": "招聘中介",
+  "track.companyType.other": "其他",
+  "track.companyType.unknown": "未知",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "证据已确认：{list}",

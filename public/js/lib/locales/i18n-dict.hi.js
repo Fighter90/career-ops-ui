@@ -1853,6 +1853,15 @@ window.__I18N_DICT_HI = {
   "track.interestingOnly": "★ केवल दिलचस्प",
   "track.interestingMark": "दिलचस्प के रूप में चिह्नित करें",
   "track.interestingFailed": "दिलचस्प चिह्न अपडेट नहीं हो सका",
+  "track.companyType": "कंपनी का प्रकार",
+  "track.companyTypeAny": "कोई भी कंपनी प्रकार",
+  "track.companyType.product": "प्रोडक्ट",
+  "track.companyType.outsourcing": "आउटसोर्सिंग",
+  "track.companyType.outstaffing": "आउटस्टाफ़िंग",
+  "track.companyType.mixed": "प्रोडक्ट + सेवाएँ",
+  "track.companyType.agency": "भर्ती एजेंसी",
+  "track.companyType.other": "अन्य",
+  "track.companyType.unknown": "अज्ञात",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "साक्ष्य द्वारा पुष्ट: {list}",

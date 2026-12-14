@@ -1842,6 +1842,15 @@ window.__I18N_DICT_RU = {
   "track.interestingOnly": "★ Только интересные",
   "track.interestingMark": "Отметить как интересную",
   "track.interestingFailed": "Не удалось обновить отметку «интересная»",
+  "track.companyType": "Тип компании",
+  "track.companyTypeAny": "Любой тип компании",
+  "track.companyType.product": "Продуктовая",
+  "track.companyType.outsourcing": "Аутсорс",
+  "track.companyType.outstaffing": "Аутстафф",
+  "track.companyType.mixed": "Продукт + услуги",
+  "track.companyType.agency": "Кадровое агентство",
+  "track.companyType.other": "Другое",
+  "track.companyType.unknown": "Неизвестно",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Подтверждено фактами: {list}",

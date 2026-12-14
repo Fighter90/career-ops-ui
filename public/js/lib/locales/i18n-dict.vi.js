@@ -1816,6 +1816,15 @@ window.__I18N_DICT_VI = {
   "track.interestingOnly": "★ Chỉ việc quan tâm",
   "track.interestingMark": "Đánh dấu là quan tâm",
   "track.interestingFailed": "Không thể cập nhật dấu quan tâm",
+  "track.companyType": "Loại công ty",
+  "track.companyTypeAny": "Mọi loại công ty",
+  "track.companyType.product": "Sản phẩm",
+  "track.companyType.outsourcing": "Outsourcing",
+  "track.companyType.outstaffing": "Outstaffing",
+  "track.companyType.mixed": "Sản phẩm + dịch vụ",
+  "track.companyType.agency": "Công ty tuyển dụng",
+  "track.companyType.other": "Khác",
+  "track.companyType.unknown": "Không rõ",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Được xác nhận bằng bằng chứng: {list}",
