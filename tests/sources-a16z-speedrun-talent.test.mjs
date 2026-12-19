@@ -376,6 +376,33 @@ test('fetchSpeedrunTalent: marks the board page-cap when max_pages truncates the
   assert.equal(jobs.truncated?.fetched, 100);
 });
 
+// The page cap and the defensive MAX_RESULTS ceiling can coincide: at 50
+// unique jobs per page, page 999 (the 1000th page) reaches MAX_RESULTS on the
+// last allowed page. The MAX_RESULTS break used to exit before the cap block,
+// leaving the partial sweep unmarked and unwarned.
+test('fetchSpeedrunTalent: marks page-cap when MAX_RESULTS is reached on the last allowed page (#7133)', async () => {
+  const fetchImpl = async (url) => {
+    const page = Number(new URL(url).searchParams.get('page'));
+    return {
+      ok: true,
+      json: async () => ({
+        jobs: Array.from({ length: 50 }, (_, i) => mkRec(page * 50 + i, page)),
+        total: 100000,
+        page,
+        page_size: 50,
+        total_pages: 2000,
+      }),
+    };
+  };
+  const { result: jobs, warnings } = await withCapturedErrors(
+    () => fetchSpeedrunTalent(FEED_URL, { fetchImpl, company: { max_pages: 1000 } }),
+  );
+  assert.equal(jobs.length, MAX_RESULTS);
+  assert.equal(jobs.truncated?.reason, 'page-cap');
+  assert.equal(jobs.truncated?.fetched, MAX_RESULTS);
+  assert.ok(warnings.some((w) => w.includes('truncated at max_pages=1000')));
+});
+
 // A sweep that lands exactly on max_pages === total_pages is complete, not
 // truncated: no false "page-cap" tag on a board read in full.
 test('fetchSpeedrunTalent: leaves a sweep that exactly covers total_pages unmarked (#7133)', async () => {

@@ -642,7 +642,6 @@ export async function fetchSpeedrunTalent(feedUrl = FEED_URL, opts = {}) {
       }
     }
 
-    if (jobs.length >= MAX_RESULTS) break;
     // Stop at the last page. Termination priority (#2547):
     //   1. An empty page always ends iteration — nothing left, and it bounds a
     //      feed that over-reports total_pages instead of burning requests.
@@ -659,11 +658,17 @@ export async function fetchSpeedrunTalent(feedUrl = FEED_URL, opts = {}) {
       break;
     }
     // Cap warning: the feed had more pages than we were allowed to read — surface
-    // it with the fix (same pattern as jibeapply/workday).
-    if (page + 1 >= maxPages && Number.isInteger(json.total_pages) && json.total_pages > maxPages) {
+    // it with the fix (same pattern as jibeapply/workday). Either hard bound
+    // (max_pages or the defensive MAX_RESULTS job ceiling) can stop the sweep
+    // here; the MAX_RESULTS break must not skip the mark when it coincides with
+    // the last allowed page.
+    const hitPageCap = page + 1 >= maxPages;
+    const hitResultCap = jobs.length >= MAX_RESULTS;
+    if ((hitPageCap || hitResultCap) && Number.isInteger(json.total_pages) && json.total_pages > page + 1) {
       const name = fallbackCompany || 'a16z speedrun talent network';
+      const where = hitPageCap ? `max_pages=${maxPages}` : `the ${MAX_RESULTS}-job ceiling`;
       console.error(
-        `⚠️  a16z-speedrun-talent: ${name} truncated at max_pages=${maxPages} (${jobs.length} of ${Number.isInteger(json.total) ? json.total : 'many'} jobs) — raise max_pages on this entry or narrow with q: for more`,
+        `⚠️  a16z-speedrun-talent: ${name} truncated at ${where} (${jobs.length} of ${Number.isInteger(json.total) ? json.total : 'many'} jobs) — raise max_pages on this entry or narrow with q: for more`,
       );
       // The same cut marks the result, so the scan logs the board partial
       // instead of whole (parent #7133). The tag lands on the RETURNED array —
@@ -671,6 +676,7 @@ export async function fetchSpeedrunTalent(feedUrl = FEED_URL, opts = {}) {
       // be lost; capCut carries it past the slice.
       capCut = true;
     }
+    if (hitResultCap) break;
   }
 
   const out = jobs.slice(0, MAX_RESULTS);
