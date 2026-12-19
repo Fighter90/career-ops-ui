@@ -286,8 +286,16 @@ export async function fetchDover(endpoint, opts = {}) {
     const name = typeof lookup.name === 'string' ? lookup.name.trim() : '';
     if (name) companySegmentValue = name;
   }
-  // Config-derived segment: encoded once, outside the row loop.
-  const companySegment = encodeURIComponent(companySegmentValue);
+  // The segment may come from the external slug-lookup `name`: route it
+  // through the lone-surrogate-safe encoder (a bare encodeURIComponent would
+  // throw and abort the whole board) and fall back to the SLUG_RE-checked slug
+  // when the name cannot be encoded. Encoded once, outside the row loop.
+  let companySegment = safeEncodeURIComponent(companySegmentValue);
+  if (companySegment === null) {
+    if (!board.slug) throw new Error(`dover: cannot encode the apply-URL company segment for ${entry.name || endpoint}`);
+    companySegmentValue = board.slug;
+    companySegment = safeEncodeURIComponent(board.slug);
+  }
   const companyName = entry.name || companySegmentValue;
 
   const maxPages = resolveMaxPages(entry);

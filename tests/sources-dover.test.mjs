@@ -412,6 +412,21 @@ test('dover: fetchDover — name fallbacks: entry name → lookup name → slug 
   assert.equal(noName[0].url, `https://${HOST}/apply/acme/job-1`);
 });
 
+test('dover: fetchDover — a lookup name with a lone surrogate falls back to the slug segment (CAR-300 review)', async () => {
+  const fetchImpl = async (url) => (
+    url === SLUG_LOOKUP
+      ? { ok: true, status: 200, json: async () => ({ ...lookupBody, name: 'Acme \uD800 Corp' }) }
+      : { ok: true, status: 200, json: async () => page([result(1)]) }
+  );
+  const jobs = await fetchDover(SLUG_LOOKUP, {
+    fetchImpl,
+    company: { name: 'Acme Inc', careers_url: SLUG_URL },
+    delayMs: 0,
+  });
+  assert.equal(jobs.length, 1, 'the board is read, not aborted by the encode throw');
+  assert.equal(jobs[0].url, `https://${HOST}/apply/${SLUG}/job-1`, 'the apply URL segment falls back to the slug');
+});
+
 test('dover: fetchDover — an unknown slug (404) surfaces as an error, not an empty board (parent #7290)', async () => {
   let listCalled = false;
   const fetchImpl = async (url) => {
