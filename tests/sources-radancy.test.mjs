@@ -25,6 +25,7 @@ import {
   assertRadancyUrl,
   buildFragmentUrl,
   readFragmentTotals,
+  countResultCards,
   fetchRadancy,
 } from '../server/lib/sources/radancy.mjs';
 
@@ -291,7 +292,10 @@ test('radancy: page-1 zero cards WITH the search-results container is a legitima
   assert.deepEqual(jobs, []);
 });
 
-test('radancy: a mid-scan HTML failure keeps the partials and logs', async () => {
+test('radancy: a mid-scan HTML failure keeps the partials and marks the board partial', async () => {
+  // A page-2 failure keeps page-1 rows, still says why in the log, and reports
+  // the board truncated (fetch-error), not as the whole board
+  // (server/lib/board-truncation.mjs).
   const warnings = [];
   const real = console.warn;
   console.warn = (m) => warnings.push(String(m));
@@ -312,6 +316,8 @@ test('radancy: a mid-scan HTML failure keeps the partials and logs', async () =>
   assert.equal(jobs.length, 2, 'page-2 failure keeps page-1 rows');
   assert.match(warnings.join(' '), /radancy/);
   assert.match(warnings.join(' '), /keeping partials|partial/i);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
+  assert.equal(jobs.truncated?.fetched, 2);
 });
 
 test('radancy: every resolveListUrl output passes assertRadancyUrl (no lang / en-us)', () => {
@@ -338,10 +344,11 @@ test('radancy: every resolveListUrl output passes assertRadancyUrl (no lang / en
   assert.throws(() => assertRadancyUrl('not-a-url'), /invalid URL/);
 });
 
-test('radancy: job URLs are pinned to https on the tenant origin (both parsers)', () => {
-  // href is page-controlled content: a javascript:/data:/scheme-relative/
-  // plain-http href must never become the job URL, and an absolute one must
-  // not leave the tenant origin the endpoint was pinned to.
+test('radancy: job URLs stay on https on the tenant origin (both parsers)', () => {
+  // href is page-controlled content: a javascript:/data:/scheme-relative href or
+  // an absolute link to another host must never become the job URL, and an
+  // absolute http: link ON the tenant host is upgraded to https (parent #7709)
+  // rather than dropped. The same-origin pin (host+port) is web-ui's hardening.
   const wrap = (href) =>
     `<li class="search-results-list__item"><a class="search-results-list__job-link" href="${href}" data-job-id="1">T</a></li>`;
   const legacyWrap = (href) => `<li><a href="${href}" data-job-id="1"><h2>T</h2></a></li>`;
@@ -351,8 +358,8 @@ test('radancy: job URLs are pinned to https on the tenant origin (both parsers)'
       'javascript:alert(1)//job/x',
       'data:text/html,<a>',
       '//evil.com/job/city/1-slug/3/1',
-      'http://careers.munichre.com/job/city/1-slug/3/1',
       'https://evil.com/job/city/1-slug/3/1',
+      'http://evil.com/job/city/1-slug/3/1',
       'https://[', // unparseable even relative to the origin → dropped, never thrown
     ]) {
       const html = /Modern/.test(parser.name) ? wrap(href) : legacyWrap(href);
@@ -362,6 +369,15 @@ test('radancy: job URLs are pinned to https on the tenant origin (both parsers)'
   // A same-origin relative href still resolves.
   assert.equal(parseModernResults(wrap('/en/job/city/1-slug/3/1'), origin, 'X').length, 1);
   assert.equal(parseLegacyResults(legacyWrap('/en/job/city/1-slug/3/1'), origin, 'X').length, 1);
+  // An absolute http: link on the tenant host is upgraded, not dropped.
+  assert.equal(
+    parseModernResults(wrap('http://careers.munichre.com/job/city/1-slug/3/1'), origin, 'X')[0]?.url,
+    'https://careers.munichre.com/job/city/1-slug/3/1',
+  );
+  assert.equal(
+    parseLegacyResults(legacyWrap('http://careers.munichre.com/job/city/1-slug/3/1'), origin, 'X')[0]?.url,
+    'https://careers.munichre.com/job/city/1-slug/3/1',
+  );
 });
 
 test('radancy fetch falls back to ?p=N when the fragment endpoint throws', async () => {
@@ -403,13 +419,16 @@ test('radancy fetch THROWS on a total outage (page-1 HTML fails, nothing resolve
 test('radancy fetch does NOT throw when the fragment resolved (zero rows) then the HTML fallback fails', async () => {
   // A resolved fragment request is proof of life even at zero rows: when the
   // HTML fallback then fails (e.g. 403 on ?p=1), fetch() must NOT throw
-  // "unreachable" for a tenant it just talked to — it returns what it has ([]).
+  // "unreachable" for a tenant it just talked to — it returns what it has.
+  // The unread pages after the HTML failure mean the (empty) board is marked
+  // partial, so this is not a plain [].
   const jobs = await fetchRadancy('https://careers.munichre.com/en/search-jobs', {
     fetchJson: async () => ({ results: '', hasJobs: false }),
     fetchImpl: async () => { throw new Error('403 on the HTML page'); },
     company: { name: 'Munich Re' },
   });
-  assert.deepEqual(jobs, []);
+  assert.equal(jobs.length, 0);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
 });
 
 test('radancy fetch honors max_jobs on the fragment transport', async () => {
@@ -446,6 +465,10 @@ test('radancy truncation warning reports the returned count, not the pre-slice b
   assert.equal(jobs.length, 4);
   const warned = (warnings.join(' ').match(/truncated at (\d+) of (\d+)/) || [])[1];
   assert.equal(warned, '4'); // the RETURNED count (4), not the pre-slice buffer (6)
+  // A partly read board says so in the return value, so the scan reports it
+  // partial instead of as the whole board.
+  assert.equal(jobs.truncated?.reason, 'page-cap');
+  assert.equal(jobs.truncated?.fetched, 4);
 });
 
 test('radancy does not warn when the tenant simply serves fewer postings than its banner claims', async () => {
@@ -480,6 +503,8 @@ test('radancy does not warn when the tenant simply serves fewer postings than it
     [],
     'no truncation warning: our caps (500 jobs / 20 pages) were never reached',
   );
+  // A natural end under an inflated total is a COMPLETE walk — not marked.
+  assert.equal(jobs.truncated, undefined);
 });
 
 test('radancy cache-busts every JSON fragment request with a fresh value', () => {
@@ -500,4 +525,349 @@ test('radancy cache-busts every JSON fragment request with a fresh value', () =>
   b.searchParams.delete('_');
   assert.equal(a.toString(), b.toString());
   assert.equal(a.searchParams.get('CurrentPage'), '2');
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+// CAR-292 (parent #7338, #7709, #7047, #7384) — D1–D7
+//
+// Titles/locations (D1/D2), absolute http: posting links (D3), partial markers
+// on both transports (D4), countResultCards (D5), http→https board upgrade (D6),
+// and the linear strip (D7).
+// ══════════════════════════════════════════════════════════════════════════
+
+// Run fn with console.error captured, so a deliberate cap warning is asserted
+// (and never printed into the test log).
+async function withErrors(fn) {
+  const lines = [];
+  const real = console.error;
+  console.error = (m) => lines.push(String(m));
+  try {
+    const value = await fn();
+    return { value, lines };
+  } finally {
+    console.error = real;
+  }
+}
+
+// A modern `search-results-list__item` card (the HTML-walk page size is 15).
+const walkCard = (id, title, loc) =>
+  '<li class="search-results-list__item job-list-01-list__item">'
+  + '<div class="search-results-list__content">'
+  + `<h5 class="search-results-list__job-title"><a class="search-results-list__job-link" href="/en/job/city/${id}-slug/3193/${id}" data-job-id="${id}">${title}</a></h5>`
+  + `<ul><li class="search-results-list__job-info job-list-01-list__job-info--location"><i></i> <span>${loc}</span></li></ul>`
+  + '</div></li>';
+const walkPage = (n, size) => '<html>'
+  + Array.from({ length: size }, (_, i) => walkCard(String(5000 + n * 100 + i), `Role ${n}-${i}`, 'Berlin, Germany')).join('')
+  + '</html>';
+
+// HTML-transport walk: the fragment probe fails (its HTML body is not JSON) so
+// fetchRadancy uses ?p=N and serves a page of `size` modern cards each call.
+async function htmlWalk(entryExtra, { size = 15 } = {}) {
+  return withErrors(() => fetchRadancy('https://careers.munichre.com/en/search-jobs', {
+    fetchImpl: async (url) => (String(url).includes('/results')
+      ? textResponse('<html>fragment probe — json() throws</html>')
+      : textResponse(walkPage(Number(new URL(url).searchParams.get('p')), size))),
+    company: { name: 'HtmlWalk', ...entryExtra },
+  }));
+}
+
+const legacyRow = (id) => `<li><a href="/job/c/s/1/${id}" data-job-id="${id}"><h2>T${id}</h2><span class="job-location">X</span></a></li>`;
+
+// ── D1: title from heading, else a jobtitle / job-title class token ───────────
+
+test('radancy reads a <span class="jobtitle"> title inside the anchor', () => {
+  // The old parser removed every <span> from the anchor, so a jobtitle span was
+  // not found and the row dropped for having no title.
+  const LEGACY_SPAN_TITLE = `
+<ul>
+<li class="list__item"><div><button type="button" class="js-save-job-btn" data-job-id="501">Save</button></div>
+<a class="list__item--content" href="/en/job/madrid/analyst-finance/1299/501" data-job-id="501">
+<span class="jobtitle">Analyst, Finance &amp; Planning</span><br/><br/><span class="job-location"> Madrid, Spain </span><span class="button-circle"></span></a></li>
+<li class="list__item"><a class="list__item--content" href="/en/job/multiple/buyer/1299/502" data-job-id="502">
+<span class="jobtitle">Buyer</span><span class="job-location"> Multiple locations </span></a></li>
+</ul>`;
+  const rows = parseResults(LEGACY_SPAN_TITLE, 'https://careers.acme.example', 'Acme');
+  assert.deepEqual(rows.map((r) => r.title), ['Analyst, Finance & Planning', 'Buyer']);
+  assert.deepEqual(rows.map((r) => r.location), ['Madrid, Spain', 'Multiple locations']);
+});
+
+test('radancy keeps the location span out of a modern title', () => {
+  // Title in <h3 class="…__job-title">; the location <span class="… job-location">
+  // sits INSIDE the link. The location must neither be glued onto the title nor
+  // left empty.
+  const MODERN_JOB_LOCATION = `
+<ul>
+<li class="search-results-list__item ">
+<a class="search-results-list__job-link" href="/en/job/lyon/data-manager/3456/601" data-job-id="601">
+<h3 class="search-results-list__job-title">Data Manager</h3>
+<span class="search-results-list__job-info job-location">Lyon, Auvergne-Rh&ocirc;ne-Alpes, France</span></a>
+<button type="button" class="search-results-list__save-job-btn js-save-job-btn" data-job-id="601"><span class="sr-only">Save</span></button></li>
+<li class="search-results-list__item ">
+<a class="search-results-list__job-link" href="/en/job/turin/buyer/3456/602" data-job-id="602">
+<h3 class="search-results-list__job-title">Buyer</h3></a></li>
+</ul>`;
+  const rows = parseResults(MODERN_JOB_LOCATION, 'https://careers.acme.example', 'Acme');
+  assert.deepEqual(rows.map((r) => r.title), ['Data Manager', 'Buyer']);
+  assert.deepEqual(rows.map((r) => r.location), ['Lyon, Auvergne-Rhône-Alpes, France', '']);
+});
+
+test('radancy reads a title element that nests a same-type element in full', () => {
+  const NESTED_TITLE = `
+<ul>
+<li class="list__item"><a class="list__item--content" href="/en/job/madrid/lead/1299/701" data-job-id="701">
+<div class="jobtitle">Lead <div class="tag">Hybrid</div> Analyst</div><span class="job-location">Madrid, Spain</span></a></li>
+</ul>`;
+  const rows = parseResults(NESTED_TITLE, 'https://careers.acme.example', 'Acme');
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].title, /^Lead\b.*Analyst$/);
+  assert.equal(rows[0].location, 'Madrid, Spain');
+});
+
+test('radancy matches the title class as a whole token, not a substring', () => {
+  // `job-title-label` is not the title, so the anchor's own text stays the title.
+  const LABEL_SPAN = '<a href="/job/madrid/buyer/1299/702" data-job-id="702">Buyer <span class="job-title-label">Job title</span></a>';
+  const rows = parseLegacyResults(LABEL_SPAN, 'https://careers.acme.example', 'Acme');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].title, 'Buyer');
+});
+
+// ── D2: modern block cut at its own </li>; location job-location fallback ─────
+
+test('radancy keeps the location fallback inside the last modern row', () => {
+  // The last modern row has no location of its own and the page carries a
+  // location-classed element after the list: the row must stay empty (the block
+  // is cut at its own </li>, so the footer is never read for it).
+  const MODERN_TRAILING = `
+<ul>
+<li class="search-results-list__item ">
+<a class="search-results-list__job-link" href="/en/job/turin/buyer/3456/801" data-job-id="801">
+<h3 class="search-results-list__job-title">Buyer</h3></a></li>
+</ul>
+<div class="footer"><span class="job-location">Elsewhere, Nowhere</span></div>`;
+  const rows = parseResults(MODERN_TRAILING, 'https://careers.acme.example', 'Acme');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].title, 'Buyer');
+  assert.equal(rows[0].location, '');
+});
+
+// ── D3: absolute http: posting links upgrade to https (both parsers) ─────────
+
+test('radancy upgrades an absolute http: posting link to https (legacy)', () => {
+  const LEGACY_ABS_HTTP = `
+<ul><li>
+  <a href="http://careers.unitedhealthgroup.com/job/acton/patient-service-representative/34088/98479156752" data-job-id="98479156752" class="brand-facet">
+    <div><h2>Patient Service Representative</h2><span class="job-location 1">Acton, Massachusetts</span></div>
+  </a>
+  <button type="button" class="js-save-job-btn" data-job-id="98479156752"></button>
+</li></ul>`;
+  const rows = parseLegacyResults(LEGACY_ABS_HTTP, 'https://careers.unitedhealthgroup.com');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].url, 'https://careers.unitedhealthgroup.com/job/acton/patient-service-representative/34088/98479156752');
+});
+
+test('radancy upgrades an absolute http: posting link to https (modern)', () => {
+  const MODERN_ABS_HTTP = '<html><li class="search-results-list__item job-list-01-list__item"><div class="search-results-list__content">'
+    + '<h5 class="search-results-list__job-title"><a class="search-results-list__job-link job-card-brand-hover--x" href="http://careers.munichre.com/en/job/city/40548453568-slug/3193/40548453568" data-job-id="40548453568" id="job-40548453568">Innendienst f&#252;r Versicherungsagentur</a></h5>'
+    + '<ul class="search-results-list__job-info-list"><li class="search-results-list__job-info job-list-01-list__job-info--location"><i class="icon"></i> <span>Bingen am Rhein, Germany</span> </li></ul></div></li></html>';
+  const rows = parseModernResults(MODERN_ABS_HTTP, 'https://careers.munichre.com');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].url, 'https://careers.munichre.com/en/job/city/40548453568-slug/3193/40548453568');
+});
+
+test('radancy skips a non-http(s) posting link', () => {
+  const MODERN_NON_HTTP = '<html><li class="search-results-list__item"><div class="search-results-list__content">'
+    + '<h5 class="search-results-list__job-title"><a class="search-results-list__job-link" href="javascript:alert(1)" data-job-id="88">Not a posting</a></h5>'
+    + '<ul class="search-results-list__job-info-list"><li class="search-results-list__job-info job-list-01-list__job-info--location"><i class="icon"></i> <span>Berlin, Germany</span> </li></ul></div></li></html>';
+  assert.equal(parseModernResults(MODERN_NON_HTTP, 'https://careers.munichre.com').length, 0);
+});
+
+// ── D5: countResultCards counts what the source sent, before drops ───────────
+
+test('radancy countResultCards counts cards before malformed / repeated rows', () => {
+  assert.equal(countResultCards('not html'), 0);
+  assert.equal(countResultCards(''), 0);
+  // A malformed card (no title) still counts.
+  assert.equal(countResultCards(walkCard('1', 'A', 'X') + walkCard('2', '', 'Y')), 2);
+  // Legacy: distinct data-job-id, the repeated save-job button id counted once.
+  const legacy = '<li><a href="/job/a/b/1/1" data-job-id="1"><h2>A</h2></a><button data-job-id="1"></button></li>'
+    + '<li><a href="/job/a/b/1/2" data-job-id="2"><h2>B</h2></a></li>';
+  assert.equal(countResultCards(legacy), 2);
+});
+
+// ── D6: an http: board entry upgrades to https ───────────────────────────────
+
+test('radancy upgrades an http: board URL to https', () => {
+  assert.equal(
+    resolveListUrl({ careers_url: 'http://careers.munichre.com/de/some-page' }),
+    'https://careers.munichre.com/de/search-jobs',
+  );
+  assert.equal(
+    resolveListUrl({ api: 'http://careers.munichre.com/en/search-jobs' }),
+    'https://careers.munichre.com/en/search-jobs',
+  );
+  // Anything that is not http(s) is still refused.
+  assert.equal(resolveListUrl({ api: 'ftp://careers.munichre.com/en/search-jobs' }), null);
+});
+
+// ── D4 (fragment): partial marker on the JSON-fragment transport ────────────
+
+test('radancy marks the board partial when max_pages cuts the fragment walk', async () => {
+  let capPage = 0;
+  const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://z.example/en/search-jobs', {
+    fetchJson: async () => {
+      capPage++;
+      return { results: `<section data-total-results="500" data-total-pages="5">${Array.from({ length: 100 }, (_, i) => legacyRow(capPage * 1000 + i)).join('')}</section>`, hasJobs: true };
+    },
+    fetchImpl: async () => { throw new Error('unused'); },
+    company: { name: 'CappedShort', max_pages: 2 },
+  }));
+  assert.equal(jobs.length, 200);
+  assert.equal(capPage, 2);
+  assert.ok(lines.some((m) => /raise max_jobs\/max_pages/.test(m)));
+  assert.equal(jobs.truncated?.reason, 'page-cap');
+  assert.equal(jobs.truncated?.fetched, 200);
+});
+
+test('radancy marks the board partial when a later fragment page fails', async () => {
+  const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://w.example/en/search-jobs', {
+    fetchJson: async (u) => {
+      const page = Number(new URL(u).searchParams.get('CurrentPage'));
+      if (page === 2) { const err = new Error('503 on page 2'); err.status = 503; throw err; }
+      return { results: `<section data-total-results="500" data-total-pages="5">${legacyRow(page * 10 + 1)}</section>`, hasJobs: true };
+    },
+    fetchImpl: async () => { throw new Error('unused'); },
+    company: { name: 'MidWalkError' },
+  }));
+  assert.equal(jobs.length, 1);
+  assert.ok(lines.some((m) => m.includes('503 on page 2')));
+  assert.ok(!lines.some((m) => /raise max_jobs\/max_pages/.test(m)));
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
+  assert.equal(jobs.truncated?.fetched, 1);
+});
+
+test('radancy marks the board partial when a later fragment page is malformed', async () => {
+  // A real "no more jobs" page is still a STRING `results` (it can parse to
+  // zero rows); anything else is a malformed response, not a natural end. The
+  // pages after it were never read, so the board is fetch-error — reading it
+  // as an empty page would report a partly-read board as the whole one.
+  const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://m.example/en/search-jobs', {
+    fetchJson: async (u) => {
+      const page = Number(new URL(u).searchParams.get('CurrentPage'));
+      if (page === 2) return { results: { unexpected: 'shape' }, hasJobs: true };
+      return { results: `<section data-total-results="500" data-total-pages="5">${legacyRow(page * 10 + 1)}</section>`, hasJobs: true };
+    },
+    fetchImpl: async () => { throw new Error('unused'); },
+    company: { name: 'MalformedResults' },
+  }));
+  assert.equal(jobs.length, 1);
+  assert.ok(lines.some((m) => m.includes('unexpected fragment response shape')));
+  assert.ok(!lines.some((m) => /raise max_jobs\/max_pages/.test(m)));
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
+  assert.equal(jobs.truncated?.fetched, 1);
+});
+
+test('radancy leaves a naturally complete walk unmarked when max_jobs matches it exactly', async () => {
+  const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://u.example/en/search-jobs', {
+    fetchJson: async () => ({ results: `<section data-total-results="3" data-total-pages="1">${legacyRow(1)}${legacyRow(2)}${legacyRow(3)}</section>`, hasJobs: true }),
+    fetchImpl: async () => { throw new Error('unused'); },
+    company: { name: 'ExactFit', max_jobs: 3 },
+  }));
+  assert.equal(jobs.length, 3);
+  assert.deepEqual(lines, []);
+  assert.equal(jobs.truncated, undefined);
+});
+
+test('radancy treats a short last fragment page at max_pages as the end of the board', async () => {
+  const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://s2.example/en/search-jobs', {
+    fetchJson: async () => ({ results: `<section>${legacyRow(61)}${legacyRow(62)}</section>`, hasJobs: true }),
+    fetchImpl: async () => { throw new Error('unused'); },
+    company: { name: 'ShortFragment', max_pages: 1 },
+  }));
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined);
+  assert.ok(!lines.some((m) => /raise max_jobs\/max_pages/.test(m)));
+});
+
+// ── D4 (HTML): partial marker + cap warning on the ?p=N transport ────────────
+
+test('radancy marks the HTML walk page-cap and warns when max_jobs cuts a page', async () => {
+  const { value: jobs, lines } = await htmlWalk({ max_jobs: 20 });
+  assert.equal(jobs.length, 20);
+  assert.equal(jobs.truncated?.reason, 'page-cap');
+  assert.equal(jobs.truncated?.fetched, 20);
+  assert.ok(lines.some((l) => /raise max_jobs\/max_pages/.test(l)));
+});
+
+test('radancy marks the HTML walk page-cap and warns when max_pages ends it on a full page', async () => {
+  const { value: jobs, lines } = await htmlWalk({ max_pages: 2 });
+  assert.equal(jobs.length, 30);
+  assert.equal(jobs.truncated?.reason, 'page-cap');
+  assert.equal(jobs.truncated?.fetched, 30);
+  assert.ok(lines.some((l) => /raise max_jobs\/max_pages/.test(l)));
+});
+
+test('radancy leaves a short last HTML page at the max_pages boundary unmarked and silent', async () => {
+  const { value: jobs, lines } = await htmlWalk({ max_pages: 1 }, { size: 2 });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined);
+  assert.deepEqual(lines, []);
+});
+
+test('radancy leaves an HTML walk that exactly fills max_jobs unmarked and silent', async () => {
+  const { value: jobs, lines } = await htmlWalk({ max_jobs: 15 });
+  assert.equal(jobs.length, 15);
+  assert.equal(jobs.truncated, undefined);
+  assert.deepEqual(lines, []);
+});
+
+test('radancy leaves an HTML walk that reached an empty page unmarked and silent', async () => {
+  // The walk's own natural end — the tenant ran out of rows — is COMPLETE: no
+  // mark and no cap warning.
+  let pages = 0;
+  const { value: jobs, lines } = await withErrors(() => fetchRadancy('https://careers.munichre.com/en/search-jobs', {
+    fetchImpl: async (url) => (String(url).includes('/results')
+      ? textResponse('<html>fragment probe — json() throws</html>')
+      : (pages++, textResponse(walkPage(pages, pages <= 2 ? 15 : 0)))),
+    company: { name: 'NaturalEnd' },
+  }));
+  assert.equal(jobs.length, 30);
+  assert.equal(pages, 3); // stops on the first empty page
+  assert.equal(jobs.truncated, undefined);
+  assert.deepEqual(lines, []);
+});
+
+test('radancy still marks a full HTML page page-cap when one of its 15 cards is malformed', async () => {
+  // Fullness counts the cards the source sent: one malformed card (no title)
+  // does not make a full page short, so the max_pages cut is still marked.
+  const malformedPage = '<html>'
+    + Array.from({ length: 14 }, (_, i) => walkCard(String(7000 + i), `Role M${i}`, 'Berlin, Germany')).join('')
+    + walkCard('7099', '', 'Berlin, Germany')
+    + '</html>';
+  const { value: jobs } = await withErrors(() => fetchRadancy('https://careers.munichre.com/en/search-jobs', {
+    fetchImpl: async (url) => (String(url).includes('/results')
+      ? textResponse('<html>fragment probe — json() throws</html>')
+      : textResponse(malformedPage)),
+    company: { name: 'HtmlWalk', max_pages: 1 },
+  }));
+  assert.equal(jobs.length, 14);
+  assert.equal(jobs.truncated?.reason, 'page-cap');
+  assert.equal(jobs.truncated?.fetched, 14);
+});
+
+// ── D7: clean() strips tags in linear time ──────────────────────────────────
+
+test('radancy strips an unclosed "<" run in linear time', () => {
+  // A generic tag strip (`/<[^>]*>/g`) is quadratic on a run of `<` with no
+  // closing `>`; the linear form consumes it once. Quadratic, this took seconds.
+  const giant = '<'.repeat(100_000);
+  const html = `<li><a href="/job/a/b/1/1" data-job-id="1"><h2>${giant}</h2><span class="job-location">Berlin</span></a></li>`;
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 1500; i++) {
+    const started = performance.now();
+    const rows = parseLegacyResults(html, 'https://careers.acme.example', 'Acme');
+    best = Math.min(best, performance.now() - started);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].location, 'Berlin');
+  }
+  assert.ok(best < 1500, `clean() on 100,000 unclosed "<" took ${Math.round(best)} ms`);
 });

@@ -61,6 +61,7 @@ import { registerScanRoutes } from './lib/routes/scan.mjs';
 import { registerStatsRoutes } from './lib/routes/stats.mjs';
 import { registerMarketRoutes } from './lib/routes/market.mjs';
 import { registerTrackerRoutes } from './lib/routes/tracker.mjs';
+import { registerTrackerInterestingRoutes } from './lib/routes/tracker-interesting.mjs';
 import { registerCvSyncRoutes } from './lib/routes/cv-sync.mjs';
 import { registerGeocodeRoutes } from './lib/routes/geocode.mjs';
 import { registerMapRoutes, tileConfig } from './lib/routes/map.mjs';
@@ -537,6 +538,7 @@ export function createApp() {
   registerActivityRoutes(app);
   registerHealthRoutes(app);          // includes /api/dashboard
   registerTrackerRoutes(app);
+  registerTrackerInterestingRoutes(app); // ★ shortlist marks on tracker rows
   registerPipelineRoutes(app);        // includes /api/pipeline/preview
   registerReportsRoutes(app);
   registerJdsRoutes(app);
