@@ -484,7 +484,7 @@ test('fetchSpeedrunTalent: passes documented filters to the feed query on every 
       a16z_speedrun_talent: { filters: {
         scope: 'everywhere', fn: 'engineering', wp: 'remote', sen: ['senior', 'staff', '_'], posted: '7d', sort: 'new',
         comp: 150000, remote: true, ai: 1, founding: false, loc: 'remote, berlin', stealth: 'hide',
-        fn_unknown_blank: '', cohort: null,
+        cohort: null,
       } },
     },
   });
@@ -521,7 +521,8 @@ test('fetchSpeedrunTalent: sends only page and source when the entry has no filt
 
 test('fetchSpeedrunTalent: throws on an unknown filter, an invalid value or a filters that is not a map, before any request (#7699)', async () => {
   const badFilters = [
-    { bogus: 'x' }, { page: 3 }, { source: 'x' }, { q: 'x' },
+    { bogus: 'x' }, { bogus: '' }, { bogus: null }, { fn_typo: '' }, { typo: null },
+    { page: 3 }, { source: 'x' }, { q: 'x' },
     { posted: '1y' }, { scope: 'galaxy' }, { sort: 'oldest' }, { stealth: 'maybe' },
     { comp: -1 }, { comp: '150000' }, { comp: 1.5 }, { remote: 'yes' }, { ai: 2 },
     { sen: ['senior', false] }, { sen: ['senior', 7] }, { loc: 'San Francisco, a\nb' }, { loc: ['x;y'] },

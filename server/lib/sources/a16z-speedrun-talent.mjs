@@ -216,6 +216,13 @@ function resolveFilters(entry) {
   /** @type {Array<[string, string]>} */
   const pairs = [];
   for (const [key, raw] of Object.entries(filters)) {
+    const known = LIST_FILTERS.has(key) || FLAG_FILTERS.has(key) || INT_FILTERS.has(key)
+      || Object.hasOwn(ENUM_FILTERS, key) || key === 'company';
+    if (!known) {
+      throw new Error(`a16z-speedrun-talent: ${name} — unknown filter "${key}" (use a parameter of the feed's searchJobs operation)`);
+    }
+    // A known filter with an empty/null value is simply unset; an unknown name
+    // is rejected above even when its value is blank (parent #7699).
     if (raw == null || raw === '') continue;
     if (LIST_FILTERS.has(key)) {
       if (!Array.isArray(raw) && typeof raw !== 'string') throw bad(key, 'must be a string or a list of strings');
@@ -241,8 +248,6 @@ function resolveFilters(entry) {
     } else if (key === 'company') {
       if (typeof raw !== 'string' || !raw.trim() || raw.trim().length > 120) throw bad(key, 'must be a company key string');
       pairs.push([key, raw.trim()]);
-    } else {
-      throw new Error(`a16z-speedrun-talent: ${name} — unknown filter "${key}" (use a parameter of the feed's searchJobs operation)`);
     }
   }
   return pairs;
