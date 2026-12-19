@@ -549,7 +549,6 @@ window.__I18N_DICT_EN = {
   'scan.chip.dynamic': "Keywords",
   'scan.dryRun': "Dry run (no write)",
   'scan.companyLbl': "Company (optional)",
-  'scan.boosted': "boosted",
   'batch-prompt.deprecated': "This route is deprecated. The canonical Batch evaluate page is now at #/batch (TSV editor + parallel runner). This legacy prompt-builder will be removed in v1.17.0.",
   'batch-prompt.goCanonical': "Open #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1846,6 +1845,9 @@ window.__I18N_DICT_EN = {
   "track.inlineStatusAria": "Change application status",
   "track.statusUpdated": "Status updated to {state}",
   "track.statusUpdateFailed": "Could not update the status",
+  "track.interestingOnly": "★ Interesting only",
+  "track.interestingMark": "Mark as interesting",
+  "track.interestingFailed": "Could not update the interesting mark",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Confirmed by evidence: {list}",
