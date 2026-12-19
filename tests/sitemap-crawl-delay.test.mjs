@@ -93,6 +93,27 @@ test('a delay past the limit refuses the board instead of being shortened', () =
   assert.notEqual(crawlDelayRefusal({ crawlDelay: MAX_CRAWL_DELAY_S + 1 }), null);
 });
 
+test('a number too long for a finite float still refuses, never falls back to the default pace', async () => {
+  // 309 nines parse to Infinity. The host asked for an effectively infinite
+  // gap, which is over the limit — not "no delay stated".
+  const body = `User-agent: *\nCrawl-delay: ${'9'.repeat(309)}\n`;
+  assert.equal(crawlDelaySeconds(body, ROBOTS_PRODUCT_TOKEN), Infinity);
+  assert.notEqual(crawlDelayRefusal({ crawlDelay: Infinity }), null);
+  assert.equal(detailPaceMs({ crawlDelay: Infinity }), Infinity);
+
+  let fetchCalls = 0;
+  await assert.rejects(
+    () => fetchSitemap(ENTRY.sitemap.url, {
+      company: ENTRY,
+      robotsGate: async () => ({ allowed: true, code: 'robots_allowed', reason: 'permits', crawlDelay: crawlDelaySeconds(body, ROBOTS_PRODUCT_TOKEN) }),
+      fetchImpl: async () => { fetchCalls += 1; return { ok: true, status: 200, headers: { get: () => null }, text: async () => '<urlset></urlset>' }; },
+      sleep: async () => {},
+    }),
+    /more than the 60s/,
+  );
+  assert.equal(fetchCalls, 0);
+});
+
 // ── paceRequests: the gap is between individual requests ─────────────────────
 
 test('the paced view leaves the stated gap before every request after the first', async () => {

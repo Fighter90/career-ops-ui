@@ -135,7 +135,9 @@ export const MAX_CRAWL_DELAY_S = 60;
  */
 export function crawlDelayRefusal(rootVerdict) {
   const stated = Number(rootVerdict?.crawlDelay);
-  if (!Number.isFinite(stated) || stated <= MAX_CRAWL_DELAY_S) return null;
+  // NaN means no stated delay; Infinity (a digit string too long for a float)
+  // is a stated delay far over the limit, and must refuse like any other.
+  if (!(stated > MAX_CRAWL_DELAY_S)) return null;
   return `robots.txt asks for ${stated}s between requests, more than the ${MAX_CRAWL_DELAY_S}s this source will wait`;
 }
 
@@ -152,7 +154,9 @@ export function crawlDelayRefusal(rootVerdict) {
  */
 export function detailPaceMs(rootVerdict) {
   const stated = Number(rootVerdict?.crawlDelay);
-  if (!Number.isFinite(stated) || stated <= 0) return DETAIL_PACE_MS;
+  // Only a missing/invalid/non-positive value falls back to the floor; an
+  // Infinity (over-long numeric statement) keeps its value, never 250 ms.
+  if (!(stated > 0)) return DETAIL_PACE_MS;
   return Math.max(DETAIL_PACE_MS, Math.ceil(stated * 1000));
 }
 
