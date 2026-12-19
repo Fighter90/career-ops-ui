@@ -25,7 +25,6 @@ export default defineConfig({
           'zh-cn': 'zh-CN',
           'zh-tw': 'zh-TW',
           pl: 'pl',
-          uk: 'uk',
           da: 'da',
           ar: 'ar',
           de: 'de',
