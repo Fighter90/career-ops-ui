@@ -29,7 +29,6 @@ window.I18n = (function () {
     { code: 'zh-TW', label: '繁體中文',    flag: '🇹🇼' },
     { code: 'fr',    label: 'Français',   flag: '🇫🇷' },
     { code: 'pl',    label: 'Polski',     flag: '🇵🇱' },
-    { code: 'uk',    label: 'Українська', flag: '🇺🇦' },
     { code: 'da',    label: 'Dansk',      flag: '🇩🇰' },
     { code: 'ar',    label: 'العربية',    flag: '🇸🇦' },
     { code: 'de',    label: 'Deutsch',    flag: '🇩🇪' },
@@ -85,7 +84,6 @@ window.I18n = (function () {
     if (browser.startsWith('ru')) return 'ru';
     if (browser.startsWith('fr')) return 'fr';
     if (browser.startsWith('pl')) return 'pl';
-    if (browser.startsWith('uk')) return 'uk';
     if (browser.startsWith('da')) return 'da';
     if (browser.startsWith('ar')) return 'ar';
     if (browser.startsWith('de')) return 'de';
