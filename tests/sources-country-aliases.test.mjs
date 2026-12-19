@@ -15,9 +15,10 @@ import assert from 'node:assert/strict';
 import { buildLocationFilter } from '../server/lib/location-filter.mjs';
 
 let isCountryKeyword;
+let isAssignedCountryCode;
 
 before(async () => {
-  ({ isCountryKeyword } = await import('../server/lib/sources/_country.mjs'));
+  ({ isCountryKeyword, isAssignedCountryCode } = await import('../server/lib/sources/_country.mjs'));
 });
 
 // The ten pairs parent #7532 added upstream.
@@ -46,6 +47,15 @@ test('isCountryKeyword: the aliases stay exact-name — near-misses are not coun
   assert.equal(isCountryKeyword('macau peninsula'), false);
   assert.equal(isCountryKeyword('hongkong'), false, 'the no-space spelling is not the alias');
   assert.equal(isCountryKeyword('myanmar border town'), false);
+});
+
+test('isAssignedCountryCode: assigned ISO alpha-2 codes only, not aggregates (parent #7745)', () => {
+  for (const code of ['TR', 'CZ', 'HK', 'US', 'DE', 'XK']) {
+    assert.equal(isAssignedCountryCode(code), true, code);
+  }
+  for (const code of ['EU', 'UN', 'ZZ', 'TURKEY', 'tr', '', null, undefined]) {
+    assert.equal(isAssignedCountryCode(code), false, String(code));
+  }
 });
 
 test('location_filter: an allow list written in alias words still counts as country-only (worldwide fallback)', () => {

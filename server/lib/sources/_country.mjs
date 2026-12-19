@@ -137,6 +137,16 @@ const countryValue = (value) => fold(countryNameFromIso(value)) || value;
 const COUNTRY_KEYWORD_CODES = new Set([...Object.values(ALPHA3_TO_ALPHA2), 'XK']);
 
 /**
+ * Whether `code` is an assigned ISO alpha-2 country code — rejects aggregates
+ * such as EU/UN (parent #7745).
+ * @param {unknown} code
+ * @returns {boolean}
+ */
+export function isAssignedCountryCode(code) {
+  return COUNTRY_KEYWORD_CODES.has(code);
+}
+
+/**
  * Whether `value` — a portals.yml `allow`/`always_allow` entry — is an exact
  * country name, alias or ISO code, not a city or region. Exact names only: a
  * substring classifier would admit region compounds into the worldwide-label
