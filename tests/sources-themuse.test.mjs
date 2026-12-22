@@ -123,6 +123,21 @@ test('parsePostedOn: undefined for an unparseable date', () => {
   assert.equal(parsePostedOn(undefined, NOW), undefined);
 });
 
+test('parsePostedOn: a prototype key is not a month (undefined, never NaN)', () => {
+  for (const month of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    const res = parsePostedOn(`Posted on ${month} 10`, NOW);
+    assert.equal(res, undefined, month);
+  }
+});
+
+test('parsePostedOn: rejects a day the calendar month does not have', () => {
+  assert.equal(parsePostedOn('Posted on Feb 30', NOW), undefined);
+  assert.equal(parsePostedOn('Posted on Apr 31', NOW), undefined);
+  assert.equal(parsePostedOn('Posted on Nov 31', NOW), undefined);
+  assert.equal(parsePostedOn('Posted on Feb 29', NOW), undefined);
+  assert.equal(parsePostedOn('Posted on Feb 29', Date.UTC(2025, 0, 5)), Date.UTC(2024, 1, 29));
+});
+
 // ---------------------------------------------------------------------------
 // parseSearchPage — { total, jobs, layoutError }
 // ---------------------------------------------------------------------------
@@ -329,6 +344,15 @@ test('fetch: a card with no posting date and no job id gets an empty date and a 
   assert.equal(jobs[0].date, '');
   assert.equal(jobs[0].id, 'themuse-https://www.themuse.com/jobs/acme/no-meta');
   assert.equal(Object.hasOwn(jobs[0], 'externalId'), false);
+});
+
+test('fetch: a card with an unparseable posted date gets an empty date, never a RangeError', async () => {
+  const jobs = await runFetch({ provider: 'themuse' }, async () => htmlResponse(page(2, [
+    card({ id: 'baddate-0000', posted: 'constructor 10' }),
+    card({ id: 'badday-0000', posted: 'Feb 30', href: '/jobs/acme/feb-30' }),
+  ])));
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(jobs.map((j) => j.date), ['', '']);
 });
 
 test('fetch: a card that names no company yields an empty company — the scanner stamps the entry name', async () => {
@@ -651,6 +675,45 @@ test('fetch: a plain 403 (no header, no markers) stays a plain HTTP 403', async 
   } catch (e) { thrown = e; }
   assert.match(thrown.message, /HTTP 403/);
   assert.equal(thrown.challenge, undefined);
+});
+
+// A challenge served as 429 or 503 is still a challenge: the retry helper
+// contract (#7195 in http-json.mjs) never retries one, so neither does this
+// source's loop — it must be named on the first response, not after 4 attempts.
+for (const status of [429, 503]) {
+  test(`fetch: a challenge served as HTTP ${status} is named, never retried`, async () => {
+    let calls = 0;
+    const sleeps = [];
+    let thrown = null;
+    try {
+      await runFetch({ provider: 'themuse' }, async () => {
+        calls += 1;
+        return errorResponse(status, { cfMitigated: 'challenge', body: CHALLENGE_BODY, retryAfter: '1' });
+      }, { sleep: async (ms) => { sleeps.push(ms); } });
+    } catch (e) { thrown = e; }
+    assert.ok(thrown, 'must throw');
+    assert.match(thrown.message, new RegExp(`Cloudflare challenge \\(HTTP ${status}, cf-mitigated: challenge\\)`));
+    assert.equal(thrown.status, status);
+    assert.equal(thrown.challenge, true);
+    assert.equal(thrown.attempts, 1);
+    assert.equal(calls, 1, `a challenged ${status} is never retried`);
+    assert.deepEqual(sleeps, [], 'no backoff is slept on a challenge');
+  });
+}
+
+test('fetch: a 429 challenge page is recognised from its body markers alone, never retried', async () => {
+  let calls = 0;
+  let thrown = null;
+  try {
+    await runFetch({ provider: 'themuse' }, async () => {
+      calls += 1;
+      return errorResponse(429, { cfMitigated: null, body: CHALLENGE_BODY });
+    });
+  } catch (e) { thrown = e; }
+  assert.ok(thrown, 'must throw');
+  assert.match(thrown.message, /Cloudflare challenge \(HTTP 429, challenge page\)/);
+  assert.equal(thrown.challenge, true);
+  assert.equal(calls, 1);
 });
 
 test('fetch: a challenge on page 2 keeps page 1 and names it in the warning', async () => {

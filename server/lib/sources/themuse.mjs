@@ -37,6 +37,7 @@ import {
   computeRetryDelayMs,
   spentRequestTimeout,
   REDIRECT_REFUSAL_CAUSE_MESSAGE,
+  isCloudflareChallenge,
   delay,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
@@ -176,12 +177,20 @@ export function parsePostedOn(text, now = Date.now()) {
   if (typeof text !== 'string') return undefined;
   const m = POSTED_ON_RE.exec(text);
   if (!m) return undefined;
-  const month = MONTH_INDEX[m[1].toLowerCase()];
+  const monthKey = m[1].toLowerCase();
+  if (!Object.hasOwn(MONTH_INDEX, monthKey)) return undefined;
+  const month = MONTH_INDEX[monthKey];
   const day = Number(m[2]);
-  if (month === undefined || day < 1 || day > 31) return undefined;
-  const year = new Date(now).getUTCFullYear();
+  if (day < 1 || day > 31) return undefined;
+  let year = new Date(now).getUTCFullYear();
   let ms = Date.UTC(year, month, day);
-  if (ms > now) ms = Date.UTC(year - 1, month, day);
+  if (ms > now) {
+    year -= 1;
+    ms = Date.UTC(year, month, day);
+  }
+  // Date.UTC rolls an impossible day (Feb 30 → Mar 2): reject it instead.
+  const d = new Date(ms);
+  if (d.getUTCMonth() !== month || d.getUTCDate() !== day) return undefined;
   return ms;
 }
 
@@ -231,7 +240,10 @@ function parseMuseCard(seg, locationParam, now) {
       }
     }
     const postedPara = paras.find((p) => /Posted on/.test(p));
-    if (postedPara) postedAt = parsePostedOn(cleanText(postedPara), now);
+    if (postedPara) {
+      const parsed = parsePostedOn(cleanText(postedPara), now);
+      if (typeof parsed === 'number' && Number.isFinite(parsed)) postedAt = parsed;
+    }
   }
 
   const job = { title, url, company, location };
@@ -264,7 +276,7 @@ function toScanRow(job) {
     isRemote,
     workplaceType: isRemote ? 'Remote' : 'Onsite',
     relocates: false,
-    date: job.postedAt !== undefined ? new Date(job.postedAt).toISOString().slice(0, 10) : '',
+    date: Number.isFinite(job.postedAt) ? new Date(/** @type {number} */ (job.postedAt)).toISOString().slice(0, 10) : '',
     snippet: '',
     source: 'themuse',
     ...(job.externalId ? { externalId: job.externalId } : {}),
@@ -404,6 +416,23 @@ function resolveMaxPages(entry) {
   return DEFAULT_MAX_PAGES;
 }
 
+/** Whether an error body carries the challenge page's own markers. */
+function hasChallengeBody(err) {
+  const anyErr = /** @type {any} */ (err);
+  return CHALLENGE_BODY_RE.test(typeof anyErr?.body === 'string' ? anyErr.body : '');
+}
+
+/**
+ * Whether a failed response is a Cloudflare challenge, by the transport's
+ * `cf-mitigated` header or the interstitial's body markers. A challenge is
+ * never retried — even as a 429/503 (#7195 in http-json.mjs).
+ * @param {unknown} err
+ */
+function isChallengeResponse(err) {
+  return isCloudflareChallenge(err)
+    || (typeof (/** @type {any} */ (err)?.status) === 'number' && hasChallengeBody(err));
+}
+
 /**
  * A Cloudflare challenge rethrown as an error that NAMES it, because the bare
  * "HTTP 403" the transport throws says nothing about the cause. The challenge
@@ -420,8 +449,8 @@ function nameChallengeError(err, url) {
   if (status === undefined) return err;
   const anyErr = /** @type {any} */ (err);
   const cfMitigated = typeof anyErr.cfMitigated === 'string' ? anyErr.cfMitigated : '';
-  const byHeader = /\bchallenge\b/i.test(cfMitigated);
-  const byBody = CHALLENGE_BODY_RE.test(typeof anyErr.body === 'string' ? anyErr.body : '');
+  const byHeader = isCloudflareChallenge(err);
+  const byBody = hasChallengeBody(err);
   if (!byHeader && !byBody) return err;
   const signal = byHeader ? `cf-mitigated: ${cfMitigated}` : 'challenge page';
   const named = new Error(
@@ -471,7 +500,8 @@ async function fetchSearchPage(fetchImpl, url, io) {
       const redirectRefusal = status === undefined
         && err instanceof TypeError
         && anyErr?.cause?.message === REDIRECT_REFUSAL_CAUSE_MESSAGE;
-      const deterministic = redirectRefusal
+      const deterministic = isChallengeResponse(err)
+        || redirectRefusal
         || (status === undefined && anyErr?.ssrfRefused === true)
         || spentRequestTimeout(err)
         || anyErr?.code === 'response_too_large';
