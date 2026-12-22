@@ -367,8 +367,10 @@ function resolveMaxPages(company) {
  * transport failure (no status) is transient unless it is deterministic: a
  * request that already spent its whole timeout, a refused redirect
  * (`redirect:'error'` meeting a 3xx), a body refused for exceeding the size
- * cap (the same response would be refused again) or the SSRF guard refusing a
- * non-public address. Those throw, as the retry helper refused to retry them.
+ * cap (the same response would be refused again) or the SSRF guard refusing the
+ * host — both blocked-address verdicts and a fail-closed DNS refusal, tagged
+ * `ssrfRefused` the same way `fetchTextWithRetry` reads them. Those throw, as
+ * the retry helper refused to retry them.
  * @param {unknown} err
  */
 function isTolerablePageError(err) {
@@ -380,7 +382,10 @@ function isTolerablePageError(err) {
   if (spentRequestTimeout(err)) return false;
   if (err instanceof TypeError && anyErr.cause?.message === REDIRECT_REFUSAL_CAUSE_MESSAGE) return false;
   if (anyErr.code === 'response_too_large') return false;
-  return anyErr.code !== 'ECAREEROPS_BLOCKED_ADDRESS';
+  if (anyErr.ssrfRefused === true || anyErr.cause?.ssrfRefused === true) return false;
+  if (anyErr.code === 'ECAREEROPS_BLOCKED_ADDRESS' || anyErr.code === 'ECAREEROPS_BLOCKED_DNS') return false;
+  if (anyErr.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS' || anyErr.cause?.code === 'ECAREEROPS_BLOCKED_DNS') return false;
+  return true;
 }
 
 /**

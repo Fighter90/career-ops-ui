@@ -691,6 +691,35 @@ test('fetchAvature: an SSRF guard refusal on a later page throws instead of retu
   );
 });
 
+test('fetchAvature: a fail-closed DNS refusal from the SSRF guard on a later page throws instead of returning a partial board', async () => {
+  // guardResolvedHost fails CLOSED when its lookup errors: the refusal is
+  // deterministic (ssrfRefused), so fetchTextWithRetry never retries it and
+  // the walk must not file it as a transient partial-board stop.
+  let calls = 0;
+  const refusedDns = () => {
+    calls += 1;
+    throw Object.assign(
+      new Error('Refusing to fetch acme.avature.net: DNS lookup failed (ENOTFOUND)'),
+      { code: 'ECAREEROPS_BLOCKED_DNS', ssrfRefused: true, hostname: 'acme.avature.net' },
+    );
+  };
+  await assert.rejects(
+    () => fetchAvature(ENDPOINT, { fetchImpl: page0Then(refusedDns), retryDelayMs: 0 }),
+    /DNS lookup failed/,
+  );
+  assert.equal(calls, 1, 'a fail-closed DNS refusal is deterministic — never retried');
+});
+
+test('fetchAvature: any ssrfRefused later-page error throws, matching the retry helper contract', async () => {
+  const refused = () => {
+    throw Object.assign(new Error('Refusing to fetch acme.avature.net'), { ssrfRefused: true });
+  };
+  await assert.rejects(
+    () => fetchAvature(ENDPOINT, { fetchImpl: page0Then(refused), retryDelayMs: 0 }),
+    /Refusing to fetch/,
+  );
+});
+
 test('fetchAvature: a body refused for exceeding the size cap on a later page throws instead of returning a partial board', async () => {
   // The same response would be refused again, so the parent files the refusal
   // as deterministic. The text path reads uncapped today; this is the coded
