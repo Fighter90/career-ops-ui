@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.39] — 2026-12-22
+
+### Исправлено
+- **Fix**: Themuse reads `/search` instead of the closed JSON API, and Cloudflare challenges are named, keeping scans working and blocked requests diagnosable.
+
+### Примечания
+- Deliberately NOT changed: other job-board sources and their readers; this work is scoped to Themuse and the HTTP error naming it relies on.
+
+
 ## [1.271.38] — 2026-12-22
 
 ### Исправлено
