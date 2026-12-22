@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.36 (2026-12-07 — 9046 → 9058 tests: **v1.271.36** — PR #689 (goldbillka): ★ интересные вакансии в трекере + фильтр; сайт: без ИИ-аккаунта в контрибьюторах; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.38 (2026-12-22 — 9058 → 9166 tests: **v1.271.38** — swarm: конвейер — готовить несколько задач параллельно, релизный хвост сериализовать, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-07 — 9046 → 9058 tests: **v1.271.36** — PR #689 (goldbillka): ★ интересные вакансии в трекере + фильтр; сайт: без ИИ-аккаунта в контрибьюторах; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-07 — 9035 → 9046 tests: **v1.271.35** — украинский язык (uk) удалён из всего проекта: приложение, лендинг, README, вики — 18 локалей; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-06 — 9034 → 9035 tests: **v1.271.34** — prod: /api/scan-results разбирает last-scan.json заново на каждый запрос — OOM кучи и 502 во время Remote QA; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-05 — 9021 → 9034 tests: **v1.271.33** — swarm: таймаут ревьюера не должен засчитываться как одобрение — CAR-366 ушёл в релиз без вердикта, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
