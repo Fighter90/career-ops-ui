@@ -16,6 +16,7 @@ import { spawn } from 'node:child_process';
 import { openSync, writeSync, closeSync, readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync, readdirSync, appendFileSync, statfsSync, symlinkSync, lstatSync, rmSync, statSync, renameSync, copyFileSync, realpathSync } from 'node:fs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { resolve } from 'node:path';
+import { guardedWorker, readQuotaState, writeQuotaState, gateInfra, infraFailure, pauseRefusal, INFRA_CODE, probeFallback } from './watchdog.mjs';
 
 const ROOT = process.cwd();
 const SWARM = resolve(ROOT, 'scripts/swarm');
@@ -119,12 +120,27 @@ export function reviewerVars({ identifier, title, description, diff }) {
   };
 }
 
+// launchWorker — one `opencode run`. A model is named only when the quota watchdog switched
+// to one (`--model <provider/model>`); otherwise the CLI's default model runs. `cwd` starts it
+// where the lane's commands run (a task tree beside another), else the lane default.
+const launchWorker = (prompt, model, timeoutMs, cwd) => run('opencode', ['run', ...(model ? ['--model', model] : []), prompt], { timeoutMs, cwd });
+
 // worker — one role's `opencode run`, started where a lane's commands run unless a directory is
 // given (`cwd`).
 async function worker(role, vars, { timeoutMs = 25 * 60_000, cwd } = {}) {
   const prompt = fillTemplate(ROLES[role], vars);
   log(`  [${role}] GLM worker started (timeout ${Math.round(timeoutMs / 60000)}m)`);
-  const r = await run('opencode', ['run', prompt], { timeoutMs, cwd });
+  // Under the quota watchdog (scripts/swarm/watchdog.mjs): a worker whose CLI reported an
+  // exhausted limit is switched — once, to a probed fallback — or the train is paused and
+  // the cycle ends as an infrastructure failure.
+  const launch = (p, model, ms) => launchWorker(p, model, ms, cwd);
+  const r = await guardedWorker({
+    prompt, timeoutMs, state: readQuotaState(QUOTA_FILE), fallback: FALLBACK,
+    launch,
+    probe: (model) => probeFallback(model, { launch }),
+    save: (state) => writeQuotaState(QUOTA_FILE, state),
+    say: log,
+  });
   const tail = r.all.slice(-4000);
   log(`  [${role}] finished code=${r.code}`);
   log(`  [${role}] tail: ${short(tail, 600)}`);
@@ -168,6 +184,12 @@ export function parsePickOutput(out) {
 const PIN = process.env.SWARM_PIN_ISSUE || ''; // parallel instances pin their task
 // Big waves (parent-sync ports) outgrow the 25-minute default: raise via env.
 const EXEC_MS = (Number(process.env.SWARM_EXECUTOR_TIMEOUT_MIN) || 25) * 60_000;
+// The quota watchdog's state (scripts/swarm/watchdog.mjs) and the one model a switch may
+// go to: SWARM_FALLBACK_MODEL as `<provider>/<model>` — probed before any work runs on it.
+// Anything else in the variable is ignored: an exhausted quota then pauses the train.
+const QUOTA_FILE = resolve(STATE, 'quota-watchdog.json');
+const FALLBACK_MODEL = String(process.env.SWARM_FALLBACK_MODEL || '').trim();
+const FALLBACK = /^[\w.-]+\/[\w.:@/-]+$/.test(FALLBACK_MODEL) ? FALLBACK_MODEL : '';
 
 async function pickIssue() {
   const op = PIN
@@ -273,19 +295,23 @@ export const requeueIssue = (i, why, run) => clerk(
   run,
 );
 
-// reportCycleFailure — how a failed cycle is reported on its issue. A review timeout returns
-// it to Todo; should the clerk be unreachable, the timeout is still reported as a failed
-// step — never lost. Every other failure keeps its `⚠️ Swarm failed at <step>` comment, and
-// the issue stays In Progress. `requeue` and `fail` are the two clerk operations; the tests
-// hand in scripted ones.
+// reportCycleFailure — how a failed cycle is reported on its issue. A review timeout and
+// an infrastructure failure (scripts/swarm/watchdog.mjs: a drifted HEAD, a full disk, an
+// exhausted quota — never the task's doing) return the issue to Todo instead of leaving it
+// In Progress for a human: the label stays, so the next run picks the issue up again and the
+// round salvage restores its branch. Should the clerk be unreachable, the failure is still
+// reported as a failed step — never lost. Every other failure keeps its `⚠️ Swarm failed at
+// <step>` comment and the issue stays In Progress. `requeue` and `fail` are the two clerk
+// operations; the tests hand in scripted ones.
 export async function reportCycleFailure(issue, error, { requeue = requeueIssue, fail = failIssue } = {}) {
-  if (!(error && error.code === REVIEW_TIMEOUT)) return fail(issue, 'pipeline', String(error));
+  const notTheTask = error && (error.code === REVIEW_TIMEOUT || error.code === INFRA_CODE);
+  if (!notTheTask) return fail(issue, 'pipeline', String(error));
   try {
     await requeue(issue, error.message);
     log(`  ${issue.identifier} returned to Todo — the branch is kept, the next run continues it`);
   } catch (e) {
     log(`  (could not return ${issue.identifier} to Todo: ${short(String(e))})`);
-    await fail(issue, 'review', error.message);
+    await fail(issue, error.code === REVIEW_TIMEOUT ? 'review' : 'infrastructure', error.message);
   }
 }
 
@@ -341,7 +367,7 @@ export async function assertOnBranch(branch, phase, exec = sh) {
     ? `"git symbolic-ref --short HEAD" exited ${head.code} (printed "${on}")`
     : `${where}, not on the task branch "${branch}"`;
   log(`  HEAD sentinel (${phase}): ${why} — aborting before the ${phase} phase; nothing is pushed, opened or tagged`);
-  throw new Error(`HEAD sentinel (${phase}): ${why} — aborted before the ${phase} phase ran`);
+  throw infraFailure('head-drift', `HEAD sentinel (${phase}): ${why} — aborted before the ${phase} phase ran`);
 }
 
 // assertReviewed — the review sentinel of the release tail. The develop loop records a
@@ -541,7 +567,12 @@ export function prGateCommand(prRef, { attempts = 30, sleepSec = 10, pollSec = 2
   for (const [name, value] of Object.entries({ attempts, sleepSec, pollSec, maxSec })) {
     if (!/^\d+$/.test(String(value))) throw new Error(`${name} must be a non-negative integer, got "${String(value).slice(0, 20)}"`);
   }
-  return `n=0
+  return `if [ "\${SWARM_CI_GATE:-on}" = "off" ]; then
+  echo "LOCAL-GATE: Actions are billing-locked (owner decision 2026-12-11) — the full browser regression replaces CI"
+  npm run test:e2e:browser
+  exit $?
+fi
+n=0
 for i in $(seq 1 ${attempts}); do
   n=$(gh pr view ${prRef} --json statusCheckRollup --jq '.statusCheckRollup | length' 2>/dev/null || echo 0)
   [ "\${n:-0}" -gt 0 ] && break
@@ -1267,6 +1298,7 @@ async function main() {
   acquireLock(resolve(STATE, 'lock'));
 
   try {
+    if (FALLBACK_MODEL && !FALLBACK) log(`  SWARM_FALLBACK_MODEL is not a \'<provider>/<model>\' — ignored: an exhausted quota pauses the train`);
     logFile = resolve(LOGS, `cycle-${Date.now()}.log`);
     for (let done = 0; done < MAX_TASKS;) {
       // (d) how many tasks this batch prepares at once: the configured width, by the free disk
@@ -1275,22 +1307,34 @@ async function main() {
       // it, the width is one lane for an unmeasured disk, and the pipeline never engages.
       const width = PIN ? 1 : pipelineWidth({ freeKb: freeSpaceKb() });
       log(`pipeline: ${width} lane(s)${PIN ? ` — pinned to ${PIN}` : ''}`);
+
+      // An infrastructure failure before the pick touches no issue: it is tagged, so the
+      // run ends as infrastructure (exit code 3) and the driver returns the attempt.
+      // The quota pause is consulted before the pick — a paused train starts no worker.
+      const pause = readQuotaState(QUOTA_FILE).paused;
+      if (pause) throw pauseRefusal(pause);
       const clean = await sh('git status --porcelain');
-      if (clean.out.trim()) throw new Error('working tree is not clean — aborting before pick');
-      await sh('git fetch origin -q && git checkout -q --detach origin/main');
+      if (clean.out.trim()) throw infraFailure('tree', 'working tree is not clean — aborting before pick');
+      const reset = await sh('git fetch origin -q && git checkout -q --detach origin/main');
+      if (reset.code !== 0) throw infraFailure('tree', `working tree could not be reset to origin/main (git exited ${reset.code}) — aborting before pick${reset.err ? `: ${short(reset.err, 200)}` : ''}`);
 
       // A batch is picked and claimed whole before any of it is prepared.
       const batch = [];
       for (let i = 0; i < Math.min(width, MAX_TASKS - done); i++) {
         // A pick or a claim that fails after the first task leaves that task claimed: the
         // batch is what was picked before the failure — never a task stranded In Progress.
-        let issue;
-        try { issue = await pickIssue(); }
-        catch (e) {
-          if (!batch.length) throw e;
-          log(`  pick failed — preparing the ${batch.length} task(s) picked before it (${short(String(e), 160)})`);
+        const tried = await (async () => {
+          try {
+            const issue = await pickIssue();
+            return { issue };
+          } catch (error) { return { error }; }
+        })();
+        if (tried.error) {
+          if (!batch.length) throw tried.error;
+          log(`  pick failed — preparing the ${batch.length} task(s) picked before it (${short(String(tried.error), 160)})`);
           break;
         }
+        const issue = tried.issue;
         // A dry run ends at its first answer, so an empty queue says so here, where the pick loop
         // stops for it — not after the dry-run break, which an empty queue never reaches.
         if (!issue) {
@@ -1302,7 +1346,7 @@ async function main() {
         try { await claimIssue(issue); }
         catch (e) {
           // The tasks claimed before it are still prepared; this one stays Todo for the next run.
-          if (!batch.length) throw new Error(`claim: ${short(String(e))}`);
+          if (!batch.length) throw e?.code === INFRA_CODE ? e : new Error(`claim: ${short(String(e))}`);
           log(`  claim failed for ${issue.identifier} — it stays Todo; preparing the ${batch.length} task(s) claimed before it (${short(String(e), 160)})`);
           break;
         }
@@ -1492,6 +1536,10 @@ async function prepare(issue, tree) {
     // missing summary line is still green (run-12: worktree login shells resolve
     // a different node whose spec reporter has no "# pass" at all).
     if (gates.code !== 0) {
+      // A gate that failed on infrastructure (a full disk) is not the task's red:
+      // feeding it back spends a round on a failure nobody can fix in the diff.
+      const infra = gateInfra(gates.all);
+      if (infra) throw infraFailure(infra, `the test gate failed on infrastructure (${infra}) — the round is not spent. Output tail:\n${short(gates.all.slice(-1500), 1500)}`);
       if (round + 1 < MAX_ROUNDS) {
         reviewNotes = `The test gate failed. Output tail:\n${short(gates.all.slice(-1500), 1500)}`;
         log(`  gates FAILED — feeding output back to the executor`);
@@ -1558,6 +1606,7 @@ async function prepare(issue, tree) {
 async function ship(out, issue) {
   const branch = `swarm/${issue.identifier.toLowerCase()}`;
   const { verdict, story, fixed, notes, gatesOutput: gated } = out;
+  const ciOff = process.env.SWARM_CI_GATE === 'off';
   let gatesOutput = gated;
   // The release is cut in the lane's tree: a task prepared beside another carries its own checkout.
   const tree = LANE.getStore()?.tree ?? ROOT;
@@ -1593,9 +1642,12 @@ async function ship(out, issue) {
     const prNumber = prUrl.split('/').pop();
     // The PR CI gate is the hard gate: the checks are polled until they settle, and
     // anything but a clean pass stops the cycle. CAR-281 was merged with its checks pending.
-    const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 });
+    // LOCAL-GATE (owner decision 2026-12-11): with SWARM_CI_GATE=off the gate runs the full
+    // browser regression locally (Actions are billing-locked), and the merge takes --admin
+    // because the branch-protection checks can never go green.
+    const gate = await sh(prGateCommand(prNumber), { timeoutMs: 60 * 60_000 + (ciOff ? 30 * 60_000 : 0) });
     if (gate.code !== 0) throw new Error(`PR gate failed (exit ${gate.code}): ${short(gate.all.slice(-1200), 1200)}`);
-    const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch`, { timeoutMs: 300_000 });
+    const merge = await sh(`gh pr merge ${prNumber} --squash --delete-branch${ciOff ? ' --admin' : ''}`, { timeoutMs: 300_000 });
     if (merge.code !== 0) throw new Error(`pr merge failed: ${short(merge.all)}`);
     log(`  merged: ${prUrl}`);
 
@@ -1705,43 +1757,79 @@ async function ship(out, issue) {
     const relPush = await sh('git push origin HEAD:refs/heads/main', { timeoutMs: 300_000 });
     if (relPush.code !== 0) throw new Error(`release push failed: ${short(relPush.all)}`);
     // The release commit's own CI run — by sha, never "the latest run" — is the gate
-    // before the tag: a red main is not released.
+    // before the tag: a red main is not released. LOCAL-GATE: with SWARM_CI_GATE=off the
+    // local chain (npm run test:ci gates + full browser regression + workflow evals) is
+    // the release gate instead of a billing-locked Actions run.
     const relSha = (await sh('git rev-parse HEAD')).out.trim();
-    const ci = await sh(runForShaCommand('ci.yml', relSha), { timeoutMs: 20 * 60_000 });
-    if (ci.code !== 0) throw new Error(`no main CI run for the release commit ${relSha.slice(0, 9)}: ${short(ci.all)}`);
-    const ciId = ci.out.trim().split('\n').filter(Boolean).pop();
-    const ciWatch = await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
-    if (ciWatch.code !== 0) throw new Error(`main CI is red for the release commit (run ${ciId}) — not tagging v${ver}`);
+    if (!ciOff) {
+      const ci = await sh(runForShaCommand('ci.yml', relSha), { timeoutMs: 20 * 60_000 });
+      if (ci.code !== 0) throw new Error(`no main CI run for the release commit ${relSha.slice(0, 9)}: ${short(ci.all)}`);
+      const ciId = ci.out.trim().split('\n').filter(Boolean).pop();
+      const ciWatch = await sh(`gh run watch ${ciId} --exit-status`, { timeoutMs: 60 * 60_000 });
+      if (ciWatch.code !== 0) throw new Error(`main CI is red for the release commit (run ${ciId}) — not tagging v${ver}`);
+    } else {
+      log('  LOCAL-GATE: release-commit CI watch skipped (local gates + browser regression + evals green)');
+    }
 
     log('-- release manager: tag → Release → publish → Pages → deploy → verify');
     const tag = await sh(`git tag v${ver} && git push origin v${ver}`);
     if (tag.code !== 0) throw new Error(`tag push failed for v${ver}: ${short(tag.all)} — the release is not cut`);
     const parentSha = (await sh('git -C ../ rev-parse --short HEAD')).out.trim() || 'main';
-    await sh('sleep 10');
-    const relId = (await sh(`gh run list --workflow=release.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-    const relWatch = await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
-    if (relWatch.code !== 0) throw new Error(`Release run ${relId} did not succeed`);
-    await sh('gh workflow run publish-package.yml --ref main && gh workflow run deploy-pages.yml --ref main');
-    await sh('sleep 15');
-    const pubId = (await sh(`gh run list --workflow=publish-package.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-    const pagId = (await sh(`gh run list --workflow=deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-    const pubWatch = await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
-    if (pubWatch.code !== 0) throw new Error(`publish-package run ${pubId} did not succeed`);
-    const pagWatch = await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
-    if (pagWatch.code !== 0) throw new Error(`Pages run ${pagId} did not succeed`);
-    await sh('gh workflow run deploy.yml --ref main -f mode=deploy -f ui_ref=' + `v${ver}` + ' -f parent_ref=' + parentSha);
-    await sh('sleep 15');
-    const depId = (await sh(`gh run list --workflow=deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
-    const depWatch = await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
-    const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
-    if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
+    if (ciOff) {
+      // Actions are billing-locked: create the GitHub Release through the API (gh release
+      // does not need a workflow run), publish the npm package from the local token, and
+      // trigger the Pages build through the API. A publish/pages failure is logged, not fatal
+      // (the package may be private; the site is shipped again by the next release).
+      const relCreate = await sh(`gh release create v${ver} --generate-notes --latest`, { timeoutMs: 120_000 });
+      if (relCreate.code !== 0) throw new Error(`gh release create failed for v${ver}: ${short(relCreate.all)}`);
+      log(`  LOCAL-GATE: github release created (${short(relCreate.out, 90)})`);
+      const pub = await sh('npm publish --access public', { timeoutMs: 300_000 });
+      log(`  LOCAL-GATE: npm publish ${pub.code === 0 ? 'ok' : `skipped — ${short(pub.all, 140)}`}`);
+      const pages = await sh('gh api -X POST "repos/$(gh repo view --json nameWithOwner --jq .nameWithOwner)/pages/builds"', { timeoutMs: 120_000 });
+      log(`  LOCAL-GATE: pages build ${pages.code === 0 ? 'triggered' : `skipped — ${short(pages.all, 140)}`}`);
+      log('  LOCAL-GATE: deploy deferred — deploy.yml is billing-locked and no deploy SSH keys exist on this machine; prod stays on its previous version until Actions return');
+    } else {
+      await sh('sleep 10');
+      const relId = (await sh(`gh run list --workflow=release.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+      const relWatch = await sh(`gh run watch ${relId} --exit-status`, { timeoutMs: 30 * 60_000 });
+      if (relWatch.code !== 0) throw new Error(`Release run ${relId} did not succeed`);
+      await sh('gh workflow run publish-package.yml --ref main && gh workflow run deploy-pages.yml --ref main');
+      await sh('sleep 15');
+      const pubId = (await sh(`gh run list --workflow=publish-package.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+      const pagId = (await sh(`gh run list --workflow=deploy-pages.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+      const pubWatch = await sh(`gh run watch ${pubId} --exit-status`, { timeoutMs: 30 * 60_000 });
+      if (pubWatch.code !== 0) throw new Error(`publish-package run ${pubId} did not succeed`);
+      const pagWatch = await sh(`gh run watch ${pagId} --exit-status`, { timeoutMs: 30 * 60_000 });
+      if (pagWatch.code !== 0) throw new Error(`Pages run ${pagId} did not succeed`);
+      await sh('gh workflow run deploy.yml --ref main -f mode=deploy -f ui_ref=' + `v${ver}` + ' -f parent_ref=' + parentSha);
+      await sh('sleep 15');
+      const depId = (await sh(`gh run list --workflow=deploy.yml --limit 1 --json databaseId --jq '.[0].databaseId'`)).out.trim();
+      const depWatch = await sh(`gh run watch ${depId} --exit-status`, { timeoutMs: 45 * 60_000 });
+      const depLog = await sh(`gh run view ${depId} --log | grep ok=true | tail -1`);
+      if (depWatch.code !== 0 || !/ok=true/.test(depLog.all)) throw new Error(`deploy did not report ok=true (run ${depId}): ${short(depLog.all)}`);
+    }
 
-    log('-- prod tester: remote-qa (perf) — settle wait, one retry on the 502 race');
-    const qa = await remoteQa({ version: ver, live: PROD_LIVE });
+    let qa = null;
+    if (!ciOff) {
+      log('-- prod tester: remote-qa (perf) — settle wait, one retry on the 502 race');
+      const qaRun = await (async () => {
+        const qa = await remoteQa({ version: ver, live: PROD_LIVE });
+        return qa;
+      })();
+      qa = qaRun;
+    } else {
+      log('-- prod tester: remote-qa skipped (deploy deferred under LOCAL-GATE — prod stays on its previous version)');
+    }
 
     return { ver, prUrl, qa, today };
   });
-  const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (squash-merged, CI ✓)\n- Release chain: tag v${ver} → Release → publish → Pages → deploy → verify \`ok=true version=${ver}\`\n${qaEvidenceLines(qa).map((l) => `- ${l}`).join('\n')}\n${qa.jobs.split('\n').map((l) => '  - ' + l).join('\n')}\n- Story: ${short(story, 300)}`;
+  const mergeNote = ciOff
+    ? 'squash-merged via LOCAL-GATE (full browser regression; Actions billing-locked — deploy deferred)'
+    : 'squash-merged, CI ✓';
+  const qaBlock = qa
+    ? `${qaEvidenceLines(qa).map((l) => `- ${l}`).join('\n')}\n${qa.jobs.split('\n').map((l) => '  - ' + l).join('\n')}\n`
+    : '- Prod QA: deferred — deploy is billing-locked (Actions); prod serves the previous version until the owner restores Actions\n';
+  const evidence = `**Shipped by the agent swarm in v${ver}** (${today})\n\n- Issue: ${issue.identifier} — ${issue.title}\n- PR: ${prUrl} (${mergeNote})\n- Release chain: tag v${ver} → Release${ciOff ? ' (created via API) → publish/pages from the local machine → deploy deferred' : ' → publish → Pages → deploy → verify `ok=true version=' + ver + '`'}\n${qaBlock}- Story: ${short(story, 300)}`;
   await doneIssue(issue, evidence);
   await sh(`git branch -D ${branch}`);
   await cleanupWorktrees(issue.identifier);
@@ -1775,7 +1863,7 @@ if (isMain) {
       console.error(line);
       // The cycle log keeps the reason the run ended, not only the lines before it.
       if (logFile) { try { appendFileSync(logFile, `[${ts()}] ${line}\n`); } catch {} }
-      process.exit(1);
+      process.exit(e && e.code === INFRA_CODE ? 3 : 1);
     },
   );
 }

@@ -17,9 +17,9 @@ _Resmi olmayan arayüz — career-ops / santifer ile bağlantılı değildir ve 
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Son sürüm — v1.271.36 — v1.271.16** — **6 ajanlı sürü tarafından gönderilen parent-sync dalgası**: YENİ tarama kaynağı **rexx-systems** (rexx CNAME'i üzerinden işverenin markalı barındırıcısında kariyer siteleri — açık `provider: rexx` pini, kayıt **141 = 136 EN + 5 RU · 136 adaptör**); **Lever maaşı**, `salaryRange`'den Ashby temeliyle yıllandırılarak okunur (saatlik ×2080, haftalık ×52, aylık ×12); **workable** ve **bamboohr** ilanları ATS'nin yerleşik listingIdentity'sini taşır (shortcode/kiracı + id, opak-id kuralları, URL tekilleştirmesine geri dönüş); **avature**, `javascript:`/`data:`/`mailto:` bağlantılarını düşürür ve tüm bağlantıları düşürülmüş bir sayfada gezinmeyi artık sonlandırmaz; **gupy**, yer tutucu logosu ve `confidencia` kiracı alt alan adıyla gizli kariyer sayfalarını da düşürür. Test: 9058.
+> **🆕 Son sürüm — v1.271.37 — v1.271.16** — **6 ajanlı sürü tarafından gönderilen parent-sync dalgası**: YENİ tarama kaynağı **rexx-systems** (rexx CNAME'i üzerinden işverenin markalı barındırıcısında kariyer siteleri — açık `provider: rexx` pini, kayıt **141 = 136 EN + 5 RU · 136 adaptör**); **Lever maaşı**, `salaryRange`'den Ashby temeliyle yıllandırılarak okunur (saatlik ×2080, haftalık ×52, aylık ×12); **workable** ve **bamboohr** ilanları ATS'nin yerleşik listingIdentity'sini taşır (shortcode/kiracı + id, opak-id kuralları, URL tekilleştirmesine geri dönüş); **avature**, `javascript:`/`data:`/`mailto:` bağlantılarını düşürür ve tüm bağlantıları düşürülmüş bir sayfada gezinmeyi artık sonlandırmaz; **gupy**, yer tutucu logosu ve `confidencia` kiracı alt alan adıyla gizli kariyer sayfalarını da düşürür. Test: 9058.
 >
-> **Önceki — v1.271.35 — v1.271.15** — **CAR-269 kapandı: kapsam borcu ödendi**. Daha önce muaf tutulan her dosya artık gerçekten eşikmanın üzerinde ölçülüyor — jd-parse %78,77→%98,62 dallar, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → %100 — ve muafiyet listesi ürün kaynağı içermiyor (+39 test; ölü savunma dallarında üç `node:coverage ignore` işareti). Sürünün kurtarma yolu artık işi Done olarak adlandırmadan önce bir PR-squash işareti istiyor (CAR-269, yalnızca tanımlayıcıdan bahseden altyapı commit'leri tarafından iki kez Done olarak kapatılmıştı).
+> **Önceki — v1.271.36 — v1.271.15** — **CAR-269 kapandı: kapsam borcu ödendi**. Daha önce muaf tutulan her dosya artık gerçekten eşikmanın üzerinde ölçülüyor — jd-parse %78,77→%98,62 dallar, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → %100 — ve muafiyet listesi ürün kaynağı içermiyor (+39 test; ölü savunma dallarında üç `node:coverage ignore` işareti). Sürünün kurtarma yolu artık işi Done olarak adlandırmadan önce bir PR-squash işareti istiyor (CAR-269, yalnızca tanımlayıcıdan bahseden altyapı commit'leri tarafından iki kez Done olarak kapatılmıştı).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -692,10 +692,11 @@ edebilmesidir.
 
 | Dosya | Ne olduğu | Ne zaman okunur |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Alan sözlüğü: her kavram için kabul edilmiş tek bir ad, reddedilen varyantlar *kullanma* olarak işaretlenmiş. | **Önce bu.** Bu deponun gerçekten bedelini ödediği karışıklıkları çözer — `source` ile `adapter` (123'e karşı 118, ve ikisinin de neden doğru olduğu), `mirror` ile `relay`, `telegram` ile `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Alan sözlüğü: her kavram için kabul edilmiş tek bir ad, *kullanılmayacak* şekilde işaretlenmiş eş anlamlılar, kısa bir tanım ve her terimi tanımlayan dosya. | **Önce bu.** Bu deponun gerçekten bedelini ödediği karışıklıkları çözer — `source` ile `adapter` (ve iki sayımın da neden doğru olduğu), `mirror` ile `relay`, `telegram` ile `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | İki kaydın (`source` ile `adapter`) kanonik metni, sayımlarıyla — ve `docs/DOMAIN.md` sözlüğündeki bazı satırların arkasındaki notlar. | Bir sayım ya da bir terimin arkasındaki gerekçe şüpheli olduğunda. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Çalışma durumu: ne tamamlandı, sıradaki adım, bilinen sorunlar ve **terk edilmiş yaklaşımlar**. | Her oturumun başında. Git neyin değiştiğini gösterir; bu dosya işin nerede durduğunu ve daha önce nelerin denenip reddedildiğini söyler. |
 | **[`docs/adr/`](docs/adr/)** | Numaralandırılmış karar kayıtları — bağlam, karar, sonuçlar ve bizi yeniden gözden geçirmeye ne iter. | Bir kaydın kapsadığı herhangi bir şeyi değiştirmeden önce. Karar veren kayıttır, mevcut sürüm değil. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Yukarıdaki üç dosyaya işaret eden tek ekranlık bir dizin. | Otomatik olarak, ajan tarafından. Bilinçli biçimde bir bilgi tabanı *değildir* — uzun olanı göz gezdirilir ve sonra göz ardı edilir. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Yukarıdaki dört dosyaya işaret eden tek ekranlık bir dizin. | Otomatik olarak, ajan tarafından. Bilinçli biçimde bir bilgi tabanı *değildir* — uzun olanı göz gezdirilir ve sonra göz ardı edilir. |
 | **[`evals/workflow/`](evals/workflow/)** | Ürünün değil, *hattın (pipeline)* davranışını kontrol eden değerlendiricilerle sabit bir görev kümesi. | Bir skill'i, bir prompt'u ya da bir aracı değiştirmeden önce ve sonra. |
 | **[`.claude/skills/`](.claude/skills/)** | Paketlenmiş iş akışları. `parent-sync`, tam bir eşdeğerlik sürümünü dokuz kapılı aşamada çalıştırır. | Bir sürümü doğaçlama yapmak yerine. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Çalıştırılabilir korkuluklar — sert biçimde başarısız olan belirlenimci bir taban, artı asla engellemeyen tavsiye niteliğinde bir YZ katmanı. | Kendi kendine çalışır. |
@@ -724,9 +725,9 @@ kontrol asla yeşil görünmemelidir.
 
 Bayat bir sözlük, hiç sözlük olmamasından daha kötüdür, bu yüzden bunları yazma işi sürümün
 kendisinin bir parçasıdır — `parent-sync` Aşama 0 bunları yükler ve Aşama 8 öğrenilenleri
-yeniden bunlara yönlendirir. Kavramı tanıtan commit'in aynısında `CONTEXT.md`'ye bir terim
-ekleyin; bir seçim altı ay içinde keyfi görünecekse bir ADR açın; reddedilen bir yaklaşımı
-reddedildiği anda `PROGRESS.md`'ye kaydedin.
+yeniden bunlara yönlendirir. Kavramı tanıtan commit'in aynısında `docs/DOMAIN.md` dosyasına
+bir terim ekleyin; bir seçim altı ay içinde keyfi görünecekse bir ADR açın; reddedilen bir
+yaklaşımı reddedildiği anda `PROGRESS.md`'ye kaydedin.
 
 Kitaptaki hangi kalıpların burada gerçekten uygulandığı — ve hangilerinin uygulanmadığı —
 [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices) wiki

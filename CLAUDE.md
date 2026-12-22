@@ -6,7 +6,7 @@ they are relevant.
 
 | Read this | When |
 |---|---|
-| [CONTEXT.md](CONTEXT.md) | **first** — domain dictionary. One accepted name per concept. Settles `source` vs `adapter` (129 vs 124), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| [docs/DOMAIN.md](docs/DOMAIN.md) | **first** — the vocabulary: one accepted name per concept, the synonyms to avoid, the file that defines each term. The two registries — `source` vs `adapter`, their counts — and the notes behind some terms stay canonical in [CONTEXT.md](CONTEXT.md). |
 | [PROGRESS.md](PROGRESS.md) | at session start — current state, next step, known issues, and **abandoned approaches** you should not retry. |
 | [docs/adr/](docs/adr/) | before changing anything the records cover — why a choice was made, and what would make us revisit it. |
 | [docs/sdd/CONVENTIONS.md](docs/sdd/CONVENTIONS.md) | while writing code — module system, routes, sanitizers, i18n, testing. |

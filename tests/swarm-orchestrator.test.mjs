@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, prodProbeOrigin, pingProbe, pingVerdict, loggableVersion, fromAlphabet, awaitProdSettled, qaSettleRace, qaRunIdCommand, remoteQa, qaEvidenceLines } from '../scripts/swarm/orchestrator.mjs';
@@ -371,7 +371,13 @@ test('orchestrator source: the release manager rotates the READMEs into the rele
 // error and exits non-zero), the `|| true` swallowed that, and the bucket read right
 // after saw a queued job — "Unit + integration (node 18) pending" — and failed the gate.
 // The PR was green all along; the train stood still until the morning. The gate now
-// POLLS the authoritative buckets until they settle. ──
+// POLLS the authoritative buckets until they settle.
+// LOCAL-GATE (owner decision 2026-12-11): with SWARM_CI_GATE=off the gate is `npm run
+// test:e2e:browser` instead of the poll — and the swarm driver exports `off` into the very
+// environment this suite runs in (2026-12-12: five of these tests went red in the driver's
+// gate, each after launching the browser regression in the poll's place). The branch is the
+// test's choice: runGate takes the variable out of the child's environment unless a test
+// sets it, and `npm` is a stub — a unit run never launches the browser regression. ──
 const GH_STUB = `#!/bin/bash
 # scripted gh. \`pr view\` answers the number of registered checks (3, or 0 when the
 # script's first line is NOVIEW). Every \`pr checks --json bucket --jq …\` call takes the
@@ -384,18 +390,28 @@ line=$(head -n 1 "$GH_STUB_SCRIPT"); tail -n +2 "$GH_STUB_SCRIPT" > "$GH_STUB_SC
 [ "$line" != "ERROR" ] || { echo "HTTP 502: bad gateway" >&2; exit 1; }
 printf '%s\\t%s\\n' "\${line%% *}" "\${line##* }"
 `;
-function runGate(script, opts = {}) {
+// scripted npm: prints its arguments, exits with NPM_STUB_EXIT (0 when unset).
+const NPM_STUB = `#!/bin/bash
+echo "NPM_STUB $*"
+exit "\${NPM_STUB_EXIT:-0}"
+`;
+function runGate(script, opts = {}, env = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'pr-gate-'));
   mkdirSync(join(dir, 'bin'));
   writeFileSync(join(dir, 'bin', 'gh'), GH_STUB, { mode: 0o755 });
+  writeFileSync(join(dir, 'bin', 'npm'), NPM_STUB, { mode: 0o755 });
   writeFileSync(join(dir, 'script'), script.map((l) => `${l}\n`).join(''));
+  const base = { ...process.env };
+  delete base.SWARM_CI_GATE;
+  const calls = join(dir, 'calls');
   const r = spawnSync('bash', ['-c', prGateCommand('654', { sleepSec: 0, pollSec: 0, ...opts })], {
     encoding: 'utf8',
-    env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, GH_STUB_SCRIPT: join(dir, 'script'), GH_STUB_CALLS: join(dir, 'calls') },
+    env: { ...base, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, GH_STUB_SCRIPT: join(dir, 'script'), GH_STUB_CALLS: calls, ...env },
   });
   const out = `${r.stdout}${r.stderr}`;
+  const ghCalls = existsSync(calls) ? readFileSync(calls, 'utf8') : '';
   rmSync(dir, { recursive: true, force: true });
-  return { code: r.status, out };
+  return { code: r.status, out, ghCalls };
 }
 
 test('prGateCommand: polls the buckets until they settle — pending then pass is a pass', () => {
@@ -432,6 +448,17 @@ test('prGateCommand: a PR that never registers checks fails the gate', () => {
   const r = runGate(['NOVIEW'], { attempts: 2 });
   assert.equal(r.code, 1);
   assert.match(r.out, /no checks were registered/);
+});
+
+// The gate's other branch, chosen by this test — never by the environment the suite runs in.
+test('prGateCommand: with SWARM_CI_GATE=off the browser regression is the gate — its exit code is the verdict and no check is polled', () => {
+  const green = runGate([], {}, { SWARM_CI_GATE: 'off' });
+  assert.equal(green.code, 0, green.out);
+  assert.match(green.out, /LOCAL-GATE: Actions are billing-locked/);
+  assert.match(green.out, /NPM_STUB run test:e2e:browser/);
+  assert.equal(green.ghCalls, '', 'the Actions checks are not read at all');
+  const red = runGate([], {}, { SWARM_CI_GATE: 'off', NPM_STUB_EXIT: '1' });
+  assert.equal(red.code, 1, red.out);
 });
 
 test('prGateCommand: `gh pr checks --watch` is not what the verdict rests on', () => {

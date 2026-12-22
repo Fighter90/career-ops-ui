@@ -17,9 +17,9 @@ _非公式 UI — career-ops / santifer とは提携しておらず、承認も�
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 最新リリース — v1.271.36 — v1.271.16** — **6エージェントのスウェームが送信したparent-syncウェーブ**: 新しいスキャンソース**rexx-systems**（rexxのCNAMEによる雇主ブランドホスト上のキャリアサイト — 明示的な`provider: rexx`ピン、レジストリ**141 = 136 EN + 5 RU · 136アダプター**）；**Leverの給与**は`salaryRange`からAshbyベースで年換算して読み込み（時給 ×2080、週給 ×52、月給 ×12）；**workable**と**bamboohr**の求人はATSネイティブのlistingIdentityを持つ（ショートコード/テナント + id、opaque-idルール、URL重複排除へのフォールバック）；**avature**は`javascript:`/`data:`/`mailto:`リンクを除外し、リンクがすべて除外されたページでウォークを終えなくなりました；**gupy**はプレースホルダーロゴと`confidencia`テナントサブドメインによって機密キャリアページも除外します。テスト 9058。
+> **🆕 最新リリース — v1.271.37 — v1.271.16** — **6エージェントのスウェームが送信したparent-syncウェーブ**: 新しいスキャンソース**rexx-systems**（rexxのCNAMEによる雇主ブランドホスト上のキャリアサイト — 明示的な`provider: rexx`ピン、レジストリ**141 = 136 EN + 5 RU · 136アダプター**）；**Leverの給与**は`salaryRange`からAshbyベースで年換算して読み込み（時給 ×2080、週給 ×52、月給 ×12）；**workable**と**bamboohr**の求人はATSネイティブのlistingIdentityを持つ（ショートコード/テナント + id、opaque-idルール、URL重複排除へのフォールバック）；**avature**は`javascript:`/`data:`/`mailto:`リンクを除外し、リンクがすべて除外されたページでウォークを終えなくなりました；**gupy**はプレースホルダーロゴと`confidencia`テナントサブドメインによって機密キャリアページも除外します。テスト 9058。
 >
-> **前バージョン — v1.271.35 — v1.271.15** — **CAR-269クローズ: カバレッジの負債を完済**。以前除外されていた各ファイルは実際にしきい値を上回りました — jd-parse 78.77→98.62 %ブランチ、talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — そして除外リストにはプロダクトソースが含まれていません（+39テスト；死んだ防御ブランチへの3つの`node:coverage ignore`マーカー）。スウェームのサルベージパスは、作業をDoneと呼ぶ前にPRスクワッシュマーカーを要求するようになりました（CAR-269は識別子に言及しただけのインフラコミットによって2回Doneと誤ってクローズされました）。
+> **前バージョン — v1.271.36 — v1.271.15** — **CAR-269クローズ: カバレッジの負債を完済**。以前除外されていた各ファイルは実際にしきい値を上回りました — jd-parse 78.77→98.62 %ブランチ、talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — そして除外リストにはプロダクトソースが含まれていません（+39テスト；死んだ防御ブランチへの3つの`node:coverage ignore`マーカー）。スウェームのサルベージパスは、作業をDoneと呼ぶ前にPRスクワッシュマーカーを要求するようになりました（CAR-269は識別子に言及しただけのインフラコミットによって2回Doneと誤ってクローズされました）。
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -660,10 +660,11 @@ UI は **18 言語** を提供します — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru
 
 | ファイル | 何か | いつ読むか |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | ドメイン辞書:概念ごとに採用された名称一つと、*使用しない*と明記された却下済みの表記ゆれ。 | **最初に。** このリポジトリが実際に代償を払っている混乱を解消します——`source` と `adapter`(123 対 118、そしてなぜ両方とも正しいのか)、`mirror` と `relay`、`telegram` と `telegram-channel`。 |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | ドメイン辞書:概念ごとに採用された名称一つ、*避ける*と明記された類義語、短い定義と各用語を定義するファイル。 | **最初に。** このリポジトリが実際に代償を払っている混乱を解消します——`source` と `adapter`(そしてなぜ両方の集計値とも正しいのか)、`mirror` と `relay`、`telegram` と `telegram-channel`。 |
+| **[`CONTEXT.md`](CONTEXT.md)** | 二つのレジストリの標準テキスト——`source` と `adapter`、その集計値——と、`docs/DOMAIN.md` の辞書の一部の行の背後にある説明。 | 集計値が疑わしいとき、あるいは用語の背後にある理由を確かめたいとき。 |
 | **[`PROGRESS.md`](PROGRESS.md)** | 作業状態:何が完了しているか、次の一手、既知の課題、そして**放棄したアプローチ**。 | どのセッションを始めるときも。Git は何が変わったかを示しますが、これは作業がどこまで進み、何がすでに試されて却下されたかを語ります。 |
 | **[`docs/adr/`](docs/adr/)** | 番号付きの意思決定記録——背景、決定、帰結、そして何が再検討のきっかけになるか。 | ある記録が扱う対象を変更する前に。決めるのは記録であって、現行リリースではありません。 |
-| **[`CLAUDE.md`](CLAUDE.md)** | 上記三つを指し示す、一画面に収まる索引。 | 自動的に、エージェントによって。あえて知識ベースには*しない*——長くなると流し読みされ、やがて無視されるからです。 |
+| **[`CLAUDE.md`](CLAUDE.md)** | 上記四つを指し示す、一画面に収まる索引。 | 自動的に、エージェントによって。あえて知識ベースには*しない*——長くなると流し読みされ、やがて無視されるからです。 |
 | **[`evals/workflow/`](evals/workflow/)** | 製品ではなく*パイプライン*の振る舞いを検証するグレーダーを備えた、固定のタスク集合。 | スキル、プロンプト、ツールを変更する前後に。 |
 | **[`.claude/skills/`](.claude/skills/)** | パッケージ化されたワークフロー。`parent-sync` はゲートで区切られた 9 つのフェーズでパリティリリース全体を実行します。 | リリースをその場しのぎで済ませる代わりに。 |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | 実行可能なガードレール——容赦なく失敗する決定論的な最低ラインに、決してブロックしない助言的な AI レイヤーを重ねたもの。 | 自動的に実行されます。 |
@@ -685,7 +686,7 @@ node evals/workflow/run.mjs --task qa-prompt-mandatory
 
 ### 正しさを保ち続ける
 
-古びた辞書は無いよりも悪いものです。だからこそ、これらを書く作業自体がリリースの一部です——`parent-sync` のフェーズ 0 がそれらを読み込み、フェーズ 8 が学んだことをそこへ書き戻します。概念を導入するのと同じコミットで `CONTEXT.md` に用語を追加してください。6 か月後に恣意的に見えそうな選択があれば ADR を起こしてください。却下したアプローチは、却下したその瞬間に `PROGRESS.md` に記録してください。
+古びた辞書は無いよりも悪いものです。だからこそ、これらを書く作業自体がリリースの一部です——`parent-sync` のフェーズ 0 がそれらを読み込み、フェーズ 8 が学んだことをそこへ書き戻します。概念を導入するのと同じコミットで `docs/DOMAIN.md` に用語を追加してください。6 か月後に恣意的に見えそうな選択があれば ADR を起こしてください。却下したアプローチは、却下したその瞬間に `PROGRESS.md` に記録してください。
 
 この本のパターンのうち実際にここで実装されているもの——そしてされていないもの——は、[Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices) の Wiki ページで監査されています。
 
