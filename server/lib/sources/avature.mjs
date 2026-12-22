@@ -49,6 +49,7 @@
 import { fetchTextWithRetry, spentRequestTimeout, REDIRECT_REFUSAL_CAUSE_MESSAGE } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
 import { markTruncated } from '../board-truncation.mjs';
+import { replaceScriptStyleBlocks, stripHtmlComments } from '../html-to-text.mjs';
 
 // Avature hosts: the shared `*.avature.net` cluster (per-tenant subdomain) and
 // the bare apex. Branded custom domains are supported only when the entry pins
@@ -87,88 +88,17 @@ export function assertAvatureUrl(url) {
 const LISTING_PAGE_RE = /\sclass\s*=\s*(?:"[^"]*?|'[^']*?)(?<![\w-])list-controls(?![\w-])/i;
 
 /**
- * Every `</kind\s*>` (a closing tag may carry whitespace before its `>`) in
- * document order, as start/end offsets. Matched on the text itself, not on a
- * lower-cased copy: lower-casing can change the length, and every offset after
- * it would then point one character too far.
- * @param {string} text @param {string} kind
- * @returns {Array<{start: number, end: number}>}
- */
-function closerSpans(text, kind) {
-  const spans = [];
-  for (const m of text.matchAll(new RegExp(`</${kind}\\s*>`, 'gi'))) {
-    const start = /** @type {number} */ (m.index);
-    spans.push({ start, end: start + m[0].length });
-  }
-  return spans;
-}
-
-/** The first span starting at or after `pos`, by binary search. */
-function firstAtOrAfter(spans, pos) {
-  let lo = 0;
-  let hi = spans.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (spans[mid].start < pos) lo = mid + 1;
-    else hi = mid;
-  }
-  return spans[lo];
-}
-
-/**
- * Drop HTML comments and complete <script>/<style> blocks in linear time, so a
- * `list-controls` class NAMED in code or a comment never reads as the toolbar.
- * Stands in for the parent's `stripHtmlComments` + `replaceScriptStyleBlocks`
- * (neither is exported by web-ui's html-to-text.mjs) and gives their result: a
- * block runs from a `<script`/`<style` prefix to the first closer of its kind,
- * whitespace allowed before the closer's `>`.
- * indexOf and pre-collected closer spans rather than a lazy regex: every
- * unmatched opener of a `…[\s\S]*?…` form rescans the rest of the page.
- * @param {string} text
- * @returns {string}
- */
-function stripCodeAndComments(text) {
-  let uncommented = '';
-  let from = 0;
-  for (;;) {
-    const start = text.indexOf('<!--', from);
-    if (start < 0) break;
-    const end = text.indexOf('-->', start + 4);
-    if (end < 0) break; // unterminated: left in place, as the parent's stripHtmlComments leaves it (still scanned below)
-    uncommented += `${text.slice(from, start)} `;
-    from = end + 3;
-  }
-  const markup = from === 0 ? text : uncommented + text.slice(from);
-
-  const closers = { script: closerSpans(markup, 'script'), style: closerSpans(markup, 'style') };
-  // No word boundary after the name, as in the parent: a tag whose name merely
-  // starts with "script" / "style" opens a block too, up to the next closer.
-  const opener = /<(script|style)/gi;
-  let out = '';
-  let pos = 0;
-  let gt = -2; // -2 = not scanned yet, -1 = no `>` left in the text
-  for (let m = opener.exec(markup); m; m = opener.exec(markup)) {
-    const afterName = m.index + m[0].length;
-    if (gt === -2 || (gt !== -1 && gt < afterName)) gt = markup.indexOf('>', afterName);
-    if (gt === -1) break;
-    const close = firstAtOrAfter(closers[m[1].toLowerCase()], gt + 1);
-    if (!close) {
-      opener.lastIndex = m.index + 1; // no block opens here, as the regex would
-      continue;
-    }
-    out += `${markup.slice(pos, m.index)} `;
-    pos = close.end;
-    opener.lastIndex = close.end;
-  }
-  return pos === 0 ? markup : out + markup.slice(pos);
-}
-
-/**
  * Whether a fetched page is an Avature listing page (see the file header).
+ * Drops HTML comments and complete <script>/<style> blocks (linear helpers)
+ * before the class-token test, so a `list-controls` class NAMED in code or a
+ * comment never reads as the toolbar.
  * @param {unknown} html
  */
 function isListingPage(html) {
-  return LISTING_PAGE_RE.test(stripCodeAndComments(String(html ?? '')));
+  // replaceScriptStyleBlocks knows only the bare `</script>` closer, and HTML
+  // also allows whitespace before the `>`, so such closers are written bare first.
+  const markup = stripHtmlComments(String(html ?? '')).replace(/<\/(script|style)\s+>/gi, '</$1>');
+  return LISTING_PAGE_RE.test(replaceScriptStyleBlocks(markup, ' '));
 }
 
 /** Strip tags + collapse whitespace, decoded afterwards (linear tag matcher). @param {string} s */
