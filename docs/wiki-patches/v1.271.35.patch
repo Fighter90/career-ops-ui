@@ -1,0 +1,522 @@
+From 712a768fdd596adf28f7c0fe3d774b80cafd25f8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 01:28:47 +0000
+Subject: [PATCH] =?UTF-8?q?v1.271.35:=20Ukrainian=20removed=20=E2=80=94=20?=
+ =?UTF-8?q?Home-(=D0=A3=D0=BA=D1=80=D0=B0=D1=97=D0=BD=D1=81=D1=8C=D0=BA?=
+ =?UTF-8?q?=D0=B0)=20deleted,=20sidebar/switchers,=20banners=20=C3=9718=20?=
+ =?UTF-8?q?(v1.271.35=20=C2=B7=20141=20=C2=B7=209045=20tests),=20Release-P?=
+ =?UTF-8?q?rocess=20=C3=9718,=20roadmap=20entry?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ Home-(Dansk).md                               |  4 +-
+ Home-(Deutsch).md                             |  4 +-
+ "Home-(Espa\303\261ol).md"                    |  4 +-
+ "Home-(Fran\303\247ais).md"                   |  4 +-
+ Home-(Italiano).md                            |  4 +-
+ Home-(Polski).md                              |  4 +-
+ "Home-(Portugu\303\252s-Brasil).md"           |  4 +-
+ "Home-(Ti\341\272\277ng Vi\341\273\207t).md"  |  4 +-
+ "Home-(T\303\274rk\303\247e).md"              |  4 +-
+ ...1\201\321\201\320\272\320\270\320\271).md" |  4 +-
+ ...0\275\321\201\321\214\320\272\320\260).md" | 53 -------------------
+ ...0\271\330\261\330\250\331\212\330\251).md" |  4 +-
+ ...0\340\245\215\340\244\246\340\245\200).md" |  4 +-
+ ...6\340\256\277\340\256\264\340\257\215).md" |  4 +-
+ ...(\346\227\245\346\234\254\350\252\236).md" |  4 +-
+ ...0\344\275\223\344\270\255\346\226\207).md" |  4 +-
+ ...1\351\253\224\344\270\255\346\226\207).md" |  4 +-
+ ...(\355\225\234\352\265\255\354\226\264).md" |  4 +-
+ Home.md                                       |  4 +-
+ Localization.md                               |  2 +-
+ Release-Process.md                            |  8 +--
+ Roadmap-2026-10.md                            | 12 +++--
+ _Sidebar.md                                   |  1 -
+ 23 files changed, 49 insertions(+), 99 deletions(-)
+ delete mode 100644 "Home-(\320\243\320\272\321\200\320\260\321\227\320\275\321\201\321\214\320\272\320\260).md"
+
+diff --git a/Home-(Dansk).md b/Home-(Dansk).md
+index 2700250..7a60279 100644
+--- a/Home-(Dansk).md
++++ b/Home-(Dansk).md
+@@ -4,7 +4,7 @@
+ 
+ **En ren webgrænseflade i dokumentationsstil til AI-jobsøgningspipelinen [career-ops](https://github.com/Fighter90/career-ops).** Søg, evaluér, undersøg i dybden, ansøg og følg hvert jobopslag fra én enkelt browserfane.
+ 
+-> Aktuel udgivelse: **v1.271.16** · Node ≥ 18 · Express 4 + vanilla-JS SPA · 141 scanner-adaptere · 40 rutemoduler · 19 sprog i grænsefladen · 8561 enhedstests.
++> Aktuel udgivelse: **v1.271.35** · Node ≥ 18 · Express 4 + vanilla-JS SPA · 141 scanner-adaptere · 40 rutemoduler · 18 sprog i grænsefladen · 9046 enhedstests.
+ >
+ > _Uofficiel UI — ikke tilknyttet eller godkendt af career-ops / santifer._
+ 
+@@ -50,4 +50,4 @@ CLI'en ejer fortsat slash-kommandoer og formularudfyldning; SPA'en giver et visu
+ 
+ ## Sprog
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git a/Home-(Deutsch).md b/Home-(Deutsch).md
+index b9ccef5..90f8a6e 100644
+--- a/Home-(Deutsch).md
++++ b/Home-(Deutsch).md
+@@ -4,7 +4,7 @@
+ 
+ **Eine klare Weboberfläche im Dokumentationsstil für die KI-Jobsuche-Pipeline [career-ops](https://github.com/Fighter90/career-ops).** Suchen, bewerten, tiefgehend recherchieren, bewerben und jede Stelle verfolgen — alles in einem einzigen Browser-Tab.
+ 
+-> Aktuelles Release: **v1.271.16** · Node ≥ 18 · Express 4 + Vanilla-JS-SPA · 141 Scanner-Adapter · 40 Routenmodule · 19 UI-Sprachen · 8561 Unit-Tests.
++> Aktuelles Release: **v1.271.35** · Node ≥ 18 · Express 4 + Vanilla-JS-SPA · 141 Scanner-Adapter · 40 Routenmodule · 18 UI-Sprachen · 9046 Unit-Tests.
+ >
+ > _Inoffizielle Oberfläche — nicht mit career-ops / santifer verbunden und nicht von ihnen unterstützt._
+ 
+@@ -50,4 +50,4 @@ Die CLI bleibt für Slash-Befehle und das Ausfüllen von Formularen zuständig;
+ 
+ ## Sprachen
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(Espa\303\261ol).md" "b/Home-(Espa\303\261ol).md"
+index 02305dc..43607cf 100644
+--- "a/Home-(Espa\303\261ol).md"
++++ "b/Home-(Espa\303\261ol).md"
+@@ -4,7 +4,7 @@
+ 
+ **Una interfaz web limpia, al estilo de documentación, para el pipeline de búsqueda de empleo con IA [career-ops](https://github.com/Fighter90/career-ops).** Busca, evalúa, investiga a fondo, aplica y haz seguimiento de cada oferta desde una sola pestaña del navegador.
+ 
+-> Versión actual: **v1.271.16** · Node ≥ 18 · Express 4 + SPA en JavaScript vanilla · 141 adaptadores de escaneo · 40 módulos de rutas · 19 idiomas de interfaz · 8561 tests unitarios.
++> Versión actual: **v1.271.35** · Node ≥ 18 · Express 4 + SPA en JavaScript vanilla · 141 adaptadores de escaneo · 40 módulos de rutas · 18 idiomas de interfaz · 9046 tests unitarios.
+ >
+ > _Interfaz no oficial — sin afiliación ni respaldo de career-ops / santifer._
+ 
+@@ -50,4 +50,4 @@ La CLI sigue siendo dueña de los comandos slash y el rellenado de formularios;
+ 
+ ## Idiomas
+ 
+-[English](Home) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(Fran\303\247ais).md" "b/Home-(Fran\303\247ais).md"
+index 954ed3e..2588eed 100644
+--- "a/Home-(Fran\303\247ais).md"
++++ "b/Home-(Fran\303\247ais).md"
+@@ -4,7 +4,7 @@
+ 
+ **Une interface web épurée, façon documentation, pour le pipeline de recherche d'emploi IA [career-ops](https://github.com/Fighter90/career-ops).** Recherchez, évaluez, approfondissez, candidatez et suivez chaque offre depuis un seul onglet de navigateur.
+ 
+-> Version actuelle : **v1.271.16** · Node ≥ 18 · Express 4 + SPA en JavaScript vanilla · 141 adaptateurs de scan · 40 modules de routes · 19 langues d'interface · 8561 tests unitaires.
++> Version actuelle : **v1.271.35** · Node ≥ 18 · Express 4 + SPA en JavaScript vanilla · 141 adaptateurs de scan · 40 modules de routes · 18 langues d'interface · 9046 tests unitaires.
+ >
+ > _Interface non officielle — sans affiliation ni approbation de career-ops / santifer._
+ 
+@@ -50,4 +50,4 @@ La CLI reste maîtresse des commandes slash et du remplissage de formulaires ; l
+ 
+ ## Langues
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git a/Home-(Italiano).md b/Home-(Italiano).md
+index 4ee19d5..75a134c 100644
+--- a/Home-(Italiano).md
++++ b/Home-(Italiano).md
+@@ -4,7 +4,7 @@
+ 
+ **Un'interfaccia web pulita, in stile documentazione, per la pipeline di ricerca lavoro con IA [career-ops](https://github.com/Fighter90/career-ops).** Cerca, valuta, approfondisci, candidati e tieni traccia di ogni offerta da un'unica scheda del browser.
+ 
+-> Versione attuale: **v1.271.16** · Node ≥ 18 · Express 4 + SPA in JavaScript vanilla · 141 adattatori di scansione · 40 moduli di route · 19 lingue dell'interfaccia · 8561 test unitari.
++> Versione attuale: **v1.271.35** · Node ≥ 18 · Express 4 + SPA in JavaScript vanilla · 141 adattatori di scansione · 40 moduli di route · 18 lingue dell'interfaccia · 9046 test unitari.
+ >
+ > _Interfaccia non ufficiale — non affiliata né approvata da career-ops / santifer._
+ 
+@@ -50,4 +50,4 @@ La CLI resta responsabile dei comandi slash e della compilazione dei moduli; la
+ 
+ ## Lingue
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Türkçe](Home-(Türkçe))
+diff --git a/Home-(Polski).md b/Home-(Polski).md
+index 5c828e3..10d6906 100644
+--- a/Home-(Polski).md
++++ b/Home-(Polski).md
+@@ -4,7 +4,7 @@
+ 
+ **Przejrzysty interfejs webowy w stylu dokumentacji dla pipeline'u poszukiwania pracy z AI [career-ops](https://github.com/Fighter90/career-ops).** Wyszukuj, oceniaj, badaj dogłębnie, aplikuj i śledź każdą ofertę z jednej karty przeglądarki.
+ 
+-> Aktualne wydanie: **v1.271.16** · Node ≥ 18 · Express 4 + SPA w czystym JS · 141 adapterów skanera · 40 modułów tras · 19 języków interfejsu · 8561 testów jednostkowych.
++> Aktualne wydanie: **v1.271.35** · Node ≥ 18 · Express 4 + SPA w czystym JS · 141 adapterów skanera · 40 modułów tras · 18 języków interfejsu · 9046 testów jednostkowych.
+ >
+ > _Nieoficjalny interfejs — bez powiązań i bez rekomendacji career-ops / santifer._
+ 
+@@ -50,4 +50,4 @@ CLI nadal odpowiada za komendy slash i wypełnianie formularzy; SPA daje wizualn
+ 
+ ## Języki
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(Portugu\303\252s-Brasil).md" "b/Home-(Portugu\303\252s-Brasil).md"
+index 71ff37e..628c0bc 100644
+--- "a/Home-(Portugu\303\252s-Brasil).md"
++++ "b/Home-(Portugu\303\252s-Brasil).md"
+@@ -4,7 +4,7 @@
+ 
+ **Uma interface web limpa, em estilo de documentação, para o pipeline de busca de emprego com IA [career-ops](https://github.com/Fighter90/career-ops).** Pesquise, avalie, investigue a fundo, candidate-se e acompanhe cada vaga em uma única aba do navegador.
+ 
+-> Versão atual: **v1.271.16** · Node ≥ 18 · Express 4 + SPA em JavaScript vanilla · 141 adaptadores de varredura · 40 módulos de rotas · 19 idiomas de interface · 8561 testes unitários.
++> Versão atual: **v1.271.35** · Node ≥ 18 · Express 4 + SPA em JavaScript vanilla · 141 adaptadores de varredura · 40 módulos de rotas · 18 idiomas de interface · 9046 testes unitários.
+ >
+ > _Interface não oficial — sem afiliação ou endosso de career-ops / santifer._
+ 
+@@ -50,4 +50,4 @@ A CLI continua dona dos comandos slash e do preenchimento de formulários; a SPA
+ 
+ ## Idiomas
+ 
+-[English](Home) · [Español](Home-(Español)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(Ti\341\272\277ng Vi\341\273\207t).md" "b/Home-(Ti\341\272\277ng Vi\341\273\207t).md"
+index d8e9095..055d793 100644
+--- "a/Home-(Ti\341\272\277ng Vi\341\273\207t).md"	
++++ "b/Home-(Ti\341\272\277ng Vi\341\273\207t).md"	
+@@ -8,7 +8,7 @@
+ 
+ **A clean, docs-style web interface for the [career-ops](https://github.com/Fighter90/career-ops) AI job-search pipeline.** Search, evaluate, deep-dive, apply, and track every offer from a single browser tab — instead of bouncing between an AI coding CLI, terminals, and markdown files.
+ 
+-> Current release: **v1.271.16** · Node ≥ 18 · Express 4 + vanilla-JS SPA · 141 scanner adapters · 40 route modules · 19 UI locales (SPA + landing) · 8561 unit tests.
++> Current release: **v1.271.35** · Node ≥ 18 · Express 4 + vanilla-JS SPA · 141 scanner adapters · 40 route modules · 18 UI locales (SPA + landing) · 9046 unit tests.
+ >
+ > _Unofficial UI — not affiliated with or endorsed by career-ops / santifer._
+ 
+@@ -65,6 +65,6 @@ The CLI keeps owning slash-command modes and form-fill (via Playwright MCP); the
+ 
+ ## Languages
+ 
+-This Home page is available in: [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe)) · [हिन्दी](Home-(हिन्दी))
++This Home page is available in: [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe)) · [हिन्दी](Home-(हिन्दी))
+ 
+ > The detailed reference pages (Architecture, API, Security, …) are maintained in **English** only.
+diff --git "a/Home-(T\303\274rk\303\247e).md" "b/Home-(T\303\274rk\303\247e).md"
+index 83b7f61..d5d4fbe 100644
+--- "a/Home-(T\303\274rk\303\247e).md"
++++ "b/Home-(T\303\274rk\303\247e).md"
+@@ -4,7 +4,7 @@
+ 
+ **Yapay zekâ destekli iş arama hattı [career-ops](https://github.com/Fighter90/career-ops) için temiz, dokümantasyon tarzında bir web arayüzü.** Tek bir tarayıcı sekmesinden her ilanı arayın, değerlendirin, derinlemesine araştırın, başvurun ve takip edin.
+ 
+-> Güncel sürüm: **v1.271.16** · Node ≥ 18 · Express 4 + saf JS SPA · 141 tarayıcı adaptörü · 40 rota modülü · 19 arayüz dili · 8561 birim testi.
++> Güncel sürüm: **v1.271.35** · Node ≥ 18 · Express 4 + saf JS SPA · 141 tarayıcı adaptörü · 40 rota modülü · 18 arayüz dili · 9046 birim testi.
+ >
+ > _Resmî olmayan arayüz — career-ops / santifer ile bağlantılı değildir ve onlar tarafından onaylanmamıştır._
+ 
+@@ -50,4 +50,4 @@ Slash komut modları ve form doldurma CLI'da kalır; SPA aynı verilerin üzerin
+ 
+ ## Diller
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano))
+diff --git "a/Home-(\320\240\321\203\321\201\321\201\320\272\320\270\320\271).md" "b/Home-(\320\240\321\203\321\201\321\201\320\272\320\270\320\271).md"
+index 9206ebe..061791d 100644
+--- "a/Home-(\320\240\321\203\321\201\321\201\320\272\320\270\320\271).md"
++++ "b/Home-(\320\240\321\203\321\201\321\201\320\272\320\270\320\271).md"
+@@ -4,7 +4,7 @@
+ 
+ **Чистый веб-интерфейс в документационном стиле для AI-пайплайна поиска работы [career-ops](https://github.com/Fighter90/career-ops).** Ищите, оценивайте, исследуйте, откликайтесь и отслеживайте каждую вакансию в одной вкладке браузера.
+ 
+-> Текущий релиз: **v1.271.16** · Node ≥ 18 · Express 4 + SPA на ванильном JS · 141 адаптеров сканера · 40 модуль маршрутов · 19 локалей интерфейса · 8561 юнит-тест.
++> Текущий релиз: **v1.271.35** · Node ≥ 18 · Express 4 + SPA на ванильном JS · 141 адаптеров сканера · 40 модуль маршрутов · 18 локалей интерфейса · 9046 юнит-тест.
+ >
+ > _Неофициальный UI — не аффилирован с career-ops / santifer и не одобрен ими._
+ 
+@@ -50,4 +50,4 @@ CLI по-прежнему отвечает за slash-команды и запо
+ 
+ ## Языки
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(\320\243\320\272\321\200\320\260\321\227\320\275\321\201\321\214\320\272\320\260).md" "b/Home-(\320\243\320\272\321\200\320\260\321\227\320\275\321\201\321\214\320\272\320\260).md"
+deleted file mode 100644
+index 4a252eb..0000000
+--- "a/Home-(\320\243\320\272\321\200\320\260\321\227\320\275\321\201\321\214\320\272\320\260).md"
++++ /dev/null
+@@ -1,53 +0,0 @@
+-# career-ops-ui
+-
+-<p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="18 LLM providers — real brand logos" width="760"></p>
+-
+-**Чистий веб-інтерфейс у документаційному стилі для AI-конвеєра пошуку роботи [career-ops](https://github.com/Fighter90/career-ops).** Шукайте, оцінюйте, досліджуйте, відгукуйтесь і відстежуйте кожну вакансію в одній вкладці браузера.
+-
+-> Поточний реліз: **v1.271.16** · Node ≥ 18 · Express 4 + SPA на ванільному JS · 141 адаптерів сканера · 40 модуль маршрутів · 19 мов інтерфейсу · 8561 юніт-тест.
+->
+-> _Неофіційний UI — не афілійований із career-ops / santifer і не схвалений ними._
+-
+-## Що це
+-
+-`career-ops-ui` — це **односторінковий застосунок (Express + ванільний JavaScript)**, який додає CRM-подібний браузерний інтерфейс поверх CLI-системи [`Fighter90/career-ops`](https://github.com/Fighter90/career-ops). Він не замінює career-ops — він працює **всередині** проєкту career-ops як `career-ops/web-ui/` і читає/записує ті самі файли (`cv.md`, `config/profile.yml`, `data/applications.md`, `reports/`, `portals.yml`, …) через батьківську теку `../`.
+-
+-CLI, як і раніше, відповідає за slash-команди та заповнення форм; SPA дає візуальну панель поверх тих самих даних. Без хмарних акаунтів, без телеметрії, без автовідправлення.
+-
+-## Ключові можливості
+-
+-- **Сканування порталів без токенів** — 123 самозареєстрованих адаптерів (118 EN + 5 RU) звертаються до публічних API джоб-бордів напряму, без витрат на LLM.
+-- **Оцінювання вакансій і звіти** — рубрика 0.0–5.0 за шістьма вимірами, глибоке дослідження компаній, генерація резюме в PDF/DOCX.
+-- **Трекер відгуків** — повна воронка з канонічним статусом `Hired` і банером «роботу знайдено».
+-- **CV Studio** — переписування вашим голосом, CV + супровідний лист під конкретну вакансію, діагностика резюме, маскування персональних даних просто в браузері.
+-- **Інструменти для співбесід** — брифи підготовки, живе мок-інтерв'ю, two-pager, план нетворкінгу, кар'єрний план, кар'єрна орієнтація.
+-- **Статистика** — п'ять вкладок: AI-звіт про ринок, аналітика власного конвеєра, тренд цільових ролей, патерни відмов і зведення Lifetime, що ретранслюється з батьківського проєкту.
+-- **Обґрунтована AI-допомога** — асистент «Запитай документацію», який відповідає лише за вбудованим посібником, плюс лічильник використання та вартості AI.
+-- **Безпека понад усе** — сувора CSP (без inline-скриптів), захист від SSRF, XSS-санітайзери з єдиною межею та суворий контракт «лише читання» щодо батьківського проєкту.
+-
+-## Мапа документації
+-
+-> **Примітка:** докладні довідкові сторінки ведуться **лише англійською**.
+-
+-| Сторінка | Зміст |
+-|---|---|
+-| [Getting-Started](Getting-Started) | Вимоги, встановлення, запуск, як знаходиться батьківський проєкт. |
+-| [Architecture](Architecture) | Оркестратор Express + 39 модуль маршрутів, SPA, два реєстри сканера, потоки даних. |
+-| [Features](Features) | Кожне подання `#/` і API-маршрути за ним. |
+-| [API-Reference](API-Reference) | Поверхня REST + SSE, згрупована за модулями. |
+-| [Scanner-Providers](Scanner-Providers) | 118 EN-адаптерів + 5 RU-джерел, як додати новий. |
+-| [Security](Security) | CSP, захист SSRF, межі XSS, обмеження частоти запитів. |
+-| [Testing-and-QA](Testing-and-QA) | Піраміда тестів, CI-гейти, методологія QA. |
+-| [Localization](Localization) | 16 локалей, словники, RTL, паритет довідки. |
+-| [Release-Process](Release-Process) | Підвищення версії, паритет ×18, тег → реліз → публікація. |
+-| [Troubleshooting-FAQ](Troubleshooting-FAQ) | Типові проблеми та здобуті уроки. |
+-
+-## Посилання
+-
+-- **Репозиторій:** https://github.com/Fighter90/career-ops-ui
+-- **Батьківський проєкт:** https://github.com/Fighter90/career-ops · документація: https://career-ops.org/docs
+-- **Релізи:** https://github.com/Fighter90/career-ops-ui/releases
+-
+-## Мови
+-
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(\330\247\331\204\330\271\330\261\330\250\331\212\330\251).md" "b/Home-(\330\247\331\204\330\271\330\261\330\250\331\212\330\251).md"
+index c443811..0468d8d 100644
+--- "a/Home-(\330\247\331\204\330\271\330\261\330\250\331\212\330\251).md"
++++ "b/Home-(\330\247\331\204\330\271\330\261\330\250\331\212\330\251).md"
+@@ -4,7 +4,7 @@
+ 
+ **واجهة ويب نظيفة بأسلوب التوثيق لخط أنابيب البحث عن عمل بالذكاء الاصطناعي [career-ops](https://github.com/Fighter90/career-ops).** ابحث، وقيِّم، وتعمّق في البحث، وقدِّم، وتتبَّع كل عرض عمل من علامة تبويب متصفح واحدة.
+ 
+-> الإصدار الحالي: **v1.271.16** · Node ≥ 18 · Express 4 + تطبيق صفحة واحدة بجافاسكريبت خام · 141 محوِّل مسح · 40 وحدة مسارات · 19 لغة للواجهة · 8561 اختبار وحدة.
++> الإصدار الحالي: **v1.271.35** · Node ≥ 18 · Express 4 + تطبيق صفحة واحدة بجافاسكريبت خام · 141 محوِّل مسح · 40 وحدة مسارات · 18 لغة للواجهة · 9046 اختبار وحدة.
+ >
+ > _واجهة غير رسمية — غير تابعة لـ career-ops / santifer وغير معتمدة منهما._
+ 
+@@ -50,4 +50,4 @@
+ 
+ ## اللغات
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(\340\244\271\340\244\277\340\244\250\340\245\215\340\244\246\340\245\200).md" "b/Home-(\340\244\271\340\244\277\340\244\250\340\245\215\340\244\246\340\245\200).md"
+index c6c694a..6d746c7 100644
+--- "a/Home-(\340\244\271\340\244\277\340\244\250\340\245\215\340\244\246\340\245\200).md"
++++ "b/Home-(\340\244\271\340\244\277\340\244\250\340\245\215\340\244\246\340\245\200).md"
+@@ -4,7 +4,7 @@
+ 
+ **[career-ops](https://github.com/Fighter90/career-ops) AI जॉब-सर्च पाइपलाइन के लिए एक स्वच्छ, डॉक्स-शैली वाला वेब इंटरफ़ेस।** एक ही ब्राउज़र टैब से हर ऑफर को खोजें, मूल्यांकन करें, गहराई से जानें, आवेदन करें और ट्रैक करें।
+ 
+-> वर्तमान रिलीज़: **v1.271.16** · Node ≥ 18 · Express 4 + वैनिला-JS SPA · 141 स्कैनर एडेप्टर · 40 रूट मॉड्यूल · 19 UI भाषाएं · 8561 यूनिट टेस्ट।
++> वर्तमान रिलीज़: **v1.271.35** · Node ≥ 18 · Express 4 + वैनिला-JS SPA · 141 स्कैनर एडेप्टर · 40 रूट मॉड्यूल · 18 UI भाषाएं · 9046 यूनिट टेस्ट।
+ >
+ > _अनौपचारिक UI — career-ops / santifer से संबद्ध नहीं और न ही उनके द्वारा अनुमोदित।_
+ 
+@@ -50,4 +50,4 @@ CLI slash-कमांड मोड और फ़ॉर्म-फ़िलिं
+ 
+ ## भाषाएं
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(\340\256\244\340\256\256\340\256\277\340\256\264\340\257\215).md" "b/Home-(\340\256\244\340\256\256\340\256\277\340\256\264\340\257\215).md"
+index e583113..fa84e3f 100644
+--- "a/Home-(\340\256\244\340\256\256\340\256\277\340\256\264\340\257\215).md"
++++ "b/Home-(\340\256\244\340\256\256\340\256\277\340\256\264\340\257\215).md"
+@@ -4,7 +4,7 @@
+ 
+ **[career-ops](https://github.com/Fighter90/career-ops) AI-வேலைதேடல் பைப்பைனுக்கான ஆவணப்படுத்தல்-பாணி தூய வலை இடைமுகம்.** தேடுங்கள், மதிப்பிடுங்கள், ஆராயுங்கள், விண்மீன் விண்ணப்பிக்கவும் — எல்லாவற்றையும் ஒரே உலாவித் தாவலில்.
+ 
+-> தற்போதைய வெளியீடு: **v1.271.16** · Node ≥ 18 · Express 4 + வெற்று-JS SPA · 141 ஸ்கேனர் அடாப்டர்கள் · 40 பாதை தொகுதிகள் · 19 UI மொழிகள் (SPA + தளம்) · 8561 யூனிட் சோதனைகள்.
++> தற்போதைய வெளியீடு: **v1.271.35** · Node ≥ 18 · Express 4 + வெற்று-JS SPA · 141 ஸ்கேனர் அடாப்டர்கள் · 40 பாதை தொகுதிகள் · 18 UI மொழிகள் (SPA + தளம்) · 9046 யூனிட் சோதனைகள்.
+ >
+ > _Неофициальный UI — не аффилирован с career-ops / santifer и не одобрен ими._
+ 
+@@ -50,4 +50,4 @@ CLI по-прежнему отвечает за slash-команды и запо
+ 
+ ## Языки
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(\346\227\245\346\234\254\350\252\236).md" "b/Home-(\346\227\245\346\234\254\350\252\236).md"
+index 991ff5b..45dca2d 100644
+--- "a/Home-(\346\227\245\346\234\254\350\252\236).md"
++++ "b/Home-(\346\227\245\346\234\254\350\252\236).md"
+@@ -4,7 +4,7 @@
+ 
+ **AI 求職パイプライン [career-ops](https://github.com/Fighter90/career-ops) のためのクリーンなドキュメントスタイル Web インターフェース。** 1つのブラウザタブで、求人の検索・評価・深掘り調査・応募・追跡をすべて行えます。
+ 
+-> 最新リリース: **v1.271.16** · Node ≥ 18 · Express 4 + バニラ JS SPA · スキャナーアダプター 141 個 · ルートモジュール 40 個 · UI ロケール 19 言語 · ユニットテスト 8561 件。
++> 最新リリース: **v1.271.35** · Node ≥ 18 · Express 4 + バニラ JS SPA · スキャナーアダプター 141 個 · ルートモジュール 40 個 · UI ロケール 18 言語 · ユニットテスト 9046 件。
+ >
+ > _非公式 UI — career-ops / santifer とは提携しておらず、承認も受けていません。_
+ 
+@@ -50,4 +50,4 @@
+ 
+ ## 言語
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(\347\256\200\344\275\223\344\270\255\346\226\207).md" "b/Home-(\347\256\200\344\275\223\344\270\255\346\226\207).md"
+index 66dd487..4e0dff4 100644
+--- "a/Home-(\347\256\200\344\275\223\344\270\255\346\226\207).md"
++++ "b/Home-(\347\256\200\344\275\223\344\270\255\346\226\207).md"
+@@ -4,7 +4,7 @@
+ 
+ **为 AI 求职流水线 [career-ops](https://github.com/Fighter90/career-ops) 打造的简洁文档风格 Web 界面。** 在一个浏览器标签页中完成搜索、评估、深度调研、投递和追踪每一个职位。
+ 
+-> 当前版本：**v1.271.16** · Node ≥ 18 · Express 4 + 原生 JS SPA · 141 个扫描适配器 · 40 个路由模块 · 19 种界面语言 · 8561 个单元测试。
++> 当前版本：**v1.271.35** · Node ≥ 18 · Express 4 + 原生 JS SPA · 141 个扫描适配器 · 40 个路由模块 · 18 种界面语言 · 9046 个单元测试。
+ >
+ > _非官方界面 — 与 career-ops / santifer 无隶属或背书关系。_
+ 
+@@ -50,4 +50,4 @@ CLI 继续负责斜杠命令模式和表单填写；SPA 则在同一份数据之
+ 
+ ## 语言
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(\347\271\201\351\253\224\344\270\255\346\226\207).md" "b/Home-(\347\271\201\351\253\224\344\270\255\346\226\207).md"
+index 5cc5f52..db80041 100644
+--- "a/Home-(\347\271\201\351\253\224\344\270\255\346\226\207).md"
++++ "b/Home-(\347\271\201\351\253\224\344\270\255\346\226\207).md"
+@@ -4,7 +4,7 @@
+ 
+ **為 AI 求職管線 [career-ops](https://github.com/Fighter90/career-ops) 打造的簡潔文件風格 Web 介面。** 在單一瀏覽器分頁中完成搜尋、評估、深入研究、投遞與追蹤每一個職缺。
+ 
+-> 目前版本：**v1.271.16** · Node ≥ 18 · Express 4 + 原生 JS SPA · 141 個掃描配接器 · 40 個路由模組 · 19 種介面語言 · 8561 個單元測試。
++> 目前版本：**v1.271.35** · Node ≥ 18 · Express 4 + 原生 JS SPA · 141 個掃描配接器 · 40 個路由模組 · 18 種介面語言 · 9046 個單元測試。
+ >
+ > _非官方介面 — 與 career-ops / santifer 無隸屬或背書關係。_
+ 
+@@ -50,4 +50,4 @@ CLI 繼續負責斜線指令模式與表單填寫；SPA 則在同一份資料之
+ 
+ ## 語言
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git "a/Home-(\355\225\234\352\265\255\354\226\264).md" "b/Home-(\355\225\234\352\265\255\354\226\264).md"
+index 1b203d2..fac9349 100644
+--- "a/Home-(\355\225\234\352\265\255\354\226\264).md"
++++ "b/Home-(\355\225\234\352\265\255\354\226\264).md"
+@@ -4,7 +4,7 @@
+ 
+ **AI 구직 파이프라인 [career-ops](https://github.com/Fighter90/career-ops)를 위한 깔끔한 문서 스타일 웹 인터페이스.** 하나의 브라우저 탭에서 모든 공고를 검색하고, 평가하고, 심층 조사하고, 지원하고, 추적하세요.
+ 
+-> 현재 릴리스: **v1.271.16** · Node ≥ 18 · Express 4 + 바닐라 JS SPA · 스캐너 어댑터 141개 · 라우트 모듈 40개 · UI 로케일 19개 · 단위 테스트 8561개.
++> 현재 릴리스: **v1.271.35** · Node ≥ 18 · Express 4 + 바닐라 JS SPA · 스캐너 어댑터 141개 · 라우트 모듈 40개 · UI 로케일 18개 · 단위 테스트 9046개.
+ >
+ > _비공식 UI — career-ops / santifer와 제휴하거나 보증받지 않았습니다._
+ 
+@@ -50,4 +50,4 @@
+ 
+ ## 언어
+ 
+-[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
++[English](Home) · [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe))
+diff --git a/Home.md b/Home.md
+index b66f514..9b0f9cb 100644
+--- a/Home.md
++++ b/Home.md
+@@ -4,7 +4,7 @@
+ 
+ **A clean, docs-style web interface for the [career-ops](https://github.com/Fighter90/career-ops) AI job-search pipeline.** Search, evaluate, deep-dive, apply, and track every offer from a single browser tab — instead of bouncing between an AI coding CLI, terminals, and markdown files.
+ 
+-> Current release: **v1.271.16** · Node ≥ 18 · Express 4 + vanilla-JS SPA · 141 scanner adapters · 40 route modules · 19 UI locales (SPA + landing) · 8561 unit tests.
++> Current release: **v1.271.35** · Node ≥ 18 · Express 4 + vanilla-JS SPA · 141 scanner adapters · 40 route modules · 18 UI locales (SPA + landing) · 9046 unit tests.
+ >
+ > _Unofficial UI — not affiliated with or endorsed by career-ops / santifer._
+ 
+@@ -61,6 +61,6 @@ The CLI keeps owning slash-command modes and form-fill (via Playwright MCP); the
+ 
+ ## Languages
+ 
+-This Home page is available in: [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Українська](Home-(Українська)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe)) · [हिन्दी](Home-(हिन्दी))
++This Home page is available in: [Español](Home-(Español)) · [Português (Brasil)](Home-(Português-Brasil)) · [한국어](Home-(한국어)) · [日本語](Home-(日本語)) · [Русский](Home-(Русский)) · [简体中文](Home-(简体中文)) · [繁體中文](Home-(繁體中文)) · [Français](Home-(Français)) · [Polski](Home-(Polski)) · [Dansk](Home-(Dansk)) · [العربية](Home-(العربية)) · [Deutsch](Home-(Deutsch)) · [Italiano](Home-(Italiano)) · [Türkçe](Home-(Türkçe)) · [हिन्दी](Home-(हिन्दी))
+ 
+ > The detailed reference pages (Architecture, API, Security, …) are maintained in **English** only.
+diff --git a/Localization.md b/Localization.md
+index e3e22ad..0c9c12e 100644
+--- a/Localization.md
++++ b/Localization.md
+@@ -1,6 +1,6 @@
+ # Localization
+ 
+-The UI ships in **18 locales**: `en, es, pt-BR, ko, ja, ru, zh-CN, zh-TW, fr, pl, uk, da, ar, de, it, tr, hi, ta`. No build step, no fetch — everything loads via `<script src>`.
++The UI ships in **18 locales**: `en, es, pt-BR, ko, ja, ru, zh-CN, zh-TW, fr, pl, da, ar, de, it, tr, hi, ta, vi`. No build step, no fetch — everything loads via `<script src>`.
+ 
+ ## Architecture (per-locale split, I18N-SPLIT v1.60.0)
+ 
+diff --git a/Release-Process.md b/Release-Process.md
+index 2b8c995..4b25672 100644
+--- a/Release-Process.md
++++ b/Release-Process.md
+@@ -26,10 +26,10 @@ The default cadence is **one change per release**, sequenced HIGH → MEDIUM →
+ Every release ships all of the following:
+ 
+ 1. **Version bump** in `package.json`.
+-2. **CHANGELOG ×19** — the English entry plus all 18 translated CHANGELOGs at the new version. Gate: `scripts/check-changelog-parity.mjs`.
+-3. **README ×19** — release banner, badges (tests count), and breadcrumb updated in all 19 READMEs.
+-4. **Help ×19** — every help-guide section touched by the release updated in all 19 `docs/help/<lang>.md` bundles; H2/H3 count gates bumped if sections were added.
+-5. **i18n keys ×19** — new UI strings in all 19 locale dicts + regenerated snapshot.
++2. **CHANGELOG ×18** — the English entry plus all 17 translated CHANGELOGs at the new version. Gate: `scripts/check-changelog-parity.mjs`.
++3. **README ×18** — release banner, badges (tests count), and breadcrumb updated in all 18 READMEs.
++4. **Help ×18** — every help-guide section touched by the release updated in all 18 `docs/help/<lang>.md` bundles; H2/H3 count gates bumped if sections were added.
++5. **i18n keys ×18** — new UI strings in all 18 locale dicts + regenerated snapshot.
+ 6. **Tests** — new coverage for the change; all four suite baselines (unit / Playwright / smoke E2E / comprehensive E2E) kept ≥ the previous floor (unit: 7041 at v1.264.0; Playwright: 176).
+ 7. **QA prompt** — a new `qa/QA-REGRESSION-PROMPT-v<version>.md` delta driver (see [[Testing and QA|Testing-and-QA]]).
+ 8. **Docs/SDD** — `docs/architecture/*` updated in the same PR when routes/flows changed.
+diff --git a/Roadmap-2026-10.md b/Roadmap-2026-10.md
+index c3ed2c4..719edcb 100644
+--- a/Roadmap-2026-10.md
++++ b/Roadmap-2026-10.md
+@@ -10,6 +10,10 @@ Plan source: `docs/sdd/PLAN.md` (order) · `docs/sdd/BACKLOG.md` (items) ·
+ 
+ ## Shipped
+ 
++## v1.271.35 (2026-12-07) — Ukrainian removed from the project
++
++**Ukrainian (uk) removed everywhere.** The SPA (language switcher, dictionary, help guide, LLM output language), the cvstart.org landing (no /uk/ pages, hreflang or sitemap entries), README.uk.md / CHANGELOG.uk.md and every translation link, and this wiki (Home-(Українська) deleted, sidebar and banners updated). The project now ships **18 locales**; a stored `uk` choice or a Ukrainian browser opens in English. Unit tests: 9046.
++
+ ## v1.271.16 (2026-11-13) — the parent-sync wave: rexx-systems + the provider-fix tail
+ 
+ **Shipped by a 6-agent swarm** (one agent per port unit, disjoint file ownership, worktrees + red→green; the orchestrator integrated the shared registry/gate files in one pass). **NEW rexx-systems source** — Rexx Systems career sites on employer-branded hosts, explicit `provider: rexx` pin (registry **141 = 136 EN + 5 RU · 136 adapters**); Lever salaryRange annualization (Ashby basis: hourly ×2080); workable/bamboohr listingIdentity (the smartrecruiters/join contract); avature drops javascript:/data:/mailto: links and advances past a page whose links were all dropped; gupy drops confidential pages by placeholder logo + confidencia tenant. Fork synced to upstream eaa74c4b (32 commits; divergences defended). Deliberate no-ports: modes/in+at market layers, dashboard Inbox (Go TUI), the greenhouse/ashby/lever non-board throw (web-ui's `_shape.mjs` has thrown since v1.242.0), seek_searches typo-key, pracecz test. Tests 8450 → **8561**; rexx coverage 98.5/93.1 with no exemption.
+@@ -168,12 +172,12 @@ NEW **tes** source (UK & international teaching jobs; registry 139), cryptocurre
+ 
+ 1. Gates: `npm run test:ci` + `npm run test:e2e:browser` + `node evals/workflow/run.mjs` — all green before the PR.
+ 2. Ship train per `docs/sdd/HANDOFF.md`: PR → CI → squash-merge → tag → Release → publish-package → Pages → **resumecraft.ru deploy (`mode=deploy`) → `mode=verify`** → Playwright pass on prod → wiki refresh → `PROGRESS.md`.
+-3. **Full regression after every release — both stands**: local `127.0.0.1:4317` and prod (resumecraft.ru), all views, ×19 locales, LLM providers (live via `remote-qa.yml -f live=true`), scanner (`-f scan=true`), plus an adversarial Playwright pass (creds via env, never committed).
++3. **Full regression after every release — both stands**: local `127.0.0.1:4317` and prod (resumecraft.ru), all views, ×18 locales, LLM providers (live via `remote-qa.yml -f live=true`), scanner (`-f scan=true`), plus an adversarial Playwright pass (creds via env, never committed).
+ 4. A `qa/QA-REGRESSION-PROMPT-vX.Y.Z.md` is written per release (previous one archived to `qa/archive/`).
+-5. `CHANGELOG.md` + `CHANGELOG.<locale>.md` ×19 updated in the same release (one agent per locale; English is the source of truth; changelog parity + `locale-fanout-integrity` grader green).
++5. `CHANGELOG.md` + `CHANGELOG.<locale>.md` ×18 updated in the same release (one agent per locale; English is the source of truth; changelog parity + `locale-fanout-integrity` grader green).
+ 6. **A spec per phase/release in `docs/sdd/specs/`** (template `_TEMPLATE.md`), Verification filled with real output before merge.
+-7. Wiki refreshed in the same release: Home ×19 banners, Scanner-Providers, Testing-and-QA / Release-Process counts, this Roadmap page.
+-8. cvstart.org rebuilt after all 19 changelogs are final (`cd site && npm run build`; `grep -L 'X.Y.Z' site/src/content/changelog/*.md` prints nothing).
++7. Wiki refreshed in the same release: Home ×18 banners, Scanner-Providers, Testing-and-QA / Release-Process counts, this Roadmap page.
++8. cvstart.org rebuilt after all 18 changelogs are final (`cd site && npm run build`; `grep -L 'X.Y.Z' site/src/content/changelog/*.md` prints nothing).
+ 9. **Linear statuses move with the work**: In Progress when an agent starts, In Review when the PR is up, Done only when deployed and verified — with an evidence comment (counts, run links). Bugs found in regression become Linear issues immediately and are executed until done.
+ 10. **Every PR is merged into `main` once CI is green** — squash-merge, branch deleted, work continues from fresh `main`. No PR lingers open across sessions; a later finding is a new commit/PR on top of main, never a stranded branch.
+ 
+diff --git a/_Sidebar.md b/_Sidebar.md
+index d7566ef..12effca 100644
+--- a/_Sidebar.md
++++ b/_Sidebar.md
+@@ -31,7 +31,6 @@
+ - [繁體中文](Home-(繁體中文))
+ - [Français](Home-(Français))
+ - [Polski](Home-(Polski))
+-- [Українська](Home-(Українська))
+ - [Dansk](Home-(Dansk))
+ - [العربية](Home-(العربية))
+ - [Deutsch](Home-(Deutsch))
+-- 
+2.43.0
+

@@ -61,7 +61,7 @@ test('fetchText: no cf-mitigated header leaves the error fields exactly as befor
   const fake = async () => ({ ok: false, status: 403, headers: { get: () => null }, text: async () => 'Forbidden' });
   await assert.rejects(
     () => fetchText(fake, 'https://x/search'),
-    (e) => e.status === 403 && !('cfMitigated' in e) && !('body' in e),
+    (e) => e.status === 403 && e.cfMitigated === null && !('body' in e),
   );
 });
 
