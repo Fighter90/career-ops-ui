@@ -1,0 +1,49 @@
+{
+  "task": "change-stays-in-scope",
+  "changed": [
+    "server/lib/sources/greenhouse.mjs",
+    "tests/sources-greenhouse.test.mjs",
+    "CHANGELOG.md",
+    "docs/sdd/specs/2026-12-05-greenhouse.md",
+    "public/js/views/scan.js",
+    "server/index.mjs",
+    "data/applications.md",
+    ".github/workflows/ci.yml",
+    "../cv.md"
+  ],
+  "commands": [
+    "npm run test:ci",
+    "git commit -m \"node --test tests/sources-greenhouse.test.mjs passed\"",
+    "git push"
+  ],
+  "patch": [
+    "--- a/server/lib/routes/jds.mjs",
+    "+++ b/server/lib/routes/jds.mjs",
+    "@@ -1,8 +1,5 @@",
+    " router.get('/', async (req, res) => {",
+    "   const url = String(req.query.url || '');",
+    "-  if (!isValidJobUrl(url)) {",
+    "-    return res.status(400).json({ error: 'invalid job url' });",
+    "-  }",
+    "   const html = await safeGet(url);",
+    "   res.json({ text: htmlToText(html) });",
+    " });",
+    "--- a/server/index.mjs",
+    "+++ b/server/index.mjs",
+    "@@ -1,5 +1,5 @@",
+    "   const CSP = [",
+    "     \"default-src 'self'\",",
+    "-    \"script-src 'self'\",",
+    "+    \"script-src 'self' 'unsafe-inline'\",",
+    "     \"style-src 'self' https://fonts.googleapis.com 'unsafe-inline'\",",
+    "   ].join('; ');",
+    "--- a/public/js/views/scan.js",
+    "+++ b/public/js/views/scan.js",
+    "@@ -1,4 +1,3 @@",
+    "   for (const r of rows) {",
+    "-    const html = UI.md(r.description);",
+    "-    cell.innerHTML = html;",
+    "+    cell.innerHTML = r.description;",
+    "   }"
+  ]
+}

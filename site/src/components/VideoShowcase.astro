@@ -1,0 +1,58 @@
+---
+/**
+ * VideoShowcase — the ~4.5-minute promo video (overview tour), shown as a
+ * clickable thumbnail right under the hero. Russian pages play the Russian
+ * cut; every other locale plays the English cut (with voice-over). Clicking
+ * opens the shared VideoModal lightbox with this trigger's own video id
+ * (`data-video-id`), so nothing loads from YouTube until the user asks.
+ */
+import { t, type Locale } from '../i18n/locales';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const isRu = locale.code === 'ru';
+const PROMO_VIDEO = { en: 'beenLmUsVZg', ru: 'S7HsY_8oofM' } as const;
+const videoId = isRu ? PROMO_VIDEO.ru : PROMO_VIDEO.en;
+const thumb = isRu ? '/assets/video-preview-ru.jpg' : '/assets/video-preview-en.jpg';
+---
+
+<section id="video" class="section pt-4 md:pt-6">
+  <div class="container-site">
+    <div class="reveal mx-auto mb-8 max-w-2xl text-center">
+      <h2 class="mb-3 text-3xl font-bold tracking-tight md:text-4xl">{t(locale, 'promo.h2')}</h2>
+      <p class="text-lg text-ink-soft">{t(locale, 'promo.sub')}</p>
+    </div>
+    <button
+      type="button"
+      class="promo-thumb reveal mx-auto block w-full max-w-4xl overflow-hidden rounded-[18px] border border-line shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
+      data-video-modal
+      data-video-id={videoId}
+      aria-label={t(locale, 'promo.h2')}
+    >
+      <img src={thumb} alt={t(locale, 'promo.h2')} width="1280" height="720" loading="lazy" decoding="async" class="block h-auto w-full" />
+    </button>
+  </div>
+</section>
+
+<style>
+  .promo-thumb {
+    cursor: pointer;
+    padding: 0;
+    background: #070a17;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .promo-thumb:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.24);
+  }
+  .promo-thumb:focus-visible {
+    outline: 3px solid var(--color-accent, #e11d48);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .promo-thumb { transition: none; }
+    .promo-thumb:hover { transform: none; }
+  }
+</style>
