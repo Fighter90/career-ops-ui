@@ -251,6 +251,9 @@ import { careerpuckAdapter } from './adapters/careerpuck.mjs';
 // CAR-314 (parent #7335) — Viterbit career sites on the employer's own domain
 // (explicit `provider: viterbit` + careers_url only; one server-rendered home page).
 import { viterbitAdapter } from './adapters/viterbit.mjs';
+// CAR-315 (parent #7768) — Jobindex (Denmark) board-wide RSS twin of a
+// Jobindex search (explicit `provider: jobindex` or a www.jobindex.dk URL).
+import { jobindexAdapter } from './adapters/jobindex.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -529,6 +532,9 @@ export const ALL_ADAPTERS = [
   // CAR-314 (parent #7335) — Viterbit careers sites (explicit `provider:
   // viterbit` + careers_url; one server-rendered home page, own domain only).
   viterbitAdapter,
+  // CAR-315 (parent #7768) — Jobindex (Denmark) board-wide RSS twin of a
+  // Jobindex search (explicit `provider: jobindex` or a www.jobindex.dk URL).
+  jobindexAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
