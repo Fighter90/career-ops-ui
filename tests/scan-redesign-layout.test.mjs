@@ -124,6 +124,11 @@ after(async () => {
  */
 async function openScan({ lang = 'en', theme = 'light', width = 1440, height = 900 } = {}) {
   const context = await browser.newContext({ viewport: { width, height } });
+  // Strictly offline: the Google Fonts stylesheet is render-blocking, and a
+  // stalled fetch past page.goto's load timeout flaked this suite under the
+  // parallel npm test run (as map-cluster-visual already aborts it). Geometry
+  // is measured with the system fallback font, deterministic but not Inter.
+  await context.route(/^https:\/\/fonts\.(?:googleapis|gstatic)\.com\//, (route) => route.abort());
   await context.addInitScript(([storageLang, storageTheme]) => {
     try { localStorage.setItem('career-ops-ui:lang', storageLang); } catch {}
     try { localStorage.setItem('theme', storageTheme); } catch {}
@@ -131,9 +136,11 @@ async function openScan({ lang = 'en', theme = 'light', width = 1440, height = 9
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' && !BENIGN_CONSOLE.test(m.text())) errors.push(m.text()); });
-  await page.goto(baseUrl + '/#/scan');
-  await page.waitForSelector('#scan-results table tbody tr', { timeout: 15000 });
-  await page.waitForTimeout(250); // let fonts/paint settle before any geometry read
+  // Generous navigation wait: under a loaded host the shell's ~130 individual
+  // script requests can push the load event past Playwright's 30 s default.
+  await page.goto(baseUrl + '/#/scan', { timeout: 120000 });
+  await page.waitForSelector('#scan-results table tbody tr', { timeout: 30000 });
+  await page.waitForTimeout(250); // let paint settle before any geometry read
   return { context, page, errors };
 }
 
