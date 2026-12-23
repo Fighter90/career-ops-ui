@@ -4,6 +4,15 @@
 > **ملاحظة بشأن الترجمة (v1.70.0)** — أُضيفت العربية كإحدى ثلاث لغات واجهة جديدة. يترجم هذا الملف أحدث الإدخالات؛ السجل الكامل في [🇬🇧 CHANGELOG الإنجليزي](CHANGELOG.md) وهو المرجع المعتمد.
 > ⏳ **ملاحظة تغطية** — يتضمن هذا الملف الآن السجل الكامل؛ الإدخالات السابقة لإضافة العربية تظهر أدناه بالإنجليزية الأصلية بانتظار الترجمة.
 
+## [1.271.62] — 2026-12-23
+
+### أُصلح
+- **Fix**: salary-text parser now splits glued dollar prefixes and maps NT$ to TWD, matching parent #8313 so scanned salaries parse and convert consistently.
+
+### ملاحظات
+- Deliberately NOT changed: scanner transports, adapters, and registry counts — the salary-text helper is the only surface touched.
+
+
 ## [1.271.61] — 2026-12-23
 
 ### أُصلح

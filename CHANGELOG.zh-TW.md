@@ -3,6 +3,15 @@
 > **i18n 註記** — 本檔案已完整翻譯為繁體中文(臺灣慣用語)。規範英文正文仍以 [🇬🇧 CHANGELOG.md](CHANGELOG.md) 為準。
 > _自 [1.271.3] 起的條目待翻譯——英文原文見下方。_
 
+## [1.271.62] — 2026-12-23
+
+### 修復
+- **Fix**: salary-text parser now splits glued dollar prefixes and maps NT$ to TWD, matching parent #8313 so scanned salaries parse and convert consistently.
+
+### 備註
+- Deliberately NOT changed: scanner transports, adapters, and registry counts — the salary-text helper is the only surface touched.
+
+
 ## [1.271.61] — 2026-12-23
 
 ### 修復
