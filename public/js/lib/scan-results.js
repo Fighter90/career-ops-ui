@@ -85,6 +85,7 @@ window.ScanResults = (function () {
     { value: 'jibeapply', label: 'JibeApply (iCIMS)' },
     { value: 'jobbankca', label: 'Job Bank (Canada)' },
     { value: 'jobicy', label: 'Jobicy' },
+    { value: 'jobindex', label: 'Jobindex' },
     { value: 'jobspresso', label: 'Jobspresso' },
     { value: 'jobstreet', label: 'Jobstreet / SEEK' },
     { value: 'jobvite', label: 'Jobvite' },
