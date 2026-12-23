@@ -41,8 +41,8 @@ count gates, and verified by the gate — the edit vouches for nothing.
 
 | Count | Value | Read from |
 |---|---|---|
-| sources | **148** — 143 EN + 5 RU | the registry web-ui boots from, `server/lib/sources/registry.mjs` |
-| adapters | **143** | the walk registry, `server/lib/portals/registry.mjs::ALL_ADAPTERS` |
+| sources | **149** — 144 EN + 5 RU | the registry web-ui boots from, `server/lib/sources/registry.mjs` |
+| adapters | **144** | the walk registry, `server/lib/portals/registry.mjs::ALL_ADAPTERS` |
 | UI locales | **18** | the dictionary files in `public/js/lib/locales/` |
 | route modules | **41** | the modules wired in `server/index.mjs`, one file each in `server/lib/routes/` |
 
