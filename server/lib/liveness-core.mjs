@@ -67,8 +67,20 @@ const HARD_EXPIRED_PATTERNS = [
   // at 08:47 p.m. (UTC) on Wednesday, Oct 14, 2026" (#6327). The "sorry"
   // keeps a sibling listing's "Job removed" badge from matching. (#6336)
   /\bsorry,? this job was removed\b/i,
+  // A closure page whose only content is the sentence itself: "You can't view
+  // this job because it's not available at this time". It sits in the hard tier
+  // because the sentence is a statement about THIS posting, like "job not found"
+  // below, and it is often the only thing a closed page renders. Spelled in the
+  // normalized alphabet like every pattern here.
+  /can't view this job because it's not available/i,
   /job (listing )?not found/i,
   /the page you are looking for doesn.t exist/i,
+  // Eightfold career sites (e.g. netapp.eightfold.ai) render a closed req as a
+  // near-empty page whose only body is "The job you are looking for may have
+  // closed." Without this it read as insufficient_content (uncertain). Anchored
+  // on the subject "the job you are looking for" plus a closed verb, so prose
+  // that merely contains the word "closed" never matches.
+  /\bthe job you(?:'re| are) (?:looking|searching) for (?:may |might |could )?(?:have |has )?closed\b/i,
   // A trailing "?" makes it a question, not a statement about this posting:
   // Phenom career sites (Truist) put "Applications closed? Don't see what you're
   // looking for?" on every search page, so the question form is boilerplate.
@@ -79,6 +91,14 @@ const HARD_EXPIRED_PATTERNS = [
   /(?<!\bbe\s)closed on \d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i,
   /(?<!\bbe\s)closed on (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2}/i,
   /diese stelle (ist )?(nicht mehr|bereits) besetzt/i,
+  // VDAB keeps a closed vacancy's page, "Solliciteer nu" button and all, under
+  // this banner.
+  /deze vacature is niet meer gepubliceerd/i,
+  // getManfred keeps a closed posting's page up without its Apply button and
+  // dates the closure above the title. Postings written in English often have
+  // an FAQ button such as "Can I apply from anywhere?", which reads as an Apply
+  // control, so this has to be a hard pattern.
+  /\boferta cerrada el \d{1,2}\/\d{1,2}\/\d{4}/i,
   // French closure banners. Spelled accent-free on purpose: normalizeForMatch
   // strips diacritics, so "expiree" here matches "expirée" on the page.
   /offre (expiree|n'est plus disponible)/i,
@@ -88,6 +108,15 @@ const HARD_EXPIRED_PATTERNS = [
   /ce poste n'est plus (disponible|a pourvoir|ouvert)/i,
   /recrutement (termine|cloture)/i,
   /candidatures (closes|cloturees)/i,
+  // Polish (pracuj.pl and boards on the same layout keep an archived offer
+  // online, "Aplikuj" button included, and say it is closed only in a banner).
+  // Spelled in the normalized alphabet: normalizeForMatch() folds ą/ń/ż but
+  // not ł, which NFD does not decompose, hence the [łl] classes.
+  /og[łl]oszenie wygas[łl]o/i,
+  /pracodawca zakonczy[łl] zbieranie zg[łl]oszen/i,
+  /oferta (jest )?nieaktualna/i,
+  /oferta archiwalna/i,
+  /kandydaci nie sa juz akceptowani/i,
   // Norwegian closure banners. arbeidsplassen.no, Jobbnorge and employer
   // career sites can keep a closed posting's "Søk her" link, so this has to be
   // a hard pattern (parent #6620). normalizeForMatch() folds å to a but not ø,
@@ -133,9 +162,9 @@ const SOFT_EXPIRED_PATTERNS = [
 // Anti-bot interstitials (Cloudflare "Just a moment...", hCaptcha walls, etc.)
 // render a tiny challenge page instead of the posting. Headless Playwright trips
 // these on portals like pracuj.pl. They must NOT be read as expired: the body is
-// short and lacks an apply control, so without this guard they fall through to
-// `insufficient_content` → expired, and scan --verify would write live jobs to
-// scan-history and permanently filter them out. Treat as uncertain instead.
+// short and lacks an apply control, so without this guard they read as a
+// nav/footer-only page. Treat as uncertain instead — and name the reason, so a
+// challenge is not mistaken for a posting that has not painted yet.
 const BOT_CHALLENGE_PATTERNS = [
   /just a moment/i,
   /performing security verification/i,
@@ -173,6 +202,9 @@ export function cloudflareInterstitial(title) {
 
 const EXPIRED_URL_PATTERNS = [
   /[?&]error=true/i,
+  // Paylocity answers a removed posting with this path instead of a 404, and
+  // the page it renders carries no closure copy of its own.
+  /recruiting\.paylocity\.com\/recruiting\/jobs\/jobnotfound(?:\/|\?|#|$)/i,
 ];
 
 const APPLY_PATTERNS = [
@@ -240,6 +272,34 @@ const APPLY_PATTERNS = [
 ];
 
 const MIN_CONTENT_CHARS = 300;
+
+// CareerViet prints the application deadline in the posting's info block as
+// "Hết hạn nộp 30/11/2026" and shows nothing else once it has passed. After
+// normalizeForMatch: "het han nop 30/11/2026". Day first, in Vietnam's calendar.
+// Only the first occurrence counts: it is the posting's own block, and a later
+// one could belong to a related-jobs card.
+const DEADLINE_PATTERN = /\bhet han nop\s+(\d{1,2})\/(\d{1,2})\/(\d{4})\b/i;
+const DEADLINE_TIME_ZONE = 'Asia/Ho_Chi_Minh';
+
+// True when the posting's stated deadline is before today. The deadline day
+// itself is still open, and an impossible date (31/02) says nothing, so it is
+// not read as a closure: a false `expired` costs the posting every later scan.
+function deadlinePassed(bodyText, now) {
+  const match = DEADLINE_PATTERN.exec(bodyText);
+  if (!match) return null;
+  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const deadline = new Date(Date.UTC(year, month - 1, day));
+  if (deadline.getUTCFullYear() !== year || deadline.getUTCMonth() !== month - 1 || deadline.getUTCDate() !== day) return null;
+  // Built from formatToParts: the field order of a formatted date is locale
+  // data, and en-CA has rendered MM/DD/YYYY on some ICU builds.
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: DEADLINE_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now);
+  const part = (type) => parts.find((p) => p.type === type).value;
+  const today = `${part('year')}-${part('month')}-${part('day')}`;
+  const isoDeadline = deadline.toISOString().slice(0, 10);
+  return isoDeadline < today ? match[0] : null;
+}
 
 // A job-detail URL almost always carries the posting's identity: a numeric req id
 // (Greenhouse, Workday pid, Microsoft) or a UUID (Lever, Ashby). If the requested
@@ -316,7 +376,7 @@ function hasApplyControl(controls = []) {
   return controls.some((control) => APPLY_PATTERNS.some((pattern) => pattern.test(control)));
 }
 
-export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '', bodyText: rawBodyText = '', applyControls: rawApplyControls = [] } = {}) {
+export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '', bodyText: rawBodyText = '', applyControls: rawApplyControls = [], now = new Date() } = {}) {
   const bodyLines = normalizeForMatch(rawBodyText, { keepLineBreaks: true });
   const bodyText = bodyLines.replace(/\n/g, ' ');
   const applyControls = (Array.isArray(rawApplyControls) ? rawApplyControls : []).map((control) => normalizeForMatch(control));
@@ -384,6 +444,14 @@ export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '',
     };
   }
 
+  // A stated deadline in the past closes the posting even though the page and
+  // its Apply button are intact (CareerViet). Read after the redirect guard: on
+  // a listing page the date belongs to some other job's card.
+  const pastDeadline = deadlinePassed(bodyText, now);
+  if (pastDeadline) {
+    return { result: 'expired', code: 'deadline_passed', reason: `application deadline passed: ${pastDeadline}` };
+  }
+
   if (hasApplyControl(applyControls)) {
     return { result: 'active', code: 'apply_control_visible', reason: 'visible apply control detected' };
   }
@@ -400,8 +468,15 @@ export function classifyLiveness({ status = 0, requestedUrl = '', finalUrl = '',
     return { result: 'expired', code: 'listing_page', reason: `pattern matched: ${listingPage.source}` };
   }
 
+  // A short page with no closure notice, no 404/410 and no apply control has
+  // not said the posting is closed: a client-rendered posting that has not
+  // painted, or a slow single-page app, reads the same way. Every closure this
+  // classifier trusts was checked above, so this is uncertain, not expired.
+  // An `expired` here was written to scan-history as skipped_expired by
+  // scan --verify, dedup-filtering a live posting out of later scans. The code
+  // stays `insufficient_content`: the JD hydration poll keys on it.
   if (bodyText.trim().length < MIN_CONTENT_CHARS) {
-    return { result: 'expired', code: 'insufficient_content', reason: 'insufficient content — likely nav/footer only' };
+    return { result: 'uncertain', code: 'insufficient_content', reason: 'insufficient content — likely nav/footer only, or not rendered yet' };
   }
 
   return { result: 'uncertain', code: 'no_apply_control', reason: 'content present but no visible apply control found' };

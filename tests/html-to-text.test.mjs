@@ -66,3 +66,13 @@ test('htmlToText: collapses whitespace + caps at DESCRIPTION_CAP', () => {
   assert.equal(htmlToText('<p>a</p>   <p>b</p>'), 'a b');
   assert.equal(htmlToText('<p>' + 'x'.repeat(5000) + '</p>').length, 4000);
 });
+
+test('htmlToText: strips a comment whose body holds an unquoted "<" (parent #7289)', () => {
+  // Without a comment pass, HTML_TAG_RE (which excludes `<` in a tag body)
+  // cannot match the comment, and its body leaks into the JD text.
+  assert.equal(
+    htmlToText('<p>Salary is 100k</p><!-- note: salary < 100000 here --><p>Apply now</p>'),
+    'Salary is 100k Apply now',
+  );
+  assert.equal(htmlToText('<!-- <b>x</b> -->Body'), 'Body');
+});

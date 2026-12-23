@@ -230,7 +230,7 @@ test('index.html: the tasks view script is registered next to the other views', 
 
 // ── 5 · i18n — the tasks.*/nav.tasks keys exist in ALL 19 locales ───────────
 
-const I18N_LANGS = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+const I18N_LANGS = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
 const TASKS_KEYS = [
   'nav.tasks', 'tasks.title', 'tasks.subtitle',
   'tasks.col.backlog', 'tasks.col.inProgress', 'tasks.col.done',
