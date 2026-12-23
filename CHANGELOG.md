@@ -1,3 +1,12 @@
+## [1.271.56] — 2026-12-23
+
+### Fixed
+- **Added** CareerPuck as a new scan source: a dedicated source module and portal adapter fetch its postings, registry gates and docs/help are updated, so scanned results now cover CareerPuck boards.
+
+### Notes
+- Deliberately NOT changed: existing scan sources and their request/parsing logic; this change only adds CareerPuck coverage plus the matching docs and count gates.
+
+
 ## [1.271.55] — 2026-12-23
 
 ### Fixed
