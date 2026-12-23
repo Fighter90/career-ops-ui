@@ -34,6 +34,7 @@ window.ScanResults = (function () {
     { value: 'bamboohr', label: 'BambooHR' },
     { value: 'beesite', label: 'beesite (GJB)' },
     { value: 'bolt', label: 'Bolt' },
+    { value: 'bizneo', label: 'Bizneo HR' },
     { value: 'breezy', label: 'Breezy HR' },
     { value: 'builtin', label: 'Built In' },
     { value: 'bulldogjob', label: 'Bulldogjob' },
