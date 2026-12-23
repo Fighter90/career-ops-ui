@@ -341,3 +341,16 @@ test('closesAtIso: a date-only rollover (a valid Date on the wrong calendar day)
   assert.equal(closesAtIso('2026-00-10'), '',
     'month 00 rolls back into December — the mismatch against the written day is refused');
 });
+
+// Parent #7941 — a CRLF scan-history file must index its close days exactly
+// like an LF one: the row terminator must never ride into the closes_at cell
+// (the LAST cell of a web-ui-format row) and break the day parse.
+test('closeDatesByUrl: CRLF rows index their close day like LF rows (#7941)', () => {
+  const text = '2026-11-09\tgh\t53\tAcme\tEngineer\thttps://jobs.example.com/crlf\t2026-08-01\r\n'
+    + '2026-11-09\tgh\t54\tGlobex\tSRE\thttps://jobs.example.com/crlf2\t2026-09-15\r\n';
+  const index = closeDatesByUrl(text);
+  assert.equal(index.get('https://jobs.example.com/crlf'), '2026-08-01',
+    'the CRLF row terminator never breaks the close-day parse');
+  assert.equal(index.get('https://jobs.example.com/crlf2'), '2026-09-15');
+  assert.equal(closeDateForUrl(index, 'https://jobs.example.com/crlf'), '2026-08-01');
+});

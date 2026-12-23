@@ -58,7 +58,7 @@ test('a stale version, count or shape is reported per file — in any language',
 
 test('the localized stale count (5176) is caught, not just the EN one (5245)', () => {
   const problems = checkWikiBanners(
-    [{ file: 'Home-(Українська).md', text: GOOD_RU('1.253.0', 120, 39, 18, 5176).replace('юнит-тест', 'юніт-тестів') }],
+    [{ file: 'Home-(Русский).md', text: GOOD_RU('1.253.0', 120, 39, 18, 5176) }],
     EXPECTED,
   );
   assert.equal(problems.length, 1);
@@ -83,7 +83,7 @@ const GOOD_JA = (v, a, r, l, t) =>
 test('registryCounters reads live repo counters (routes dir + CHANGELOG locales)', () => {
   const { routes, locales } = registryCounters();
   assert.ok(routes >= 39, `route modules counted from server/lib/routes: ${routes}`);
-  assert.equal(locales, 19, '19 UI locales = 18 CHANGELOG.{loc}.md + EN');
+  assert.equal(locales, 18, '18 UI locales = 17 CHANGELOG.{loc}.md + EN');
 });
 
 // --- FULL-R3: the clone-prep half must never delete an existing directory ---
