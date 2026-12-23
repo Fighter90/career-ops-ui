@@ -3,6 +3,15 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.44] — 2026-12-23
+
+### Behoben
+- **Added** page-cap labeling, `workplace_type`, annual salary ranges, opt-in filters, and details handling to the a16z-speedrun-talent source (parent #7133, #7661, #7699), improving listing accuracy and filtering.
+
+### Hinweise
+- Deliberately NOT changed: other scan sources and their adapters; this change is scoped to a16z-speedrun-talent only.
+
+
 ## [1.271.43] — 2026-12-23
 
 ### Behoben
