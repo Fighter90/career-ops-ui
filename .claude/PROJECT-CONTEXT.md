@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.54 (2026-12-23 — 9491 → 9519 tests: **v1.271.54** — goldman: NEW scan source (Goldman Sachs, parent #7319), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.55 (2026-12-23 — 9519 → 9539 tests: **v1.271.55** — Add Paycom scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9491 → 9519 tests: **v1.271.54** — goldman: NEW scan source (Goldman Sachs, parent #7319), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9461 → 9491 tests: **v1.271.53** — itjobs: NEW scan source (ITJobs, parent #7687), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9457 → 9461 tests: **v1.271.52** — anthropic: не слать temperature моделям, которые её отклоняют; убрать retired модели (GitHub #702), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9436 → 9457 tests: **v1.271.51** — inhire: NEW scan source (InHire, parent #7276), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
