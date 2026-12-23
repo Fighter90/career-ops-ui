@@ -165,6 +165,28 @@ test('solidjobs: keeps collected offers when a later page returns a malformed bo
   assert.equal(t.fetched, 500);
 });
 
+test('solidjobs: propagates an abort that happens while a later page is in flight', async () => {
+  const controller = new AbortController();
+  const requested = [];
+  const base = pageStub(ALL, requested);
+  await assert.rejects(
+    fetchSolidJobs(API_URL, {
+      sleep: noSleep,
+      signal: controller.signal,
+      fetchImpl: async (u) => {
+        if (requested.length >= 1) {
+          controller.abort();
+          const err = new Error('This operation was aborted');
+          err.name = 'AbortError';
+          throw err;
+        }
+        return base(u);
+      },
+    }),
+    /aborted/,
+  );
+});
+
 test('solidjobs: a first-page failure still throws', async () => {
   await assert.rejects(
     fetchSolidJobs(API_URL, {

@@ -170,10 +170,10 @@ export async function fetchSolidJobs(apiUrl, opts = {}) {
       pageJobs = requireJobsArray(json);
     } catch (err) {
       // The first page failing is the board's real state: propagate it so the
-      // scan records a dead board instead of "live but empty". A failed or
-      // broken later page keeps the pages already read.
-      if (page === 0) throw err;
-      console.error(`⚠️  solidjobs: ${company.name || 'board'} stopped at page ${page} (${offers.length} offers so far)`);
+      // scan records a dead board instead of "live but empty". An abort always
+      // propagates. A failed or broken later page keeps the pages already read.
+      if (page === 0 || signal?.aborted) throw err;
+      console.error(`⚠️  solidjobs: ${company.name || 'board'} stopped at page ${page} (${offers.length} offers so far): ${err?.message ?? err}`);
       stopReason = 'fetch-error';
       break;
     }
