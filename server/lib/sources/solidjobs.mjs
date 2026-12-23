@@ -16,7 +16,9 @@
  * are not trusted, and the walk is bounded by the entry's `max_pages` (default
  * DEFAULT_MAX_PAGES, hard ceiling MAX_PAGES_CAP) with a courtesy pause between
  * pages. A board cut off by the cap is tagged `page-cap` via markTruncated so
- * the scan presents it as partial instead of whole.
+ * the scan presents it as partial instead of whole; a later page that fails or
+ * returns a malformed body keeps the pages already read and is tagged
+ * `fetch-error`, while a first-page failure still throws.
  *
  * Used by the solidjobs adapter (server/lib/portals/adapters/solidjobs.mjs).
  */
@@ -142,7 +144,7 @@ export async function fetchSolidJobs(apiUrl, opts = {}) {
   const offers = [];
   const seen = new Set();
   let pageSize = null;
-  let truncated = false;
+  let stopReason = 'cap';
   for (let page = 0; page < maxPages; page++) {
     let pageUrl = apiUrl;
     if (page > 0) {
@@ -156,13 +158,25 @@ export async function fetchSolidJobs(apiUrl, opts = {}) {
     }
     // redirect:'error' prevents SSRF via server-side redirects; a failed page
     // is retried inside the wrapper instead of dropping the whole board.
-    const json = await fetchJsonWithRetry(fetchImpl, pageUrl, {
-      signal,
-      headers: { accept: 'application/json' },
-      redirect: 'error',
-      sleep,
-    });
-    const pageJobs = requireJobsArray(json);
+    let json;
+    let pageJobs;
+    try {
+      json = await fetchJsonWithRetry(fetchImpl, pageUrl, {
+        signal,
+        headers: { accept: 'application/json' },
+        redirect: 'error',
+        sleep,
+      });
+      pageJobs = requireJobsArray(json);
+    } catch (err) {
+      // The first page failing is the board's real state: propagate it so the
+      // scan records a dead board instead of "live but empty". A failed or
+      // broken later page keeps the pages already read.
+      if (page === 0) throw err;
+      console.error(`⚠️  solidjobs: ${company.name || 'board'} stopped at page ${page} (${offers.length} offers so far)`);
+      stopReason = 'fetch-error';
+      break;
+    }
     for (const j of pageJobs) {
       const key = j && typeof j === 'object' && typeof j.url === 'string' ? j.url.trim() : '';
       if (key && seen.has(key)) continue;
@@ -172,16 +186,19 @@ export async function fetchSolidJobs(apiUrl, opts = {}) {
     if (page === 0) pageSize = Number.isInteger(json.pageSize) && json.pageSize > 0 ? json.pageSize : pageJobs.length;
     // Stop on the offers that actually arrive: an empty or short page is the
     // end. The reported totals are not trusted, and maxPages bounds the loop.
-    if (pageJobs.length === 0 || pageJobs.length < pageSize) break;
-    if (page + 1 >= maxPages) truncated = true;
+    if (pageJobs.length === 0 || pageJobs.length < pageSize) {
+      stopReason = 'complete';
+      break;
+    }
   }
-  if (truncated) {
+  if (stopReason === 'cap') {
     console.error(`⚠️  solidjobs: ${company.name || 'board'} truncated at max_pages=${maxPages} (${offers.length} offers)`);
   }
 
   const result = offers
     .filter((j) => j && typeof j === 'object' && typeof j.url === 'string' && j.url.trim() !== '')
     .map((j) => solidJobsRow(j, company.name || ''));
-  if (truncated) markTruncated(result, 'page-cap', { fetched: result.length });
+  if (stopReason === 'cap') markTruncated(result, 'page-cap', { fetched: result.length });
+  else if (stopReason === 'fetch-error') markTruncated(result, 'fetch-error', { fetched: result.length });
   return result;
 }

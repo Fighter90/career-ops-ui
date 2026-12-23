@@ -108,6 +108,77 @@ test('solidjobs: retries a transient error on a later page', async () => {
   assert.equal(calls, 4);
 });
 
+test('solidjobs: keeps collected offers when a later page fails with a permanent error', async () => {
+  const requested = [];
+  const base = pageStub(ALL, requested);
+  const origError = console.error;
+  console.error = () => {};
+  let got;
+  try {
+    got = await fetchSolidJobs(API_URL, {
+      sleep: noSleep,
+      fetchImpl: async (u) => {
+        if (requested.length >= 1) {
+          requested.push(u);
+          const err = new Error('HTTP 404');
+          err.status = 404;
+          throw err;
+        }
+        return base(u);
+      },
+    });
+  } finally {
+    console.error = origError;
+  }
+  assert.equal(got.length, 500);
+  assert.equal(requested.length, 2);
+  const t = boardTruncation(got);
+  assert.ok(t, 'expected a truncation tag after a failed later page');
+  assert.equal(t.reason, 'fetch-error');
+  assert.equal(t.fetched, 500);
+});
+
+test('solidjobs: keeps collected offers when a later page returns a malformed body', async () => {
+  const requested = [];
+  const base = pageStub(ALL, requested);
+  const origError = console.error;
+  console.error = () => {};
+  let got;
+  try {
+    got = await fetchSolidJobs(API_URL, {
+      sleep: noSleep,
+      fetchImpl: async (u) => {
+        if (requested.length >= 1) {
+          requested.push(u);
+          return { ok: true, json: async () => ({ unexpected: true }) };
+        }
+        return base(u);
+      },
+    });
+  } finally {
+    console.error = origError;
+  }
+  assert.equal(got.length, 500);
+  const t = boardTruncation(got);
+  assert.ok(t, 'expected a truncation tag after a malformed later page');
+  assert.equal(t.reason, 'fetch-error');
+  assert.equal(t.fetched, 500);
+});
+
+test('solidjobs: a first-page failure still throws', async () => {
+  await assert.rejects(
+    fetchSolidJobs(API_URL, {
+      sleep: noSleep,
+      fetchImpl: async () => {
+        const err = new Error('HTTP 404');
+        err.status = 404;
+        throw err;
+      },
+    }),
+    /HTTP 404/,
+  );
+});
+
 test('solidjobs: honours max_pages on the entry and marks the board truncated', async () => {
   const requested = [];
   const origError = console.error;
