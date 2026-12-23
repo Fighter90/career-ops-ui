@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.50 (2026-12-23 — 9413 → 9436 tests: **v1.271.50** — taleez: NEW scan source (Taleez, parent #7060), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.51 (2026-12-23 — 9436 → 9457 tests: **v1.271.51** — inhire: NEW scan source (InHire, parent #7276), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9413 → 9436 tests: **v1.271.50** — taleez: NEW scan source (Taleez, parent #7060), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9399 → 9413 tests: **v1.271.49** — bolt: NEW scan source (Bolt, parent #7337), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9357 → 9399 tests: **v1.271.48** — successfactors-classic: NEW scan source (SAP SuccessFactors classic career site, parent #7341), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9351 → 9357 tests: **v1.271.47** — eightfold: последовательные тенанты, метки page-cap (parent #7604, #7282), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
