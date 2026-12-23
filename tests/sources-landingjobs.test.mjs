@@ -254,9 +254,10 @@ test('fetchLandingjobs: reads every page of the feed, not just the first 50', as
   const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
   assert.equal(jobs.length, 63);
   assert.equal(fetchImpl.calls.length, 2);
+  assert.equal(fetchImpl.calls[0], FEED_URL, 'the first page requests the bare feed URL, like the parent');
   assert.deepEqual(
     fetchImpl.calls.map((u) => new URL(u).searchParams.get('offset')),
-    ['0', '50'],
+    [null, '50'],
     'the offset advances by the page length and stops on the short last page',
   );
 });
@@ -268,8 +269,9 @@ test('fetchLandingjobs: loops ?offset=N until a short page (the API ignores limi
   const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
 
   assert.equal(fetchImpl.calls.length, 2);
+  assert.equal(fetchImpl.calls[0], FEED_URL);
   const first = new URL(fetchImpl.calls[0]);
-  assert.equal(first.searchParams.get('offset'), '0');
+  assert.equal(first.searchParams.get('offset'), null, 'the first page sends no offset param');
   assert.equal(first.searchParams.get('limit'), null, 'the API ignores limit, so it is not sent');
   const second = new URL(fetchImpl.calls[1]);
   assert.equal(second.searchParams.get('offset'), '50');
@@ -299,6 +301,23 @@ test('fetchLandingjobs: keeps walking past a page of repeated postings until an 
   const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
   assert.equal(jobs.length, 100);
   assert.equal(fetchImpl.calls.length, 4);
+});
+
+test('fetchLandingjobs: dedupes overlapping pages by the raw posting id, not just the URL', async () => {
+  const full = mk(1, 50);
+  // Page 2 re-serves id 50 under a different URL (an offset overlap): the kind
+  // of repeated posting the parent's walk skips by id.
+  const second = [
+    { id: 50, title: 'Engineer 50', url: 'https://landing.jobs/at/acme/job-50-mirror' },
+    { id: 51, title: 'Engineer 51', url: 'https://landing.jobs/at/acme/job-51' },
+  ];
+  const fetchImpl = pagedFetch((n) => (n === 1 ? full : second));
+  const jobs = await fetchLandingjobs(FEED_URL, { fetchImpl, sleep: noSleep });
+  assert.equal(jobs.length, 51);
+  assert.deepEqual(jobs.map((j) => j.id), [
+    ...Array.from({ length: 50 }, (_, i) => `landingjobs-${i + 1}`),
+    'landingjobs-51',
+  ]);
 });
 
 test('fetchLandingjobs: a transient error on a later page is retried, not fatal', async () => {

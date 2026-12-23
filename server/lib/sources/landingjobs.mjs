@@ -205,15 +205,17 @@ function normalize(j) {
 }
 
 /**
- * The feed URL for one page. The v1 API pages with `?offset=N` alone — it
- * ignores `limit`, `page` and `per_page` and always returns at most
- * PAGE_SIZE postings per request — so only the offset is sent. URLSearchParams
- * keeps an adapter endpoint override's own query intact.
+ * The feed URL for one page. The first page requests the bare feed URL; later
+ * pages add `?offset=N` alone — the v1 API ignores `limit`, `page` and
+ * `per_page` and always returns at most PAGE_SIZE postings per request.
+ * URLSearchParams keeps an adapter endpoint override's own query intact.
  * @param {string} feedUrl
  * @param {number} offset
  */
 export function buildFeedPageUrl(feedUrl, offset = 0) {
-  const parsed = new URL(assertLandingjobsUrl(feedUrl));
+  const base = assertLandingjobsUrl(feedUrl);
+  if (!(offset > 0)) return base;
+  const parsed = new URL(base);
   parsed.searchParams.set('offset', String(offset));
   return parsed.href;
 }
@@ -252,7 +254,7 @@ export async function fetchLandingjobs(feedUrl = FEED_URL, opts = {}) {
   // Test seam; the default honors the abort signal while pacing between pages.
   const sleep = opts.sleep || ((ms) => delay(ms, signal));
 
-  /** @type {Set<string>} */
+  /** @type {Set<unknown>} */
   const seen = new Set();
   const jobs = [];
   let offset = 0;
@@ -270,11 +272,14 @@ export async function fetchLandingjobs(feedUrl = FEED_URL, opts = {}) {
     // An empty page is the end of the feed.
     if (rows.length === 0) return jobs;
     for (const j of rows) {
-      const job = normalize(j);
-      if (job && !seen.has(job.url)) {
-        seen.add(job.url);
-        jobs.push(job);
+      // An id seen on an earlier page means the offsets overlapped (#8221).
+      const key = j && typeof j === 'object' ? (j.id ?? j.url) : undefined;
+      if (key !== undefined) {
+        if (seen.has(key)) continue;
+        seen.add(key);
       }
+      const job = normalize(j);
+      if (job) jobs.push(job);
     }
     // A short page is the real end of the feed, so nothing was cut off.
     if (rows.length < PAGE_SIZE) return jobs;
