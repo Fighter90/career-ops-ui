@@ -325,6 +325,38 @@ function resolveMaxBytes(value) {
   return n;
 }
 
+/**
+ * CAR-296 (parent #7149) — ceiling for the error-body snippet attached to a
+ * failed text fetch. A CDN/WAF interstitial is a few KB; a broken or hostile
+ * endpoint's error page can be megabytes, so the read stops at the cap instead
+ * of buffering it whole. Exported for tests.
+ */
+export const ERROR_BODY_CAP = 64 * 1024;
+
+/**
+ * Read at most `maxBytes` of a response body and return it as text, truncated
+ * at the cap (never thrown over — the HTTP error is what the caller must see).
+ * An injected stub that only offers `text()` keeps that path.
+ */
+async function readBodySnippet(res, maxBytes) {
+  const reader = typeof res.body?.getReader === 'function' ? res.body.getReader() : null;
+  if (!reader) return String(await res.text()).slice(0, maxBytes);
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      chunks.push(value);
+      if (total >= maxBytes) break;
+    }
+  } finally {
+    try { await reader.cancel(); } catch { /* already closed */ }
+  }
+  return new TextDecoder().decode(concatChunks(chunks, total)).slice(0, maxBytes);
+}
+
 function concatChunks(chunks, total) {
   const out = new Uint8Array(total);
   let at = 0;
@@ -400,10 +432,16 @@ export async function fetchJson(fetchImpl, url, opts = {}) {
  * follow it. Both fields are null for a plain non-redirect error, so existing
  * `redirect:'error'` callers are unaffected.
  *
+ * A non-2xx error also carries `.cfMitigated` whenever the response sets that
+ * header, and — only with `opts.errorBody` — a capped snippet of the error
+ * page as `.body` (CAR-296: a source behind a Cloudflare challenge names it
+ * instead of reporting a bare HTTP 403).
+ *
  * @param {typeof fetch} fetchImpl
  * @param {string} url
  * @param {{ method?: string, headers?: Record<string,string>, body?: string,
- *           signal?: AbortSignal, redirect?: 'error'|'follow'|'manual' }} [opts]
+ *           signal?: AbortSignal, redirect?: 'error'|'follow'|'manual',
+ *           errorBody?: boolean }} [opts]
  * @returns {Promise<string>}
  */
 export async function fetchText(fetchImpl, url, opts = {}) {
@@ -445,6 +483,17 @@ async function loadTextBoard(fetchImpl, url, opts, conditional) {
     // than followed. res.headers may be absent on a hand-rolled test stub.
     err.location = res.headers?.get?.('location') ?? null;
     err.retryAfter = res.headers?.get?.('retry-after') ?? null;
+    // CAR-296 (parent #7149) — a CDN/WAF challenge is only visible ON the
+    // response, and a bare `HTTP 403` says nothing about it: the
+    // `cf-mitigated` header rides the error so a source can name a Cloudflare
+    // challenge instead of reporting an outage. The page markers of an
+    // interstitial are the fallback when the header is not seen; reading that
+    // body is opt-in (`errorBody`), so every existing caller keeps leaving the
+    // body unread exactly as before.
+    if (opts.errorBody) {
+      const snippet = await readBodySnippet(res, ERROR_BODY_CAP).catch(() => '');
+      if (snippet) err.body = snippet;
+    }
     err.cfMitigated = cfMitigated;
     throw err;
   }

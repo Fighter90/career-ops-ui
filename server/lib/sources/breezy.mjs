@@ -52,9 +52,18 @@ function withCountry(name, country) {
  * Parse a Breezy `<tenant>.breezy.hr/json` response. Exported for unit tests.
  *
  * Breezy returns a top-level array: `[{ name, url, published_date?,
- *   location: { name?, city?, state?, country?: { name }, is_remote? } }]`. The
+ *   location: { name?, city?, state?, country?: { name }, is_remote?,
+ *               remote_details?: { value, label } } }]`. The
  * per-offer `url` is the dedup key — display-only, never server-fetched, so it is
  * not host-locked, only required to be a well-formed https URL (else dropped).
+ *
+ * The work model is `location.remote_details.value` (parent #7838): live
+ * boards set `is_remote` on a HYBRID position too, and give the model in
+ * `value` — "hybrid", "remote" or "remote-location" — with a free-text
+ * `label` in the position's language. "Hybrid" is appended to the place
+ * unless it already says it, and `workplaceType` follows the model, so a
+ * hybrid position reads Hybrid instead of passing every `allow: [Remote]`
+ * list.
  *
  * @param {any} json
  * @param {string} companyName
@@ -79,15 +88,18 @@ export function parseBreezyResponse(json, companyName) {
     if (!url) continue;
 
     const loc = j.location || {};
-    const remote = loc.is_remote ? 'Remote' : '';
+    // The work model comes from `remote_details.value`, not its free-text
+    // label (parent #7838): "hybrid" → Hybrid, else the `is_remote` flag →
+    // Remote. Live boards set `is_remote` on a hybrid position too.
+    const workModel = loc.remote_details?.value === 'hybrid' ? 'Hybrid' : loc.is_remote ? 'Remote' : '';
     const assembled = [loc.city, loc.state, loc.country?.name].filter(Boolean).join(', ');
     const base = (typeof loc.name === 'string' && loc.name.trim())
       ? withCountry(loc.name.trim(), loc.country?.name)
       : assembled;
-    const location = remote && !/remote/i.test(base)
-      ? [base, remote].filter(Boolean).join(', ')
+    const location = workModel && !base.toLowerCase().includes(workModel.toLowerCase())
+      ? [base, workModel].filter(Boolean).join(', ')
       : base;
-    const isRemote = !!loc.is_remote || /remote/i.test(location);
+    const isRemote = workModel === 'Remote' || (workModel !== 'Hybrid' && /remote/i.test(location));
 
     const job = {
       id: `breezy-${url}`,
@@ -97,7 +109,7 @@ export function parseBreezyResponse(json, companyName) {
       salary: '',
       location,
       isRemote,
-      workplaceType: isRemote ? 'Remote' : 'Onsite',
+      workplaceType: workModel === 'Hybrid' ? 'Hybrid' : isRemote ? 'Remote' : 'Onsite',
       relocates: false,
       date: '',
       snippet: '',
