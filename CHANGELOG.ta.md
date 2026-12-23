@@ -3,6 +3,33 @@
 > இந்த மாற்றப் பதிவு இப்போது முழு வெளியீட்டு வரலாற்றையும் கொண்டுள்ளது. தமிழ் மொழியாக்கம் (v1.245.0) சேர்க்கப்படுவதற்கு முன் வெளியிடப்பட்ட பதிவுகள் கீழே ஆங்கில அசல் வடிவில் உள்ளன — மொழிபெயர்ப்பு நிலுவையில் உள்ளது; அதிகாரப்பூர்வ ஆவணம் [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 > _[1.271.3] முதல் பதிவுகள் மொழிபெயர்ப்பு நிலுவையில் உள்ளன — ஆங்கில அசல் கீழே._
 
+## [1.271.63] — 2026-12-23
+
+### சரி செய்யப்பட்டது
+- **Fix** stats detail table now parses comma-decimal tracker scores like «4,2/5» correctly instead of truncating them to 4, matching dot-separated scores.
+
+### குறிப்புகள்
+- Deliberately NOT changed: score-tone thresholds, colour bands, and how scores are stored or formatted elsewhere in the app.
+
+
+## [1.271.62] — 2026-12-23
+
+### சரி செய்யப்பட்டது
+- **Fix**: salary-text parser now splits glued dollar prefixes and maps NT$ to TWD, matching parent #8313 so scanned salaries parse and convert consistently.
+
+### குறிப்புகள்
+- Deliberately NOT changed: scanner transports, adapters, and registry counts — the salary-text helper is the only surface touched.
+
+
+## [1.271.61] — 2026-12-23
+
+### சரி செய்யப்பட்டது
+- **Fixed** the swarm now refuses to run gates on a dirty tree, so tests, the reviewer diff, and the push all see the same committed tree.
+
+### குறிப்புகள்
+- Deliberately NOT changed: the gate commands themselves and the reviewer criteria; only the clean-tree precondition before them is enforced.
+
+
 ## [1.271.60] — 2026-12-23
 
 ### சரி செய்யப்பட்டது

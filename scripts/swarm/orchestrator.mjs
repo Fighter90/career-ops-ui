@@ -5,8 +5,10 @@
 // step is deterministic code. See scripts/swarm/README.md (ru) for the architecture.
 //
 // Usage:  node scripts/swarm/orchestrator.mjs [--max N] [--dry-run] [--no-release] [--rounds N]
-// Safety: claims only Linear issues labeled `swarm` in Todo; refuses a dirty tree;
-//         single-instance lock in .task-board/; failures comment on the issue.
+// Safety: claims only Linear issues labeled `swarm` in Todo; refuses a dirty tree at the
+//         start of a cycle; keeps the gates, the review and the push on one tree once it has
+//         (the tree sentinel); single-instance lock in .task-board/; failures comment on
+//         the issue.
 // Pipeline: tasks are prepared SWARM_PIPELINE_WIDTH (2) at a time, each lane in its own tree
 //           when prepared beside another, as wide as the free disk space allows
 //           (SWARM_MIN_FREE_KB, 1 GiB a lane); the release tail is one at a time under
@@ -404,6 +406,139 @@ export function assertReviewed(verdict) {
   if (!verdict || verdict.verdict !== 'ACCEPT') {
     throw new Error(`release refused: no ACCEPT review verdict (${verdict ? `the review says ${verdict.verdict}` : 'no review verdict was recorded'}) — nothing is pushed, opened or tagged`);
   }
+}
+
+// ---------- the tree sentinel (CAR-370) ----------
+// The CAR-294 cycle (round 2, 2026-12-05): the executor ended its round `blocked` with six
+// modified files uncommitted. The commit count said "using done", the tester ran the gates on
+// the WORKING TREE — the leftovers included — while the reviewer's two-dot diff of the
+// branch's commits, and the push, saw the commits alone. One tree was tested, another was
+// reviewed and shipped. The HEAD sentinel above cannot see that state: the checkout was on
+// the task branch the whole time. What the cycle needs is one tree for the gates, the review
+// and the push.
+
+// parsePorcelain — `git status --porcelain` as entries: one per line, the two status
+// columns (index, working tree; `??` is untracked, a `U` an unmerged path) and the path
+// from the fourth character on. A renamed path prints both names (`R  old -> new`), a path
+// with special characters prints C-quoted — both kept as printed: entries are named in logs
+// and failures, never parsed further. A blank line is no entry.
+export function parsePorcelain(text) {
+  return String(text ?? '')
+    .split('\n')
+    .filter((line) => line.length > 3)
+    .map((line) => ({ code: line.slice(0, 2), path: line.slice(3) }));
+}
+
+// declaresWork — whether an executor's round hands its working tree to the cycle as the
+// task's work. It does when it committed something on the branch — the tree is the truth,
+// gates + review arbitrate whatever the summary line says — or when it reported `done`
+// (rule 5 has it commit EVERYTHING, so what is left uncommitted is work it meant to
+// commit). With nothing committed it does not: `blocked` is then the executor's stop
+// signal — the one state in which the cycle stops for a human — and `already-implemented`
+// or `not-reproducible` say the issue needs no change (rule 6). Edits found in the tree
+// are left where they are, visible to whoever the cycle stops for.
+export function declaresWork(commits, status) {
+  return commits > 0 || status === 'done';
+}
+
+// treeRefusal — how every tree-sentinel failure leaves the cycle: a log line, then the
+// throw the pipeline's catch comments on the issue. `next` is what would have run.
+const treeRefusal = (phase, next, why) => {
+  log(`  tree sentinel (${phase}): ${short(why, 600)} — aborting before ${next} ran`);
+  throw new Error(`tree sentinel (${phase}): ${short(why, 600)} — aborted before ${next} ran`);
+};
+
+// readTree — the working tree and the index against HEAD; no output means the tree IS
+// HEAD's. The exit code is part of the verdict: git exits 128 where it finds no repository,
+// and a tree that could not be read is never a clean one. So is the untracked-files mode,
+// git's default pinned on the command: `status.showUntrackedFiles=no` in somebody's config
+// would hide a file the executor created and never committed, and the sentinel would read
+// "clean" over it (reproduced on git 2.36).
+const TREE_STATUS = 'git status --porcelain --untracked-files=normal';
+async function readTree(phase, next, exec) {
+  const r = await exec(TREE_STATUS);
+  if (r.code !== 0) {
+    treeRefusal(phase, next, `the working tree could not be read — "${TREE_STATUS}" exited ${r.code}${r.err ? `: ${short(r.err, 100)}` : ''}`);
+  }
+  return parsePorcelain(r.out);
+}
+
+// entryList — the first entries of a dirty tree as git prints them (`M path`, `?? path`),
+// for a log line or a failure. Bounded: a dirty tree can name thousands of paths.
+const entryList = (entries, limit = 8) => {
+  const shown = entries.slice(0, limit).map((e) => `${e.code.trim()} ${e.path}`);
+  return `${shown.join(', ')}${entries.length > limit ? ', …' : ''}`;
+};
+
+// commitLeftovers — the tree sentinel of an executor's round, run once per round before
+// anything reads HEAD (the commit count, the reflog rescue's cherry-pick, the gates). The
+// round is over and its working tree may hold edits it never committed. The remedy is the
+// COMMIT, chosen over the other candidate — a return round: that spends the dearest phase of
+// a cycle (an executor round, ~25 minutes) on asking the same model again, and has no round
+// to return to on the last one — and it makes tested == shipped by construction. A round
+// that declares its tree the task's work (`declared`, see declaresWork) has every leftover
+// committed under one deterministic message; a round that declares nothing is left as it is
+// (the cycle stops for a human, as before) and only logged. Three states are refused rather
+// than committed, each before the gates run:
+//   - an unfinished merge (an unmerged path in the status): `git add -A && git commit` exits
+//     0 there and bakes the conflict markers into a merge commit, leaving a tree that READS
+//     clean (seen on git 2.36) — and rule 9 has the executor merge `origin/main`, so the
+//     state is a real one. Refused before anything is staged.
+//   - a commit git or the pre-commit hook refuses (a secret, `.env`, a syntax error): the
+//     floor stays in force — never `--no-verify`. The refusal is the failure.
+//   - a tree still dirty after the commit: the status is read again, and what is not clean
+//     is not passed on.
+// Returns null when nothing was committed, else `{ count, paths }` of what was. The
+// identifier rides in the message, so it must follow the clerk's grammar. `exec` is the
+// shell runner; the tests hand in a scripted one.
+export async function commitLeftovers(identifier, { declared = true, exec = sh } = {}) {
+  const id = String(identifier ?? '');
+  if (!/^[A-Z][A-Z0-9]*-\d+$/.test(id)) throw new Error(`commitLeftovers: "${short(id, 40)}" is not a task identifier`);
+  const entries = await readTree('executor', 'the gates', exec);
+  if (!entries.length) {
+    log("  tree sentinel (executor): clean — the working tree is HEAD's");
+    return null;
+  }
+  const tally = `${entries.length} uncommitted change(s)`;
+  if (!declared) {
+    log(`  tree sentinel (executor): ${tally} in a round that declares no work — left in the working tree; nothing is tested, reviewed or pushed (${entryList(entries)})`);
+    return null;
+  }
+  const unmerged = entries.filter((e) => e.code.includes('U'));
+  if (unmerged.length) {
+    treeRefusal('executor', 'the gates', `an unfinished merge — ${unmerged.length} unmerged path(s): ${entryList(unmerged)}; conflict markers are never committed`);
+  }
+  // The subject ends with the identifier — the executor's own convention — so the reflog
+  // rescue (taskOfSubject) reads the commit as THIS task's work and never re-applies it.
+  const subject = JSON.stringify(`chore(swarm): commit the executor's uncommitted edits — ${id}`);
+  const body = JSON.stringify(`The executor's round ended with a dirty working tree. Committed as it stood, before the gates, so that the tests, the review and the push see one tree.`);
+  const c = await exec(`git add -A && git commit -m ${subject} -m ${body}`);
+  if (c.code !== 0) {
+    treeRefusal('executor', 'the gates', `${tally} could not be committed (git exited ${c.code}): ${short(c.err || c.out || '', 300)}`);
+  }
+  const after = await readTree('executor', 'the gates', exec);
+  if (after.length) {
+    treeRefusal('executor', 'the gates', `${tally} were committed, yet ${after.length} path(s) still differ from HEAD: ${entryList(after)}`);
+  }
+  log(`  tree sentinel (executor): the executor left ${tally} — committed (${short(String(c.out || '').split('\n')[0], 160)}): ${entryList(entries)}`);
+  return { count: entries.length, paths: entries.map((e) => e.path) };
+}
+
+// assertCleanTree — the tree sentinel every phase that trusts the tree passes right after
+// the HEAD sentinel: tester, reviewer, documenter, release. The working tree must BE
+// HEAD's. This is the door, whatever road the round took to it: by the tester it means the
+// gates run on exactly what will be pushed; by the later phases it means the tree the gates
+// ran on is still the one about to be reviewed and pushed. Nothing legitimate dirties the
+// tree in between, so a dirty tree there is a fault — committing it would only ship edits
+// the gates never ran on, and ignoring it would ship something other than the tested tree.
+// It aborts, ahead of every gate, push, PR and tag. `exec` is the shell runner.
+export async function assertCleanTree(phase, exec = sh) {
+  const entries = await readTree(phase, `the ${phase} phase`, exec);
+  if (!entries.length) {
+    log(`  tree sentinel (${phase}): clean — the working tree is HEAD's`);
+    return;
+  }
+  treeRefusal(phase, `the ${phase} phase`, `the working tree is not HEAD's — ${entries.length} path(s) differ: ${entryList(entries)}`);
 }
 
 // changelogInsert — the release-manager's entry insertion. The locale mirrors
@@ -1486,12 +1621,21 @@ async function prepare(issue, tree) {
     // count, the rescue's cherry-pick (which writes onto whatever is checked out) —
     // so the checkout must still be the task branch.
     await assertOnBranch(branch, 'salvage');
-    const commits = parseInt((await sh('git rev-list --count origin/main..HEAD')).out.trim() || '0', 10);
     const dev1 = extractDev(dev.tail);
+    const countAhead = () => sh('git rev-list --count origin/main..HEAD').then((r) => parseInt(r.out.trim() || '0', 10));
+    const ahead = await countAhead();
+    // CAR-370: the tree sentinel. Everything from here on — the commit count below,
+    // the rescue's cherry-pick, the gates, the review, the push — reads HEAD, never
+    // the working tree. A round that declares its tree the task's work has what it
+    // left uncommitted committed NOW, so the tree the gates run on is the tree that
+    // will be reviewed and pushed; then the count is read again, since it decides
+    // "done". (The HEAD sentinel ran first: nothing is committed onto a foreign branch.)
+    const leftovers = await commitLeftovers(issue.identifier, { declared: declaresWork(ahead, dev1.status) });
+    const commits = leftovers ? await countAhead() : ahead;
     // The tree is the truth: a committed branch goes to the gates even if the
     // executor's summary line claims otherwise (gates + review are the arbiters).
     devStatus = commits > 0 ? 'done' : (dev1.status === 'done' ? 'blocked' : dev1.status);
-    devSummary = dev1.summary;
+    devSummary = (leftovers ? `(the orchestrator committed ${leftovers.count} uncommitted change(s) the executor left) ` : '') + dev1.summary;
     log(`  commits on branch: ${commits}; executor status: ${dev1.status} → using ${devStatus}`);
     // Run-5 lesson: an executor that reports "already-implemented" may have FOUND
     // its own lost work — a previous cycle's branch was recreated with -B and the
@@ -1552,6 +1696,7 @@ async function prepare(issue, tree) {
 
     log('-- tester: deterministic gates (npm run test:ci)');
     await assertOnBranch(branch, 'tester');
+    await assertCleanTree('tester');
     const gates = await sh('npm run test:ci', { timeoutMs: 30 * 60_000 });
     gatesOutput = `${gates.all || ''}\n${gates.tail || ''}`;
     // v1.7: the gate verdict is the EXIT CODE. node --test exits non-zero on any
@@ -1575,6 +1720,7 @@ async function prepare(issue, tree) {
 
     log(`-- round ${round + 1}: review`);
     await assertOnBranch(branch, 'reviewer');
+    await assertCleanTree('reviewer');
     const diff = await sh(`git diff origin/main HEAD`);
     const v = await reviewVerdict(reviewerVars({
       identifier: issue.identifier, title: issue.title,
@@ -1607,6 +1753,7 @@ async function prepare(issue, tree) {
   // ---- document (артист)
   log('-- documenter');
   await assertOnBranch(branch, 'documenter');
+  await assertCleanTree('documenter');
   const stat = await sh(`git diff --stat origin/main HEAD`);
   const doc = await worker('documenter', {
     IDENTIFIER: issue.identifier, TITLE: issue.title,
@@ -1646,6 +1793,7 @@ async function ship(out, issue) {
     if (sync.gates) log('  gates green on the fresh main (exit 0)');
     // The first side effect of the cycle: the branch push, then the PR, then the tag.
     await assertOnBranch(branch, 'release');
+    await assertCleanTree('release');
     assertReviewed(verdict);
     // v2.0: the dev loop commits the branch but never pushes — gh pr create
     // with --head needs the branch ON ORIGIN (all three run-15 cycles died here).

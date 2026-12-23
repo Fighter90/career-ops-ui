@@ -156,6 +156,9 @@ export function parseAmount(raw) {
     .replace(/\s*[Kk][Rr]\.?$/, '')
     .replace(/,-(?=\s|$|[–—-])/g, '')
     .replace(/(\d)[    ](?=\d{3}(?!\d))/g, '$1')
+    // Dollar-family prefixes glued to the figure ("NT$ 1,200,000",
+    // "C$100k - C$120k", "US$140,000") are currency, not part of the amount.
+    .replace(/(?<![A-Za-z])(?:US|CA|AU|NZ|HK|NT|MX|R|S|A|C)\$/g, '')
     .trim();
   // Strip currency symbols anywhere (US pay-transparency ranges often repeat the
   // symbol on both bounds: "$123,684—$254,644 USD") and a trailing 3-letter
@@ -206,6 +209,11 @@ export function compensationPeriod(raw) {
 
 // Symbols that name exactly one currency. `$` does not (USD, CAD, AUD…).
 const CURRENCY_SYMBOLS = /** @type {Record<string, string>} */ ({ '€': 'EUR', '£': 'GBP' });
+// Dollar-family prefixes that name one currency ("NT$" is TWD, not a bare $).
+const CURRENCY_MARKERS = /** @type {[RegExp, string][]} */ ([
+  [/(?<![A-Za-z])R\$/, 'BRL'], [/(?<![A-Za-z])S\$/, 'SGD'], [/(?<![A-Za-z])(?:A|AU)\$/, 'AUD'], [/(?<![A-Za-z])(?:C|CA)\$/, 'CAD'],
+  [/(?<![A-Za-z])NZ\$/, 'NZD'], [/(?<![A-Za-z])HK\$/, 'HKD'], [/(?<![A-Za-z])NT\$/, 'TWD'], [/(?<![A-Za-z])US\$/, 'USD'], [/(?<![A-Za-z])MX\$/, 'MXN'],
+]);
 const CURRENCY_CODE_RE = /(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g;
 
 /**
@@ -221,6 +229,7 @@ export function compensationCurrency(raw) {
   const text = String(raw ?? '');
   const codes = new Set(text.match(CURRENCY_CODE_RE) || []);
   const symbols = new Set([...text].map((c) => CURRENCY_SYMBOLS[c]).filter(Boolean));
+  for (const [re, code] of CURRENCY_MARKERS) if (re.test(text)) symbols.add(code);
   if (codes.size === 1) return [...codes][0];
   if (codes.size === 0 && symbols.size === 1) return [...symbols][0];
   if (codes.size === 0 && symbols.size === 0) return undefined;
