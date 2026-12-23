@@ -3,23 +3,23 @@
 > En ren webgrænseflade i dokumentationsstil til AI-jobsøgningskonveyeren [career-ops](https://github.com/Fighter90/career-ops).
 > Søg, evaluér, gå i dybden, ansøg og hold styr på hvert tilbud fra én browserfane — i stedet for at hoppe mellem Claude Code, terminaler og markdown-filer.
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | **🇩🇰 Dansk** | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | **🇩🇰 Dansk** | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
 _Uofficiel grænseflade — ikke tilknyttet eller godkendt af career-ops / santifer._
 
-[![tests](https://img.shields.io/badge/tests-8681%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-9357%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#krav)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.20-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.20)
+[![release](https://img.shields.io/badge/release-v1.271.47-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.47)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Seneste udgivelse — v1.271.20** — **parent-sync-bølgen**, skibet af en sværm på 6 agenter: en NY **rexx-systems**-scan-kilde (arbejdsgiver-brandede karrieresider på et rexx-CNAME — eksplicit `provider: rexx`-pin, registret **141 = 136 EN + 5 RU · 136 adapters**); **Lever-løn** læses fra `salaryRange` med annualisering efter Ashby-grundlaget (time ×2080, uge ×52, måned ×12); **workable**- og **bamboohr**-opslag bærer den ATS-native listingIdentity (shortcode/tenant + id, opaque-id-regler, URL-dedup-fallback); **avature** dropper `javascript:`/`data:`/`mailto:`-links og ender ikke længere sin walk på en side, hvis links alle er droppet; **gupy** dropper desuden fortrolige karrieresider via deres pladsholder-logo og `confidencia`-tenant-subdomænet. Test: 8681.
+> **🆕 Seneste udgivelse — v1.271.47** — **parent-sync-bølgen**, skibet af en sværm på 6 agenter: en NY **rexx-systems**-scan-kilde (arbejdsgiver-brandede karrieresider på et rexx-CNAME — eksplicit `provider: rexx`-pin, registret **141 = 136 EN + 5 RU · 136 adapters**); **Lever-løn** læses fra `salaryRange` med annualisering efter Ashby-grundlaget (time ×2080, uge ×52, måned ×12); **workable**- og **bamboohr**-opslag bærer den ATS-native listingIdentity (shortcode/tenant + id, opaque-id-regler, URL-dedup-fallback); **avature** dropper `javascript:`/`data:`/`mailto:`-links og ender ikke længere sin walk på en side, hvis links alle er droppet; **gupy** dropper desuden fortrolige karrieresider via deres pladsholder-logo og `confidencia`-tenant-subdomænet. Test: 9357.
 >
-> **Tidligere — v1.271.19** — **CAR-269 lukket: coverage-gælden er indfriet**. Hver tidligere fritaget fil måler nu reelt over grænsen — jd-parse 78,77→98,62 % forgreninger, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — og fritagelseslisten bærer ikke længere nogen produkt-kildefil (+39 test; tre `node:coverage ignore`-markører på døde defensive forgreninger). Sværmens salvage-sti kræver nu en PR-squash-markør, før arbejde kaldes Done (CAR-269 var blevet lukket som Done to gange af infra-commits, der blot nævnte identifikatoren). Test: 8411.
+> **Tidligere — v1.271.46** — **CAR-269 lukket: coverage-gælden er indfriet**. Hver tidligere fritaget fil måler nu reelt over grænsen — jd-parse 78,77→98,62 % forgreninger, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — og fritagelseslisten bærer ikke længere nogen produkt-kildefil (+39 test; tre `node:coverage ignore`-markører på døde defensive forgreninger). Sværmens salvage-sti kræver nu en PR-squash-markør, før arbejde kaldes Done (CAR-269 var blevet lukket som Done to gange af infra-commits, der blot nævnte identifikatoren). Test: 8411.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -27,9 +27,9 @@ _Uofficiel grænseflade — ikke tilknyttet eller godkendt af career-ops / santi
 > 📜 Fuld udgivelseshistorik: **[CHANGELOG.da.md](CHANGELOG.da.md)**.
 
 <!-- DO NOT REVERT: this is the EN README; localized clones MUST switch to their own ./images/dashboard-<locale>.png (es / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW). Generated by scripts/capture-dashboard-screenshots.mjs. -->
-[![career-ops-ui — Command Center](./images/dashboard-da.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui — Command Center](./images/dashboard-da.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ Se forhåndsvisningen](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ Se forhåndsvisningen](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ Nyt: hvert opslag på et kort
 
@@ -294,7 +294,7 @@ npm start
 | **Profile**      | Skrivebeskyttet visning af `config/profile.yml` + arketyper — UI-venligt resumé.                                         |
 | **App settings** | In-UI-editor til den overordnede `.env`'s nøgler: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, model-overrides, port / vært. Hemmeligheder maskeres ved læsning. |
 | **Health**       | Alle opsætningstjek i OK / OPTIONAL / FAIL-badges + knapper til at køre `doctor.mjs` og `verify-pipeline.mjs`.           |
-| **Help**         | In-app Markdown-brugervejledning (`/#/help`), lokaliseret til alle 19 understøttede sprog (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / uk / da / ar / de / it / tr / hi / ta / vi). |
+| **Help**         | In-app Markdown-brugervejledning (`/#/help`), lokaliseret til alle 18 understøttede sprog (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / da / ar / de / it / tr / hi / ta / vi). |
 | **Activity log** | Revisionsspor af hver tilstandsændrende forespørgsel (writes, runs, scans). Hemmeligheder redigeret. |
 | **Notifications** 🔔 *(v1.58.34 / v1.58.35)* | Klokke i topbjælken med rødt ulæst-badge. Klik for at glide en skuffe ind, der oplister de seneste 50 toasts (pr. fane, pr. session) — Success / Error / Info-progress, hver med et lokaliseret tidsstempel, den menneskelige besked og ethvert `(METHOD /path · HTTP NNN)`-postfiks gemt i en `<details>`. Hjælp **§18** dokumenterer hver kategori. Skuffen åbner **kun** ved klik på klokken (eller tastatur Enter / Space); lukkes via ×, Esc eller ved at klikke på klokken igen. |
 | **Karriereopgaver** | `#/tasks` — en personlig kanban-tavle i Vækst-gruppen til dit eget karrierearbejde (interviewforberedelse, læring, netværk), adskilt fra ansøgningstrackeren: kolonnerne **Backlog / In Progress / Done**, hvor et træk ER statusændringen (ét kanonisk API-flyt, optimistisk med tilbageførsel), tastatur ←/→ + Enter, statusvælger pr. kort på mobil, hurtig-tilføj pr. kolonne og en detaljedialog (noter / prioritet / tags). Lokal først — gemmes i `data/career-tasks.json`. |
@@ -432,7 +432,7 @@ career-ops-ui/
    ├─ url-validation.test.mjs    # SSRF reject sweep (FIX-M3 + M6 + M7)
    ├─ cv-xss.test.mjs        # stripDangerousMarkdown round-trip
    ├─ jd-sanitize.test.mjs   # sanitizeJobDescription
-   ├─ help.test.mjs / help-ui.test.mjs    # i18n parity across all 19 locales
+   ├─ help.test.mjs / help-ui.test.mjs    # i18n parity across all 18 locales
    ├─ playwright-smoke.mjs   # 22 browser flows (CV save, tracker, pipeline, evaluate, config, etc.)
    └─ e2e{,-comprehensive}.mjs   # full Playwright walkthrough
 ```
@@ -557,7 +557,7 @@ Når `run: true` er sat på `/api/deep` eller `/api/mode/:slug`, foretrækker se
 npm test                       # 7243 unit/integration tests
 npm run test:e2e               # 21 smoke e2e (boots own server)
 npm run test:e2e:full          # 23 comprehensive e2e
-npm run test:e2e:browser       # 176 Playwright browser (smoke + full-cycle + forms + locale-sweep ×19 + theme)
+npm run test:e2e:browser       # 176 Playwright browser (smoke + full-cycle + forms + locale-sweep ×18 + theme)
 npm run test:coverage          # same as `npm test` plus V8 coverage
 ```
 
@@ -646,7 +646,7 @@ For vurderingen af produktionsparathed (deployment-gates, risikoregister, udskud
 
 career-ops er bedst **altid tændt** — scanner mens du sover, tilgængelig fra enhver browser. For at lægge hele stakken på en lille server — det overordnede **career-ops**-pipeline, denne **career-ops-ui**-fremviser, og **motoren** der kører AI’en (dit **Claude-abonnement** via Claude Code-CLI’en, en lokal **Hermes**-gateway, eller provider-API-nøgler) — klargør en VPS (Node ≥ 18), installer forælderen + dette repo, vælg din motor, og eksponer fremviseren bag en **HTTPS reverse proxy med autentificering**, mens sikkerhedsinvarianterne (CSP, SSRF-guard, XSS-grænse, ingen hemmeligheder i logs) forbliver intakte.
 
-📖 Den indbyggede **Hjælp §31** ("Kør hele stakken i skyen") gennemgår det trin for trin på alle 19 sprog; operatør-tjeklisten er [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), og [wiki-siden om sky-deployment](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) har opslagstabellerne.
+📖 Den indbyggede **Hjælp §31** ("Kør hele stakken i skyen") gennemgår det trin for trin på alle 18 sprog; operatør-tjeklisten er [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), og [wiki-siden om sky-deployment](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) har opslagstabellerne.
 
 ---
 
@@ -663,14 +663,14 @@ career-ops er bedst **altid tændt** — scanner mens du sover, tilgængelig fra
 
 ## Lokalisering
 
-UI'en leverer **19 lokaliteter** — `en`, `es`, `fr`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Siden **v1.60.0 (I18N-SPLIT)** ligger oversættelser **én fil pr. lokalitet** under [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, hver en flad `key → string`-tabel — plus en delt `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) samler dem til `window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) løser `t('key', 'fallback')`. Intet build-trin, ingen runtime-fetch — en oversætter redigerer en enkelt sprogfil isoleret.
+UI'en leverer **18 lokaliteter** — `en`, `es`, `fr`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Siden **v1.60.0 (I18N-SPLIT)** ligger oversættelser **én fil pr. lokalitet** under [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, hver en flad `key → string`-tabel — plus en delt `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) samler dem til `window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) løser `t('key', 'fallback')`. Intet build-trin, ingen runtime-fetch — en oversætter redigerer en enkelt sprogfil isoleret.
 
 **Tilføj eller ændr en streng:**
 
 ```js
 // public/js/lib/locales/i18n-dict.en.js   →   'scan.newButton': 'Run scan',
 // public/js/lib/locales/i18n-dict.es.js   →   'scan.newButton': 'Ejecutar búsqueda',
-// …add the same key to all 19 locale files (parity is gated)
+// …add the same key to all 18 locale files (parity is gated)
 ```
 
 Brug den derefter via `data-i18n="scan.newButton"` i markup eller `t('scan.newButton')` i JS, og kør `npm test`. For at tilføje et helt nyt sprog skal du registrere det i `i18n.js` (`LANGS` + `detect()`), assembleren, `index.html` og det lokalitetstællende værktøj.
@@ -691,10 +691,11 @@ genudlede, genbeslutte og genødelægge de samme ting.
 
 | Fil | Hvad det er | Læs den, når |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Domæneordbog: ét godkendt navn pr. begreb, med de afviste varianter markeret *må ikke bruges*. | **Først.** Den afgør de forvirringer, dette repository rent faktisk betaler for — `source` vs. `adapter` (123 vs. 118, og hvorfor begge har ret), `mirror` vs. `relay`, `telegram` vs. `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Domæneordbog: ét godkendt navn pr. begreb, synonymerne markeret *undgå*, en kort definition og den fil, der definerer hvert begreb. | **Først.** Den afgør de forvirringer, dette repository rent faktisk betaler for — `source` vs. `adapter` (og hvorfor begge optællinger har ret), `mirror` vs. `relay`, `telegram` vs. `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | Den kanoniske tekst for de to registre — `source` vs. `adapter` og deres optællinger — og noterne bag nogle af ordbogens rækker i `docs/DOMAIN.md`. | Når en optælling er i tvivl, eller begrundelsen bag et begreb. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Arbejdstilstand: hvad der er gjort, næste skridt, kendte problemer og **opgivne tilgange**. | Ved starten af enhver session. Git viser, hvad der er ændret; denne fil siger, hvor arbejdet står, og hvad der allerede er forsøgt og forkastet. |
 | **[`docs/adr/`](docs/adr/)** | Nummererede beslutningsprotokoller — kontekst, beslutning, konsekvenser, og hvad der ville få os til at genoverveje. | Før du ændrer noget, en protokol dækker. Det er protokollen, der bestemmer, ikke den aktuelle udgivelse. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Et ét-skærms-indeks, der peger på de tre ovenfor. | Automatisk, af agenten. Bevidst *ikke* en videnbase — en lang en bliver skimmet og derefter ignoreret. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Et ét-skærms-indeks, der peger på de fire ovenfor. | Automatisk, af agenten. Bevidst *ikke* en videnbase — en lang en bliver skimmet og derefter ignoreret. |
 | **[`evals/workflow/`](evals/workflow/)** | Et fast sæt opgaver med bedømmere, der tjekker *pipelinens* adfærd, ikke produktets. | Før og efter du ændrer et skill, en prompt eller et værktøj. |
 | **[`.claude/skills/`](.claude/skills/)** | Pakkede workflows. `parent-sync` kører en hel paritetsudgivelse i ni gatede faser. | I stedet for at improvisere en udgivelse. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Eksekverbare autoværn — et deterministisk gulv, der fejler hårdt, plus et rådgivende AI-lag, der aldrig blokerer. | Det kører sig selv. |
@@ -723,8 +724,8 @@ tjek, der ikke kan køre, må aldrig fremstå grønt.
 
 En forældet ordbog er værre end ingen, så arbejdet med at skrive disse er en del af
 selve udgivelsen — `parent-sync` Fase 0 indlæser dem, og Fase 8 dirigerer det, der
-blev lært, tilbage i dem. Tilføj et begreb til `CONTEXT.md` i det samme commit, der
-introducerer konceptet; åbn en ADR, når et valg ville se vilkårligt ud om seks
+blev lært, tilbage i dem. Tilføj et begreb til `docs/DOMAIN.md` i det samme commit,
+der introducerer konceptet; åbn en ADR, når et valg ville se vilkårligt ud om seks
 måneder; registrér en forkastet tilgang i `PROGRESS.md` i samme øjeblik, den forkastes.
 
 Hvilke mønstre fra bogen der faktisk er implementeret her — og hvilke der ikke er —
@@ -830,7 +831,7 @@ Genindlæs Health-siden — hvert påkrævet tjek bør være grønt. Derefter:
    live deep-research i `interview-prep/`. Alt synligt i UI'en.
 
 > Oversættelser af denne vejledning findes i hver sprogspecifik README:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 ---
 
