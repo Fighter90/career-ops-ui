@@ -48,6 +48,8 @@ import { jobstreetAdapter } from './adapters/jobstreet.mjs';
 // v1.76.0 — per-tenant ATS providers.
 import { bamboohrAdapter } from './adapters/bamboohr.mjs';
 import { breezyAdapter } from './adapters/breezy.mjs';
+// CAR-308 (parent #7276) — InHire per-tenant Brazilian ATS.
+import { inhireAdapter } from './adapters/inhire.mjs';
 import { comeetAdapter } from './adapters/comeet.mjs';
 import { personioAdapter } from './adapters/personio.mjs';
 import { recruiteeAdapter } from './adapters/recruitee.mjs';
@@ -284,6 +286,9 @@ export const ALL_ADAPTERS = [
   // each matches a distinct host, so resolveAdapter never mis-routes.
   bamboohrAdapter,
   breezyAdapter,
+  // CAR-308 (parent #7276) — per-tenant Brazilian ATS, auto-detected from a
+  // <tenant>.inhire.app host (or explicit `provider: inhire`).
+  inhireAdapter,
   comeetAdapter,
   personioAdapter,
   recruiteeAdapter,
