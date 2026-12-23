@@ -35,7 +35,7 @@ const HELP_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 
 // (same FILE_ALIASES cascade resolveHelpFile uses); every other code is 1:1.
 const HELP_LOCALES = [
   'en', 'es', 'pt-BR', 'ko-KR', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl',
-  'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi',
+  'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi',
 ];
 const dictLangOf = (file) => (file === 'ko-KR' ? 'ko' : file);
 

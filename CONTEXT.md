@@ -1,12 +1,22 @@
-# CONTEXT.md — domain dictionary
+# CONTEXT.md — the two registries, and the notes behind some terms
 
-One accepted name per concept. Variants are listed as **do not use**, because a
+The vocabulary — one accepted name per concept, the synonyms to avoid, the file
+that defines each term — lives in [docs/DOMAIN.md](docs/DOMAIN.md). Add or rename
+a term there, in the same commit that introduces or renames the concept: a term
+agreed in conversation and not written on that page will be re-invented next
+session, and a term written only here does not enter the vocabulary.
+
+This file is the canonical text for one thing, **the two registries** — `source`
+against `adapter`, their counts and the five sources without an adapter. That
+page repeats those two rows so the dictionary reads in one place, and defers to
+this file where they differ. The other sections keep the reasoning behind some of
+the page's rows (parent, mirror and relay, scanning, liveness, the release terms):
+they are notes on the vocabulary, not a second dictionary — where a note and the
+page differ, the page wins, and the note is corrected in the same commit. A
 session that picks a different name for an existing concept will rename working
-code or duplicate it. Terms only — implementation detail belongs in
+code or duplicate it, which is why the **do not use** notes below stay. Terms
+only — implementation detail belongs in
 [docs/sdd/CONVENTIONS.md](docs/sdd/CONVENTIONS.md), decisions in [docs/adr/](docs/adr/).
-
-Keep this file current in the same commit that introduces or renames a concept.
-A term agreed in conversation but not written here will be re-invented next session.
 
 ---
 
@@ -16,19 +26,19 @@ A term agreed in conversation but not written here will be re-invented next sess
 exporting `meta = { value, label, region, configKey? }`. `server/lib/sources/registry.mjs`
 scans the folder at boot and imports every `*.mjs`, so dropping in a valid file
 registers it with no registry edit. Drives `GET /api/scan/sources` and the `#/scan`
-Source dropdown. **Count: 141 (136 `region: 'en'` + 5 `region: 'ru'`).**
+Source dropdown. **Count: 150 (145 `region: 'en'` + 5 `region: 'ru'`).**
 
 **adapter** — an entry in the **fetch-walk registry**: `server/lib/portals/adapters/<slug>.mjs`
 plus an explicit row in `server/lib/portals/registry.mjs::ALL_ADAPTERS`. Implements
 `matches(company)` and `buildEndpoint(company)` (**string or null, never an object**)
-and performs the HTTP fetch/parse walk over `tracked_companies:`. **Count: 136 — EN only.**
+and performs the HTTP fetch/parse walk over `tracked_companies:`. **Count: 145 — EN only.**
 
 **The counts differ on purpose and both are correct.** Exactly five sources have no
 adapter: `geekjob`, `getmatch`, `habr-career`, `hh.ru`, `trudvsem` — the RU five, which
 are dispatched by `RU_DISPATCH` in `server/lib/ru-scanner.mjs` instead of walking
 company boards. So:
 
-> **141 sources = 136 EN + 5 RU · 136 adapters = the EN sources only · every adapter has a source, five sources have no adapter.**
+> **150 sources = 145 EN + 5 RU · 145 adapters = the EN sources only · every adapter has a source, five sources have no adapter.**
 
 - **Do not use** "provider" for either of these when writing web-ui code — in this
   repo `provider` means an LLM provider (`server/lib/llm-dispatch.mjs`,
@@ -37,7 +47,7 @@ company boards. So:
   **and**, for EN boards, also an *adapter*.
 - **Do not use** "123 adapters" — that number is sources. The public "N adapters"
   phrasing in README badges and the wiki is the **sources** total kept for historical
-  continuity; inside the code, `ALL_ADAPTERS.length === 136`.
+  continuity; inside the code, `ALL_ADAPTERS.length === 145`.
 - **Do not use** "portal" and "board" interchangeably in new prose: a **job board**
   is the third-party site; a **portal entry** is our row in `tracked_companies:`.
 
@@ -83,7 +93,7 @@ only annotates. **Do not use** "trust filter".
 
 **dedup key** — the canonical posting-URL key from `server/lib/url-key.mjs`
 (`normalizeUrl`, `promoteKnownFragmentIdentity`). Two URLs for the same posting must
-collapse to one key so a re-listing is recognised rather than recorded as a new job.
+collapse to one key so a *duplicate* is recognised rather than recorded as a new job.
 
 **repost** — the same job listed again, detected by `server/lib/detect-reposts.mjs`
 over scan history. Distinct from a **duplicate**, which is the same posting reached by
