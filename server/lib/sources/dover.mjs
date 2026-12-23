@@ -104,11 +104,12 @@ export function resolveBoard(entry) {
     return null;
   }
   if (parsed.protocol !== 'https:' || parsed.hostname !== HOST) return null;
-  const [company, marker, board] = parsed.pathname.split('/').filter(Boolean);
+  const parts = parsed.pathname.split('/').filter(Boolean);
+  const [company, marker, board] = parts;
   // The <Company>/careers/<uuid> route is checked first: a company literally
   // named "jobs" gives /jobs/careers/<uuid>, which must not be read as the
   // /jobs/<slug> form with slug "careers" (that would discard the board id).
-  if (company && marker === 'careers' && board && UUID_RE.test(board)) {
+  if (parts.length === 3 && company && marker === 'careers' && board && UUID_RE.test(board)) {
     let decoded;
     try {
       decoded = decodeURIComponent(company);
@@ -117,7 +118,7 @@ export function resolveBoard(entry) {
     }
     return { company: decoded, board: board.toLowerCase(), slug: null };
   }
-  if (company === 'jobs' && marker && SLUG_RE.test(marker)) {
+  if (parts.length === 2 && company === 'jobs' && marker && SLUG_RE.test(marker)) {
     return { company: marker, board: null, slug: marker };
   }
   return null;

@@ -349,6 +349,8 @@ test('dover: resolveBoard — returns null (no throw) for malformed /jobs/<slug>
     'https://app.dover.com/jobs/ac.me',             // dot
     'https://app.dover.com/jobs/-acme',             // non-alphanumeric edge
     `https://app.dover.com/jobs/${'a'.repeat(101)}`, // over-long
+    'https://app.dover.com/jobs/acme/extra',        // extra path segment
+    `https://app.dover.com/Acme/careers/${UUID}/extra`, // extra segment after the board
   ];
   for (const u of slugJunk) {
     assert.equal(resolveBoard({ careers_url: u }), null, u);
