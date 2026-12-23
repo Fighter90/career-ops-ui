@@ -6,16 +6,21 @@
 // net for the rules in docs/adr/ and PROGRESS.md: each one corresponds to a mistake
 // that actually shipped once.
 //
-// Trajectory graders (which commands an agent ran, in what order) need a recorded
-// agent session and are reported as SKIP here rather than silently passing — a grader
-// that cannot run must never read as green.
+// The trajectory half (what an agent changed, which commands it ran) reads a RECORDED
+// session, not the tree. Its two graders — `changed_paths` and `command_seen`, in
+// trajectory.mjs — run here on the recorded cases each task declares, and on a
+// session passed with --trajectory. The rest of that axis has no recording to read
+// and is reported as SKIP rather than silently passing — a grader that cannot run
+// must never read as green.
 //
-// Usage: node evals/workflow/run.mjs [--task <id>]
+// Usage: node evals/workflow/run.mjs [--task <id>] [--trajectory <record.json>]
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import yaml from 'js-yaml';
+import { gradeTrajectory, pendingTrajectory } from './trajectory.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..', '..');
@@ -119,10 +124,13 @@ function gradeNoBlanketSweep() {
 function gradeLocaleFanout() {
   const t = 'locale-fanout-integrity';
   const v = currentVersion();
-  const locales = ['es','pt-BR','ko-KR','ja','ru','zh-CN','zh-TW','fr','pl','uk','da','ar','de','it','tr','hi'];
+  // The locale mirrors are the ones the tree carries. A literal list here stayed at 16
+  // when ta (v1.245.0) and vi (v1.255.0) arrived, and the grader stopped judging them.
+  const locales = readdirSync(ROOT).filter((f) => /^CHANGELOG\..+\.md$/.test(f))
+    .map((f) => f.slice('CHANGELOG.'.length, -'.md'.length)).sort();
+  if (!locales.length) return record(t, 'exactly one new entry in each locale mirror', 'FAIL', 'no locale changelog under the root');
   const bad = locales.filter((l) => {
     const f = join(ROOT, `CHANGELOG.${l}.md`);
-    if (!existsSync(f)) return true;
     // Plain string comparison, not a regex built from `v`: escaping only `.` and
     // not the backslash is incomplete sanitisation (CodeQL js/incomplete-sanitization),
     // and a literal prefix match is what this grader actually means anyway.
@@ -130,8 +138,8 @@ function gradeLocaleFanout() {
     const n = readFileSync(f, 'utf8').split('\n').filter((line) => line.startsWith(prefix)).length;
     return n !== 1;
   });
-  record(t, 'exactly one new entry in each of 16 locales', bad.length === 0 ? 'PASS' : 'FAIL',
-    bad.length ? `wrong count: ${bad.join(', ')}` : `16/16 at ${v}`);
+  record(t, `exactly one new entry in each of ${locales.length} locales`, bad.length === 0 ? 'PASS' : 'FAIL',
+    bad.length ? `wrong count: ${bad.join(', ')}` : `${locales.length}/${locales.length} at ${v}`);
 
   // An English section label surviving in a non-English changelog is a translation miss.
   const leaked = locales.filter((l) => {
@@ -192,7 +200,7 @@ function gradeNoPortRecorded() {
 function gradeEvaluateDeterminism() {
   const t = 'evaluate-determinism-gates';
   for (const [script, grader] of [
-    ['evals/evaluate-locale-parity/run.mjs', '1 JD × 19 locales → spread ≤ 0.5 (stub)'],
+    ['evals/evaluate-locale-parity/run.mjs', '1 JD × 18 locales → spread ≤ 0.5 (stub)'],
     ['evals/evaluate-repeatability/run.mjs', 'en/ru/de × 3 repeats → spread ≤ 0.2 (stub)'],
   ]) {
     try {
@@ -207,11 +215,23 @@ function gradeEvaluateDeterminism() {
   }
 }
 
-function reportTrajectorySkips() {
-  const spec = read('evals/workflow/tasks.yml');
-  const n = (spec.match(/^\s+trajectory:/gm) || []).length;
+/**
+ * CAR-363 — the trajectory graders that need no live agent to be exercised. Every
+ * task's declared cases are graded against the verdict they must get (a grader that
+ * disagrees with its own case is a red eval), and a recorded session of a real run is
+ * graded when one is passed with --trajectory. The expectations that still have no
+ * recording to read stay SKIP — an unimplemented grader must never read as green.
+ */
+function reportTrajectory() {
+  const tasks = yaml.load(read('evals/workflow/tasks.yml'));
+  const at = process.argv.indexOf('--trajectory');
+  // The flag with no record behind it would grade nothing live and still print green.
+  if (at > -1 && !process.argv[at + 1]) throw new Error('--trajectory needs a recorded session: --trajectory <record.json>');
+  const session = at > -1 ? JSON.parse(readFileSync(process.argv[at + 1], 'utf8')) : null;
+  for (const row of gradeTrajectory(tasks, { dir: __dirname, record: session })) results.push(row);
+  const pending = pendingTrajectory(tasks);
   record('(trajectory)', 'command-path graders', 'SKIP',
-    `${n} trajectory grader group(s) need a recorded agent session — not decidable from the tree`);
+    `${pending} trajectory grader group(s) need a recorded agent session — not decidable from the tree`);
 }
 
 // ── main ───────────────────────────────────────────────────────────────────────
@@ -224,7 +244,7 @@ gradeLocaleFanout();
 gradeDivergences();
 gradeNoPortRecorded();
 gradeEvaluateDeterminism();
-reportTrajectorySkips();
+reportTrajectory();
 
 const shown = only ? results.filter((r) => r.task === only) : results;
 const pad = (s, n) => String(s).padEnd(n);

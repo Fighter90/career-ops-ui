@@ -36,7 +36,7 @@ const SITE = resolve(ROOT, 'site');
 
 const SITE_LOCALES = [
   'en', 'es', 'fr', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW',
-  'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi',
+  'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi',
 ];
 
 const COMPONENTS = ['InstallTabs.astro', 'OpenSource.astro'];

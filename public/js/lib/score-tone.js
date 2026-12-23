@@ -11,12 +11,31 @@
 (function (root) {
   'use strict';
 
-  /** First number in a score string ("4.1/5", "B+", "3.0", 4.2) → Number or NaN. */
+  /**
+   * First number in a score string ("4.1/5", "4,1/5", "B+", "3.0", 4.2) → Number or NaN.
+   *
+   * CAR-369 (parent #8316) — the ONE client-side score read. A comma decimal
+   * ("4,2/5" — de/fr/ru trackers, also inside a markdown-bold cell) is 4.2,
+   * not 4: the same read as the server's parseApplications. The #/tracker
+   * and #/map views, role-stats.js (the #/stats Details table) and the stats
+   * view's score distribution all read a tracker score through here (parseScore
+   * below is the null-returning form), so the rule exists once.
+   */
   function scoreNum(s) {
     if (typeof s === 'number') return Number.isFinite(s) ? s : NaN;
     if (typeof s !== 'string') return NaN;
-    const m = s.match(/(\d+(?:\.\d+)?)/);
-    return m ? parseFloat(m[1]) : NaN;
+    const m = s.match(/(\d+(?:[.,]\d+)?)/);
+    return m ? parseFloat(m[1].replace(',', '.')) : NaN;
+  }
+
+  /**
+   * Null-returning form of scoreNum, for the readers whose "no score" is
+   * null: a finite number, else null. role-stats.js (the #/stats Details
+   * table) and the view's score distribution both read through here.
+   */
+  function parseScore(s) {
+    const n = scoreNum(typeof s === 'number' || typeof s === 'string' ? s : String(s == null ? '' : s));
+    return Number.isFinite(n) ? n : null;
   }
 
   /**
@@ -50,5 +69,5 @@
   const TONE_CLASS = { good: 'score-high', warn: 'score-mid', muted: 'score-muted', bad: 'score-low' };
   function scoreClass(score) { return TONE_CLASS[scoreTone(score)]; }
 
-  root.ScoreTone = { scoreNum, scoreTone, scoreClass };
+  root.ScoreTone = { scoreNum, parseScore, scoreTone, scoreClass };
 })(typeof window !== 'undefined' ? window : globalThis);
