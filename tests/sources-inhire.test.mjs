@@ -280,6 +280,20 @@ test('adapter: matches on an explicit provider: inhire and never throws', () => 
   assert.equal(typeof inhireAdapter.fetch, 'function');
 });
 
+test('inhire: the adapter is wired into ALL_ADAPTERS and resolveAdapter resolves it', async () => {
+  const { resolveAdapter, ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
+  assert.ok(ALL_ADAPTERS.some((a) => a.id === 'inhire'), 'inhire adapter missing from ALL_ADAPTERS');
+  const resolved = resolveAdapter({ name: 'Acme', careers_url: 'https://acme.inhire.app/vagas/1234/analista' });
+  assert.ok(resolved);
+  assert.equal(resolved.adapter.id, 'inhire');
+  assert.equal(resolved.endpoint, INHIRE_API_URL);
+  const pinned = resolveAdapter({ name: 'Acme', provider: 'inhire', api: 'https://acme.inhire.app' });
+  assert.ok(pinned);
+  assert.equal(pinned.adapter.id, 'inhire');
+  assert.equal(pinned.endpoint, INHIRE_API_URL);
+  assert.equal(resolveAdapter({ name: 'ExampleCo', careers_url: 'https://example.com/careers' }), null);
+});
+
 test('assertInhireApiUrl: https on the pinned API literal only', () => {
   assert.equal(assertInhireApiUrl(INHIRE_API_URL), INHIRE_API_URL);
   assert.throws(() => assertInhireApiUrl('https://api.inhire.app/job-posts/public/other'), /untrusted|pinned/i);
