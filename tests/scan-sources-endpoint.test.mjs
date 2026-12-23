@@ -92,7 +92,7 @@ test('GET /api/scan/sources includes the EN ATS + aggregator sources', async () 
     'rippling', 'rss', 'schoolspring', 'senjob', 'sitemap', 'smartrecruiters',
     'softgarden', 'solidjobs', 'startup-jobs', 'successfactors', 'successfactors-classic', 'taleez', 'talentlink', 'taleo', 'teamtailor',
     'techinasia', 'telegram', 'telegram-channel', 'tencent', 'tes', 'thehub', 'themuse',
-    'tkms', 'torre', 'trakstar', 'turbohire', 'ultipro', 'vdab',
+    'tkms', 'torre', 'trakstar', 'turbohire', 'ultipro', 'vdab', 'viterbit',
     'weworkremotely', 'workable', 'workday', 'workingnomads', 'wttj', 'yourator',
     'zoho-recruit'
   ],

@@ -153,6 +153,7 @@ window.ScanResults = (function () {
     { value: 'turbohire', label: 'TurboHire' },
     { value: 'ultipro', label: 'UKG Pro (UltiPro)' },
     { value: 'vdab', label: 'VDAB' },
+    { value: 'viterbit', label: 'Viterbit' },
     { value: 'weworkremotely', label: 'We Work Remotely' },
     { value: 'wttj', label: 'Welcome to the Jungle' },
     { value: 'workable', label: 'Workable' },

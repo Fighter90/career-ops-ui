@@ -248,6 +248,9 @@ import { paycomAdapter } from './adapters/paycom.mjs';
 // CAR-312 (parent #7126) — CareerPuck per-company job boards
 // (app.careerpuck.com/job-board/<permalink>; explicit `provider: careerpuck`).
 import { careerpuckAdapter } from './adapters/careerpuck.mjs';
+// CAR-314 (parent #7335) — Viterbit career sites on the employer's own domain
+// (explicit `provider: viterbit` + careers_url only; one server-rendered home page).
+import { viterbitAdapter } from './adapters/viterbit.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -523,6 +526,9 @@ export const ALL_ADAPTERS = [
   // CAR-313 (parent #7334) — Bizneo HR career sites (explicit `provider:`
   // bizneo only; boards live on the employer's own domain, /jobs?page=N walk).
   bizneoAdapter,
+  // CAR-314 (parent #7335) — Viterbit careers sites (explicit `provider:
+  // viterbit` + careers_url; one server-rendered home page, own domain only).
+  viterbitAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns

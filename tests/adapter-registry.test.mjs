@@ -99,7 +99,7 @@ test('registry: Workday defaults site=External when careers_url omits site', () 
 
 test('registry: ALL_ADAPTERS has the expected entries', async () => {
   const { ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
-  assert.equal(ALL_ADAPTERS.length, 145);
+  assert.equal(ALL_ADAPTERS.length, 146);
   const ids = ALL_ADAPTERS.map((a) => a.id).sort();
   assert.deepEqual(ids, [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs', 'aldi-nord',
@@ -122,7 +122,7 @@ test('registry: ALL_ADAPTERS has the expected entries', async () => {
     'rippling', 'rss', 'schoolspring', 'senjob', 'sitemap', 'smartrecruiters',
     'softgarden', 'solidjobs', 'startup-jobs', 'successfactors', 'successfactors-classic', 'taleez', 'talentlink', 'taleo', 'teamtailor',
     'techinasia', 'telegram', 'telegram-channel', 'tencent', 'tes', 'thehub', 'themuse',
-    'tkms', 'torre', 'trakstar', 'turbohire', 'ultipro', 'vdab',
+    'tkms', 'torre', 'trakstar', 'turbohire', 'ultipro', 'vdab', 'viterbit',
     'weworkremotely', 'workable', 'workday', 'workingnomads', 'wttj', 'yourator',
     'zoho-recruit'
   ]);
