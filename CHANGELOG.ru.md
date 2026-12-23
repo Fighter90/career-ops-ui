@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.43] — 2026-12-23
+
+### Исправлено
+- **Fix** small scanner defects in oraclecloud, adp-workforcenow, bamboohr, breezy, cryptocurrencyjobs and dover, plus shared country-alias handling, keeping source results and country labels more reliable.
+
+### Примечания
+- Deliberately NOT changed: no new sources, registry wiring or broad scanner redesign.
+
+
 ## [1.271.42] — 2026-12-23
 
 ### Исправлено

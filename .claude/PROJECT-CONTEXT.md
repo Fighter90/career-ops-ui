@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.42 (2026-12-23 — 9264 → 9277 tests: **v1.271.42** — paylocity: хост-уровневый темп и запоминание 429 (parent #7735), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.43 (2026-12-23 — 9277 → 9307 tests: **v1.271.43** — мелкие фиксы B: oraclecloud #7583, adp-workforcenow #7069/#7032, bamboohr #7629, breezy #7838, cryptocurrencyjobs #6999, dover #7290, _country #7532, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9264 → 9277 tests: **v1.271.42** — paylocity: хост-уровневый темп и запоминание 429 (parent #7735), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9236 → 9264 tests: **v1.271.41** — avature: JobOpenings-путь, div-строки, локации, id, listing-страница, повторы и метки (parent #7339, #7384), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9213 → 9236 tests: **v1.271.40** — sitemap: соблюдение Crawl-delay из robots.txt (parent #7369), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-22 — 9166 → 9213 tests: **v1.271.39** — themuse: ридер /search вместо закрытого JSON API, именованный Cloudflare-challenge (parent #6887, #7011, #7149, #7384), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
