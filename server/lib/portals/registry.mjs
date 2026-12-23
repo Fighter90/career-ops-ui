@@ -237,6 +237,9 @@ import { adpMyjobsAdapter } from './adapters/adp-myjobs.mjs';
 // a sitemaps.org 0.9 sitemap from any public https employer host, gated by
 // the site's robots.txt).
 import { sitemapAdapter } from './adapters/sitemap.mjs';
+// CAR-310 (parent #7319) — Goldman Sachs careers site (per-company, exact
+// higher.gs.com host; explicit `provider: goldman` or https careers_url).
+import { goldmanAdapter } from './adapters/goldman.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -498,6 +501,9 @@ export const ALL_ADAPTERS = [
   // CAR-309 (parent #7687) — ITJobs board-wide RSS feed, explicit
   // `provider: itjobs` only (one fixed feed, no per-entry URL).
   itjobsAdapter,
+  // CAR-310 (parent #7319) — Goldman Sachs careers search GraphQL (per-company,
+  // explicit `provider: goldman` or an https careers_url on higher.gs.com).
+  goldmanAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns

@@ -99,7 +99,7 @@ test('registry: Workday defaults site=External when careers_url omits site', () 
 
 test('registry: ALL_ADAPTERS has the expected entries', async () => {
   const { ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
-  assert.equal(ALL_ADAPTERS.length, 141);
+  assert.equal(ALL_ADAPTERS.length, 142);
   const ids = ALL_ADAPTERS.map((a) => a.id).sort();
   assert.deepEqual(ids, [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs', 'aldi-nord',
@@ -109,7 +109,7 @@ test('registry: ALL_ADAPTERS has the expected entries', async () => {
     'comeet', 'computrabajo', 'consider', 'cryptocurrencyjobs', 'csod', 'darwinbox',
     'dassault', 'deel', 'deutschebahn', 'dover', 'eightfold', 'eploy',
     'factorial', 'feishu-jobs', 'flowxtra', 'garena', 'gem', 'generalist-world',
-    'germantechjobs', 'getonbrd', 'getro', 'glints', 'google', 'greenhouse',
+    'germantechjobs', 'getonbrd', 'getro', 'glints', 'goldman', 'google', 'greenhouse',
     'gupy', 'hackernews', 'hecklerkoch', 'hibob', 'higheredjobs', 'himalayas',
     'hirehive', 'hiringroom', 'ibm', 'icims', 'inhire', 'itjobs', 'itviec', 'jazzhr',
     'jibeapply', 'jobbankca', 'jobicy', 'jobspresso', 'jobstreet', 'jobvite',

@@ -63,6 +63,7 @@ window.ScanResults = (function () {
     { value: 'manfred', label: 'getManfred' },
     { value: 'getro', label: 'Getro' },
     { value: 'glints', label: 'Glints' },
+    { value: 'goldman', label: 'Goldman Sachs' },
     { value: 'google', label: 'Google' },
     { value: 'greenhouse', label: 'Greenhouse' },
     { value: 'gupy', label: 'Gupy' },
