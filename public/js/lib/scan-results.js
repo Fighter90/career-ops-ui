@@ -121,6 +121,7 @@ window.ScanResults = (function () {
     { value: 'rippling', label: 'Rippling' },
     { value: 'rss', label: 'RSS' },
     { value: 'successfactors', label: 'SAP SuccessFactors' },
+    { value: 'successfactors-classic', label: 'SAP SuccessFactors (classic career site)' },
     { value: 'schoolspring', label: 'SchoolSpring' },
     { value: 'senjob', label: 'Senjob' },
     { value: 'sitemap', label: 'Sitemap' },
@@ -385,9 +386,7 @@ window.ScanResults = (function () {
     const facets = window.Skills.computeFacets(allRows);
     // Filter dynamic keywords by script — non-Russian UI shouldn't show
     // Cyrillic-only tokens like "разработчик" leaking from Habr data.
-    // v1.243.0 — 'uk' is a Cyrillic locale too; gating on lang === 'ru'
-    // alone hid the Cyrillic keyword chips from Ukrainian users.
-    const script = (lang === 'ru' || lang === 'uk') ? 'all' : 'latin';
+    const script = lang === 'ru' ? 'all' : 'latin';
     const dynKeywords = window.Skills.extractDynamicKeywords(allRows, { limit: 20, script });
     const dynCounts = Object.fromEntries(dynKeywords);
     const chipsBody = c('div', { className: 'v2-scan-facets' });

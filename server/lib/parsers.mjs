@@ -369,6 +369,17 @@ function defaultUrlGate(s) {
 }
 
 /**
+ * #7591 (parent parity) — the URL cell cannot carry markdown-breaking
+ * characters: a backtick opens inline code, and `<`/`>` can be read as HTML —
+ * the checklist row lives OUTSIDE any fence. Percent-encoding keeps the value
+ * a URL (a server decodes it back) where HTML-escaping would turn it into
+ * markup the reader has to unescape.
+ */
+function pipelineUrlCell(url) {
+  return url.replace(/`/g, '%60').replace(/</g, '%3C').replace(/>/g, '%3E');
+}
+
+/**
  * Sanitize an optional compensation cell for pipeline.md (#1017). Collapses
  * newlines / tabs / pipes (which would inject a column or row), trims, and
  * neutralizes a spreadsheet-formula-leading char. Returns '' when empty.
@@ -411,10 +422,13 @@ export function addPipelineUrl(text, url, opts = {}) {
   // posting re-listed with a tracking param / http↔https / trailing slash is
   // recognised instead of appended as a second line. Falls back to the raw
   // token when the URL can't be keyed (e.g. a `local:jds/…` reference).
-  const incomingKey = normalizeUrl(trimmed) || trimmed;
+  // #7591 — a URL whose stored cell was percent-encoded is matched by its
+  // encoded key too, so the same posting never appends a second line.
+  const cell = pipelineUrlCell(trimmed);
+  const incomingKeys = new Set([normalizeUrl(trimmed) || trimmed, normalizeUrl(cell) || cell]);
   if (existingLines.some((l) => {
     const u = l.split(/\s+\|\s+/)[0].trim();
-    return (normalizeUrl(u) || u) === incomingKey;
+    return incomingKeys.has(normalizeUrl(u) || u);
   })) return text;
 
   const comp = sanitizePipelineComp(opts.comp);
@@ -424,12 +438,12 @@ export function addPipelineUrl(text, url, opts = {}) {
     const known = text.split('\n')
       .filter((l) => /^-\s+\[[ xX]\]\s+/.test(l.trim()))
       .map((l) => l.trim().replace(/^-\s+\[[ xX]\]\s+/, '').split(/\s+\|\s+/)[0].trim());
-    if (known.some((u) => (normalizeUrl(u) || u) === incomingKey)) return text;
+    if (known.some((u) => incomingKeys.has(normalizeUrl(u) || u))) return text;
     // The parent reads checklist columns positionally (url | company | title |
     // location | comp), so compensation rides as a labeled `note:` segment.
-    return addChecklistRow(text, `- [ ] ${trimmed}${comp ? ` | note: comp ${comp}` : ''}`);
+    return addChecklistRow(text, `- [ ] ${cell}${comp ? ` | note: comp ${comp}` : ''}`);
   }
-  const newLine = comp ? `${trimmed} | ${comp}` : trimmed;
+  const newLine = comp ? `${cell} | ${comp}` : cell;
   if (fenceMatch) {
     // Append inside the existing fence, keeping every raw line (comments,
     // blank lines, a language tag). A replacer FUNCTION: a replacement string

@@ -283,7 +283,7 @@ JD。輔助器會生成逐步的投遞檢查清單:
 
 ### G. 追蹤與後續跟進(持續進行)
 
-**第 18 步 — 點側邊欄的 `Tracker`**,為這次申請新增一列:公司、
+**第 19 步 — 點側邊欄的 `Tracker`**,為這次申請新增一列:公司、
 角色、score、狀態 `Applied`、連到 report 的連結、連到深度研究
 摘要的連結。日期會自動填入。
 
@@ -1702,7 +1702,7 @@ scan 執行、設定變更、mode 執行。
 
 ## 17. 如何新增職位入口網站來源
 
-career-ops-ui 將每個職位網站視為 **adapter** — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 下的單一檔案,知道如何取得並正規化某個站點的結果。目前,`server/lib/sources/` 註冊表內建 **141** 個來源 —— **136 個英文 + 5 個俄文**板塊。英文集合涵蓋主流 ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday)、由明確 `provider:` 選擇的全板塊聚合器(RemoteOK、Remotive、We Work Remotely、NoDesk、Get on Board、Amazon、…),以及從 `careers_url` 主機或明確 `api:` URL 自動偵測的按租戶 ATS(BambooHR、Personio、Recruitee、Teamtailor、Avature、SAP SuccessFactors、…)。**Deel** 招聘平台上的板塊（`jobs.deel.com/<slug>` —— Klarna 等公司發布職位的租戶制板塊）會從 URL 自動偵測，新增一個板塊只需 portals.yml 中的兩行。**完整清單永遠無需在此手動統計 —— 它會從 `server/lib/sources/` 自動探索,並在 `#/scan` 的 Source 下拉選單中即時顯示。** YAML 見 §5,可複製貼上的條目見 `docs/portals-examples.md`。
+career-ops-ui 將每個職位網站視為 **adapter** — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 下的單一檔案,知道如何取得並正規化某個站點的結果。目前,`server/lib/sources/` 註冊表內建 **142** 個來源 —— **137 個英文 + 5 個俄文**板塊。英文集合涵蓋主流 ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday)、由明確 `provider:` 選擇的全板塊聚合器(RemoteOK、Remotive、We Work Remotely、NoDesk、Get on Board、Amazon、…),以及從 `careers_url` 主機或明確 `api:` URL 自動偵測的按租戶 ATS(BambooHR、Personio、Recruitee、Teamtailor、Avature、SAP SuccessFactors、…)。**Deel** 招聘平台上的板塊（`jobs.deel.com/<slug>` —— Klarna 等公司發布職位的租戶制板塊）會從 URL 自動偵測，新增一個板塊只需 portals.yml 中的兩行。**完整清單永遠無需在此手動統計 —— 它會從 `server/lib/sources/` 自動探索,並在 `#/scan` 的 Source 下拉選單中即時顯示。** YAML 見 §5,可複製貼上的條目見 `docs/portals-examples.md`。
 
 > **v1.69.0 (P-14) — 直接放入即自動探索。** 新增第 12 個來源現在只需**純粹的檔案放入**。registry
 > ([`server/lib/sources/registry.mjs`](../../server/lib/sources/registry.mjs))
@@ -1954,11 +1954,11 @@ russian_portals:
 
 ## 19. 將應用在地化為你的語言
 
-介面提供 19 種語言(English、Español、Français、Português、한국어、日本語、Русский、简体中文、繁體中文, Polski, Українська, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt)。畫面上的每個文案都來自翻譯字典,你無需改動應用邏輯即可新增或修正某種語言。
+介面提供 18 種語言(English、Español、Français、Português、한국어、日本語、Русский、简体中文、繁體中文, Polski, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt)。畫面上的每個文案都來自翻譯字典,你無需改動應用邏輯即可新增或修正某種語言。
 
 **翻譯檔案在哪裡。** 自 v1.60.0 起,每種語言都是 `public/js/lib/locales/` 下的獨立檔案 —— `i18n-dict.en.js`、`i18n-dict.es.js`、`i18n-dict.ru.js` 等 —— 一份簡單的 `'鍵': '文案'` 清單。共用的 `i18n-dict.aliases.js` 讓必須保持一致的鍵(側欄標籤與其頁面標題)指向同一筆翻譯。`i18n-dict.js` 在載入時將它們組裝起來,你無需編輯它。
 
-**修正或新增文案。** 開啟你語言的檔案,找到鍵(如 `'nav.scan'`)並修改文案。要新增一個標籤,把同一個鍵與譯文加入**全部 19 個**語言檔案,然後在頁面中用 `t('your.key')` 引用。執行 `npm test` —— 若任何語言缺少該鍵就會失敗,因此不會發布半成品翻譯。
+**修正或新增文案。** 開啟你語言的檔案,找到鍵(如 `'nav.scan'`)並修改文案。要新增一個標籤,把同一個鍵與譯文加入**全部 18 個**語言檔案,然後在頁面中用 `t('your.key')` 引用。執行 `npm test` —— 若任何語言缺少該鍵就會失敗,因此不會發布半成品翻譯。
 
 **新增一種語言。** 把 `i18n-dict.en.js` 複製為 `i18n-dict.<code>.js` 並翻譯每個值,然後在 `i18n.js`(語言清單 + 瀏覽器自動偵測)、`i18n-dict.js` 組裝器中註冊該代碼,並在 `index.html` 增加一行 `<script>`。包含測試快照與說明 / README 配套檔案的完整清單見 `docs/LOCALIZATION.md`。
 
