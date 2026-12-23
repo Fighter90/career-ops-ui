@@ -3,6 +3,418 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.66] — 2026-12-23
+
+### ठीक किया गया
+- **Fix** joinup now reads the working `/browse/jobs` listing instead of the dead `/jobs` endpoint, so its board listings resolve again instead of returning 404 and empty results.
+
+### नोट्स
+- Deliberately NOT changed: other scan sources, the adapter registry, and the scan-result filtering pipeline — only the joinup request path and its parser were touched.
+
+
+## [1.271.65] — 2026-12-23
+
+### ठीक किया गया
+- **Added** VeloraHR as a new scan source with its portal adapter, registry and fallback wiring, localized help/docs, trust-validator integration, and tests, so users can scan and discover VeloraHR jobs alongside existing boards.
+
+### नोट्स
+- Deliberately NOT changed: existing scan sources and unrelated adapter contracts; this change adds only VeloraHR plus its shared registry, documentation, trust, and test wiring.
+
+
+## [1.271.64] — 2026-12-23
+
+### ठीक किया गया
+- **Fix** the CV Studio add-entry fetch-strip, which remained quadratic after CAR-285 missed this route, so processing no longer scales quadratically with input size.
+
+### नोट्स
+- Deliberately NOT changed: other CV Studio routes outside the add-entry path.
+
+
+## [1.271.63] — 2026-12-23
+
+### ठीक किया गया
+- **Fix** stats detail table now parses comma-decimal tracker scores like «4,2/5» correctly instead of truncating them to 4, matching dot-separated scores.
+
+### नोट्स
+- Deliberately NOT changed: score-tone thresholds, colour bands, and how scores are stored or formatted elsewhere in the app.
+
+
+## [1.271.62] — 2026-12-23
+
+### ठीक किया गया
+- **Fix**: salary-text parser now splits glued dollar prefixes and maps NT$ to TWD, matching parent #8313 so scanned salaries parse and convert consistently.
+
+### नोट्स
+- Deliberately NOT changed: scanner transports, adapters, and registry counts — the salary-text helper is the only surface touched.
+
+
+## [1.271.61] — 2026-12-23
+
+### ठीक किया गया
+- **Fixed** the swarm now refuses to run gates on a dirty tree, so tests, the reviewer diff, and the push all see the same committed tree.
+
+### नोट्स
+- Deliberately NOT changed: the gate commands themselves and the reviewer criteria; only the clean-tree precondition before them is enforced.
+
+
+## [1.271.60] — 2026-12-23
+
+### ठीक किया गया
+- **Added** new Kula scan source: auto-discovered source, host-pinned adapter, registry entry, and tests bring the source count in sync across the app, help docs, and site.
+
+### नोट्स
+- Deliberately NOT changed: existing scan-source counts and behaviour of all other adapters; Kula is additive only and no unrelated sources were touched.
+
+
+## [1.271.59] — 2026-12-23
+
+### ठीक किया गया
+- **Added** a new Jobindex scan source with portal adapter, registry wiring, updated source lists/help in all locales, and dedicated tests.
+
+### नोट्स
+- Deliberately NOT changed: existing scan sources and their adapters, plus parent project files outside web-ui.
+
+
+## [1.271.58] — 2026-12-23
+
+### ठीक किया गया
+- **Added** Viterbit scan source (parent #7335), registered for the EN portal walk, count gates regenerated and help mirrors updated so scans now discover Viterbit boards.
+
+### नोट्स
+- Deliberately NOT changed: the Telegram sources, liveness tiers, and #/scan results layout beyond the registry count update.
+
+
+## [1.271.57] — 2026-12-23
+
+### ठीक किया गया
+- **Added** Bizneo HR as a new scan source with a host-pinned adapter, registry entry, localized help updates and source tests, so users can scan Bizneo-hosted job boards.
+
+### नोट्स
+- Deliberately NOT changed: existing scanner behavior and other job-board adapters; this change only adds Bizneo support.
+
+
+## [1.271.56] — 2026-12-23
+
+### ठीक किया गया
+- **Added** CareerPuck as a new scan source: a dedicated source module and portal adapter fetch its postings, registry gates and docs/help are updated, so scanned results now cover CareerPuck boards.
+
+### नोट्स
+- Deliberately NOT changed: existing scan sources and their request/parsing logic; this change only adds CareerPuck coverage plus the matching docs and count gates.
+
+
+## [1.271.55] — 2026-12-23
+
+### ठीक किया गया
+- **Added** the Paycom scan source, with its adapter, trust-validator entry, and source-list wiring, so scans can now pick up Paycom job postings from tracked companies.
+
+### नोट्स
+- Deliberately NOT changed: existing scan sources, adapter detection rules, and trust scoring for other boards remain untouched; the new source covers Paycom only.
+
+
+## [1.271.54] — 2026-12-23
+
+### ठीक किया गया
+- **Added** Goldman Sachs as a scan source with a dedicated adapter, registry wiring, tests, and help/docs updates so users can scan its careers board.
+
+### नोट्स
+- Deliberately NOT changed: other employers' scan sources or parent career-ops behavior; this change only adds the Goldman Sachs source.
+
+
+## [1.271.53] — 2026-12-23
+
+### ठीक किया गया
+- **Added** a new ITJobs scan source (ITJobs career boards) with its registry entry, scan fallback list, site sources facts, help docs, and dedicated tests, so scans now cover ITJobs postings that were previously out of reach.
+
+### नोट्स
+- Deliberately NOT changed: existing sources, their adapters, and scan filter behaviour; no existing provider logic was touched.
+
+
+## [1.271.52] — 2026-12-23
+
+### ठीक किया गया
+- **Fix** Anthropic requests no longer send `temperature` to models that reject it, and retired model ids are removed from the Settings model lists and their drift-gated domain map, so evaluations stop failing on parameter errors.
+
+### नोट्स
+- Deliberately NOT changed: the provider cascade, pricing/usage accounting, and other providers' request parameters — only Anthropic request construction and the offered Anthropic model ids were adjusted.
+
+
+## [1.271.51] — 2026-12-23
+
+### ठीक किया गया
+- **Added** the InHire job-board source — new fetch module plus portal adapter, wired into the registry, scan-dropdown fallback, cvstart.org sources list and help ×18 counts, so InHire-hosted boards now appear in scans.
+
+### नोट्स
+- Deliberately NOT changed: existing sources, adapters and scan filtering — no other board's detection or endpoint was touched; the change only adds InHire and raises the documented registry counts.
+
+
+## [1.271.50] — 2026-12-23
+
+### ठीक किया गया
+- **Added** the Taleez scan source (parent #7060): source module, portal adapter, and dedicated test suite, plus regenerated count gates, help bundles ×18, and DOMAIN/CONTEXT docs to cover the new board.
+
+### नोट्स
+- Deliberately NOT changed: no existing sources, adapters, or scanner behaviour were altered; only the registry, count gates, and docs were extended for the new board.
+
+
+## [1.271.49] — 2026-12-23
+
+### ठीक किया गया
+- **Added** Bolt as a new scan source, with a dedicated source module and portal adapter so Bolt job postings appear alongside other boards; registry, source dropdown, docs, site listings, and tests now cover it.
+
+### नोट्स
+- Deliberately NOT changed: no existing scan sources or portal matching rules were altered; this release only adds Bolt and its supporting wiring.
+
+
+## [1.271.48] — 2026-12-23
+
+### ठीक किया गया
+- **Added** a new zero-auth `successfactors-classic` scan source for SAP SuccessFactors classic career sites (parent #7341), wiring its registry entry, adapter, host-pinned parsing and tests so those boards now return jobs.
+
+### नोट्स
+- Deliberately NOT changed: the existing `successfactors` source and its host guards — the classic career site ships as its own separate, opt-in source entry.
+
+
+## [1.271.47] — 2026-12-23
+
+### ठीक किया गया
+- **Fix** eightfold: tenants are now scanned sequentially, and boards cut off by the page limit are labelled as page-capped so truncated results are visible instead of silent.
+
+### नोट्स
+- Deliberately NOT changed: the shared scan page-cap configuration or any other source scanner — only eightfold's tenant walk and its page-cap labelling.
+
+
+## [1.271.46] — 2026-12-23
+
+### ठीक किया गया
+- **Added** support for the four-board GermanTechJobs family in the source and adapter, with expanded tests covering the new board variants.
+
+### नोट्स
+- Deliberately NOT changed: other job-board adapters and the shared registry wiring were left untouched; only GermanTechJobs handling was extended.
+
+
+## [1.271.45] — 2026-12-23
+
+### ठीक किया गया
+- **Added** consider source labels, workplace detection from two flags, annualized salary, and opt-in posted_since filtering, so Consider postings carry richer metadata and can be limited by posting date.
+
+### नोट्स
+- Deliberately NOT changed: no default posting-age cutoff; posted_since remains opt-in, so existing scans keep their current results unless the setting is enabled.
+
+
+## [1.271.44] — 2026-12-23
+
+### ठीक किया गया
+- **Added** page-cap labeling, `workplace_type`, annual salary ranges, opt-in filters, and details handling to the a16z-speedrun-talent source (parent #7133, #7661, #7699), improving listing accuracy and filtering.
+
+### नोट्स
+- Deliberately NOT changed: other scan sources and their adapters; this change is scoped to a16z-speedrun-talent only.
+
+
+## [1.271.43] — 2026-12-23
+
+### ठीक किया गया
+- **Fix** small scanner defects in oraclecloud, adp-workforcenow, bamboohr, breezy, cryptocurrencyjobs and dover, plus shared country-alias handling, keeping source results and country labels more reliable.
+
+### नोट्स
+- Deliberately NOT changed: no new sources, registry wiring or broad scanner redesign.
+
+
+## [1.271.42] — 2026-12-23
+
+### ठीक किया गया
+- **Fix** Paylocity scans now pace requests per host and remember 429 responses, so rate-limited boards back off instead of burning the sweep.
+
+### नोट्स
+- Deliberately NOT changed: other board sources keep their existing pacing and 429 handling; only Paylocity gains the host-level memory.
+
+
+## [1.271.41] — 2026-12-23
+
+### ठीक किया गया
+- **Fix** Avature scanning now follows the JobOpenings path and parses div-based listings, capturing locations, IDs, listing pages, duplicates, and labels so more Avature-hosted roles are found accurately.
+
+### नोट्स
+- Deliberately NOT changed: no new scan source was added, and other job-board adapters were left untouched.
+
+
+## [1.271.40] — 2026-12-23
+
+### ठीक किया गया
+- **Fix**: Updated the sitemap source and robots checker to honor Crawl-delay directives from robots.txt, so fetches are paced according to each site's policy.
+
+### नोट्स
+- Deliberately NOT changed: request pacing for other scan sources; only the robots checker and sitemap source were touched.
+
+
+## [1.271.39] — 2026-12-22
+
+### ठीक किया गया
+- **Fix**: Themuse reads `/search` instead of the closed JSON API, and Cloudflare challenges are named, keeping scans working and blocked requests diagnosable.
+
+### नोट्स
+- Deliberately NOT changed: other job-board sources and their readers; this work is scoped to Themuse and the HTTP error naming it relies on.
+
+
+## [1.271.38] — 2026-12-22
+
+### ठीक किया गया
+- **Added** parallel task preparation in the swarm pipeline while serializing the release tail, so independent tasks no longer wait on each other for prep and releases still happen one at a time.
+
+### नोट्स
+- Deliberately NOT changed: the serialized release tail itself — releases remain one at a time, and only task preparation now runs in parallel.
+
+
+## [1.271.37] — 2026-12-12
+
+### ठीक किया गया
+CAR-365: docs — домен-словарь агентов (docs/DOMAIN.md), общий язык исполнителя и ревьюера; CAR-295: google — «новизна» по ссылкам, формы href, URL без slug, непарсимые страницы, opt-in full_board; CAR-367: swarm — плановое обслуживание агентской обвязки + watchdog квоты
+- Deploy to resumecraft.ru is not performed by the locked Actions — it goes over ssh (careerops_ci) from the coordinators machine; no port/provider changes and no data migrations in this release.
+
+### नोट्स
+PRs #691/#692/#693 squash-merged (owner-authorized admin merges under the LOCAL-GATE: Actions billing-locked). Release cut locally by the coordinator; prod deploy goes over ssh (careerops_ci) instead of the locked deploy.yml.
+
+
+
+
+## [1.271.36] — 2026-12-07
+
+### ठीक किया गया
+- **ट्रैकर — ★ दिलचस्प सूची** (धन्यवाद @goldbillka, #689): `#/tracker` की हर पंक्ति में एक स्टार किसी वैकेंसी को दिलचस्प के रूप में चिह्नित करता है, और «★ केवल दिलचस्प» फ़िल्टर सभी पेजों में सिर्फ़ स्टार वाली पंक्तियाँ दिखाता है (फ़नल मोड में भी)। निशान `GET/POST /api/tracker/interesting` के ज़रिए `data/tracker-interesting.json` में सहेजे जाते हैं (रेट-लिमिट, फ़ाइल लॉक + एटॉमिक राइट); `applications.md` कभी दोबारा नहीं लिखा जाता।
+- **साइट**: cvstart.org के योगदानकर्ता ब्लॉक में अब AI सहायक की कमिट पहचान नहीं दिखती।
+
+### नोट्स
+- जानबूझकर नहीं बदला गया: निशान ट्रैकर की पंक्ति संख्या (#) से जुड़े हैं, इसलिए हाथ से पंक्तियों का क्रमांक बदलने पर स्टार खिसक सकता है; स्टार बटन सिर्फ़ टेबल मोड में है।
+
+
+## [1.271.35] — 2026-12-07
+
+### ठीक किया गया
+- **हटाया गया**: यूक्रेनी भाषा (uk) पूरे प्रोजेक्ट से हटा दी गई है — ऐप (भाषा स्विचर, शब्दकोश, सहायता गाइड, LLM उत्तर भाषा), cvstart.org लैंडिंग (अब कोई /uk/ पेज, hreflang या साइटमैप प्रविष्टि नहीं), README.uk.md और CHANGELOG.uk.md तथा हर README और CHANGELOG के अनुवाद लिंक, और विकी। प्रोजेक्ट अब 18 भाषाओं में है।
+
+### नोट्स
+- यूक्रेनी पर सेट ब्राउज़र या सहेजा गया `uk` चुनाव अब अंग्रेज़ी में खुलता है। यूक्रेनी ब्लॉक क्रमांकन (А–Ж, «Оцінка») वाली मौजूदा रिपोर्टें अब भी सही ढंग से पढ़ी जाती हैं।
+- जानबूझकर नहीं बदला गया: पुरानी CHANGELOG प्रविष्टियाँ और यूनाइटेड किंगडम (`UK`) देश/स्थान का प्रबंधन।
+
+
+## [1.271.34] — 2026-12-06
+
+### ठीक किया गया
+- **Fix**: `GET /api/scan-results` no longer re-parses and re-annotates the whole `data/last-scan.json` on every call — the served snapshot is memoized on the mtime+size of `last-scan.json` and `profile.yml`. Concurrent scan/map mounts during Remote QA had pushed the production viewer past its V8 heap limit (systemd restart, 502 meanwhile).
+- **Fix**: the swarm cycle log copies every character of a prod-probe verdict (status, error text, answered version) from a constant alphabet, never from the network answer — CodeQL `js/http-to-file-access` #829/#830 closed.
+- **Site & README**: a video overview section (RU page → Russian video, every other locale → English) opens in the existing popup; the READMEs link the new overview video instead of the retired preview.
+
+### नोट्स
+- Deliberately NOT changed: the scan payload shape, paging and the 4000-row cap; other heavy endpoints (pipeline, reports, tracker) are untouched in this patch.
+
+
+## [1.271.33] — 2026-12-05
+
+### ठीक किया गया
+- **Fix**: a reviewer timeout in the swarm is no longer treated as approval — an unreviewed change can no longer proceed to release without a verdict (as CAR-366 did).
+
+### नोट्स
+- Deliberately NOT changed: the reviewer's own criteria and prompts, and the manual (non-swarm) ship train — only how the orchestrator handles a timed-out review.
+
+
+## [1.271.32] — 2026-12-05
+
+### ठीक किया गया
+- **Fix**: the swarm orchestrator no longer launches remote QA while production is still settling after a deploy, which produced 502s on every route; it now waits for the server to stabilise first.
+
+### नोट्स
+- Deliberately NOT changed: the deploy workflow and the remote QA checks themselves; only the moment the orchestrator starts remote QA moved.
+
+
+## [1.271.31] — 2026-12-05
+
+### ठीक किया गया
+- **Added** trajectory graders to the workflow evals: `changed_paths` catches out-of-scope files and forbidden edits (user data, guard modules, workflows); `command_seen` requires each narrow test to run as `node --test <file>`, so a green gate cannot hide an undisciplined run.
+
+### नोट्स
+- Deliberately NOT changed: product code and the swarm orchestrator — the graders live in the eval harness only, and a live session is graded through `--trajectory <record.json>` on `node evals/workflow/run.mjs`.
+
+
+## [1.271.30] — 2026-12-05
+
+### ठीक किया गया
+- **Fix** — the swarm orchestrator now cleans up worktrees and branches once a release is done, so finished work no longer piles up as endless stale worktrees and leftover branches in the repository.
+
+### नोट्स
+- Deliberately NOT changed: nothing is removed before a release is finished — in-flight task worktrees and branches are left alone, and pre-release behaviour stays as it was.
+
+
+## [1.271.29] — 2026-12-05
+
+### ठीक किया गया
+- **Changed**: the swarm reviewer role now asks for counterexamples, provable findings and a check for tests bent to pass, so review findings can be verified; the orchestrator, README and tests were updated to match.
+
+### नोट्स
+- Deliberately NOT changed: the other swarm role prompts; this change touches only the reviewer role, the orchestrator, its README and tests.
+
+
+## [1.271.28] — 2026-12-05
+
+### ठीक किया गया
+- **Added**: a round progress journal at `.swarm/progress.md`, written by the swarm orchestrator between executor rounds, so the run leaves a readable record of its progress instead of console output alone.
+
+### नोट्स
+- Deliberately NOT changed: how executor rounds themselves are dispatched (worktrees, branches, gates) and the Linear status flow; the journal only records progress and is not a new gate.
+
+
+## [1.271.27] — 2026-12-05
+
+### ठीक किया गया
+- **Fix**: the swarm cycle now runs in an isolated worktree, and a guard between phases checks that HEAD is still the task branch, so no phase can quietly run against the wrong branch.
+
+### नोट्स
+- Deliberately NOT changed: the other role prompts (only the executor's is updated) and the application code itself — this is swarm tooling only, with no new dependency.
+
+
+## [1.271.26] — 2026-12-05
+
+### ठीक किया गया
+- **Fix**: Greenhouse postings now give `content_filter` the full job text, office data is covered as well, and a `descriptions-omitted` marker plus clearer scan-summary wording shows when descriptions were left out.
+
+### नोट्स
+- Deliberately NOT changed: the `content_filter` matching rules themselves; only the job text Greenhouse hands to the filter.
+
+
+## [1.271.25] — 2026-12-04
+
+### ठीक किया गया
+- **Fix** — Rippling postings spanning multiple offices now fold into one row (all locations kept) and carry the country in their location, so multi-site roles no longer fragment into separate scan rows.
+
+### नोट्स
+- Deliberately NOT changed: other scan sources — this folds only the Rippling board's multi-location rows; scanner-wide location handling stays untouched.
+
+
+## [1.271.24] — 2026-12-04
+
+### ठीक किया गया
+- **Added** full-feed walking for the Teamtailor source: boards with more than 100 vacancies are now scanned completely, with locations, Remote markers and labels parsed into each job row.
+
+### नोट्स
+- Deliberately NOT changed: the `tracked_companies` entry format in portals.yml — existing Teamtailor entries keep working without any user edits.
+
+
+## [1.271.23] — 2026-12-04
+
+### ठीक किया गया
+- **Added**: per-entry `title_filter` for tracked companies, a server-side workplace filter in the scan pipeline, and Washington DC location matching — filtering is no longer one-size-fits-all across all sources.
+
+### नोट्स
+- Deliberately NOT changed: the global filter semantics — entries in `portals.yml` without their own `title_filter` keep the existing global behavior, with no defaults added.
+
+
+## [1.271.22] — 2026-12-04
+
+### ठीक किया गया
+- **Fix** — Repost detection now enforces a minimum span between listings and skips aggregator sources, closing pre-range drift that flagged unchanged jobs as reposts in scan history.
+
+### नोट्स
+- Deliberately NOT changed: aggregator boards themselves — they remain scan sources; only repost clustering skips them, and the duplicate-URL dedup key logic is untouched.
+
+
 ## [1.271.21] — 2026-12-03
 
 ### ठीक किया गया

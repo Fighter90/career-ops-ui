@@ -29,6 +29,20 @@ import { cleanLlmMarkdown } from './llm-output.mjs';
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 
+// CAR-429 — the Messages API rejects a non-default `temperature` with a 400
+// on several models (including the default claude-sonnet-5-5, claude-opus-4-7
+// and claude-opus-5-5). Keep an allowlist of models known to accept it; any
+// unknown or newer model gets no temperature instead of a failed request.
+export const ANTHROPIC_TEMPERATURE_MODELS = Object.freeze([
+  'claude-sonnet-4-6',
+  'claude-haiku-4-5',
+]);
+
+export function modelAcceptsTemperature(model) {
+  const id = String(model || '').trim();
+  return ANTHROPIC_TEMPERATURE_MODELS.some((m) => id === m || id.startsWith(`${m}-`));
+}
+
 /** Effective value of an LLM env key: live process.env, else parent .env. */
 const envKey = (k) => effectiveEnv(k, PATHS.envFile);
 
@@ -88,8 +102,9 @@ export async function runAnthropic(prompt, opts = {}) {
       body: JSON.stringify({
         model,
         max_tokens: maxTokens,
-        // CAR-229 — scoring-step temperature pinning (Anthropic supports it).
-        ...(opts.temperature !== undefined ? { temperature: opts.temperature } : {}),
+        // CAR-229 — scoring-step temperature pinning; CAR-429 — models that
+        // reject the field must not receive it.
+        ...(opts.temperature !== undefined && modelAcceptsTemperature(model) ? { temperature: opts.temperature } : {}),
         messages: [{ role: 'user', content }],
       }),
     });
