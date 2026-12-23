@@ -339,11 +339,12 @@ export function parsePipelineRows(text) {
   return rows;
 }
 
-/** Insert one `- [ ]` row at the end of the checklist's Pending section. */
+/** Insert `- [ ]` row(s) (newline-joined) at the end of the checklist's Pending section. */
 function addChecklistRow(text, row) {
   // CAR-338 (parent #8319) — a CRLF pipeline.md keeps its line endings: the
   // appended rows use the file's own EOL, not a bare \n.
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const body = row.replace(/\r?\n/g, eol);
   const pending = PENDING_HEADINGS.find((h) => new RegExp(`^${h}\\s*$`, 'm').test(text));
   if (pending) {
     const start = text.search(new RegExp(`^${pending}\\s*$`, 'm')) + pending.length;
@@ -352,13 +353,13 @@ function addChecklistRow(text, row) {
     const end = next === -1 ? text.length : (text[next - 1] === '\r' ? next - 1 : next);
     const section = text.slice(start, end).replace(/\s+$/, '');
     const rest = text.slice(end).replace(/^(\r\n|\n)+/, '');
-    return text.slice(0, start) + section + eol + row + eol + (rest ? eol + rest : '');
+    return text.slice(0, start) + section + eol + body + eol + (rest ? eol + rest : '');
   }
   // No Pending section — create one before Processed (or at the end).
   const processed = text.search(new RegExp(`^(${PROCESSED_HEADINGS.join('|')})\\s*$`, 'm'));
   const at = processed === -1 ? text.length : processed;
   const head = text.slice(0, at).replace(/\s+$/, '');
-  return (head ? head + eol + eol : '') + '## Pending' + eol + eol + row + eol + eol + text.slice(at);
+  return (head ? head + eol + eol : '') + '## Pending' + eol + eol + body + eol + eol + text.slice(at);
 }
 
 /**
@@ -676,8 +677,8 @@ export function restorePipelineLines(text, lines, opts = {}) {
     rows.push(checklist ? toChecklistRow(line) : line.replace(ANY_CHECK_ROW, '').trim());
     restored += 1;
   }
-  // One splice for the whole batch: addChecklistRow splices its argument
-  // verbatim before the next heading, so the joined rows are one insert.
+  // One splice for the whole batch: addChecklistRow inserts its argument
+  // before the next heading (normalizing embedded newlines to the file EOL).
   const updated = rows.length
     ? (checklist ? addChecklistRow(base, rows.join('\n')) : addRawPipelineLines(base, rows))
     : base;

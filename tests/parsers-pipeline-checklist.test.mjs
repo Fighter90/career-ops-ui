@@ -12,7 +12,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePipeline, addPipelineUrl, removePipelineUrl } from '../server/lib/parsers.mjs';
+import { parsePipeline, addPipelineUrl, removePipelineUrl, restorePipelineLines } from '../server/lib/parsers.mjs';
 
 const CHECKLIST = [
   '# Pipeline — Pending URLs',
@@ -120,6 +120,28 @@ test('a new Pending section in a CRLF checklist uses CRLF (parent #8319)', () =>
   assert.ok(after.includes('https://boards.example.com/jobs/44'));
   assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
   assert.ok(after.indexOf('## Pending') < after.indexOf('## Processed'));
+});
+
+test('restoring multiple rows into a CRLF checklist uses CRLF (CAR-338 review)', () => {
+  const r = restorePipelineLines(CRLF_CHECKLIST, [
+    '- [ ] https://c.example/3 | C',
+    '- [ ] https://d.example/4 | D',
+  ]);
+  assert.equal(r.restored, 2);
+  assert.equal(r.updated.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(r.updated));
+  assert.deepEqual(parsePipeline(r.updated).slice(-2), ['https://c.example/3', 'https://d.example/4']);
+});
+
+test('restoring rows into a CRLF checklist without Pending creates it with CRLF (CAR-338 review)', () => {
+  const crlfNoPending = '# Pipeline — Pending URLs\r\n\r\n## Processed\r\n\r\n- [x] https://done.example.com/jobs/9 | Done Inc | Old Role\r\n';
+  const r = restorePipelineLines(crlfNoPending, [
+    '- [ ] https://c.example/3 | C',
+    '- [ ] https://d.example/4 | D',
+  ]);
+  assert.equal(r.restored, 2);
+  assert.equal(r.updated.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(r.updated));
+  assert.ok(r.updated.indexOf('## Pending') < r.updated.indexOf('## Processed'));
+  assert.deepEqual(parsePipeline(r.updated), ['https://c.example/3', 'https://d.example/4']);
 });
 
 test('an LF checklist stays LF (parent #8319)', () => {
