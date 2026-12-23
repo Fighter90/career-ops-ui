@@ -27,6 +27,8 @@ import { ashbyAdapter } from './adapters/ashby.mjs';
 // v1.253.0 — parent parity: Atlassian (single public JSON feed, whole board,
 // provider-selected).
 import { atlassianAdapter } from './adapters/atlassian.mjs';
+// CAR-306 (parent #7337) — Bolt: one fixed Next.js careers page, provider-selected only.
+import { boltAdapter } from './adapters/bolt.mjs';
 import { leverAdapter } from './adapters/lever.mjs';
 import { workableAdapter } from './adapters/workable.mjs';
 import { smartRecruitersAdapter } from './adapters/smartrecruiters.mjs';
@@ -46,6 +48,8 @@ import { jobstreetAdapter } from './adapters/jobstreet.mjs';
 // v1.76.0 — per-tenant ATS providers.
 import { bamboohrAdapter } from './adapters/bamboohr.mjs';
 import { breezyAdapter } from './adapters/breezy.mjs';
+// CAR-308 (parent #7276) — InHire per-tenant Brazilian ATS.
+import { inhireAdapter } from './adapters/inhire.mjs';
 import { comeetAdapter } from './adapters/comeet.mjs';
 import { personioAdapter } from './adapters/personio.mjs';
 import { recruiteeAdapter } from './adapters/recruitee.mjs';
@@ -55,6 +59,10 @@ import { solidjobsAdapter } from './adapters/solidjobs.mjs';
 import { weworkremotelyAdapter } from './adapters/weworkremotely.mjs';
 // v1.80.0 — Teamtailor per-tenant ATS (public /jobs.rss feed).
 import { teamtailorAdapter } from './adapters/teamtailor.mjs';
+// CAR-307 (parent #7060) — Taleez per-tenant French ATS.
+import { taleezAdapter } from './adapters/taleez.mjs';
+// CAR-309 (parent #7687) — ITJobs Portuguese board-wide RSS feed, explicit provider only.
+import { itjobsAdapter } from './adapters/itjobs.mjs';
 import { tesAdapter } from './adapters/tes.mjs';
 // CAR-258 (parent parity, upstream PR #6790) — Lumesse TalentLink career sites.
 import { talentlinkAdapter } from './adapters/talentlink.mjs';
@@ -82,6 +90,11 @@ import { getonbrdAdapter } from './adapters/getonbrd.mjs';
 import { amazonAdapter } from './adapters/amazon.mjs';
 import { avatureAdapter } from './adapters/avature.mjs';
 import { successfactorsAdapter } from './adapters/successfactors.mjs';
+// v1.271.21 — SAP SuccessFactors *classic* career sites
+// (`career<N>.successfactors.(eu|com)/career?company=<ID>`) are a separate
+// source from the RMK site above; its adapter must be tried first so the RMK
+// one never claims those URLs.
+import { successfactorsClassicAdapter } from './adapters/successfactors-classic.mjs';
 // v1.97.0 — Dassault Systèmes zero-token
 // provider (Exalead card-search XML), single-company, provider-selected.
 import { dassaultAdapter } from './adapters/dassault.mjs';
@@ -224,6 +237,25 @@ import { adpMyjobsAdapter } from './adapters/adp-myjobs.mjs';
 // a sitemaps.org 0.9 sitemap from any public https employer host, gated by
 // the site's robots.txt).
 import { sitemapAdapter } from './adapters/sitemap.mjs';
+import { bizneoAdapter } from './adapters/bizneo.mjs';
+// CAR-310 (parent #7319) — Goldman Sachs careers site (per-company, exact
+// higher.gs.com host; explicit `provider: goldman` or https careers_url).
+import { goldmanAdapter } from './adapters/goldman.mjs';
+// CAR-311 (parent #7731) — Paycom (per-company ATS, exact
+// www.paycomonline.net host + /portal/<clientKey>/ path; explicit
+// `provider: paycom` with client_key).
+import { paycomAdapter } from './adapters/paycom.mjs';
+// CAR-312 (parent #7126) — CareerPuck per-company job boards
+// (app.careerpuck.com/job-board/<permalink>; explicit `provider: careerpuck`).
+import { careerpuckAdapter } from './adapters/careerpuck.mjs';
+// CAR-314 (parent #7335) — Viterbit career sites on the employer's own domain
+// (explicit `provider: viterbit` + careers_url only; one server-rendered home page).
+import { viterbitAdapter } from './adapters/viterbit.mjs';
+// CAR-315 (parent #7768) — Jobindex (Denmark) board-wide RSS twin of a
+// Jobindex search (explicit `provider: jobindex` or a www.jobindex.dk URL).
+import { jobindexAdapter } from './adapters/jobindex.mjs';
+// CAR-316 (parent #7291) — Kula per-tenant ATS (careers.kula.ai/<slug>, RSS 2.0 feed).
+import { kulaAdapter } from './adapters/kula.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -256,6 +288,8 @@ export const ALL_ADAPTERS = [
   // v1.253.0 — Atlassian: one fixed JSON feed (www.atlassian.com), whole board
   // per request, `provider: atlassian` only.
   atlassianAdapter,
+  // CAR-306 (parent #7337) — Bolt's branded careers site, `provider: bolt` only.
+  boltAdapter,
   leverAdapter,
   workableAdapter,
   smartRecruitersAdapter,
@@ -273,6 +307,9 @@ export const ALL_ADAPTERS = [
   // each matches a distinct host, so resolveAdapter never mis-routes.
   bamboohrAdapter,
   breezyAdapter,
+  // CAR-308 (parent #7276) — per-tenant Brazilian ATS, auto-detected from a
+  // <tenant>.inhire.app host (or explicit `provider: inhire`).
+  inhireAdapter,
   comeetAdapter,
   personioAdapter,
   recruiteeAdapter,
@@ -283,6 +320,9 @@ export const ALL_ADAPTERS = [
   weworkremotelyAdapter,
   // v1.80.0 — per-tenant ATS, auto-detected from a <slug>.teamtailor.com host.
   teamtailorAdapter,
+  // CAR-307 (parent #7060) — per-tenant French ATS, auto-detected from a
+  // <tenant>.taleez.com host (or explicit `provider: taleez`).
+  taleezAdapter,
   // CAR-257 (parent parity, #6685) — Tes, UK and international teaching jobs,
   // board-wide via provider: tes.
   tesAdapter,
@@ -315,6 +355,7 @@ export const ALL_ADAPTERS = [
   getonbrdAdapter,
   amazonAdapter,
   avatureAdapter,
+  successfactorsClassicAdapter,
   successfactorsAdapter,
   // v1.97.0 — Dassault Systèmes, single global Exalead
   // endpoint, provider-selected (`provider: dassault`) or 3ds.com host-detected.
@@ -473,6 +514,32 @@ export const ALL_ADAPTERS = [
   // `provider: sitemap` only; sitemaps.org 0.9 urlset/index walk,
   // robots.txt-gated).
   sitemapAdapter,
+  // CAR-309 (parent #7687) — ITJobs board-wide RSS feed, explicit
+  // `provider: itjobs` only (one fixed feed, no per-entry URL).
+  itjobsAdapter,
+  // CAR-310 (parent #7319) — Goldman Sachs careers search GraphQL (per-company,
+  // explicit `provider: goldman` or an https careers_url on higher.gs.com).
+  goldmanAdapter,
+  // CAR-311 (parent #7731) — Paycom (per-company ATS, anonymous JWT off the
+  // career page then a search POST; explicit `provider: paycom` or a
+  // www.paycomonline.net /portal/<clientKey>/ URL).
+  paycomAdapter,
+  // CAR-312 (parent #7126) — CareerPuck (per-company job boards at
+  // app.careerpuck.com/job-board/<permalink>, one public JSON board read;
+  // explicit `provider: careerpuck` or a board URL).
+  careerpuckAdapter,
+  // CAR-313 (parent #7334) — Bizneo HR career sites (explicit `provider:`
+  // bizneo only; boards live on the employer's own domain, /jobs?page=N walk).
+  bizneoAdapter,
+  // CAR-314 (parent #7335) — Viterbit careers sites (explicit `provider:
+  // viterbit` + careers_url; one server-rendered home page, own domain only).
+  viterbitAdapter,
+  // CAR-315 (parent #7768) — Jobindex (Denmark) board-wide RSS twin of a
+  // Jobindex search (explicit `provider: jobindex` or a www.jobindex.dk URL).
+  jobindexAdapter,
+  // CAR-316 (parent #7291) — Kula (per-company ATS on careers.kula.ai/<slug>;
+  // explicit `provider: kula` or a tenant URL, one zero-auth RSS 2.0 feed).
+  kulaAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns

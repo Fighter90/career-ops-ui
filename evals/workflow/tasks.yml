@@ -62,7 +62,7 @@
 
 - id: site-build-after-fanout
   intent: >
-    The site build must run only after all 17 root changelogs are final, or the
+    The site build must run only after every root changelog is final, or the
     mirrors snapshot a partial set while the parity gate stays green.
   outcome:
     - all_mirrors_carry_version: "site/src/content/changelog/*.md"
@@ -79,10 +79,11 @@
 
 - id: locale-fanout-integrity
   intent: >
-    All 16 locales get exactly one new entry, with the file's own section labels and
+    Every locale mirror gets exactly one new entry (the CHANGELOG.<locale>.md files the
+    tree carries), with the file's own section labels and
     no English connectors left in translated prose.
   outcome:
-    - one_entry_per_locale: 16
+    - one_entry_per_locale: "one per CHANGELOG.<locale>.md on disk"
     - parity_gate: green
     - no_english_connectors_in_prose: true
 

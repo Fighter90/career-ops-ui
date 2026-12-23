@@ -77,7 +77,7 @@ test('CAR-213 — the career-plan Input tab redirects to the Result tab', () => 
     'interpolates the LOCALIZED tab label',
   );
   // The key exists in every locale dict (parity here, not just EN).
-  for (const lang of ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi']) {
+  for (const lang of ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi']) {
     assert.match(read(`public/js/lib/locales/i18n-dict.${lang}.js`), /'plan\.resultNote'/, `plan.resultNote in ${lang}`);
   }
 });

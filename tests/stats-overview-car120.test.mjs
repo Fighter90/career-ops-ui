@@ -38,6 +38,7 @@ const OVERLAYS = readFileSync(resolve(ROOT, 'public', 'css', 'overlays.css'), 'u
 const APPCSS = readFileSync(resolve(ROOT, 'public', 'css', 'app.css'), 'utf8');
 const SKILLS = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'skills.js'), 'utf8');
 const ROLE_STATS = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'role-stats.js'), 'utf8');
+const SCORE_TONE = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'score-tone.js'), 'utf8');
 const JOB_FACETS = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'job-facets.js'), 'utf8');
 const TRACKER_STAGES = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'tracker-stages.js'), 'utf8');
 
@@ -53,9 +54,20 @@ function sliceFn(src, startMarker) {
   throw new Error(`unbalanced braces after ${startMarker}`);
 }
 
+/** Boot the real score-tone.js in a vm; return its ScoreTone (the ONE client score read, CAR-369). */
+function realScoreTone() {
+  const ctx = vm.createContext({});
+  vm.runInContext(SCORE_TONE, ctx); // a bare context has no `window` → the lib attaches to globalThis
+  const ST = vm.runInContext('ScoreTone', ctx);
+  assert.ok(ST && typeof ST.scoreNum === 'function', 'score-tone.js must expose scoreNum');
+  return ST;
+}
+
 function runFns(names) {
   const src = names.map((n) => sliceFn(STATS, `function ${n}`)).join('\n');
-  const ctx = vm.createContext({ Math, Number, Set, Map, Array, Object, String, RegExp, parseInt, parseFloat, isFinite });
+  // CAR-369 — scoreVal reads the tracker score through window.ScoreTone.parseScore:
+  // the sliced helpers get the REAL lib, never an assumed parser shape.
+  const ctx = vm.createContext({ Math, Number, Set, Map, Array, Object, String, RegExp, parseInt, parseFloat, isFinite, window: { ScoreTone: realScoreTone() } });
   vm.runInContext(src, ctx);
   return vm.runInContext(`({ ${names.join(', ')} })`, ctx);
 }
@@ -98,6 +110,32 @@ test('scoreBuckets: tracker scores land in 0–1…4–5 buckets, unparseable ro
     { label: '3–4', value: 0 },
     { label: '4–5', value: 2 },
   ]);
+});
+
+// CAR-369 (parent #8316) — scoreVal is the third client read of the tracker
+// Score cell (Overview/Pipeline "With a score" + the distribution buckets).
+// It routes through the shared window.ScoreTone.parseScore, so a comma decimal
+// ("4,2/5", de/fr/ru trackers) is 4.2 here too — the same read as the
+// #/stats Details table and the server's parseApplications, not a private
+// dot-only regex that can drift again. (The distribution buckets index by
+// floor(score), which the old truncated read "4,2/5" → 4 already placed in
+// the right bucket — routing scoreVal through the lib is about the single
+// read, not a bucket change.)
+
+test('CAR-369: scoreVal reads a comma decimal through the shared ScoreTone parse', () => {
+  const { scoreVal } = runFns(['scoreVal']);
+  assert.equal(scoreVal('4,2/5'), 4.2);
+  assert.equal(scoreVal('**3,5/5**'), 3.5, 'markdown-bold cell');
+  assert.equal(scoreVal('3.8/5'), 3.8, 'the dot read is unchanged');
+  assert.equal(scoreVal(0.5), 0.5, 'a number passes through');
+  for (const bad of ['', '—', 'N/A', 'B+', null, undefined]) {
+    assert.equal(scoreVal(bad), null, `not a score: ${String(bad)}`);
+  }
+  // ONE read: the view agrees with the lib on every shape.
+  const ST = realScoreTone();
+  for (const s of ['4,2/5', '3.8/5', 'B+', '', 2.5, null]) {
+    assert.equal(scoreVal(s), ST.parseScore(s), `score ${String(s)}`);
+  }
 });
 
 test('topCountItems: counts, sorts desc, caps at n, skips empty keys', () => {
@@ -394,6 +432,7 @@ async function renderOverviewWith(fixtures, lang = 'en') {
   // The real client libs, in index.html load order.
   vm.runInContext(SKILLS, ctx);
   vm.runInContext(ROLE_STATS, ctx);
+  vm.runInContext(SCORE_TONE, ctx); // index.html: role-stats.js → fit-score.js → score-tone.js
   vm.runInContext(JOB_FACETS, ctx);
   vm.runInContext(TRACKER_STAGES, ctx);
   vm.runInContext(STATS, ctx);
@@ -534,7 +573,7 @@ test('new CAR-120 strings ship with EN fallbacks (and in all 19 dicts — see th
 });
 
 test('every CAR-120 dict key exists in ALL 19 locale files (Opus r2 finding 1)', () => {
-  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   const KEYS = [
     'stats.tabOverview', 'stats.ovVacanciesBySource', 'stats.ovPostingsByWeek',
     'stats.ovSalaryByGrade', 'stats.ovStageVelocity', 'stats.ovClickHintScan',

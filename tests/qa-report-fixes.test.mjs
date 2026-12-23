@@ -1093,7 +1093,7 @@ test('footer hint reads "Enter — <verb>" in every locale (no ⌘K/Ctrl+K)', ()
   const dict = legacyDictText();
   assert.match(dict, /'top\.langhint':\s*\{\s*en:\s*'Enter — search'/,
     "top.langhint EN must use 'Enter — search'");
-  for (const lang of ['es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar']) {
+  for (const lang of ['es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar']) {
     const quotedKey = /-/.test(lang) ? `'${lang}'` : lang;
     // Escape EVERY regex metacharacter (incl. backslash) before interpolating.
     const escKey = quotedKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

@@ -10,11 +10,13 @@ import {
   fetchCryptocurrencyJobs,
   splitTitle,
   teaserLocationClause,
+  locationFromClause,
   assertCryptocurrencyJobsUrl,
   FEED_URL,
   meta,
 } from '../server/lib/sources/cryptocurrencyjobs.mjs';
 import { cryptocurrencyjobsAdapter } from '../server/lib/portals/adapters/cryptocurrencyjobs.mjs';
+import { buildLocationFilter } from '../server/lib/location-filter.mjs';
 
 // The feed's generator double-encodes entities at the source: the title carries
 // `&amp;amp;` and the description carries `&amp;amp;` too. A single decode pass
@@ -193,12 +195,143 @@ test('teaserLocationClause: extracts every live clause shape, "" without one', (
   assert.equal(teaserLocationClause(undefined), '');
 });
 
-test('parseCryptocurrencyJobsRss: every listing is flagged remote', () => {
+// CAR-300 (parent #6999) — the teaser's clause decides `location`, and the
+// remote flags follow it. Items WITHOUT a clause keep this board's
+// remote-only reading (location '', isRemote true) — flipping them would
+// guess the other way about listings that parse no clause today.
+test('parseCryptocurrencyJobsRss: items without a teaser clause keep the remote-only reading', () => {
   const jobs = parseCryptocurrencyJobsRss(RSS);
   assert.ok(jobs.length > 0);
-  assert.ok(jobs.every((j) => j.isRemote === true), 'all jobs must be isRemote');
-  assert.ok(jobs.every((j) => j.workplaceType === 'Remote'), 'all jobs must be workplaceType Remote');
-  assert.ok(jobs.every((j) => j.location === ''), 'remote-only board leaves location empty');
+  // None of these items carries a "This is a … position that" clause.
+  assert.ok(jobs.every((j) => j.isRemote === true), 'clause-less items stay isRemote');
+  assert.ok(jobs.every((j) => j.workplaceType === 'Remote'), 'clause-less items stay workplaceType Remote');
+  assert.ok(jobs.every((j) => j.location === ''), 'a clause-less item leaves location empty');
+});
+
+// One case per live clause shape (2026-11-09 and 2026-11-12), chained through
+// teaserLocationClause the way parseCryptocurrencyJobsRss does.
+test('locationFromClause: maps every live clause shape to a location_filter-readable location (parent #6999)', () => {
+  const teaser = (rest) => `Acme is looking to hire a Rust Engineer to join their team. ${rest}`;
+  const locationOf = (rest) => locationFromClause(teaserLocationClause(teaser(rest)));
+  const cases = [
+    ['This is a full-time position that is 100% remote with no geographical restrictions. Work remotely from anywhere.', 'Remote (worldwide)'],
+    ['This is a contract position that is 100% remote with no geographical restrictions. Work remotely from anywhere.', 'Remote (worldwide)'],
+    ['This is a full-time position that is based in New York NY.', 'New York, NY'],
+    ['This is a full-time position that is based in Montreal QC.', 'Montreal, QC'],
+    ['This is a full-time position that is based in Paris.', 'Paris'],
+    ['This is a full-time position that can be based in London, or New York NY.', 'London; New York, NY'],
+    ['This is a full-time position that can be based in Grand Cayman, or New York NY.', 'Grand Cayman; New York, NY'],
+    ['This is a full-time position that can be based in Miami, or San Francisco.', 'Miami; San Francisco'],
+    ['This is a full-time position that is remote or can be based in Palo Alto CA.', 'Remote; Palo Alto, CA'],
+    ['This is a full-time position that can be done remotely anywhere in the United States, or Canada.', 'Remote (United States, Canada)'],
+    ['This is a contract position that can be done remotely anywhere in Philippines or Vietnam.', 'Remote (Philippines, Vietnam)'],
+    ['This is a full-time position that can be done remotely anywhere in Canada, Europe, North America or the United Kingdom.',
+      'Remote (Canada, Europe, North America, United Kingdom)'],
+    ['This is a full-time position that can be done remotely anywhere in the United States or on-site in New York NY, or San Francisco CA.',
+      'Remote (United States); New York, NY; San Francisco, CA'],
+    ['This is a full-time position that can be done remotely anywhere in APAC, Asia, EMEA or the United Kingdom or on-site in Singapore, or Tokyo.',
+      'Remote (APAC, Asia, EMEA, United Kingdom); Singapore; Tokyo'],
+    ['This is a full-time position that can be done remotely anywhere in North America or on-site in Chicago.', 'Remote (North America); Chicago'],
+  ];
+  for (const [rest, want] of cases) {
+    assert.equal(locationOf(rest), want, `clause shape: "${rest.slice(0, 60)}…"`);
+  }
+});
+
+test('locationFromClause: returns "" for a missing or unrecognised clause (never a guessed "Remote")', () => {
+  const teaser = (rest) => `Acme is looking to hire a Rust Engineer to join their team. ${rest}`;
+  assert.equal(locationFromClause(teaserLocationClause(teaser('This is a full-time position'))), '');
+  assert.equal(locationFromClause('is hybrid in Berlin'), '');
+  assert.equal(locationFromClause('can be done remotely anywhere in'), '');
+  assert.equal(locationFromClause(''), '');
+  assert.equal(locationFromClause(null), '');
+});
+
+// A mixed remote/on-site listing must not say "on-site": a workplace-policy
+// reader takes that word as an office role and would hide the remote option.
+test('locationFromClause: keeps "on-site" out of a mixed remote/on-site location', () => {
+  const teaser = (rest) => `Acme is looking to hire a Rust Engineer to join their team. ${rest}`;
+  const mixed = [
+    'This is a full-time position that can be done remotely anywhere in the United States or on-site in New York NY, or San Francisco CA.',
+    'This is a full-time position that can be done remotely anywhere in APAC, Asia, EMEA or the United Kingdom or on-site in Singapore, or Tokyo.',
+    'This is a full-time position that can be done remotely anywhere in North America or on-site in Chicago.',
+  ].map((rest) => locationFromClause(teaserLocationClause(teaser(rest))));
+  assert.equal(mixed.length, 3);
+  for (const loc of mixed) {
+    assert.ok(loc.startsWith('Remote ('), `mixed location lost its remote option: ${JSON.stringify(loc)}`);
+    assert.ok(!/on[ -]?site/i.test(loc), `mixed location says "on-site": ${JSON.stringify(loc)}`);
+  }
+});
+
+const CLAUSE_FEED = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>
+  <item>
+    <title>Protocol Engineer at Acme Protocol</title>
+    <link>https://cryptocurrencyjobs.co/engineering/acme-protocol/</link>
+    <description>Acme Protocol is looking to hire a Protocol Engineer to join their team. This is a full-time position that is 100% remote with no geographical restrictions. Work remotely from anywhere.</description>
+  </item>
+  <item>
+    <title>Support Lead at Beta Labs</title>
+    <link>https://cryptocurrencyjobs.co/support/beta-lead/</link>
+    <description>Beta Labs is looking to hire a Support Lead to join their team. This is a full-time position that is based in New York NY.</description>
+  </item>
+  <item>
+    <title>Solutions Architect at Gamma Chain</title>
+    <link>https://cryptocurrencyjobs.co/engineering/gamma-architect/</link>
+    <description>Gamma Chain is looking to hire a Solutions Architect to join their team. This is a full-time position that can be done remotely anywhere in the United States or on-site in New York NY.</description>
+  </item>
+  <item>
+    <title>Data Engineer at Delta Labs</title>
+    <link>https://cryptocurrencyjobs.co/engineering/delta-data/</link>
+    <description>Delta Labs is looking to hire a Data Engineer to join their team. This is a full-time position</description>
+  </item>
+</channel></rss>`;
+
+test('parseCryptocurrencyJobsRss: sets location from the teaser, and "" without one (parent #6999)', () => {
+  const jobs = parseCryptocurrencyJobsRss(CLAUSE_FEED);
+  assert.equal(jobs.length, 4);
+  assert.equal(jobs[0].location, 'Remote (worldwide)');
+  assert.equal(jobs[1].location, 'New York, NY');
+  assert.equal(jobs[3].location, '', 'a clause-less teaser yields ""');
+});
+
+test('parseCryptocurrencyJobsRss: the remote flags follow the location (parent #6999)', () => {
+  const jobs = parseCryptocurrencyJobsRss(CLAUSE_FEED);
+  assert.equal(jobs[0].isRemote, true);
+  assert.equal(jobs[0].workplaceType, 'Remote');
+  // A place-only listing is no longer labelled remote (the intended
+  // tightening): allow: [Remote] stops matching it, block lists start seeing
+  // the place.
+  assert.equal(jobs[1].isRemote, false, 'a place-only listing is not isRemote');
+  assert.equal(jobs[1].workplaceType, 'Onsite');
+  // A mixed remote/on-site listing keeps its remote option.
+  assert.equal(jobs[2].location, 'Remote (United States); New York, NY');
+  assert.equal(jobs[2].isRemote, true);
+  assert.equal(jobs[2].workplaceType, 'Remote');
+  // The '' case keeps the remote-only reading (porter decision, parent leaves
+  // the type unset; today's board convention stays).
+  assert.equal(jobs[3].isRemote, true);
+  assert.equal(jobs[3].workplaceType, 'Remote');
+});
+
+test('location_filter: reads the provider\'s locations (US-only and country-only allow-lists)', () => {
+  // The output formats are chosen for location-filter.mjs: "Remote (worldwide)"
+  // is a whole-label worldwide fallback for a country-only allow list;
+  // "Remote (United States, Canada)" substring-matches the country term.
+  // (The parent also passes "New York, NY" through a US-only list via its USPS
+  // state table — a documented web-ui no-port, so that case is not pinned here.)
+  const usOnly = buildLocationFilter({ always_allow: ['United States', 'USA'], allow: ['United States', 'USA'] });
+  const germanyOnly = buildLocationFilter({ always_allow: ['Germany'], allow: ['Germany'] });
+  const cases = [
+    [usOnly, 'Remote (worldwide)', true],
+    [usOnly, 'Remote (United States, Canada)', true],
+    [usOnly, 'Paris', false],
+    [usOnly, 'Remote (Philippines, Vietnam)', false],
+    [germanyOnly, 'Remote (worldwide)', true],
+    [germanyOnly, 'New York, NY', false],
+  ];
+  for (const [filter, loc, want] of cases) {
+    assert.equal(filter(loc), want, `filter disagreed on ${JSON.stringify(loc)}`);
+  }
 });
 
 test('parseCryptocurrencyJobsRss: splits on the LAST " at "', () => {

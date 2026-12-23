@@ -39,14 +39,14 @@ function bootI18n() {
   return { I18n: ctx.window.I18n, doc };
 }
 
-test('i18n: getLangs() exposes all 19 locales, each with code/label/flag', () => {
+test('i18n: getLangs() exposes all 18 locales, each with code/label/flag', () => {
   const { I18n } = bootI18n();
   const langs = [...I18n.getLangs()]; // spread → main-realm array (getLangs is vm-realm)
   const codes = langs.map((l) => l.code);
   assert.deepEqual(
     codes.sort(),
-    ['ar', 'da', 'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'ru', 'ta', 'tr', 'uk', 'vi', 'zh-CN', 'zh-TW'].sort(),
-    '19 locales must be registered',
+    ['ar', 'da', 'de', 'en', 'es', 'fr', 'hi', 'it', 'ja', 'ko', 'pl', 'pt-BR', 'ru', 'ta', 'tr', 'vi', 'zh-CN', 'zh-TW'].sort(),
+    '18 locales must be registered',
   );
   for (const l of langs) {
     assert.ok(l.label && l.label.length, `${l.code} must have a label`);
@@ -61,7 +61,7 @@ test('i18n RTL: setLang("ar") sets <html dir="rtl">; LTR locales reset it', () =
   assert.equal(doc.documentElement.dir, 'rtl', 'Arabic must flip <html dir> to rtl');
   I18n.setLang('en');
   assert.equal(doc.documentElement.dir, 'ltr', 'English must restore ltr');
-  I18n.setLang('uk'); // a non-RTL new locale stays ltr
+  I18n.setLang('pl'); // a non-RTL new locale stays ltr
   assert.equal(doc.documentElement.dir, 'ltr', 'Ukrainian is LTR');
 });
 
