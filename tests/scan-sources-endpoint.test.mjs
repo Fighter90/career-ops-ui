@@ -74,7 +74,7 @@ test('GET /api/scan/sources includes the EN ATS + aggregator sources', async () 
     [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs', 'aldi-nord',
     'alibaba', 'amazon', 'apple', 'applicantpro', 'applitrack', 'arbeitnow',
-    'arbeitsagentur', 'ashby', 'atlassian', 'avature', 'bamboohr', 'beesite',
+    'arbeitsagentur', 'ashby', 'atlassian', 'avature', 'bamboohr', 'beesite', 'bolt',
     'breezy', 'builtin', 'bulldogjob', 'bwi', 'careerviet', 'collage',
     'comeet', 'computrabajo', 'consider', 'cryptocurrencyjobs', 'csod', 'darwinbox',
     'dassault', 'deel', 'deutschebahn', 'dover', 'eightfold', 'eploy',
@@ -90,7 +90,7 @@ test('GET /api/scan/sources includes the EN ATS + aggregator sources', async () 
     'platsbanken', 'polymer', 'prevueaps', 'pythonorg', 'radancy', 'recruitee',
     'redrover', 'remote-com', 'remoteok', 'remotive', 'remotli', 'rexx', 'rheinmetall',
     'rippling', 'rss', 'schoolspring', 'senjob', 'sitemap', 'smartrecruiters',
-    'softgarden', 'solidjobs', 'startup-jobs', 'successfactors', 'talentlink', 'taleo', 'teamtailor',
+    'softgarden', 'solidjobs', 'startup-jobs', 'successfactors', 'successfactors-classic', 'talentlink', 'taleo', 'teamtailor',
     'techinasia', 'telegram', 'telegram-channel', 'tencent', 'tes', 'thehub', 'themuse',
     'tkms', 'torre', 'trakstar', 'turbohire', 'ultipro', 'vdab',
     'weworkremotely', 'workable', 'workday', 'workingnomads', 'wttj', 'yourator',
