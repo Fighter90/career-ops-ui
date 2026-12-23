@@ -76,6 +76,7 @@ window.ScanResults = (function () {
     { value: 'ibm', label: 'IBM' },
     { value: 'icims', label: 'iCIMS' },
     { value: 'inhire', label: 'InHire' },
+    { value: 'itjobs', label: 'ITJobs' },
     { value: 'itviec', label: 'ITviec' },
     { value: 'jazzhr', label: 'JazzHR' },
     { value: 'jibeapply', label: 'JibeApply (iCIMS)' },
