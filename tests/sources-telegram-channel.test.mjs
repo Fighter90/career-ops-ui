@@ -3,8 +3,9 @@
 // CI-isolated: every fetch is a fake, no network.
 //
 // web-ui also ships `telegram`, which reads the same t.me preview pages and
-// keeps every post. This source exists for the opposite trade: a post becomes a
-// row ONLY when it names an employer AND links to a vacancy page. So the tests
+// keeps every post that has a text body and a line that reads as a title. This
+// source exists for the opposite trade: a post becomes a row ONLY when it names
+// an employer AND links to a vacancy page. So the tests
 // that matter here are the REFUSALS — the cases where a looser reader would
 // emit a row and this one must not, because a wrong employer entering the
 // tracker as fact is worse than a missing row.
