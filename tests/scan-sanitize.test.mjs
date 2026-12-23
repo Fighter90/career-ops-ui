@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeScanScalar, normalizeScanUrl, sanitizeTsvField } from '../server/lib/scan-sanitize.mjs';
+import { normalizeScanScalar, normalizeScanUrl, sanitizeTsvField, safePostingUrl } from '../server/lib/scan-sanitize.mjs';
 
 test('normalizeScanScalar: collapses control + whitespace, trims', () => {
   assert.equal(normalizeScanScalar('  Foo\tBar\nBaz  '), 'Foo Bar Baz');
@@ -38,4 +38,35 @@ test('sanitizeTsvField: formula-injection prefixes are neutralized', () => {
     assert.equal(sanitizeTsvField(`${lead}cmd|0`), `'${lead}cmd|0`);
   }
   assert.equal(sanitizeTsvField('Normal Title'), 'Normal Title');
+});
+
+// Parent #7591 — the scan-history URL cell carries only a posting URL. A board
+// that lists a `javascript:` href, a `file:` link, a placeholder or free text
+// must never become a history row's URL: '' is the sentinel the writers filter
+// on (both give such an offer NO row at all — an empty-cell row would pin
+// nothing and re-append on every scan), and every reader (which requires
+// http(s) on the cell) would skip such a row silently if one ever existed.
+test('safePostingUrl: keeps http(s) and refuses every other scheme (parent #7591)', () => {
+  assert.equal(safePostingUrl('https://boards.example/jobs/1'), 'https://boards.example/jobs/1');
+  assert.equal(safePostingUrl('  http://boards.example/jobs/2  '), 'http://boards.example/jobs/2');
+  for (const bad of [
+    'javascript:alert(document.domain)',
+    'file:///etc/passwd',
+    'mailto:jobs@example.com',
+    'data:text/html,<script>alert(1)</script>',
+    '//boards.example/jobs/3',
+    '/jobs/4',
+    'not a url',
+    '',
+    '   ',
+    null,
+    undefined,
+  ]) {
+    assert.equal(safePostingUrl(bad), '', `expected no posting URL for ${JSON.stringify(bad)}`);
+  }
+});
+
+test('safePostingUrl: a smuggled second token never rides along', () => {
+  assert.equal(safePostingUrl('https://x/job\tevil\trow2'), 'https://x/job');
+  assert.equal(safePostingUrl('https://x/job\njavascript:alert(1)'), 'https://x/job');
 });

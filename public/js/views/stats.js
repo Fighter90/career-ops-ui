@@ -1655,14 +1655,16 @@ function rowsReachedStage(rows, fold, stages) {
   return (Array.isArray(rows) ? rows : []).filter((r) => set.has(fold(r && r.status))).length;
 }
 
-// Parse "4.2/5", "4.2", 4.2 → number; else null. (Hoisted from renderPipeline
+// Parse "4.2/5", "4,2/5", "4.2", 4.2 → number; else null. (Hoisted from renderPipeline
 // in CAR-120 so scoreBuckets below can share it.)
+// CAR-369 — the read is the ONE shared client score parse,
+// window.ScoreTone.parseScore (score-tone.js): comma-tolerant like the
+// server's parseApplications, so a de/fr/ru tracker cell ("4,2/5") is 4.2
+// here too — the value the Details table shows for the same row. Without
+// score-tone.js nothing is scored (never a guessed number).
 function scoreVal(raw) {
-  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-  const m = String(raw || '').match(/(\d+(?:\.\d+)?)/);
-  if (!m) return null;
-  const n = parseFloat(m[1]);
-  return Number.isFinite(n) ? n : null;
+  const ST = typeof window !== 'undefined' ? window.ScoreTone : null;
+  return (ST && typeof ST.parseScore === 'function') ? ST.parseScore(raw) : null;
 }
 
 // Opus r2 (finding 9) — ONE shared distinct-companies fold (trim + case-fold)
