@@ -92,6 +92,29 @@ export function bamboohrListingIdentity(tenant, id) {
 }
 
 /**
+ * An opening's place, with "Remote" appended for a remote opening (parent
+ * #7629). The place is the office in `location` (`city`, `state`), or when
+ * that is empty the one in `atsLocation` (`city`, `state` or `province`,
+ * `country`): a remote opening has no office, and its `atsLocation` is where
+ * the hire has to be, when the employer says so. Live boards mark a remote
+ * opening with `locationType: "1"` and leave `isRemote` null (checked
+ * 2026-11-23); either one counts. "Remote" is not appended to a place that
+ * already says it.
+ * @param {any} j
+ * @returns {string}
+ */
+function locationOf(j) {
+  const office = j.location || {};
+  const ats = j.atsLocation || {};
+  const place = (office.city || office.state
+    ? [office.city, office.state]
+    : [ats.city, ats.state || ats.province, ats.country]
+  ).filter(Boolean).join(', ');
+  const remote = Boolean(j.isRemote) || String(j.locationType) === '1';
+  return remote && !/\bremote\b/i.test(place) ? [place, 'Remote'].filter(Boolean).join(', ') : place;
+}
+
+/**
  * Parse a BambooHR `/careers/list` response. Exported for unit tests.
  *
  * BambooHR returns `{ result: [{ id, jobOpeningName,
@@ -101,9 +124,12 @@ export function bamboohrListingIdentity(tenant, id) {
  * without a non-empty `id` are dropped (id is the URL/dedup key; a blank id
  * collapses distinct postings).
  *
- * - location: join `city` + `state`; append "Remote" when `isRemote` is
- *   truthy or the joined text reads remote. BambooHR's `isRemote` is
- *   `1`/`true` when set and `null` otherwise.
+ * - location: the office's `city` + `state`, else the place in `atsLocation`
+ *   (`city`, `state` or `province`, `country`) — where a remote opening has
+ *   it — with "Remote" appended when `locationType` is "1" or `isRemote` is
+ *   truthy (see locationOf). `isRemote`/`workplaceType` follow the assembled
+ *   location, so a remote opening with no office no longer reads as an
+ *   empty, Onsite row.
  * - listingIdentity: `bamboohr` / tenant / payload `id`, when the id has a
  *   canonical decimal form (see bamboohrListingIdentity); absent otherwise
  *   (and on a malformed origin — the tenant derives from the URL, never from
@@ -125,11 +151,12 @@ export function parseBambooHRResponse(json, companyName, origin) {
   return rows
     .filter((j) => j && j.jobOpeningName && String(j.id ?? '').trim().length > 0)
     .map((j) => {
-      const loc = j.location || {};
-      const remote = j.isRemote ? 'Remote' : '';
-      const location = [loc.city, loc.state, remote].filter(Boolean).join(', ');
+      const location = locationOf(j);
+      // Derived from the assembled location (parent #7629): locationOf already
+      // appends "Remote" for `isRemote`/`locationType: "1"`, and the text
+      // match keeps the old reading of a place that says remote itself.
+      const isRemote = REMOTE_RE.test(location);
       const id = String(j.id).trim();
-      const isRemote = !!j.isRemote || REMOTE_RE.test(location);
       // A lone surrogate in id throws URIError out of encodeURIComponent and
       // aborts this .map(), losing every job on the page. Drop this one on a
       // null; the trailing .filter(Boolean) removes it.

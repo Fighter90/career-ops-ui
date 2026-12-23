@@ -3,6 +3,213 @@
 
 > Questo changelog contiene ora la cronologia completa delle versioni. Le voci pubblicate prima della localizzazione italiana (v1.85.0) compaiono sotto nell'originale inglese — traduzione in attesa; il riferimento resta [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.60] — 2026-12-23
+
+### Corretto
+- **Added** new Kula scan source: auto-discovered source, host-pinned adapter, registry entry, and tests bring the source count in sync across the app, help docs, and site.
+
+### Note
+- Deliberately NOT changed: existing scan-source counts and behaviour of all other adapters; Kula is additive only and no unrelated sources were touched.
+
+
+## [1.271.59] — 2026-12-23
+
+### Corretto
+- **Added** a new Jobindex scan source with portal adapter, registry wiring, updated source lists/help in all locales, and dedicated tests.
+
+### Note
+- Deliberately NOT changed: existing scan sources and their adapters, plus parent project files outside web-ui.
+
+
+## [1.271.58] — 2026-12-23
+
+### Corretto
+- **Added** Viterbit scan source (parent #7335), registered for the EN portal walk, count gates regenerated and help mirrors updated so scans now discover Viterbit boards.
+
+### Note
+- Deliberately NOT changed: the Telegram sources, liveness tiers, and #/scan results layout beyond the registry count update.
+
+
+## [1.271.57] — 2026-12-23
+
+### Corretto
+- **Added** Bizneo HR as a new scan source with a host-pinned adapter, registry entry, localized help updates and source tests, so users can scan Bizneo-hosted job boards.
+
+### Note
+- Deliberately NOT changed: existing scanner behavior and other job-board adapters; this change only adds Bizneo support.
+
+
+## [1.271.56] — 2026-12-23
+
+### Corretto
+- **Added** CareerPuck as a new scan source: a dedicated source module and portal adapter fetch its postings, registry gates and docs/help are updated, so scanned results now cover CareerPuck boards.
+
+### Note
+- Deliberately NOT changed: existing scan sources and their request/parsing logic; this change only adds CareerPuck coverage plus the matching docs and count gates.
+
+
+## [1.271.55] — 2026-12-23
+
+### Corretto
+- **Added** the Paycom scan source, with its adapter, trust-validator entry, and source-list wiring, so scans can now pick up Paycom job postings from tracked companies.
+
+### Note
+- Deliberately NOT changed: existing scan sources, adapter detection rules, and trust scoring for other boards remain untouched; the new source covers Paycom only.
+
+
+## [1.271.54] — 2026-12-23
+
+### Corretto
+- **Added** Goldman Sachs as a scan source with a dedicated adapter, registry wiring, tests, and help/docs updates so users can scan its careers board.
+
+### Note
+- Deliberately NOT changed: other employers' scan sources or parent career-ops behavior; this change only adds the Goldman Sachs source.
+
+
+## [1.271.53] — 2026-12-23
+
+### Corretto
+- **Added** a new ITJobs scan source (ITJobs career boards) with its registry entry, scan fallback list, site sources facts, help docs, and dedicated tests, so scans now cover ITJobs postings that were previously out of reach.
+
+### Note
+- Deliberately NOT changed: existing sources, their adapters, and scan filter behaviour; no existing provider logic was touched.
+
+
+## [1.271.52] — 2026-12-23
+
+### Corretto
+- **Fix** Anthropic requests no longer send `temperature` to models that reject it, and retired model ids are removed from the Settings model lists and their drift-gated domain map, so evaluations stop failing on parameter errors.
+
+### Note
+- Deliberately NOT changed: the provider cascade, pricing/usage accounting, and other providers' request parameters — only Anthropic request construction and the offered Anthropic model ids were adjusted.
+
+
+## [1.271.51] — 2026-12-23
+
+### Corretto
+- **Added** the InHire job-board source — new fetch module plus portal adapter, wired into the registry, scan-dropdown fallback, cvstart.org sources list and help ×18 counts, so InHire-hosted boards now appear in scans.
+
+### Note
+- Deliberately NOT changed: existing sources, adapters and scan filtering — no other board's detection or endpoint was touched; the change only adds InHire and raises the documented registry counts.
+
+
+## [1.271.50] — 2026-12-23
+
+### Corretto
+- **Added** the Taleez scan source (parent #7060): source module, portal adapter, and dedicated test suite, plus regenerated count gates, help bundles ×18, and DOMAIN/CONTEXT docs to cover the new board.
+
+### Note
+- Deliberately NOT changed: no existing sources, adapters, or scanner behaviour were altered; only the registry, count gates, and docs were extended for the new board.
+
+
+## [1.271.49] — 2026-12-23
+
+### Corretto
+- **Added** Bolt as a new scan source, with a dedicated source module and portal adapter so Bolt job postings appear alongside other boards; registry, source dropdown, docs, site listings, and tests now cover it.
+
+### Note
+- Deliberately NOT changed: no existing scan sources or portal matching rules were altered; this release only adds Bolt and its supporting wiring.
+
+
+## [1.271.48] — 2026-12-23
+
+### Corretto
+- **Added** a new zero-auth `successfactors-classic` scan source for SAP SuccessFactors classic career sites (parent #7341), wiring its registry entry, adapter, host-pinned parsing and tests so those boards now return jobs.
+
+### Note
+- Deliberately NOT changed: the existing `successfactors` source and its host guards — the classic career site ships as its own separate, opt-in source entry.
+
+
+## [1.271.47] — 2026-12-23
+
+### Corretto
+- **Fix** eightfold: tenants are now scanned sequentially, and boards cut off by the page limit are labelled as page-capped so truncated results are visible instead of silent.
+
+### Note
+- Deliberately NOT changed: the shared scan page-cap configuration or any other source scanner — only eightfold's tenant walk and its page-cap labelling.
+
+
+## [1.271.46] — 2026-12-23
+
+### Corretto
+- **Added** support for the four-board GermanTechJobs family in the source and adapter, with expanded tests covering the new board variants.
+
+### Note
+- Deliberately NOT changed: other job-board adapters and the shared registry wiring were left untouched; only GermanTechJobs handling was extended.
+
+
+## [1.271.45] — 2026-12-23
+
+### Corretto
+- **Added** consider source labels, workplace detection from two flags, annualized salary, and opt-in posted_since filtering, so Consider postings carry richer metadata and can be limited by posting date.
+
+### Note
+- Deliberately NOT changed: no default posting-age cutoff; posted_since remains opt-in, so existing scans keep their current results unless the setting is enabled.
+
+
+## [1.271.44] — 2026-12-23
+
+### Corretto
+- **Added** page-cap labeling, `workplace_type`, annual salary ranges, opt-in filters, and details handling to the a16z-speedrun-talent source (parent #7133, #7661, #7699), improving listing accuracy and filtering.
+
+### Note
+- Deliberately NOT changed: other scan sources and their adapters; this change is scoped to a16z-speedrun-talent only.
+
+
+## [1.271.43] — 2026-12-23
+
+### Corretto
+- **Fix** small scanner defects in oraclecloud, adp-workforcenow, bamboohr, breezy, cryptocurrencyjobs and dover, plus shared country-alias handling, keeping source results and country labels more reliable.
+
+### Note
+- Deliberately NOT changed: no new sources, registry wiring or broad scanner redesign.
+
+
+## [1.271.42] — 2026-12-23
+
+### Corretto
+- **Fix** Paylocity scans now pace requests per host and remember 429 responses, so rate-limited boards back off instead of burning the sweep.
+
+### Note
+- Deliberately NOT changed: other board sources keep their existing pacing and 429 handling; only Paylocity gains the host-level memory.
+
+
+## [1.271.41] — 2026-12-23
+
+### Corretto
+- **Fix** Avature scanning now follows the JobOpenings path and parses div-based listings, capturing locations, IDs, listing pages, duplicates, and labels so more Avature-hosted roles are found accurately.
+
+### Note
+- Deliberately NOT changed: no new scan source was added, and other job-board adapters were left untouched.
+
+
+## [1.271.40] — 2026-12-23
+
+### Corretto
+- **Fix**: Updated the sitemap source and robots checker to honor Crawl-delay directives from robots.txt, so fetches are paced according to each site's policy.
+
+### Note
+- Deliberately NOT changed: request pacing for other scan sources; only the robots checker and sitemap source were touched.
+
+
+## [1.271.39] — 2026-12-22
+
+### Corretto
+- **Fix**: Themuse reads `/search` instead of the closed JSON API, and Cloudflare challenges are named, keeping scans working and blocked requests diagnosable.
+
+### Note
+- Deliberately NOT changed: other job-board sources and their readers; this work is scoped to Themuse and the HTTP error naming it relies on.
+
+
+## [1.271.38] — 2026-12-22
+
+### Corretto
+- **Added** parallel task preparation in the swarm pipeline while serializing the release tail, so independent tasks no longer wait on each other for prep and releases still happen one at a time.
+
+### Note
+- Deliberately NOT changed: the serialized release tail itself — releases remain one at a time, and only task preparation now runs in parallel.
+
+
 ## [1.271.37] — 2026-12-12
 
 ### Corretto

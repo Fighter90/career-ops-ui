@@ -11,7 +11,7 @@ import { createServer } from 'node:http';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, prodProbeOrigin, pingProbe, pingVerdict, loggableVersion, fromAlphabet, awaitProdSettled, qaSettleRace, qaRunIdCommand, remoteQa, qaEvidenceLines } from '../scripts/swarm/orchestrator.mjs';
+import { parsePickOutput, acquireLock, developCheckout, changelogInsert, captureTestCount, baselineBump, currentBaselineCount, repoStateRecord, rotateReadmeRelease, prGateCommand, resolvePrUrl, priorVerification, progressJournal, roundContext, runForShaCommand, jobsAllGreen, assertOnBranch, taskOfSubject, salvageDecision, fillTemplate, reviewerVars, taskWorktreePaths, cleanupWorktrees, prodProbeOrigin, pingProbe, pingVerdict, loggableVersion, fromAlphabet, awaitProdSettled, qaSettleRace, qaRunIdCommand, remoteQa, qaEvidenceLines, parseDocumenterOutput, prTitleFor, shellQuote } from '../scripts/swarm/orchestrator.mjs';
 const ORCHESTRATOR = new URL('../scripts/swarm/orchestrator.mjs', import.meta.url);
 
 test('parses a real pick line', () => {
@@ -34,6 +34,12 @@ test('REFUSES the literal placeholder echo (the first-run regression)', () => {
 test('REFUSES placeholder characters anywhere in the payload', () => {
   assert.throws(() => parsePickOutput('SWARM_PICK::uuid::<CAR-1>::title'), /placeholder characters/);
   assert.throws(() => parsePickOutput('SWARM_PICK::uuid::CAR-1::<title>'), /placeholder characters/);
+});
+
+test('ACCEPTS a real title with an arrow (NT$ -> TWD) — not a placeholder', () => {
+  const issue = parsePickOutput('SWARM_PICK::uuid-2::CAR-372::salary-text: склеенные префиксы и NT$ -> TWD');
+  assert.equal(issue.identifier, 'CAR-372');
+  assert.equal(issue.title, 'salary-text: склеенные префиксы и NT$ -> TWD');
 });
 
 test('REFUSES garbage that does not name an issue', () => {
@@ -105,8 +111,8 @@ test('acquireLock: still refuses a lock held by a live process', () => {
 test('developCheckout: an empty stale branch is reset onto origin/main', () => {
   assert.equal(
     developCheckout('swarm/car-266', 0),
-    'git checkout -q -B swarm/car-266 origin/main',
-    'zero salvaged commits → -B refresh (the stale-base fix)',
+    'git checkout -q --no-track -B swarm/car-266 origin/main',
+    'zero salvaged commits → -B refresh (the stale-base fix), with no upstream: a tracking start point writes the shared .git/config, and two lanes check out at once (CAR-374)',
   );
 });
 
@@ -1089,7 +1095,7 @@ test('roundContext: without a journal there is no journal block — on any round
 test('orchestrator source: the develop loop reads the journal of the task and builds the executor’s round context through roundContext()', () => {
   const src = readFileSync(ORCHESTRATOR, 'utf8');
   const checkout = src.indexOf('await sh(developCheckout(branch, salvage))');
-  const read = src.indexOf('progressJournal(ROOT, issue.identifier)');
+  const read = src.indexOf('progressJournal(tree, issue.identifier)');
   const build = src.indexOf('REVIEW_NOTES: roundContext(');
   assert.ok(read !== -1, 'the journal is read from the task branch’s checkout');
   assert.ok(checkout < read, '…after the checkout that put the branch in the working tree');
@@ -1701,4 +1707,62 @@ test('qaSettleRace: a malformed row — backslashes and no closing pipe — cann
   assert.equal(child.signal, null, 'killed by the budget');
   assert.equal(child.status, 0, child.stderr);
   assert.equal(child.stdout.trim(), 'false false', 'a malformed row is no finding — answered, not stalled');
+});
+
+// ── English commit messages / PR titles: squash-merge commits become permanent history, so the
+// documenter emits an explicit English PR_TITLE rather than reusing a possibly non-English
+// Linear issue title; the executor is told to write English commit messages. ──
+
+test('parseDocumenterOutput: parses all four fields and takes only the first PR_TITLE line', () => {
+  const out = [
+    'CHLOG_FIXED:',
+    '- **Added** new scan source',
+    'CHLOG_NOTES:',
+    '- Deliberately NOT changed: scanners outside scope',
+    'STORY:',
+    'The board was missing. The swarm added it. Users can scan it now.',
+    'PR_TITLE:',
+    'Add itjobs scan source',
+    'extra explanatory line',
+  ].join('\n');
+  const parsed = parseDocumenterOutput(out);
+  assert.equal(parsed.fixed, '- **Added** new scan source');
+  assert.equal(parsed.notes, '- Deliberately NOT changed: scanners outside scope');
+  assert.match(parsed.story, /^The board was missing/);
+  assert.equal(parsed.prTitle, 'Add itjobs scan source');
+});
+
+test('parseDocumenterOutput: incomplete output without PR_TITLE is rejected', () => {
+  const out = 'CHLOG_FIXED:\n- x\nCHLOG_NOTES:\n- Deliberately NOT changed: y\nSTORY:\n- z';
+  assert.throws(() => parseDocumenterOutput(out), /documenter output incomplete/);
+});
+
+test('prTitleFor: identifier prefix, clean whitespace, hard 72-char cap', () => {
+  assert.equal(prTitleFor('CAR-310', 'Add goldman scan source'), 'CAR-310: Add goldman scan source');
+  const long = prTitleFor('CAR-310', `  Add\n${'x'.repeat(200)}  `);
+  assert.ok(long.length <= 72, `subject length ${long.length} must stay <= 72`);
+  assert.ok(long.startsWith('CAR-310: Add x'), 'identifier opens the subject and whitespace is collapsed');
+  assert.ok(!/[\n\t]/.test(long), 'no control characters in the subject');
+});
+
+test('shellQuote: a model-written PR title cannot break out of the shell argument', () => {
+  assert.equal(shellQuote("it's $(rm -rf /) `x`"), `'it'\\''s $(rm -rf /) \`x\`'`);
+});
+
+test('orchestrator source: PR title uses the English PR_TITLE, never the raw issue title', () => {
+  const src = readFileSync(ORCHESTRATOR, 'utf8');
+  assert.ok(src.includes("prTitleFor(issue.identifier, prTitle)"), 'PR title must be built from prTitle');
+  assert.ok(!src.includes("`${issue.identifier}: ${issue.title}`"), 'raw issue title must not become the squash-merge commit');
+  const qaLine = src.match(/QA regression prompt[^\n]*/)?.[0] || '';
+  assert.ok(!qaLine.includes('issue.title'), 'committed QA prompt must use the English PR title');
+  assert.ok(src.includes('note: `${prTitle}, shipped by the agent swarm`'), 'committed project context note must be English');
+});
+
+test('swarm role prompts: executor requires English commit messages; documenter emits PR_TITLE', () => {
+  const executor = readFileSync(new URL('../scripts/swarm/roles/executor.md', import.meta.url), 'utf8');
+  const documenter = readFileSync(new URL('../scripts/swarm/roles/documenter.md', import.meta.url), 'utf8');
+  assert.match(executor, /conventional message in English/);
+  assert.match(executor, /Never copy a non-English issue title/);
+  assert.match(documenter, /PR_TITLE:/);
+  assert.match(documenter, /written in English even when the ISSUE title above is/);
 });

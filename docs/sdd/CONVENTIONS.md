@@ -112,7 +112,30 @@ Route reviewers (`web-ui-route-reviewer` agent) flag every miss.
 - Real network is **forbidden** in tests (CI-isolation contract). Source adapters take a `fetchImpl` opt that defaults to `globalThis.fetch`; tests inject a mock that returns canned responses. Safe-fetch supports the same via `_setTransport()`.
 - Long-running tests (E2E): keep them under `tests/e2e*.mjs` / `tests/playwright-*.mjs`, not in the default `npm test` matcher. `npm run test:e2e:browser` drives them.
 - CI gates (run via `npm run test:ci`): unit + acceptance + `scripts/check-no-also-leftovers.mjs` (no `.also(` patterns leaking into views) + `scripts/check-changelog-parity.mjs` (all 16 non-EN locales at the same version).
-- Current count as of **v1.271.37**: **9058** unit + **210** Playwright (v1.271.37 — coordinator release; PRs #691/#692/#693 merged, count from the site facts of the gated tree, 2026-12-12)
+- Current count as of **v1.271.60**: **9664** unit + **210** Playwright (v1.271.60 — the swarm release; the release manager bumped this baseline from the gated tree's own test count, 2026-12-23)
+- Count as of **v1.271.59**: **9619** unit + **210** Playwright (see the CHANGELOG entry for v1.271.59)
+- Count as of **v1.271.58**: **9603** unit + **210** Playwright (see the CHANGELOG entry for v1.271.58)
+- Count as of **v1.271.57**: **9582** unit + **210** Playwright (see the CHANGELOG entry for v1.271.57)
+- Count as of **v1.271.56**: **9564** unit + **210** Playwright (see the CHANGELOG entry for v1.271.56)
+- Count as of **v1.271.55**: **9539** unit + **210** Playwright (see the CHANGELOG entry for v1.271.55)
+- Count as of **v1.271.54**: **9519** unit + **210** Playwright (see the CHANGELOG entry for v1.271.54)
+- Count as of **v1.271.53**: **9491** unit + **210** Playwright (see the CHANGELOG entry for v1.271.53)
+- Count as of **v1.271.52**: **9461** unit + **210** Playwright (see the CHANGELOG entry for v1.271.52)
+- Count as of **v1.271.51**: **9457** unit + **210** Playwright (see the CHANGELOG entry for v1.271.51)
+- Count as of **v1.271.50**: **9436** unit + **210** Playwright (see the CHANGELOG entry for v1.271.50)
+- Count as of **v1.271.49**: **9413** unit + **210** Playwright (see the CHANGELOG entry for v1.271.49)
+- Count as of **v1.271.48**: **9399** unit + **210** Playwright (see the CHANGELOG entry for v1.271.48)
+- Count as of **v1.271.47**: **9357** unit + **210** Playwright (see the CHANGELOG entry for v1.271.47)
+- Count as of **v1.271.46**: **9351** unit + **210** Playwright (see the CHANGELOG entry for v1.271.46)
+- Count as of **v1.271.45**: **9338** unit + **210** Playwright (see the CHANGELOG entry for v1.271.45)
+- Count as of **v1.271.44**: **9331** unit + **210** Playwright (see the CHANGELOG entry for v1.271.44)
+- Count as of **v1.271.43**: **9307** unit + **210** Playwright (see the CHANGELOG entry for v1.271.43)
+- Count as of **v1.271.42**: **9277** unit + **210** Playwright (see the CHANGELOG entry for v1.271.42)
+- Count as of **v1.271.41**: **9264** unit + **210** Playwright (see the CHANGELOG entry for v1.271.41)
+- Count as of **v1.271.40**: **9236** unit + **210** Playwright (see the CHANGELOG entry for v1.271.40)
+- Count as of **v1.271.39**: **9213** unit + **210** Playwright (see the CHANGELOG entry for v1.271.39)
+- Count as of **v1.271.38**: **9166** unit + **210** Playwright (see the CHANGELOG entry for v1.271.38)
+- Count as of **v1.271.37**: **9058** unit + **210** Playwright (see the CHANGELOG entry for v1.271.37)
 - Count as of **v1.271.36**: **9058** unit + **210** Playwright (see the CHANGELOG entry for v1.271.36)
 - Count as of **v1.271.35**: **9046** unit + **210** Playwright (see the CHANGELOG entry for v1.271.35)
 - Count as of **v1.271.34**: **9035** unit + **210** Playwright (see the CHANGELOG entry for v1.271.34)
@@ -239,6 +262,8 @@ docs(sdd): add convergence note to SDD-GUIDE
 ```
 
 Subject ≤72 chars, imperative mood, no trailing period.
+
+**Language:** every commit message, PR title and PR description is written in English, even when the issue or task is written in another language. Squash-merge commits become the permanent history, so PR titles must be English too.
 
 ## Branch and PR
 

@@ -34,6 +34,9 @@ they are relevant.
 - **Every PR is merged into `main` once CI is green** — squash-merge, branch deleted,
   work continues from fresh `main`. No PR lingers open; a later finding is a new
   commit/PR on top of main, never a stranded branch.
+- **Commit messages, PR titles and PR descriptions are in English**, even when the
+  underlying issue or task is written in another language — squash-merge commits become
+  the permanent history.
 - **Verify before claiming done.** A passing unit suite is not an end-to-end check —
   see the premature-success note in [PROGRESS.md](PROGRESS.md).
 
