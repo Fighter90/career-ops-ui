@@ -47,7 +47,7 @@ company boards. So:
   **and**, for EN boards, also an *adapter*.
 - **Do not use** "123 adapters" — that number is sources. The public "N adapters"
   phrasing in README badges and the wiki is the **sources** total kept for historical
-  continuity; inside the code, `ALL_ADAPTERS.length === 136`.
+  continuity; inside the code, `ALL_ADAPTERS.length === 137`.
 - **Do not use** "portal" and "board" interchangeably in new prose: a **job board**
   is the third-party site; a **portal entry** is our row in `tracked_companies:`.
 
