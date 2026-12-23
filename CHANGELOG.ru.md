@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.64] — 2026-12-23
+
+### Исправлено
+- **Fix** the CV Studio add-entry fetch-strip, which remained quadratic after CAR-285 missed this route, so processing no longer scales quadratically with input size.
+
+### Примечания
+- Deliberately NOT changed: other CV Studio routes outside the add-entry path.
+
+
 ## [1.271.63] — 2026-12-23
 
 ### Исправлено

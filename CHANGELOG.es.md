@@ -5,6 +5,15 @@
 > ⏳ **Nota de cobertura** — este archivo incluye ahora el historial completo; las entradas anteriores a la v1.12.0 aparecen en el original inglés a la espera de traducción.
 > _Las entradas a partir de [1.271.3] están pendientes de traducción — el original en inglés aparece abajo._
 
+## [1.271.64] — 2026-12-23
+
+### Corregido
+- **Fix** the CV Studio add-entry fetch-strip, which remained quadratic after CAR-285 missed this route, so processing no longer scales quadratically with input size.
+
+### Notas
+- Deliberately NOT changed: other CV Studio routes outside the add-entry path.
+
+
 ## [1.271.63] — 2026-12-23
 
 ### Corregido

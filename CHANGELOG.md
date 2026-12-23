@@ -1,3 +1,12 @@
+## [1.271.64] — 2026-12-23
+
+### Fixed
+- **Fix** the CV Studio add-entry fetch-strip, which remained quadratic after CAR-285 missed this route, so processing no longer scales quadratically with input size.
+
+### Notes
+- Deliberately NOT changed: other CV Studio routes outside the add-entry path.
+
+
 ## [1.271.63] — 2026-12-23
 
 ### Fixed
