@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.40 (2026-12-23 — 9213 → 9236 tests: **v1.271.40** — sitemap: соблюдение Crawl-delay из robots.txt (parent #7369), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.41 (2026-12-23 — 9236 → 9264 tests: **v1.271.41** — avature: JobOpenings-путь, div-строки, локации, id, listing-страница, повторы и метки (parent #7339, #7384), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9213 → 9236 tests: **v1.271.40** — sitemap: соблюдение Crawl-delay из robots.txt (parent #7369), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-22 — 9166 → 9213 tests: **v1.271.39** — themuse: ридер /search вместо закрытого JSON API, именованный Cloudflare-challenge (parent #6887, #7011, #7149, #7384), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-22 — 9058 → 9166 tests: **v1.271.38** — swarm: конвейер — готовить несколько задач параллельно, релизный хвост сериализовать, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-07 — 9046 → 9058 tests: **v1.271.36** — PR #689 (goldbillka): ★ интересные вакансии в трекере + фильтр; сайт: без ИИ-аккаунта в контрибьюторах; the baseline and chain live in docs/sdd/CONVENTIONS.md) (

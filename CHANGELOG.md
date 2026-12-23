@@ -1,3 +1,12 @@
+## [1.271.41] — 2026-12-23
+
+### Fixed
+- **Fix** Avature scanning now follows the JobOpenings path and parses div-based listings, capturing locations, IDs, listing pages, duplicates, and labels so more Avature-hosted roles are found accurately.
+
+### Notes
+- Deliberately NOT changed: no new scan source was added, and other job-board adapters were left untouched.
+
+
 ## [1.271.40] — 2026-12-23
 
 ### Fixed

@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.41] — 2026-12-23
+
+### Исправлено
+- **Fix** Avature scanning now follows the JobOpenings path and parses div-based listings, capturing locations, IDs, listing pages, duplicates, and labels so more Avature-hosted roles are found accurately.
+
+### Примечания
+- Deliberately NOT changed: no new scan source was added, and other job-board adapters were left untouched.
+
+
 ## [1.271.40] — 2026-12-23
 
 ### Исправлено
