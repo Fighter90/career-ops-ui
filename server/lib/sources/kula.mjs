@@ -184,19 +184,36 @@ export function slugFromKulaUrl(url) {
   return segment;
 }
 
+// Blank every CDATA section (keeping the string length) so structural scans
+// see markup only: a JD's literal `<item>`, `</item>`, `<description>` etc.
+// inside CDATA must never be read as feed structure. Offsets stay valid for
+// slicing the original block.
+function blankCdata(s) {
+  return s.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, (m) => ' '.repeat(m.length));
+}
+
 // Inner markup of the first <tag>…</tag> in a block, or null when absent.
 // Tag names may carry a namespace prefix (job:city).
 function tagInner(block, tag) {
   const esc = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const m = block.match(new RegExp(`<${esc}\\b[^>]*>([\\s\\S]*?)</${esc}>`, 'i'));
-  return m ? m[1] : null;
+  const m = blankCdata(block).match(new RegExp(`<${esc}\\b[^>]*>[\\s\\S]*?</${esc}>`, 'i'));
+  if (!m) return null;
+  const index = /** @type {number} */ (m.index);
+  const innerStart = index + m[0].indexOf('>') + 1;
+  const innerEnd = index + m[0].lastIndexOf('</');
+  return block.slice(innerStart, innerEnd);
 }
 
 // Every <tag>…</tag> inner in a block, in document order.
 function tagInners(block, tag) {
   const esc = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`<${esc}\\b[^>]*>([\\s\\S]*?)</${esc}>`, 'gi');
-  return [...block.matchAll(re)].map((m) => m[1]);
+  const masked = blankCdata(block);
+  const re = new RegExp(`<${esc}\\b[^>]*>[\\s\\S]*?</${esc}>`, 'gi');
+  return [...masked.matchAll(re)].map((m) => {
+    const innerStart = m.index + m[0].indexOf('>') + 1;
+    const innerEnd = m.index + m[0].lastIndexOf('</');
+    return block.slice(innerStart, innerEnd);
+  });
 }
 
 // Text of the first <tag>: a CDATA section is unwrapped as-is, anything else
@@ -383,7 +400,7 @@ export function parseKulaFeed(xml, slug, companyName = '', opts = {}) {
   // envelope must be complete, and every <item> opened must be closed. CDATA
   // is blanked first so a JD that mentions `<item>` cannot unbalance the
   // count.
-  const outside = xml.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
+  const outside = blankCdata(xml);
   const opened = (outside.match(/<item\b/gi) || []).length;
   const closed = (outside.match(/<\/item\s*>/gi) || []).length;
   if (!/<\/channel\s*>/i.test(outside) || !/<\/rss\s*>\s*$/i.test(outside) || opened !== closed) {
@@ -391,10 +408,11 @@ export function parseKulaFeed(xml, slug, companyName = '', opts = {}) {
   }
   // The channel header runs up to the first <item>; its first <title> is the
   // tenant's display name (the <image> block repeats it further down).
-  const firstItem = xml.search(/<item\b/i);
+  const firstItem = outside.search(/<item\b/i);
   const company = companyName || tagText(firstItem === -1 ? xml : xml.slice(0, firstItem), 'title');
 
-  const allItems = xml.match(/<item\b[^>]*>[\s\S]*?<\/item>/gi) || [];
+  const allItems = [...outside.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/gi)]
+    .map((m) => xml.slice(m.index, m.index + m[0].length));
   const cap = Number.isInteger(opts?.maxItems) && /** @type {number} */ (opts.maxItems) > 0
     ? Math.min(/** @type {number} */ (opts.maxItems), MAX_FEED_ITEMS)
     : MAX_FEED_ITEMS;
@@ -409,9 +427,19 @@ export function parseKulaFeed(xml, slug, companyName = '', opts = {}) {
   let linked = 0;
   for (const item of items) {
     // Read the metadata with the (large, free-form) description cut out, so
-    // markup inside the JD can never shadow an item-level tag.
-    const desc = item.match(/<description\b[^>]*>([\s\S]*?)<\/description>/i);
-    const metaBlock = desc ? item.slice(0, desc.index) + item.slice(/** @type {number} */ (desc.index) + desc[0].length) : item;
+    // markup inside the JD can never shadow an item-level tag. Find the
+    // boundaries on CDATA-blanked markup: a JD's literal `<description>` /
+    // `</description>` inside CDATA must not end the field or leak markup.
+    const maskedItem = blankCdata(item);
+    const desc = maskedItem.match(/<description\b[^>]*>[\s\S]*?<\/description>/i);
+    let descRaw = null;
+    let metaBlock = item;
+    if (desc) {
+      const start = /** @type {number} */ (desc.index);
+      const end = start + desc[0].length;
+      descRaw = item.slice(start + desc[0].indexOf('>') + 1, start + desc[0].lastIndexOf('</'));
+      metaBlock = item.slice(0, start) + item.slice(end);
+    }
 
     const id = jobIdFromItem(metaBlock, slug);
     if (!id) continue;
@@ -430,13 +458,13 @@ export function parseKulaFeed(xml, slug, companyName = '', opts = {}) {
     if (!agg.title) agg.title = title;
     const postedAt = toEpochMs(tagText(metaBlock, 'pubDate'));
     if (postedAt !== undefined && (agg.postedAt === undefined || postedAt < agg.postedAt)) agg.postedAt = postedAt;
-    if (!agg.description && desc) {
+    if (!agg.description && descRaw !== null) {
       // CDATA unwrapped in place (a body split into several sections to escape
       // `]]>` rejoins), then the shared two-pass decode + strip. Kept whole
       // (`cap: Infinity`, as the parent does): the scan's content_filter and
       // years_min read the END of a JD too, so the shared 4000-char default
       // would silently drop a posting whose gating line sits past it.
-      agg.description = htmlToText(desc[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'), { cap: Infinity });
+      agg.description = htmlToText(descRaw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'), { cap: Infinity });
     }
     const workplace = tagText(metaBlock, 'job:workplace').toUpperCase();
     if (workplace) agg.workplaces.add(workplace);

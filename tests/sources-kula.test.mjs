@@ -550,6 +550,42 @@ test('kula: item / channel markup inside a CDATA description does not unbalance 
   assert.equal(rows[0].title, 'Mentions Items');
 });
 
+test('kula: literal <item> / </item> inside a CDATA description never becomes feed structure', () => {
+  const rows = parseKulaFeed(feed([item({
+    title: 'Markup In JD',
+    link: 'https://careers.kula.ai/acme/903',
+    description: '<p>Write docs like <item><title>Example</title></item> and close with </item> here.</p><p>Salary: see below.</p>',
+    extra: '<job:workplace>REMOTE</job:workplace>'
+      + office({ name: 'HQ', city: 'Lahore', country: 'Pakistan' })
+      + salary({ min: '120000', max: '150000' }),
+  })]), 'acme', 'Acme');
+  assert.equal(rows.length, 1);
+  const [row] = rows;
+  assert.equal(row.title, 'Markup In JD');
+  assert.equal(row.workplaceType, 'Remote');
+  assert.equal(row.location, 'Lahore, Pakistan (Remote)');
+  assert.equal(row.salary, '120000–150000 USD');
+  assert.ok(row.description.includes('Salary: see below.'), 'the JD is kept whole');
+});
+
+test('kula: an <item> example in a channel CDATA description does not create a phantom item', () => {
+  const emptyWithExample = feed([]).replace(
+    '<description>Job openings at Acme Corp</description>',
+    '<description><![CDATA[<p>Example feed item: <item><title>Example</title></item></p>]]></description>',
+  );
+  assert.deepEqual(parseKulaFeed(emptyWithExample, 'acme', 'Acme'), []);
+});
+
+test('kula: a CDATA description containing <description> markup does not cut its own field short', () => {
+  const rows = parseKulaFeed(feed([item({
+    title: 'Nested Description',
+    link: 'https://careers.kula.ai/acme/904',
+    description: '<p>Example: <description>sample</description> stays in the JD.</p>',
+  })]), 'acme', 'Acme');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].description, 'Example: sample stays in the JD.');
+});
+
 // ── untitled items never poison a valid one with the same id ───────────────
 
 test('kula: an untitled item leaks no description, office, salary, date or workplace into the valid item', () => {
