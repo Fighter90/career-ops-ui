@@ -237,7 +237,8 @@ export function resolveMaxPages(entry) {
  * Fetch + normalize the Landing.jobs public feed, walking ?offset= until an
  * empty page or a short page (the real end of the feed). A full page that
  * adds nothing new is NOT the end (#8221): the offsets can overlap mid-feed,
- * so the walk keeps going and dedupes by posting URL instead. Each page is
+ * so the walk keeps going and dedupes each posting by its raw id (or URL when
+ * the id is absent) instead. Each page is
  * read through fetchJsonWithRetry, so a transient error on a later page is
  * retried instead of failing the whole board; retries exhausted, the board
  * throws (the scanner's transient sweep then retries it whole). A walk the
