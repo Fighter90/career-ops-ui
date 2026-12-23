@@ -194,7 +194,9 @@ export function parsePickOutput(out) {
   const issue = { id: m[1].trim(), identifier: m[2].trim(), title: m[3].trim() };
   // Guard against the clerk echoing the format template with literal placeholders
   // (first real run: it printed SWARM_PICK::<issueId>::<identifier>::<title> verbatim).
-  if (/[<>]/.test(issue.id + issue.identifier + issue.title)) {
+  // Only angle-bracket PLACEHOLDERS are refused — a real title may carry an arrow (CAR-372:
+  // "NT$ -> TWD"), which must not abort the pick.
+  if (/<[^<>\n]{1,80}>/.test(`${issue.id}\n${issue.identifier}\n${issue.title}`)) {
     throw new Error('clerk output contains placeholder characters — refusing');
   }
   if (!/^[A-Z][A-Z0-9]*-\d+$/.test(issue.identifier)) {
