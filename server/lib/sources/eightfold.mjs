@@ -28,7 +28,19 @@
  * PAGE SIZE IS SERVER-CAPPED AT 10 regardless of `num`, so pagination is
  * mandatory rather than an optimization. A safety cap on page count keeps a
  * misbehaving API from driving an unbounded request loop; `max_pages` on the
- * company entry raises it for a genuinely huge tenant.
+ * company entry raises it for a genuinely huge tenant. A walk that runs out
+ * at `max_pages` on a full page is a cut, not a complete read: it warns and
+ * tags the result `truncated: { reason: 'page-cap', … }` (board-truncation.mjs)
+ * whether the response gave a `count` or not — a board ending on a short page
+ * under its count is the board's own end, because `count` is the pre-filter
+ * total on some tenants.
+ *
+ * All tenants share ONE vendor rate limit (the subdomains and branded hosts
+ * are the same edge), so boards are read one at a time: FETCH_CONCURRENCY_GROUP
+ * declares `limit: 1` and the module-level queue in fetchEightfold serializes
+ * every walk, in the manner of the Paylocity pacer. web-ui's scanner paces per
+ * endpoint hostname, so without this two tenants would trip the shared limit
+ * together.
  *
  * SSRF defence: `assertEightfoldUrl` requires HTTPS + an exact *.eightfold.ai
  * host (EIGHTFOLD_HOST_RE), and every fetch uses `redirect:'error'`. A
@@ -39,6 +51,7 @@
  * Used by the eightfold adapter (server/lib/portals/adapters/eightfold.mjs).
  */
 import { fetchJsonWithRetry, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const EIGHTFOLD_HOST_RE = /^[a-z0-9-]+\.eightfold\.ai$/i;
 
@@ -60,6 +73,32 @@ export const meta = {
   label: 'Eightfold',
   region: 'en',
 };
+
+// Tenant subdomains and branded hosts share a vendor rate limit, so every
+// Eightfold board is read one walk at a time (see the queue in fetchEightfold).
+// Declared for callers that group concurrency by vendor; web-ui's scanner
+// does not read it — the serialization lives in this module.
+export const FETCH_CONCURRENCY_GROUP = { limit: 1 };
+
+// The walk queue. Every fetchEightfold() call chains onto this promise, so
+// two tenants on different hostnames never read their boards concurrently —
+// the vendor rate limit is shared, and this mirror answers a tripped limit by
+// silently cutting the board. A rejected walk must not poison the chain: the
+// tail always continues (the Paylocity pacer idiom, parent #7735).
+/** @type {Promise<void>} */
+let walkQueueTail = Promise.resolve();
+
+/**
+ * Run `run` once every previously enqueued walk has settled.
+ * @template T
+ * @param {() => Promise<T>} run
+ * @returns {Promise<T>}
+ */
+function enqueueWalk(run) {
+  const result = walkQueueTail.then(run);
+  walkQueueTail = result.then(() => {}, () => {});
+  return result;
+}
 
 /**
  * Defence-in-depth host guard on every URL this source touches.
@@ -234,10 +273,17 @@ function resolveMaxPages(company) {
  * successful page keeps what's already collected (same idiom as
  * tencent/oraclecloud). Deduped by url.
  *
+ * Serialized vendor-wide: callers go through `fetchEightfold`, which queues
+ * walks so one tenant's board is read at a time.
+ *
  * @param {string} endpoint host-pinned Eightfold jobs URL (from buildEndpoint)
  * @param {{ fetchImpl?: Function, signal?: AbortSignal, company?: object }} [opts]
  */
 export async function fetchEightfold(endpoint, opts = {}) {
+  return enqueueWalk(() => walkBoard(endpoint, opts));
+}
+
+async function walkBoard(endpoint, opts = {}) {
   const { fetchImpl = fetch, signal, company = {} } = opts;
   assertEightfoldUrl(endpoint);
   const tenant = resolveTenantHost(endpoint);
@@ -258,6 +304,11 @@ export async function fetchEightfold(endpoint, opts = {}) {
   /** @type {number|null} */
   let total = null;
   let succeededOnce = false;
+  // Pages read, and whether the last one was full by the source's own row
+  // count: with no `count` in the responses, a walk that read every page
+  // max_pages allows and ended on a full one may have left postings unread.
+  let pagesRead = 0;
+  let lastPageFull = false;
 
   for (let page = 0; page < maxPages; page += 1) {
     const start = page * PAGE_SIZE;
@@ -316,6 +367,8 @@ export async function fetchEightfold(endpoint, opts = {}) {
     if (total === null && typeof json?.count === 'number' && Number.isFinite(json.count)) {
       total = json.count;
     }
+    pagesRead += 1;
+    lastPageFull = positions.length >= PAGE_SIZE;
 
     // Stop conditions, in the order they can be trusted:
     //   - an empty or short page is the end of the board;
@@ -324,5 +377,22 @@ export async function fetchEightfold(endpoint, opts = {}) {
     if (total !== null && start + PAGE_SIZE >= total) break;
   }
 
-  return [...seen.values()];
+  // A cut by the page cap says so, rather than returning the partial result as
+  // if it were whole (board-truncation.mjs). The walk has to have stopped at
+  // max_pages on a FULL page: `count` is the pre-filter total on some tenants,
+  // so a board that ends on a short page under it is complete, not cut. With
+  // no `count` at all, a walk that read every page max_pages allows and ended
+  // on a full one may have left postings unread — the same cut, warned about
+  // and tagged the same way.
+  const jobs = [...seen.values()];
+  if (total !== null && jobs.length < total && maxPages * PAGE_SIZE < total
+    && pagesRead === maxPages && lastPageFull) {
+    console.error(`  ⚠ eightfold: ${companyName} truncated at max_pages=${maxPages} (${jobs.length} of ${total} jobs) — raise max_pages on this entry for more`);
+    markTruncated(jobs, 'page-cap', { fetched: jobs.length, total });
+  } else if (total === null && pagesRead === maxPages && lastPageFull) {
+    console.error(`  ⚠ eightfold: ${companyName} truncated at max_pages=${maxPages} (${jobs.length} jobs; the response gave no count) — raise max_pages on this entry for more`);
+    markTruncated(jobs, 'page-cap', { fetched: jobs.length });
+  }
+
+  return jobs;
 }
