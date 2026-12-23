@@ -660,7 +660,7 @@ test('fetchSpeedrunTalent: pauses between detail batches, not before the first (
     company: { name: 'sr', a16z_speedrun_talent: { fetchDetails: true, detailLimit: 12 } },
   });
   assert.equal(pauses.length, 2, '12 details in batches of 5 → two pauses, none before the first batch');
-  assert.ok(pauses.every((ms) => ms > 0));
+  assert.ok(pauses.every((ms) => ms === 250), 'pauses 250 ms between detail batches');
 });
 
 test('fetchSpeedrunTalent: with fetchDetails sets url to the employer apply url and description to description_text (#7699)', async () => {
@@ -716,6 +716,22 @@ test('fetchSpeedrunTalent: accepts a missing or oversized detailLimit and reads 
   const big = await detailRun({ a16z_speedrun_talent: { fetchDetails: true, detailLimit: 5000 } });
   assert.equal(dflt.detailCalls.length, 12);
   assert.equal(big.detailCalls.length, 12);
+});
+
+test('fetchSpeedrunTalent: defaults detailLimit to 25 (#7699)', async () => {
+  const calls = [];
+  const manyJobs = Array.from({ length: 40 }, (_, i) => srJob(2000 + i));
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    return isDetailUrl(url)
+      ? { ok: true, json: async () => ({ job: { status: 'open' } }) }
+      : { ok: true, json: async () => ({ jobs: manyJobs, total_pages: 1 }) };
+  };
+  await fetchSpeedrunTalent(FEED_URL, {
+    fetchImpl, sleep: async () => {},
+    company: { name: 'sr', a16z_speedrun_talent: { fetchDetails: true } },
+  });
+  assert.equal(calls.length, 1 + 25, 'default detailLimit is 25');
 });
 
 test('fetchSpeedrunTalent: caps detailLimit at 100 (#7699)', async () => {
