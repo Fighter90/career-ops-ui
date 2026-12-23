@@ -29,7 +29,7 @@ const DEFAULT_ATS_ALLOWLIST = [
   'careers.hibob.com', 'hirehive.com', 'join.com', 'paylocity.com', 'recruitmentplatform.com',
   'paycomonline.net',
   // web-ui-only entries (boards it scans that the parent does not carry).
-  'comeet.co', 'personio.de', 'personio.com', 'solid.jobs', 'taleez.com',
+  'comeet.co', 'personio.de', 'personio.com', 'solid.jobs', 'taleez.com', 'kula.ai',
 ];
 
 const PENALTIES = {

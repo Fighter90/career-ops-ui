@@ -121,3 +121,12 @@ test('the five ATS hosts the parent allowlists are trusted here too, on a host t
   const unknown = buildTrustValidator({ enabled: true })({ url: 'https://globex.example.test/jobs/1', company: 'Initech Ltd' });
   assert.equal(unknown.flags.includes('company_domain_mismatch'), true);
 });
+
+test('kula.ai (Kula) is in the default ATS allowlist — CAR-316, parent #7291', () => {
+  // A Kula tenant posting (careers.kula.ai/<slug>/<id>) must not be penalised
+  // for a company↔domain mismatch: the employer's brand and the vendor's
+  // tenant host never share a name.
+  const v = buildTrustValidator({ enabled: true })({ url: 'https://careers.kula.ai/exampleco/4315', company: 'ExampleCo' });
+  assert.equal(v.flags.includes('company_domain_mismatch'), false);
+  assert.equal(v.level, 'high');
+});

@@ -94,6 +94,7 @@ window.ScanResults = (function () {
     { value: 'justjoin', label: 'JustJoin.it' },
     { value: 'kalibrr', label: 'Kalibrr' },
     { value: 'keka', label: 'Keka' },
+    { value: 'kula', label: 'Kula' },
     { value: 'landingjobs', label: 'Landing.jobs' },
     { value: 'larajobs', label: 'LaraJobs' },
     { value: 'lever', label: 'Lever' },

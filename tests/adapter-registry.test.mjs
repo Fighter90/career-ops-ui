@@ -99,7 +99,7 @@ test('registry: Workday defaults site=External when careers_url omits site', () 
 
 test('registry: ALL_ADAPTERS has the expected entries', async () => {
   const { ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
-  assert.equal(ALL_ADAPTERS.length, 147);
+  assert.equal(ALL_ADAPTERS.length, 148);
   const ids = ALL_ADAPTERS.map((a) => a.id).sort();
   assert.deepEqual(ids, [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs',
@@ -112,7 +112,7 @@ test('registry: ALL_ADAPTERS has the expected entries', async () => {
     'goldman', 'google', 'greenhouse', 'gupy', 'hackernews', 'hecklerkoch', 'hibob',
     'higheredjobs', 'himalayas', 'hirehive', 'hiringroom', 'ibm', 'icims', 'inhire', 'itjobs',
     'itviec', 'jazzhr', 'jibeapply', 'jobbankca', 'jobicy', 'jobindex', 'jobspresso',
-    'jobstreet', 'jobvite', 'join', 'joinup', 'justjoin', 'kalibrr', 'keka', 'landingjobs',
+    'jobstreet', 'jobvite', 'join', 'joinup', 'justjoin', 'kalibrr', 'keka', 'kula', 'landingjobs',
     'larajobs', 'lever', 'magneto', 'manfred', 'meituan', 'mokahr', 'mycareersfuture', 'neogov',
     'nodesk', 'nofluffjobs', 'occ', 'oraclecloud', 'pageup', 'paycom', 'paylocity',
     'peoplesoft', 'personio', 'phenom', 'pinpoint', 'platsbanken', 'polymer', 'prevueaps',

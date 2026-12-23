@@ -254,6 +254,8 @@ import { viterbitAdapter } from './adapters/viterbit.mjs';
 // CAR-315 (parent #7768) — Jobindex (Denmark) board-wide RSS twin of a
 // Jobindex search (explicit `provider: jobindex` or a www.jobindex.dk URL).
 import { jobindexAdapter } from './adapters/jobindex.mjs';
+// CAR-316 (parent #7291) — Kula per-tenant ATS (careers.kula.ai/<slug>, RSS 2.0 feed).
+import { kulaAdapter } from './adapters/kula.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -535,6 +537,9 @@ export const ALL_ADAPTERS = [
   // CAR-315 (parent #7768) — Jobindex (Denmark) board-wide RSS twin of a
   // Jobindex search (explicit `provider: jobindex` or a www.jobindex.dk URL).
   jobindexAdapter,
+  // CAR-316 (parent #7291) — Kula (per-company ATS on careers.kula.ai/<slug>;
+  // explicit `provider: kula` or a tenant URL, one zero-auth RSS 2.0 feed).
+  kulaAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
