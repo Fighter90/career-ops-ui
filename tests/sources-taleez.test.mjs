@@ -155,6 +155,20 @@ test('taleez adapter: buildEndpoint returns null (never throws) for untrusted or
   assert.equal(taleezApiUrlFor('acme'), 'https://acme.taleez.com/api/careez');
 });
 
+test('taleez: the adapter is wired into ALL_ADAPTERS and resolveAdapter resolves it', async () => {
+  const { resolveAdapter, ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
+  assert.ok(ALL_ADAPTERS.some((a) => a.id === 'taleez'), 'taleez adapter missing from ALL_ADAPTERS');
+  const resolved = resolveAdapter({ name: 'ExampleCo', careers_url: 'https://exampleco.taleez.com/jobs' });
+  assert.ok(resolved);
+  assert.equal(resolved.adapter.id, 'taleez');
+  assert.equal(resolved.endpoint, API);
+  const pinned = resolveAdapter({ name: 'ExampleCo', provider: 'taleez', api: 'https://exampleco.taleez.com/jobs' });
+  assert.ok(pinned);
+  assert.equal(pinned.adapter.id, 'taleez');
+  assert.equal(pinned.endpoint, API);
+  assert.equal(resolveAdapter({ name: 'ExampleCo', careers_url: 'https://exampleco.com/careers' }), null);
+});
+
 test('assertTaleezUrl: refuses a non-https or off-host endpoint', () => {
   assert.equal(assertTaleezUrl(API), API);
   assert.throws(() => assertTaleezUrl('http://acme.taleez.com/api/careez'), /HTTPS/);

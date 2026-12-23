@@ -130,6 +130,7 @@ window.ScanResults = (function () {
     { value: 'softgarden', label: 'softgarden' },
     { value: 'solidjobs', label: 'SolidJobs' },
     { value: 'startup-jobs', label: 'Startup Jobs' },
+    { value: 'taleez', label: 'Taleez' },
     { value: 'talentlink', label: 'TalentLink' },
     { value: 'taleo', label: 'Taleo' },
     { value: 'teamtailor', label: 'Teamtailor' },
