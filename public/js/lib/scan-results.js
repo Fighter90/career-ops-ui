@@ -38,6 +38,7 @@ window.ScanResults = (function () {
     { value: 'builtin', label: 'Built In' },
     { value: 'bulldogjob', label: 'Bulldogjob' },
     { value: 'bwi', label: 'BWI' },
+    { value: 'careerpuck', label: 'CareerPuck' },
     { value: 'careerviet', label: 'CareerViet' },
     { value: 'collage', label: 'Collage' },
     { value: 'comeet', label: 'Comeet' },

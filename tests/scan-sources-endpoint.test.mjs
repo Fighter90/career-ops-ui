@@ -75,7 +75,7 @@ test('GET /api/scan/sources includes the EN ATS + aggregator sources', async () 
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs', 'aldi-nord',
     'alibaba', 'amazon', 'apple', 'applicantpro', 'applitrack', 'arbeitnow',
     'arbeitsagentur', 'ashby', 'atlassian', 'avature', 'bamboohr', 'beesite', 'bolt',
-    'breezy', 'builtin', 'bulldogjob', 'bwi', 'careerviet', 'collage',
+    'breezy', 'builtin', 'bulldogjob', 'bwi', 'careerpuck', 'careerviet', 'collage',
     'comeet', 'computrabajo', 'consider', 'cryptocurrencyjobs', 'csod', 'darwinbox',
     'dassault', 'deel', 'deutschebahn', 'dover', 'eightfold', 'eploy',
     'factorial', 'feishu-jobs', 'flowxtra', 'garena', 'gem', 'generalist-world',

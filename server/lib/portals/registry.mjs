@@ -244,6 +244,9 @@ import { goldmanAdapter } from './adapters/goldman.mjs';
 // www.paycomonline.net host + /portal/<clientKey>/ path; explicit
 // `provider: paycom` with client_key).
 import { paycomAdapter } from './adapters/paycom.mjs';
+// CAR-312 (parent #7126) — CareerPuck per-company job boards
+// (app.careerpuck.com/job-board/<permalink>; explicit `provider: careerpuck`).
+import { careerpuckAdapter } from './adapters/careerpuck.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -512,6 +515,10 @@ export const ALL_ADAPTERS = [
   // career page then a search POST; explicit `provider: paycom` or a
   // www.paycomonline.net /portal/<clientKey>/ URL).
   paycomAdapter,
+  // CAR-312 (parent #7126) — CareerPuck (per-company job boards at
+  // app.careerpuck.com/job-board/<permalink>, one public JSON board read;
+  // explicit `provider: careerpuck` or a board URL).
+  careerpuckAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
