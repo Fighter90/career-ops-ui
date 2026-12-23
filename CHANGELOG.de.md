@@ -3,6 +3,15 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.40] — 2026-12-23
+
+### Behoben
+- **Fix**: Updated the sitemap source and robots checker to honor Crawl-delay directives from robots.txt, so fetches are paced according to each site's policy.
+
+### Hinweise
+- Deliberately NOT changed: request pacing for other scan sources; only the robots checker and sitemap source were touched.
+
+
 ## [1.271.39] — 2026-12-22
 
 ### Behoben
