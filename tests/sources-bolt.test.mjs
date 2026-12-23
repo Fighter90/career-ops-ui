@@ -89,6 +89,15 @@ test('bolt: the source registry auto-discovers the new source', async () => {
   assert.ok(SOURCES.some((s) => s.value === 'bolt'), 'bolt missing from SOURCES');
 });
 
+test('bolt: the adapter registry resolves it only via provider: bolt, never from a bolt.eu URL', async () => {
+  const { resolveAdapter } = await import('../server/lib/portals/registry.mjs');
+  assert.equal(resolveAdapter({ name: 'Bolt', careers_url: BASE }), null);
+  const resolved = resolveAdapter({ name: 'Bolt', provider: 'bolt' });
+  assert.ok(resolved);
+  assert.equal(resolved.adapter.id, 'bolt');
+  assert.equal(resolved.endpoint, BASE);
+});
+
 test('bolt: the adapter matches ONLY provider: bolt — a bolt.eu URL alone is never claimed', () => {
   assert.equal(boltAdapter.matches({ name: 'Bolt', provider: 'bolt' }), true);
   assert.equal(boltAdapter.matches({ name: 'Bolt', provider: 'bolt', careers_url: BASE }), true);

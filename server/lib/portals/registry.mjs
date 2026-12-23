@@ -27,6 +27,8 @@ import { ashbyAdapter } from './adapters/ashby.mjs';
 // v1.253.0 — parent parity: Atlassian (single public JSON feed, whole board,
 // provider-selected).
 import { atlassianAdapter } from './adapters/atlassian.mjs';
+// CAR-306 (parent #7337) — Bolt: one fixed Next.js careers page, provider-selected only.
+import { boltAdapter } from './adapters/bolt.mjs';
 import { leverAdapter } from './adapters/lever.mjs';
 import { workableAdapter } from './adapters/workable.mjs';
 import { smartRecruitersAdapter } from './adapters/smartrecruiters.mjs';
@@ -261,6 +263,8 @@ export const ALL_ADAPTERS = [
   // v1.253.0 — Atlassian: one fixed JSON feed (www.atlassian.com), whole board
   // per request, `provider: atlassian` only.
   atlassianAdapter,
+  // CAR-306 (parent #7337) — Bolt's branded careers site, `provider: bolt` only.
+  boltAdapter,
   leverAdapter,
   workableAdapter,
   smartRecruitersAdapter,
