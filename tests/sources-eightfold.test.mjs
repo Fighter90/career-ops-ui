@@ -18,6 +18,7 @@ import {
   buildApiUrl,
   buildJobUrl,
   EIGHTFOLD_HOST_RE,
+  FETCH_CONCURRENCY_GROUP,
   meta,
 } from '../server/lib/sources/eightfold.mjs';
 import { eightfoldAdapter } from '../server/lib/portals/adapters/eightfold.mjs';
@@ -238,6 +239,9 @@ test('fetchEightfold: honors max_pages even when the board claims more (safety c
   const jobs = await fetchEightfold(ENDPOINT, { fetchImpl, company: { max_pages: 4 } });
   assert.equal(fetchImpl.calls.length, 4);
   assert.equal(jobs.length, 40);
+  // The walk ran out at the cap on a full page under a larger count — a
+  // page-cap cut, not a complete read (parent #7282).
+  assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: 40, total: 500 });
 });
 
 test('fetchEightfold: stops once paged past count (short/total stop)', async () => {
@@ -248,6 +252,8 @@ test('fetchEightfold: stops once paged past count (short/total stop)', async () 
   const jobs = await fetchEightfold(ENDPOINT, { fetchImpl });
   assert.equal(fetchImpl.calls.length, 2);
   assert.equal(jobs.length, 20);
+  // Counted stop — nothing was left unasked for, so the board is complete.
+  assert.equal(jobs.truncated, undefined);
 });
 
 test('fetchEightfold: dedupes by url across pages', async () => {
@@ -285,6 +291,128 @@ test('fetchEightfold: an off-host / underivable endpoint throws before any reque
     /untrusted hostname/,
   );
   assert.equal(touched, false);
+});
+
+// ---------------------------------------------------------------------------
+// fetchEightfold — page-cap truncation tag (parent #7282) and vendor-wide
+// serialization (parent #7604, fetchConcurrencyGroup limit 1)
+// ---------------------------------------------------------------------------
+
+test('fetchEightfold: tags a max_pages-truncated board page-cap, and not a complete one', async () => {
+  // count=45, every page full, the walk runs out at max_pages=2 → 20 of 45
+  // read: a page-cap cut, warned about and tagged.
+  const capped = await fetchEightfold(ENDPOINT, {
+    fetchImpl: fakeFetch({
+      0: { count: 45, positions: full(10, 0) },
+      10: { count: 45, positions: full(10, 10) },
+    }),
+    company: { name: 'Acme', max_pages: 2 },
+  });
+  assert.equal(capped.length, 20);
+  assert.deepEqual(capped.truncated, { reason: 'page-cap', fetched: 20, total: 45 });
+
+  // The same board read past the cap ends on a short page → complete, untagged.
+  const roomy = await fetchEightfold(ENDPOINT, {
+    fetchImpl: fakeFetch({
+      0: { count: 45, positions: full(10, 0) },
+      10: { count: 45, positions: full(10, 10) },
+      20: { count: 45, positions: full(10, 20) },
+      30: { count: 45, positions: full(10, 30) },
+      40: { count: 45, positions: full(5, 40) }, // short page → the board's own end
+    }),
+    company: { name: 'Acme', max_pages: 10 },
+  });
+  assert.equal(roomy.length, 45);
+  assert.equal(roomy.truncated, undefined);
+});
+
+test('fetchEightfold: warns and tags a max_pages cut when the response gives no count, and not a short last page', async () => {
+  const warnings = [];
+  const origError = console.error;
+  console.error = (...args) => { warnings.push(args.join(' ')); };
+  let noCount;
+  let noCountShort;
+  try {
+    // No `count` anywhere; every page full; the walk runs out at max_pages=2.
+    noCount = await fetchEightfold(ENDPOINT, {
+      fetchImpl: fakeFetch({ 0: { positions: full(10, 0) }, 10: { positions: full(10, 10) } }),
+      company: { name: 'Acme', max_pages: 2 },
+    });
+    // A short page at the ceiling is the board's own end, even with no count.
+    noCountShort = await fetchEightfold(ENDPOINT, {
+      fetchImpl: fakeFetch({ 0: { positions: full(10, 0) }, 10: { positions: full(5, 10) } }),
+      company: { name: 'Acme', max_pages: 2 },
+    });
+  } finally {
+    console.error = origError;
+  }
+  assert.equal(noCount.length, 20);
+  assert.deepEqual(noCount.truncated, { reason: 'page-cap', fetched: 20 });
+  assert.equal(noCountShort.length, 15);
+  assert.equal(noCountShort.truncated, undefined);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /truncated at max_pages=2 \(20 jobs; the response gave no count\)/);
+});
+
+test('fetchEightfold: does not report a max_pages cut when the board ends on a short page under its count', async () => {
+  const warnings = [];
+  const origError = console.error;
+  console.error = (...args) => { warnings.push(args.join(' ')); };
+  let countShort;
+  try {
+    // `count` is the pre-filter total on some tenants, so a board that serves
+    // a short page before max_pages is complete, not cut — even though every
+    // page max_pages allows was read.
+    countShort = await fetchEightfold(ENDPOINT, {
+      fetchImpl: fakeFetch({
+        0: { count: 500, positions: full(10, 0) },
+        10: { count: 500, positions: full(5, 10) },
+      }),
+      company: { name: 'Acme', max_pages: 2 },
+    });
+  } finally {
+    console.error = origError;
+  }
+  assert.equal(countShort.length, 15);
+  assert.equal(countShort.truncated, undefined);
+  assert.equal(warnings.length, 0);
+});
+
+test('FETCH_CONCURRENCY_GROUP: declares one walk at a time for the vendor', () => {
+  // Tenant subdomains and branded hosts share one vendor rate limit (parent
+  // #7604's fetchConcurrencyGroup: { limit: 1 }).
+  assert.deepEqual(FETCH_CONCURRENCY_GROUP, { limit: 1 });
+});
+
+test('fetchEightfold: concurrent tenants are read one board at a time (shared vendor rate limit)', async () => {
+  const events = [];
+  const mkFetch = (tag) => async (url) => {
+    events.push(`${tag}:req`);
+    await new Promise((r) => setTimeout(r, 20)); // a slow page: an unqueued walk would interleave
+    return { ok: true, json: async () => ({ positions: [], count: 0 }) };
+  };
+  const acme = fetchEightfold('https://acme.eightfold.ai/api/apply/v2/jobs', { fetchImpl: mkFetch('acme') })
+    .then((jobs) => { events.push('acme:done'); return jobs; });
+  const bayer = fetchEightfold('https://bayer.eightfold.ai/api/apply/v2/jobs', { fetchImpl: mkFetch('bayer') })
+    .then((jobs) => { events.push('bayer:done'); return jobs; });
+  const [a, b] = await Promise.all([acme, bayer]);
+  assert.deepEqual(a, []);
+  assert.deepEqual(b, []);
+  // The second tenant's board may only start once the first walk has fully
+  // resolved — the vendor rate limit is shared, so the boards never race it.
+  assert.deepEqual(events, ['acme:req', 'acme:done', 'bayer:req', 'bayer:done']);
+});
+
+test('fetchEightfold: a failed walk does not block later tenants on the queue', async () => {
+  const failing = async () => ({ ok: false, status: 404 });
+  const ok = async () => ({ ok: true, json: async () => ({ positions: [makePosition()], count: 1 }) });
+  const [dead, alive] = await Promise.allSettled([
+    fetchEightfold('https://acme.eightfold.ai/api/apply/v2/jobs', { fetchImpl: failing }),
+    fetchEightfold('https://bayer.eightfold.ai/api/apply/v2/jobs', { fetchImpl: ok }),
+  ]);
+  assert.equal(dead.status, 'rejected');
+  assert.equal(alive.status, 'fulfilled');
+  assert.equal(alive.value.length, 1);
 });
 
 // ---------------------------------------------------------------------------
