@@ -36,6 +36,12 @@ test('REFUSES placeholder characters anywhere in the payload', () => {
   assert.throws(() => parsePickOutput('SWARM_PICK::uuid::CAR-1::<title>'), /placeholder characters/);
 });
 
+test('ACCEPTS a real title with an arrow (NT$ -> TWD) — not a placeholder', () => {
+  const issue = parsePickOutput('SWARM_PICK::uuid-2::CAR-372::salary-text: склеенные префиксы и NT$ -> TWD');
+  assert.equal(issue.identifier, 'CAR-372');
+  assert.equal(issue.title, 'salary-text: склеенные префиксы и NT$ -> TWD');
+});
+
 test('REFUSES garbage that does not name an issue', () => {
   assert.throws(() => parsePickOutput('SWARM_PICK::uuid::hello world::title'), /non-issue identifier/);
   assert.throws(() => parsePickOutput('no marker at all'), /cannot parse/);
