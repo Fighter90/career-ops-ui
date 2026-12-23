@@ -27,6 +27,8 @@ import { ashbyAdapter } from './adapters/ashby.mjs';
 // v1.253.0 — parent parity: Atlassian (single public JSON feed, whole board,
 // provider-selected).
 import { atlassianAdapter } from './adapters/atlassian.mjs';
+// CAR-306 (parent #7337) — Bolt: one fixed Next.js careers page, provider-selected only.
+import { boltAdapter } from './adapters/bolt.mjs';
 import { leverAdapter } from './adapters/lever.mjs';
 import { workableAdapter } from './adapters/workable.mjs';
 import { smartRecruitersAdapter } from './adapters/smartrecruiters.mjs';
@@ -46,6 +48,8 @@ import { jobstreetAdapter } from './adapters/jobstreet.mjs';
 // v1.76.0 — per-tenant ATS providers.
 import { bamboohrAdapter } from './adapters/bamboohr.mjs';
 import { breezyAdapter } from './adapters/breezy.mjs';
+// CAR-308 (parent #7276) — InHire per-tenant Brazilian ATS.
+import { inhireAdapter } from './adapters/inhire.mjs';
 import { comeetAdapter } from './adapters/comeet.mjs';
 import { personioAdapter } from './adapters/personio.mjs';
 import { recruiteeAdapter } from './adapters/recruitee.mjs';
@@ -55,6 +59,8 @@ import { solidjobsAdapter } from './adapters/solidjobs.mjs';
 import { weworkremotelyAdapter } from './adapters/weworkremotely.mjs';
 // v1.80.0 — Teamtailor per-tenant ATS (public /jobs.rss feed).
 import { teamtailorAdapter } from './adapters/teamtailor.mjs';
+// CAR-307 (parent #7060) — Taleez per-tenant French ATS.
+import { taleezAdapter } from './adapters/taleez.mjs';
 import { tesAdapter } from './adapters/tes.mjs';
 // CAR-258 (parent parity, upstream PR #6790) — Lumesse TalentLink career sites.
 import { talentlinkAdapter } from './adapters/talentlink.mjs';
@@ -82,6 +88,11 @@ import { getonbrdAdapter } from './adapters/getonbrd.mjs';
 import { amazonAdapter } from './adapters/amazon.mjs';
 import { avatureAdapter } from './adapters/avature.mjs';
 import { successfactorsAdapter } from './adapters/successfactors.mjs';
+// v1.271.21 — SAP SuccessFactors *classic* career sites
+// (`career<N>.successfactors.(eu|com)/career?company=<ID>`) are a separate
+// source from the RMK site above; its adapter must be tried first so the RMK
+// one never claims those URLs.
+import { successfactorsClassicAdapter } from './adapters/successfactors-classic.mjs';
 // v1.97.0 — Dassault Systèmes zero-token
 // provider (Exalead card-search XML), single-company, provider-selected.
 import { dassaultAdapter } from './adapters/dassault.mjs';
@@ -256,6 +267,8 @@ export const ALL_ADAPTERS = [
   // v1.253.0 — Atlassian: one fixed JSON feed (www.atlassian.com), whole board
   // per request, `provider: atlassian` only.
   atlassianAdapter,
+  // CAR-306 (parent #7337) — Bolt's branded careers site, `provider: bolt` only.
+  boltAdapter,
   leverAdapter,
   workableAdapter,
   smartRecruitersAdapter,
@@ -273,6 +286,9 @@ export const ALL_ADAPTERS = [
   // each matches a distinct host, so resolveAdapter never mis-routes.
   bamboohrAdapter,
   breezyAdapter,
+  // CAR-308 (parent #7276) — per-tenant Brazilian ATS, auto-detected from a
+  // <tenant>.inhire.app host (or explicit `provider: inhire`).
+  inhireAdapter,
   comeetAdapter,
   personioAdapter,
   recruiteeAdapter,
@@ -283,6 +299,9 @@ export const ALL_ADAPTERS = [
   weworkremotelyAdapter,
   // v1.80.0 — per-tenant ATS, auto-detected from a <slug>.teamtailor.com host.
   teamtailorAdapter,
+  // CAR-307 (parent #7060) — per-tenant French ATS, auto-detected from a
+  // <tenant>.taleez.com host (or explicit `provider: taleez`).
+  taleezAdapter,
   // CAR-257 (parent parity, #6685) — Tes, UK and international teaching jobs,
   // board-wide via provider: tes.
   tesAdapter,
@@ -315,6 +334,7 @@ export const ALL_ADAPTERS = [
   getonbrdAdapter,
   amazonAdapter,
   avatureAdapter,
+  successfactorsClassicAdapter,
   successfactorsAdapter,
   // v1.97.0 — Dassault Systèmes, single global Exalead
   // endpoint, provider-selected (`provider: dassault`) or 3ds.com host-detected.
