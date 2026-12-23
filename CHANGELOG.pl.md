@@ -4,6 +4,15 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.41] — 2026-12-23
+
+### Naprawiono
+- **Fix** Avature scanning now follows the JobOpenings path and parses div-based listings, capturing locations, IDs, listing pages, duplicates, and labels so more Avature-hosted roles are found accurately.
+
+### Uwagi
+- Deliberately NOT changed: no new scan source was added, and other job-board adapters were left untouched.
+
+
 ## [1.271.40] — 2026-12-23
 
 ### Naprawiono

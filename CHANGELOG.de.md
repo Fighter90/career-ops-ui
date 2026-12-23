@@ -3,6 +3,15 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.41] — 2026-12-23
+
+### Behoben
+- **Fix** Avature scanning now follows the JobOpenings path and parses div-based listings, capturing locations, IDs, listing pages, duplicates, and labels so more Avature-hosted roles are found accurately.
+
+### Hinweise
+- Deliberately NOT changed: no new scan source was added, and other job-board adapters were left untouched.
+
+
 ## [1.271.40] — 2026-12-23
 
 ### Behoben
