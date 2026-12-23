@@ -8,7 +8,9 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.66 (2026-12-23 — 9738 → 9742 tests: **v1.271.66** — Fix joinup source to read /browse/jobs listing, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.68 (2026-12-23 — 9750 → 9759 tests: **v1.271.68** — SolidJobs: scan all offers API pages, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9742 → 9750 tests: **v1.271.67** — Read every page of the landingjobs feed, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9738 → 9742 tests: **v1.271.66** — Fix joinup source to read /browse/jobs listing, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9704 → 9738 tests: **v1.271.65** — Add VeloraHR scan source and adapter, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9698 → 9704 tests: **v1.271.64** — Fix quadratic CV Studio add-entry fetch-strip, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9688 → 9698 tests: **v1.271.63** — Parse comma-decimal scores in stats detail table, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
