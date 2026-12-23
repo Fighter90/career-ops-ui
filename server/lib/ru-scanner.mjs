@@ -27,7 +27,7 @@ import { searchGetMatch } from './sources/getmatch.mjs';
 import { searchGeekJob } from './sources/geekjob.mjs';
 import { RU_CONFIG_KEYS } from './sources/registry.mjs';
 import { addPipelineUrl } from './parsers.mjs';
-import { sanitizeTsvField, normalizeScanUrl } from './scan-sanitize.mjs';
+import { sanitizeTsvField, normalizeScanUrl, safePostingUrl } from './scan-sanitize.mjs';
 import { normalizeUrl } from './url-key.mjs';
 import { closesAtIso } from './posting-close.mjs';
 import { makeTimeoutFetch } from './fetch-timeout.mjs';
@@ -462,18 +462,23 @@ function appendToHistory(jobs) {
   // CAR-256 (#6597) — the same 7th `closes_at` cell the EN scanner appends
   // (the posting's close day, YYYY-MM-DD, or empty), so both scanners store
   // the day the pipeline surface joins back onto the queue.
-  const lines = jobs.map((j) =>
-    [
-      new Date().toISOString().slice(0, 10),
-      j.source,
-      j.id,
-      j.company,
-      j.title,
-      normalizeScanUrl(j.url),
-      closesAtIso(j.closesAt) || closesAtIso(j),
-    ]
-      .map(sanitizeTsvField)
-      .join('\t')
-  );
+  // #7591 (parent parity) — a posting whose URL is not http(s) gets NO row:
+  // the parent filters such offers out of the write (see the EN scanner's
+  // appendToHistory for the re-append reasoning).
+  const lines = jobs
+    .map((j) =>
+      [
+        new Date().toISOString().slice(0, 10),
+        j.source,
+        j.id,
+        j.company,
+        j.title,
+        safePostingUrl(j.url),
+        closesAtIso(j.closesAt) || closesAtIso(j),
+      ]
+    )
+    .filter((cells) => cells[5] !== '')
+    .map((cells) => cells.map(sanitizeTsvField).join('\t'));
+  if (lines.length === 0) return;
   appendFileSync(PATHS.scanHistory, lines.join('\n') + '\n');
 }
