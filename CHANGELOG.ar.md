@@ -4,6 +4,15 @@
 > **ملاحظة بشأن الترجمة (v1.70.0)** — أُضيفت العربية كإحدى ثلاث لغات واجهة جديدة. يترجم هذا الملف أحدث الإدخالات؛ السجل الكامل في [🇬🇧 CHANGELOG الإنجليزي](CHANGELOG.md) وهو المرجع المعتمد.
 > ⏳ **ملاحظة تغطية** — يتضمن هذا الملف الآن السجل الكامل؛ الإدخالات السابقة لإضافة العربية تظهر أدناه بالإنجليزية الأصلية بانتظار الترجمة.
 
+## [1.271.53] — 2026-12-23
+
+### أُصلح
+- **Added** a new ITJobs scan source (ITJobs career boards) with its registry entry, scan fallback list, site sources facts, help docs, and dedicated tests, so scans now cover ITJobs postings that were previously out of reach.
+
+### ملاحظات
+- Deliberately NOT changed: existing sources, their adapters, and scan filter behaviour; no existing provider logic was touched.
+
+
 ## [1.271.52] — 2026-12-23
 
 ### أُصلح

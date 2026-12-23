@@ -1,3 +1,12 @@
+## [1.271.53] — 2026-12-23
+
+### Fixed
+- **Added** a new ITJobs scan source (ITJobs career boards) with its registry entry, scan fallback list, site sources facts, help docs, and dedicated tests, so scans now cover ITJobs postings that were previously out of reach.
+
+### Notes
+- Deliberately NOT changed: existing sources, their adapters, and scan filter behaviour; no existing provider logic was touched.
+
+
 ## [1.271.52] — 2026-12-23
 
 ### Fixed

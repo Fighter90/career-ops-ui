@@ -3,6 +3,15 @@
 
 > **Oversættelsesnote.** Filen er oversat til dansk: de seneste poster (fra v1.77.0 og bagud, inkl. v1.76.0 / v1.75.2 / v1.75.1 / v1.75.0) er fuldt oversat til teknisk dansk. Ældre poster bevares på engelsk; versionsoverskrifter og datoer er identiske med den engelske kildefil.
 
+## [1.271.53] — 2026-12-23
+
+### Rettet
+- **Added** a new ITJobs scan source (ITJobs career boards) with its registry entry, scan fallback list, site sources facts, help docs, and dedicated tests, so scans now cover ITJobs postings that were previously out of reach.
+
+### Noter
+- Deliberately NOT changed: existing sources, their adapters, and scan filter behaviour; no existing provider logic was touched.
+
+
 ## [1.271.52] — 2026-12-23
 
 ### Rettet
