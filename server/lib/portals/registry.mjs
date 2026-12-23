@@ -256,6 +256,8 @@ import { viterbitAdapter } from './adapters/viterbit.mjs';
 import { jobindexAdapter } from './adapters/jobindex.mjs';
 // CAR-316 (parent #7291) — Kula per-tenant ATS (careers.kula.ai/<slug>, RSS 2.0 feed).
 import { kulaAdapter } from './adapters/kula.mjs';
+// CAR-317 (parent #7336) — VeloraHR per-company ATS (Spanish, public JSON API).
+import { velorahrAdapter } from './adapters/velorahr.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -540,6 +542,9 @@ export const ALL_ADAPTERS = [
   // CAR-316 (parent #7291) — Kula (per-company ATS on careers.kula.ai/<slug>;
   // explicit `provider: kula` or a tenant URL, one zero-auth RSS 2.0 feed).
   kulaAdapter,
+  // CAR-317 (parent #7336) — VeloraHR (per-company ATS on
+  // <tenant>.career.velorahr.com/<slug>-<siteId>, public offers JSON API).
+  velorahrAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
