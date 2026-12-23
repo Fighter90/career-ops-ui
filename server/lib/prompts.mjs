@@ -30,7 +30,6 @@ const LOCALE_NAMES = {
   'zh-TW': 'Traditional Chinese',
   fr: 'French',
   pl: 'Polish',
-  uk: 'Ukrainian',
   ar: 'Arabic',
   de: 'German',
   it: 'Italian',
@@ -112,7 +111,6 @@ const SCAFFOLD_STRINGS = {
     'zh-TW': '請先閱讀這些檔案 (位於專案根目錄):',
     fr: 'Lisez d\'abord ces fichiers (ils existent à la racine du projet) :',
     pl: 'Najpierw przeczytaj te pliki (znajdują się w katalogu głównym projektu):',
-    uk: 'Спочатку прочитай ці файли (вони в корені проєкту):',
     ar: 'اقرأ هذه الملفات أولاً (توجد في جذر المشروع):',
     de: 'Lesen Sie zuerst diese Dateien (sie liegen im Projektstammverzeichnis):',
     it: 'Leggi prima questi file (si trovano nella radice del progetto):',
@@ -133,7 +131,6 @@ const SCAFFOLD_STRINGS = {
     'zh-TW': '使用者提供的內容:',
     fr: 'Contexte fourni par l\'utilisateur :',
     pl: 'Kontekst od użytkownika:',
-    uk: 'Контекст від користувача:',
     ar: 'السياق المقدَّم من المستخدم:',
     de: 'Vom Benutzer bereitgestellter Kontext:',
     it: 'Contesto fornito dall\'utente:',
@@ -154,7 +151,6 @@ const SCAFFOLD_STRINGS = {
     'zh-TW': '模式模板',
     fr: 'modèle de mode',
     pl: 'szablon trybu',
-    uk: 'шаблон режиму',
     ar: 'قالب الوضع',
     de: 'Modusvorlage',
     it: 'modello di modalità',
@@ -180,7 +176,6 @@ const SCAFFOLD_STRINGS = {
     'zh-TW': '你是 {slug} 模式下的 career-ops。',
     fr: 'Vous êtes career-ops en mode {slug}.',
     pl: 'Jesteś career-ops w trybie {slug}.',
-    uk: 'Ти — career-ops у режимі {slug}.',
     ar: 'أنت career-ops في وضع {slug}.',
     de: 'Sie sind career-ops im Modus {slug}.',
     it: 'Sei career-ops in modalità {slug}.',
@@ -201,7 +196,6 @@ const SCAFFOLD_STRINGS = {
     'zh-TW': '你是 career-ops。請將此 Job Description 與使用者的 CV 進行評估。',
     fr: 'Vous êtes career-ops. Évaluez cette Job Description par rapport au CV de l\'utilisateur.',
     pl: 'Jesteś career-ops. Oceń ten Job Description względem CV użytkownika.',
-    uk: 'Ти — career-ops. Оціни цей Job Description відносно CV користувача.',
     ar: 'أنت career-ops. قيّم هذا الـ Job Description مقابل سيرة المستخدم الذاتية (CV).',
     de: 'Sie sind career-ops. Bewerten Sie diese Job Description anhand des Lebenslaufs (CV) des Benutzers.',
     it: 'Sei career-ops. Valuta questo Job Description rispetto al CV dell\'utente.',
@@ -533,7 +527,7 @@ function evalVolumeBudget(lang) {
  * CAR-183 — reinforced language directive for the locale whose evaluation
  * intermittently drifts out of its own script despite the opening directive
  * and the closing reminder: remote-QA v1.261.2 saw ta reports pass the A–G
- * structure check yet come back in English (18/19 locales green; hi has
+ * structure check yet come back in English (18/18 locales green; hi has
  * never drifted, so it stays out). One calm native sentence — the lesson
  * CAR-92 recorded still holds: a thundering standalone mandate made the
  * weak-ta model drop the Latin A–G headings. Stated in the report language

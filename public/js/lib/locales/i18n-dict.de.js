@@ -549,7 +549,6 @@ window.__I18N_DICT_DE = {
   'scan.chip.dynamic': "Schlüsselwörter",
   'scan.dryRun': "Testlauf (kein Schreiben)",
   'scan.companyLbl': "Unternehmen (optional)",
-  'scan.boosted': "hervorgehoben",
   'batch-prompt.deprecated': "Diese Route ist veraltet. Die kanonische Batch-Bewertungsseite befindet sich jetzt unter #/batch (TSV-Editor + Parallel-Runner). Dieser veraltete Prompt-Baukasten wird in v1.17.0 entfernt.",
   'batch-prompt.goCanonical': "#/batch öffnen",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1839,6 +1838,9 @@ window.__I18N_DICT_DE = {
   "track.inlineStatusAria": "Bewerbungsstatus ändern",
   "track.statusUpdated": "Status aktualisiert auf {state}",
   "track.statusUpdateFailed": "Status konnte nicht aktualisiert werden",
+  "track.interestingOnly": "★ Nur interessante",
+  "track.interestingMark": "Als interessant markieren",
+  "track.interestingFailed": "Markierung „interessant“ konnte nicht gespeichert werden",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Durch Belege bestätigt: {list}",
