@@ -3,6 +3,15 @@
 > Bu changelog artık tüm sürüm geçmişini içerir. Türkçe yerelleştirmenin eklenmesinden (v1.85.0) önce yayınlanan girdiler aşağıda İngilizce özgün hâliyle yer alır — çeviri bekliyor; asıl kaynak [🇬🇧 CHANGELOG.md](CHANGELOG.md)'dir.
 > _[1.271.3]'ten itibaren girdiler çeviri bekliyor — İngilizce orijinal aşağıda._
 
+## [1.271.40] — 2026-12-23
+
+### Düzeltildi
+- **Fix**: Updated the sitemap source and robots checker to honor Crawl-delay directives from robots.txt, so fetches are paced according to each site's policy.
+
+### Notlar
+- Deliberately NOT changed: request pacing for other scan sources; only the robots checker and sitemap source were touched.
+
+
 ## [1.271.39] — 2026-12-22
 
 ### Düzeltildi

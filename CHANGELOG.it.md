@@ -3,6 +3,15 @@
 
 > Questo changelog contiene ora la cronologia completa delle versioni. Le voci pubblicate prima della localizzazione italiana (v1.85.0) compaiono sotto nell'originale inglese — traduzione in attesa; il riferimento resta [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.40] — 2026-12-23
+
+### Corretto
+- **Fix**: Updated the sitemap source and robots checker to honor Crawl-delay directives from robots.txt, so fetches are paced according to each site's policy.
+
+### Note
+- Deliberately NOT changed: request pacing for other scan sources; only the robots checker and sitemap source were touched.
+
+
 ## [1.271.39] — 2026-12-22
 
 ### Corretto

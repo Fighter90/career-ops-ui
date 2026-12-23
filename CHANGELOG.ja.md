@@ -3,6 +3,15 @@
 > **翻訳ノート** — このファイルは全エントリが日本語本文で完全に翻訳済みです。コードブロック、コミットメッセージ、ファイルパス、URL、環境変数、コマンド、リンクラベルは原文のまま保持しています。
 > _[1.271.3]以降のエントリは翻訳待ちです — 英語の原文が下にあります。_
 
+## [1.271.40] — 2026-12-23
+
+### 修正
+- **Fix**: Updated the sitemap source and robots checker to honor Crawl-delay directives from robots.txt, so fetches are paced according to each site's policy.
+
+### メモ
+- Deliberately NOT changed: request pacing for other scan sources; only the robots checker and sitemap source were touched.
+
+
 ## [1.271.39] — 2026-12-22
 
 ### 修正
