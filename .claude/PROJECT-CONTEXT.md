@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.62 (2026-12-23 — 9686 → 9688 tests: **v1.271.62** — Sync salary-text parsing with parent #8313, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.63 (2026-12-23 — 9688 → 9698 tests: **v1.271.63** — Parse comma-decimal scores in stats detail table, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9686 → 9688 tests: **v1.271.62** — Sync salary-text parsing with parent #8313, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9664 → 9686 tests: **v1.271.61** — swarm: require a clean tree before gates, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9619 → 9664 tests: **v1.271.60** — Add Kula scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9603 → 9619 tests: **v1.271.59** — Add Jobindex scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
