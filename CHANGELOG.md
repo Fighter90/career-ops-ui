@@ -1,3 +1,12 @@
+## [1.271.52] — 2026-12-23
+
+### Fixed
+- **Fix** Anthropic requests no longer send `temperature` to models that reject it, and retired model ids are removed from the Settings model lists and their drift-gated domain map, so evaluations stop failing on parameter errors.
+
+### Notes
+- Deliberately NOT changed: the provider cascade, pricing/usage accounting, and other providers' request parameters — only Anthropic request construction and the offered Anthropic model ids were adjusted.
+
+
 ## [1.271.51] — 2026-12-23
 
 ### Fixed
