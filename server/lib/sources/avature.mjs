@@ -34,11 +34,11 @@
  * Pages are read through the shared retrying text helper. A transient failure
  * that outlasts the retries on a page past the first keeps the pages already
  * read and marks the board partial (`fetch-error`); a first-page failure, a
- * status the server sent other than 429/5xx, a non-listing page and a
- * deterministic transport failure (a spent timeout, a refused redirect, a
- * refused address) throw. A walk the `max_pages` budget stops on a FULL page is
- * marked partial (`page-cap`) too — a short page inside the budget is the real
- * end of the board.
+ * status the server sent other than 429/5xx, a Cloudflare challenge (even
+ * served as 429/503), a non-listing page and a deterministic transport failure
+ * (a spent timeout, a refused redirect, a refused address) throw. A walk the
+ * `max_pages` budget stops on a FULL page is marked partial (`page-cap`) too —
+ * a short page inside the budget is the real end of the board.
  *
  * SSRF defence: `assertAvatureUrl` requires HTTPS + an Avature host, and the
  * fetch uses `redirect:'error'`. Off-host JobDetail anchors are dropped by the
@@ -46,7 +46,7 @@
  *
  * Used by the avature adapter (server/lib/portals/adapters/avature.mjs).
  */
-import { fetchTextWithRetry, spentRequestTimeout, REDIRECT_REFUSAL_CAUSE_MESSAGE } from '../http-json.mjs';
+import { fetchTextWithRetry, spentRequestTimeout, isCloudflareChallenge, REDIRECT_REFUSAL_CAUSE_MESSAGE } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
 import { markTruncated } from '../board-truncation.mjs';
 import { replaceScriptStyleBlocks, stripHtmlComments } from '../html-to-text.mjs';
@@ -359,32 +359,35 @@ function resolveMaxPages(company) {
 
 /**
  * Whether a page fetch that outlasted its retries is worth keeping the
- * collected pages for — the parent's rule (`isRetryableError`). A status the
- * server actually sent decides first and ALONE: 429 and any 5xx are transient,
- * every other status is not, and the message is never consulted for it —
- * `fetchText` words an HTTP failure `HTTP <status> (<url>)`, and a tenant URL
- * may well contain a word the shared classifier reads as a network error. A
- * transport failure (no status) is transient unless it is deterministic: a
- * request that already spent its whole timeout, a refused redirect
- * (`redirect:'error'` meeting a 3xx), a body refused for exceeding the size
- * cap (the same response would be refused again) or the SSRF guard refusing the
- * host — both blocked-address verdicts and a fail-closed DNS refusal, tagged
- * `ssrfRefused` the same way `fetchTextWithRetry` reads them. Those throw, as
- * the retry helper refused to retry them.
+ * collected pages for — the parent's rule (`isRetryableError`). A deterministic
+ * refusal decides first, whatever status the error carries: a Cloudflare
+ * managed challenge (never retried by `fetchTextWithRetry` even as 429/503 —
+ * a rate-limit lookalike no retry clears), a request that already spent its
+ * whole timeout, a refused redirect (`redirect:'error'` meeting a 3xx), a body
+ * refused for exceeding the size cap (the same response would be refused
+ * again) and the SSRF guard refusing the host — both blocked-address verdicts
+ * and a fail-closed DNS refusal, tagged `ssrfRefused` the same way the retry
+ * helper reads them. After those, a status the server actually sent decides
+ * and ALONE: 429 and any 5xx are transient, every other status is not, and
+ * the message is never consulted for it — `fetchText` words an HTTP failure
+ * `HTTP <status> (<url>)`, and a tenant URL may well contain a word the
+ * shared classifier reads as a network error. A status-less transport failure
+ * is transient.
  * @param {unknown} err
  */
 function isTolerablePageError(err) {
   const anyErr = /** @type {any} */ (err);
   if (!anyErr || anyErr.notListingPage) return false;
-  if (anyErr.status === 429) return true;
-  if (typeof anyErr.status === 'number' && anyErr.status >= 500) return true;
-  if (anyErr.status !== undefined) return false;
+  if (isCloudflareChallenge(err)) return false;
   if (spentRequestTimeout(err)) return false;
   if (err instanceof TypeError && anyErr.cause?.message === REDIRECT_REFUSAL_CAUSE_MESSAGE) return false;
   if (anyErr.code === 'response_too_large') return false;
   if (anyErr.ssrfRefused === true || anyErr.cause?.ssrfRefused === true) return false;
   if (anyErr.code === 'ECAREEROPS_BLOCKED_ADDRESS' || anyErr.code === 'ECAREEROPS_BLOCKED_DNS') return false;
   if (anyErr.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS' || anyErr.cause?.code === 'ECAREEROPS_BLOCKED_DNS') return false;
+  if (anyErr.status === 429) return true;
+  if (typeof anyErr.status === 'number' && anyErr.status >= 500) return true;
+  if (anyErr.status !== undefined) return false;
   return true;
 }
 
@@ -397,10 +400,11 @@ function isTolerablePageError(err) {
  *
  * Exhaustion policy: a fetch that still fails transiently on a page past the
  * first keeps the pages collected and marks the board partial (`fetch-error`);
- * a first-page failure, a status other than 429/5xx, a deterministic transport
- * failure (see isTolerablePageError) and a page that is not an Avature listing
- * page throw, so a challenge/login/error page never reads as an empty board. A
- * full page cut by the `max_pages` budget marks it `page-cap`.
+ * a first-page failure, a status other than 429/5xx, a Cloudflare challenge
+ * (even as 429/503), a deterministic transport failure (see
+ * isTolerablePageError) and a page that is not an Avature listing page throw,
+ * so a challenge/login/error page never reads as an empty board. A full page
+ * cut by the `max_pages` budget marks it `page-cap`.
  *
  * @param {string} endpoint host-pinned Avature URL (from buildEndpoint)
  * @param {{ fetchImpl?: Function, signal?: AbortSignal, company?: object,

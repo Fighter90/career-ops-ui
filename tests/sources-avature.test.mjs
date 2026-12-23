@@ -620,6 +620,30 @@ test('fetchAvature: a 429 that outlasts its retries keeps the pages read, like a
   assert.match(lines[0] ?? '', /fetch error/);
 });
 
+test('fetchAvature: a Cloudflare challenge served as 429 or 503 on a later page throws instead of returning a partial board', async () => {
+  // The shared retry helper refuses to retry a managed challenge even when it
+  // arrives as 429/503 (a rate-limit lookalike no retry clears). The walk
+  // follows the same rule: the deterministic signal decides before the status
+  // could read as a transient failure worth keeping partial pages for.
+  for (const status of [429, 503]) {
+    let calls = 0;
+    const challenged = () => {
+      calls += 1;
+      return {
+        ok: false,
+        status,
+        headers: { get: (name) => (name.toLowerCase() === 'cf-mitigated' ? 'challenge' : null) },
+        text: async () => '',
+      };
+    };
+    await assert.rejects(
+      () => fetchAvature(ENDPOINT, { fetchImpl: page0Then(challenged), retryDelayMs: 0 }),
+      /Cloudflare challenge/,
+    );
+    assert.equal(calls, 1, `a ${status} Cloudflare challenge is deterministic — never retried`);
+  }
+});
+
 test('fetchAvature: a transport failure the shared classifier does not name still keeps the pages read', async () => {
   // A response body cut mid-read (undici rejects with `TypeError: terminated`)
   // carries no status and none of the classifier's keywords, but it is a
