@@ -151,6 +151,41 @@ test('addPipelineUrl: dedup', () => {
   assert.equal(after, before);
 });
 
+// Parent #7591 — the URL cell cannot carry markdown-breaking characters: a
+// backtick opens inline code and `<`/`>` can be read as HTML, both in the
+// fenced line and in a checklist row (which lives OUTSIDE any fence).
+test('addPipelineUrl: percent-encodes backtick and angle brackets in the URL cell (#7591)', () => {
+  const before = '# Pipeline\n\n```\nhttps://a.com/1\n```\n';
+  const after = addPipelineUrl(before, 'https://boards.example/a`b<c>d');
+  const row = after.split('\n').find((l) => l.startsWith('https://boards.example/a'));
+  assert.ok(row, 'the row was appended');
+  assert.ok(row.includes('%60'), 'the backtick is percent-encoded');
+  assert.ok(row.includes('%3C') && row.includes('%3E'), 'the angle brackets are percent-encoded');
+  assert.ok(!row.includes('`'), 'no raw backtick survives into the row');
+  assert.ok(!/[<>]/.test(row), 'no raw angle bracket survives into the row');
+  assert.equal(row, 'https://boards.example/a%60b%3Cc%3Ed', 'the URL stays one token');
+  // The existing gate is untouched: a plain URL is written byte-identically.
+  const plain = addPipelineUrl(before, 'https://boards.example/plain');
+  assert.ok(plain.split('\n').some((l) => l === 'https://boards.example/plain'), 'the plain URL is written byte-identically');
+});
+
+test('addPipelineUrl: the checklist row encodes its URL cell too (#7591)', () => {
+  const before = '# Pipeline\n\n## Pending\n\n- [ ] https://a.com/1 | Acme | Dev\n';
+  const after = addPipelineUrl(before, 'https://boards.example/x`y<z>');
+  const row = after.split('\n').find((l) => l.startsWith('- [ ] https://boards.example/x'));
+  assert.ok(row, 'the checklist row was appended');
+  assert.ok(row.includes('%60') && row.includes('%3C') && row.includes('%3E'),
+    `the row encodes the cell — got: ${row}`);
+  assert.ok(!/[`<>]/.test(row), 'no markdown-breaking character survives in the row');
+});
+
+test('addPipelineUrl: a re-listed URL whose cell was encoded dedups instead of appending twice', () => {
+  const before = '# Pipeline\n\n```\nhttps://a.com/1\n```\n';
+  const once = addPipelineUrl(before, 'https://boards.example/a`b<c>');
+  const twice = addPipelineUrl(once, 'https://boards.example/a`b<c>');
+  assert.equal(twice, once, 'the second listing is recognised as the same posting');
+});
+
 test('addPipelineUrl: canonical dedup — a tracking-param / http / trailing-slash variant is the same posting', () => {
   const before = '```\nhttps://a.com/1\n```';
   // http↔https, a utm param, and a trailing slash all collapse to the same key.
