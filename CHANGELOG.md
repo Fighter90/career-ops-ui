@@ -1,3 +1,12 @@
+## [1.271.45] — 2026-12-23
+
+### Fixed
+- **Added** consider source labels, workplace detection from two flags, annualized salary, and opt-in posted_since filtering, so Consider postings carry richer metadata and can be limited by posting date.
+
+### Notes
+- Deliberately NOT changed: no default posting-age cutoff; posted_since remains opt-in, so existing scans keep their current results unless the setting is enabled.
+
+
 ## [1.271.44] — 2026-12-23
 
 ### Fixed

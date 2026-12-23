@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.44 (2026-12-23 — 9307 → 9331 tests: **v1.271.44** — a16z-speedrun-talent: метка page-cap, workplace_type, годовая вилка, opt-in фильтры и детали (parent #7133, #7661, #7699), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.45 (2026-12-23 — 9331 → 9338 tests: **v1.271.45** — consider: метки, workplace по двум флагам, годовая зарплата, opt-in posted_since (parent #7130, #7661, #7698), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9307 → 9331 tests: **v1.271.44** — a16z-speedrun-talent: метка page-cap, workplace_type, годовая вилка, opt-in фильтры и детали (parent #7133, #7661, #7699), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9277 → 9307 tests: **v1.271.43** — мелкие фиксы B: oraclecloud #7583, adp-workforcenow #7069/#7032, bamboohr #7629, breezy #7838, cryptocurrencyjobs #6999, dover #7290, _country #7532, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9264 → 9277 tests: **v1.271.42** — paylocity: хост-уровневый темп и запоминание 429 (parent #7735), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9236 → 9264 tests: **v1.271.41** — avature: JobOpenings-путь, div-строки, локации, id, listing-страница, повторы и метки (parent #7339, #7384), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
