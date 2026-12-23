@@ -17,7 +17,7 @@ import { mkdtempSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 
-let runAnthropic, hasAnthropicKey, hasGeminiKey;
+let runAnthropic, hasAnthropicKey, hasGeminiKey, modelAcceptsTemperature;
 let ROOT, ENV_FILE;
 const savedRoot = process.env.CAREER_OPS_ROOT;
 
@@ -28,7 +28,7 @@ before(async () => {
   writeFileSync(resolve(ROOT, 'cv.md'), '# CV\n');
   writeFileSync(resolve(ROOT, 'portals.yml'), 'tracked_companies: []\n');
   process.env.CAREER_OPS_ROOT = ROOT;
-  ({ runAnthropic, hasAnthropicKey, hasGeminiKey } =
+  ({ runAnthropic, hasAnthropicKey, hasGeminiKey, modelAcceptsTemperature } =
     await import('../server/lib/anthropic.mjs'));
 });
 
@@ -142,6 +142,18 @@ test('CAR-429: default model (claude-sonnet-5-5) omits temperature', async () =>
   } finally {
     if (pm !== undefined) process.env.ANTHROPIC_MODEL = pm;
   }
+});
+
+test('CAR-429: temperature allowlist handles dated ids and defaults unknown models to omitted', () => {
+  assert.equal(modelAcceptsTemperature('claude-sonnet-4-6'), true);
+  assert.equal(modelAcceptsTemperature('claude-sonnet-4-6-20260101'), true);
+  assert.equal(modelAcceptsTemperature('claude-haiku-4-5-20251001'), true);
+  assert.equal(modelAcceptsTemperature('claude-sonnet-5-5'), false);
+  assert.equal(modelAcceptsTemperature('claude-opus-4-7'), false);
+  assert.equal(modelAcceptsTemperature('claude-opus-5-5'), false);
+  assert.equal(modelAcceptsTemperature('claude-future-model'), false);
+  assert.equal(modelAcceptsTemperature(''), false);
+  assert.equal(modelAcceptsTemperature(undefined), false);
 });
 
 test('runAnthropic: timeout returns "timeout" error', async () => {
