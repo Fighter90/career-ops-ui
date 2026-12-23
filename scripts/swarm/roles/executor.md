@@ -19,8 +19,9 @@ HARD RULES
 4. Verify your work: run the narrowest relevant test file(s) with `node --test <file>` until
    green, then run `npm run test:ci` if your change could affect shared surfaces (views,
    routes, parsers). Do NOT run the Playwright browser suite.
-5. Commit EVERYTHING on the current branch with a conventional message
-   (`fix(<scope>): <what> — {{IDENTIFIER}}`). Do NOT push. Do NOT create branches, PRs, or tags.
+5. Commit EVERYTHING on the current branch with a conventional message in English
+   (`fix(<scope>): <what> — {{IDENTIFIER}}`). Never copy a non-English issue title into a
+   commit message. Do NOT push. Do NOT create branches, PRs, or tags.
 6. If you discover the issue is already implemented or not reproducible, make NO changes,
    commit nothing, and say so in your summary.
 7. NEVER read or reason about the Linear issue's STATE (Todo/In Progress/Canceled…) — the
