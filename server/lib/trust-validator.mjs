@@ -27,7 +27,7 @@ const DEFAULT_ATS_ALLOWLIST = [
   // Vendor hosts the parent allowlists (a tenant host never shares a name with
   // the employer, so the company↔domain check would flag every posting on them).
   'careers.hibob.com', 'hirehive.com', 'join.com', 'paylocity.com', 'recruitmentplatform.com',
-  'paycomonline.net',
+  'paycomonline.net', 'velorahr.com',
   // web-ui-only entries (boards it scans that the parent does not carry).
   'comeet.co', 'personio.de', 'personio.com', 'solid.jobs', 'taleez.com', 'kula.ai',
 ];
