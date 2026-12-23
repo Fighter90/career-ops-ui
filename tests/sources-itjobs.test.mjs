@@ -402,6 +402,16 @@ test('itjobs: fetch falls back to the canonical feed when no endpoint is passed'
   assert.equal(jobs.length, 3);
 });
 
+test('itjobs: the adapter is wired into ALL_ADAPTERS and resolveAdapter resolves it', async () => {
+  const { resolveAdapter, ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
+  assert.ok(ALL_ADAPTERS.some((a) => a.id === 'itjobs'), 'itjobs adapter missing from ALL_ADAPTERS');
+  const resolved = resolveAdapter({ name: 'ITJobs', provider: 'itjobs' });
+  assert.ok(resolved);
+  assert.equal(resolved.adapter.id, 'itjobs');
+  assert.equal(resolved.endpoint, FEED_URL);
+  assert.equal(resolveAdapter({ name: 'ITJobs', careers_url: 'https://www.itjobs.pt' }), null);
+});
+
 test('itjobs: fetch propagates a request rejection unwrapped', async () => {
   const sentinel = Object.assign(new Error('budget'), { status: 404 });
   await assert.rejects(

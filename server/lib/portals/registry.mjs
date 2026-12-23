@@ -61,6 +61,8 @@ import { weworkremotelyAdapter } from './adapters/weworkremotely.mjs';
 import { teamtailorAdapter } from './adapters/teamtailor.mjs';
 // CAR-307 (parent #7060) — Taleez per-tenant French ATS.
 import { taleezAdapter } from './adapters/taleez.mjs';
+// CAR-309 (parent #7687) — ITJobs Portuguese board-wide RSS feed, explicit provider only.
+import { itjobsAdapter } from './adapters/itjobs.mjs';
 import { tesAdapter } from './adapters/tes.mjs';
 // CAR-258 (parent parity, upstream PR #6790) — Lumesse TalentLink career sites.
 import { talentlinkAdapter } from './adapters/talentlink.mjs';
@@ -493,6 +495,9 @@ export const ALL_ADAPTERS = [
   // `provider: sitemap` only; sitemaps.org 0.9 urlset/index walk,
   // robots.txt-gated).
   sitemapAdapter,
+  // CAR-309 (parent #7687) — ITJobs board-wide RSS feed, explicit
+  // `provider: itjobs` only (one fixed feed, no per-entry URL).
+  itjobsAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
