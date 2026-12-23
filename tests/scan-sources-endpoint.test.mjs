@@ -79,7 +79,7 @@ test('GET /api/scan/sources includes the EN ATS + aggregator sources', async () 
     'comeet', 'computrabajo', 'consider', 'cryptocurrencyjobs', 'csod', 'darwinbox',
     'dassault', 'deel', 'deutschebahn', 'dover', 'eightfold', 'eploy',
     'factorial', 'feishu-jobs', 'flowxtra', 'garena', 'gem', 'generalist-world',
-    'germantechjobs', 'getonbrd', 'getro', 'glints', 'google', 'greenhouse',
+    'germantechjobs', 'getonbrd', 'getro', 'glints', 'goldman', 'google', 'greenhouse',
     'gupy', 'hackernews', 'hecklerkoch', 'hibob', 'higheredjobs', 'himalayas',
     'hirehive', 'hiringroom', 'ibm', 'icims', 'inhire', 'itjobs', 'itviec', 'jazzhr',
     'jibeapply', 'jobbankca', 'jobicy', 'jobspresso', 'jobstreet', 'jobvite',

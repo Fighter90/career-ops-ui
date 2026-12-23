@@ -29,6 +29,7 @@ import {
   fetchGoldman,
 } from '../server/lib/sources/goldman.mjs';
 import { goldmanAdapter } from '../server/lib/portals/adapters/goldman.mjs';
+import { resolveAdapter } from '../server/lib/portals/registry.mjs';
 
 const ENDPOINT = GOLDMAN_ENDPOINT;
 const SITE = 'https://higher.gs.com/results';
@@ -114,6 +115,17 @@ test('adapter buildEndpoint returns the fixed endpoint string or null, never thr
   ]) {
     assert.equal(goldmanAdapter.buildEndpoint(bad), null, JSON.stringify(bad));
   }
+});
+
+test('resolveAdapter wires the goldman adapter for a matched entry and skips a refused one', () => {
+  const wired = resolveAdapter(entry());
+  assert.ok(wired);
+  assert.equal(wired.adapter.id, 'goldman');
+  assert.equal(wired.endpoint, ENDPOINT);
+  const explicit = resolveAdapter({ name: 'Goldman Sachs', provider: 'goldman' });
+  assert.equal(explicit.adapter.id, 'goldman');
+  assert.equal(explicit.endpoint, ENDPOINT);
+  assert.equal(resolveAdapter({ name: 'Not Goldman', careers_url: 'https://higher.gs.com.evil.example.com' }), null);
 });
 
 // ── SSRF guard ──────────────────────────────────────────────────────────────
