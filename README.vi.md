@@ -3,23 +3,23 @@
 > Giao diện web gọn nhẹ, văn-phong-kỹ-thuật cho pipeline tìm việc AI [career-ops](https://github.com/Fighter90/career-ops).
 > Tìm việc, đánh giá, nghiên cứu sâu, ứng tuyển, theo dõi offer — tất cả trong một tab trình duyệt; không chuyển đổi qua lại giữa Claude Code, terminal và các tệp markdown.
 
-**🇻🇳 Tiếng Việt** | [🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md)
+**🇻🇳 Tiếng Việt** | [🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md)
 
 _Giao diện không chính thức — không liên kết với career-ops / santifer, cũng không được họ chứng thực._
 
-[![tests](https://img.shields.io/badge/tests-8996%20passed-brightgreen)](#kiểm-thử)
+[![tests](https://img.shields.io/badge/tests-9698%20passed-brightgreen)](#kiểm-thử)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#kiểm-thử)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#kiểm-thử)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#yêu-cầu)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.31-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.31)
+[![release](https://img.shields.io/badge/release-v1.271.63-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.63)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Bản phát hành mới nhất — v1.271.31 — v1.271.16** — **đợt parent-sync do bầy đàn 6 agent gửi đi**: nguồn quét MỚI **rexx-systems** (các trang nghề nghiệp trên host thương hiệu của nhà tuyển dụng qua CNAME của rexx — ghim tường minh `provider: rexx`, đăng ký **141 = 136 EN + 5 RU · 136 adapter**); **lương Lever** được đọc từ `salaryRange` với quy năm hóa theo cơ sở Ashby (giờ ×2080, tuần ×52, tháng ×12); các bài đăng **workable** và **bamboohr** mang listingIdentity gốc của ATS (shortcode/tenant + id, quy tắc id mờ, dự phòng khử trùng lặp theo URL); **avature** loại bỏ các liên kết `javascript:`/`data:`/`mailto:` và không còn kết thúc việc đi lại ở một trang mà tất cả liên kết đã bị loại; **gupy** cũng loại bỏ các trang nghề nghiệp bảo mật bằng logo giữ chỗ và subdomain tenant `confidencia`. Tests 8996.
+> **🆕 Bản phát hành mới nhất — v1.271.63 — v1.271.16** — **đợt parent-sync do bầy đàn 6 agent gửi đi**: nguồn quét MỚI **rexx-systems** (các trang nghề nghiệp trên host thương hiệu của nhà tuyển dụng qua CNAME của rexx — ghim tường minh `provider: rexx`, đăng ký **141 = 136 EN + 5 RU · 136 adapter**); **lương Lever** được đọc từ `salaryRange` với quy năm hóa theo cơ sở Ashby (giờ ×2080, tuần ×52, tháng ×12); các bài đăng **workable** và **bamboohr** mang listingIdentity gốc của ATS (shortcode/tenant + id, quy tắc id mờ, dự phòng khử trùng lặp theo URL); **avature** loại bỏ các liên kết `javascript:`/`data:`/`mailto:` và không còn kết thúc việc đi lại ở một trang mà tất cả liên kết đã bị loại; **gupy** cũng loại bỏ các trang nghề nghiệp bảo mật bằng logo giữ chỗ và subdomain tenant `confidencia`. Tests 9698.
 >
-> **Bản trước — v1.271.30 — v1.271.15** — **CAR-269 đã đóng: nợ độ phủ đã trả xong**. Mọi từng được miễn trước nay đều đo thực sự trên ngưỡng — jd-parse 78,77→98,62 % nhánh, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — và danh sách miễn không còn mã nguồn sản phẩm nào (+39 kiểm thử; ba điểm đánh dấu `node:coverage ignore` trên các nhánh phòng vệ đã chết). Con đường cứu vớt của bầy đàn nay yêu cầu dấu PR-squash trước khi gọi công việc là Done (CAR-269 đã từng bị đóng nhầm là Done hai lần bởi các commit hạ tầng chỉ nhắc đến định danh).
+> **Bản trước — v1.271.62 — v1.271.15** — **CAR-269 đã đóng: nợ độ phủ đã trả xong**. Mọi từng được miễn trước nay đều đo thực sự trên ngưỡng — jd-parse 78,77→98,62 % nhánh, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — và danh sách miễn không còn mã nguồn sản phẩm nào (+39 kiểm thử; ba điểm đánh dấu `node:coverage ignore` trên các nhánh phòng vệ đã chết). Con đường cứu vớt của bầy đàn nay yêu cầu dấu PR-squash trước khi gọi công việc là Done (CAR-269 đã từng bị đóng nhầm là Done hai lần bởi các commit hạ tầng chỉ nhắc đến định danh).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -27,9 +27,9 @@ _Giao diện không chính thức — không liên kết với career-ops / sant
 > 📜 Toàn-bộ-lịch-sử-bản-phát-hành: **[CHANGELOG.vi.md](CHANGELOG.vi.md)**.
 
 <!-- DO NOT REVERT: locale-specific dashboard screenshot (dashboard-vi.png). Each README uses its own ./images/dashboard-<locale>.png — never replace with dashboard-en.png. Generated by scripts/capture-dashboard-screenshots.mjs. -->
-[![career-ops-ui — trung-tâm-điều-khiển](./images/dashboard-vi.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui — trung-tâm-điều-khiển](./images/dashboard-vi.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ Xem bản-dạo-đầu](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ Xem bản-dạo-đầu](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ Mới: mọi việc làm trên một bản đồ
 
@@ -221,7 +221,7 @@ web-ui/
 │   ├── index.html          # vỏ-SPA-script-thuần (không-bundler)
 │   └── js/
 │       ├── app.js          # khởi-động, công-tắc-ngôn-ngữ, giao-diện
-│       ├── lib/            # i18n (19 ngôn-ngữ), api, ui, format
+│       ├── lib/            # i18n (18 ngôn-ngữ), api, ui, format
 │       └── views/          # một-tệp-mỗi-trang
 ├─ docs/                     # tài-liệu-công-khai: kiến-trúc, API, dòng-dữ-liệu, SDD, quy-ước, các-bản-rà-soát
 │  ├─ PROJECT.md             # cái-gì / vì-sao / cho-ai
@@ -320,7 +320,7 @@ Luồng-`/career-ops apply` (tự-điền-form-Playwright) bên-trong-Claude-Cod
 7. Báo-cáo vào `reports/`, tracker vào `data/applications.md`, nghiên-cứu-sâu vào `interview-prep/` — tất-cả-thấy-trong-UI.
 
 > Bản-dịch-của-hướng-dẫn-này nằm-trong-từng-README-theo-ngôn-ngữ:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md)
 
 ---
 
@@ -340,7 +340,7 @@ career-ops chạy-tốt-nhất-khi **luôn-bật** — quét-trong-khi-bạn-ng�
 
 ## Bản-dịch-hệ
 
-UI-mang **19-locale** — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Từ-**v1.60.0 (I18N-SPLIT)** bản-dịch nằm-**một-tệp-mỗi-locale** dưới-[`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, một-bảng-phẳng-`key → string` — cộng-một-`i18n-dict.aliases.js` dùng-chung. [`i18n-dict.js`](public/js/lib/i18n-dict.js) lắp-chúng-thành-`window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) phân-giải-`t('key', 'fallback')`. Không-bước-build, không-fetch-runtime — dịch-giả sửa-đúng-một-tệp-ngôn-ngữ.
+UI-mang **18-locale** — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Từ-**v1.60.0 (I18N-SPLIT)** bản-dịch nằm-**một-tệp-mỗi-locale** dưới-[`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, một-bảng-phẳng-`key → string` — cộng-một-`i18n-dict.aliases.js` dùng-chung. [`i18n-dict.js`](public/js/lib/i18n-dict.js) lắp-chúng-thành-`window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) phân-giải-`t('key', 'fallback')`. Không-bước-build, không-fetch-runtime — dịch-giả sửa-đúng-một-tệp-ngôn-ngữ.
 
 **Thêm hay-đổi-một-chuỗi:** thêm-cùng-một-key vào-cả-19-tệp-locale (parity-được-gate), dùng-qua-`data-i18n="scan.newButton"` hay-`t('scan.newButton')` trong-JS, rồi-chạy-`npm test`. Để-thêm-một-ngôn-ngữ-mới-hẳn, đăng-ký-trong-`i18n.js` (`LANGS` + `detect()`), assembler, `index.html`, và-công-cụ-đếm-locale.
 
@@ -352,10 +352,11 @@ Phần-lớn-dự-án-này được-viết-bằng-các-coding-agent. Đó là-m�
 
 | Tệp | Là-gì | Đọc-khi-nào |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Từ-điển-miền: một-tên-được-chấp-nhận-mỗi-khái-niệm, các-biến-thể-bị-loại-được-đánh-dấu-*đừng-dùng*. | **Trước-tiên.** Nó-dẹp-những-lẫn-lộn repo-này-thực-sự-trả-giá — `source` vs `adapter`, `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Từ-điển-miền: một-tên-được-chấp-nhận-mỗi-khái-niệm, các-đồng-nghĩa-đánh-dấu-*tránh*, một-định-nghĩa-ngắn-và-tệp-định-nghĩa-mỗi-thuật-ngữ. | **Trước-tiên.** Nó-dẹp-những-lẫn-lộn repo-này-thực-sự-trả-giá — `source` vs `adapter`, `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | Văn-bản-chuẩn-của-hai-đăng-ký — `source` vs `adapter` và-số-lượng-của-chúng — cùng-các-ghi-chú-đằng-sau-một-số-dòng-của-từ-điển-trong-`docs/DOMAIN.md`. | Khi-nghi-ngờ-về-số-lượng, hoặc-về-lý-do-đằng-sau-một-thuật-ngữ. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Trạng-thái-làm-việc: đã-làm-gì, bước-tiếp, vấn-đề-đã-biết, và-các-**hướng-đã-bị-bỏ**. | Đầu-mỗi-session. Git-cho-thấy-gì-đổi; tệp-này nói-công-việc-đang-ở-đâu và-cái-gì-đã-thử-và-bị-loại. |
 | **[`docs/adr/`](docs/adr/)** | Các-bản-ghi-quyết-định-đánh-số — bối-cảnh, quyết-định, hệ-quả, và-cái-gì-sẽ-khiến-xem-lại. | Trước-khi-đổi-mọi-thứ-một-bản-ghi-đang-bao-phủ. Bản-ghi-quyết-định, không-phải-release-hiện-tại. |
-| **[`CLAUDE.md`](CLAUDE.md)** | Một-màn-hình-index-trỏ-về-ba-tệp-trên. | Tự-động, bởi-agent. Cố-ý *không-phải*-cơ-sở-tri-thức — tệp-dài-bị-lướt-rồi-bị-bỏ-quên. |
+| **[`CLAUDE.md`](CLAUDE.md)** | Một-màn-hình-index-trỏ-về-bốn-tệp-trên. | Tự-động, bởi-agent. Cố-ý *không-phải*-cơ-sở-tri-thức — tệp-dài-bị-lướt-rồi-bị-bỏ-quên. |
 | **[`evals/workflow/`](evals/workflow/)** | Bộ-task-cố-định với-grader kiểm-hành-vi-của-*pipeline*, không-phải-sản-phẩm. | Trước-và-sau-khi-đổi-skill / prompt / công-cụ. |
 | **[`.claude/skills/`](.claude/skills/)** | Các-quy-trình-đóng-gói; `parent-sync` chạy-một-release-parity-nguyên-vẹn qua-9-giai-đoạn-có-gate. | Thay-vì-tự-bổ-trình-một-release. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Lan-can-thực-thi-được — sàn-xác-định-fail-cứng, cộng-một-tầng-AI-tư-vấn-không-bao-giờ-chặn. | Tự-chạy. |
@@ -371,7 +372,7 @@ node evals/workflow/run.mjs --task qa-prompt-mandatory
 
 Mỗi-grader trong-`evals/workflow/tasks.yml` ứng-với-một-lỗi-đã-từng-lên-sản-phẩm — một-attribution-lịch-sử-bị-ghi-đè, một-build-site chạy-giữa-fan-out, một-no-port-bị-sót. Kết-quả và-quỹ-đạo được-chấm-riêng, và-grader-nào-không-thể-quyết-được-từ-repo sẽ-báo-`SKIP` thay-vì-pass-trong-im-lặng: một-kiểm-tra-không-chạy-được không-bao-giờ-được-đọc-là-xanh.
 
-Từ-điển-cũ-tệ-hon-không-có, nên-việc-viết-những-tài-liệu-này là-một-phần-của-chính-release — Phase-0 của-`parent-sync` nạp-chúng và-Phase-8 đưa-lại-cho-chúng-cái-đã-học. Thêm-thuật-ngữ-vào-`CONTEXT.md` trong-cùng-commit-giới-thiệu-khái-niệm; mở-ADR khi-một-lựa-chọn-sẽ-trông-tuỳ-ý-sau-sáu-tháng; ghi-hướng-đã-loại vào-`PROGRESS.md` ngay-lúc-loại-nó.
+Từ-điển-cũ-tệ-hon-không-có, nên-việc-viết-những-tài-liệu-này là-một-phần-của-chính-release — Phase-0 của-`parent-sync` nạp-chúng và-Phase-8 đưa-lại-cho-chúng-cái-đã-học. Thêm-thuật-ngữ-vào-`docs/DOMAIN.md` trong-cùng-commit-giới-thiệu-khái-niệm; mở-ADR khi-một-lựa-chọn-sẽ-trông-tuỳ-ý-sau-sáu-tháng; ghi-hướng-đã-loại vào-`PROGRESS.md` ngay-lúc-loại-nó.
 
 Những-pattern-nào-từ-sách-thực-sự-được-áp-dụng-ở-đây — và-những-pattern-nào-không — được-kiểm-toán trên-trang-wiki-[Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices).
 

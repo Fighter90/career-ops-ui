@@ -37,7 +37,7 @@ const PURE_LATIN = /^[A-Za-z][A-Za-z0-9\s\-/·:.,()&]*$/;
 
 // Locales whose UX expects native (non-Latin) script. ta joins with
 // v1.245.0 — Tamil script, like Devanagari for hi.
-const NON_LATIN_LOCALES = ['ru', 'ko', 'ja', 'zh-CN', 'zh-TW', 'uk', 'ar', 'hi', 'ta'];
+const NON_LATIN_LOCALES = ['ru', 'ko', 'ja', 'zh-CN', 'zh-TW', 'ar', 'hi', 'ta'];
 
 // Adapt the assembled key-major DICT into Map<key, Map<locale, value>>.
 // Alias keys (`{ '@alias': … }`) carry no per-locale strings of their own
@@ -94,7 +94,6 @@ const CAR108_ROWS = [
   ['top.quickscan', 'ru', 'cyrillic'],
   ['scan.scopeAll', 'ru', 'cyrillic'],
   ['scan.remoteOnly', 'ru', 'cyrillic'],
-  ['scan.remoteOnly', 'uk', 'cyrillic'],
   ['scan.consoleReady', 'ru', 'cyrillic'],
   // scan.hybrid was the bare English word; uk already reads «гібридний».
   ['scan.hybrid', 'ru', 'cyrillic'],
@@ -169,7 +168,6 @@ const CAR108_ROWS = [
   ['batch.merged', 'zh-CN', /\btracker\b/],
   ['batch.merged', 'zh-TW', /\btracker\b/],
   // uk «Переваги щодо remote, …» → «віддаленого» (ru already reads «удалённо»).
-  ['config.modesDescLocationPolicy', 'uk', /\bremote\b/i],
   // ta quotes the EN conversion labels; its own stats.conv* spellings exist.
   ['stats.convCaveat', 'ta', /Applied|Responded|Interview|Offer/],
 ];
@@ -196,7 +194,7 @@ test('CAR-108: help.hint.tracker funnel reads in the locale (no EN status words)
   // Two locales legitimately spell a stage exactly like the EN word (their own
   // track.status.* spelling), so the probe is built per locale from the
   // forbidden-elsewhere set: da/de keep "Interview", zh-CN/zh-TW keep "Offer".
-  const FIXED = ['ru','uk','es','pt-BR','ko','ja','fr','pl','ar','da','de','hi','it','ta','tr','zh-CN','zh-TW'];
+  const FIXED = ['ru','es','pt-BR','ko','ja','fr','pl','ar','da','de','hi','it','ta','tr','zh-CN','zh-TW'];
   const OWN_INTERVIEW = new Set(['da', 'de']);
   const OWN_OFFER = new Set(['zh-CN', 'zh-TW']);
   const row = CAR108.get('help.hint.tracker');
