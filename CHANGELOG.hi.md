@@ -3,6 +3,15 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.46] — 2026-12-23
+
+### ठीक किया गया
+- **Added** support for the four-board GermanTechJobs family in the source and adapter, with expanded tests covering the new board variants.
+
+### नोट्स
+- Deliberately NOT changed: other job-board adapters and the shared registry wiring were left untouched; only GermanTechJobs handling was extended.
+
+
 ## [1.271.45] — 2026-12-23
 
 ### ठीक किया गया

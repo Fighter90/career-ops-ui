@@ -4,6 +4,15 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.46] — 2026-12-23
+
+### Naprawiono
+- **Added** support for the four-board GermanTechJobs family in the source and adapter, with expanded tests covering the new board variants.
+
+### Uwagi
+- Deliberately NOT changed: other job-board adapters and the shared registry wiring were left untouched; only GermanTechJobs handling was extended.
+
+
 ## [1.271.45] — 2026-12-23
 
 ### Naprawiono

@@ -3,6 +3,15 @@
 > Bu changelog artık tüm sürüm geçmişini içerir. Türkçe yerelleştirmenin eklenmesinden (v1.85.0) önce yayınlanan girdiler aşağıda İngilizce özgün hâliyle yer alır — çeviri bekliyor; asıl kaynak [🇬🇧 CHANGELOG.md](CHANGELOG.md)'dir.
 > _[1.271.3]'ten itibaren girdiler çeviri bekliyor — İngilizce orijinal aşağıda._
 
+## [1.271.46] — 2026-12-23
+
+### Düzeltildi
+- **Added** support for the four-board GermanTechJobs family in the source and adapter, with expanded tests covering the new board variants.
+
+### Notlar
+- Deliberately NOT changed: other job-board adapters and the shared registry wiring were left untouched; only GermanTechJobs handling was extended.
+
+
 ## [1.271.45] — 2026-12-23
 
 ### Düzeltildi
