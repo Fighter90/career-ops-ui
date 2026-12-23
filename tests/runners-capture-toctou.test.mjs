@@ -55,3 +55,22 @@ test('real fs: newest capture wins and the number never bleeds into a longer one
   assert.equal(name, '064-acme.txt');
   assert.equal(findCaptureByReport(jdsDir, 640, statSync), null);
 });
+
+// Parent #7862 — archive-posting.mjs without --report names a capture
+// `YYYY-MM-DD_company_role_hash.pdf`. `/^(\d+)-/` used to read its YEAR as a
+// report number, so report 2026 resolved to whatever company was captured
+// that year and posting-guard read another company's JD.
+test('a capture date year is never read as a report number (parent #7862)', () => {
+  const dated = mkdtempSync(join(tmpdir(), 'runners-capture-date-'));
+  const jds2 = join(dated, 'jds');
+  mkdirSync(jds2, { recursive: true });
+  writeFileSync(join(jds2, '2026-11-27_kappa_head-of-growth_0123456789abcdef.pdf'), 'capture\n');
+  assert.equal(findCaptureByReport(jds2, 2026, statSync), null,
+    'a date-only capture is not report 2026');
+  // A real NNN- prefix, four digits included, still matches beside it.
+  writeFileSync(join(jds2, '2026-kappa-cmo.txt'), 'capture\n');
+  assert.equal(findCaptureByReport(jds2, 2026, statSync), '2026-kappa-cmo.txt',
+    'a real 4-digit report prefix still matches');
+  assert.equal(findCaptureByReport(jds2, 64, statSync), null);
+  rmSync(dated, { recursive: true, force: true });
+});

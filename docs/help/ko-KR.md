@@ -1781,7 +1781,7 @@ deep research 실행, scan 실행, 설정 변경, 모드 실행.
 
 ## 17. 새 채용 포털 소스를 추가하는 방법
 
-career-ops-ui는 각 채용 사이트를 **어댑터**로 취급합니다 — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 아래의 단일 파일이 한 사이트의 결과를 가져오고 정규화하는 방법을 알고 있습니다. 현재 `server/lib/sources/` 레지스트리는 **141**개의 소스를 포함합니다 — **영문 136개 + 러시아어 5개** 보드. 영문 세트는 주요 ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), 명시적 `provider:`로 선택되는 보드 전체 애그리게이터(RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …), 그리고 `careers_url` 호스트 또는 명시적 `api:` URL에서 자동 감지되는 테넌트별 ATS(BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …)를 아우릅니다. **Deel** 잡 플랫폼의 보드(`jobs.deel.com/<slug>` — Klarna 등이 게시하는 멀티테넌트 보드)는 URL에서 자동 감지되며, 추가는 portals.yml의 두 줄이면 됩니다. **전체 목록은 여기서 손으로 셀 필요가 전혀 없습니다 — `server/lib/sources/`에서 자동으로 검색되어 `#/scan`의 Source 드롭다운에 실시간으로 표시됩니다.** YAML은 §5, 복사·붙여넣기 항목은 `docs/portals-examples.md`를 참조하세요.
+career-ops-ui는 각 채용 사이트를 **어댑터**로 취급합니다 — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 아래의 단일 파일이 한 사이트의 결과를 가져오고 정규화하는 방법을 알고 있습니다. 현재 `server/lib/sources/` 레지스트리는 **149**개의 소스를 포함합니다 — **영문 144개 + 러시아어 5개** 보드. 영문 세트는 주요 ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), 명시적 `provider:`로 선택되는 보드 전체 애그리게이터(RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …), 그리고 `careers_url` 호스트 또는 명시적 `api:` URL에서 자동 감지되는 테넌트별 ATS(BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …)를 아우릅니다. **Deel** 잡 플랫폼의 보드(`jobs.deel.com/<slug>` — Klarna 등이 게시하는 멀티테넌트 보드)는 URL에서 자동 감지되며, 추가는 portals.yml의 두 줄이면 됩니다. **전체 목록은 여기서 손으로 셀 필요가 전혀 없습니다 — `server/lib/sources/`에서 자동으로 검색되어 `#/scan`의 Source 드롭다운에 실시간으로 표시됩니다.** YAML은 §5, 복사·붙여넣기 항목은 `docs/portals-examples.md`를 참조하세요.
 
 > **v1.69.0 (P-14) — 드롭인 자동 검색.** 12번째 소스 추가는 이제
 > **순수 파일 드롭**입니다. 레지스트리
@@ -2045,11 +2045,11 @@ russian_portals:
 
 ## 19. 앱을 내 언어로 현지화하기
 
-인터페이스는 19개 언어로 제공됩니다(English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Українська, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). 화면의 모든 라벨은 번역 사전에서 오며, 앱 로직을 건드리지 않고도 언어를 추가하거나 수정할 수 있습니다.
+인터페이스는 18개 언어로 제공됩니다(English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). 화면의 모든 라벨은 번역 사전에서 오며, 앱 로직을 건드리지 않고도 언어를 추가하거나 수정할 수 있습니다.
 
 **번역이 있는 곳.** v1.60.0부터 각 언어는 `public/js/lib/locales/` 아래 자체 파일입니다 — `i18n-dict.en.js`, `i18n-dict.es.js`, `i18n-dict.ru.js` 등 — `'키': '텍스트'` 쌍의 단순한 목록입니다. 공용 `i18n-dict.aliases.js`는 항상 동일하게 표시되어야 하는 키(사이드바 라벨과 그 페이지 제목)가 하나의 번역을 가리키게 합니다. `i18n-dict.js`가 로드 시 이를 조립하며, 직접 편집하지 않습니다.
 
-**문구 수정/추가.** 해당 언어 파일을 열고 키(예: `'nav.scan'`)를 찾아 텍스트를 수정합니다. 새 라벨을 추가하려면 **19개** 언어 파일 모두에 같은 키와 번역값을 추가한 뒤 페이지에서 `t('your.key')`로 사용합니다. `npm test`를 실행하세요 — 어느 언어든 키가 빠지면 실패하므로 절반만 번역된 채 배포되지 않습니다.
+**문구 수정/추가.** 해당 언어 파일을 열고 키(예: `'nav.scan'`)를 찾아 텍스트를 수정합니다. 새 라벨을 추가하려면 **18개** 언어 파일 모두에 같은 키와 번역값을 추가한 뒤 페이지에서 `t('your.key')`로 사용합니다. `npm test`를 실행하세요 — 어느 언어든 키가 빠지면 실패하므로 절반만 번역된 채 배포되지 않습니다.
 
 **새 언어 추가.** `i18n-dict.en.js`를 `i18n-dict.<code>.js`로 복사해 모든 값을 번역한 뒤, 코드를 `i18n.js`(언어 목록 + 브라우저 자동 감지)와 `i18n-dict.js` 조립기에 등록하고 `index.html`에 `<script>` 한 줄을 추가합니다. 테스트 스냅샷과 도움말 / README 동반 파일을 포함한 전체 체크리스트는 `docs/LOCALIZATION.md`에 있습니다.
 
