@@ -28,7 +28,7 @@ const DEFAULT_ATS_ALLOWLIST = [
   // the employer, so the company↔domain check would flag every posting on them).
   'careers.hibob.com', 'hirehive.com', 'join.com', 'paylocity.com', 'recruitmentplatform.com',
   // web-ui-only entries (boards it scans that the parent does not carry).
-  'comeet.co', 'personio.de', 'personio.com', 'solid.jobs',
+  'comeet.co', 'personio.de', 'personio.com', 'solid.jobs', 'taleez.com',
 ];
 
 const PENALTIES = {

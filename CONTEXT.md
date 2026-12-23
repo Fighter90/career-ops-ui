@@ -26,19 +26,19 @@ only — implementation detail belongs in
 exporting `meta = { value, label, region, configKey? }`. `server/lib/sources/registry.mjs`
 scans the folder at boot and imports every `*.mjs`, so dropping in a valid file
 registers it with no registry edit. Drives `GET /api/scan/sources` and the `#/scan`
-Source dropdown. **Count: 143 (138 `region: 'en'` + 5 `region: 'ru'`).**
+Source dropdown. **Count: 144 (139 `region: 'en'` + 5 `region: 'ru'`).**
 
 **adapter** — an entry in the **fetch-walk registry**: `server/lib/portals/adapters/<slug>.mjs`
 plus an explicit row in `server/lib/portals/registry.mjs::ALL_ADAPTERS`. Implements
 `matches(company)` and `buildEndpoint(company)` (**string or null, never an object**)
-and performs the HTTP fetch/parse walk over `tracked_companies:`. **Count: 138 — EN only.**
+and performs the HTTP fetch/parse walk over `tracked_companies:`. **Count: 139 — EN only.**
 
 **The counts differ on purpose and both are correct.** Exactly five sources have no
 adapter: `geekjob`, `getmatch`, `habr-career`, `hh.ru`, `trudvsem` — the RU five, which
 are dispatched by `RU_DISPATCH` in `server/lib/ru-scanner.mjs` instead of walking
 company boards. So:
 
-> **143 sources = 138 EN + 5 RU · 138 adapters = the EN sources only · every adapter has a source, five sources have no adapter.**
+> **144 sources = 139 EN + 5 RU · 139 adapters = the EN sources only · every adapter has a source, five sources have no adapter.**
 
 - **Do not use** "provider" for either of these when writing web-ui code — in this
   repo `provider` means an LLM provider (`server/lib/llm-dispatch.mjs`,
@@ -47,7 +47,7 @@ company boards. So:
   **and**, for EN boards, also an *adapter*.
 - **Do not use** "123 adapters" — that number is sources. The public "N adapters"
   phrasing in README badges and the wiki is the **sources** total kept for historical
-  continuity; inside the code, `ALL_ADAPTERS.length === 138`.
+  continuity; inside the code, `ALL_ADAPTERS.length === 139`.
 - **Do not use** "portal" and "board" interchangeably in new prose: a **job board**
   is the third-party site; a **portal entry** is our row in `tracked_companies:`.
 

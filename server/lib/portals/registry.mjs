@@ -57,6 +57,8 @@ import { solidjobsAdapter } from './adapters/solidjobs.mjs';
 import { weworkremotelyAdapter } from './adapters/weworkremotely.mjs';
 // v1.80.0 — Teamtailor per-tenant ATS (public /jobs.rss feed).
 import { teamtailorAdapter } from './adapters/teamtailor.mjs';
+// CAR-307 (parent #7060) — Taleez per-tenant French ATS.
+import { taleezAdapter } from './adapters/taleez.mjs';
 import { tesAdapter } from './adapters/tes.mjs';
 // CAR-258 (parent parity, upstream PR #6790) — Lumesse TalentLink career sites.
 import { talentlinkAdapter } from './adapters/talentlink.mjs';
@@ -292,6 +294,9 @@ export const ALL_ADAPTERS = [
   weworkremotelyAdapter,
   // v1.80.0 — per-tenant ATS, auto-detected from a <slug>.teamtailor.com host.
   teamtailorAdapter,
+  // CAR-307 (parent #7060) — per-tenant French ATS, auto-detected from a
+  // <tenant>.taleez.com host (or explicit `provider: taleez`).
+  taleezAdapter,
   // CAR-257 (parent parity, #6685) — Tes, UK and international teaching jobs,
   // board-wide via provider: tes.
   tesAdapter,
