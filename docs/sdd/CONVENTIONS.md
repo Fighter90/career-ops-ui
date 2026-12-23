@@ -257,6 +257,8 @@ docs(sdd): add convergence note to SDD-GUIDE
 
 Subject ≤72 chars, imperative mood, no trailing period.
 
+**Language:** every commit message, PR title and PR description is written in English, even when the issue or task is written in another language. Squash-merge commits become the permanent history, so PR titles must be English too.
+
 ## Branch and PR
 
 - Branch names: `feat/<slug>`, `fix/<slug>`, `chore/<slug>`. Never `feature/<…>` (the type prefix differs from commit prefixes by convention).

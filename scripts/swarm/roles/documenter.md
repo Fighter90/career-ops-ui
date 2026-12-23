@@ -18,3 +18,7 @@ CHLOG_NOTES:
   non-goal (a word containing NOT or not must appear)>
 STORY:
 <3 sentences max: what was wrong, what the swarm did, what the user gets now.>
+PR_TITLE:
+<one line, <= 60 chars, English, concise release-note title for the PR — no issue
+identifier prefix, no trailing period; written in English even when the ISSUE title above is
+in another language>
