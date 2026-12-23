@@ -59,6 +59,19 @@ before(async () => {
       r();
     });
   });
+  server.keepAliveTimeout = 120000;
+  // Warm the route and the prompt build once, unmeasured: the first request
+  // pays lazy-import and file-read costs that can exceed the 2 s speed gate
+  // under a loaded CI box even though the manual short-circuit is instant.
+  const warm = await fetch(baseUrl + '/api/auto-pipeline', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      url: 'https://job-boards.greenhouse.io/anthropic/jobs/x',
+      mode: 'manual',
+    }),
+  });
+  await warm.text();
 });
 
 after(() => {

@@ -56,7 +56,16 @@ before(async () => {
   const { createApp } = await import('../server/index.mjs');
   ({ _setTransport } = await import('../server/lib/safe-fetch.mjs'));
   const app = createApp();
-  await new Promise((r) => { server = app.listen(0, '127.0.0.1', () => { baseUrl = `http://127.0.0.1:${server.address().port}`; r(); }); });
+  await new Promise((r) => {
+    server = app.listen(0, '127.0.0.1', () => {
+      baseUrl = `http://127.0.0.1:${server.address().port}`;
+      r();
+    });
+  });
+  // Keep idle sockets open for the whole suite: undici's keep-alive pool can
+  // otherwise reuse a socket the server just closed at the default 5 s idle
+  // timeout and fail a POST with ECONNRESET under load.
+  server.keepAliveTimeout = 120000;
 });
 
 after(async () => {

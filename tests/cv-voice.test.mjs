@@ -172,9 +172,19 @@ test('unclosed <head> openers are handled in linear time', () => {
   html += ' passionate about growth';
   assert.ok(html.length >= 256 * 1024);
 
-  const t0 = performance.now();
-  const hits = detectStockPhrases(html);
-  const elapsed = performance.now() - t0;
+  // Warm the regex/JIT path once: the first call compiles the phrase regexes
+  // and can take ~500 ms by itself under load, which says nothing about the
+  // head walk's complexity. The best of three warm runs is measured so a
+  // single GC pause cannot fail a genuinely linear walk; the quadratic walk
+  // this guards against is slow on every run.
+  detectStockPhrases('<head><head>warm up passionate about growth');
+  let elapsed = Infinity;
+  let hits;
+  for (let i = 0; i < 3; i++) {
+    const t0 = performance.now();
+    hits = detectStockPhrases(html);
+    elapsed = Math.min(elapsed, performance.now() - t0);
+  }
   assert.equal(hits.length, 1, 'the banned phrase after the broken head is still found');
   assert.ok(elapsed < 200, `head strip must be linear: took ${Math.round(elapsed)} ms`);
 });
