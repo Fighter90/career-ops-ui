@@ -861,7 +861,7 @@ const A_CYCLE = [
   '    printf \'DEV_SUMMARY:\nstatus: done\ntests: none\nrisk: none\n\'',
   '    ;;',
   '  *"You are the REVIEWER agent"*) printf \'Analysis.\n\nVERDICT: ACCEPT\n\' ;;',
-  '  *"You are the DOCUMENTER"*) printf \'CHLOG_FIXED:\n- the pipeline\nCHLOG_NOTES:\n- nothing else\nSTORY:\nA story.\n\' ;;',
+  '  *"You are the DOCUMENTER"*) printf \'CHLOG_FIXED:\n- the pipeline\nCHLOG_NOTES:\n- nothing else\nSTORY:\nA story.\nPR_TITLE:\nA pipeline test title\n\' ;;',
   'esac',
 ].join('\n');
 const PICK = /Read-only\. In Linear team/;

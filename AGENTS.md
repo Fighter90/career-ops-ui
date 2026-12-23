@@ -35,6 +35,7 @@ commands: `/continue`, `/ship X.Y.Z`, `/parent-sync`, `/sdd-status`, `/codebase-
 3. **Never bypass `isValidJobUrl()` for SSRF-relevant routes.** Same for `stripDangerousMarkdown()` (CV markdown).
 4. **Never commit `.env`.** Use `.env.example` placeholders only.
 5. **Tests must be CI-isolated.** Don't assume the parent project layout exists outside `tests/fixtures/` or `mktemp -d`.
+6. **English commits.** Write all commit messages, PR titles and PR descriptions in English, even when the task or issue is in another language.
 
 The full list lives in `CLAUDE.md` under "Hard rules — do NOT violate".
 

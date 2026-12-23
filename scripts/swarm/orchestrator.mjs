@@ -152,6 +152,28 @@ const after = (text, marker, until) => {
   const j = until ? text.indexOf(until, i + marker.length) : -1;
   return text.slice(i + marker.length, j > 0 ? j : undefined).trim();
 };
+export function parseDocumenterOutput(tail) {
+  const fixed = after(tail, 'CHLOG_FIXED:', 'CHLOG_NOTES:');
+  const notes = after(tail, 'CHLOG_NOTES:', 'STORY:');
+  const story = after(tail, 'STORY:', 'PR_TITLE:');
+  const prTitle = after(tail, 'PR_TITLE:');
+  if (!fixed || !notes || !story || !prTitle) throw new Error('documenter output incomplete');
+  const firstLine = prTitle.split('\n')[0].trim().slice(0, 120);
+  if (!firstLine) throw new Error('documenter output incomplete');
+  return { fixed, notes, story, prTitle: firstLine };
+}
+
+// prTitleFor — the English squash-merge subject. The Linear identifier opens it, the
+// documenter's PR_TITLE follows, and the whole subject stays within 72 chars.
+export function prTitleFor(identifier, title) {
+  const clean = String(title ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const max = Math.max(0, 72 - identifier.length - 2);
+  return `${identifier}: ${clean.slice(0, max).trim()}`;
+}
+
+export function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
 
 // clerk — a Linear operation, never work in a lane's tree: its worker starts in the train's
 // checkout, whatever lane asks for it. A lane whose tree could not be created has no directory
@@ -1588,15 +1610,13 @@ async function prepare(issue, tree) {
     IDENTIFIER: issue.identifier, TITLE: issue.title,
     DEV_SUMMARY: devSummary || '(no summary)', DIFF_STAT: short(stat.out, 1200),
   }, { timeoutMs: 8 * 60_000 });
-  const fixed = after(doc.tail, 'CHLOG_FIXED:', 'CHLOG_NOTES:');
-  const notes = after(doc.tail, 'CHLOG_NOTES:', 'STORY:');
-  story = after(doc.tail, 'STORY:');
-  if (!fixed || !notes || !story) throw new Error('documenter output incomplete');
+  const { fixed, notes, story: docStory, prTitle } = parseDocumenterOutput(doc.tail);
+  story = docStory;
   log(`  story: ${short(story, 120)}`);
 
   if (NO_RELEASE) { log('--no-release: parked after ACCEPT + document.'); return { ready: false, parked: true }; }
 
-  return { ready: true, verdict, story, devSummary, gatesOutput, fixed, notes };
+  return { ready: true, verdict, story, prTitle, devSummary, gatesOutput, fixed, notes };
 }
 
 // ship — the release tail and Linear Done. The tail runs under the release lock, strictly
@@ -1605,7 +1625,7 @@ async function prepare(issue, tree) {
 // worktree hygiene follow the lock, so the next tail starts while the clerk writes.
 async function ship(out, issue) {
   const branch = `swarm/${issue.identifier.toLowerCase()}`;
-  const { verdict, story, fixed, notes, gatesOutput: gated } = out;
+  const { verdict, story, prTitle, fixed, notes, gatesOutput: gated } = out;
   const ciOff = process.env.SWARM_CI_GATE === 'off';
   let gatesOutput = gated;
   // The release is cut in the lane's tree: a task prepared beside another carries its own checkout.
@@ -1631,7 +1651,7 @@ async function ship(out, issue) {
     if (pushBr.code !== 0) throw new Error(`branch push failed: ${short(pushBr.all)}`);
     const prBody = resolve(STATE, `pr-body-${issue.identifier}.md`);
     writeFileSync(prBody, `${story}\n\nSwarm cycle: dev(${MAX_ROUNDS} rounds max) → gates → review(ACCEPT) → release.`);
-    const pr = await sh(`gh pr create --head ${branch} --title ${JSON.stringify(`${issue.identifier}: ${issue.title}`)} --body-file ${JSON.stringify(prBody)}`, { timeoutMs: 120_000 });
+    const pr = await sh(`gh pr create --head ${branch} --title ${shellQuote(prTitleFor(issue.identifier, prTitle))} --body-file ${shellQuote(prBody)}`, { timeoutMs: 120_000 });
     // a cycle that died after opening its PR runs again on the same branch: create
     // then fails with "already exists", and the PR that exists is the one to continue
     // with — its CI included (CAR-284: PR #662 was green while the gate misread a
@@ -1679,7 +1699,7 @@ async function ship(out, issue) {
         const pcPath = resolve(tree, '.claude/PROJECT-CONTEXT.md');
         writeFileSync(pcPath, repoStateRecord(readFileSync(pcPath, 'utf8'), {
           version: `v${ver}`, count: testCount, date: today2, fallbackPrev: prevCount,
-          note: `${issue.title}, shipped by the agent swarm`,
+          note: `${prTitle}, shipped by the agent swarm`,
         }));
       } catch (err) {
         log(`  (baseline bump skipped: ${err && err.code === 'ENOENT' ? 'file absent' : 'write failure'})`);
@@ -1710,7 +1730,7 @@ async function ship(out, issue) {
       }
     }
     writeFileSync(resolve(tree, `qa/QA-REGRESSION-PROMPT-v${ver}.md`),
-      `# QA regression prompt — v${ver}\n\nSwarm release (${issue.identifier}). Story: ${story}\n\n- Gates at ship time: see the CHANGELOG entry for ${ver} and the release workflow run.\n- Spot check: ${issue.title} behaves as described; no regressions on the touched surfaces.\n`);
+      `# QA regression prompt — v${ver}\n\nSwarm release (${issue.identifier}). Story: ${story}\n\n- Gates at ship time: see the CHANGELOG entry for ${ver} and the release workflow run.\n- Spot check: ${prTitle} behaves as described; no regressions on the touched surfaces.\n`);
 
     // README banners + badges rotate with the release (the release script
     // used to rotate CHANGELOGs but never READMEs — three releases shipped
