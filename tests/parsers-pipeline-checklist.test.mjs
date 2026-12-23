@@ -148,3 +148,41 @@ test('an LF checklist stays LF (parent #8319)', () => {
   const after = addPipelineUrl(CHECKLIST, 'https://boards.example.com/jobs/42');
   assert.equal(after.includes('\r'), false);
 });
+
+// CAR-338 review — CRLF preservation covers the fenced / bare formats too,
+// not just checklist rows (scan uses all three shapes).
+test('a URL appended to a CRLF fenced pipeline keeps CRLF', () => {
+  const crlfFenced = '# Pipeline\r\n\r\n```\r\nhttps://old.example/1\r\n```\r\n';
+  const after = addPipelineUrl(crlfFenced, 'https://new.example/2');
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  assert.deepEqual(parsePipeline(after), ['https://old.example/1', 'https://new.example/2']);
+});
+
+test('a URL appended to a CRLF bare-URL pipeline keeps CRLF', () => {
+  const crlfBare = 'https://old.example/1\r\n';
+  const after = addPipelineUrl(crlfBare, 'https://new.example/2');
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  assert.deepEqual(parsePipeline(after), ['https://old.example/1', 'https://new.example/2']);
+});
+
+test('a URL appended to CRLF prose (new fence skeleton) keeps CRLF', () => {
+  const crlfProse = '# Pipeline\r\n\r\nNotes line\r\n';
+  const after = addPipelineUrl(crlfProse, 'https://new.example/2');
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  assert.deepEqual(parsePipeline(after), ['https://new.example/2']);
+});
+
+test('restoring rows into a CRLF fenced pipeline keeps CRLF', () => {
+  const crlfFenced = '# Pipeline\r\n\r\n```\r\nhttps://keep.example/1 | 100k\r\n```\r\n';
+  const r = restorePipelineLines(crlfFenced, ['https://b.example/2 | 200k EUR']);
+  assert.equal(r.restored, 1);
+  assert.equal(r.updated.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(r.updated));
+  assert.deepEqual(parsePipeline(r.updated), ['https://keep.example/1', 'https://b.example/2']);
+});
+
+test('restoring rows into a CRLF bare-URL pipeline keeps CRLF', () => {
+  const r = restorePipelineLines('https://keep.example/1\r\n', ['https://b.example/2']);
+  assert.equal(r.restored, 1);
+  assert.equal(r.updated.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(r.updated));
+  assert.deepEqual(parsePipeline(r.updated), ['https://keep.example/1', 'https://b.example/2']);
+});
