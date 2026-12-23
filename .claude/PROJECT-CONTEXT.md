@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.47 (2026-12-23 — 9351 → 9357 tests: **v1.271.47** — eightfold: последовательные тенанты, метки page-cap (parent #7604, #7282), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.48 (2026-12-23 — 9357 → 9399 tests: **v1.271.48** — successfactors-classic: NEW scan source (SAP SuccessFactors classic career site, parent #7341), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-23 — 9351 → 9357 tests: **v1.271.47** — eightfold: последовательные тенанты, метки page-cap (parent #7604, #7282), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9338 → 9351 tests: **v1.271.46** — germantechjobs: семья из четырёх бордов (parent #7685), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9331 → 9338 tests: **v1.271.45** — consider: метки, workplace по двум флагам, годовая зарплата, opt-in posted_since (parent #7130, #7661, #7698), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9307 → 9331 tests: **v1.271.44** — a16z-speedrun-talent: метка page-cap, workplace_type, годовая вилка, opt-in фильтры и детали (parent #7133, #7661, #7699), shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
