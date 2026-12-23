@@ -82,6 +82,11 @@ import { getonbrdAdapter } from './adapters/getonbrd.mjs';
 import { amazonAdapter } from './adapters/amazon.mjs';
 import { avatureAdapter } from './adapters/avature.mjs';
 import { successfactorsAdapter } from './adapters/successfactors.mjs';
+// v1.271.21 — SAP SuccessFactors *classic* career sites
+// (`career<N>.successfactors.(eu|com)/career?company=<ID>`) are a separate
+// source from the RMK site above; its adapter must be tried first so the RMK
+// one never claims those URLs.
+import { successfactorsClassicAdapter } from './adapters/successfactors-classic.mjs';
 // v1.97.0 — Dassault Systèmes zero-token
 // provider (Exalead card-search XML), single-company, provider-selected.
 import { dassaultAdapter } from './adapters/dassault.mjs';
@@ -315,6 +320,7 @@ export const ALL_ADAPTERS = [
   getonbrdAdapter,
   amazonAdapter,
   avatureAdapter,
+  successfactorsClassicAdapter,
   successfactorsAdapter,
   // v1.97.0 — Dassault Systèmes, single global Exalead
   // endpoint, provider-selected (`provider: dassault`) or 3ds.com host-detected.
