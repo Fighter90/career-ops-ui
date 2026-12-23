@@ -3,6 +3,15 @@
 > **i18n 註記** — 本檔案已完整翻譯為繁體中文(臺灣慣用語)。規範英文正文仍以 [🇬🇧 CHANGELOG.md](CHANGELOG.md) 為準。
 > _自 [1.271.3] 起的條目待翻譯——英文原文見下方。_
 
+## [1.271.57] — 2026-12-23
+
+### 修復
+- **Added** Bizneo HR as a new scan source with a host-pinned adapter, registry entry, localized help updates and source tests, so users can scan Bizneo-hosted job boards.
+
+### 備註
+- Deliberately NOT changed: existing scanner behavior and other job-board adapters; this change only adds Bizneo support.
+
+
 ## [1.271.56] — 2026-12-23
 
 ### 修復

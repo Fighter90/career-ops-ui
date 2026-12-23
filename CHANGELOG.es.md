@@ -5,6 +5,15 @@
 > ⏳ **Nota de cobertura** — este archivo incluye ahora el historial completo; las entradas anteriores a la v1.12.0 aparecen en el original inglés a la espera de traducción.
 > _Las entradas a partir de [1.271.3] están pendientes de traducción — el original en inglés aparece abajo._
 
+## [1.271.57] — 2026-12-23
+
+### Corregido
+- **Added** Bizneo HR as a new scan source with a host-pinned adapter, registry entry, localized help updates and source tests, so users can scan Bizneo-hosted job boards.
+
+### Notas
+- Deliberately NOT changed: existing scanner behavior and other job-board adapters; this change only adds Bizneo support.
+
+
 ## [1.271.56] — 2026-12-23
 
 ### Corregido

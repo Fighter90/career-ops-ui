@@ -3,6 +3,15 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.57] — 2026-12-23
+
+### Behoben
+- **Added** Bizneo HR as a new scan source with a host-pinned adapter, registry entry, localized help updates and source tests, so users can scan Bizneo-hosted job boards.
+
+### Hinweise
+- Deliberately NOT changed: existing scanner behavior and other job-board adapters; this change only adds Bizneo support.
+
+
 ## [1.271.56] — 2026-12-23
 
 ### Behoben
