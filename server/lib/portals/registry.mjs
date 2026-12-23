@@ -240,6 +240,10 @@ import { sitemapAdapter } from './adapters/sitemap.mjs';
 // CAR-310 (parent #7319) — Goldman Sachs careers site (per-company, exact
 // higher.gs.com host; explicit `provider: goldman` or https careers_url).
 import { goldmanAdapter } from './adapters/goldman.mjs';
+// CAR-311 (parent #7731) — Paycom (per-company ATS, exact
+// www.paycomonline.net host + /portal/<clientKey>/ path; explicit
+// `provider: paycom` with client_key).
+import { paycomAdapter } from './adapters/paycom.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -504,6 +508,10 @@ export const ALL_ADAPTERS = [
   // CAR-310 (parent #7319) — Goldman Sachs careers search GraphQL (per-company,
   // explicit `provider: goldman` or an https careers_url on higher.gs.com).
   goldmanAdapter,
+  // CAR-311 (parent #7731) — Paycom (per-company ATS, anonymous JWT off the
+  // career page then a search POST; explicit `provider: paycom` or a
+  // www.paycomonline.net /portal/<clientKey>/ URL).
+  paycomAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
