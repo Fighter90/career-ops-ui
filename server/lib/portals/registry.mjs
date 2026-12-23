@@ -237,6 +237,7 @@ import { adpMyjobsAdapter } from './adapters/adp-myjobs.mjs';
 // a sitemaps.org 0.9 sitemap from any public https employer host, gated by
 // the site's robots.txt).
 import { sitemapAdapter } from './adapters/sitemap.mjs';
+import { bizneoAdapter } from './adapters/bizneo.mjs';
 // CAR-310 (parent #7319) — Goldman Sachs careers site (per-company, exact
 // higher.gs.com host; explicit `provider: goldman` or https careers_url).
 import { goldmanAdapter } from './adapters/goldman.mjs';
@@ -519,6 +520,9 @@ export const ALL_ADAPTERS = [
   // app.careerpuck.com/job-board/<permalink>, one public JSON board read;
   // explicit `provider: careerpuck` or a board URL).
   careerpuckAdapter,
+  // CAR-313 (parent #7334) — Bizneo HR career sites (explicit `provider:`
+  // bizneo only; boards live on the employer's own domain, /jobs?page=N walk).
+  bizneoAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns

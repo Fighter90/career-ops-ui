@@ -99,12 +99,12 @@ test('registry: Workday defaults site=External when careers_url omits site', () 
 
 test('registry: ALL_ADAPTERS has the expected entries', async () => {
   const { ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
-  assert.equal(ALL_ADAPTERS.length, 144);
+  assert.equal(ALL_ADAPTERS.length, 145);
   const ids = ALL_ADAPTERS.map((a) => a.id).sort();
   assert.deepEqual(ids, [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs', 'aldi-nord',
     'alibaba', 'amazon', 'apple', 'applicantpro', 'applitrack', 'arbeitnow',
-    'arbeitsagentur', 'ashby', 'atlassian', 'avature', 'bamboohr', 'beesite', 'bolt',
+    'arbeitsagentur', 'ashby', 'atlassian', 'avature', 'bamboohr', 'beesite', 'bizneo', 'bolt',
     'breezy', 'builtin', 'bulldogjob', 'bwi', 'careerpuck', 'careerviet', 'collage',
     'comeet', 'computrabajo', 'consider', 'cryptocurrencyjobs', 'csod', 'darwinbox',
     'dassault', 'deel', 'deutschebahn', 'dover', 'eightfold', 'eploy',
