@@ -3,6 +3,15 @@
 > **Nota** — este arquivo está integralmente traduzido para o português brasileiro. Cada entrada de versão foi reescrita em PT-BR técnico de qualidade editorial, preservando blocos de código, mensagens de commit, caminhos de arquivo, URLs, variáveis de ambiente, comandos e rótulos de link em sua forma original.
 > _As entradas a partir de [1.271.3] aguardam tradução — o original em inglês abaixo._
 
+## [1.271.58] — 2026-12-23
+
+### Corrigido
+- **Added** Viterbit scan source (parent #7335), registered for the EN portal walk, count gates regenerated and help mirrors updated so scans now discover Viterbit boards.
+
+### Notas
+- Deliberately NOT changed: the Telegram sources, liveness tiers, and #/scan results layout beyond the registry count update.
+
+
 ## [1.271.57] — 2026-12-23
 
 ### Corrigido

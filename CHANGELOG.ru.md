@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.58] — 2026-12-23
+
+### Исправлено
+- **Added** Viterbit scan source (parent #7335), registered for the EN portal walk, count gates regenerated and help mirrors updated so scans now discover Viterbit boards.
+
+### Примечания
+- Deliberately NOT changed: the Telegram sources, liveness tiers, and #/scan results layout beyond the registry count update.
+
+
 ## [1.271.57] — 2026-12-23
 
 ### Исправлено
