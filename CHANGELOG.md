@@ -1,3 +1,12 @@
+## [1.271.59] — 2026-12-23
+
+### Fixed
+- **Added** a new Jobindex scan source with portal adapter, registry wiring, updated source lists/help in all locales, and dedicated tests.
+
+### Notes
+- Deliberately NOT changed: existing scan sources and their adapters, plus parent project files outside web-ui.
+
+
 ## [1.271.58] — 2026-12-23
 
 ### Fixed

@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.59] — 2026-12-23
+
+### Исправлено
+- **Added** a new Jobindex scan source with portal adapter, registry wiring, updated source lists/help in all locales, and dedicated tests.
+
+### Примечания
+- Deliberately NOT changed: existing scan sources and their adapters, plus parent project files outside web-ui.
+
+
 ## [1.271.58] — 2026-12-23
 
 ### Исправлено

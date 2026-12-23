@@ -3,6 +3,15 @@
 
 > **Oversættelsesnote.** Filen er oversat til dansk: de seneste poster (fra v1.77.0 og bagud, inkl. v1.76.0 / v1.75.2 / v1.75.1 / v1.75.0) er fuldt oversat til teknisk dansk. Ældre poster bevares på engelsk; versionsoverskrifter og datoer er identiske med den engelske kildefil.
 
+## [1.271.59] — 2026-12-23
+
+### Rettet
+- **Added** a new Jobindex scan source with portal adapter, registry wiring, updated source lists/help in all locales, and dedicated tests.
+
+### Noter
+- Deliberately NOT changed: existing scan sources and their adapters, plus parent project files outside web-ui.
+
+
 ## [1.271.58] — 2026-12-23
 
 ### Rettet

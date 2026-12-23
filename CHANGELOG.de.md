@@ -3,6 +3,15 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.59] — 2026-12-23
+
+### Behoben
+- **Added** a new Jobindex scan source with portal adapter, registry wiring, updated source lists/help in all locales, and dedicated tests.
+
+### Hinweise
+- Deliberately NOT changed: existing scan sources and their adapters, plus parent project files outside web-ui.
+
+
 ## [1.271.58] — 2026-12-23
 
 ### Behoben

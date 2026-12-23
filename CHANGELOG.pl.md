@@ -4,6 +4,15 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.59] — 2026-12-23
+
+### Naprawiono
+- **Added** a new Jobindex scan source with portal adapter, registry wiring, updated source lists/help in all locales, and dedicated tests.
+
+### Uwagi
+- Deliberately NOT changed: existing scan sources and their adapters, plus parent project files outside web-ui.
+
+
 ## [1.271.58] — 2026-12-23
 
 ### Naprawiono
