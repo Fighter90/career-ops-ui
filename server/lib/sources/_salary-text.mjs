@@ -221,6 +221,9 @@ export function parseAmount(raw) {
   // Decided on the whole string, before any label, bullet suffix or note is
   // cut away: "Monthly salary: 5,000 USD" and "5,000 USD • per month" lose
   // their period with the text around the number, and would read as annual.
+  // A string naming two explicit periods is a conflict and fails closed, not
+  // whichever period happens to be checked first.
+  if (explicitPeriods(s).size > 1) return null;
   const period = compensationPeriod(s);
   if (period && period !== 'annual') return null;
   // Strings copied verbatim from a JD carry a leading label ("Annual Salary
@@ -277,7 +280,7 @@ export function parseAmount(raw) {
     // local-currency words that trail or lead a figure (zł, Kč, Ft, lei)
     .replace(/(?<![A-Za-z])(?:US|CA|AU|NZ|HK|NT|MX|R|S|A|C)\$/g, '')
     .replace(/\s*(?:zł|Kč|Ft|lei)\.?$/i, '')
-    .replace(/^(?:zł|Kč|Ft)\.?\s*(?=\d)/i, '')
+    .replace(/^(?:zł|Kč|Ft|lei)\.?\s*(?=\d)/i, '')
     .trim();
   // Strip currency symbols anywhere (US pay-transparency ranges often repeat the
   // symbol on both bounds: "$123,684—$254,644 USD") and a trailing ISO-4217
@@ -317,8 +320,45 @@ export function parseAmount(raw) {
   return null;
 }
 
+// Explicit period markers, checked as a set: a string naming two different
+// explicit periods is a conflict, not the first one in precedence order
+// ("Monthly salary: 5,000 USD annual" is not an annual figure).
+const EXPLICIT_PERIOD_RES = /** @type {[RegExp, string][]} */ ([
+  [/(?:\/\s*(?:year|yr|y)\b|\bper\s+(?:year|yr|annum)\b|\bannual(?:ly)?\b|\byearly\b)/i, 'annual'],
+  [/(?:\/\s*(?:month|mo)\b|\bper\s+(?:month|mo)\b|\bmonthly\b)/i, 'monthly'],
+  [/(?:\/\s*(?:week|wk)\b|\bper\s+(?:week|wk)\b|\bweekly\b)/i, 'weekly'],
+  [/(?:\/\s*day\b|\bper\s+day\b|\bdaily\b)/i, 'daily'],
+  [/(?:\/\s*(?:hour|hr|h)\b|\bper\s+(?:hour|hr)\b|\bhourly\b)/i, 'hourly'],
+]);
+// A bare period word or abbreviation alone inside a parenthetical ("(month)",
+// "(yr)", "(p.a.)") names that period; it is never just a note.
+const PARENTHETICAL_PERIOD_RE = /\(\s*(year|yr|y|annual(?:ly)?|yearly|month|mo|monthly|week|wk|weekly|day|daily|hour|hr|hourly|p\.\s*a\.?)\s*\)/gi;
+const PARENTHETICAL_PERIODS = /** @type {Record<string, string>} */ ({
+  year: 'annual', yr: 'annual', y: 'annual', annual: 'annual', annually: 'annual', yearly: 'annual', 'p.a.': 'annual', 'p.a': 'annual',
+  month: 'monthly', mo: 'monthly', monthly: 'monthly',
+  week: 'weekly', wk: 'weekly', weekly: 'weekly',
+  day: 'daily', daily: 'daily',
+  hour: 'hourly', hr: 'hourly', hourly: 'hourly',
+});
+
 /**
- * The pay period a compensation string names, or null when it names none.
+ * Every distinct explicit period a compensation string names.
+ *
+ * @param {string} value
+ * @returns {Set<string>}
+ */
+function explicitPeriods(value) {
+  const periods = new Set();
+  for (const [re, period] of EXPLICIT_PERIOD_RES) if (re.test(value)) periods.add(period);
+  for (const m of value.matchAll(PARENTHETICAL_PERIOD_RE)) {
+    periods.add(PARENTHETICAL_PERIODS[m[1].toLowerCase().replace(/\s+/g, '')]);
+  }
+  return periods;
+}
+
+/**
+ * The pay period a compensation string names, or null when it names none or
+ * more than one explicit period.
  *
  * @param {unknown} raw
  * @returns {'annual' | 'monthly' | 'weekly' | 'daily' | 'hourly' | null}
@@ -330,11 +370,9 @@ export function compensationPeriod(raw) {
   const zh = value.normalize('NFKC');
   if (ZH_ANNUAL_RE.test(zh) || /\d\s*薪/.test(zh)) return 'annual';
   if (ZH_MONTHLY_RE.test(zh)) return 'monthly';
-  if (/(?:\/\s*(?:year|yr|y)\b|\bper\s+(?:year|yr|annum)\b|\bannual(?:ly)?\b|\byearly\b)/i.test(value)) return 'annual';
-  if (/(?:\/\s*(?:month|mo)\b|\bper\s+(?:month|mo)\b|\bmonthly\b)/i.test(value)) return 'monthly';
-  if (/(?:\/\s*(?:week|wk)\b|\bper\s+(?:week|wk)\b|\bweekly\b)/i.test(value)) return 'weekly';
-  if (/(?:\/\s*day\b|\bper\s+day\b|\bdaily\b)/i.test(value)) return 'daily';
-  if (/(?:\/\s*(?:hour|hr|h)\b|\bper\s+(?:hour|hr)\b|\bhourly\b)/i.test(value)) return 'hourly';
+  const explicit = explicitPeriods(value);
+  if (explicit.size > 1) return null;
+  if (explicit.size === 1) return /** @type {'annual' | 'monthly' | 'weekly' | 'daily' | 'hourly'} */ ([...explicit][0]);
   // Weak hints, checked only after every explicit pay period: "a year" and
   // "p.a." also appear in review-timing prose ("reviewed twice a year"), which
   // must never reclassify a monthly or hourly figure as annual pay. "$50 an
@@ -364,7 +402,7 @@ const CURRENCY_SYMBOLS = /** @type {Record<string, string>} */ ({
 const CURRENCY_MARKERS = /** @type {[RegExp, string][]} */ ([
   [/(?<![A-Za-z])R\$/, 'BRL'], [/(?<![A-Za-z])S\$/, 'SGD'], [/(?<![A-Za-z])(?:A|AU)\$/, 'AUD'], [/(?<![A-Za-z])(?:C|CA)\$/, 'CAD'],
   [/(?<![A-Za-z])NZ\$/, 'NZD'], [/(?<![A-Za-z])HK\$/, 'HKD'], [/(?<![A-Za-z])NT\$/, 'TWD'], [/(?<![A-Za-z])US\$/, 'USD'], [/(?<![A-Za-z])MX\$/, 'MXN'],
-  [/\bzł(?![A-Za-z])/i, 'PLN'], [/(?<![A-Za-z])Kč(?![A-Za-z])/i, 'CZK'], [/(?<![A-Za-z])Ft(?![A-Za-z])/, 'HUF'],
+  [/(?<![A-Za-z])zł(?![A-Za-z])/i, 'PLN'], [/(?<![A-Za-z])Kč(?![A-Za-z])/i, 'CZK'], [/(?<![A-Za-z])Ft(?![A-Za-z])/, 'HUF'], [/(?<![A-Za-z])lei(?![A-Za-z])/i, 'RON'],
 ]);
 const CURRENCY_CODE_RE = /(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g;
 

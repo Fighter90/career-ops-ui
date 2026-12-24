@@ -403,3 +403,39 @@ test('compensationPeriod: weekly and daily, weak hints, abbreviated forms (#8313
   assert.equal(parseAmount('120k/y')?.mid, 120000);
   assert.equal(parseAmount('£50,000 gross per annum')?.mid, 50000);
 });
+
+test('parseAmount: conflicting period words fail closed, never read as annual', () => {
+  // A monthly label or bullet plus an unrelated "annual" must not pass the
+  // annual gate and be stripped down to a bare number.
+  assertAmount('Monthly salary: 5,000 USD annual', null);
+  assertAmount('Monthly salary: 5,000 USD • annual bonus', null);
+  assert.equal(compensationPeriod('Monthly salary: 5,000 USD annual'), null);
+  assert.equal(parseAnnualCompensation('Monthly salary: 5,000 USD annual'), null);
+  assert.equal(compensationPeriod('$25/hr, reviewed a year'), 'hourly');
+});
+
+test('parseAmount: a bare period inside a trailing parenthetical is not a note', () => {
+  assertAmount('5,000 USD (month)', null);
+  assertAmount('5,000 USD (mo)', null);
+  assertAmount('5,000 USD (hr)', null);
+  assertAmount('5,000 USD (week)', null);
+  assertAmount('5,000 USD (day)', null);
+  assert.equal(compensationPeriod('5,000 USD (week)'), 'weekly');
+  assertAmount('$120k (yr)', { min: 120000, max: 120000 });
+  assert.equal(compensationPeriod('$120k (yr)'), 'annual');
+  assert.equal(compensationPeriod('$120k (p.a.)'), 'annual');
+});
+
+test('parseAmount / compensationCurrency: Romanian lei and glued zł markers (#8313)', () => {
+  assertAmount('50.000 lei', { min: 50000, max: 50000 });
+  assertAmount('lei 50.000', { min: 50000, max: 50000 });
+  assertAmount('50.000lei', { min: 50000, max: 50000 });
+  assertAmount('50.000 lei netto', null);
+  assert.equal(compensationCurrency('50.000 lei'), 'RON');
+  assert.equal(compensationCurrency('lei 50.000'), 'RON');
+  assert.equal(compensationCurrency('50.000lei'), 'RON');
+  assert.equal(compensationCurrency('50zł'), 'PLN');
+  assert.equal(compensationCurrency('50.000zł'), 'PLN');
+  assertAmount('50zł', { min: 50, max: 50 });
+  assertAmount('50.000zł', { min: 50000, max: 50000 });
+});
