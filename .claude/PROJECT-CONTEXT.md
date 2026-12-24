@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.70 (2026-12-24 — 9769 → 9793 tests: **v1.271.70** — Add Talents Connect JobShop scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.71 (2026-12-24 — 9793 → 9802 tests: **v1.271.71** — One dedup key for all URL spellings of a posting, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-24 — 9769 → 9793 tests: **v1.271.70** — Add Talents Connect JobShop scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9759 → 9769 tests: **v1.271.69** — Preserve CRLF in pipeline.md when appending URLs, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9750 → 9759 tests: **v1.271.68** — SolidJobs: scan all offers API pages, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-23 — 9742 → 9750 tests: **v1.271.67** — Read every page of the landingjobs feed, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
