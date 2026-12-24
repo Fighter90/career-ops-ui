@@ -38,9 +38,15 @@ function unwrap(raw) {
   return decodeEntities(text);
 }
 
-/** Strip HTML tags and collapse whitespace. */
+/**
+ * Strip HTML tags and collapse whitespace.
+ *
+ * The strip is linear (parent #7384): a match is replaced only when it closed,
+ * so a run of `<` with no `>` in a feed is consumed once and handed back
+ * instead of being rescanned to the end of the field from every `<`.
+ */
 function stripTags(html) {
-  return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return html.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag)).replace(/\s+/g, ' ').trim();
 }
 
 // ── field extractors ─────────────────────────────────────────────────

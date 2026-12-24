@@ -346,3 +346,37 @@ test('adapter: id and label are correct', () => {
   assert.equal(hackernewsAdapter.id, 'hackernews');
   assert.equal(hackernewsAdapter.label, 'Hacker News (Who is hiring)');
 });
+
+// CAR-324 (parent #7384): the anchor, block-tag and generic passes in
+// extractPost are linear. Each used to rescan the rest of the comment from
+// every opener that never completed — 40,000 unclosed `<` took about 4 s on
+// a comment anyone can post, with the event loop blocked. The linear forms
+// hand an unclosed run back unchanged, so the output is the same.
+test('extractPost: an anchor keeps its href, block tags break the line, inline tags go (as before)', () => {
+  const post = extractPost({
+    text: '<p>Acme Corp | Senior <b>Go</b> Engineer &amp; more</p><p>Apply at <a href="https://acme.example/jobs/go">our site</a></p>',
+  });
+  assert.equal(post.title, 'Acme Corp | Senior Go Engineer & more');
+  assert.equal(post.url, 'https://acme.example/jobs/go');
+  // A `<` inside an attribute is part of the tag, as it was for <[^>]+>.
+  const quoted = extractPost({ text: '<p>Acme | Eng</p><p><a href="https://acme.example/jobs/go" title="a<b">x</a></p>' });
+  assert.equal(quoted.title, 'Acme | Eng');
+  assert.equal(quoted.url, 'https://acme.example/jobs/go');
+  assert.equal(quoted.rawText, '\nAcme | Eng\n\nhttps://acme.example/jobs/go\n');
+});
+
+test('extractPost: 40,000 unclosed "<" are stripped within budget (linear, parent #7384)', () => {
+  const hostile = '<'.repeat(40_000);
+  // No link anywhere: dropped, as before.
+  assert.equal(extractPost({ text: hostile }), null);
+  // The quadratic strip takes seconds on every run; the linear one well under
+  // a millisecond, which a loaded runner can still stall — the fastest of
+  // three runs is what the bound is checked against.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i += 1) {
+    const started = performance.now();
+    extractPost({ text: hostile });
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `a 40,000-character run of "<" took ${best.toFixed(0)} ms — the quadratic strip is back`);
+});

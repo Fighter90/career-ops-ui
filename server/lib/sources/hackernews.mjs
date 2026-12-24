@@ -97,6 +97,89 @@ export function findHiringThreadId(searchJson) {
   return null;
 }
 
+const LINE_TERMINATOR_RE = /[\n\r\u2028\u2029]/;
+
+/**
+ * Replace each `<a ... href="...">...</a>` anchor with its href, as the retired
+ * regex `/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi` did, in linear time.
+ *
+ * The regex rescanned the rest of the comment from every `<a ` opener that had
+ * no closing `>` (and from every closed anchor with no `</a>` on the same
+ * line), so a hostile comment stalled the scanner. Precomputing the next `>`,
+ * quote, closer and newline makes each candidate O(1); the anchor shape (tag
+ * attributes, ignored case, a dot run that stops at a line terminator) is kept.
+ * @param {string} raw
+ * @returns {string}
+ */
+function replaceAnchorHrefs(raw) {
+  const n = raw.length;
+  if (n < 6) return raw;
+
+  const nextGt = new Int32Array(n + 1);
+  const nextQuote = new Int32Array(n + 1);
+  const nextLineTerm = new Int32Array(n + 1);
+  const nextClose = new Int32Array(n + 1);
+  nextGt[n] = n;
+  nextQuote[n] = n;
+  nextLineTerm[n] = n;
+  nextClose[n] = n;
+  const eqCI = (ch, lower) => ch === lower || ch === lower.toUpperCase();
+  for (let i = n - 1; i >= 0; i--) {
+    const c = raw[i];
+    nextGt[i] = c === '>' ? i : nextGt[i + 1];
+    nextQuote[i] = c === '"' ? i : nextQuote[i + 1];
+    nextLineTerm[i] = LINE_TERMINATOR_RE.test(c) ? i : nextLineTerm[i + 1];
+    const closeHere = i + 3 < n && c === '<' && raw[i + 1] === '/'
+      && eqCI(raw[i + 2], 'a') && raw[i + 3] === '>';
+    nextClose[i] = closeHere ? i : nextClose[i + 1];
+  }
+
+  // Every `href="..."` that can actually close its tag and reach `</a>` on the
+  // same line as the content. Sorted by position, so one binary search finds
+  // the rightmost valid one before a candidate's first `>`.
+  const hrefs = [];
+  for (let h = 0; h + 6 <= n; h++) {
+    if (!eqCI(raw[h], 'h') || !eqCI(raw[h + 1], 'r') || !eqCI(raw[h + 2], 'e')
+      || !eqCI(raw[h + 3], 'f') || raw[h + 4] !== '=' || raw[h + 5] !== '"') continue;
+    const valueStart = h + 6;
+    const valueEnd = valueStart < n ? nextQuote[valueStart] : n;
+    if (valueEnd >= n || valueEnd === valueStart) continue;
+    const tagEnd = nextGt[valueEnd + 1];
+    if (tagEnd >= n) continue;
+    const contentStart = tagEnd + 1;
+    const closeAt = nextClose[contentStart];
+    if (closeAt >= n || nextLineTerm[contentStart] <= closeAt) continue;
+    hrefs.push({ h, valueStart, valueEnd, end: closeAt + 4 });
+  }
+  if (hrefs.length === 0) return raw;
+
+  let out = '';
+  let last = 0;
+  let cursor = 0;
+  for (let s = 0; s + 2 < n; s++) {
+    if (s < cursor || raw[s] !== '<' || !eqCI(raw[s + 1], 'a') || !/\s/.test(raw[s + 2])) continue;
+    const attrStart = s + 3;
+    const maxHrefStart = nextGt[attrStart] - 6;
+    if (maxHrefStart < attrStart) continue;
+    let lo = 0;
+    let hi = hrefs.length - 1;
+    let found = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (hrefs[mid].h <= maxHrefStart) { found = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    if (found < 0 || hrefs[found].h < attrStart) continue;
+    const hit = hrefs[found];
+    out += raw.slice(last, s) + raw.slice(hit.valueStart, hit.valueEnd);
+    last = hit.end;
+    cursor = hit.end;
+  }
+  return last === 0 ? raw : out + raw.slice(last);
+}
+
+/** Parent test-facing name for the linear anchor pass. */
+export { replaceAnchorHrefs as replaceAnchorsWithHref };
+
 /**
  * Parse a single HN comment child into { title, url } or null.
  *
@@ -117,10 +200,9 @@ export function extractPost(child) {
   // Anchors: replace with href so the URL survives tag stripping. Shared
   // decoder (not a 7-form local map) so numeric and other named entities —
   // &#8211;, &#232;, &uuml; — decode too instead of surviving into the title.
-  const plain = decodeEntities(raw
-    .replace(/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi, (_, href) => href)
-    .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, '\n')
-    .replace(/<[^>]+>/g, ' '))
+  const plain = decodeEntities(replaceAnchorHrefs(raw)
+    .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*(>?)/gi, (tag, close) => (close ? '\n' : tag))
+    .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)))
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');
 

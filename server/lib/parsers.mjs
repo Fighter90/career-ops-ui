@@ -291,6 +291,14 @@ function isChecklistPipeline(text) {
     || [...PENDING_HEADINGS, ...PROCESSED_HEADINGS].some((h) => new RegExp(`^${h}\\s*$`, 'm').test(text));
 }
 
+/**
+ * CAR-338 (parent #8319) — a CRLF pipeline.md keeps its line endings: every
+ * append (checklist, fenced, bare, restore) writes the file's own EOL.
+ */
+function pipelineEol(text) {
+  return text.includes('\r\n') ? '\r\n' : '\n';
+}
+
 /** The URL of one pipeline line (fenced or `- [ ]` row); '' when it has none. */
 function lineUrl(line) {
   return line.trim().replace(UNCHECKED_ROW, '').split(/\s+\|\s+/)[0].trim();
@@ -339,22 +347,27 @@ export function parsePipelineRows(text) {
   return rows;
 }
 
-/** Insert one `- [ ]` row at the end of the checklist's Pending section. */
+/** Insert `- [ ]` row(s) (newline-joined) at the end of the checklist's Pending section. */
 function addChecklistRow(text, row) {
+  // CAR-338 (parent #8319) — a CRLF pipeline.md keeps its line endings: the
+  // appended rows use the file's own EOL, not a bare \n.
+  const eol = pipelineEol(text);
+  const body = row.replace(/\r?\n/g, eol);
   const pending = PENDING_HEADINGS.find((h) => new RegExp(`^${h}\\s*$`, 'm').test(text));
   if (pending) {
     const start = text.search(new RegExp(`^${pending}\\s*$`, 'm')) + pending.length;
     const next = text.indexOf('\n## ', start);
-    const end = next === -1 ? text.length : next;
+    // Land before the \r of a CRLF line break so it stays one break.
+    const end = next === -1 ? text.length : (text[next - 1] === '\r' ? next - 1 : next);
     const section = text.slice(start, end).replace(/\s+$/, '');
-    const rest = text.slice(end).replace(/^\n+/, '');
-    return text.slice(0, start) + section + '\n' + row + '\n' + (rest ? '\n' + rest : '');
+    const rest = text.slice(end).replace(/^(\r\n|\n)+/, '');
+    return text.slice(0, start) + section + eol + body + eol + (rest ? eol + rest : '');
   }
   // No Pending section — create one before Processed (or at the end).
   const processed = text.search(new RegExp(`^(${PROCESSED_HEADINGS.join('|')})\\s*$`, 'm'));
   const at = processed === -1 ? text.length : processed;
   const head = text.slice(0, at).replace(/\s+$/, '');
-  return (head ? head + '\n\n' : '') + '## Pending\n\n' + row + '\n\n' + text.slice(at);
+  return (head ? head + eol + eol : '') + '## Pending' + eol + eol + body + eol + eol + text.slice(at);
 }
 
 /**
@@ -366,6 +379,17 @@ function addChecklistRow(text, row) {
 function defaultUrlGate(s) {
   if (typeof s !== 'string') return false;
   return /^https?:\/\//i.test(s);
+}
+
+/**
+ * #7591 (parent parity) — the URL cell cannot carry markdown-breaking
+ * characters: a backtick opens inline code, and `<`/`>` can be read as HTML —
+ * the checklist row lives OUTSIDE any fence. Percent-encoding keeps the value
+ * a URL (a server decodes it back) where HTML-escaping would turn it into
+ * markup the reader has to unescape.
+ */
+function pipelineUrlCell(url) {
+  return url.replace(/`/g, '%60').replace(/</g, '%3C').replace(/>/g, '%3E');
 }
 
 /**
@@ -411,10 +435,13 @@ export function addPipelineUrl(text, url, opts = {}) {
   // posting re-listed with a tracking param / http↔https / trailing slash is
   // recognised instead of appended as a second line. Falls back to the raw
   // token when the URL can't be keyed (e.g. a `local:jds/…` reference).
-  const incomingKey = normalizeUrl(trimmed) || trimmed;
+  // #7591 — a URL whose stored cell was percent-encoded is matched by its
+  // encoded key too, so the same posting never appends a second line.
+  const cell = pipelineUrlCell(trimmed);
+  const incomingKeys = new Set([normalizeUrl(trimmed) || trimmed, normalizeUrl(cell) || cell]);
   if (existingLines.some((l) => {
     const u = l.split(/\s+\|\s+/)[0].trim();
-    return (normalizeUrl(u) || u) === incomingKey;
+    return incomingKeys.has(normalizeUrl(u) || u);
   })) return text;
 
   const comp = sanitizePipelineComp(opts.comp);
@@ -424,29 +451,33 @@ export function addPipelineUrl(text, url, opts = {}) {
     const known = text.split('\n')
       .filter((l) => /^-\s+\[[ xX]\]\s+/.test(l.trim()))
       .map((l) => l.trim().replace(/^-\s+\[[ xX]\]\s+/, '').split(/\s+\|\s+/)[0].trim());
-    if (known.some((u) => (normalizeUrl(u) || u) === incomingKey)) return text;
+    if (known.some((u) => incomingKeys.has(normalizeUrl(u) || u))) return text;
     // The parent reads checklist columns positionally (url | company | title |
     // location | comp), so compensation rides as a labeled `note:` segment.
-    return addChecklistRow(text, `- [ ] ${trimmed}${comp ? ` | note: comp ${comp}` : ''}`);
+    return addChecklistRow(text, `- [ ] ${cell}${comp ? ` | note: comp ${comp}` : ''}`);
   }
-  const newLine = comp ? `${trimmed} | ${comp}` : trimmed;
+  const newLine = comp ? `${cell} | ${comp}` : cell;
+  const eol = pipelineEol(text || '');
   if (fenceMatch) {
     // Append inside the existing fence, keeping every raw line (comments,
     // blank lines, a language tag). A replacer FUNCTION: a replacement string
     // would expand `$&` / `$'` / `$$` inside a URL and corrupt the file.
     const inner = fenceMatch[1].replace(/\s+$/, '');
-    return text.replace(/```[\s\S]*?```/, () => '```' + inner + '\n' + newLine + '\n```');
+    return text.replace(/```[\s\S]*?```/, () => '```' + inner + eol + newLine + eol + '```');
   }
   if (existingLines.length) {
     // Bare-URL file (no fence): append a bare line rather than duplicating
     // every existing URL into a new fence.
-    return text.replace(/\s*$/, '\n') + newLine + '\n';
+    return text.replace(/\s*$/, eol) + newLine + eol;
   }
   return (
     (text || '# Pipeline — Pending URLs\n\nDrop job URLs (one per line) here.\n\n') +
-    '```\n' +
+    '```' +
+    eol +
     newLine +
-    '\n```\n'
+    eol +
+    '```' +
+    eol
   );
 }
 
@@ -557,26 +588,30 @@ function toChecklistRow(line) {
  * ONE splice for the whole batch.
  */
 function addRawPipelineLines(text, lines) {
-  const block = lines.join('\n');
+  const eol = pipelineEol(text || '');
+  const block = lines.join(eol);
   const fenceMatch = text.match(/```([\s\S]*?)```/);
   if (fenceMatch) {
     const inner = fenceMatch[1].trimEnd();
     // Replacer FUNCTION: a replacement string would expand `$&` / `$'` /
     // `$$` inside the lines and corrupt the file (same trap addPipelineUrl
     // documents).
-    return text.replace(/```[\s\S]*?```/, () => '```' + inner + '\n' + block + '\n```');
+    return text.replace(/```[\s\S]*?```/, () => '```' + inner + eol + block + eol + '```');
   }
   const hasLines = text.split('\n').some((l) => {
     const u = lineUrl(l);
     return u.startsWith('http') || u.startsWith('local:');
   });
   // trimEnd(), not /\s+$/ — linear on large files (review finding 9).
-  if (hasLines) return text.trimEnd() + '\n' + block + '\n';
+  if (hasLines) return text.trimEnd() + eol + block + eol;
   return (
     (text || '# Pipeline — Pending URLs\n\nDrop job URLs (one per line) here.\n\n') +
-    '```\n' +
+    '```' +
+    eol +
     block +
-    '\n```\n'
+    eol +
+    '```' +
+    eol
   );
 }
 
@@ -658,8 +693,8 @@ export function restorePipelineLines(text, lines, opts = {}) {
     rows.push(checklist ? toChecklistRow(line) : line.replace(ANY_CHECK_ROW, '').trim());
     restored += 1;
   }
-  // One splice for the whole batch: addChecklistRow splices its argument
-  // verbatim before the next heading, so the joined rows are one insert.
+  // One splice for the whole batch: addChecklistRow inserts its argument
+  // before the next heading (normalizing embedded newlines to the file EOL).
   const updated = rows.length
     ? (checklist ? addChecklistRow(base, rows.join('\n')) : addRawPipelineLines(base, rows))
     : base;

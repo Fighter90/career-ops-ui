@@ -105,3 +105,32 @@ test('resolveConfig: https *.beesite.de only', () => {
   assert.equal(resolveConfig({ api: 'http://mb-jobs.app.beesite.de/search' }), null);
   assert.equal(resolveConfig({ api: 'https://evil.com/?x=beesite.de' }), null);
 });
+
+// CAR-324 (parent #7384): the title strip in parseSearchResult is linear. Each
+// unclosed `<` used to send /<[^>]*>/g rescanning to the end of the title —
+// 40,000 of them took about 4 s on text a posting supplies, with the event
+// loop blocked. The linear form hands an unclosed run back unchanged, so the
+// output is the same.
+test('parseSearchResult: a title strips tags and decodes entities as before; a "<" inside an attribute is part of the tag', () => {
+  const { jobs } = parseSearchResult(pageBody([
+    item(1, { PositionTitle: '<b>Senior</b> &amp; <span title="a<b">Lead</span>  Engineer' }),
+    item(2, { PositionTitle: 'Mechatronic <' }),
+  ]), 'MB');
+  assert.deepEqual(jobs.map((j) => j.title), ['Senior & Lead Engineer', 'Mechatronic <']);
+});
+
+test('parseSearchResult: 40,000 unclosed "<" in a title are stripped within budget (linear, parent #7384)', () => {
+  const hostile = '<'.repeat(40_000);
+  const body = pageBody([item(1, { PositionTitle: hostile })]);
+  assert.equal(parseSearchResult(body, 'MB').jobs[0].title, hostile);
+  // The quadratic strip takes seconds on every run; the linear one well under
+  // a millisecond, which a loaded runner can still stall — the fastest of
+  // three runs is what the bound is checked against.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i += 1) {
+    const started = performance.now();
+    parseSearchResult(body, 'MB');
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `a 40,000-character run of "<" took ${best.toFixed(0)} ms — the quadratic strip is back`);
+});

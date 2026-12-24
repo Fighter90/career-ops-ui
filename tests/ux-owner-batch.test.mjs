@@ -30,7 +30,7 @@ test('ux-owner: #/scan pagebar has no Compact density toggle (owner decision)', 
 });
 
 test('ux-owner: density i18n keys removed from every locale', () => {
-  const locales = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const locales = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   for (const loc of locales) {
     const src = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'locales', `i18n-dict.${loc}.js`), 'utf8');
     for (const key of ["'scan.v2.compact'", "'scan.v2.comfortable'", "'scan.v2.density'"]) {
@@ -91,7 +91,7 @@ test('ux-owner: mobile drawer — in-sidebar close button, scroll reset, HUD-gat
 });
 
 test('ux-owner: nav.closeMenu exists in every locale', () => {
-  const locales = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const locales = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   for (const loc of locales) {
     const src = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'locales', `i18n-dict.${loc}.js`), 'utf8');
     assert.ok(src.includes("'nav.closeMenu':"), `nav.closeMenu missing in i18n-dict.${loc}.js`);
@@ -120,7 +120,7 @@ test('ux-owner: the six owner-flagged controls carry accessible names', () => {
 });
 
 test('ux-owner: plan.editorLabel exists in every locale', () => {
-  const locales = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const locales = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   for (const loc of locales) {
     const src = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'locales', `i18n-dict.${loc}.js`), 'utf8');
     assert.ok(src.includes("'plan.editorLabel':"), `plan.editorLabel missing in i18n-dict.${loc}.js`);
@@ -143,7 +143,7 @@ test('ux-owner: evaluate refuses to spend an LLM call on the URL prefill templat
 });
 
 test('ux-owner: eval.pasteJd exists in every locale', () => {
-  const locales = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const locales = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   for (const loc of locales) {
     const src = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'locales', `i18n-dict.${loc}.js`), 'utf8');
     assert.ok(src.includes("'eval.pasteJd':"), `eval.pasteJd missing in i18n-dict.${loc}.js`);

@@ -57,7 +57,10 @@ import { llmRateLimit, writeRateLimit } from '../rate-limit.mjs';
 // title (#6798), and a script-rendered JD (JSON-LD JobPosting) is rescued from
 // the already-downloaded HTML when the visible text is chrome (#6604).
 import { cloudflareInterstitial } from '../liveness-core.mjs';
-import { jdFromPageHtml, pageTitle } from '../jd-parse.mjs';
+import { jdFromPageHtml, pageTitle, asciiLower } from '../jd-parse.mjs';
+// CAR-285 (parent #7384, #7385) — the shared linear script/style and tag
+// strips; the lazy regexes stalled the event loop on a page of `<`.
+import { replaceScriptStyleBlocks, stripTags } from '../html-to-text.mjs';
 
 const FETCH_TIMEOUT_MS = 30_000;
 const FETCH_MAX_BODY_BYTES = 64 * 1024;
@@ -123,10 +126,13 @@ export function telegramEmbedUrl(url) {
 /** Pull the post text out of the embed widget HTML (tag-stripped). */
 export function extractTelegramPostText(html) {
   const raw = String(html || '');
-  const open = raw.match(/<div[^>]*class="[^"]*tgme_widget_message_text[^"]*"[^>]*>/i);
+  // asciiLower() maps A-Z only, so it keeps every offset aligned; both readers
+  // below share the one copy rather than lower-casing the page twice.
+  const lower = asciiLower(raw);
+  const open = telegramWidgetOpen(raw, lower);
   if (open) {
     // Walk forward with a div-depth counter — the widget div can nest quotes.
-    const start = raw.indexOf(open[0]) + open[0].length;
+    const start = open.end;
     let depth = 1, i = start;
     const re = /<\/?div\b/gi;
     re.lastIndex = start;
@@ -139,10 +145,11 @@ export function extractTelegramPostText(html) {
       // v1.248.6 — <br> is a LINE break (the «Компания: X» label and the role
       // line live on their own lines in real posts; a flat space glued the
       // whole post into one line and the line-anchored patterns never fired).
-      const t = raw.slice(start, i)
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/blockquote>/gi, '\n')
-        .replace(/<[^>]+>/g, ' ')
+      const t = stripTags(
+        raw.slice(start, i)
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/<\/blockquote>/gi, '\n'),
+      )
         .replace(/&#x([0-9a-f]+);/gi, (_, h) => { const n = parseInt(h, 16); return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' '; })
         .replace(/&#(\d+);/g, (_, d) => { const n = parseInt(d, 10); return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' '; })
         .replace(/&[a-z]+;/gi, ' ')
@@ -152,9 +159,137 @@ export function extractTelegramPostText(html) {
       if (t) return t;
     }
   }
-  const og = raw.match(/<meta[^>]+property="og:description"[^>]+content="([^"]*)"/i);
-  if (og && og[1].trim()) return og[1].trim().replace(/&[a-z]+;/gi, ' ');
+  const og = ogDescriptionFromMeta(raw, lower);
+  if (og && og.trim()) return og.trim().replace(/&[a-z]+;/gi, ' ');
   return '';
+}
+
+const WIDGET_CLASS = 'tgme_widget_message_text';
+const OG_PROPERTY = 'property="og:description"';
+const OG_CONTENT = 'content="';
+
+/**
+ * Every offset of `ch` in `text`, in one forward walk. The two reads below look
+ * closers up in these lists instead of re-searching the page: an attribute
+ * value may hold a `>` unescaped, so the value's closing quote and the tag's
+ * real `>` can sit far past the position being decided.
+ * @param {string} text
+ * @param {string} ch
+ * @returns {number[]}
+ */
+function charOffsets(text, ch) {
+  const out = [];
+  for (let i = text.indexOf(ch); i !== -1; i = text.indexOf(ch, i + 1)) out.push(i);
+  return out;
+}
+
+/**
+ * The first offset in a sorted `offsets` list at or after `from`, or -1.
+ * @param {number[]} offsets
+ * @param {number} from
+ * @returns {number}
+ */
+function offsetAtOrAfter(offsets, from) {
+  let lo = 0;
+  let hi = offsets.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (offsets[mid] < from) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo < offsets.length ? offsets[lo] : -1;
+}
+
+/**
+ * The Telegram widget's opening `<div … class="…tgme_widget_message_text…" …>`
+ * tag, found in linear time, as `{ start, end }` with `end` just past the `>`.
+ *
+ * `/<div[^>]*class="[^"]*tgme_widget_message_text[^"]*"[^>]*>/i` is the same
+ * `[^>]*`-then-require-a-`>` shape as the `<title>` reader the parent fixed
+ * (#7384): on a page of `<div` openers with no `>`, which this route's 256 KB
+ * body budget admits, every opener rescanned the rest of the page — 20 000 of
+ * them took 6.9 s. A match cannot cross a `>` except INSIDE the class value
+ * (the regex's `[^"]*` reads a `>` there), so every other part of the decision
+ * lives inside the tag's own first `>`: a chunk without the class attribute
+ * ends the search for every later `<div` of that chunk (each would see the
+ * same suffix), and the two closers after the value are offset lookups.
+ * @param {string} raw
+ * @param {string} lower - `asciiLower(raw)`, for the case-insensitive literal
+ * @returns {{ start: number, end: number } | null}
+ */
+function telegramWidgetOpen(raw, lower) {
+  const quotes = charOffsets(raw, '"');
+  const closers = charOffsets(raw, '>');
+  let from = 0;
+  for (;;) {
+    const lt = lower.indexOf('<div', from);
+    if (lt === -1) return null;
+    const gt = raw.indexOf('>', lt + 4);
+    if (gt === -1) return null; // no `>` from here on: no opener can end
+    // `[^>]*` is greedy, so the LAST `class="` of the tag that completes wins.
+    for (let c = lower.lastIndexOf('class="', gt - 1); c >= lt + 4; c = lower.lastIndexOf('class="', c - 1)) {
+      if (c + 7 > gt) continue; // the literal itself has to be `>`-free
+      const q = offsetAtOrAfter(quotes, c + 7);
+      if (q === -1) continue; // no closing quote for this one; an earlier may have one
+      if (!lower.slice(c + 7, q).includes(WIDGET_CLASS)) continue;
+      const end = offsetAtOrAfter(closers, q + 1); // the regex's trailing `[^>]*>`
+      if (end === -1) continue; // no `>` after the value; an earlier value may end sooner
+      return { start: lt, end: end + 1 };
+    }
+    from = gt + 1;
+  }
+}
+
+/**
+ * The `content` value of the page's `og:description` meta tag, or null.
+ *
+ * `/<meta[^>]+property="og:description"[^>]+content="([^"]*)"/i` stalls the
+ * same way (20 000 `<meta` openers with no `>`, 100 KB, took 8.5 s): `[^>]`
+ * cannot cross a `>`, but a failed attempt rescans to the end anyway. The
+ * attribute names sit in the tag's `>`-free chunk; the value runs to its own
+ * closing quote, which the regex let cross a `>`.
+ * @param {string} raw
+ * @param {string} lower - `asciiLower(raw)`
+ * @returns {string | null}
+ */
+function ogDescriptionFromMeta(raw, lower) {
+  const quotes = charOffsets(raw, '"');
+  let from = 0;
+  for (;;) {
+    const lt = lower.indexOf('<meta', from);
+    if (lt === -1) return null;
+    const gt = raw.indexOf('>', lt + 5);
+    // No `>` at all after the opener: the tail is one chunk, and only this
+    // first `<meta` can match — a later one would see a suffix of it.
+    const span = metaDescriptionSpan(lower.slice(lt, gt === -1 ? raw.length : gt), lt, quotes);
+    if (span) return raw.slice(lt + span.start, lt + span.end);
+    if (gt === -1) return null;
+    from = gt + 1;
+  }
+}
+
+/**
+ * Where the greedy `[^>]+property="og:description"[^>]+content="([^"]*)"` pick
+ * lands, as `{ start, end }` of the value relative to the `<meta` at `offset`.
+ * `property` needs a character before it inside the chunk (rest index 1, chunk
+ * index 6 after `<meta`), `content` one after it; both names are `>`-free, but
+ * the value's closing quote is searched in the whole page.
+ * @param {string} chunk - the lower-cased text from `<meta` to its first `>`
+ * @param {number} offset - where `chunk` starts in the page
+ * @param {number[]} quotes - every `"` offset in the page
+ * @returns {{ start: number, end: number } | null}
+ */
+function metaDescriptionSpan(chunk, offset, quotes) {
+  let ci = chunk.lastIndexOf(OG_CONTENT);
+  if (ci === -1) return null;
+  for (let p = chunk.lastIndexOf(OG_PROPERTY); p >= 6; p = chunk.lastIndexOf(OG_PROPERTY, p - 1)) {
+    for (; ci >= p + OG_PROPERTY.length + 1; ci = chunk.lastIndexOf(OG_CONTENT, ci - 1)) {
+      const start = ci + OG_CONTENT.length;
+      const q = offsetAtOrAfter(quotes, offset + start); // `[^"]*` may cross a `>`
+      if (q !== -1) return { start, end: q - offset };
+    }
+  }
+  return null;
 }
 
 async function fetchJobDescription(url, signal) {
@@ -185,6 +320,13 @@ async function fetchJobDescription(url, signal) {
       // bot_challenge wall), not handed on as an opaque HTTP status.
       const kind = cloudflareInterstitial(pageTitle(r.text));
       if (kind) return { ok: false, error: `HTTP ${r.status} Cloudflare ${kind} — challenge page, not the posting (bot_challenge)` };
+      // #7737 — a 404/410 is the server saying the posting is gone, the same
+      // answer liveness classifies as expired. Refuse it as CLOSED (the shape
+      // the page?.closed branch below uses) so the entry leaves the queue
+      // instead of looking unreadable and being retried as maybe-live.
+      if (r.status === 404 || r.status === 410) {
+        return { ok: false, error: `posting closed: HTTP ${r.status}`, rejected: true };
+      }
       return { ok: false, error: `HTTP ${r.status}` };
     }
     if (embed) {
@@ -202,10 +344,11 @@ async function fetchJobDescription(url, signal) {
     // the model (#6713 shape). The interstitial is refused instead.
     const challenge = cloudflareInterstitial(pageTitle(r.text));
     if (challenge) return { ok: false, error: `Cloudflare ${challenge} — challenge page, not the posting (bot_challenge)` };
-    const text = r.text
-      .replace(/<script[\s\S]*?<\/script>/gi, '')
-      .replace(/<style[\s\S]*?<\/style>/gi, '')
-      .replace(/<[^>]+>/g, ' ')
+    // CAR-285 (parent #7384, #7385) — the script/style and tag strips run in
+    // linear time. The lazy block regexes and `/<[^>]+>/g` rescanned the rest
+    // of the page from every opener that had no closer: a 200 KB page of `<`
+    // (inside this route's 256 KB budget) blocked the event loop for a minute.
+    const text = stripTags(replaceScriptStyleBlocks(r.text, ''))
       .replace(/&[a-z]+;/gi, ' ')
       .replace(/[ \t]+/g, ' ')
       .replace(/\n\s*\n+/g, '\n\n')
@@ -682,9 +825,10 @@ export function registerAutoPipelineRoutes(app) {
       clearTimeout(timer);
       if (!result.ok || !result.text) {
         step(1, 'failed', result.error || 'empty body');
-        // rejected:true marks a validation-driven stop (t.me no-text) — the
-        // server-side timer skips the entry; plain fetch failures (404 etc.)
-        // keep the bare error shape.
+        // rejected:true marks a validation-driven stop (t.me no-text, a
+        // posting its page or its HTTP status says is closed — #7737) — the
+        // server-side timer skips the entry; plain fetch failures (any other
+        // HTTP status, a transport error) keep the bare error shape.
         const extra = result.rejected ? { rejected: true } : {};
         if (result.rejected) await markPipelineRejected(url, result.error);
         return fail(1, result.error || 'fetch failed', extra);

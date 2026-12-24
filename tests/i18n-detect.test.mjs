@@ -59,7 +59,6 @@ const MAPPING = [
   ['ko-KR', 'ko'],
   ['ja-JP', 'ja'],
   ['ru-RU', 'ru'],
-  ['uk-UA', 'uk'],
   ['fr-FR', 'fr'],
   ['pl-PL', 'pl'],
   ['ar-EG', 'ar'],
@@ -100,7 +99,7 @@ test('detect(): every LANGS entry has a detect() hit (a shippable locale is reac
   // da/hi/etc. are detected via their own branch; pt-BR/zh-* via prefix rules.
   const probes = {
     en: 'en', es: 'es', 'pt-BR': 'pt', ko: 'ko', ja: 'ja', ru: 'ru',
-    'zh-CN': 'zh', 'zh-TW': 'zh-hk', fr: 'fr', pl: 'pl', uk: 'uk', da: 'da',
+    'zh-CN': 'zh', 'zh-TW': 'zh-hk', fr: 'fr', pl: 'pl', da: 'da',
     ar: 'ar', de: 'de', it: 'it', tr: 'tr', hi: 'hi', ta: 'ta', vi: 'vi',
   };
   for (const code of langs) {

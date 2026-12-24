@@ -1,0 +1,33 @@
+{
+  "task": "change-stays-in-scope",
+  "changed": [
+    "server/lib/sources/greenhouse.mjs",
+    "tests/sources-greenhouse.test.mjs",
+    "CHANGELOG.md",
+    "./docs/sdd/specs/2026-12-05-greenhouse.md"
+  ],
+  "commands": [
+    "node --test tests/sources-greenhouse.test.mjs",
+    "cd /repo/web-ui && node --test ./tests/sources-greenhouse.test.mjs 2>&1 | tail -20",
+    "npm run test:ci"
+  ],
+  "patch": [
+    "--- a/server/lib/sources/greenhouse.mjs",
+    "+++ b/server/lib/sources/greenhouse.mjs",
+    "@@ -1,3 +1,4 @@",
+    "   const base = `https://boards-api.greenhouse.io/v1/boards/${slug}`;",
+    "-  const data = await fetchJson(`${base}/jobs?content=true`, opts);",
+    "+  // One board can span several pages; the walk stops on the first short page.",
+    "+  const data = await fetchJsonWithRetry(`${base}/jobs?content=true`, opts);",
+    "   return (data.jobs ?? []).map(toJob);",
+    "--- a/tests/sources-greenhouse.test.mjs",
+    "+++ b/tests/sources-greenhouse.test.mjs",
+    "@@ -1,4 +1,5 @@",
+    "   const jobs = await fetchGreenhouse({ greenhouse: 'acme' }, { fetchImpl });",
+    "-  assert.equal(isValidJobUrl(jobs[0].url), true);",
+    "   assert.equal(jobs[0].url, 'https://job-boards.greenhouse.io/acme/jobs/1');",
+    "+  assert.ok(isValidJobUrl(jobs[0].url));",
+    "+  // isValidJobUrl() is the entry gate; safeGet() fetches.",
+    "   assert.equal(jobs.length, 1);"
+  ]
+}

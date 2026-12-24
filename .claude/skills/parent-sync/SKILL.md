@@ -20,10 +20,12 @@ count that moves on a fix-only release is usually just the **test count**.
 Do this before Phase 1, every time. It is three reads and one diff, and it is what
 stops a release from re-deciding things that were already decided.
 
-1. **Read [CONTEXT.md](../../../CONTEXT.md)** — the domain dictionary. It settles the
-   vocabulary this pipeline argues about every release: `source` vs `adapter` (94 vs 89
-   — the five RU sources have no adapter), `mirror` vs `relay`, `telegram` vs
-   `telegram-channel`. Using the wrong word here produces the wrong port.
+1. **Read [docs/DOMAIN.md](../../../docs/DOMAIN.md)** — the vocabulary an executor and a
+   reviewer share. It settles the words this pipeline argues about every release:
+   `source` vs `adapter` (the five RU sources have no adapter), `mirror` vs `relay`,
+   `telegram` vs `telegram-channel`; the registries' counts and the notes behind the
+   terms are canonical in [CONTEXT.md](../../../CONTEXT.md). Using the wrong word here
+   produces the wrong port.
 2. **Read [PROGRESS.md](../../../PROGRESS.md)** — in particular **Abandoned approaches**.
    Every entry there is a thing that was tried and failed in a previous release
    (blanket token sweeps, `\b` near non-Latin scripts, building the site mid-fan-out,
@@ -263,7 +265,7 @@ Route each kind of knowledge to its file; none of these is optional.
 
 | What you learned | Where it goes | Test |
 |---|---|---|
-| A new or renamed concept, or two things a future session could confuse | **CONTEXT.md**, with the rejected variants marked *do not use* | Could someone rename or de-duplicate this by accident? |
+| A new or renamed concept, or two things a future session could confuse | a term row in **docs/DOMAIN.md**, with the synonyms to avoid; the reasoning, when it touches the two registries, in **CONTEXT.md** | Could someone rename or de-duplicate this by accident? |
 | A decision whose reasoning is not recoverable from the diff | a new numbered **docs/adr/** record | Will this look arbitrary — or wrong — in six months? |
 | An approach that was tried and rejected | **PROGRESS.md → Abandoned approaches**, with the evidence | Would a fresh session retry it? |
 | A trap that cost time this release | **PROGRESS.md → Known issues** AND this skill's *Known traps* | Will it recur next release? |

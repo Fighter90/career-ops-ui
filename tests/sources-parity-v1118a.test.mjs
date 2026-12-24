@@ -231,7 +231,8 @@ test('phenom: fetch THROWS when the first page fails (dead board ≠ empty board
 test('radancy: list URL resolution + endpoint shape guard; SSR parse decodes entities safely', () => {
   assert.equal(resolveListUrl({ api: 'https://careers.munichre.com/en/search-jobs' }), 'https://careers.munichre.com/en/search-jobs');
   assert.equal(resolveListUrl({ careers_url: 'https://careers.munichre.com/de/some-page' }), 'https://careers.munichre.com/de/search-jobs');
-  assert.equal(resolveListUrl({ api: 'http://careers.munichre.com/en/search-jobs' }), null); // https only
+  // An `http:` entry is upgraded to https, not refused (parent #7709).
+  assert.equal(resolveListUrl({ api: 'http://careers.munichre.com/en/search-jobs' }), 'https://careers.munichre.com/en/search-jobs');
   assert.equal(resolveListUrl({ api: 'not a url' }), null);
   assert.throws(() => assertRadancyUrl('https://careers.munichre.com/en/other'), /search-jobs/);
   assert.throws(() => assertRadancyUrl('http://careers.munichre.com/en/search-jobs'), /HTTPS/);

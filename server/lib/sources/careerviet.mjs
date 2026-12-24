@@ -38,6 +38,7 @@
  */
 import { fetchText, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { stripHtmlComments, visibleText } from '../html-to-text.mjs';
 
 export const TRUSTED_HOST = 'careerviet.vn';
 export const BASE_URL = 'https://careerviet.vn/viec-lam';
@@ -88,7 +89,7 @@ const LOCATION_RE = /<div class=["']location["'][^>]*>(?:(?!<\/div>)[\s\S])*?<li
  * (deadline) inside the same .time block — the label text is what tells them
  * apart; both wrap their <time> the same way.
  */
-const UPDATED_DATE_RE = /Cập nhật(?:<!--[\s\S]*?-->)?\s*:?\s*(?:<\/span>)?\s*<time>([\d/-]+)<\/time>/i;
+const UPDATED_DATE_RE = /Cập nhật\s*:?\s*(?:<\/span>)?\s*<time>([\d/-]+)<\/time>/i;
 
 /** @param {string} url */
 export function assertCareerVietUrl(url) {
@@ -110,15 +111,7 @@ export function assertCareerVietUrl(url) {
  * @param {string} fragment
  * @returns {string}
  */
-export function visibleText(fragment) {
-  return decodeEntities(
-    String(fragment ?? '')
-      .replace(/<!--[\s\S]*?-->/g, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  )
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { visibleText };
 
 /**
  * Only Ho Chi Minh's code was confirmed live on the parent provider's own
@@ -265,7 +258,9 @@ export function parseListingPage(html) {
     const locMatch = LOCATION_RE.exec(card);
     const location = locMatch ? visibleText(locMatch[1]) : '';
 
-    const dateMatch = UPDATED_DATE_RE.exec(card);
+    // A card carries an inline comment between the label and the date; it is
+    // stripped first (linear), so the pattern itself needs no lazy comment run.
+    const dateMatch = UPDATED_DATE_RE.exec(stripHtmlComments(card));
     const postedAt = dateMatch ? parsePostedAt(dateMatch[1]) : undefined;
 
     byId.set(win.id, {

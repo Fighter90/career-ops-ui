@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 
 const posix = process.platform !== 'win32';
-let server; let baseUrl; let ROOT; let BATCH_LIMITS;
+let server; let baseUrl; let ROOT; let BATCH_LIMITS; let __batchSlot;
 
 before(async () => {
   ROOT = mkdtempSync(resolve(tmpdir(), 'llm-batch-kill-'));
@@ -38,7 +38,7 @@ before(async () => {
   ].join('\n'));
   chmodSync(runner, 0o755);
   process.env.CAREER_OPS_ROOT = ROOT;
-  ({ BATCH_LIMITS } = await import('../server/lib/routes/batch.mjs'));
+  ({ BATCH_LIMITS, __batchSlot } = await import('../server/lib/routes/batch.mjs'));
   const { createApp } = await import('../server/index.mjs');
   const app = createApp();
   await new Promise((r) => { server = app.listen(0, '127.0.0.1', () => { baseUrl = `http://127.0.0.1:${server.address().port}`; r(); }); });
@@ -62,18 +62,25 @@ async function waitFor(fn, ms = 5000) {
 }
 const pidOf = (f) => Number(readFileSync(resolve(ROOT, f), 'utf8').trim());
 
-/** Open the SSE stream; resolve once the runner printed `started`. */
+/** Open the SSE stream; resolve once the runner itself printed `started`. */
 async function startRun(signal) {
   const res = await fetch(`${baseUrl}/api/stream/batch`, { signal });
   const reader = res.body.getReader();
   const dec = new TextDecoder();
   let buf = '';
-  while (!buf.includes('started')) {
+  // Match the runner's own log line, not any "started" substring: when the
+  // single-flight slot is still held, the stream answers BATCH_BUSY whose
+  // payload carries `"startedAt":"…"`, and a loose `includes('started')`
+  // returned before any run had started (then pidOf ENOENT). Budgets are
+  // generous: under a parallel full-suite run this file's own timings
+  // stretch ~4x.
+  while (!buf.includes('"line":"started"')) {
     const { value, done } = await reader.read();
     if (done) break;
     buf += dec.decode(value, { stream: true });
   }
-  await waitFor(() => existsSync(resolve(ROOT, 'worker.pid')) && existsSync(resolve(ROOT, 'runner.pid')));
+  const up = await waitFor(() => existsSync(resolve(ROOT, 'worker.pid')) && existsSync(resolve(ROOT, 'runner.pid')), 15000);
+  if (!up) throw new Error(`runner pid files never appeared; SSE events so far: ${buf}`);
   return { reader, dec, buf };
 }
 
@@ -92,6 +99,10 @@ test('a run past maxRuntimeMs is stopped and reported', { skip: !posix }, async 
   for (const f of ['worker.pid', 'runner.pid']) rmSync(resolve(ROOT, f), { force: true });
   BATCH_LIMITS.killGraceMs = 200;
   BATCH_LIMITS.maxRuntimeMs = 400;
+  // Test 1's processes are dead, but this server may not have processed the
+  // killed child's exit yet — the single-flight slot is still claimed and a
+  // new run would be refused with BATCH_BUSY. Wait for the release.
+  await waitFor(() => !__batchSlot.active, 15000);
   const { reader, dec } = await startRun();
   const worker = pidOf('worker.pid');
   let buf = '';

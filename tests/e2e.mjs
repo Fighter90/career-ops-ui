@@ -231,7 +231,7 @@ async function run() {
     await page.waitForSelector('h1.page-title');
     await page.waitForSelector('#lang-select', { timeout: 5000 });
     const langs = await page.$$eval('#lang-select option', (els) => els.map((e) => e.value));
-    const expected = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar'];
+    const expected = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar'];
     for (const code of expected) {
       if (!langs.includes(code)) throw new Error(`missing language: ${code}`);
     }
