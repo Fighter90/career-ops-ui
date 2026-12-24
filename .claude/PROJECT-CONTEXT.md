@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.74 (2026-12-24 — 9812 → 9828 tests: **v1.271.74** — Add listingIdentity to Recruitee, Rippling and Workday, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.75 (2026-12-24 — 9828 → 9845 tests: **v1.271.75** — Fix quadratic HTML stripping across scan sources, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-24 — 9812 → 9828 tests: **v1.271.74** — Add listingIdentity to Recruitee, Rippling and Workday, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9810 → 9812 tests: **v1.271.73** — Fix itjobs closed-ad banner falsely reading as expired, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9802 → 9810 tests: **v1.271.72** — Retry Greenhouse board-list rate limits, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9793 → 9802 tests: **v1.271.71** — One dedup key for all URL spellings of a posting, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
