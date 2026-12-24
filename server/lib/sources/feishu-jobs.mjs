@@ -159,7 +159,7 @@ export async function fetchFeishuJobs(url, opts = {}) {
   const seen = new Map();
   let firstRequest = true;
   // Why part of the board went unread, first cause first; null while it is whole.
-  /** @type {'page-cap' | null} */
+  /** @type {'page-cap' | 'fetch-error' | 'unrecognised-page' | null} */
   let partialReason = null;
 
   for (const keyword of keywords) {
@@ -203,6 +203,7 @@ export async function fetchFeishuJobs(url, opts = {}) {
           throw new Error('feishu-jobs: 200 response has no data.job_post_list array (envelope change or challenge page)');
         }
         console.error(`  ⚠ feishu-jobs: keyword "${keyword}" page ${page} lost the job_post_list shape — keeping the ${seen.size} jobs collected so far`);
+        partialReason ??= 'unrecognised-page';
         break;
       }
       const { jobs, total } = parseFeishuJobsResponse(json, companyName, origin);

@@ -161,3 +161,46 @@ test('fetchGlints: leaves a board that ended on its own unmarked', async () => {
   assert.equal(jobs.length, 1);
   assert.equal(jobs.truncated, undefined);
 });
+
+test('fetchGlints: marks the board page-cap when maxPages cuts a full page with postings left', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => gqlBody(Array.from({ length: 2 }, (_, i) => row({
+        id: calls * 10 + i,
+        url: `https://glints.com/j/${calls * 10 + i}`,
+      })), 1000),
+    };
+  };
+  const jobs = await fetchGlints(DEFAULT_API, {
+    fetchImpl,
+    company: { glints: { searchKeywords: 'ML', pageSize: 2, maxPages: 3 } },
+  });
+  assert.equal(calls, 3);
+  assert.equal(jobs.length, 6);
+  assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: 6 });
+});
+
+test('fetchGlints: leaves a walk that covered the reported total at maxPages unmarked', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => gqlBody(Array.from({ length: 2 }, (_, i) => row({
+        id: calls * 10 + i,
+        url: `https://glints.com/j/${calls * 10 + i}`,
+      })), 2),
+    };
+  };
+  const jobs = await fetchGlints(DEFAULT_API, {
+    fetchImpl,
+    company: { glints: { searchKeywords: 'ML', pageSize: 2, maxPages: 1 } },
+  });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined);
+});

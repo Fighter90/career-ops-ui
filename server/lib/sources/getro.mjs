@@ -420,7 +420,7 @@ export async function fetchGetro(endpoint, opts = {}) {
   // short last page means the board ended there, whatever the cap.
   let lastPageRows = 0;
   // Why the walk stopped before the board's end, if it did; null otherwise.
-  /** @type {'page-cap' | 'fetch-error' | null} */
+  /** @type {'page-cap' | 'fetch-error' | 'unrecognised-page' | null} */
   let partialReason = null;
   for (; page < maxPages && page * HITS_PER_PAGE < total; page += 1) {
     let json;
@@ -461,9 +461,16 @@ export async function fetchGetro(endpoint, opts = {}) {
     // dead API reading as "0 postings", not an empty board. Later pages keep
     // the partials (same idiom as the catch below).
     const results = json?.results || {};
-    const jobs = page === 0
-      ? requireArray(results.jobs, 'Getro results.jobs')
-      : (Array.isArray(results.jobs) ? results.jobs : []);
+    let jobs;
+    if (page === 0) {
+      jobs = requireArray(results.jobs, 'Getro results.jobs');
+    } else if (Array.isArray(results.jobs)) {
+      jobs = results.jobs;
+    } else {
+      console.error(`⚠️  getro: ${company?.name || id} truncated at page ${page + 1} (${out.length} jobs kept): response lost the results.jobs array`);
+      partialReason ??= 'unrecognised-page';
+      break;
+    }
     if (typeof results.count === 'number') total = results.count;
     lastPageRows = jobs.length;
     if (jobs.length === 0) break;

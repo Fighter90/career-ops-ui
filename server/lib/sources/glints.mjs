@@ -189,7 +189,7 @@ export async function fetchGlints(apiUrl = DEFAULT_API, opts = {}) {
   const allJobs = [];
   let totalCount = null;
   // Why the walk stopped before the board's end, if it did; null otherwise.
-  /** @type {'fetch-error' | 'unrecognised-page' | null} */
+  /** @type {'page-cap' | 'fetch-error' | 'unrecognised-page' | null} */
   let partialReason = null;
 
   for (let page = 0; page < maxPages; page++) {
@@ -252,6 +252,14 @@ export async function fetchGlints(apiUrl = DEFAULT_API, opts = {}) {
 
     if (totalCount != null && allJobs.length >= totalCount) break;
     if (data.length < pageSize) break;
+    // The page budget ran out on a FULL page while postings remain: a cap
+    // stop, not the board's natural end. A short or total-covering last page
+    // ended above and stays unmarked.
+    if (page === maxPages - 1 && (totalCount == null || maxPages * pageSize < totalCount)) {
+      console.error(`  ⚠ glints: truncated at max_pages=${maxPages} (${allJobs.length}${totalCount != null ? ` of ${totalCount}` : ''} jobs) — raise maxPages for complete coverage`);
+      partialReason ??= 'page-cap';
+      break;
+    }
     await delay(300, signal); // rate-limit courtesy; abort-aware
   }
 

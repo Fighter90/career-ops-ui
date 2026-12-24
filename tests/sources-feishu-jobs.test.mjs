@@ -185,3 +185,14 @@ test('adapter matches the provider and both host shapes', () => {
   assert.equal(feishuJobsAdapter.matches({ careers_url: 'https://acme.jobs.feishu.cn' }), true);
   assert.equal(feishuJobsAdapter.matches({ careers_url: 'https://jobs.feishu.cn.evil.test' }), false);
 });
+
+test('marks the board unrecognised-page when a later page loses the job_post_list shape', async () => {
+  let calls = 0;
+  const fake = async () => {
+    calls += 1;
+    return fetchJsonBody(calls === 1 ? envelope(posts(1, 'h'), 1000) : { code: 0, data: {} })();
+  };
+  const rows = await fetchFeishuJobs(API, { fetchImpl: fake, company: { name: 'X', careers_url: 'https://acme.jobs.feishu.cn' } });
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows.truncated, { reason: 'unrecognised-page', fetched: 1 });
+});
