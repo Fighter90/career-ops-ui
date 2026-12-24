@@ -9,6 +9,7 @@ import {
   buildRipplingEndpoint,
   fetchRippling,
   parseRipplingPage,
+  ripplingListingIdentity,
   RIPPLING_CAREERS_HOST_RE,
   RIPPLING_API_HOST,
   API_BASE,
@@ -152,6 +153,93 @@ test('parseRipplingPage: empty items[] is an empty board; any other envelope thr
   for (const bad of [{}, { items: null }, { items: 'nope' }, null, 'not json', 42, []]) {
     assert.throws(() => parseRipplingPage(bad, 'X'), /unexpected response/, JSON.stringify(bad));
   }
+});
+
+// ---------------------------------------------------------------------------
+// Multi-location fold (parent #7478): the v2 board API fans ONE multi-location
+// posting out into separate items[] entries sharing the same id and url
+// (live: New York / Toronto / San Francisco), and puts the country in
+// `country` while `name` is often just "New York, NY" or "Remote, US".
+// ---------------------------------------------------------------------------
+
+const FANNED_URL = 'https://ats.rippling.com/rippling/jobs/51ec1407-4563-4927-8b39-ee89d589dc7c';
+
+test('parseRipplingPage: folds fanned-out sibling items sharing a posting URL; rawCount stays exact (parent #7478)', () => {
+  const fanned = parseRipplingPage({
+    items: [
+      { id: '51ec1407', name: 'Engineering Manager, HRIS Flow Platform', url: FANNED_URL, locations: [{ name: 'New York, NY', country: 'United States', workplaceType: 'ON_SITE' }] },
+      { id: '51ec1407', name: 'Engineering Manager, HRIS Flow Platform', url: FANNED_URL, locations: [{ name: 'Toronto, Canada', country: 'Canada', workplaceType: 'ON_SITE' }] },
+      { id: '51ec1407', name: 'Engineering Manager, HRIS Flow Platform', url: FANNED_URL, locations: [{ name: 'Remote (United States)', country: 'United States', workplaceType: 'REMOTE' }] },
+      // A case-variant sibling dedups against the first location (feed order kept).
+      { id: '51ec1407', name: 'Engineering Manager, HRIS Flow Platform', url: FANNED_URL, locations: [{ name: 'new york, ny', country: 'United States', workplaceType: 'ON_SITE' }] },
+      { id: 'ad23b635', name: 'Claims Lead', url: 'https://ats.rippling.com/rippling/jobs/ad23b635', locations: [{ name: 'Remote, US', country: 'United States', workplaceType: 'REMOTE' }] },
+      { id: 'remote-uk', name: 'Payroll Engineer', url: 'https://ats.rippling.com/rippling/jobs/remote-uk', locations: [{ name: 'London, United Kingdom', country: 'United Kingdom', workplaceType: 'REMOTE' }] },
+    ],
+  }, 'Rippling');
+  assert.equal(fanned.rawCount, 6, 'rawCount is the page\'s raw row count, not the folded one');
+  assert.equal(fanned.jobs.length, 3, 'siblings sharing a posting URL fold into one row');
+  assert.deepEqual(
+    fanned.jobs.map((j) => j.url),
+    [FANNED_URL, 'https://ats.rippling.com/rippling/jobs/ad23b635', 'https://ats.rippling.com/rippling/jobs/remote-uk'],
+  );
+});
+
+test('parseRipplingPage: joins sibling locations in feed order, appending the missing country (parent #7478)', () => {
+  const { jobs } = parseRipplingPage({
+    items: [
+      { id: '51ec1407', name: 'Engineering Manager, HRIS Flow Platform', url: FANNED_URL, locations: [{ name: 'New York, NY', country: 'United States', workplaceType: 'ON_SITE' }] },
+      { id: '51ec1407', name: 'Engineering Manager, HRIS Flow Platform', url: FANNED_URL, locations: [{ name: 'Toronto, Canada', country: 'Canada', workplaceType: 'ON_SITE' }] },
+      { id: '51ec1407', name: 'Engineering Manager, HRIS Flow Platform', url: FANNED_URL, locations: [{ name: 'Remote (United States)', country: 'United States', workplaceType: 'REMOTE' }] },
+    ],
+  }, 'Rippling');
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].location, 'New York, NY, United States · Toronto, Canada · Remote (United States)');
+  assert.equal(jobs[0].id, 'rippling-51ec1407', 'siblings share one id');
+  assert.equal(jobs[0].company, 'Rippling');
+});
+
+test('parseRipplingPage: appends the full country to abbreviated names and marks REMOTE absent from the name (parent #7478)', () => {
+  const { jobs } = parseRipplingPage({
+    items: [
+      { id: 'ad23b635', name: 'Claims Lead', url: 'https://ats.rippling.com/rippling/jobs/ad23b635', locations: [{ name: 'Remote, US', country: 'United States', workplaceType: 'REMOTE' }] },
+      { id: 'remote-uk', name: 'Payroll Engineer', url: 'https://ats.rippling.com/rippling/jobs/remote-uk', locations: [{ name: 'London, United Kingdom', country: 'United Kingdom', workplaceType: 'REMOTE' }] },
+    ],
+  }, 'Rippling');
+  assert.equal(jobs[0].location, 'Remote, US, United States', 'country appended once; no ", Remote" — the name already says Remote');
+  assert.equal(jobs[0].isRemote, true);
+  assert.equal(jobs[1].location, 'London, United Kingdom, Remote', 'workplaceType REMOTE appends ", Remote" when the name does not say it');
+  assert.equal(jobs[1].isRemote, true);
+  assert.equal(jobs[1].workplaceType, 'Remote');
+});
+
+test('parseRipplingPage: a location without a name assembles city, state, country (parent #7478)', () => {
+  const { jobs } = parseRipplingPage({ items: [
+    { id: 'c1', name: 'Ops Lead', url: 'https://ats.rippling.com/acme/jobs/c1', locations: [{ city: 'Austin', state: 'TX', country: 'United States' }] },
+  ] }, 'Acme');
+  assert.equal(jobs[0].location, 'Austin, TX, United States');
+});
+
+test('fetchRippling: folds fanned-out sibling rows across page boundaries (parent #7478)', async () => {
+  const crossUrl = 'https://ats.rippling.com/bigco/jobs/straddle-uuid';
+  let n = 0;
+  const fetchImpl = async () => {
+    n++;
+    if (n === 1) {
+      const p0 = pageOf(0, 999);
+      p0.items.push({ id: 'straddle-uuid', name: 'Staff Engineer', url: crossUrl, locations: [{ name: 'Seattle, WA', country: 'United States' }] });
+      return { ok: true, status: 200, json: async () => p0 };
+    }
+    return { ok: true, status: 200, json: async () => ({
+      page: 1, pageSize: 1000, totalItems: 1001, totalPages: 2,
+      items: [{ id: 'straddle-uuid', name: 'Staff Engineer', url: crossUrl, locations: [{ name: 'Toronto, Canada', country: 'Canada' }] }],
+    }) };
+  };
+  const jobs = await fetchRippling(BIG_EP, { fetchImpl, ...FAST });
+  const straddled = jobs.filter((j) => j.url === crossUrl);
+  assert.equal(n, 2, 'walked page 0 (full) and page 1');
+  assert.equal(jobs.length, 1000, 'the straddled siblings fold into ONE row');
+  assert.equal(straddled.length, 1);
+  assert.equal(straddled[0].location, 'Seattle, WA, United States · Toronto, Canada');
 });
 
 // ---------------------------------------------------------------------------
@@ -388,4 +476,60 @@ test('v1.238.0 review: a pasted v2 API URL resolves its real slug, and unsafe se
   assert.equal(ripplingSlugFromCareersUrl('https://ats.rippling.com/api/other'), null);
   assert.equal(ripplingSlugFromCareersUrl('https://ats.rippling.com/-bad/jobs'), null);
   assert.equal(ripplingSlugFromCareersUrl('https://ats.rippling.com/acme/jobs'), 'acme');
+});
+
+// ── Parent #6958: the posting's ATS-native listingIdentity ──────────────────
+// The board slug the page was fetched at plus the payload's own string `id`,
+// kept exactly as typed. It rides the rows; web-ui's scanner still dedups by
+// URL key, so this completes the contract rather than changing a run.
+
+test('ripplingListingIdentity: a clean slug and a clean string id form the identity', () => {
+  const postingId = '4f9a2c1e-7b3d-4e8a-9c6f-1a2b3c4d5e6f';
+  assert.deepEqual(ripplingListingIdentity('acme-jobs', postingId), {
+    ats_provider: 'rippling',
+    board_slug: 'acme-jobs',
+    posting_id: postingId,
+  });
+  assert.equal(Object.keys(ripplingListingIdentity('acme-jobs', postingId)).length, 3, 'exactly the three identity keys');
+});
+
+test('ripplingListingIdentity: an empty, padded or control-character half gives none; ids are never coerced', () => {
+  const postingId = 'abc-123';
+  assert.equal(ripplingListingIdentity('acme-jobs', ''), undefined);
+  assert.equal(ripplingListingIdentity('acme-jobs', ` ${postingId} `), undefined);
+  assert.equal(ripplingListingIdentity('acme-jobs', 'a\u0007b'), undefined);
+  assert.equal(ripplingListingIdentity('acme-jobs', 7), undefined);
+  assert.equal(ripplingListingIdentity('acme-jobs', null), undefined);
+  assert.equal(ripplingListingIdentity('', postingId), undefined);
+  assert.equal(ripplingListingIdentity(' acme-jobs', postingId), undefined);
+  assert.equal(ripplingListingIdentity(undefined, postingId), undefined);
+});
+
+test('fetchRippling: rows carry rippling/<slug>/<payload id>', async () => {
+  const jobs = await fetchRippling(VALID_API_URL, { fetchImpl: jsonFetch(BOARD_JSON) });
+  const byTitle = Object.fromEntries(jobs.map((j) => [j.title, j]));
+  assert.deepEqual(byTitle['Senior Engineer'].listingIdentity, {
+    ats_provider: 'rippling',
+    board_slug: 'acme-jobs',
+    posting_id: 'abc-123',
+  });
+  assert.deepEqual(byTitle['Remote Product Manager'].listingIdentity.posting_id, 'def-456');
+});
+
+test('fetchRippling: a numeric, padded or missing id keeps the row but leaves listingIdentity off', async () => {
+  const jobs = await fetchRippling(VALID_API_URL, { fetchImpl: jsonFetch({ items: [
+    { id: 42, name: 'Numeric', url: 'https://ats.rippling.com/acme-jobs/jobs/n', locations: [] },
+    { id: ' p ', name: 'Padded', url: 'https://ats.rippling.com/acme-jobs/jobs/p', locations: [] },
+    { name: 'Missing', url: 'https://ats.rippling.com/acme-jobs/jobs/m', locations: [] },
+  ] }) });
+  assert.deepEqual(jobs.map((j) => j.title), ['Numeric', 'Padded', 'Missing']);
+  assert.ok(jobs.every((j) => !('listingIdentity' in j)), JSON.stringify(jobs));
+});
+
+test('parseRipplingPage: without a board slug no row carries a listingIdentity', () => {
+  const { jobs } = parseRipplingPage({ items: [
+    { id: 'abc-123', name: 'Senior Engineer', url: 'https://ats.rippling.com/acme/jobs/abc-123', locations: [] },
+  ] }, 'Acme');
+  assert.equal(jobs.length, 1);
+  assert.equal('listingIdentity' in jobs[0], false);
 });

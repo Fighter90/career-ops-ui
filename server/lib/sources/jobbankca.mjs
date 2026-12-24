@@ -305,7 +305,9 @@ function stripTags(s) {
   let out = s;
   do {
     prev = out;
-    out = out.replace(/<[^>]+>/g, '');
+    // The `+` form in linear time: an unclosed `<` run is consumed once and
+    // handed back unchanged, so the loop still ends on its first unchanged pass.
+    out = out.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? '' : tag));
   } while (out !== prev);
   // A malformed/nested bracket construct (`<<a>b>`) can leave a lone `>` (or,
   // symmetrically, a lone `<`) behind even at fixed point: the loop only ever
@@ -408,7 +410,10 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
   const byUrl = new Map();
   const errors = [];
   let succeeded = 0;
-  let laterPageFailed = false; // a page after the first failed: that keyword is only partly read
+  // A page after the first failing ends that keyword's pagination early; the
+  // board is then only partly read (parent #6988). Tracked separately from
+  // `errors`, which is about a keyword's page-1 request failing outright.
+  let laterPageFailed = false;
 
   for (const keyword of keywords) {
     let keywordFailed = false;
@@ -433,7 +438,7 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
           keywordFailed = true;
           errors.push(`"${keyword}": ${(err && err.message) || err}`);
         } else {
-          laterPageFailed = true; // the pages already read are kept
+          laterPageFailed = true;
         }
         break;
       }
@@ -455,11 +460,11 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
     throw new Error(`jobbankca: all ${keywords.length} keyword request(s) failed — ${errors[0]}`);
   }
 
-  // Part of the board was never read: a keyword failed while another answered,
-  // or a later page failed. The scanner takes a board's health from the
-  // returned array, so the result says so (board-truncation.mjs); unmarked, the
-  // board is logged reachable as if fully read.
   const jobs = [...byUrl.values()];
-  if (errors.length || laterPageFailed) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  // A failed keyword or a later page that never answered means the board was
+  // only partly read; say so instead of presenting the partial result as whole.
+  if (errors.length || laterPageFailed) {
+    markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  }
   return jobs;
 }

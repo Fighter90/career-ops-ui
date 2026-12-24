@@ -130,9 +130,14 @@ export function assertFactorialUrl(url) {
   return url;
 }
 
-/** @param {string} html */
+/**
+ * The strip is linear (parent #7384): a match is replaced only when the tag
+ * closed, so a run of unclosed `<` is handed back once instead of being
+ * rescanned to the end of the fragment from every `<`.
+ * @param {string} html
+ */
 function text(html) {
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(html.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**
