@@ -279,7 +279,7 @@ export function parseAmount(raw) {
     // Dollar-family prefixes (R$, S$, A$, C$, US$, NZ$, HK$, NT$, MX$) and the
     // local-currency words that trail or lead a figure (zł, Kč, Ft, lei)
     .replace(/(?<![A-Za-z])(?:US|CA|AU|NZ|HK|NT|MX|R|S|A|C)\$/g, '')
-    .replace(/\s*(?:(?:de\s+)?lei|zł|Kč|Ft)\.?$/i, '')
+    .replace(/\s*(?<![A-Za-z])(?:(?:de\s+)?lei|zł|Kč|Ft)\.?$/i, '')
     .replace(/^(?:zł|Kč|Ft|lei)\.?\s*(?=\d)/i, '')
     .trim();
   // Strip currency symbols anywhere (US pay-transparency ranges often repeat the
@@ -331,8 +331,8 @@ const EXPLICIT_PERIOD_RES = /** @type {[RegExp, string][]} */ ([
   [/(?:\/\s*(?:hour|hr|h)\b|\bper\s+(?:hour|hr)\b|\bhourly\b)/i, 'hourly'],
 ]);
 // A bare period word or abbreviation alone inside a parenthetical ("(month)",
-// "(yr)", "(p.a.)") names that period; it is never just a note. Case-insensitive:
-// a lone "(H)" reads as hourly, which fails closed through the conflict check.
+// "(yr)", "(p.a.)") names that period; it is never just a note. The regex is
+// case-insensitive: a lone "(H)" reads as hourly.
 const PARENTHETICAL_PERIOD_RE = /\(\s*(year|yr|y|annual(?:ly)?|yearly|month|mo|monthly|week|wk|weekly|day|daily|hour|hr|h|hourly|p\.\s*a\.?)\s*\)/gi;
 const PARENTHETICAL_PERIODS = /** @type {Record<string, string>} */ ({
   year: 'annual', yr: 'annual', y: 'annual', annual: 'annual', annually: 'annual', yearly: 'annual', 'p.a.': 'annual', 'p.a': 'annual',

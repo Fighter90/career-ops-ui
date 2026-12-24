@@ -430,6 +430,8 @@ test('parseAmount: a bare period inside a trailing parenthetical is not a note',
   assertAmount('$120k/yr (annual)', { min: 120000, max: 120000 });
   assert.equal(compensationPeriod('$120k/yr (annual)'), 'annual');
   assert.equal(compensationPeriod('$40 (h)'), 'hourly');
+  assert.equal(compensationPeriod('$40 (H)'), 'hourly');
+  assertAmount('$40 (h) per year', null);
 });
 
 test('parseAmount / compensationCurrency: Romanian lei and glued zł markers (#8313)', () => {
@@ -444,6 +446,7 @@ test('parseAmount / compensationCurrency: Romanian lei and glued zł markers (#8
   assert.equal(compensationCurrency('50.000lei'), 'RON');
   assert.equal(compensationCurrency('Lei sarà responsabile per RAL 40.000'), undefined, 'prose "Lei" is not a currency');
   assert.equal(compensationCurrency('Lei va conduce echipa, salariu 40.000 lei'), 'RON', 'prose followed by a real lei salary');
+  assert.equal(compensationCurrency('Lei va conduce echipa, salariu 40.000 EUR'), 'EUR');
   assert.equal(compensationCurrency('50zł'), 'PLN');
   assert.equal(compensationCurrency('50.000zł'), 'PLN');
   assertAmount('50zł', { min: 50, max: 50 });
