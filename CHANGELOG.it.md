@@ -3,6 +3,15 @@
 
 > Questo changelog contiene ora la cronologia completa delle versioni. Le voci pubblicate prima della localizzazione italiana (v1.85.0) compaiono sotto nell'originale inglese — traduzione in attesa; il riferimento resta [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.78] — 2026-12-24
+
+### Corretto
+- **Added** Kariyer.net as a new scan source with its adapter, registry wiring, and localized docs, so Turkish job seekers can scan that board alongside existing sources.
+
+### Note
+- Deliberately NOT changed: existing scan sources, adapters, and scan filters remain untouched.
+
+
 ## [1.271.77] — 2026-12-24
 
 ### Corretto

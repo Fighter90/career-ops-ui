@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.77 (2026-12-24 — 9868 → 9905 tests: **v1.271.77** — Strip Linear tags from scan source titles, wave 1, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.78 (2026-12-24 — 9905 → 9935 tests: **v1.271.78** — Add Kariyer.net as a new scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-24 — 9868 → 9905 tests: **v1.271.77** — Strip Linear tags from scan source titles, wave 1, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9845 → 9868 tests: **v1.271.76** — Strip source text in linear time for the h–p batch, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9828 → 9845 tests: **v1.271.75** — Fix quadratic HTML stripping across scan sources, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9812 → 9828 tests: **v1.271.74** — Add listingIdentity to Recruitee, Rippling and Workday, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (

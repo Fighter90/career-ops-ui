@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.78] — 2026-12-24
+
+### Исправлено
+- **Added** Kariyer.net as a new scan source with its adapter, registry wiring, and localized docs, so Turkish job seekers can scan that board alongside existing sources.
+
+### Примечания
+- Deliberately NOT changed: existing scan sources, adapters, and scan filters remain untouched.
+
+
 ## [1.271.77] — 2026-12-24
 
 ### Исправлено

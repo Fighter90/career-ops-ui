@@ -3,6 +3,15 @@
 > **i18n 註記** — 本檔案已完整翻譯為繁體中文(臺灣慣用語)。規範英文正文仍以 [🇬🇧 CHANGELOG.md](CHANGELOG.md) 為準。
 > _自 [1.271.3] 起的條目待翻譯——英文原文見下方。_
 
+## [1.271.78] — 2026-12-24
+
+### 修復
+- **Added** Kariyer.net as a new scan source with its adapter, registry wiring, and localized docs, so Turkish job seekers can scan that board alongside existing sources.
+
+### 備註
+- Deliberately NOT changed: existing scan sources, adapters, and scan filters remain untouched.
+
+
 ## [1.271.77] — 2026-12-24
 
 ### 修復
