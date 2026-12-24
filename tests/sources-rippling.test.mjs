@@ -9,6 +9,7 @@ import {
   buildRipplingEndpoint,
   fetchRippling,
   parseRipplingPage,
+  ripplingListingIdentity,
   RIPPLING_CAREERS_HOST_RE,
   RIPPLING_API_HOST,
   API_BASE,
@@ -475,4 +476,60 @@ test('v1.238.0 review: a pasted v2 API URL resolves its real slug, and unsafe se
   assert.equal(ripplingSlugFromCareersUrl('https://ats.rippling.com/api/other'), null);
   assert.equal(ripplingSlugFromCareersUrl('https://ats.rippling.com/-bad/jobs'), null);
   assert.equal(ripplingSlugFromCareersUrl('https://ats.rippling.com/acme/jobs'), 'acme');
+});
+
+// ── Parent #6958: the posting's ATS-native listingIdentity ──────────────────
+// The board slug the page was fetched at plus the payload's own string `id`,
+// kept exactly as typed. It rides the rows; web-ui's scanner still dedups by
+// URL key, so this completes the contract rather than changing a run.
+
+test('ripplingListingIdentity: a clean slug and a clean string id form the identity', () => {
+  const postingId = '4f9a2c1e-7b3d-4e8a-9c6f-1a2b3c4d5e6f';
+  assert.deepEqual(ripplingListingIdentity('acme-jobs', postingId), {
+    ats_provider: 'rippling',
+    board_slug: 'acme-jobs',
+    posting_id: postingId,
+  });
+  assert.equal(Object.keys(ripplingListingIdentity('acme-jobs', postingId)).length, 3, 'exactly the three identity keys');
+});
+
+test('ripplingListingIdentity: an empty, padded or control-character half gives none; ids are never coerced', () => {
+  const postingId = 'abc-123';
+  assert.equal(ripplingListingIdentity('acme-jobs', ''), undefined);
+  assert.equal(ripplingListingIdentity('acme-jobs', ` ${postingId} `), undefined);
+  assert.equal(ripplingListingIdentity('acme-jobs', 'a\u0007b'), undefined);
+  assert.equal(ripplingListingIdentity('acme-jobs', 7), undefined);
+  assert.equal(ripplingListingIdentity('acme-jobs', null), undefined);
+  assert.equal(ripplingListingIdentity('', postingId), undefined);
+  assert.equal(ripplingListingIdentity(' acme-jobs', postingId), undefined);
+  assert.equal(ripplingListingIdentity(undefined, postingId), undefined);
+});
+
+test('fetchRippling: rows carry rippling/<slug>/<payload id>', async () => {
+  const jobs = await fetchRippling(VALID_API_URL, { fetchImpl: jsonFetch(BOARD_JSON) });
+  const byTitle = Object.fromEntries(jobs.map((j) => [j.title, j]));
+  assert.deepEqual(byTitle['Senior Engineer'].listingIdentity, {
+    ats_provider: 'rippling',
+    board_slug: 'acme-jobs',
+    posting_id: 'abc-123',
+  });
+  assert.deepEqual(byTitle['Remote Product Manager'].listingIdentity.posting_id, 'def-456');
+});
+
+test('fetchRippling: a numeric, padded or missing id keeps the row but leaves listingIdentity off', async () => {
+  const jobs = await fetchRippling(VALID_API_URL, { fetchImpl: jsonFetch({ items: [
+    { id: 42, name: 'Numeric', url: 'https://ats.rippling.com/acme-jobs/jobs/n', locations: [] },
+    { id: ' p ', name: 'Padded', url: 'https://ats.rippling.com/acme-jobs/jobs/p', locations: [] },
+    { name: 'Missing', url: 'https://ats.rippling.com/acme-jobs/jobs/m', locations: [] },
+  ] }) });
+  assert.deepEqual(jobs.map((j) => j.title), ['Numeric', 'Padded', 'Missing']);
+  assert.ok(jobs.every((j) => !('listingIdentity' in j)), JSON.stringify(jobs));
+});
+
+test('parseRipplingPage: without a board slug no row carries a listingIdentity', () => {
+  const { jobs } = parseRipplingPage({ items: [
+    { id: 'abc-123', name: 'Senior Engineer', url: 'https://ats.rippling.com/acme/jobs/abc-123', locations: [] },
+  ] }, 'Acme');
+  assert.equal(jobs.length, 1);
+  assert.equal('listingIdentity' in jobs[0], false);
 });
