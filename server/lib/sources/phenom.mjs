@@ -121,9 +121,14 @@ export function parsePhenomDate(raw) {
 // The widget returns a flat "City, State, Country" via several fields; prefer
 // the explicit `location`, else assemble from city/state/country. Strips
 // markup and collapses whitespace.
+// CAR-325 (parent #7384): both strips here (and the title's in
+// parseRefineSearch) are linear. `/<[^>]*>/g` rescans the rest of the text from
+// every `<` of an unclosed run — quadratic, seconds per call on 40,000 of them.
+// The `(>?)` form consumes such a run once and hands it back unchanged; every
+// other match is the one the old pattern made, so the output is the same.
 /** @param {any} job @returns {string} */
 export function jobLocation(job) {
-  const direct = decodeEntities(String(job?.location || job?.cityStateCountry || job?.cityState || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  const direct = decodeEntities(String(job?.location || job?.cityStateCountry || job?.cityState || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
   if (direct) return direct;
   const parts = [job?.city, job?.state, job?.country].map((p) => String(p || '').trim()).filter(Boolean);
   return [...new Set(parts)].join(', ');
@@ -149,7 +154,7 @@ export function parseRefineSearch(json, cfg, companyName = '') {
   for (const job of list) {
     if (!job || typeof job !== 'object') continue;
     const id = job.jobId != null ? String(job.jobId) : '';
-    const title = decodeEntities(String(job.title || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const title = decodeEntities(String(job.title || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
     if (!id || !title) continue;
     const location = jobLocation(job);
     const isRemote = REMOTE_RE.test(title) || REMOTE_RE.test(location);

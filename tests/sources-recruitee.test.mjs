@@ -4,7 +4,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRecruiteeResponse } from '../server/lib/sources/recruitee.mjs';
+import {
+  parseRecruiteeResponse,
+  fetchRecruitee,
+  recruiteeListingIdentity,
+} from '../server/lib/sources/recruitee.mjs';
+
+const jsonFetch = (body) => async () => ({ ok: true, status: 200, json: async () => body });
 
 test('recruitee: description is stripped from the offer HTML body', () => {
   const json = { offers: [{
@@ -149,6 +155,73 @@ test('recruitee: careers_url and url validated independently; dropped only when 
     'https://x.recruitee.com/o/fallback-2',
     'https://careers.hostaway.com/o/senior-backend',
   ]);
+});
+
+// ── Parent #7309: the posting's ATS-native listingIdentity ──────────────────
+// The tenant label of the board's host plus the offer's integer id from the
+// payload, never parsed out of a URL. It rides the rows; web-ui's scanner still
+// dedups by URL key, so this completes the contract rather than changing a run.
+
+test('recruiteeListingIdentity: a clean slug and a positive safe integer id form the identity', () => {
+  assert.deepEqual(recruiteeListingIdentity('acme', 2796207), {
+    ats_provider: 'recruitee',
+    board_slug: 'acme',
+    posting_id: '2796207',
+  });
+  assert.equal(Object.keys(recruiteeListingIdentity('acme', 7)).length, 3, 'exactly the three identity keys');
+});
+
+test('recruiteeListingIdentity: a non-integer, unsafe, non-positive id or an unclean slug gives none', () => {
+  for (const id of ['7', 7.5, -7, 0, Number.MAX_SAFE_INTEGER + 1, null, undefined, NaN]) {
+    assert.equal(recruiteeListingIdentity('acme', id), undefined, `id ${String(id)}`);
+  }
+  for (const slug of ['', ' acme', 'acme ', 'ac\nme', null, undefined, 42]) {
+    assert.equal(recruiteeListingIdentity(slug, 7), undefined, `slug ${String(slug)}`);
+  }
+});
+
+test('fetchRecruitee: rows carry recruitee/<host label>/<offer id>, whatever domain the offer URL is on', async () => {
+  const jobs = await fetchRecruitee('https://acme.recruitee.com/api/offers/', {
+    company: { name: 'Acme' },
+    fetchImpl: jsonFetch({ offers: [
+      { id: 2796207, title: 'Senior PM', careers_url: 'https://careers.acme.example/o/senior-pm' },
+    ] }),
+  });
+  assert.equal(jobs.length, 1);
+  assert.deepEqual(jobs[0].listingIdentity, { ats_provider: 'recruitee', board_slug: 'acme', posting_id: '2796207' });
+  assert.equal(jobs[0].company, 'Acme');
+});
+
+test('fetchRecruitee: a non-positive or non-integer offer id keeps the row but leaves listingIdentity off', async () => {
+  const jobs = await fetchRecruitee('https://acme.recruitee.com/api/offers/', {
+    fetchImpl: jsonFetch({ offers: [
+      { id: 0, title: 'Zero Id', careers_url: 'https://careers.acme.example/o/zero' },
+      { id: '2796208', title: 'Text Id', careers_url: 'https://careers.acme.example/o/text' },
+    ] }),
+  });
+  assert.equal(jobs.length, 2);
+  assert.ok(jobs.every((j) => !('listingIdentity' in j)));
+});
+
+test('parseRecruiteeResponse: without a board slug no row carries a listingIdentity', () => {
+  const jobs = parseRecruiteeResponse({ offers: [
+    { id: 2796207, title: 'Senior PM', careers_url: 'https://acme.recruitee.com/o/senior-pm' },
+  ] }, 'Acme');
+  assert.equal(jobs.length, 1);
+  assert.equal('listingIdentity' in jobs[0], false);
+});
+
+test('parseRecruiteeResponse: every language version of one offer carries the same listingIdentity', () => {
+  const jobs = parseRecruiteeResponse({ offers: [{
+    id: 42,
+    title: 'QA Engineer (m/w/d)',
+    careers_url: 'https://acme.recruitee.com/o/qa',
+    translations: { en: { title: 'QA Engineer (m/f/d)' }, de: { title: 'QA Engineer (m/w/d)' } },
+  }] }, 'Acme', { allLanguages: true, boardSlug: 'acme' });
+  assert.equal(jobs.length, 2);
+  assert.notEqual(jobs[0].url, jobs[1].url);
+  assert.deepEqual(jobs[0].listingIdentity, { ats_provider: 'recruitee', board_slug: 'acme', posting_id: '42' });
+  assert.deepEqual(jobs[1].listingIdentity, jobs[0].listingIdentity);
 });
 
 // ── Single-location flat `location` folds city, country and Remote (R1, parent #7495) ──

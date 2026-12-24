@@ -40,8 +40,12 @@ export const meta = {
   region: 'en',
 };
 
+// CAR-325 (parent #7384): linear. `/<[^>]*>/g` rescans the rest of the text from
+// every `<` of an unclosed run — quadratic, seconds per call on 40,000 of them.
+// The `(>?)` form consumes such a run once and hands it back unchanged; every
+// other match is the one the old pattern made, so the output is the same.
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /** Defence-in-depth host check on the endpoint built by the adapter. */

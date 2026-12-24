@@ -132,3 +132,39 @@ test('adapter is explicit-only — a careers_url must not pull the whole board',
   assert.equal(builtinAdapter.matches({ provider: 'builtin' }), true);
   assert.equal(builtinAdapter.matches({ careers_url: 'https://builtin.com/company/acme' }), false);
 });
+
+// CAR-324 (parent #7384): stripTags is linear. Each unclosed `<` used to send
+// /<[^>]*>/g rescanning to the end of the fragment — with the event loop
+// blocked for all of it. The linear form hands an unclosed run back unchanged,
+// so the output is the same.
+const TOOLTIP_CARD = (id, company, tooltip) => `
+<a href="/company/acme">${company}</a>
+<div data-id="job-card-title" data-builtin-track-job-id="${id}">
+  <i class="fa-location-dot"></i><div><span>3 Locations</span></div>
+  <div aria-label="Job locations" data-bs-title="${tooltip}"></div>
+</div>`;
+
+test('parseCards: the company anchor and the location tooltip strip tags and decode entities as before', () => {
+  const byId = parseCards(TOOLTIP_CARD(1, '<b>Acme</b> &amp; Co', 'Berlin &amp; BE<div><i>Munich</i> &lt; Bavaria'));
+  assert.equal(byId.get('1').company, 'Acme & Co');
+  // A `<` that never closes inside the tooltip is text, as before.
+  assert.equal(byId.get('1').location, 'Berlin & BE Munich < Bavaria');
+});
+
+test('parseCards: hostile location tooltips are stripped within budget (linear, parent #7384)', () => {
+  // A card window is CARD_CAP (12,000) characters, so one tooltip holds at
+  // most ~11,000 unclosed `<`; ten cards hold 110,000 — seconds of rescanning
+  // for the quadratic strip, about a millisecond for the linear one.
+  const html = Array.from({ length: 10 }, (_, i) => TOOLTIP_CARD(i + 1, 'Acme', '<'.repeat(11_000))).join('');
+  assert.equal(parseCards(html).size, 10);
+  // The quadratic strip takes seconds on every run; the linear one well under
+  // a few milliseconds, which a loaded runner can still stall — the fastest
+  // of three runs is what the bound is checked against.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i += 1) {
+    const started = performance.now();
+    parseCards(html);
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `ten hostile tooltips took ${best.toFixed(0)} ms — the quadratic strip is back`);
+});

@@ -5,8 +5,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  fetchJson, fetchJsonWithRetry, fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT,
-  parseRetryAfterMs, computeRetryDelayMs, JITTER_MS,
+  fetchJson, fetchText, fetchJsonWithRetry, fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT,
+  parseRetryAfterMs, computeRetryDelayMs, JITTER_MS, ERROR_BODY_CAP,
+  isRetryableError, isCloudflareChallenge,
 } from '../server/lib/http-json.mjs';
 
 test('BROWSER_LIKE_USER_AGENT is a current Chrome build (parent-parity, v1.178.0)', () => {
@@ -33,6 +34,108 @@ test('fetchJson: non-JSON 2xx surfaces a descriptive error, not a bare SyntaxErr
     () => fetchJson(fake, 'https://x/api'),
     (e) => /non-JSON 2xx response from https:\/\/x\/api/.test(e.message),
   );
+});
+
+// CAR-296 (parent #7149) — a CDN/WAF challenge is only visible ON the response.
+// The non-2xx error carries the `cf-mitigated` header, and the interstitial's
+// own body only when the caller opts in (`errorBody`), so every existing
+// caller keeps leaving the body unread.
+test('fetchText: a non-2xx error carries cf-mitigated, and the body only when asked', async () => {
+  const headers = { get: (name) => (String(name).toLowerCase() === 'cf-mitigated' ? 'challenge' : null) };
+  const fake = async () => ({
+    ok: false,
+    status: 403,
+    headers,
+    text: async () => '<title>Just a moment...</title>',
+  });
+  await assert.rejects(
+    () => fetchText(fake, 'https://x/search'),
+    (e) => e.status === 403 && e.cfMitigated === 'challenge' && e.body === undefined,
+  );
+  await assert.rejects(
+    () => fetchText(fake, 'https://x/search', { errorBody: true }),
+    (e) => e.status === 403 && /Just a moment/.test(e.body),
+  );
+});
+
+test('fetchText: no cf-mitigated header leaves the error fields exactly as before', async () => {
+  const fake = async () => ({ ok: false, status: 403, headers: { get: () => null }, text: async () => 'Forbidden' });
+  await assert.rejects(
+    () => fetchText(fake, 'https://x/search'),
+    (e) => e.status === 403 && e.cfMitigated === null && !('body' in e),
+  );
+});
+
+// A real response streams its body, so the opt-in snippet goes through the
+// stream reader and stops at the cap: a huge or endless error page is neither
+// buffered whole nor drained.
+test('fetchText: the opt-in error body is a capped snippet — the stream stops at the cap and is cancelled', async () => {
+  const chunk = new Uint8Array(40 * 1024).fill(0x61); // 'a' × 40 KB
+  let pulls = 0;
+  let cancelled = false;
+  const body = {
+    getReader: () => ({
+      read: async () => { pulls += 1; return pulls <= 3 ? { done: false, value: chunk } : { done: true }; },
+      cancel: async () => { cancelled = true; },
+    }),
+  };
+  const fake = async () => ({ ok: false, status: 403, headers: { get: () => null }, body });
+  const err = await fetchText(fake, 'https://x/search', { errorBody: true }).then(() => null, (e) => e);
+  assert.equal(err.status, 403, 'the HTTP error is what the caller sees');
+  assert.equal(err.body, 'a'.repeat(ERROR_BODY_CAP));
+  // 2 × 40 KB already crosses the 64 KB cap: the third chunk is never pulled.
+  assert.equal(pulls, 2);
+  assert.equal(cancelled, true, 'the unread remainder is released, not drained');
+});
+
+test('fetchText: a failing error-body read never replaces the HTTP error', async () => {
+  const body = { getReader: () => ({ read: async () => { throw new Error('stream reset'); }, cancel: async () => {} }) };
+  const headers = { get: (name) => (String(name).toLowerCase() === 'cf-mitigated' ? 'challenge' : null) };
+  const fake = async () => ({ ok: false, status: 403, headers, body });
+  await assert.rejects(
+    () => fetchText(fake, 'https://x/search', { errorBody: true }),
+    (e) => e.status === 403 && e.cfMitigated === 'challenge' && !('body' in e),
+  );
+});
+
+// The common read is the OTHER stream outcome: a CDN interstitial is a few
+// KB, so the stream simply ENDS under the cap. The body is then assembled
+// across chunks and decoded once the bytes are joined — a multi-byte
+// character may straddle a chunk boundary.
+test('fetchText: a streamed error body that ends under the cap comes back whole', async () => {
+  const page = '<title>Just a moment…</title>';
+  const bytes = new TextEncoder().encode(page);
+  // '…' is 3 bytes in UTF-8 (offsets 20–22); the cut at 21 lands inside it.
+  const body = new ReadableStream({
+    start(c) {
+      c.enqueue(bytes.slice(0, 21));
+      c.enqueue(bytes.slice(21));
+      c.close();
+    },
+  });
+  const fake = async () => new Response(body, { status: 403, headers: { 'cf-mitigated': 'challenge' } });
+  const err = await fetchText(fake, 'https://x/search', { errorBody: true }).then(() => null, (e) => e);
+  assert.equal(err.status, 403);
+  assert.equal(err.cfMitigated, 'challenge');
+  assert.equal(err.body, page);
+});
+
+// The `finally` cancels the stream to release what was not read. On a stream
+// that already ended there is nothing to release, and a cancel that fails
+// must not throw away the body that WAS read.
+test('fetchText: a failing stream cancel keeps the error body already read', async () => {
+  const page = '<title>Just a moment...</title>';
+  let reads = 0;
+  const body = {
+    getReader: () => ({
+      read: async () => (reads++ === 0 ? { done: false, value: new TextEncoder().encode(page) } : { done: true }),
+      cancel: async () => { throw new Error('cancel failed'); },
+    }),
+  };
+  const fake = async () => ({ ok: false, status: 403, headers: { get: () => null }, body });
+  const err = await fetchText(fake, 'https://x/search', { errorBody: true }).then(() => null, (e) => e);
+  assert.equal(err.status, 403, 'the HTTP error is what the caller sees');
+  assert.equal(err.body, page);
 });
 
 test('fetchJson: forwards method/body/headers/redirect to fetchImpl', async () => {
@@ -295,4 +398,31 @@ test('fetchJsonWithRetry: the rethrown error carries the real attempt count (#64
     (e) => e.attempts === 1,
   );
   assert.equal(calls2, 1, 'a permanent 4xx is not retried');
+});
+
+test('fetchJsonWithRetry: default 403 stays permanent; an explicit retry policy can opt in', async () => {
+  let calls = 0;
+  const permanent = async () => { calls += 1; return new Response('no', { status: 403 }); };
+  await assert.rejects(
+    () => fetchJsonWithRetry(permanent, 'https://x/api', { retries: 2, retryDelayMs: 0, sleep: async () => {} }),
+    (err) => err.status === 403 && err.attempts === 1,
+  );
+  assert.equal(calls, 1);
+  assert.equal(isRetryableError(Object.assign(new Error('HTTP 403'), { status: 403 })), false);
+
+  let calls2 = 0;
+  const throttled = async () => {
+    calls2 += 1;
+    return calls2 === 1
+      ? new Response('slow', { status: 403 })
+      : new Response(JSON.stringify({ ok: 1 }), { status: 200 });
+  };
+  const data = await fetchJsonWithRetry(
+    throttled,
+    'https://x/api',
+    { retries: 2, retryDelayMs: 0, sleep: async () => {} },
+    { isRetryable: (err) => isRetryableError(err) || (err?.status === 403 && !isCloudflareChallenge(err)) },
+  );
+  assert.deepEqual(data, { ok: 1 });
+  assert.equal(calls2, 2);
 });

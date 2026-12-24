@@ -40,6 +40,7 @@
  */
 import { fetchText, delay } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'deutschebahn',
@@ -58,8 +59,14 @@ const PAGE_DELAY_MS = 150; // polite pacing between page requests
 const PAGE_TIMEOUT_MS = 30_000; // a 1000-hit page is ~4MB and takes several seconds
 const SORT = 'pubExternalDate_tdt'; // newest first; see header for why not `score`
 
+/**
+ * The strip is linear (parent #7384): a match is replaced only when the tag
+ * closed, so a run of unclosed `<` is handed back once instead of being
+ * rescanned to the end of the text from every `<`.
+ * @param {string} s
+ */
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -263,10 +270,13 @@ export async function fetchDeutschebahn(endpoint, opts = {}) {
       } else {
         assertNoUnparsedHits(html, url);
         // An empty page whose offset is still inside the reported total means
-        // the walk was cut short, not that the board ended.
+        // the walk was cut short, not that the board ended. The pages already
+        // collected are kept; the warning keeps the truncation from passing
+        // as a complete board, and the mark below names it in the result.
         const count = parseResultCount(html);
         if (count !== null && page * ITEMS_PER_PAGE < count) {
           console.warn(`deutschebahn: ${name}: page ${page} came back empty with ${count} postings reported — keeping the ${jobs.length} collected so far`);
+          stopReason = 'source-reports-more';
         }
       }
       break; // past the last page
@@ -295,12 +305,23 @@ export async function fetchDeutschebahn(endpoint, opts = {}) {
     }
   }
   // max_pages ran out on a full page: warn so a truncated board doesn't pass
-  // as complete, unless the reported total shows the walk covered the board.
+  // as complete, unless the reported total shows the walk already covered the
+  // whole board.
+  let capCut = false;
   if (stopReason === 'cap') {
     const count = parseResultCount(lastHtml);
     if (count === null || maxPages * ITEMS_PER_PAGE < count) {
       console.warn(`deutschebahn: ${name}: stopped at ${maxPages} pages (${jobs.length} postings); raise max_pages on this entry`);
+      capCut = true;
     }
   }
-  return jobs.slice(0, MAX_JOBS);
+  const result = jobs.slice(0, MAX_JOBS);
+  // A partly read board says so in the return value (board-truncation.mjs,
+  // parent #7042): the scan summary then names it partial instead of
+  // complete. The stops marked are the ones warned about above — a later page
+  // that failed, an empty page inside the reported total, and max_pages
+  // cutting a larger board. A MAX_JOBS stop is not marked, as upstream.
+  const partial = stopReason === 'fetch-error' || stopReason === 'source-reports-more' ? stopReason : capCut ? 'page-cap' : null;
+  if (partial) markTruncated(result, partial, { fetched: result.length });
+  return result;
 }
