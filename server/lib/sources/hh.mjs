@@ -181,9 +181,13 @@ const ZWSP = /[​-‏⁠﻿]/g;
 // arrives as `<script>` and is stripped as a tag), and the final bracket
 // pass keeps the no-`<>` output guarantee. One decode pass only — `&amp;lt;`
 // stays single-decoded (`&lt;`), exactly as before.
+// CAR-325 (parent #7384): both strips are linear. `/<[^>]*>/g` rescans the rest
+// of the text from every `<` of an unclosed run — quadratic, seconds per call
+// on 40,000 of them. The `(>?)` form consumes such a run once and hands it
+// back unchanged; the bracket pass below then drops it, as before.
 function stripTags(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' '))
-    .replace(/<[^>]*>/g, ' ')
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag)))
+    .replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))
     .replace(ZWSP, '')
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')

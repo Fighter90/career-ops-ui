@@ -470,3 +470,41 @@ test('fetch: a detail failure keeps the listing row', async () => {
   assert.equal(jobs.length, 1);
   assert.equal(jobs[0].description, undefined);
 });
+
+// CAR-300 (parent #7032) — the free-text number regex demands a leading digit.
+// The old `[\d,]+` read a bare comma as Number('') = 0, so "Competitive, DOE"
+// paid {min:0,max:0} and "$50,000.00 - $70,000.00, annually" read the trailing
+// comma as a zero bound.
+test('extractSalary: reads no figure from a comma between words (parent #7032)', () => {
+  const fields = (range, cur) => ({ customFieldGroup: { stringFields: [
+    { nameCode: { codeValue: 'SalaryRange' }, stringValue: range },
+    { nameCode: { codeValue: 'CurrencySymbolOrCode' }, stringValue: cur },
+  ] } });
+  assert.equal(extractSalary(fields('Competitive, DOE', 'USD')), null);
+  assert.deepEqual(
+    extractSalary(fields('$50,000.00 - $70,000.00, annually', 'USD')),
+    { min: 50000, max: 70000, currency: 'USD' },
+    'a comma before a trailing word is no longer a zero bound',
+  );
+});
+
+// CAR-300 (parent #7069) — the hourly guard sits at the TOP of extractSalary:
+// the SalaryRange string is read before the structured payGradeRange branch,
+// so a grade like {min: 0, max: 21} whose free-text companion says " Up to 21
+// (USD) Hourly" can no longer render "0 - 21 USD" as an annual salary.
+test('extractSalary: reads no annual salary from an hourly payGradeRange (parent #7069)', () => {
+  const gradeWithText = (min, max, text) => extractSalary({
+    payGradeRange: {
+      minimumRate: { amountValue: min, currencyCode: 'USD' },
+      maximumRate: { amountValue: max, currencyCode: 'USD' },
+    },
+    customFieldGroup: { stringFields: [{ nameCode: { codeValue: 'SalaryRange' }, stringValue: text }] },
+  });
+  assert.equal(gradeWithText(0, 21, ' Up to 21 (USD) Hourly'), null);
+  assert.equal(gradeWithText(25, 42, '$25.00 To $42.00 Hourly'), null);
+  assert.deepEqual(
+    gradeWithText(140000, 160000, '140000.00 to 160000.00 (USD) Annually'),
+    { min: 140000, max: 160000, currency: 'USD' },
+    'an annual grade with annual text still reads as before',
+  );
+});

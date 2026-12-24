@@ -48,6 +48,7 @@ import {
   REDIRECT_REFUSAL_CAUSE_MESSAGE,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import { PATHS } from '../paths.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 // NOTE: `js-yaml` is loaded lazily inside resolveProfileKeywords (below), NOT at
@@ -304,7 +305,9 @@ function stripTags(s) {
   let out = s;
   do {
     prev = out;
-    out = out.replace(/<[^>]+>/g, '');
+    // The `+` form in linear time: an unclosed `<` run is consumed once and
+    // handed back unchanged, so the loop still ends on its first unchanged pass.
+    out = out.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? '' : tag));
   } while (out !== prev);
   // A malformed/nested bracket construct (`<<a>b>`) can leave a lone `>` (or,
   // symmetrically, a lone `<`) behind even at fixed point: the loop only ever
@@ -407,6 +410,10 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
   const byUrl = new Map();
   const errors = [];
   let succeeded = 0;
+  // A page after the first failing ends that keyword's pagination early; the
+  // board is then only partly read (parent #6988). Tracked separately from
+  // `errors`, which is about a keyword's page-1 request failing outright.
+  let laterPageFailed = false;
 
   for (const keyword of keywords) {
     let keywordFailed = false;
@@ -430,6 +437,8 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
         if (page === 1) {
           keywordFailed = true;
           errors.push(`"${keyword}": ${(err && err.message) || err}`);
+        } else {
+          laterPageFailed = true;
         }
         break;
       }
@@ -451,5 +460,11 @@ export async function fetchJobBankCa(feedUrl = FEED_URL, opts = {}) {
     throw new Error(`jobbankca: all ${keywords.length} keyword request(s) failed — ${errors[0]}`);
   }
 
-  return [...byUrl.values()];
+  const jobs = [...byUrl.values()];
+  // A failed keyword or a later page that never answered means the board was
+  // only partly read; say so instead of presenting the partial result as whole.
+  if (errors.length || laterPageFailed) {
+    markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  }
+  return jobs;
 }
