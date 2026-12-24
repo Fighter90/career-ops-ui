@@ -185,14 +185,29 @@ export function parseAmount(raw) {
   const labelColon = firstDigit === -1 ? -1 : s.lastIndexOf(':', firstDigit);
   if (labelColon !== -1) s = s.slice(labelColon + 1).trim();
   s = s.split('•')[0].trim();
-  // A bracketed magnitude ("80–100 USD (in thousands)") scales the figure, so
-  // it is read before the note strip below, which would drop it and leave
-  // thousands read as units.
+  // A bracketed magnitude ("80–100 USD (in thousands)", "₹8-12 (LPA)",
+  // "80-100 (in lakhs)") scales the figure, so it is read before the note
+  // strip below, which would drop it and leave the amount in base units.
   let scale = 1;
-  const magnitude = s.match(/\s*\(\s*(?:in\s+)?(thousands?|k|millions?|mm|mn)(?:\s+[A-Za-z]{3})?\s*\)\s*$/i);
+  const magnitude = s.match(
+    /\s*\(\s*(?:in\s+)?(thousands?|millions?|mio\.?|lakhs?|lacs?|crores?|lpa|mm|mn|m|k|cr|l)(?:\s+[A-Za-z]{3})?(?:(?:[\s,]+(?:per\s+(?:year|yr|annum)|a\s+(?:year|yr)|p\.\s*a\.?|annual(?:ly)?|yearly))|\/\s*(?:year|yr|y))?\s*\)\s*$/i,
+  );
   if (magnitude) {
-    scale = /^(?:thousands?|k)$/i.test(magnitude[1]) ? 1000 : 1_000_000;
+    scale = /^(?:thousands?|k)$/i.test(magnitude[1])
+      ? 1000
+      : /^(?:millions?|mio\.?|mm|mn|m)$/i.test(magnitude[1])
+        ? 1_000_000
+        : /^(?:crores?|cr)$/i.test(magnitude[1])
+          ? 10_000_000
+          : 100_000;
     s = s.slice(0, magnitude.index).trim();
+  } else {
+    // A trailing parenthetical that names a magnitude but is not the one
+    // complete unit above ("(thousands negotiable)") is ambiguous: dropping
+    // it as a note would return the figure in base units, off by orders of
+    // magnitude, so fail closed instead.
+    const note = s.match(/\(([^()\d]*)\)\s*$/);
+    if (note && /(?<![A-Za-z])(?:thousands?|millions?|mio\.?|lakhs?|lacs?|crores?|lpa|mm|mn|k|m|cr|l)(?![A-Za-z])/i.test(note[1])) return null;
   }
   // A trailing parenthetical with no digits is a note ("(note: negotiable)",
   // "(Spain)"), never part of the figure.

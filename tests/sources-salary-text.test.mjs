@@ -341,6 +341,34 @@ test('parseAmount: JD labels, bullet suffixes, magnitude brackets and notes', ()
   assertAmount('$40/hr', null);
 });
 
+test('parseAmount: any supported unit or period in a magnitude bracket scales, never a note', () => {
+  // Indian magnitude brackets (LPA / lakh(s) / crore(s)) scale the figure the
+  // same way their inline spellings do; they must not be dropped as notes.
+  assertAmount('₹8-12 (LPA)', { min: 800000, max: 1200000 });
+  assertAmount('8-12 (lakhs)', { min: 800000, max: 1200000 });
+  assertAmount('80-100 (in lakhs)', { min: 8000000, max: 10000000 });
+  assertAmount('8-12 (lacs)', { min: 800000, max: 1200000 });
+  assertAmount('1-2 (crore)', { min: 10000000, max: 20000000 });
+  assertAmount('1.2 (in Cr)', { min: 12000000, max: 12000000 });
+  assertAmount('1.2 (crores)', { min: 12000000, max: 12000000 });
+  assertAmount('1.2 (M)', { min: 1200000, max: 1200000 });
+  assertAmount('1.2 (in Mio.)', { min: 1200000, max: 1200000 });
+  assertAmount('1.2 (mm)', { min: 1200000, max: 1200000 });
+  // A period word inside the bracket does not stop it being a magnitude.
+  assertAmount('80-100 (thousands per year)', { min: 80000, max: 100000 });
+  assertAmount('80-100 (thousands/year)', { min: 80000, max: 100000 });
+  assertAmount('80-100 USD (in thousands per annum)', { min: 80000, max: 100000 });
+  assertAmount('80-100 (in thousands p.a.)', { min: 80000, max: 100000 });
+  assertAmount('8-12 (lakhs per year)', { min: 800000, max: 1200000 });
+  // Two magnitudes still fail closed, inline or bracketed.
+  assertAmount('80k (in thousands)', null);
+  assertAmount('₹8-12 LPA (in lakhs)', null);
+  // A note that names a magnitude but is not one complete unit fails closed
+  // rather than dropping the unit and returning the figure in base units.
+  assertAmount('80-100 (thousands negotiable)', null);
+  assertAmount('8-12 (lakhs negotiable)', null);
+});
+
 test('a trailing token is a currency only when it is a real ISO-4217 code', () => {
   assertAmount('100k tax', null); // a qualifier read as salary data must fail
   assertAmount('450k SEK', { min: 450000, max: 450000 });
