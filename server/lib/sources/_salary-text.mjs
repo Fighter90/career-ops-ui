@@ -279,7 +279,7 @@ export function parseAmount(raw) {
     // Dollar-family prefixes (R$, S$, A$, C$, US$, NZ$, HK$, NT$, MX$) and the
     // local-currency words that trail or lead a figure (zł, Kč, Ft, lei)
     .replace(/(?<![A-Za-z])(?:US|CA|AU|NZ|HK|NT|MX|R|S|A|C)\$/g, '')
-    .replace(/\s*(?:zł|Kč|Ft|lei)\.?$/i, '')
+    .replace(/\s*(?:(?:de\s+)?lei|zł|Kč|Ft)\.?$/i, '')
     .replace(/^(?:zł|Kč|Ft|lei)\.?\s*(?=\d)/i, '')
     .trim();
   // Strip currency symbols anywhere (US pay-transparency ranges often repeat the
@@ -331,7 +331,8 @@ const EXPLICIT_PERIOD_RES = /** @type {[RegExp, string][]} */ ([
   [/(?:\/\s*(?:hour|hr|h)\b|\bper\s+(?:hour|hr)\b|\bhourly\b)/i, 'hourly'],
 ]);
 // A bare period word or abbreviation alone inside a parenthetical ("(month)",
-// "(yr)", "(p.a.)") names that period; it is never just a note.
+// "(yr)", "(p.a.)") names that period; it is never just a note. Case-insensitive:
+// a lone "(H)" reads as hourly, which fails closed through the conflict check.
 const PARENTHETICAL_PERIOD_RE = /\(\s*(year|yr|y|annual(?:ly)?|yearly|month|mo|monthly|week|wk|weekly|day|daily|hour|hr|h|hourly|p\.\s*a\.?)\s*\)/gi;
 const PARENTHETICAL_PERIODS = /** @type {Record<string, string>} */ ({
   year: 'annual', yr: 'annual', y: 'annual', annual: 'annual', annually: 'annual', yearly: 'annual', 'p.a.': 'annual', 'p.a': 'annual',
@@ -402,7 +403,7 @@ const CURRENCY_SYMBOLS = /** @type {Record<string, string>} */ ({
 const CURRENCY_MARKERS = /** @type {[RegExp, string][]} */ ([
   [/(?<![A-Za-z])R\$/, 'BRL'], [/(?<![A-Za-z])S\$/, 'SGD'], [/(?<![A-Za-z])(?:A|AU)\$/, 'AUD'], [/(?<![A-Za-z])(?:C|CA)\$/, 'CAD'],
   [/(?<![A-Za-z])NZ\$/, 'NZD'], [/(?<![A-Za-z])HK\$/, 'HKD'], [/(?<![A-Za-z])NT\$/, 'TWD'], [/(?<![A-Za-z])US\$/, 'USD'], [/(?<![A-Za-z])MX\$/, 'MXN'],
-  [/(?<![A-Za-z])zł(?![A-Za-z])/i, 'PLN'], [/(?<![A-Za-z])Kč(?![A-Za-z])/i, 'CZK'], [/(?<![A-Za-z])Ft(?![A-Za-z])/, 'HUF'], [/(?:\d\s*lei(?![A-Za-z])|(?<![A-Za-z])lei\.?\s*\d)/i, 'RON'],
+  [/(?<![A-Za-z])zł(?![A-Za-z])/i, 'PLN'], [/(?<![A-Za-z])Kč(?![A-Za-z])/i, 'CZK'], [/(?<![A-Za-z])Ft(?![A-Za-z])/, 'HUF'], [/(?:\d\s*(?:de\s+)?lei(?![A-Za-z])|(?<![A-Za-z])lei\.?\s*\d)/i, 'RON'],
 ]);
 const CURRENCY_CODE_RE = /(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g;
 
