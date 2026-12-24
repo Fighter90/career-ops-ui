@@ -45,13 +45,7 @@ import {
   BROWSER_LIKE_USER_AGENT,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
-// CAR-325 (parent #7384): visibleText is the shared linear helper. The local
-// copy stripped comments with the lazy `/<!--[\s\S]*?-->/g` and tags with
-// `/<[^>]+>/g`; each rescans the rest of the text from every opener of an
-// unclosed run, so 40,000 `<` or `<!--` took seconds per call.
 import { visibleText } from '../html-to-text.mjs';
-
-export { visibleText } from '../html-to-text.mjs';
 
 export const LIST_URL = 'https://itviec.com/it-jobs';
 const TRUSTED_HOST = 'itviec.com';
@@ -114,13 +108,13 @@ export function assertItviecUrl(url) {
 }
 
 /**
- * Collapse a markup fragment to its visible text: the shared
- * html-to-text.mjs helper, re-exported for the tests and the adapter.
- * Comments are still stripped before tags (a card's title anchor carries an
- * inline comment in some markup variants) and entities are decoded once.
+ * Collapse a markup fragment to its visible text. Comments are stripped
+ * before tags (a card's title anchor carries an inline comment in some
+ * markup variants); entities are decoded once through the shared decoder.
  * @param {string} fragment
  * @returns {string}
  */
+export { visibleText };
 
 const CITY_SLUGS = /** @type {const} */ ({
   hcm: 'ho-chi-minh-hcm',

@@ -176,6 +176,34 @@ function rowShape({ id, title, company, url, location, date }) {
 }
 
 /**
+ * Strip every closed `<jobDescriptions …>…</jobDescriptions>` subtree in
+ * linear time — the linear form of
+ * `/<jobDescriptions\b[^>]*>[\s\S]*?<\/jobDescriptions>/gi` (parent #7384).
+ * The lazy regex rescanned the rest of the feed from every opener with no
+ * closer, so a feed full of unclosed openers stalled the event loop. Each
+ * opener pairs with the first closer after its `>`; no closer after an opener
+ * means none after any later one either.
+ * @param {string} xml
+ */
+function stripJobDescriptionBlocks(xml) {
+  const opener = /<jobDescriptions\b/gi;
+  const closer = /<\/jobDescriptions>/gi;
+  let out = '';
+  let from = 0;
+  for (let m = opener.exec(xml); m; m = opener.exec(xml)) {
+    const gt = xml.indexOf('>', m.index + m[0].length);
+    if (gt === -1) break;
+    closer.lastIndex = gt + 1;
+    const close = closer.exec(xml);
+    if (!close) break;
+    out += xml.slice(from, m.index);
+    from = close.index + close[0].length;
+    opener.lastIndex = from;
+  }
+  return from === 0 ? xml : out + xml.slice(from);
+}
+
+/**
  * Parse Personio's public XML jobs feed. Exported for unit tests.
  *
  * Shape: `<workzag-jobs><position>…</position>…</workzag-jobs>`, each position
@@ -196,7 +224,7 @@ export function parsePersonioXml(xml, companyName, host) {
   // Strip <jobDescriptions> subtrees first: free-text HTML can carry a literal
   // "</position>" that would truncate the non-greedy block match, and nested
   // <name> tags that would race the position's own <name>.
-  const stripped = xml.replace(/<jobDescriptions\b[^>]*>[\s\S]*?<\/jobDescriptions>/gi, '');
+  const stripped = stripJobDescriptionBlocks(xml);
   const blocks = stripped.match(/<position\b[^>]*>[\s\S]*?<\/position>/g) || [];
   // Phase-2: a 200 with zero <position> blocks is only "empty" when the body
   // still speaks the documented <workzag-jobs> envelope. Anything else (the
