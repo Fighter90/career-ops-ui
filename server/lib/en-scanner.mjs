@@ -1083,7 +1083,7 @@ export async function runEnScan(opts = {}) {
         if (transientRetryGapMs > 0) await new Promise((r) => setTimeout(r, transientRetryGapMs));
         // The retry's own catch re-records the error (and can quarantine) if
         // it fails again; no third attempt is ever queued.
-        rows[idx] = await fetchCompany(company, { countProgress: false });
+        rows[idx] = await fetchCompany(company, { countProgress: false, idx });
       }
     };
     // CAR-337 (parent parity, #7464) — rounds for boards the edge rate-limited
@@ -1119,7 +1119,7 @@ export async function runEnScan(opts = {}) {
         runBoard: async (company, item) => {
           // The retry's own catch re-records the error (and re-queues it on
           // the rate-limited path) if it fails again.
-          rows[item.idx] = await fetchCompany(company, { countProgress: false });
+          rows[item.idx] = await fetchCompany(company, { countProgress: false, idx: item.idx });
         },
       }));
     };

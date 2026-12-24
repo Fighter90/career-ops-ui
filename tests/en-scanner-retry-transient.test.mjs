@@ -297,6 +297,10 @@ test('a board recovering in a LATER round proves the multi-round budget', async 
     const result = await runEnScan({ writeFiles: false, onLog: () => {} });
     assert.equal(calls.A, 3, 'sweep + round 1 + round 2');
     assert.equal(calls.B, 2, 'sweep + round 1');
+    assert.ok(result.fresh.some((j) => j.url === 'https://example.com/b/1'),
+      'the board recovered in round 1 contributes its rows');
+    assert.ok(result.fresh.some((j) => j.url === 'https://example.com/a/1'),
+      'the board recovered in round 2 keeps its sweep slot and contributes its rows');
     assert.deepEqual(result.failedBoards, []);
     assert.deepEqual([...result.recoveredBoards].sort(), ['Quick Co', 'Slow Co']);
   } finally {
