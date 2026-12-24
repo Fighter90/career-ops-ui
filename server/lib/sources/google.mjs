@@ -130,6 +130,17 @@ const EMPLOYER_LINE_RE = /<p class="l103df">([\s\S]*?)<\/p>/g;
 const ARIA_TITLE_RE = /\baria-label="Learn more about ([^"]+)"/;
 // "+2 more" is Google collapsing the rest of the list, not a place.
 const MORE_RE = /^\+\d+ more$/;
+// Parent #7789 — posted date: the same document carries an inline
+//   AF_initDataCallback({key: 'ds:N', hash: '…', data: <JSON>, sideChannel: {}});
+// block whose data is [jobs[], <unused>, total, pageSize], each job an array
+// with [0] the numeric id (the one in the card's link) and [12]
+// [postedEpochSeconds, nanos]. Found by SHAPE, not by key; only a date
+// lookup, so a missing/changed block leaves the card undated.
+const CALLBACK_START_RE = /AF_initDataCallback\(\{key:\s*'[^']*',\s*hash:\s*'[^']*',\s*data:/g;
+const SIDE_CHANNEL_RE = /,\s*sideChannel:/g;
+const MAX_BLOCK_END_TRIES = 20;
+const MIN_POSTED_EPOCH_S = 946684800;
+const MAX_POSTED_SKEW_S = 86_400;
 
 // Any numeric posting link the page still carries, however the markup shifted
 // — the "this is a results page" signal when zero cards parsed (kept from the
@@ -305,6 +316,45 @@ export function countPostingLinks(html) {
   return postingLinkIds(html).size;
 }
 
+/**
+ * Map each job id on a results page to its posted date (epoch ms), read from
+ * the page's inline AF_initDataCallback data block. Never throws: a page
+ * without a recognizable block, or a row without a usable date, contributes
+ * nothing (#7789).
+ * @param {string} html
+ * @param {number} [nowMs] clock for the future-date bound (tests pin it)
+ * @returns {Map<string, number>}
+ */
+export function parsePostedDates(html, nowMs = Date.now()) {
+  const page = String(html);
+  const maxEpochS = nowMs / 1000 + MAX_POSTED_SKEW_S;
+  const dates = new Map();
+  for (const start of page.matchAll(CALLBACK_START_RE)) {
+    const from = start.index + start[0].length;
+    const ends = new RegExp(SIDE_CHANNEL_RE.source, 'g');
+    ends.lastIndex = from;
+    let data;
+    for (let tries = 0, end; tries < MAX_BLOCK_END_TRIES && (end = ends.exec(page)); tries++) {
+      try { data = JSON.parse(page.slice(from, end.index)); break; } catch { /* next end */ }
+    }
+    if (!Array.isArray(data) || !Array.isArray(data[0]) || typeof data[2] !== 'number') continue;
+    for (const row of data[0]) {
+      if (!Array.isArray(row) || typeof row[0] !== 'string' || !/^\d+$/.test(row[0])) continue;
+      const raw = Array.isArray(row[12]) ? row[12][0] : undefined;
+      const posted = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw;
+      if (typeof posted !== 'number' || !Number.isFinite(posted)) continue;
+      if (posted < MIN_POSTED_EPOCH_S || posted > maxEpochS) continue;
+      dates.set(row[0], Math.round(posted * 1000));
+    }
+    if (dates.size > 0) break;
+  }
+  return dates;
+}
+
+function isoDateFromMs(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
 function normalize(card, entry) {
   return {
     id: `google-${card.id}`,
@@ -320,7 +370,7 @@ function normalize(card, entry) {
     isRemote: /remote|удал[её]н/i.test(card.title),
     workplaceType: '',
     relocates: false,
-    date: '',
+    date: card.date || '',
     snippet: '',
     source: 'google',
   };
@@ -418,6 +468,7 @@ export async function fetchGoogle(endpoint, opts = {}) {
         sawNoResults = true;
       }
       const cards = parseResultsPage(html);
+      const postedDates = parsePostedDates(html);
       const linkIds = postingLinkIds(html);
       const postingLinks = linkIds.size;
       // A later page that still links to postings but parses no card is a
@@ -438,7 +489,16 @@ export async function fetchGoogle(endpoint, opts = {}) {
         if (!seenThisQuery.has(id)) { seenThisQuery.add(id); newThisQuery += 1; }
       }
       for (const c of cards) {
-        if (!byId.has(c.id)) byId.set(c.id, c);
+        const known = byId.get(c.id);
+        if (known) {
+          // Kept from an earlier query; a date this page has fills one it lacked.
+          if (!known.date && postedDates.has(c.id)) known.date = isoDateFromMs(postedDates.get(c.id));
+          continue;
+        }
+        byId.set(c.id, {
+          ...c,
+          ...(postedDates.has(c.id) ? { date: isoDateFromMs(postedDates.get(c.id)) } : {}),
+        });
       }
       for (const id of unreadIds) if (byId.has(id)) unreadIds.delete(id);
       for (const id of linkIds) if (!byId.has(id)) unreadIds.add(id);
@@ -466,6 +526,11 @@ export async function fetchGoogle(endpoint, opts = {}) {
   }
 
   let jobs = [...byId.values()].map((card) => normalize(card, entry));
+  // Cards but not one date: the inline data block moved or changed shape, so
+  // dates stopped arriving. Say so once (#7789).
+  if (jobs.length > 0 && !jobs.some((j) => j.date)) {
+    console.error(`⚠️  google: ${name} returned ${jobs.length} jobs but no posting dates — the results page's data block may have changed`);
+  }
   if (truncated) {
     console.error(fullBoard
       ? `⚠️  google: ${name} hit the ${maxPages}-page cap on the full board (${jobs.length} postings read) — raise max_pages on this entry for more (up to ${FULL_BOARD_MAX_PAGES_CAP})`
