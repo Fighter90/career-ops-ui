@@ -73,7 +73,12 @@ test('requests to two Workday hosts are spaced by the family interval (the scan 
   // The web-ui pacing hook lives in makeTimeoutFetch — the one chokepoint
   // every source's fetchImpl passes through (the parent hooks
   // providers/_http.mjs fetchWithTimeout, its only transport).
-  configureHostPacing({ workday: { requests_per_minute: 1500 } }); // 40 ms, real clock
+  // The clock advances only in the pacer's sleep: on a real clock an
+  // event-loop stall longer than the 40 ms interval let a later request
+  // arrive on an already-open slot, making "how many had to wait" a property
+  // of the load rather than the pacing (flaked under the full suite).
+  const clock = fakeClock();
+  configureHostPacing({ workday: { requests_per_minute: 1500 } }, clock); // 40 ms
   const starts = [];
   const stub = async (url) => {
     starts.push(new URL(String(url)).hostname);
@@ -94,7 +99,8 @@ test('requests to two Workday hosts are spaced by the family interval (the scan 
     const st = hostPacingStats().workday;
     assert.equal(st.requests, 4, 'every request took a slot');
     assert.equal(st.delayed, 3, 'three of the four had to wait for a slot');
-    assert.ok(st.waitedMs >= 80, `the shared budget spaced them (waited ${st.waitedMs} ms)`);
+    assert.deepEqual(clock.slept, [40, 40, 40], 'one 40 ms interval per delayed request');
+    assert.equal(st.waitedMs, 120, 'the shared budget spaced them 40 ms apart');
   } finally {
     resetHostPacing();
   }
