@@ -44,10 +44,19 @@ test('CAPTCHA (403) → returns [] (no throw) + sets lastWorkdayFallback', async
   assert.match(after.reason, /HTTP 403/);
 });
 
-test('429 rate-limit → returns [] (graceful)', async () => {
-  const stubFetch = async () => ({ ok: false, status: 429, json: async () => ({}) });
-  const jobs = await fetchWorkday(ENDPOINT, { fetchImpl: stubFetch });
-  assert.deepEqual(jobs, []);
+test('429 rate-limit → throws with status 429 so the scanner retries the board', async () => {
+  const stubFetch = async () => ({
+    ok: false,
+    status: 429,
+    headers: new Headers({ 'retry-after': '7', 'cf-mitigated': 'challenge' }),
+    json: async () => ({}),
+  });
+  await assert.rejects(fetchWorkday(ENDPOINT, { fetchImpl: stubFetch }), (err) => {
+    assert.equal(err.status, 429);
+    assert.equal(err.retryAfter, '7');
+    assert.equal(err.cfMitigated, 'challenge');
+    return true;
+  });
 });
 
 test('non-JSON HTML body → returns [] + flags non-JSON reason', async () => {

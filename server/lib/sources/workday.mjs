@@ -37,7 +37,7 @@
  * for a CAPTCHA-gated Workday board, fall back to the AI scan
  * (`/career-ops scan`) which drives a real browser via Playwright.
  */
-import { BROWSER_LIKE_USER_AGENT, fetchJson, fetchRawResponse, labeledHttpError } from '../http-json.mjs';
+import { BROWSER_LIKE_USER_AGENT, fetchJson, fetchRawResponse, labeledHttpError, isCloudflareChallenge } from '../http-json.mjs';
 import { requireContainer, requireArray } from './_shape.mjs';
 import { markTruncated } from '../board-truncation.mjs';
 
@@ -338,6 +338,11 @@ export async function fetchWorkday(apiUrl, opts = {}) {
         }),
       }).catch((e) => { throw labeledHttpError(e, 'Workday'); });
     } catch (e) {
+      // CAR-337 (parent #7464) — a rate-limited or challenged page-0 response
+      // is a board failure the scanner can retry after the sweep and report
+      // as NOT read; swallowing it as [] made the board look empty. Later
+      // pages keep the partial-read fail-soft below.
+      if (page === 0 && (e?.status === 429 || isCloudflareChallenge(e))) throw e;
       if (e && typeof e.status === 'number') {
         // A real 404/410 is permanent (board removed / tenant retired), not a
         // CAPTCHA blip: throw with the status intact so the scanner's 404/410
