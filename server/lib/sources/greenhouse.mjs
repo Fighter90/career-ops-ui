@@ -9,7 +9,10 @@
  * board passed that filter blind.
  */
 import { htmlToText, INPUT_CAP } from '../html-to-text.mjs';
-import { fetchJson, fetchJsonWithRetry, labeledHttpError, delay } from '../http-json.mjs';
+import {
+  fetchJson, fetchJsonWithRetry, labeledHttpError, delay,
+  isCloudflareChallenge, isRetryableError,
+} from '../http-json.mjs';
 import { requireArray, requireContainer } from './_shape.mjs';
 import { markTruncated } from '../board-truncation.mjs';
 
@@ -47,6 +50,27 @@ const ALLOWED_GREENHOUSE_HOSTS = new Set([
 // ceiling is opt-in per call, so greenhouse asks for it explicitly.
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DETAIL_DELAY_MS = 200; // ADDING_A_PROVIDER.md: 150-250 ms between sequential requests
+
+// Parent #8340 (boards-api answers 403 as well as 429 under load): treat that
+// host-specific throttle shape as retryable for board-list calls only; a 403
+// stays permanent everywhere else. A private/forbidden board cannot be told
+// apart from the load-shaped 403 with no other signal, so this is a deliberate
+// trade-off limited to the board-list endpoint (detail calls keep the default).
+const BOARD_LIST_RETRY_POLICY = {
+  isRetryable: (err) => isRetryableError(err) || (err?.status === 403 && !isCloudflareChallenge(err)),
+};
+
+async function fetchBoardListJson(fetchImpl, url, opts) {
+  try {
+    return await fetchJsonWithRetry(fetchImpl, url, opts, BOARD_LIST_RETRY_POLICY);
+  } catch (err) {
+    if ((err?.status === 429 || err?.status === 403) && !isCloudflareChallenge(err)
+      && err !== null && (typeof err === 'object' || typeof err === 'function')) {
+      err.rateLimited = true;
+    }
+    throw err;
+  }
+}
 
 /** parent _config-utils.mjs::intInRange — non-finite → def, else clamped trunc. */
 function intInRange(val, def, min, max) {
@@ -215,12 +239,14 @@ function hasHttpsJobUrl(j) {
 export async function fetchGreenhouse(apiUrl, opts = {}) {
   const { fetchImpl = fetch, signal } = opts; // REVIEW-B3
   assertGreenhouseUrl(apiUrl);
+  const sleepFn = opts.sleep || delay;
   // CAR-264 — every list/detail request reads through the body cap, so an
   // oversized board is REFUSED instead of buffered whole.
   const listOpts = {
     signal,
     headers: { 'User-Agent': UA, Accept: 'application/json' },
     maxBytes: MAX_BODY_BYTES,
+    sleep: sleepFn,
   };
   // Only an oversized body changes the plan; every other failure is the
   // board's, and stays loud. The size refusal carries no `.status`, so it is
@@ -229,7 +255,7 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
   let data;
   let bodiesInline = true;
   try {
-    data = await fetchJson(fetchImpl, withContent(apiUrl), listOpts);
+    data = await fetchBoardListJson(fetchImpl, withContent(apiUrl), listOpts);
   } catch (e) {
     if (e?.code !== 'response_too_large') {
       throw labeledHttpError(e, 'Greenhouse');
@@ -239,7 +265,7 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
     // the same list without content=true.
     const bare = new URL(apiUrl);
     bare.searchParams.delete('content');
-    data = await fetchJson(fetchImpl, bare.href, listOpts)
+    data = await fetchBoardListJson(fetchImpl, bare.href, listOpts)
       .catch((e2) => { throw labeledHttpError(e2, 'Greenhouse'); });
     bodiesInline = false;
   }
@@ -265,7 +291,6 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
     } else {
       const wanted = jobs.filter((j) => j.id != null && titleWanted(j.title || ''));
       const candidates = wanted.slice(0, detailLimit);
-      const sleepFn = opts.sleep || delay;
       let attempted = 0;
       let filled = 0;
       for (const j of candidates) {
