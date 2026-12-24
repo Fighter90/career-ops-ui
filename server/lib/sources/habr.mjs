@@ -15,7 +15,7 @@ import { fetchTextFollowSameHost } from '../http-json.mjs';
 // the decode resurrected («&lt;script&gt;» must not reach scan rows live).
 function stripDecoded(s) {
   return decodeEntities(String(s || ''))
-    .replace(/<[^>]*>/g, ' ')
+    .replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))
     .replace(/</g, '') // a lone raw '<' could still open markup downstream; '>>' in titles is real text
     .replace(/\s+/g, ' ')
     .trim();

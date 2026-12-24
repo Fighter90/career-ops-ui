@@ -136,7 +136,10 @@ export function parseQuery(json, cfg) {
     const d = item && item.data;
     if (!d) continue;
     const id = d.id != null ? String(d.id) : '';
-    const title = decodeEntities(String(d.title || '').replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+    // Linear tag strip (parent #7384): a match is replaced only when it closed,
+    // so a run of `<` with no `>` is consumed once and handed back instead of
+    // being rescanned to the end of the title from every `<`.
+    const title = decodeEntities(String(d.title || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
     if (!id || !title) continue;
     // A lone surrogate in id throws URIError out of encodeURIComponent and
     // aborts this loop; id is also the dedup key. Drop this row on a null.

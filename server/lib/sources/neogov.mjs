@@ -161,7 +161,7 @@ export function parseEndpoint(endpoint) {
 }
 
 /** @param {string} s */
-const text = (s) => decodeEntities(String(s).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const text = (s) => decodeEntities(String(s).replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 
 /**
  * Parse one `/careers/home/index` HTML page. Exported for unit tests.

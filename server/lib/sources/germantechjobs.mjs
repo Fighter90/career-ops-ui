@@ -218,7 +218,33 @@ function tagText(block, tag) {
 // start/length can be used to slice the REAL xml (preserving the actual CDATA
 // content), while the filler itself never matches a tag.
 function maskCdataAndComments(str) {
-  return str.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, (m) => '#'.repeat(m.length));
+  // The alternation rescanned to the end of the feed from every opener with no
+  // closer, so a comment-heavy body was quadratic. Each closer is looked for
+  // once (a closer that is absent is absent after every later opener too) and
+  // every match is overwritten with same-length filler, as the regex did.
+  const src = String(str);
+  const out = [];
+  let from = 0;
+  let cursor = 0;
+  let cdataCloser = true;
+  let commentCloser = true;
+  for (let i = src.indexOf('<', cursor); i !== -1; i = src.indexOf('<', cursor)) {
+    let closer = '';
+    if (cdataCloser && src.startsWith('<![CDATA[', i)) closer = ']]>';
+    else if (commentCloser && src.startsWith('<!--', i)) closer = '-->';
+    if (!closer) { cursor = i + 1; continue; }
+    const end = src.indexOf(closer, i + 4);
+    if (end === -1) {
+      if (closer === ']]>') cdataCloser = false; else commentCloser = false;
+      cursor = i + 1;
+      continue;
+    }
+    const stop = end + closer.length;
+    out.push(src.slice(from, i), '#'.repeat(stop - i));
+    from = stop;
+    cursor = stop;
+  }
+  return out.length ? out.join('') + src.slice(from) : src;
 }
 
 const ENVELOPE_RE = /<rss\b[^>]*>[\s\S]*<channel\b[^>]*>[\s\S]*<\/channel>[\s\S]*<\/rss>/i;

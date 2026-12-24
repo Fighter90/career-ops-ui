@@ -55,6 +55,7 @@
  */
 
 import { decodeEntities } from './html-entities.mjs';
+import { replaceScriptStyleBlocks } from './html-to-text.mjs';
 
 
 /**
@@ -172,15 +173,33 @@ function toNumber(raw) {
 // input parses identically either way.
 const BLOCK_END_RE = /<\/(p|div|ul|ol|h[1-6]|tr|section|article|blockquote)\s*>/gi;
 
+/**
+ * Replace every `<li …>` opener with `'\n- '` in linear time — the linear
+ * form of `/<li[^>]*>/gi` (parent #7384). The regex rescanned to the end from
+ * every unclosed `<li` opener.
+ * @param {string} html
+ */
+function stripLiOpeners(html) {
+  const opener = /<li/gi;
+  let out = '';
+  let from = 0;
+  for (let m = opener.exec(html); m; m = opener.exec(html)) {
+    const gt = html.indexOf('>', m.index + m[0].length);
+    if (gt === -1) break; // no `>` after this opener — none after a later one either
+    out += html.slice(from, m.index) + '\n- ';
+    from = gt + 1;
+    opener.lastIndex = from;
+  }
+  return from === 0 ? html : out + html.slice(from);
+}
+
 /** @param {string} html */
 function htmlToLines(html) {
   if (typeof html !== 'string' || !html) return '';
-  const stripped = decodeEntities(html)
-    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '\n- ')
+  const stripped = stripLiOpeners(replaceScriptStyleBlocks(decodeEntities(html), ' ')
+    .replace(/<br\s*\/?>/gi, '\n'))
     .replace(BLOCK_END_RE, '\n')
-    .replace(/<[^>]+>/g, ' ');
+    .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag));
   return decodeEntities(stripped)
     .replace(/[ \t\u00a0]+/g, ' ')
     .replace(/ *\n */g, '\n')

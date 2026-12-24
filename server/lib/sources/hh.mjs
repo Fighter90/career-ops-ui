@@ -182,8 +182,8 @@ const ZWSP = /[​-‏⁠﻿]/g;
 // pass keeps the no-`<>` output guarantee. One decode pass only — `&amp;lt;`
 // stays single-decoded (`&lt;`), exactly as before.
 function stripTags(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' '))
-    .replace(/<[^>]*>/g, ' ')
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag)))
+    .replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))
     .replace(ZWSP, '')
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')

@@ -189,7 +189,34 @@ export function slugFromKulaUrl(url) {
 // inside CDATA must never be read as feed structure. Offsets stay valid for
 // slicing the original block.
 function blankCdata(s) {
-  return s.replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, (m) => ' '.repeat(m.length));
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const start = s.indexOf('<![CDATA[', from);
+    if (start < 0) break;
+    const end = s.indexOf(']]>', start + 9);
+    if (end < 0) break;
+    const stop = end + 3;
+    out += s.slice(from, start) + ' '.repeat(stop - start);
+    from = stop;
+  }
+  return from === 0 ? s : out + s.slice(from);
+}
+
+// Drop each closed `<![CDATA[` / `]]>` wrapper and keep its body — the linear
+// form of `s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')` (parent #7384).
+function unwrapCdata(s) {
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const start = s.indexOf('<![CDATA[', from);
+    if (start < 0) break;
+    const end = s.indexOf(']]>', start + 9);
+    if (end < 0) break;
+    out += s.slice(from, start) + s.slice(start + 9, end);
+    from = end + 3;
+  }
+  return from === 0 ? s : out + s.slice(from);
 }
 
 // Inner markup of the first <tag>…</tag> in a block, or null when absent.
@@ -464,7 +491,7 @@ export function parseKulaFeed(xml, slug, companyName = '', opts = {}) {
       // (`cap: Infinity`, as the parent does): the scan's content_filter and
       // years_min read the END of a JD too, so the shared 4000-char default
       // would silently drop a posting whose gating line sits past it.
-      agg.description = htmlToText(descRaw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'), { cap: Infinity });
+      agg.description = htmlToText(unwrapCdata(descRaw), { cap: Infinity });
     }
     const workplace = tagText(metaBlock, 'job:workplace').toUpperCase();
     if (workplace) agg.workplaces.add(workplace);

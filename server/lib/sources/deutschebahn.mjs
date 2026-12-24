@@ -59,7 +59,7 @@ const PAGE_TIMEOUT_MS = 30_000; // a 1000-hit page is ~4MB and takes several sec
 const SORT = 'pubExternalDate_tdt'; // newest first; see header for why not `score`
 
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**
