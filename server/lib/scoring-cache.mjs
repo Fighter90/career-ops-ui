@@ -20,7 +20,7 @@
  *     switch invalidates.
  *
  * Locale is deliberately NOT in the key: the scoring input is byte-identical
- * across all 19 locales (the cache-neutrality gate), so one entry serves
+ * across all 18 locales (the cache-neutrality gate), so one entry serves
  * every language and the per-locale parity gate holds by construction.
  *
  * Safety TTL: 7 days — even with unchanged inputs, a stale entry expires

@@ -12,7 +12,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePipeline, addPipelineUrl, removePipelineUrl } from '../server/lib/parsers.mjs';
+import { parsePipeline, addPipelineUrl, removePipelineUrl, restorePipelineLines } from '../server/lib/parsers.mjs';
 
 const CHECKLIST = [
   '# Pipeline — Pending URLs',
@@ -95,4 +95,94 @@ test('the fenced format is unchanged', () => {
 test('an empty file still gets the fenced skeleton (format default unchanged)', () => {
   const after = addPipelineUrl('', 'https://a.com/1');
   assert.ok(after.includes('```\nhttps://a.com/1\n```'));
+});
+
+// CAR-338 (parent #8319) — the parent's scan.mjs appendToPipeline writes the
+// new rows with the file's own line ending, so a CRLF pipeline.md stays CRLF.
+// The web-ui checklist append (addChecklistRow via addPipelineUrl) must do the
+// same: the parent's `/career-ops pipeline` reader walks the file line by line,
+// and bare LF rows inside a CRLF file leave it mixed-ending.
+const CRLF_CHECKLIST = CHECKLIST.split('\n').join('\r\n');
+
+test('a row appended to Pending in a CRLF checklist uses CRLF (parent #8319)', () => {
+  const after = addPipelineUrl(CRLF_CHECKLIST, 'https://boards.example.com/jobs/42');
+  assert.ok(after.includes('https://boards.example.com/jobs/42'));
+  // Every newline in the output must be part of a \r\n pair — no bare LF left.
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  // Content is preserved: the row lands in Pending, Processed stays.
+  assert.ok(after.includes('## Processed'));
+  assert.deepEqual(parsePipeline(after).at(-1), 'https://boards.example.com/jobs/42');
+});
+
+test('a new Pending section in a CRLF checklist uses CRLF (parent #8319)', () => {
+  const crlfNoPending = '# Pipeline — Pending URLs\r\n\r\n## Processed\r\n\r\n- [x] https://done.example.com/jobs/9 | Done Inc | Old Role\r\n';
+  const after = addPipelineUrl(crlfNoPending, 'https://boards.example.com/jobs/44');
+  assert.ok(after.includes('https://boards.example.com/jobs/44'));
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  assert.ok(after.indexOf('## Pending') < after.indexOf('## Processed'));
+});
+
+test('restoring multiple rows into a CRLF checklist uses CRLF (CAR-338 review)', () => {
+  const r = restorePipelineLines(CRLF_CHECKLIST, [
+    '- [ ] https://c.example/3 | C',
+    '- [ ] https://d.example/4 | D',
+  ]);
+  assert.equal(r.restored, 2);
+  assert.equal(r.updated.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(r.updated));
+  assert.deepEqual(parsePipeline(r.updated).slice(-2), ['https://c.example/3', 'https://d.example/4']);
+});
+
+test('restoring rows into a CRLF checklist without Pending creates it with CRLF (CAR-338 review)', () => {
+  const crlfNoPending = '# Pipeline — Pending URLs\r\n\r\n## Processed\r\n\r\n- [x] https://done.example.com/jobs/9 | Done Inc | Old Role\r\n';
+  const r = restorePipelineLines(crlfNoPending, [
+    '- [ ] https://c.example/3 | C',
+    '- [ ] https://d.example/4 | D',
+  ]);
+  assert.equal(r.restored, 2);
+  assert.equal(r.updated.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(r.updated));
+  assert.ok(r.updated.indexOf('## Pending') < r.updated.indexOf('## Processed'));
+  assert.deepEqual(parsePipeline(r.updated), ['https://c.example/3', 'https://d.example/4']);
+});
+
+test('an LF checklist stays LF (parent #8319)', () => {
+  const after = addPipelineUrl(CHECKLIST, 'https://boards.example.com/jobs/42');
+  assert.equal(after.includes('\r'), false);
+});
+
+// CAR-338 review — CRLF preservation covers the fenced / bare formats too,
+// not just checklist rows (scan uses all three shapes).
+test('a URL appended to a CRLF fenced pipeline keeps CRLF', () => {
+  const crlfFenced = '# Pipeline\r\n\r\n```\r\nhttps://old.example/1\r\n```\r\n';
+  const after = addPipelineUrl(crlfFenced, 'https://new.example/2');
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  assert.deepEqual(parsePipeline(after), ['https://old.example/1', 'https://new.example/2']);
+});
+
+test('a URL appended to a CRLF bare-URL pipeline keeps CRLF', () => {
+  const crlfBare = 'https://old.example/1\r\n';
+  const after = addPipelineUrl(crlfBare, 'https://new.example/2');
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  assert.deepEqual(parsePipeline(after), ['https://old.example/1', 'https://new.example/2']);
+});
+
+test('a URL appended to CRLF prose (new fence skeleton) keeps CRLF', () => {
+  const crlfProse = '# Pipeline\r\n\r\nNotes line\r\n';
+  const after = addPipelineUrl(crlfProse, 'https://new.example/2');
+  assert.equal(after.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(after));
+  assert.deepEqual(parsePipeline(after), ['https://new.example/2']);
+});
+
+test('restoring rows into a CRLF fenced pipeline keeps CRLF', () => {
+  const crlfFenced = '# Pipeline\r\n\r\n```\r\nhttps://keep.example/1 | 100k\r\n```\r\n';
+  const r = restorePipelineLines(crlfFenced, ['https://b.example/2 | 200k EUR']);
+  assert.equal(r.restored, 1);
+  assert.equal(r.updated.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(r.updated));
+  assert.deepEqual(parsePipeline(r.updated), ['https://keep.example/1', 'https://b.example/2']);
+});
+
+test('restoring rows into a CRLF bare-URL pipeline keeps CRLF', () => {
+  const r = restorePipelineLines('https://keep.example/1\r\n', ['https://b.example/2']);
+  assert.equal(r.restored, 1);
+  assert.equal(r.updated.replace(/\r\n/g, '').includes('\n'), false, JSON.stringify(r.updated));
+  assert.deepEqual(parsePipeline(r.updated), ['https://keep.example/1', 'https://b.example/2']);
 });

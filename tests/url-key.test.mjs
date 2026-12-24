@@ -211,3 +211,129 @@ test('a fully-qualified host with the root label is the same posting', () => {
     normalizeUrl('https://apply.careers.microsoft.com/careers/job/1970000000000001'),
   );
 });
+
+// ── Parent #8337 — one key for apply-form, iframe and click-id spellings ──────
+// (career-ops 95b33d0f. Paths stay case-preserved here — web-ui's key never
+// lowercases the path — so the fold cases below use case-consistent spellings.)
+
+test('#8337 — a Workday posting and its apply form share one key', () => {
+  const posting = 'https://acme.wd5.myworkdayjobs.com/External/job/Remote-USA/Data-Engineer_R123';
+  for (const form of [
+    posting,
+    'https://acme.wd5.myworkdayjobs.com/en-US/External/job/Remote-USA/Data-Engineer_R123',
+    'https://acme.wd5.myworkdayjobs.com/External/job/Remote-USA/Data-Engineer_R123/apply',
+    'https://acme.wd5.myworkdayjobs.com/en-US/External/job/Remote-USA/Data-Engineer_R123/apply/applyManually',
+    'https://acme.wd5.myworkdayjobs.com/External/job/Remote-USA/Data-Engineer_R123/apply/',
+  ]) {
+    assert.equal(normalizeUrl(form), normalizeUrl(posting), `${form} should key as the posting`);
+  }
+  // A different requisition — including through its own apply form — stays distinct.
+  assert.notEqual(
+    normalizeUrl('https://acme.wd5.myworkdayjobs.com/External/job/Remote-USA/Data-Engineer_R123/apply'),
+    normalizeUrl('https://acme.wd5.myworkdayjobs.com/External/job/Remote-USA/Data-Engineer_R124'),
+  );
+});
+
+test('#8337 — a myworkdaysite posting and its apply form share one key', () => {
+  const posting = 'https://wd5.myworkdaysite.com/recruiting/guidewire/external/job/India---Bangalore/Eng_JR_15441';
+  for (const form of [
+    posting,
+    'https://wd5.myworkdaysite.com/en-US/recruiting/guidewire/external/job/India---Bangalore/Eng_JR_15441/apply',
+  ]) {
+    assert.equal(normalizeUrl(form), normalizeUrl(posting), `${form} should key as the posting`);
+  }
+  assert.notEqual(
+    normalizeUrl('https://wd5.myworkdaysite.com/recruiting/guidewire/external/job/India---Bangalore/Eng_JR_15441/apply'),
+    normalizeUrl('https://wd5.myworkdaysite.com/recruiting/guidewire/external/job/India---Bangalore/Eng_JR_15442'),
+  );
+});
+
+test('#8337 — a Jobvite posting and its apply form share one key', () => {
+  const posting = 'https://jobs.jobvite.com/acme/job/oAbC1xyz';
+  assert.equal(normalizeUrl(`${posting}/apply`), normalizeUrl(posting));
+  assert.notEqual(
+    normalizeUrl('https://jobs.jobvite.com/acme/job/oAAA/apply'),
+    normalizeUrl('https://jobs.jobvite.com/acme/job/oBBB'),
+  );
+});
+
+test('#8337 — a Teamtailor posting and its application form share one key', () => {
+  const posting = 'https://acme.teamtailor.com/jobs/5512345-data-engineer';
+  assert.equal(normalizeUrl(`${posting}/applications/new`), normalizeUrl(posting));
+  // an optional locale prefix on the application form folds onto the same prefix
+  assert.equal(
+    normalizeUrl('https://acme.teamtailor.com/de/jobs/5512345-data-engineer/applications/new'),
+    normalizeUrl('https://acme.teamtailor.com/de/jobs/5512345-data-engineer'),
+  );
+  assert.notEqual(
+    normalizeUrl('https://acme.teamtailor.com/jobs/1-a/applications/new'),
+    normalizeUrl('https://acme.teamtailor.com/jobs/2-a'),
+  );
+});
+
+test('#8337 — a Recruitee posting and its application form share one key, on recruitee hosts only', () => {
+  const posting = 'https://acme.recruitee.com/o/data-engineer';
+  assert.equal(normalizeUrl(`${posting}/c/new`), normalizeUrl(posting));
+  assert.notEqual(
+    normalizeUrl('https://acme.recruitee.com/o/a/c/new'),
+    normalizeUrl('https://acme.recruitee.com/o/b'),
+  );
+  // the fold is guarded to *.recruitee.com — a generic site may tell pages apart
+  assert.notEqual(
+    normalizeUrl('https://careers.example.com/o/a/c/new'),
+    normalizeUrl('https://careers.example.com/o/a'),
+  );
+});
+
+test('#8337 — a Google Careers posting keys by its requisition id, on either host', () => {
+  const bare = 'https://www.google.com/about/careers/applications/jobs/results/123456789';
+  for (const form of [
+    'https://www.google.com/about/careers/applications/jobs/results/123456789-software-engineer',
+    'https://google.com/about/careers/applications/jobs/results/123456789/',
+    'https://www.google.com/about/careers/applications/jobs/results/123456789-software-engineer?location=Remote&utm_source=x',
+  ]) {
+    assert.equal(normalizeUrl(form), normalizeUrl(bare), `${form} should key as the posting`);
+  }
+  assert.notEqual(
+    normalizeUrl('https://www.google.com/about/careers/applications/jobs/results/111-a'),
+    normalizeUrl('https://www.google.com/about/careers/applications/jobs/results/222-a'),
+  );
+  // a Google page that is not a results/{id} posting is left alone
+  assert.equal(
+    normalizeUrl('https://www.google.com/about/careers/jobs?src=bd'),
+    'https://www.google.com/about/careers/jobs?src=bd',
+  );
+});
+
+test('#8337 — iCIMS iframe and layout params are not part of the posting', () => {
+  const posting = 'https://careers-acme.icims.com/jobs/4412/data-engineer/job';
+  for (const form of [
+    posting,
+    `${posting}?in_iframe=1`,
+    `${posting}?mobile=false&width=1140&height=500&bga=true&needsRedirect=false&jan1offset=-300&jun1offset=-240`,
+  ]) {
+    assert.equal(normalizeUrl(form), normalizeUrl(posting), `${form} should key as the posting`);
+  }
+  assert.notEqual(
+    normalizeUrl('https://careers-acme.icims.com/jobs/4412/data-engineer/job?in_iframe=1'),
+    normalizeUrl('https://careers-acme.icims.com/jobs/4413/data-engineer/job?in_iframe=1'),
+  );
+  // a param outside the layout set still keys — the strip is narrow
+  assert.notEqual(
+    normalizeUrl('https://careers-acme.icims.com/jobs/4412/data-engineer/job'),
+    normalizeUrl('https://careers-acme.icims.com/jobs/4412/data-engineer/job?s=1'),
+  );
+});
+
+test('#8337 — ad click ids are not part of a posting', () => {
+  const posting = 'https://careers.example.com/jobs/77';
+  assert.equal(
+    normalizeUrl(`${posting}?msclkid=a1&gbraid=b2&wbraid=c3&yclid=d4&ttclid=e5&twclid=f6&li_fat_id=g7&mkt_tok=h8`),
+    normalizeUrl(posting),
+  );
+  // a kept functional param still distinguishes two postings
+  assert.notEqual(
+    normalizeUrl('https://careers.example.com/jobs?id=1&msclkid=a'),
+    normalizeUrl('https://careers.example.com/jobs?id=2&msclkid=a'),
+  );
+});
