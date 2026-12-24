@@ -159,6 +159,7 @@ window.ScanResults = (function () {
     { value: 'vdab', label: 'VDAB' },
     { value: 'velorahr', label: 'VeloraHR' },
     { value: 'viterbit', label: 'Viterbit' },
+    { value: 'wellfound', label: 'Wellfound' },
     { value: 'weworkremotely', label: 'We Work Remotely' },
     { value: 'wttj', label: 'Welcome to the Jungle' },
     { value: 'workable', label: 'Workable' },

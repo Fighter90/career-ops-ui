@@ -259,6 +259,9 @@ import { kulaAdapter } from './adapters/kula.mjs';
 // CAR-319 (parent #7164) — Kariyer.net (Türkiye's largest job board; board-wide
 // JSON gateway, explicit `provider: kariyer` or the /is-ilanlari listing URL).
 import { kariyerAdapter } from './adapters/kariyer.mjs';
+// CAR-320 (parent #7353) — Wellfound (global startup board; company pages by
+// URL or the filtered board via `provider: wellfound` + a `wellfound:` block).
+import { wellfoundAdapter } from './adapters/wellfound.mjs';
 // CAR-317 (parent #7336) — VeloraHR per-company ATS (Spanish, public JSON API).
 import { velorahrAdapter } from './adapters/velorahr.mjs';
 // CAR-318 (parent #7811) — Talents Connect (JobShop) per-company ATS
@@ -557,6 +560,9 @@ export const ALL_ADAPTERS = [
   // CAR-319 (parent #7164) — Kariyer.net (Türkiye board-wide JSON gateway,
   // explicit `provider: kariyer` or the /is-ilanlari listing URL).
   kariyerAdapter,
+  // CAR-320 (parent #7353) — Wellfound (company pages or the filtered board
+  // via `provider: wellfound` + a `wellfound:` block).
+  wellfoundAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
