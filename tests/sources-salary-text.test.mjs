@@ -212,6 +212,35 @@ test('parseAnnualCompensation: rejects non-annual periods, annualizes a month co
 // ── branch hardening (coverage ratchet: lock the remaining separator /
 // sentinel branches so every Node clears the per-file floor with margin) ──
 
+test('parseAmount: glued dollar-family prefixes are stripped (parent #8313)', () => {
+  assertAmount('R$ 8.000', { min: 8000, max: 8000 });
+  assertAmount('S$8,000', { min: 8000, max: 8000 });
+  assertAmount('A$120k', { min: 120000, max: 120000 });
+  assertAmount('C$100k - C$120k', { min: 100000, max: 120000 });
+  assertAmount('US$140,000', { min: 140000, max: 140000 });
+  assertAmount('CA$140,000', { min: 140000, max: 140000 });
+  assertAmount('AU$150k', { min: 150000, max: 150000 });
+  assertAmount('NZ$150k', { min: 150000, max: 150000 });
+  assertAmount('HK$500,000', { min: 500000, max: 500000 });
+  assertAmount('NT$ 1,200,000', { min: 1200000, max: 1200000 });
+  assertAmount('MX$80,000', { min: 80000, max: 80000 });
+});
+
+test('compensationCurrency: glued dollar-family prefixes name one currency (parent #8313)', () => {
+  assert.equal(compensationCurrency('NT$ 1,200,000'), 'TWD');
+  assert.equal(compensationCurrency('US$80-90k'), 'USD');
+  assert.equal(compensationCurrency('CA$100k'), 'CAD');
+  assert.equal(compensationCurrency('AU$100k'), 'AUD');
+  assert.equal(compensationCurrency('R$ 8.000'), 'BRL');
+  assert.equal(compensationCurrency('S$8,000'), 'SGD');
+  assert.equal(compensationCurrency('A$120k'), 'AUD');
+  assert.equal(compensationCurrency('C$100k'), 'CAD');
+  assert.equal(compensationCurrency('NZ$150k'), 'NZD');
+  assert.equal(compensationCurrency('HK$500,000'), 'HKD');
+  assert.equal(compensationCurrency('MX$80,000'), 'MXN');
+  assert.equal(compensationCurrency('R$ 8.000 or € 5'), '', 'two currencies name more than one');
+});
+
 test('parseAmount: both separators with the dot last (US convention) — comma groups, dot is decimal', () => {
   assertAmount('1,234.5', { min: 1234.5, max: 1234.5 });
   assertAmount('1,234.5k', { min: 1234500, max: 1234500 });

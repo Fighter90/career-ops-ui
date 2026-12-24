@@ -9,8 +9,8 @@
 //   2. the release badge + release link name the current version;
 //   3. the lead's trailing localized test count equals the badge's count
 //      (language-independent: the count itself is compared, not the wording);
-//   4. all 19 locales carry the same badge count;
-//   5. the locale file set is exactly the 19-locale enumeration (a renamed or
+//   4. all 18 locales carry the same badge count;
+//   5. the locale file set is exactly the 18-locale enumeration (a renamed or
 //      dropped locale file surfaces here instead of silently unshipping docs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,20 +22,20 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
 const version = pkg.version;
 
-// Keep in sync with the 19-locale enumeration (i18n dict locales; ko-KR is the
+// Keep in sync with the 18-locale enumeration (i18n dict locales; ko-KR is the
 // file suffix — README.ko-KR.md — while the dict key is ko).
 const EXPECTED_FILES = [
   'README.md', // en
   'README.es.md', 'README.pt-BR.md', 'README.ko-KR.md', 'README.ja.md',
   'README.ru.md', 'README.zh-CN.md', 'README.zh-TW.md', 'README.fr.md',
-  'README.pl.md', 'README.uk.md', 'README.da.md', 'README.ar.md',
+  'README.pl.md', 'README.da.md', 'README.ar.md',
   'README.de.md', 'README.it.md', 'README.tr.md', 'README.hi.md',
   'README.ta.md', 'README.vi.md',
 ].sort();
 
 const actualFiles = readdirSync(ROOT).filter((n) => /^README.*\.md$/.test(n)).sort();
 
-test('the README locale set is exactly the 19-locale enumeration', () => {
+test('the README locale set is exactly the 18-locale enumeration', () => {
   assert.deepEqual(actualFiles, EXPECTED_FILES);
 });
 
@@ -88,7 +88,7 @@ for (const name of EXPECTED_FILES) {
   });
 }
 
-test('all 19 READMEs carry the same tests badge count', () => {
+test('all 18 READMEs carry the same tests badge count', () => {
   const counts = new Map();
   for (const name of EXPECTED_FILES) {
     const { content } = leadLine(name);
