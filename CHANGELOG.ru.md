@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.72] — 2026-12-24
+
+### Исправлено
+- **Fix** Greenhouse board-list scans now retry on rate limits instead of aborting, so transient 429 responses no longer drop whole employer boards; consistent backoff is handled in the shared http-json layer.
+
+### Примечания
+- Deliberately NOT changed: retry policy for other scan sources and the Greenhouse detail-fetch path stay as they are.
+
+
 ## [1.271.71] — 2026-12-24
 
 ### Исправлено

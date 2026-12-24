@@ -4,6 +4,15 @@
 > **ملاحظة بشأن الترجمة (v1.70.0)** — أُضيفت العربية كإحدى ثلاث لغات واجهة جديدة. يترجم هذا الملف أحدث الإدخالات؛ السجل الكامل في [🇬🇧 CHANGELOG الإنجليزي](CHANGELOG.md) وهو المرجع المعتمد.
 > ⏳ **ملاحظة تغطية** — يتضمن هذا الملف الآن السجل الكامل؛ الإدخالات السابقة لإضافة العربية تظهر أدناه بالإنجليزية الأصلية بانتظار الترجمة.
 
+## [1.271.72] — 2026-12-24
+
+### أُصلح
+- **Fix** Greenhouse board-list scans now retry on rate limits instead of aborting, so transient 429 responses no longer drop whole employer boards; consistent backoff is handled in the shared http-json layer.
+
+### ملاحظات
+- Deliberately NOT changed: retry policy for other scan sources and the Greenhouse detail-fetch path stay as they are.
+
+
 ## [1.271.71] — 2026-12-24
 
 ### أُصلح
