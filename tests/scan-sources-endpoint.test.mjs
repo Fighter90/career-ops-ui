@@ -83,7 +83,7 @@ test('GET /api/scan/sources includes the EN ATS + aggregator sources', async () 
     'hecklerkoch', 'hibob', 'higheredjobs', 'himalayas', 'hirehive', 'hiringroom', 'ibm',
     'icims', 'inhire', 'itjobs', 'itviec', 'jazzhr', 'jibeapply', 'jobbankca', 'jobicy',
     'jobindex', 'jobspresso', 'jobstreet', 'jobvite', 'join', 'joinup', 'justjoin',
-    'kalibrr', 'keka', 'kula', 'landingjobs', 'larajobs', 'lever', 'magneto', 'manfred', 'meituan',
+    'kalibrr', 'kariyer', 'keka', 'kula', 'landingjobs', 'larajobs', 'lever', 'magneto', 'manfred', 'meituan',
     'mokahr', 'mycareersfuture', 'neogov', 'nodesk', 'nofluffjobs', 'occ', 'oraclecloud',
     'pageup', 'paycom', 'paylocity', 'peoplesoft', 'personio', 'phenom', 'pinpoint',
     'platsbanken', 'polymer', 'prevueaps', 'pythonorg', 'radancy', 'recruitee', 'redrover',
