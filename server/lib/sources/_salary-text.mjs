@@ -332,13 +332,13 @@ const EXPLICIT_PERIOD_RES = /** @type {[RegExp, string][]} */ ([
 ]);
 // A bare period word or abbreviation alone inside a parenthetical ("(month)",
 // "(yr)", "(p.a.)") names that period; it is never just a note.
-const PARENTHETICAL_PERIOD_RE = /\(\s*(year|yr|y|annual(?:ly)?|yearly|month|mo|monthly|week|wk|weekly|day|daily|hour|hr|hourly|p\.\s*a\.?)\s*\)/gi;
+const PARENTHETICAL_PERIOD_RE = /\(\s*(year|yr|y|annual(?:ly)?|yearly|month|mo|monthly|week|wk|weekly|day|daily|hour|hr|h|hourly|p\.\s*a\.?)\s*\)/gi;
 const PARENTHETICAL_PERIODS = /** @type {Record<string, string>} */ ({
   year: 'annual', yr: 'annual', y: 'annual', annual: 'annual', annually: 'annual', yearly: 'annual', 'p.a.': 'annual', 'p.a': 'annual',
   month: 'monthly', mo: 'monthly', monthly: 'monthly',
   week: 'weekly', wk: 'weekly', weekly: 'weekly',
   day: 'daily', daily: 'daily',
-  hour: 'hourly', hr: 'hourly', hourly: 'hourly',
+  hour: 'hourly', hr: 'hourly', h: 'hourly', hourly: 'hourly',
 });
 
 /**
@@ -402,7 +402,7 @@ const CURRENCY_SYMBOLS = /** @type {Record<string, string>} */ ({
 const CURRENCY_MARKERS = /** @type {[RegExp, string][]} */ ([
   [/(?<![A-Za-z])R\$/, 'BRL'], [/(?<![A-Za-z])S\$/, 'SGD'], [/(?<![A-Za-z])(?:A|AU)\$/, 'AUD'], [/(?<![A-Za-z])(?:C|CA)\$/, 'CAD'],
   [/(?<![A-Za-z])NZ\$/, 'NZD'], [/(?<![A-Za-z])HK\$/, 'HKD'], [/(?<![A-Za-z])NT\$/, 'TWD'], [/(?<![A-Za-z])US\$/, 'USD'], [/(?<![A-Za-z])MX\$/, 'MXN'],
-  [/(?<![A-Za-z])zł(?![A-Za-z])/i, 'PLN'], [/(?<![A-Za-z])Kč(?![A-Za-z])/i, 'CZK'], [/(?<![A-Za-z])Ft(?![A-Za-z])/, 'HUF'], [/(?<![A-Za-z])lei(?![A-Za-z])/i, 'RON'],
+  [/(?<![A-Za-z])zł(?![A-Za-z])/i, 'PLN'], [/(?<![A-Za-z])Kč(?![A-Za-z])/i, 'CZK'], [/(?<![A-Za-z])Ft(?![A-Za-z])/, 'HUF'], [/(?:\d\s*lei(?![A-Za-z])|(?<![A-Za-z])lei\.?\s*\d)/i, 'RON'],
 ]);
 const CURRENCY_CODE_RE = /(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g;
 
