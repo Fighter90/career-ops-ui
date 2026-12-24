@@ -18,7 +18,7 @@
 
 export const LOCALES = [
   'es', 'pt-BR', 'ko-KR', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl',
-  'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi',
+  'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi',
 ];
 
 const HEADING_RE =

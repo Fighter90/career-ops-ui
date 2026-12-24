@@ -14,7 +14,7 @@ commands: `/continue`, `/ship X.Y.Z`, `/parent-sync`, `/sdd-status`, `/codebase-
 
 ## Quick orientation
 
-- This is `career-ops-ui` v1.264.2 — an Express + vanilla-JS SPA that puts a polished web interface on top of [`Fighter90/career-ops`](https://github.com/Fighter90/career-ops).
+- This is `career-ops-ui` (version: `package.json`) — an Express + vanilla-JS SPA that puts a polished web interface on top of [`Fighter90/career-ops`](https://github.com/Fighter90/career-ops).
 - It runs as a regular Node ≥18 process. It is **CLI-agnostic** at runtime — the choice of agent CLI affects only the *development* workflow inside this repo, not the deployed UI.
 - Hard rules and parent-project boundary live in `CLAUDE.md` (root). Codex's CODEOWNERS-style additions, if any, layer on top.
 
@@ -35,6 +35,7 @@ commands: `/continue`, `/ship X.Y.Z`, `/parent-sync`, `/sdd-status`, `/codebase-
 3. **Never bypass `isValidJobUrl()` for SSRF-relevant routes.** Same for `stripDangerousMarkdown()` (CV markdown).
 4. **Never commit `.env`.** Use `.env.example` placeholders only.
 5. **Tests must be CI-isolated.** Don't assume the parent project layout exists outside `tests/fixtures/` or `mktemp -d`.
+6. **English commits.** Write all commit messages, PR titles and PR descriptions in English, even when the task or issue is in another language.
 
 The full list lives in `CLAUDE.md` under "Hard rules — do NOT violate".
 
@@ -53,7 +54,7 @@ See `docs/sdd/SDD-GUIDE.md` for the full workflow + which artifacts to produce a
 | Command | Purpose |
 |---|---|
 | `npm start` | Run server on `127.0.0.1:4317` |
-| `npm test` | Full unit suite (7082 tests as of v1.264.2) |
+| `npm test` | Full unit suite (the current count is in `docs/sdd/CONVENTIONS.md`) |
 | `npm run test:e2e:browser` | Playwright browser smoke (opt-in) |
 | `bash bin/start.sh` | One-shot launcher with browser open |
 
@@ -61,4 +62,6 @@ For deeper architecture: `docs/architecture/OVERVIEW.md`.
 
 ## Working practice
 
-This project follows [Agentic Coding Design Patterns](https://mokevnin.github.io/agentic-coding-design-patterns/en/) ([ru](https://mokevnin.github.io/agentic-coding-design-patterns/ru/)) — executable guardrails, packaged workflows, a domain dictionary, ADRs, a progress log and workflow evals. Read `CONTEXT.md` for the vocabulary, `PROGRESS.md` for state and abandoned approaches, and `docs/adr/` for standing decisions before changing anything they cover. The wiki's *Agentic Practices* page audits which patterns are actually in place.
+This project follows [Agentic Coding Design Patterns](https://mokevnin.github.io/agentic-coding-design-patterns/en/) ([ru](https://mokevnin.github.io/agentic-coding-design-patterns/ru/)) — executable guardrails, packaged workflows, a domain dictionary, ADRs, a progress log and workflow evals. Read `PROGRESS.md` for state and abandoned approaches, and `docs/adr/` for standing decisions before changing anything they cover. The wiki's *Agentic Practices* page audits which patterns are actually in place.
+
+**Terms — `docs/DOMAIN.md`.** The vocabulary an executor and a reviewer share: one accepted name per concept, the synonyms to avoid, and the file that defines each term. (`CONTEXT.md` remains the canonical text for the two registries, `source` against `adapter`.)

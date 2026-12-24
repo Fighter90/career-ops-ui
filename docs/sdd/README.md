@@ -20,7 +20,7 @@ tied to executable gates in `TRACEABILITY.md`.
 |---|---|---|
 | Decisions whose reasoning is not in the diff | [`../adr/`](../adr/) | A spec links the ADR it relies on; a spec that needs a *new* decision adds one. |
 | Release sign-off checklist | [`../../qa/`](../../qa/) (`QA-REGRESSION-PROMPT-v<version>.md`) | The *verification* step of a spec, as a manual + command checklist. |
-| Vocabulary | [`../../CONTEXT.md`](../../CONTEXT.md) | A spec uses CONTEXT's words (`source` vs `adapter`, `mirror` vs `relay`). |
+| Vocabulary | [`../DOMAIN.md`](../DOMAIN.md) | A spec uses the page's words (`source` vs `adapter`, `mirror` vs `relay`); the two registries and the notes behind them stay in [`CONTEXT.md`](../../CONTEXT.md). |
 | Working state / abandoned approaches | [`../../PROGRESS.md`](../../PROGRESS.md) | What the next session must know that git cannot say. |
 | Release history | [`../../CHANGELOG.md`](../../CHANGELOG.md) ×17 | The *outcome* of a spec, written for users. |
 

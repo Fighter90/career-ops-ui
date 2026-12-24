@@ -58,7 +58,10 @@
  *     seen) tags the result array `paylocityTruncated` — the web-ui
  *     partial-board convention (the parent caps nothing);
  *   - JSON-borne strings pass through htmlToText (the parent uses them raw,
- *     since they are already decoded — see above).
+ *     since they are already decoded — see above);
+ *   - host-level pacing (parent #7735): a shared ≥ 400 ms slot for every
+ *     concurrent Paylocity fetch plus a 429 pausing the host until its
+ *     `Retry-After` — see the pacer block above RETRIES.
  */
 import { htmlToText } from '../html-to-text.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
@@ -66,6 +69,7 @@ import {
   fetchText,
   delay,
   computeRetryDelayMs,
+  parseRetryAfterMs,
   REDIRECT_REFUSAL_CAUSE_MESSAGE,
   BROWSER_LIKE_USER_AGENT,
 } from '../http-json.mjs';
@@ -102,6 +106,85 @@ export const MAX_JOBS_CAP = 10_000;
 export const RETRIES = 2;
 export const RETRY_DELAY_MS = 500;
 export const RETRY_MAX_DELAY_MS = 8000;
+
+// ── Host-level pacing (parent #7735) ──
+// recruiting.paylocity.com serves every tenant's board and holds each client
+// to a request RATE, not a concurrency: the parent measured (2026-11-22, one
+// IP) 20 requests at ~2.8/s all answered 200, while 5 requests inside about a
+// second were followed by HTTP 429 with `Retry-After: 30` on every request
+// until the 30 s block ended (24 requests at 5/s: 5 × 200, then 19 × 429;
+// 9,052 of 10,252 boards got a 429 across a 10 h sweep). A board answers in
+// ~0.1 s, so two scanner workers offered ~15–20 requests/s and the sweep spent
+// its time inside 30 s blocks. The scanner's per-host limiter bounds
+// concurrency (10 per host), not rate, so the source spaces its own requests:
+// one shared module-wide slot for every concurrent Paylocity fetch, and a
+// host-wide pause for a 429's Retry-After. The trade-off is deliberate:
+// slower for users with several Paylocity entries, but no 30 s blocks and no
+// failed boards.
+
+/** A 429 with no usable Retry-After blocks the host for the measured 30 s. */
+const DEFAULT_BLOCK_MS = 30_000;
+/** A hostile or oversized Retry-After can never hold the host longer than this. */
+const MAX_BLOCK_MS = 120_000;
+
+/**
+ * The minimum spacing between Paylocity requests: env
+ * `CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS`, else 400 ms. Read per call (web-ui
+ * reads env per call, unlike the parent's import-time constant) so tests can
+ * pin it; `0` turns the pacer off.
+ * @returns {number} milliseconds
+ */
+export function resolveMinIntervalMs() {
+  const raw = process.env.CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS;
+  if (raw !== undefined && Number.isFinite(Number(raw))) return Number(raw);
+  return 400;
+}
+
+/** Shared by every board fetch in the process. */
+export const pacing = { nextSlot: 0, blockedUntil: 0, lastDispatch: -Infinity };
+
+/**
+ * Wait for this request's turn: at least `minIntervalMs` after the previous
+ * dispatch, and not before a 429 block has ended. Reserves the slot and
+ * records the dispatch synchronously, so concurrent workers queue instead of
+ * racing. Production passes the scan's `signal` (an abort during the wait
+ * fails loud — the abort-aware `delay` resolves early, so the loop must not
+ * re-reserve forever); tests inject a collecting `sleep`.
+ * @param {{ signal?: AbortSignal, sleep?: (ms: number) => Promise<void> }} [ctx]
+ * @param {{ now?: () => number, minIntervalMs?: number }} [opts]
+ */
+export async function waitForSlot(ctx, { now = Date.now, minIntervalMs = resolveMinIntervalMs() } = {}) {
+  const sleep = ctx?.sleep ?? ((ms) => delay(ms, ctx?.signal));
+  // A 429 can land while this caller sleeps, and a stalled event loop can wake
+  // several sleepers in one turn; re-reserve until neither applies.
+  for (;;) {
+    const at = Math.max(now(), pacing.nextSlot, pacing.blockedUntil, pacing.lastDispatch + minIntervalMs);
+    pacing.nextSlot = at + minIntervalMs;
+    const wait = at - now();
+    if (wait > 0) await sleep(wait);
+    // The scan may have gone away during the wait.
+    ctx?.signal?.throwIfAborted();
+    if (pacing.blockedUntil <= at && now() >= pacing.lastDispatch + minIntervalMs) {
+      pacing.lastDispatch = now();
+      return;
+    }
+  }
+}
+
+/**
+ * A 429 blocks the WHOLE host until its `Retry-After` (capped at 120 s; an
+ * absent or unparseable header means the measured default 30 s). Any other
+ * status is ignored. `now` is injectable for tests.
+ * @param {unknown} err
+ * @param {() => number} [now]
+ */
+export function noteRateLimit(err, now = Date.now) {
+  const status = /** @type {any} */ (err)?.status;
+  if (status !== 429) return;
+  const retryMs = parseRetryAfterMs(/** @type {any} */ (err)?.retryAfter);
+  const ms = retryMs > 0 ? Math.min(retryMs, MAX_BLOCK_MS) : DEFAULT_BLOCK_MS;
+  pacing.blockedUntil = Math.max(pacing.blockedUntil, now() + ms);
+}
 
 // The board page labels a posting from `IndeedRemoteType`, and only when
 // `IsRemote` is true: 0 "Temporarily WFH due to COVID-19", 1 "Hybrid Remote",
@@ -281,17 +364,27 @@ export function isJobNotFoundRedirect(err, requestUrl) {
  * permanent 4xx, and a refused redirect (undici's `unexpected redirect`), are
  * rethrown at once. A 3xx surfaced by `redirect:'manual'` carries a numeric
  * status (302), so it is likewise never retried — same as the parent.
+ *
+ * Every attempt is host-paced (parent #7735): `waitForSlot` before the fetch,
+ * `noteRateLimit` on a 429 so the whole host rests until its `Retry-After`.
+ * The parent's measured reason sits on the pacer block above.
  * @param {Function} fetchImpl
  * @param {string} url
  * @param {{ signal?: AbortSignal, retries: number, retryDelayMs: number,
  *           headers: Record<string, string> }} o
  */
 async function fetchTextWithRetry(fetchImpl, url, { signal, retries, retryDelayMs, headers }) {
+  // Host pacing (parent #7735): every attempt waits its shared host-wide turn
+  // before the fetch, and a 429 books its Retry-After as a host-wide block.
+  // A zero interval (CAREER_OPS_PAYLOCITY_MIN_INTERVAL_MS=0) turns it off.
+  const paced = resolveMinIntervalMs() > 0;
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
+    if (paced) await waitForSlot({ signal });
     try {
       return await fetchText(/** @type {any} */ (fetchImpl), url, { signal, headers, redirect: 'manual' });
     } catch (err) {
+      if (paced) noteRateLimit(err);
       lastErr = err;
       const status = err && typeof err.status === 'number' ? err.status : undefined;
       const redirectRefusal = status === undefined

@@ -35,13 +35,17 @@ function transport(pages = 1) {
     <span class="list-item-location">Austin, TX</span>
     <div class="subtitle">Posted 02-May-2026</div>
   </article>`;
-  const page = (i) => `<!doctype html><html><body><div class="results">${
+  const page = (i) => `<!doctype html><html><body><div class="list-controls list-controls--top"></div><div class="results">${
     Array.from({ length: PAGE_SIZE }, (_, k) => card(i * PAGE_SIZE + k)).join('\n')
   }</div></body></html>`;
+  // A real Avature page past the last one still carries the list toolbar, so a
+  // card-less answer is a listing page with no results (the source throws on a
+  // challenge page that carries neither).
+  const emptyListing = '<!doctype html><html><body><div class="list-controls list-controls--top"></div></body></html>';
   const impl = async (url) => {
     urls.push(url);
     const i = urls.length - 1;
-    return { ok: true, status: 200, headers: { get: () => 'text/html' }, text: async () => (i < pages ? page(i) : '') };
+    return { ok: true, status: 200, headers: { get: () => 'text/html' }, text: async () => (i < pages ? page(i) : emptyListing) };
   };
   return { impl, urls };
 }

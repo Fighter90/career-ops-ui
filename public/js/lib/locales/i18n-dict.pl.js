@@ -548,7 +548,6 @@ window.__I18N_DICT_PL = {
   'scan.chip.dynamic': "Słowa kluczowe",
   'scan.dryRun': "Próba (bez zapisu)",
   'scan.companyLbl': "Firma (opcjonalnie)",
-  'scan.boosted': "promowany",
   'batch-prompt.deprecated': "Ta ścieżka jest przestarzała. Kanoniczna strona Oceny partiami jest teraz pod #/batch (edytor TSV + równoległy runner). Ten starszy kreator promptów zostanie usunięty w v1.17.0.",
   'batch-prompt.goCanonical': "Otwórz #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1839,6 +1838,9 @@ window.__I18N_DICT_PL = {
   "track.inlineStatusAria": "Zmień status aplikacji",
   "track.statusUpdated": "Status zaktualizowany na {state}",
   "track.statusUpdateFailed": "Nie udało się zaktualizować statusu",
+  "track.interestingOnly": "★ Tylko interesujące",
+  "track.interestingMark": "Oznacz jako interesującą",
+  "track.interestingFailed": "Nie udało się zaktualizować oznaczenia",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Potwierdzone dowodami: {list}",

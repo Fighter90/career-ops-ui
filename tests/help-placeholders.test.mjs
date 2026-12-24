@@ -63,7 +63,7 @@ function helpText(file) {
 }
 
 test('every help bundle carries the placeholder mechanism (all 13 swept keys in use)', () => {
-  assert.equal(HELP_FILES.length, 19, `expected 19 help bundles, found ${HELP_FILES.length}`);
+  assert.equal(HELP_FILES.length, 18, `expected 18 help bundles, found ${HELP_FILES.length}`);
   const used = new Set();
   for (const f of HELP_FILES) {
     for (const m of helpText(f).matchAll(PLACEHOLDER_RE)) used.add(m[1]);

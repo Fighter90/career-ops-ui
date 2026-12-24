@@ -1851,7 +1851,7 @@ evaluate 実行、deep-research 実行、scan 実行、設定変更、モード
 
 ## 17. 新しい求人ポータルソースを追加する方法
 
-career-ops-ui は各求人サイトを **アダプタ** として扱います — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 配下の 1 ファイルが、1 サイトの結果取得と正規化の方法を持ちます。`server/lib/sources/` レジストリは **141** 個のソースを同梱しています — **英語圏 136 個 + ロシア系 5 個** のボードです。英語圏のセットは主要な ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday)、明示的な `provider:` で選択されるボード全体のアグリゲーター(RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …)、および `careers_url` ホストまたは明示的な `api:` URL から自動検出されるテナント単位の ATS(BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …)にわたります。**Deel** ジョブプラットフォーム上のボード（`jobs.deel.com/<slug>` — Klarna などが公開するマルチテナントボード）は URL から自動検出されます。追加は portals.yml への 2 行です。**完全なリストをここで手作業で数える必要はまったくありません — `server/lib/sources/` から自動検出され、`#/scan` の Source ドロップダウンにライブで表示されます。** YAML は §5、コピー&ペースト用のエントリは `docs/portals-examples.md` を参照してください。
+career-ops-ui は各求人サイトを **アダプタ** として扱います — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 配下の 1 ファイルが、1 サイトの結果取得と正規化の方法を持ちます。`server/lib/sources/` レジストリは **154** 個のソースを同梱しています — **英語圏 149 個 + ロシア系 5 個** のボードです。英語圏のセットは主要な ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday)、明示的な `provider:` で選択されるボード全体のアグリゲーター(RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …)、および `careers_url` ホストまたは明示的な `api:` URL から自動検出されるテナント単位の ATS(BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …)にわたります。**Deel** ジョブプラットフォーム上のボード（`jobs.deel.com/<slug>` — Klarna などが公開するマルチテナントボード）は URL から自動検出されます。追加は portals.yml への 2 行です。**完全なリストをここで手作業で数える必要はまったくありません — `server/lib/sources/` から自動検出され、`#/scan` の Source ドロップダウンにライブで表示されます。** YAML は §5、コピー&ペースト用のエントリは `docs/portals-examples.md` を参照してください。
 
 > **v1.69.0 (P-14) — ドロップイン自動検出。** 12 個目のソース追加はいまや **ファイルを置くだけ** で完結します。レジストリ
 > ([`server/lib/sources/registry.mjs`](../../server/lib/sources/registry.mjs))
@@ -2096,11 +2096,11 @@ russian_portals:
 
 ## 19. アプリを自分の言語にローカライズする
 
-インターフェースは 19 言語で提供されます(English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Українська, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt)。画面上のラベルはすべて翻訳辞書から来ており、アプリのロジックに触れずに言語を追加・修正できます。
+インターフェースは 18 言語で提供されます(English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt)。画面上のラベルはすべて翻訳辞書から来ており、アプリのロジックに触れずに言語を追加・修正できます。
 
 **翻訳の場所。** v1.60.0 以降、各言語は `public/js/lib/locales/` 配下の個別ファイルです — `i18n-dict.en.js`、`i18n-dict.es.js`、`i18n-dict.ru.js` など — `'キー': 'テキスト'` の単純な一覧です。共通の `i18n-dict.aliases.js` により、常に同じ表記であるべきキー(サイドバーのラベルとそのページタイトル)を 1 つの翻訳に向けられます。`i18n-dict.js` が読み込み時にまとめます。これは編集しません。
 
-**文言の修正・追加。** 対象言語のファイルを開き、キー(例: `'nav.scan'`)を見つけてテキストを編集します。新しいラベルを追加するには、**19 つ**すべての言語ファイルに同じキーと翻訳値を追加し、ページ内で `t('your.key')` として使います。`npm test` を実行してください — いずれかの言語でキーが欠けると失敗するため、中途半端な翻訳のまま出荷されません。
+**文言の修正・追加。** 対象言語のファイルを開き、キー(例: `'nav.scan'`)を見つけてテキストを編集します。新しいラベルを追加するには、**18 つ**すべての言語ファイルに同じキーと翻訳値を追加し、ページ内で `t('your.key')` として使います。`npm test` を実行してください — いずれかの言語でキーが欠けると失敗するため、中途半端な翻訳のまま出荷されません。
 
 **新しい言語を追加する。** `i18n-dict.en.js` を `i18n-dict.<code>.js` にコピーしてすべての値を翻訳し、コードを `i18n.js`(言語リスト + ブラウザ自動判定)と `i18n-dict.js` のアセンブラに登録し、`index.html` に `<script>` 行を追加します。テストのスナップショットやヘルプ / README の付随ファイルを含む完全なチェックリストは `docs/LOCALIZATION.md` にあります。
 

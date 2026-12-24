@@ -239,8 +239,18 @@ const errorOf = (ev) => ev.find((e) => e.event === 'error')?.data;
 const LONG = '<p>' + 'We build distributed systems in Go and Rust for payments. '.repeat(6) + '</p>';
 
 test('/api/auto-pipeline: fetch failures stop at step 2', async () => {
+  // #7737 — a 404/410 is the server saying the posting is GONE (the parent's
+  // http-gone → closed): refused as CLOSED, so the entry leaves the queue
+  // instead of being retried as a maybe-live posting.
   await stubPage(() => ({ status: 404, body: 'nope' }));
-  assert.deepEqual(errorOf(await pipeline({ url: 'https://jobs.example.com/a' })), { step: 'fetch', message: 'HTTP 404' });
+  assert.deepEqual(errorOf(await pipeline({ url: 'https://jobs.example.com/a' })), { step: 'fetch', message: 'posting closed: HTTP 404', rejected: true });
+  // Any OTHER error status may be a block (403) or an outage (500) — the
+  // parent's own two samples: a plain fetch failure, the bare status and NOT
+  // rejected (the entry stays in the queue). Only 404/410 are a closure.
+  for (const status of [403, 500]) {
+    await stubPage(() => ({ status, body: 'nope' }));
+    assert.deepEqual(errorOf(await pipeline({ url: `https://jobs.example.com/s${status}` })), { step: 'fetch', message: `HTTP ${status}` }, `HTTP ${status} is not a closure`);
+  }
   await stubPage(() => ({ body: '<p>tiny</p>' }));
   assert.equal(errorOf(await pipeline({ url: 'https://jobs.example.com/b' })).message, 'JD too short');
   await stubPage(() => ({ body: '' }));

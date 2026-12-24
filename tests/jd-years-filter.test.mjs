@@ -134,3 +134,47 @@ test('without years_min the same board keeps every posting (filter off = pass-al
   assert.deepStrictEqual(res.fresh.map((j) => j.title), ['Role A']);
   assert.strictEqual(res.counts.yearsSkipped, 0);
 });
+
+// Parent #7808 — a short spelled-out years line ("Requires five years of
+// experience") is a bar, not a section heading: hasFigure() counts a
+// MENTION_RE hit like a digit, so the line reaches the mention parser and the
+// years_min filter (and the #/scan years badge) sees the bar.
+const spelledBoard = () => new Response(JSON.stringify({
+  jobs: [
+    {
+      id: 9, title: 'Role E', company_name: 'GH-Co',
+      absolute_url: 'https://boards.greenhouse.io/ghco/jobs/9',
+      location: { name: 'Berlin' }, first_published: '2026-10-05',
+      content: '<p>Requires five years of experience</p>',
+    },
+  ],
+}), { status: 200, headers: { 'content-type': 'application/json' } });
+
+test('a spelled-out years bar is parsed as yearsMin, not read as a heading (#7808)', async () => {
+  writeFileSync(resolve(dir, 'portals.yml'), [
+    'tracked_companies:',
+    '  - name: GH-Co',
+    '    careers_url: https://job-boards.greenhouse.io/ghco',
+    '    api: https://boards-api.greenhouse.io/v1/boards/ghco/jobs',
+    '    enabled: true',
+    'years_min: 3',
+  ].join('\n'));
+  const res = await runEnScan({ writeFiles: false, fetchImpl: spelledBoard });
+  const e = res.fresh.find((j) => j.title === 'Role E');
+  assert.ok(e, 'the posting survives a lower threshold');
+  assert.strictEqual(e.yearsMin, 5, 'the spelled-out bar reads as yearsMin 5, not "none stated"');
+});
+
+test('a spelled-out bar gates: years_min above it cuts the posting as skipped_experience', async () => {
+  writeFileSync(resolve(dir, 'portals.yml'), [
+    'tracked_companies:',
+    '  - name: GH-Co',
+    '    careers_url: https://job-boards.greenhouse.io/ghco',
+    '    api: https://boards-api.greenhouse.io/v1/boards/ghco/jobs',
+    '    enabled: true',
+    'years_min: 6',
+  ].join('\n'));
+  const res = await runEnScan({ writeFiles: false, fetchImpl: spelledBoard });
+  assert.strictEqual(res.counts.yearsSkipped, 1, 'the 5-year bar is below the 6 threshold and cut');
+  assert.deepStrictEqual(res.fresh.map((j) => j.title), [], 'nothing survives');
+});

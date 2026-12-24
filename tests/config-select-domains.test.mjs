@@ -159,6 +159,19 @@ test('CONFIG-1 drift: server domains and the browser descriptors stay identical'
   }
 });
 
+test('CAR-429: retired Anthropic models are not offered in either model list', async () => {
+  const { CURATED_DOMAINS } = await import('../server/lib/config-field-domains.mjs');
+  const fields = loadClientFields();
+  const client = fields.find((f) => f.key === 'ANTHROPIC_MODEL').options;
+  const retired = ['claude-3-7-sonnet-latest', 'claude-3-5-haiku-latest'];
+  for (const list of [CURATED_DOMAINS.ANTHROPIC_MODEL, client]) {
+    for (const id of retired) assert.ok(!list.includes(id), `${id} is retired and must not be offered`);
+    for (const id of ['claude-sonnet-4-6', 'claude-opus-4-7', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-4-5']) {
+      assert.ok(list.includes(id), `${id} must stay offered`);
+    }
+  }
+});
+
 test('CONFIG-1 drift: every writable key has a descriptor the user can reach', async () => {
   const { KNOWN_KEYS } = await import('../server/lib/env-config.mjs');
   const fields = loadClientFields();

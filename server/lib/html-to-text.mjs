@@ -185,18 +185,26 @@ function stripMarkup(content) {
  * help bundle): `cap: Infinity` skips the input slice and the output cap.
  * The default keeps scan payloads bounded exactly as before.
  *
+ * `opts.inputCap` decouples the input bound from the output one: a caller
+ * that needs the WHOLE body out but must still bound a hostile board's
+ * payload passes `cap: Infinity, inputCap: INPUT_CAP` (greenhouse, CAR-294
+ * / parent #7837). Unspecified, the historical pairing holds — the default
+ * output cap rides the INPUT_CAP slice, and `cap: Infinity` skips the slice
+ * — so no other caller's behavior changes.
+ *
  * Exported for tests.
  * @param {unknown} content
- * @param {{ cap?: number }} [opts]
+ * @param {{ cap?: number, inputCap?: number }} [opts]
  * @returns {string}
  */
-export function htmlToText(content, { cap = DESCRIPTION_CAP } = {}) {
+export function htmlToText(content, { cap = DESCRIPTION_CAP, inputCap } = {}) {
   if (typeof content !== 'string' || !content) return '';
+  const inLimit = inputCap !== undefined ? inputCap : (cap === Infinity ? Infinity : INPUT_CAP);
   // Strip literal markup BEFORE decoding: quote entities inside a quoted
   // attribute are data, and decoding them first would turn them into false
   // delimiters. The second strip handles entity-escaped tags revealed by the
   // first decode; the final decode retains the double-decode behavior.
-  const decoded = decodeEntities(stripMarkup(cap === Infinity ? content : content.slice(0, INPUT_CAP)));
+  const decoded = decodeEntities(stripMarkup(inLimit === Infinity ? content : content.slice(0, inLimit)));
   // Each decode is followed by a strip, so double-encoded active markup cannot
   // become the final plain-text output. A trailing incomplete opener has no
   // closing `>` for stripMarkup() to consume — `safe &lt;img src=x onerror=1`

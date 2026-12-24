@@ -83,7 +83,7 @@ test('tracker: every canonical stage has a track.status.* key in all 18 locales'
 
 test('tracker: status translations are real, not en copies (scripts + wording)', () => {
   const SCRIPT = {
-    ru: /[\u0400-\u04FF]/, uk: /[\u0400-\u04FF]/,
+    ru: /[\u0400-\u04FF]/,
     ja: /[\u3040-\u30FF\u4E00-\u9FFF]/, ko: /[\uAC00-\uD7AF]/,
     'zh-CN': /[\u4E00-\u9FFF]/, 'zh-TW': /[\u4E00-\u9FFF]/,
     ar: /[\u0600-\u06FF]/, hi: /[\u0900-\u097F]/, ta: /[\u0B80-\u0BFF]/,

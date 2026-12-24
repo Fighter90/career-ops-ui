@@ -272,12 +272,16 @@
   }
 
   // Tracker/scores "4.2/5" → 4.2; null when no finite number is present.
+  // CAR-369 (parent #8316) — the read is the ONE shared client score parse,
+  // window.ScoreTone.parseScore (score-tone.js): comma-tolerant like the
+  // server's parseApplications, so "4,2/5" / "**4,2/5**" (de/fr/ru trackers)
+  // is 4.2, not 4. Resolved at CALL time — score-tone.js loads after this
+  // file in index.html. Without it the entry carries no score (never a
+  // guessed number), the same degrade extractAmounts gives the Skills
+  // tokenizer.
   function scoreNum(raw) {
-    if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-    const m = String(raw == null ? '' : raw).match(/(\d+(?:\.\d+)?)/);
-    if (!m) return null;
-    const n = parseFloat(m[1]);
-    return Number.isFinite(n) ? n : null;
+    const ST = typeof window !== 'undefined' ? window.ScoreTone : null;
+    return (ST && typeof ST.parseScore === 'function') ? ST.parseScore(raw) : null;
   }
 
   // Free-text location → { code, name, flag } via the shared Countries table

@@ -30,12 +30,8 @@ import { resolve } from 'node:path';
 // Test-only timing. timeoutMs doubles as the child's boot headroom: 300 ms was
 // tight enough that, in a full-suite spawn storm, SIGTERM could arrive before
 // the child installed its trap (default disposition = instant death, empty
-// stdout) — a second load race in the same test, fixed by 1 s ≈ 10–20× a
-// loaded boot (CAR-152). The v1.271.2x gate storm still produced that exact
-// signature at 1 s (killed=true, stdout='' — repair/car-334.before.log), so
-// the headroom is 3 s and the trap race below is retried like the spawn
-// refusal: both are environment transients, not product behaviour.
-const TIMEOUT_MS = 3_000;
+// stdout) — a second load race in the same test. 1 s ≈ 10–20× a loaded boot.
+const TIMEOUT_MS = 1_000;
 const GRACE_MS = 300;
 const HANG_GUARD_MS = 30_000;
 
@@ -72,17 +68,14 @@ test('a script that traps SIGTERM is SIGKILLed after the grace period (the promi
     // process limit); the runner resolves that as {code:-1, killed:undefined}.
     // stubborn.mjs can never exit -1 on its own (signal death → null), so a -1
     // here is the environment refusing the spawn — a transient to retry, not a
-    // product defect to flake on. The same goes for the trap race: killed=true
-    // with an stdout that never said 'up' means SIGTERM landed before the
-    // child installed its trap (the CAR-152 signature, seen again in the
-    // v1.271.2x gate) — retry, then assert as usual.
+    // product defect to flake on.
     let r;
     for (let attempt = 1; attempt <= 3; attempt++) {
       r = await Promise.race([
         runNodeScript(resolve(dir, 'stubborn.mjs'), [], { timeoutMs: TIMEOUT_MS, killGraceMs: GRACE_MS }),
         guard,
       ]);
-      if (r.killed && /up/.test(r.stdout)) break;
+      if (r.killed) break;
       if (attempt < 3) await new Promise((res) => setTimeout(res, 250));
     }
     const elapsed = Date.now() - started;

@@ -17,7 +17,7 @@ import { mkdtempSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 
-let runAnthropic, hasAnthropicKey, hasGeminiKey;
+let runAnthropic, hasAnthropicKey, hasGeminiKey, modelAcceptsTemperature;
 let ROOT, ENV_FILE;
 const savedRoot = process.env.CAREER_OPS_ROOT;
 
@@ -28,7 +28,7 @@ before(async () => {
   writeFileSync(resolve(ROOT, 'cv.md'), '# CV\n');
   writeFileSync(resolve(ROOT, 'portals.yml'), 'tracked_companies: []\n');
   process.env.CAREER_OPS_ROOT = ROOT;
-  ({ runAnthropic, hasAnthropicKey, hasGeminiKey } =
+  ({ runAnthropic, hasAnthropicKey, hasGeminiKey, modelAcceptsTemperature } =
     await import('../server/lib/anthropic.mjs'));
 });
 
@@ -102,6 +102,58 @@ test('runAnthropic: clamps maxTokens into [256, 32768] (CAR-174 ceiling)', async
   assert.equal(body.max_tokens, 256, 'lower clamp');
   await runAnthropic('hi', { apiKey: 'sk', fetchImpl: fakeFetch, maxTokens: 99999 });
   assert.equal(body.max_tokens, 32768, 'upper clamp');
+});
+
+test('CAR-429: temperature is sent only to Anthropic models that accept it', async () => {
+  let body;
+  const fakeFetch = async (_url, opts) => {
+    body = JSON.parse(opts.body);
+    return jsonResponse(200, { content: [{ type: 'text', text: 'ok' }] });
+  };
+  for (const model of ['claude-sonnet-5-5', 'claude-opus-4-7', 'claude-opus-5-5']) {
+    body = null;
+    const r = await runAnthropic('hi', { apiKey: 'sk', model, temperature: 0.3, fetchImpl: fakeFetch });
+    assert.equal(r.error, null);
+    assert.equal(body.model, model);
+    assert.equal('temperature' in body, false, `${model} rejects temperature — it must not be sent`);
+  }
+  for (const model of ['claude-sonnet-4-6', 'claude-haiku-4-5']) {
+    body = null;
+    const r = await runAnthropic('hi', { apiKey: 'sk', model, temperature: 0.3, fetchImpl: fakeFetch });
+    assert.equal(r.error, null);
+    assert.equal(body.temperature, 0.3, `${model} accepts temperature — keep forwarding it`);
+  }
+});
+
+test('CAR-429: default model (claude-sonnet-5-5) omits temperature', async () => {
+  const pm = process.env.ANTHROPIC_MODEL;
+  delete process.env.ANTHROPIC_MODEL;
+  clearParentEnv();
+  try {
+    let body;
+    const fakeFetch = async (_url, opts) => {
+      body = JSON.parse(opts.body);
+      return jsonResponse(200, { content: [{ type: 'text', text: 'ok' }] });
+    };
+    const r = await runAnthropic('hi', { apiKey: 'sk', temperature: 0, fetchImpl: fakeFetch });
+    assert.equal(r.error, null);
+    assert.equal(body.model, 'claude-sonnet-5-5');
+    assert.equal('temperature' in body, false);
+  } finally {
+    if (pm !== undefined) process.env.ANTHROPIC_MODEL = pm;
+  }
+});
+
+test('CAR-429: temperature allowlist handles dated ids and defaults unknown models to omitted', () => {
+  assert.equal(modelAcceptsTemperature('claude-sonnet-4-6'), true);
+  assert.equal(modelAcceptsTemperature('claude-sonnet-4-6-20260101'), true);
+  assert.equal(modelAcceptsTemperature('claude-haiku-4-5-20251001'), true);
+  assert.equal(modelAcceptsTemperature('claude-sonnet-5-5'), false);
+  assert.equal(modelAcceptsTemperature('claude-opus-4-7'), false);
+  assert.equal(modelAcceptsTemperature('claude-opus-5-5'), false);
+  assert.equal(modelAcceptsTemperature('claude-future-model'), false);
+  assert.equal(modelAcceptsTemperature(''), false);
+  assert.equal(modelAcceptsTemperature(undefined), false);
 });
 
 test('runAnthropic: timeout returns "timeout" error', async () => {

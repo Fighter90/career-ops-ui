@@ -18,7 +18,7 @@
  * unrelated to these in-process routes.
  */
 import { runRuScan, loadConfig as loadRuConfig } from '../ru-scanner.mjs';
-import { runEnScan, loadLastScan } from '../en-scanner.mjs';
+import { runEnScan, loadLastScan, LAST_SCAN_PATH } from '../en-scanner.mjs';
 import { getLastWorkdayFallback } from '../sources/workday.mjs';
 import { SOURCES } from '../sources/registry.mjs';
 import { PATHS } from '../paths.mjs';
@@ -125,6 +125,30 @@ function capSnapshotDescriptions(snapshot) {
   }
   return out;
 }
+
+// Heap (2026-12-06): every /api/scan-results call re-read and JSON.parse'd the whole
+// data/last-scan.json — full, uncapped descriptions — then built a fit-annotated copy
+// and a capped copy of it. On the 1 GB production box (V8 old space 448 MB) a remote
+// regression that mounts #/scan and #/map from four browser contexts at once stacked
+// those transient copies until the process died: "JavaScript heap out of memory" at
+// 13:12 on 2026-12-05, inside run 47523493499, and Caddy answered 502 on every route
+// until systemd restarted it. The served snapshot is now built once per change of
+// last-scan.json or config/profile.yml (the fit band's input) and kept CAPPED — the
+// uncapped parse is garbage as soon as it is built. Both modes read the same object:
+// the paged mode only searches title/company/location and caps what it returns anyway.
+let snapshotMemo = { key: null, snapshot: null };
+const statKey = (file) => {
+  try { const st = statSync(file); return `${st.mtimeMs}:${st.size}`; } catch { return 'absent'; }
+};
+function servedSnapshot() {
+  const key = `${statKey(LAST_SCAN_PATH)}|${statKey(PATHS.profile)}`;
+  if (snapshotMemo.key === key && key !== 'absent|absent') return snapshotMemo.snapshot;
+  const snapshot = capSnapshotDescriptions(annotateSnapshotFit(loadLastScan(), loadProfileTargetRoles()));
+  snapshotMemo = { key, snapshot };
+  return snapshot;
+}
+/** Test hook: forget the memoized snapshot. */
+export const __scanSnapshotMemo = { reset() { snapshotMemo = { key: null, snapshot: null }; } };
 
 export function registerScanRoutes(app) {
   // ─── F-018 LITE — consolidated entrypoint ───
@@ -255,7 +279,7 @@ export function registerScanRoutes(app) {
     // row gains `fit: {band, score}` when config/profile.yml names target
     // roles. Never filters, orders or changes a count; missing/invalid profile
     // → rows served untouched (no chips).
-    const snapshot = annotateSnapshotFit(loadLastScan(), loadProfileTargetRoles());
+    const snapshot = servedSnapshot();
     const q = String(req.query.q || '').trim();
     const region = String(req.query.region || '').trim().toLowerCase();
     const setName = String(req.query.set || 'filtered').trim().toLowerCase();
@@ -267,8 +291,7 @@ export function registerScanRoutes(app) {
       // to 4000 chars (scan/runner.js). Cap server-side to the same bound:
       // the page renders byte-identical content, the wire stops carrying
       // the tail.
-      const capped = capSnapshotDescriptions(snapshot);
-      res.json({ ...capped, workdayFallback: getLastWorkdayFallback() });
+      res.json({ ...snapshot, workdayFallback: getLastWorkdayFallback() });
       return;
     }
 

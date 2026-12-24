@@ -79,15 +79,40 @@ export function markTruncated(jobs, reason, counts = {}) {
 }
 
 /**
- * One summary fragment, e.g. "Apple (page-cap, 100 of 340)".
+ * One summary fragment, e.g. "Apple (page-cap, 100 of 340)". A board read
+ * without bodies (parent #7051) returned every posting but not their
+ * descriptions, so its fragment names WHAT is missing rather than a count of
+ * unread postings.
  *
  * @param {string} company
  * @param {BoardTruncation} t
  * @returns {string}
  */
 export function describeTruncation(company, t) {
+  if (t.reason === 'descriptions-omitted') {
+    const counts = Number.isFinite(t.fetched) && Number.isFinite(t.total)
+      ? `, ${t.fetched} of ${t.total} with descriptions`
+      : '';
+    return `${company} (descriptions omitted${counts})`;
+  }
   const counts = Number.isFinite(t.fetched) && Number.isFinite(t.total)
     ? `, ${t.fetched} of ${t.total}`
     : Number.isFinite(t.fetched) ? `, ${t.fetched} read` : '';
   return `${company} (${t.reason}${counts})`;
+}
+
+/**
+ * The scan headline for a set of partial boards (parent #7051). A
+ * descriptions-only board returned every posting; a cap or a fetch error
+ * left postings unread.
+ *
+ * @param {BoardTruncation[]} truncations
+ * @returns {string}
+ */
+export function partialBoardsNote(truncations) {
+  const onlyDescriptions = truncations.length > 0
+    && truncations.every((t) => t.reason === 'descriptions-omitted');
+  return onlyDescriptions
+    ? 'board(s) returned without some job descriptions'
+    : 'board(s) only PARTLY read — postings beyond the cut were not scanned';
 }

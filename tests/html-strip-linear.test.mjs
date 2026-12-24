@@ -1,7 +1,9 @@
 /**
  * CAR-285 (parent #7384, #7385, #7289, #7386) — the shared linear HTML-strip
  * helpers, and the quadratic strip that two user-URL fetch routes still ran
- * inside the Express process.
+ * inside the Express process. CAR-352 closes the third route the wave missed,
+ * POST /api/cv-studio/add-entry (512 KB body budget) — its own section at the
+ * end of this file.
  *
  * A generic strip such as `/<[^>]+>/g` is quadratic on text with many `<` and
  * no closing `>`: every opener scans the rest of the input and fails. The
@@ -59,6 +61,23 @@ function shortStrings(maxLen = 6) {
   return all;
 }
 
+/**
+ * A deterministic string generator: `count` strings of 1..maxTokens tokens
+ * picked by an LCG seeded with `seed` — the same strings on every run.
+ */
+function tokenStrings(tokens, count, maxTokens, seed) {
+  let state = seed;
+  const rnd = (n) => { state = (state * 1103515245 + 12345) & 0x7fffffff; return state % n; };
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    let s = '';
+    const len = 1 + rnd(maxTokens);
+    for (let j = 0; j < len; j++) s += tokens[rnd(tokens.length)];
+    out.push(s);
+  }
+  return out;
+}
+
 test('stripTags: the linear form replaces exactly what <[^>]+> replaced', () => {
   for (const s of shortStrings()) {
     assert.equal(stripTags(s), s.replace(/<[^>]+>/g, ' '), `differs on ${JSON.stringify(s)}`);
@@ -94,19 +113,6 @@ test('the `*` form replaces exactly what <[^>]*> replaced, inside a strip-until-
 });
 
 test('replaceScriptStyleBlocks: linear form matches the lazy regex it replaces', () => {
-  // A deterministic string generator: the same strings on every run.
-  function tokenStrings(tokens, count, maxTokens, seed) {
-    let state = seed;
-    const rnd = (n) => { state = (state * 1103515245 + 12345) & 0x7fffffff; return state % n; };
-    const out = [];
-    for (let i = 0; i < count; i++) {
-      let s = '';
-      const len = 1 + rnd(maxTokens);
-      for (let j = 0; j < len; j++) s += tokens[rnd(tokens.length)];
-      out.push(s);
-    }
-    return out;
-  }
   const tokens = ['<script', '<script>', '<SCRIPT', '<style', '<style>', '<Style a="x>y">', '</script>', '</SCRIPT>',
     '</style>', '</Style>', '</script >', '<scripts>', '<styles', 'İ', 'ſ', 'a', ' ', '>', '<', '/', '"', '\n'];
   for (const wordBoundary of [false, true]) {
@@ -149,6 +155,7 @@ test('the helpers stay linear on unclosed openers', () => {
 // ───────────────────────── Telegram embed branch ─────────────────────────
 
 let extractTelegramPostText;
+let htmlToSourceText;
 
 test('extractTelegramPostText stays linear on an unclosed "<" run (auto-pipeline.mjs:145)', () => {
   const started = performance.now();
@@ -262,6 +269,7 @@ before(async () => {
   process.env.LLM_RATE_LIMIT = '1000/60s';
   process.env.CAREER_OPS_ROOT = ROOT;
   ({ extractTelegramPostText } = await import('../server/lib/routes/auto-pipeline.mjs'));
+  ({ htmlToSourceText } = await import('../server/lib/routes/cv-studio.mjs'));
   const { createApp } = await import('../server/index.mjs');
   const app = createApp();
   await new Promise((r) => { server = app.listen(0, '127.0.0.1', () => { baseUrl = `http://127.0.0.1:${server.address().port}`; r(); }); });
@@ -646,4 +654,193 @@ test('extractTelegramPostText reads a widget body the same way as before on ordi
   // No widget and no og:description: nothing to read.
   assert.equal(extractTelegramPostText('<html><body>Channel header</body></html>'), '');
   assert.equal(extractTelegramPostText(null), '');
+});
+
+// ───────────────────── the third route: CV Studio "add to CV" (CAR-352) ─────────────────────
+// CAR-285 linearised the two fetch paths above and missed this one:
+// POST /api/cv-studio/add-entry (routes/cv-studio.mjs) fetched a user-supplied
+// URL under a 512 KB budget and stripped it with the same lazy block regexes
+// and the same 8-pass `/<[^>]*>/g` loop. Through the route on Node 22 before
+// the fix, each page of HOSTILE_PAGES took 63–97 s; the linear strip answers
+// in tens of milliseconds. Every page is sized inside the route's own budget —
+// the stubbed transport hands the body through whole, so the budget is
+// honoured here by construction.
+
+const ADD_ENTRY_MAX_BODY = 512 * 1024; // routes/cv-studio.mjs — the safeGet maxBytes
+const MAX_JD = 24 * 1024;              // routes/cv-studio.mjs — the SOURCE cap
+
+// A real paragraph after the hostile run: what the route must still hand on.
+const PORTFOLIO = 'Kestrel is an open-source Rust job scheduler for batch GPU workloads: '
+  + 'it queues thousands of short-lived training jobs across a cluster, retries them with '
+  + 'exponential backoff, and reports per-job GPU utilisation to Prometheus. Three research '
+  + 'labs run it in production.';
+
+/**
+ * The add-entry strip as it shipped — lazy and quadratic on purpose, so small
+ * fixtures and token strings only. Index arithmetic, not the regexes
+ * themselves: in a test file those read as an HTML sanitizer and CodeQL flags
+ * them (see legacyDropBlocks above). ASCII only — the oracle folds case with
+ * toLowerCase, the old `/i` regexes fold a few non-ASCII letters as well.
+ * @param {string} html
+ * @returns {string}
+ */
+function legacySourceText(html) {
+  // `text.replace(/<NAME\b[\s\S]*?<\/NAME[^>]*>/gi, ' ')`: from each opener to
+  // the first closer after it that has a `>`, whatever precedes that `>`. An
+  // opener with no such closer has none later either, so the scan stops.
+  const dropBlocks = (text, name) => {
+    const open = `<${name}`;
+    const close = `</${name}`;
+    let out = '';
+    let from = 0;   // the text not yet copied out
+    let search = 0; // where the next opener is looked for
+    for (let start = indexOfIgnoreCase(text, open, search); start !== -1; start = indexOfIgnoreCase(text, open, search)) {
+      // `\b`: a word character continues the name (`<scripts>` opens nothing).
+      if (/\w/.test(text[start + open.length] || '')) { search = start + 1; continue; }
+      const c = indexOfIgnoreCase(text, close, start + open.length);
+      const gt = c === -1 ? -1 : text.indexOf('>', c + close.length);
+      if (gt === -1) break;
+      out += `${text.slice(from, start)} `;
+      from = gt + 1;
+      search = from;
+    }
+    return out + text.slice(from);
+  };
+  // One `/<[^>]*>/g` → ' ' pass: a `<` is replaced through the first `>` after
+  // it; a `<` with none — and so every `<` after it — stays.
+  const stripPass = (text) => {
+    let out = '';
+    let from = 0;
+    for (let i = text.indexOf('<'); i !== -1; i = text.indexOf('<', from)) {
+      const gt = text.indexOf('>', i + 1);
+      if (gt === -1) break;
+      out += `${text.slice(from, i)} `;
+      from = gt + 1;
+    }
+    return out + text.slice(from);
+  };
+  let text = dropBlocks(dropBlocks(String(html || ''), 'script'), 'style');
+  let prev;
+  let passes = 0;
+  do { prev = text; text = stripPass(text); } while (text !== prev && ++passes < 8);
+  return text.replace(/[<>]/g, ' ').replace(/\s+/g, ' ').slice(0, MAX_JD).trim();
+}
+
+/** POST `url` as an add-entry source: the status, the SOURCE the route quoted (null when it refused the page) and the ms. */
+async function addEntry(url) {
+  const started = performance.now();
+  const r = await fetch(baseUrl + '/api/cv-studio/add-entry', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  });
+  const body = await r.json();
+  const quoted = /SOURCE \([^\n]*\):\n"""\n([^\n]*)\n"""/.exec(body.prompt || '');
+  return { status: r.status, body, source: quoted ? quoted[1] : null, ms: performance.now() - started };
+}
+
+// [label, page, the page as collapsed text]. The SOURCE the route must quote
+// is worked out from the shipped chain, not by running either strip: in no
+// page does a block drop remove anything (no closer has a `>` after it), no
+// `<` is ever closed so the tag loop replaces nothing, the sweep turns every
+// `<` into a blank, and the collapse leaves the run's words in place ahead of
+// the paragraph. The route then cuts at MAX_JD and trims. The two opener runs
+// are the lazy block regexes' worst case (the tag loop rescans them as well),
+// the bare `<` run is the tag loop's own, and the closer run guards the closer
+// search that took the regexes' place.
+const HOSTILE_PAGES = [
+  ['60 000 unclosed "<script " openers', '<script '.repeat(60_000) + PORTFOLIO,
+    ` ${'script '.repeat(60_000)}${PORTFOLIO}`],
+  ['60 000 unclosed "<style " openers', '<style '.repeat(60_000) + PORTFOLIO,
+    ` ${'style '.repeat(60_000)}${PORTFOLIO}`],
+  ['200 000 "<"', '<'.repeat(200_000) + PORTFOLIO, ` ${PORTFOLIO}`],
+  ['55 000 "</script " closers with no ">"', '</script '.repeat(55_000) + PORTFOLIO,
+    ` ${'/script '.repeat(55_000)}${PORTFOLIO}`],
+];
+
+for (const [label, page, collapsed] of HOSTILE_PAGES) {
+  test(`POST /api/cv-studio/add-entry is not quadratic on ${label}`, async () => {
+    assert.ok(Buffer.byteLength(page) <= ADD_ENTRY_MAX_BODY, 'the page must fit the route\'s own body budget');
+    PAGE = page;
+    const out = await addEntry(SAMPLE);
+    assert.ok(out.ms < 2000, `add-entry took ${Math.round(out.ms)} ms`);
+    assert.equal(out.status, 200, JSON.stringify(out.body));
+    // The run's words fill the SOURCE: the paragraph is cut off in the long
+    // pages and survives whole in the short one.
+    assert.equal(out.source, collapsed.slice(0, MAX_JD).trim());
+    // The same text as the linear strip the route runs.
+    assert.equal(out.source, htmlToSourceText(page));
+  });
+}
+
+// ───────────────────── ordinary HTML: the SOURCE must not change ─────────────────────
+
+// This route's block rule is looser than the shared helper's: the opener needs
+// no `>` of its own and the closer may carry attributes — `<script>a</script >`
+// is a closed block here, so its CONTENT must not survive as prompt text.
+const CV_STUDIO_PAGES = {
+  'a portfolio page with head scripts, a style sheet and a nav': [
+    '<!doctype html><html><head><meta charset="utf-8"><title>Kestrel</title>',
+    '<script>window.dataLayer = [{"a": 1}]};</script>',
+    '<script type="application/ld+json">{"@type":"SoftwareSourceCode","name":"kestrel"}</script>',
+    '<style>body { color: #111 } .nav > a:hover { text-decoration: underline }</style>',
+    '</head><body><nav><a href="/">Home</a></nav><main>',
+    `<h1>Kestrel</h1><p>${PORTFOLIO}</p>`,
+    '</main><script defer src="https://analytics.example/t.js"></script></body></html>',
+  ].join('\n'),
+  'closers with attributes after their name': `<script>var tracker = 1;</script ><style>a{}</style id="x"><p>${PORTFOLIO}</p>`,
+  'uppercase blocks': `<SCRIPT>x = 1;</SCRIPT><STYLE>a{}</STYLE><p>${PORTFOLIO}</p>`,
+  'an opener with no `>` of its own': `<script foo</script><p>${PORTFOLIO}</p>`,
+  'an opener whose closer lies inside an earlier closer span': `<p>Lead</p></script x<script y</script z><p>${PORTFOLIO}</p>`,
+  'a script that is never closed': `<script>never closed <p>${PORTFOLIO}</p>`,
+  'a script whose attributes hold ">"': `<script data-x="a > b">var t = 1;</script><noscript>Enable JavaScript</noscript><p>${PORTFOLIO}</p>`,
+};
+
+test('POST /api/cv-studio/add-entry hands the model the same SOURCE as before on ordinary HTML', async () => {
+  for (const [label, html] of Object.entries({ ...PAGES, ...CV_STUDIO_PAGES })) {
+    // legacySourceText is the chain the route shipped with.
+    const expected = legacySourceText(html);
+    assert.equal(htmlToSourceText(html), expected, `${label}: the linear strip is not the old chain`);
+    PAGE = html;
+    const out = await addEntry(SAMPLE);
+    if (expected.length >= 80) {
+      assert.equal(out.status, 200, `${label}: ${JSON.stringify(out.body)}`);
+      assert.equal(out.source, expected, `${label}: the SOURCE in the prompt`);
+    } else {
+      // Under the route's source floor the page never reaches a prompt; the
+      // 400 is decided on the length of the text that was handed on.
+      assert.equal(out.status, 400, `${label}: a thin source`);
+      assert.equal(out.source, null, label);
+    }
+  }
+});
+
+test('htmlToSourceText leaves no angle bracket on the pathological inputs, as the old chain did', () => {
+  // The reviewer's cases from tests/parity-hardening-v1171.test.mjs, now
+  // against the route's own function.
+  for (const c of [
+    '<scr<script>ipt>alert(1)</scr</script>ipt>',
+    '<a <b>>',
+    '<<>>',
+    'unbalanced < angle and a <style x>body{}</style y> tail',
+    '<script>steal()</script>ok',
+    '<'.repeat(50) + 'deep' + '>'.repeat(50),
+  ]) {
+    const got = htmlToSourceText(c);
+    assert.ok(!/[<>]/.test(got), `angle bracket survived for ${JSON.stringify(c)}: ${JSON.stringify(got)}`);
+    assert.equal(got, legacySourceText(c));
+  }
+  assert.equal(htmlToSourceText('plain 3 less-than 5 prose'), 'plain 3 less-than 5 prose');
+});
+
+test('htmlToSourceText is the old chain on token strings', () => {
+  // Both names, openers with and without `>`, closers with and without
+  // attributes, quotes and prose around them.
+  const tokens = ['<script', '<style', '<SCRIPT', '<Style', '<scripts>', '<stylesheet', '</script>', '</SCRIPT >',
+    '</script foo>', '</style x="y">', '<>', '<', '>', '/', '"', '=', ' ', 'a', 'txt', '\n'];
+  for (const s of tokenStrings(tokens, 30_000, 14, 352)) {
+    assert.equal(htmlToSourceText(s), legacySourceText(s), `differs on ${JSON.stringify(s)}`);
+  }
+  assert.equal(htmlToSourceText(null), '');
+  assert.equal(htmlToSourceText(0), '');
 });
