@@ -343,7 +343,8 @@ test('fetchJobBankCa does not throw when one keyword fails and another answers e
     return okText(atomFeed([]));
   };
   const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['ok', 'bad'] } } });
-  assert.deepEqual(jobs, []);
+  assert.equal(jobs.length, 0);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
 });
 
 test('fetchJobBankCa throws when every keyword request fails (total outage)', async () => {
@@ -418,4 +419,65 @@ test('fetchJobBankCa treats a 200 non-feed body as a keyword failure (no silent 
     }),
     /answered no (Atom )?feed/,
   );
+});
+
+// CAR-325 (parent #7384): the strip-until-nothing-changes loop in stripTags()
+// ran `/<[^>]+>/g`, quadratic on text with many `<` and no closing `>` — each
+// opener scans to the end before it fails, then the next one does the same
+// (a summary of 40,000 `<a` took seconds per call). The parent's cases: an
+// unclosed run and a nested `<a<a…>>` run, the latter so a `<`-excluding tag
+// body (which turns this loop quadratic again) can never replace the fix.
+// The run is raw markup inside the CDATA summary (as the labels above it are):
+// entity-escaped, the timed call would mostly measure the entity decoder.
+
+test('parseAtomFeed: normal HTML strips as before; unclosed and nested "<a" runs within budget', () => {
+  const [j] = parseAtomFeed(atomFeed([atomEntry({ employer: 'Acme &lt;b&gt;Ltd&lt;/b&gt; &amp; Co' })]));
+  assert.equal(j.company, 'Acme Ltd & Co');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  const N = 40_000;
+  for (const [label, employer] of [
+    ['unclosed', `Acme ${'<a'.repeat(N)}`],
+    ['nested', `Acme ${'<a'.repeat(N)}${'>'.repeat(N)}`],
+  ]) {
+    let best = Infinity;
+    for (let i = 0; i < 3 && best >= 2000; i++) {
+      const started = performance.now();
+      parseAtomFeed(atomFeed([atomEntry({ employer })]));
+      best = Math.min(best, performance.now() - started);
+    }
+    assert.ok(best < 2000, `${label} "<a" × ${N} took ${Math.round(best)} ms`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// CAR-325 (parent #6988) — a partly read board is marked, never silent
+// ---------------------------------------------------------------------------
+
+test('fetchJobBankCa leaves a fully read board unmarked', async () => {
+  const impl = fakeSearch({ python: [atomFeed([atomEntry()])] });
+  const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['python'] } } });
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs.truncated, undefined);
+});
+
+test('fetchJobBankCa keeps page 1 and marks the board partial when a later page fails', async () => {
+  const impl = async (url) => {
+    const page = Number(new URL(url).searchParams.get('page'));
+    return page === 1 ? okText(fullPage(1000)) : errStatus(404);
+  };
+  const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['python'] } } });
+  assert.equal(jobs.length, 100);
+  assert.deepEqual(jobs.truncated, { reason: 'fetch-error', fetched: 100 });
+});
+
+test('fetchJobBankCa marks the board partial when one keyword fails and another answers', async () => {
+  const impl = async (url) => {
+    const kw = new URL(url).searchParams.get('searchstring');
+    if (kw === 'bad') return errStatus(503);
+    return okText(atomFeed([atomEntry()]));
+  };
+  const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['ok', 'bad'] } } });
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
 });

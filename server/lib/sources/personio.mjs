@@ -131,6 +131,10 @@ function extractText(inner) {
 // flags as an incomplete sanitizer (js/incomplete-sanitization) since adversarial
 // nesting can leave a `<`-fragment behind. Repeating until the string stops
 // changing removes any tag that pass N reveals. Used by the HTML fallback parser.
+// CAR-325 (parent #7384): the pass is linear. `/<[^>]*>/g` rescans the rest of
+// the text from every `<` of an unclosed run — quadratic, seconds per call on
+// 40,000 of them. The `(>?)` form consumes such a run once and hands it back
+// unchanged, so the loop ends on the first unchanged pass exactly where it did.
 function stripTags(s) {
   let prev;
   do {

@@ -888,3 +888,21 @@ test('fetch: an already-aborted signal stops the load-more walk (partial, marked
   assert.equal(f.calls.length, 1);
   assert.equal(jobs.peoplesoftIncomplete?.reason, 'aborted');
 });
+
+// CAR-325 (parent #7384): the strip in extractTextById() ran `/<[^>]*>/g`,
+// quadratic on text with many `<` and no closing `>` — each opener scans to
+// the end before it fails, then the next one does the same (40,000 of them
+// took seconds per call).
+
+test('extractTextById: normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  assert.equal(extractTextById('<div id="t">Senior <b>Engineer</b> &amp; <i>Lead</i></div>', 't'), 'Senior Engineer & Lead');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 2000; i++) {
+    const started = performance.now();
+    extractTextById(`<div id="t">${'<'.repeat(40_000)}</div>`, 't');
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 2000, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});
