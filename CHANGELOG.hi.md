@@ -3,6 +3,15 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.80] — 2026-12-24
+
+### ठीक किया गया
+- **Added** Wellfound as a new scan source, with source module, adapter, registry entry, updated source counts, localized help docs, and tests so users can scan Wellfound listings alongside existing boards.
+
+### नोट्स
+- Deliberately NOT changed: existing scan sources, their adapters and configurations were not modified.
+
+
 ## [1.271.79] — 2026-12-24
 
 ### ठीक किया गया

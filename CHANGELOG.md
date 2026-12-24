@@ -1,3 +1,12 @@
+## [1.271.80] — 2026-12-24
+
+### Fixed
+- **Added** Wellfound as a new scan source, with source module, adapter, registry entry, updated source counts, localized help docs, and tests so users can scan Wellfound listings alongside existing boards.
+
+### Notes
+- Deliberately NOT changed: existing scan sources, their adapters and configurations were not modified.
+
+
 ## [1.271.79] — 2026-12-24
 
 ### Fixed
