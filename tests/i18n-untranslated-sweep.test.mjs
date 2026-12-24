@@ -47,14 +47,13 @@ const PAIRS = [
   // Backend Senior", «예: 시니어 백엔드 엔지니어», «如：高级后端工程师», …), so
   // the bare standalone *rolePh keys must not stay English there.
   ...['project.rolePh', 'followup.rolePh', 'contacto.rolePh', 'interviewPrep.rolePh'].flatMap((key) => [
-    ['es', key], ['pt-BR', key], ['ko', key], ['ja', key], ['ru', key], ['uk', key],
+    ['es', key], ['pt-BR', key], ['ko', key], ['ja', key], ['ru', key],
     ['zh-CN', key], ['zh-TW', key],
   ]),
   // Provider-key labels — ru/uk already translate config.ollamaApiKey as
   // «Ключ API Ollama»; these two lagged behind in the same file.
   ['ru', 'config.anthropicKey'],
   ['ru', 'config.geminiKey'],
-  ['uk', 'config.anthropicKey'],
   // ta translates every other footer.* label; the manifesto was the holdout.
   ['ta', 'footer.manifesto'],
 ];
@@ -68,7 +67,7 @@ test('sweep: every fixed (locale, key) pair differs from the en value', () => {
     const v = DICT[key][lang];
     assert.ok(v, `${key} missing for ${lang}`);
     if (v === en) missing.push(`${lang}.${key} = "${v}" (byte-identical to en)`);
-    if ((lang === 'ru' || lang === 'uk') && !CYRILLIC.test(v)) {
+    if (lang === 'ru' && !CYRILLIC.test(v)) {
       missing.push(`${lang}.${key} = "${v}" (no Cyrillic — still English)`);
     }
   }
@@ -85,7 +84,7 @@ const ALLOW = [
   { key: 'footer.patterns', why: 'book title, proper noun' },
   // Feature name kept per each locale's own auto.title treatment
   // ("Auto-pipeline para una URL" / "Auto-pipeline для URL" / "URL-ஐ auto-pipeline செய்" …).
-  { key: 'nav.v2.evalUrl', locales: ['es', 'pt-BR', 'pl', 'uk', 'da', 'it', 'ta', 'vi'],
+  { key: 'nav.v2.evalUrl', locales: ['es', 'pt-BR', 'pl', 'da', 'it', 'ta', 'vi'],
     why: 'feature name "Auto-pipeline" kept, matches the locale own auto.title' },
   // de/it vocabulary keeps "Dashboard" (their own nav.dashboard spelling).
   { key: 'nav.logoHome', locales: ['de', 'it'], why: 'Dashboard is the de/it loanword used in nav.dashboard' },

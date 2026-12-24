@@ -1,11 +1,14 @@
 /**
  * joinup.ch source + adapter — CI-isolated tests (fake fetchImpl, no network,
  * no parent-project dependency). Parent career-ops `providers/joinup.mjs`
- * parity: joinup server-renders the newest results page into __NEXT_DATA__, so
- * the parser must FAIL CLOSED on both a missing and an unparseable payload — a
- * silent zero would look like an empty board and quietly drop the source from
- * every scan. Also covers hostname-anchored detection, redirect:'error', the
- * ISO/epoch `created` handling, and slug/title filtering.
+ * parity (#8273): /browse/jobs answers 404, so the source now reads the /jobs
+ * page and its React Server Components payload (`self.__next_f.push` script
+ * chunks, `"pages":[[ {job}, ... ]]`). The parser must FAIL CLOSED on a missing
+ * or unparseable payload, and on a malformed payload chunk — a silent zero
+ * would look like an empty board and quietly drop the source from every scan.
+ * Also covers hostname-anchored detection, redirect:'error', the ISO/epoch
+ * `publishedAt` handling, the uuid/title filter, and the first-page-only
+ * truncation mark.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,20 +26,34 @@ import { joinupAdapter } from '../server/lib/portals/adapters/joinup.mjs';
 
 // --- fixtures ---------------------------------------------------------------
 
-const nextWith = (hits) => ({
-  props: { pageProps: { serverState: { initialResults: { jobs: { results: [{ hits }] } } } } },
-});
-
-const htmlFor = (nextData) =>
-  `<!doctype html><html><body><script id="__NEXT_DATA__" type="application/json">${JSON.stringify(nextData)}</script></body></html>`;
-
-const hit = {
-  title: 'Head of Finance',
-  startup: 'Acme',
-  slug: 'acme-head-of-finance',
-  location: 'Zurich',
-  created: '2026-01-02',
+// Build a /jobs page the way Next writes it: the flight text is cut into
+// chunks and each chunk is one JSON string literal inside a self.__next_f.push
+// call. A job object can straddle two chunks.
+const flightPage = (jobs, cut = 90) => {
+  const flight = `1f:["$","$L29",null,{"state":{"queries":[{"state":{"data":{"json":{"pages":[${JSON.stringify(jobs)}],"pageParams":[null]}}}}]}}]\n`;
+  const chunks = [];
+  for (let i = 0; i < flight.length; i += cut) chunks.push(flight.slice(i, i + cut));
+  return `<html><body>${chunks.map((c) => `<script>self.__next_f.push([1,${JSON.stringify(c)}])</script>`).join('')}</body></html>`;
 };
+
+const ID = '2a141dbd-5b9a-4aec-8a9f-e34d5089b24d';
+const job = {
+  id: ID,
+  title: 'Head of "Finance" [CH]',
+  locationLabel: 'Zurich, Switzerland',
+  workMode: 'hybrid',
+  publishedAt: '2026-01-02T10:00:00.000Z',
+  company: 'Acme',
+  startupSlug: 'acme',
+};
+
+// Rows the filter must drop: a non-uuid id, a blank title, non-objects.
+const invalidRows = [
+  { id: 'not-a-uuid', title: 'Spoofed', company: 'X' },
+  { id: '60da212f-6a83-4ac9-bf3c-2277e7327a99', title: '  ', company: 'Y' },
+  7,
+  null,
+];
 
 // A Response-like fake that records what fetchText passed through.
 function fakeFetch(body, capture) {
@@ -47,23 +64,24 @@ function fakeFetch(body, capture) {
 }
 
 // ---------------------------------------------------------------------------
-// meta + adapter surface: host-detected, host-pinned
+// meta + adapter surface: host-detected, host-pinned, /jobs endpoint
 // ---------------------------------------------------------------------------
 
-test('meta: id/label/region + BROWSE_URL + adapter.id', () => {
+test('meta: id/label/region + BROWSE_URL on /jobs + adapter.id', () => {
   assert.equal(meta.value, 'joinup');
   assert.equal(meta.label, 'JOINUP');
   assert.equal(meta.region, 'en');
-  assert.equal(BROWSE_URL, 'https://joinup.ch/browse/jobs');
+  assert.equal(BROWSE_URL, 'https://joinup.ch/jobs');
   assert.equal(joinupAdapter.id, 'joinup');
   assert.equal(joinupAdapter.label, 'JOINUP');
   assert.equal(joinupAdapter.fetch, fetchJoinup);
 });
 
-test('adapter: matches a joinup.ch careers_url; buildEndpoint returns BROWSE_URL', () => {
-  assert.ok(joinupAdapter.matches({ careers_url: 'https://joinup.ch/browse/jobs' }));
+test('adapter: matches a joinup.ch careers_url; buildEndpoint returns the /jobs page', () => {
+  assert.ok(joinupAdapter.matches({ careers_url: 'https://joinup.ch/jobs' }));
+  assert.ok(joinupAdapter.matches({ careers_url: 'https://joinup.ch/browse/jobs' })); // legacy path — host still matches
   assert.ok(joinupAdapter.matches({ careers_url: 'https://www.joinup.ch/anything' })); // subdomain
-  assert.equal(joinupAdapter.buildEndpoint({ careers_url: 'https://joinup.ch/browse/jobs' }), BROWSE_URL);
+  assert.equal(joinupAdapter.buildEndpoint({ careers_url: 'https://joinup.ch/jobs' }), BROWSE_URL);
 });
 
 test('adapter: rejects path-spoofed / off-host / empty (SSRF), buildEndpoint → null', () => {
@@ -92,91 +110,113 @@ test('toEpochMs: ISO string, seconds, ms, and non-positive/unparseable → null'
 });
 
 // ---------------------------------------------------------------------------
-// normalizeJoinupHit — field mapping + slug/title filter + location shapes
+// normalizeJoinupHit — /jobs payload mapping + uuid/title filter
 // ---------------------------------------------------------------------------
 
-test('normalizeJoinupHit: maps a hit into the web-ui shape', () => {
-  const n = normalizeJoinupHit(hit, 'Fallback');
+test('normalizeJoinupHit: maps a /jobs payload job into the web-ui shape', () => {
+  const n = normalizeJoinupHit(job, 'Fallback');
   assert.ok(n);
-  assert.equal(n.id, 'joinup-acme-head-of-finance');
-  assert.equal(n.title, 'Head of Finance');
+  assert.equal(n.id, `joinup-${ID}`);
+  assert.equal(n.title, 'Head of "Finance" [CH]');
   assert.equal(n.company, 'Acme');
-  assert.equal(n.url, 'https://joinup.ch/job/acme-head-of-finance');
-  assert.equal(n.location, 'Zurich');
+  assert.equal(n.url, `https://joinup.ch/jobs/${ID}`);
+  assert.equal(n.location, 'Zurich, Switzerland');
   assert.equal(n.salary, '');
   assert.equal(n.snippet, '');
   assert.equal(n.isRemote, false);
   assert.equal(n.workplaceType, '');
   assert.equal(n.relocates, false);
   assert.equal(n.source, 'joinup');
-  assert.equal(n.date, new Date(Date.parse('2026-01-02')).toISOString());
+  assert.equal(n.date, new Date(Date.parse('2026-01-02T10:00:00.000Z')).toISOString());
 });
 
-test('normalizeJoinupHit: title falls back to headline; company falls back to entry name', () => {
-  const n = normalizeJoinupHit({ headline: 'Ops Lead', slug: 's1' }, 'EntryCo');
-  assert.equal(n.title, 'Ops Lead');
-  assert.equal(n.company, 'EntryCo');
-  assert.equal(normalizeJoinupHit({ headline: 'Ops Lead', slug: 's1' }).company, '');
+test('normalizeJoinupHit: company falls back to the entry name', () => {
+  assert.equal(normalizeJoinupHit({ ...job, company: '' }, 'EntryCo').company, 'EntryCo');
+  assert.equal(normalizeJoinupHit({ ...job, company: '' }).company, '');
 });
 
-test('normalizeJoinupHit: drops slug-less and title-less rows', () => {
-  assert.equal(normalizeJoinupHit({ title: 'No Slug', slug: '' }), null);
-  assert.equal(normalizeJoinupHit({ title: 'No Slug' }), null);
-  assert.equal(normalizeJoinupHit({ slug: 'has-slug' }), null); // no title/headline
-  assert.equal(normalizeJoinupHit({ slug: 'has-slug', title: '' }), null);
+test('normalizeJoinupHit: drops rows without a valid uuid id or a non-empty title', () => {
+  assert.equal(normalizeJoinupHit({ ...job, id: 'not-a-uuid' }), null);
+  assert.equal(normalizeJoinupHit({ ...job, title: '   ' }), null);
   assert.equal(normalizeJoinupHit(null), null);
 });
 
-test('normalizeJoinupHit: location accepts a string or an object (.name/.city)', () => {
-  assert.equal(normalizeJoinupHit({ ...hit, location: { name: 'Bern' } }).location, 'Bern');
-  assert.equal(normalizeJoinupHit({ ...hit, location: { city: 'Geneva' } }).location, 'Geneva');
-  assert.equal(normalizeJoinupHit({ ...hit, location: undefined }).location, '');
+test('normalizeJoinupHit: a job without publishedAt yields date ""', () => {
+  assert.equal(normalizeJoinupHit({ ...job, publishedAt: '' }).date, '');
 });
 
-test('normalizeJoinupHit: a hit without `created` yields date ""', () => {
-  const n = normalizeJoinupHit({ title: 'X', slug: 'x', created: '' });
-  assert.equal(n.date, '');
+test('normalizeJoinupHit: a missing locationLabel yields location ""', () => {
+  assert.equal(normalizeJoinupHit({ ...job, locationLabel: undefined }).location, '');
 });
 
 // ---------------------------------------------------------------------------
-// parseJoinupHtml — extraction, filtering, dedupe, fail-closed on __NEXT_DATA__
+// parseJoinupHtml — RSC payload extraction, filtering, dedupe, truncation,
+// fail-closed on a missing/broken payload
 // ---------------------------------------------------------------------------
 
-test('parseJoinupHtml: extracts + maps hits from __NEXT_DATA__', () => {
-  const jobs = parseJoinupHtml(htmlFor(nextWith([hit])), { company: { name: 'JOINUP' } });
+test('parseJoinupHtml: extracts + maps payload jobs, drops invalid rows', () => {
+  const jobs = parseJoinupHtml(flightPage([job, ...invalidRows]), { company: { name: 'JOINUP' } });
   assert.equal(jobs.length, 1);
-  assert.equal(jobs[0].url, 'https://joinup.ch/job/acme-head-of-finance');
+  assert.equal(jobs[0].url, `https://joinup.ch/jobs/${ID}`);
   assert.equal(jobs[0].company, 'Acme');
+  assert.equal(jobs[0].title, 'Head of "Finance" [CH]');
 });
 
-test('parseJoinupHtml: filters slug-less / title-less rows, keeps the valid one', () => {
-  const jobs = parseJoinupHtml(htmlFor(nextWith([
-    hit,
-    { title: 'No slug here', location: 'X' }, // no slug → dropped
-    { slug: 'title-less-role', location: 'Y' }, // no title/headline → dropped
-  ])));
-  assert.equal(jobs.length, 1);
-  assert.equal(jobs[0].id, 'joinup-acme-head-of-finance');
+test('parseJoinupHtml: joins jobs split across payload chunks', () => {
+  const many = Array.from({ length: 5 }, (_, i) => ({ ...job, id: `00000000-0000-4000-8000-00000000000${i}`, title: `Role ${i}` }));
+  const jobs = parseJoinupHtml(flightPage(many, 37));
+  assert.equal(jobs.length, 5);
+  assert.equal(jobs[4].title, 'Role 4');
 });
 
-test('parseJoinupHtml: dedupes hits sharing a url (slug)', () => {
-  const jobs = parseJoinupHtml(htmlFor(nextWith([hit, { ...hit, startup: 'Acme (dup)' }])));
+test('parseJoinupHtml: dedupes jobs sharing a url (id)', () => {
+  const jobs = parseJoinupHtml(flightPage([job, { ...job, company: 'Acme (dup)' }]));
   assert.equal(jobs.length, 1);
 });
 
-test('parseJoinupHtml: a structurally valid payload with no hits is an empty board → []', () => {
-  const jobs = parseJoinupHtml(htmlFor(nextWith([])));
-  assert.deepEqual(jobs, []);
+test('parseJoinupHtml: a structurally valid payload with no jobs is an empty board → []', () => {
+  assert.deepEqual(parseJoinupHtml(flightPage([])), []);
 });
 
-test('parseJoinupHtml: THROWS on missing __NEXT_DATA__ (fails closed)', () => {
-  assert.throws(() => parseJoinupHtml('<html>no data here</html>'), /__NEXT_DATA__/);
-  assert.throws(() => parseJoinupHtml(null), /__NEXT_DATA__/);
+test('parseJoinupHtml: THROWS on a page with no jobs payload (fails closed)', () => {
+  assert.throws(() => parseJoinupHtml('<html>no data here</html>'), /"pages"/);
+  assert.throws(() => parseJoinupHtml(null), /"pages"/);
 });
 
-test('parseJoinupHtml: THROWS on malformed __NEXT_DATA__ JSON (fails closed)', () => {
-  const bad = '<script id="__NEXT_DATA__" type="application/json">{"props": {oops,,}</script>';
-  assert.throws(() => parseJoinupHtml(bad), /__NEXT_DATA__/);
+test('parseJoinupHtml: THROWS on a truncated jobs list (fails closed)', () => {
+  const page = `<script>self.__next_f.push([1,${JSON.stringify('x:{"pages":[[{"id":"a","title":')}])</script>`;
+  assert.throws(() => parseJoinupHtml(page), /cut off/);
+});
+
+test('parseJoinupHtml: THROWS on an unparseable jobs list (fails closed)', () => {
+  const page = `<script>self.__next_f.push([1,${JSON.stringify('x:{"pages":[[{oops,,}]]')}])</script>`;
+  assert.throws(() => parseJoinupHtml(page), /failed to parse/);
+});
+
+test('parseJoinupHtml: THROWS on a malformed payload chunk (fails closed)', () => {
+  const page = `${flightPage([job])}<script>self.__next_f.push([1,"bad \\q escape"])</script>`;
+  assert.throws(() => parseJoinupHtml(page), /payload chunk/);
+});
+
+test('parseJoinupHtml: marks a full first page as first-page-only; a short page stays complete', () => {
+  const full = Array.from({ length: 20 }, (_, i) => ({ ...job, id: `00000000-0000-4000-8000-0000000001${String(i).padStart(2, '0')}`, title: `Full ${i}` }));
+  const fullRead = parseJoinupHtml(flightPage(full, 1000));
+  assert.equal(fullRead.length, 20);
+  assert.deepEqual(fullRead.truncated, { fetched: 20, reason: 'first-page-only' });
+
+  const short = parseJoinupHtml(flightPage([job]));
+  assert.equal(short.truncated, undefined);
+});
+
+test('parseJoinupHtml: the error prefix names the entry, falls back without one, keeps "$" literal', () => {
+  for (const [name, expected] of [['A$&B', 'joinup: A$&B: '], [undefined, 'joinup: jobs page']]) {
+    const opts = name === undefined ? {} : { company: { name } };
+    assert.throws(
+      () => parseJoinupHtml('<html></html>', opts),
+      (err) => err.message.startsWith(expected) && !err.message.includes('undefined'),
+      `error prefix for ${name === undefined ? 'no name' : name}`,
+    );
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -195,25 +235,25 @@ test('assertJoinupUrl: https + host-pinned to joinup.ch', () => {
 // fetchJoinup — single host-pinned request, redirect:'error', fail-closed
 // ---------------------------------------------------------------------------
 
-test('fetchJoinup: one host-pinned request to BROWSE_URL with redirect:"error"', async () => {
+test('fetchJoinup: one host-pinned request to /jobs with redirect:"error"', async () => {
   const capture = {};
   const jobs = await fetchJoinup(BROWSE_URL, {
-    fetchImpl: fakeFetch(htmlFor(nextWith([hit])), capture),
+    fetchImpl: fakeFetch(flightPage([job]), capture),
     company: { name: 'JOINUP' },
   });
-  assert.equal(capture.url, BROWSE_URL);
+  assert.equal(capture.url, 'https://joinup.ch/jobs');
   assert.equal(capture.opts.redirect, 'error');
   assert.equal(jobs.length, 1);
-  assert.equal(jobs[0].url, 'https://joinup.ch/job/acme-head-of-finance');
+  assert.equal(jobs[0].url, `https://joinup.ch/jobs/${ID}`);
   assert.ok(jobs.every((j) => j.source === 'joinup'));
 });
 
-test('fetchJoinup: ignores a caller-supplied endpoint and still fetches BROWSE_URL', async () => {
+test('fetchJoinup: ignores a caller-supplied endpoint and still fetches /jobs', async () => {
   const capture = {};
   await fetchJoinup('https://joinup.ch/some/other/path', {
-    fetchImpl: fakeFetch(htmlFor(nextWith([hit])), capture),
+    fetchImpl: fakeFetch(flightPage([job]), capture),
   });
-  assert.equal(capture.url, BROWSE_URL);
+  assert.equal(capture.url, 'https://joinup.ch/jobs');
 });
 
 test('fetchJoinup: a failing sole request THROWS (dead-board contract)', async () => {
@@ -221,9 +261,9 @@ test('fetchJoinup: a failing sole request THROWS (dead-board contract)', async (
   await assert.rejects(() => fetchJoinup(BROWSE_URL, { fetchImpl: failing }), /HTTP 503/);
 });
 
-test('fetchJoinup: a fetch that returns a page without __NEXT_DATA__ THROWS', async () => {
+test('fetchJoinup: a payload-less page THROWS with the entry-name prefix', async () => {
   await assert.rejects(
-    () => fetchJoinup(BROWSE_URL, { fetchImpl: fakeFetch('<html>nope</html>') }),
-    /__NEXT_DATA__/,
+    () => fetchJoinup(BROWSE_URL, { fetchImpl: fakeFetch('<html>nope</html>'), company: { name: 'JOINUP' } }),
+    /joinup: JOINUP: /,
   );
 });
