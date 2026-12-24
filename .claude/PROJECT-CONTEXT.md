@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.72 (2026-12-24 — 9802 → 9810 tests: **v1.271.72** — Retry Greenhouse board-list rate limits, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.73 (2026-12-24 — 9810 → 9812 tests: **v1.271.73** — Fix itjobs closed-ad banner falsely reading as expired, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-24 — 9802 → 9810 tests: **v1.271.72** — Retry Greenhouse board-list rate limits, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9793 → 9802 tests: **v1.271.71** — One dedup key for all URL spellings of a posting, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9769 → 9793 tests: **v1.271.70** — Add Talents Connect JobShop scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9759 → 9769 tests: **v1.271.69** — Preserve CRLF in pipeline.md when appending URLs, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (

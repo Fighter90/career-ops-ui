@@ -3,6 +3,15 @@
 
 > Questo changelog contiene ora la cronologia completa delle versioni. Le voci pubblicate prima della localizzazione italiana (v1.85.0) compaiono sotto nell'originale inglese — traduzione in attesa; il riferimento resta [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.73] — 2026-12-24
+
+### Corretto
+- **Fixed** liveness classification so the itjobs closed-ad banner is no longer reported as expired, preventing live postings from being wrongly marked expired during checks.
+
+### Note
+- Deliberately NOT changed: itjobs scanning, source parsing, and liveness rules for other job boards.
+
+
 ## [1.271.72] — 2026-12-24
 
 ### Corretto

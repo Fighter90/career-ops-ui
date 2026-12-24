@@ -1,3 +1,12 @@
+## [1.271.73] — 2026-12-24
+
+### Fixed
+- **Fixed** liveness classification so the itjobs closed-ad banner is no longer reported as expired, preventing live postings from being wrongly marked expired during checks.
+
+### Notes
+- Deliberately NOT changed: itjobs scanning, source parsing, and liveness rules for other job boards.
+
+
 ## [1.271.72] — 2026-12-24
 
 ### Fixed

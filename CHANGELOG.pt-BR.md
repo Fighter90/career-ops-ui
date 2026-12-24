@@ -3,6 +3,15 @@
 > **Nota** — este arquivo está integralmente traduzido para o português brasileiro. Cada entrada de versão foi reescrita em PT-BR técnico de qualidade editorial, preservando blocos de código, mensagens de commit, caminhos de arquivo, URLs, variáveis de ambiente, comandos e rótulos de link em sua forma original.
 > _As entradas a partir de [1.271.3] aguardam tradução — o original em inglês abaixo._
 
+## [1.271.73] — 2026-12-24
+
+### Corrigido
+- **Fixed** liveness classification so the itjobs closed-ad banner is no longer reported as expired, preventing live postings from being wrongly marked expired during checks.
+
+### Notas
+- Deliberately NOT changed: itjobs scanning, source parsing, and liveness rules for other job boards.
+
+
 ## [1.271.72] — 2026-12-24
 
 ### Corrigido

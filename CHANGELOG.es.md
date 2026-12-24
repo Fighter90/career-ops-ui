@@ -5,6 +5,15 @@
 > ⏳ **Nota de cobertura** — este archivo incluye ahora el historial completo; las entradas anteriores a la v1.12.0 aparecen en el original inglés a la espera de traducción.
 > _Las entradas a partir de [1.271.3] están pendientes de traducción — el original en inglés aparece abajo._
 
+## [1.271.73] — 2026-12-24
+
+### Corregido
+- **Fixed** liveness classification so the itjobs closed-ad banner is no longer reported as expired, preventing live postings from being wrongly marked expired during checks.
+
+### Notas
+- Deliberately NOT changed: itjobs scanning, source parsing, and liveness rules for other job boards.
+
+
 ## [1.271.72] — 2026-12-24
 
 ### Corregido
