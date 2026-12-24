@@ -8,7 +8,8 @@
  * parent project, no filesystem.
  *
  * Cases mirror the parent's own suites (tests/salary-text-nordic.test.mjs
- * #6620, tests/salary-text-zh.test.mjs #6932), minus the salary-gap.mjs
+ * #6620, tests/salary-text-zh.test.mjs #6932,
+ * tests/salary-text-indian-notation.test.mjs #8277), minus the salary-gap.mjs
  * integration web-ui does not carry.
  */
 import { test, before } from 'node:test';
@@ -45,6 +46,62 @@ test('parseAmount: Norwegian/Bokmål salary spellings (#6620)', () => {
   assertAmount('NOK 1500000', { min: 1500000, max: 1500000 });
   assertAmount('1 250 000 kr', { min: 1250000, max: 1250000 });
 });
+
+// ── Indian notation and the "a year" / "p.a." annual suffixes (#8277) ────────
+//
+// Indian postings group digits 3-2-2 ("12,00,000" for 1.2 million), mark the
+// rupee with ₹ or "Rs.", and end the range with "per annum" or "p.a.". US
+// postings end a range with "a year" ("$100,000 - $120,000 a year"). Before
+// the change parseAmount read "6,00,000" as 6 (the first comma is not followed
+// by three digits, so it was kept as a decimal point) and returned null for
+// the suffix and ₹ shapes.
+test('parseAmount: Indian digit grouping, the rupee mark and "Rs." (#8277)', () => {
+  assertAmount('6,00,000 - 9,00,000 INR per annum', { min: 600000, max: 900000 });
+  assertAmount('12,00,000', { min: 1200000, max: 1200000 });
+  assertAmount('1,23,45,678', { min: 12345678, max: 12345678 });
+  assertAmount('6,50,000', { min: 650000, max: 650000 });
+  assertAmount('₹6,50,000 – ₹9,75,000', { min: 650000, max: 975000 });
+  assertAmount('₹12,00,000 per annum', { min: 1200000, max: 1200000 });
+  assertAmount('Rs. 12,00,000 p.a.', { min: 1200000, max: 1200000 });
+  assertAmount('Rs 8,00,000', { min: 800000, max: 800000 });
+});
+
+test('parseAmount: "a year" and "p.a." close an annual figure like "per year" (#8277)', () => {
+  assertAmount('$100,000 - $120,000 a year', { min: 100000, max: 120000 });
+  assertAmount('$100k - $120k a year', { min: 100000, max: 120000 });
+  assertAmount('$80,000-$95,000 p.a.', { min: 80000, max: 95000 });
+  assertAmount('90,000 USD a year', { min: 90000, max: 90000 });
+});
+
+test('parseAmount: review-timing prose is not a pay period — an explicit non-annual period beats "a year" / "p.a." (#8277)', () => {
+  assertAmount('$5,000 USD • per month; review after a year', null);
+  assertAmount('5,000 USD per month, reviewed a year', null);
+  assertAmount('60,000 per month p.a.', null);
+});
+
+test('compensationPeriod: "a year" / "p.a." read as annual, only after every explicit pay period (#8277)', () => {
+  assert.equal(compensationPeriod('$100,000 - $120,000 a year'), 'annual');
+  assert.equal(compensationPeriod('12,00,000 p.a.'), 'annual');
+  assert.equal(compensationPeriod('$5,000 USD • per month; review after a year'), 'monthly');
+  assert.equal(compensationPeriod('5,000 USD per month, reviewed a year'), 'monthly');
+  assert.equal(compensationPeriod('$25/hr, reviewed a year'), 'hourly');
+});
+
+test('compensationCurrency: ₹ is INR; "Rs" stays unread like a bare "$" (#8277)', () => {
+  assert.equal(compensationCurrency('₹12,00,000 – ₹18,00,000'), 'INR');
+  assert.equal(compensationCurrency('Rs. 12,00,000'), undefined);
+});
+
+test('parseAmount: existing spellings keep their meaning around the new shapes (#8277)', () => {
+  assertAmount('100,000', { min: 100000, max: 100000 });
+  assertAmount('1,000,000', { min: 1000000, max: 1000000 });
+  assertAmount('85,000 - 95,000', { min: 85000, max: 95000 });
+  assertAmount('12,345', { min: 12345, max: 12345 });
+});
+// The parent suite also pins "12-18 LPA" / "1.2 Cr per annum" as null: its
+// trailing-code strip keeps only real ISO-4217 codes. web-ui still strips any
+// trailing 3-letter token, so those spellings read as small figures here —
+// that whitelist is a separate parent change, not part of #8277.
 
 test('parseAmount: existing spellings keep their meaning', () => {
   assertAmount('2000k-2600k NOK', { min: 2000000, max: 2600000 });
