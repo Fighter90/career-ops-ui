@@ -130,6 +130,9 @@ export const DETAIL_PACE_MS = 250;
 export const DETAIL_LIMIT_DEFAULT = 25;
 export const DETAIL_LIMIT_MAX = 100;
 const SNIPPET_CAP = 500;
+// The board's timestamps are TRT wall-clock; `date` is formatted in TRT so a
+// posting dated just after local midnight does not fall back a UTC day.
+const TRT_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 /** Oldest-first, so a posting published mid-walk appends at the tail. */
 const SEARCH_SORT = Object.freeze({ sortType: 'SortByDate', sortDirection: 'Ascending' });
@@ -369,7 +372,7 @@ function toScanRow(row) {
     isRemote: row.workplaceType === 'Remote',
     workplaceType: row.workplaceType || '',
     relocates: false,
-    date: postedAt === undefined ? '' : new Date(postedAt).toISOString().slice(0, 10),
+    date: postedAt === undefined ? '' : new Date(postedAt + TRT_OFFSET_MS).toISOString().slice(0, 10),
     snippet: description.slice(0, SNIPPET_CAP),
     ...(description ? { description } : {}),
     ...(postedAt === undefined ? {} : { postedAt }),

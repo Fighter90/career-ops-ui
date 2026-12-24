@@ -170,6 +170,25 @@ test('kariyer: kariyerPostedAt reads Turkish wall-clock (UTC+3) and falls back t
   }
 });
 
+test('kariyer: the scan row date is the Turkish calendar day, not the UTC day', async () => {
+  const jobs = await fetchKariyer(SEARCH_URL, {
+    sleep: noSleep,
+    delayMs: 0,
+    fetchImpl: async () => jsonResponse(envelope([
+      mkItem(1, { showTime: '', postingDate: '2026-11-16' }),
+      mkItem(2, { showTime: 'not a date', postingDate: '2026-11-16' }),
+      mkItem(3, { showTime: '2026-11-16T01:30', postingDate: '2026-11-16' }),
+      mkItem(4, { showTime: '2026-11-16T08:40', postingDate: '2026-11-15' }),
+    ], 1, 4)),
+  });
+  for (const id of [1, 2, 3, 4]) {
+    const row = jobs.find((j) => j.id === `kariyer-${id}`);
+    assert.equal(row.date, '2026-11-16', `row ${id} keeps the posting's Turkish calendar day`);
+  }
+  // The fallback epoch is still the TRT midnight expressed in UTC.
+  assert.equal(jobs.find((j) => j.id === 'kariyer-1').postedAt, Date.parse('2026-11-16T00:00:00+03:00'));
+});
+
 test('kariyer: kariyerWorkplaceType maps the source\'s three values and omits anything else', () => {
   assert.equal(kariyerWorkplaceType({ workModel: 'OnSite' }), 'Onsite');
   assert.equal(kariyerWorkplaceType({ workModel: 'Remote' }), 'Remote');
