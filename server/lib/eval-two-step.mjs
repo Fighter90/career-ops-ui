@@ -165,7 +165,7 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
 
   // CAR-239 — the determinism cache: a repeat of the same scoring input
   // (stable header + JD + CV + profile + model) skips the provider. The
-  // input is locale-neutral, so one entry serves all 19 locales. The cache
+  // input is locale-neutral, so one entry serves all 18 locales. The cache
   // is consulted BEFORE the stage fires, so consumers see exactly one
   // scoring stage — 'scoring (cached)' on a hit, 'scoring' on a miss.
   let scoring = null;

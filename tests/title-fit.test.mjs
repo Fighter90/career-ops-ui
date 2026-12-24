@@ -243,7 +243,7 @@ describe('SPA row renderer (source-static)', () => {
   });
 
   test('every locale defines the four keys', () => {
-    const langs = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi'];
+    const langs = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi'];
     for (const lang of langs) {
       const dict = readFileSync(resolve(ROOT, 'public', 'js', 'lib', 'locales', `i18n-dict.${lang}.js`), 'utf8');
       for (const k of ['scan.titleFit.strong', 'scan.titleFit.related', 'scan.titleFit.weak', 'scan.titleFitTip']) {

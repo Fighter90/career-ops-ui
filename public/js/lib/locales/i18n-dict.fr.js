@@ -549,7 +549,6 @@ window.__I18N_DICT_FR = {
   'scan.chip.dynamic': "Mots-clés",
   'scan.dryRun': "Essai sec (aucun écrit)",
   'scan.companyLbl': "Entreprise (facultatif)",
-  'scan.boosted': "boosté",
   'batch-prompt.deprecated': "Ce chemin est obsolète. La page canonique Batch d\'évaluation se trouve maintenant à #/batch (éditeur TSV + exécuteur parallèle). Ce générateur de prompts hérité sera supprimé dans la version v1.17.0.",
   'batch-prompt.goCanonical': "Ouvrir #/batch",
   'batch.inputTitle': "batch/batch-input.tsv",
@@ -1839,6 +1838,9 @@ window.__I18N_DICT_FR = {
   "track.inlineStatusAria": "Changer le statut de la candidature",
   "track.statusUpdated": "Statut mis à jour : {state}",
   "track.statusUpdateFailed": "Impossible de mettre à jour le statut",
+  "track.interestingOnly": "★ Intéressantes uniquement",
+  "track.interestingMark": "Marquer comme intéressante",
+  "track.interestingFailed": "Impossible de mettre à jour la marque « intéressante »",
 
   // evc — evidence-confidence chips on the report view (#4452)
   "evc.confirmedTitle": "Confirmé par les preuves : {list}",

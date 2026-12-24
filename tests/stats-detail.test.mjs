@@ -9,7 +9,9 @@
  * thin wiring over these; the Playwright suite (tests/playwright-stats-detail.mjs)
  * drives the real tab.
  *
- * Load order mirrors index.html: countries.js → skills.js → role-stats.js.
+ * Load order mirrors index.html: countries.js → skills.js → role-stats.js →
+ * score-tone.js (CAR-369 — buildEntries reads the tracker score through the
+ * shared window.ScoreTone.scoreNum).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,6 +25,7 @@ const w = {};
 new Function('window', readFileSync(resolve(ROOT, 'public/js/lib/countries.js'), 'utf8'))(w); // eslint-disable-line no-new-func
 new Function('window', readFileSync(resolve(ROOT, 'public/js/lib/skills.js'), 'utf8'))(w); // eslint-disable-line no-new-func
 new Function('window', readFileSync(resolve(ROOT, 'public/js/lib/role-stats.js'), 'utf8'))(w); // eslint-disable-line no-new-func
+new Function('window', readFileSync(resolve(ROOT, 'public/js/lib/score-tone.js'), 'utf8'))(w); // eslint-disable-line no-new-func
 const RS = w.RoleStats;
 // A fixed "now" (mid-day UTC) so period boundaries are deterministic.
 const NOW = Date.parse('2026-11-06T15:30:00Z');
@@ -219,6 +222,60 @@ test('buildEntries: a scanned posting that IS a tracked application enriches it 
 test('buildEntries: safe on empty / null inputs', () => {
   assert.deepEqual(RS.buildEntries(null, null, {}), []);
   assert.deepEqual(RS.buildEntries([], [], {}), []);
+});
+
+// CAR-369 (parent #8316) — de/fr/ru trackers write the Score cell with a comma
+// decimal ("4,2/5", often markdown-bold). The server's parseApplications
+// already reads it as 4.2 (v1.241.0), but buildEntries re-parsed the raw cell
+// with a dot-only regex: "4,2/5" → 4, so the #/stats «Детали» Score column
+// showed 4 and numeric-sorted the row under every 4.1.
+
+test('CAR-369: buildEntries reads a comma-decimal tracker score (4,2/5 → 4.2, not 4)', () => {
+  const row = (num, company, score) => ({ num, company, role: 'Backend Engineer', score, status: 'Applied' });
+  const entries = RS.buildEntries([
+    row(7, 'Initech', '4,2/5'),
+    row(8, 'Umbrella', '**4,2/5**'),
+    row(9, 'globex', '3,5/5'),
+    row(10, 'Acme', '3.8/5'), // the dot read is unchanged
+    row(11, 'Acme', ''), // empty / placeholder / garbage → no score,
+    row(12, 'Acme', '—'), // never an invented number
+    row(13, 'Acme', 'N/A'),
+    row(14, 'Acme', 'B+'),
+    { num: 15, company: 'Acme', role: 'Backend Engineer', status: 'Applied' },
+  ], [], { fold: (s) => s });
+  assert.deepEqual(entries.map((e) => e.score), [4.2, 4.2, 3.5, 3.8, null, null, null, null, null]);
+});
+
+test('CAR-369: a comma score numeric-sorts by its real value (4,2/5 ranks above 4.1/5)', () => {
+  const entries = RS.buildEntries([
+    { num: 1, company: 'Acme', score: '4.1/5' },
+    { num: 2, company: 'Initech', score: '3.8/5' },
+    { num: 3, company: 'Umbrella', score: '4,2/5' },
+    { num: 4, company: 'globex', score: '3,9/5' },
+  ], [], { fold: (s) => s });
+  // The Details table's numeric column sort (stats.js renderTable:
+  // Number(a) - Number(b), nulls last), descending as the Score column opens.
+  const byScoreDesc = entries.sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity));
+  assert.deepEqual(byScoreDesc.map((e) => e.company), ['Umbrella', 'Acme', 'globex', 'Initech']);
+});
+
+test('CAR-369: role-stats and ScoreTone are ONE read — they agree on every score shape', () => {
+  const cases = ['4,2/5', '**3,5/5**', '3.8/5', '4', 4.5, '', '—', 'N/A', 'B+', null, undefined];
+  for (const score of cases) {
+    const got = RS.buildEntries([{ num: 1, company: 'Acme', score }], [], {})[0].score;
+    const want = w.ScoreTone.scoreNum(score);
+    assert.equal(got, Number.isNaN(want) ? null : want, `score ${String(score)}`);
+  }
+});
+
+test('CAR-369: without score-tone.js loaded a tracked entry carries no score (no private fallback regex)', () => {
+  // role-stats.js alone in a window: the entry honestly has no score rather
+  // than falling back to a second, drifting parse of the tracker cell.
+  const solo = {};
+  new Function('window', readFileSync(resolve(ROOT, 'public/js/lib/role-stats.js'), 'utf8'))(solo); // eslint-disable-line no-new-func
+  const [e] = solo.RoleStats.buildEntries([{ num: 1, company: 'Acme', score: '4.2/5' }], [], {});
+  assert.equal(e.company, 'Acme', 'the rest of the entry still builds');
+  assert.equal(e.score, null);
 });
 
 // ── 6. chart aggregators ──────────────────────────────────────────────────────

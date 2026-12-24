@@ -19,6 +19,7 @@ import {
   HARD_MAX_PAGES,
 } from '../server/lib/sources/oraclecloud.mjs';
 import { oraclecloudAdapter } from '../server/lib/portals/adapters/oraclecloud.mjs';
+import { buildLocationFilter } from '../server/lib/location-filter.mjs';
 
 const CAREERS = 'https://jpmc.fa.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1002/jobs';
 const SITE = { host: 'jpmc.fa.oraclecloud.com', lang: 'en', siteNumber: 'CX_1002' };
@@ -656,5 +657,86 @@ test('oraclecloudAdapter: oracle_host claims a branded host exactly (detect pari
   assert.equal(
     oraclecloudAdapter.buildEndpoint({ provider: 'oraclecloud', careers_url: dellUrl, oracle_host: 'enterpriseplatform.dell.com' }),
     dellUrl,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// CAR-300 (parent #7583, Z2) — secondaryLocations: every place a requisition
+// is open in. buildApiUrl() expands requisitionList.secondaryLocations, where
+// a multi-location requisition lists the places besides its PrimaryLocation,
+// each with its own Name (seen on JPMorgan Chase and Uber boards). Reading
+// PrimaryLocation alone dropped them, so a location_filter naming only a
+// secondary place rejected the posting. Places join with " · " (the
+// multi-place separator greenhouse/lever share); the remote/hybrid hint stays
+// OUT of the string — web-ui carries it in workplaceType.
+// ---------------------------------------------------------------------------
+
+test('parseOraclecloud: adds each secondary location once, after the primary one (parent #7583)', () => {
+  const page = makePage([
+    makeReq({
+      Id: '1001',
+      Title: 'Machine Learning Engineer',
+      PrimaryLocation: 'Sunnyvale, CA, United States',
+      secondaryLocations: [
+        { Name: 'San Francisco, CA, United States', CountryCode: 'US' },
+        { Name: 'Seattle, WA, United States', CountryCode: 'US' },
+        { Name: 'Sunnyvale, CA, United States', CountryCode: 'US' }, // the primary again — deduped
+        { Name: ' ', CountryCode: 'US' }, // whitespace-only Name — skipped
+        { CountryCode: 'US' }, // no Name — skipped
+        null, // junk entry — skipped
+      ],
+    }),
+    makeReq({
+      Id: '1002',
+      Title: 'Operations Manager',
+      PrimaryLocation: 'Paris, Ile-de-France, France',
+      WorkplaceTypeCode: 'ORA_HYBRID',
+      secondaryLocations: [{ Name: 'Madrid, Spain', CountryCode: 'ES' }],
+    }),
+    makeReq({ Id: '1003', Title: 'Client Associate', secondaryLocations: [] }),
+    makeReq({
+      Id: '1004',
+      Title: 'Support Engineer',
+      PrimaryLocation: 'Austin, TX, United States',
+      secondaryLocations: [{ Name: 'Remote', CountryCode: 'US' }],
+    }),
+  ]);
+  const { jobs: [multi, hybrid, single, workModel] } = parseOraclecloud(page, SITE, 'Acme');
+
+  assert.equal(
+    multi.location,
+    'Sunnyvale, CA, United States · San Francisco, CA, United States · Seattle, WA, United States',
+    'places keep the API order, deduped, joined with " · "',
+  );
+
+  // The work-model hint is NOT appended to the string (unlike the parent):
+  // web-ui carries it in workplaceType.
+  assert.equal(hybrid.location, 'Paris, Ile-de-France, France · Madrid, Spain');
+  assert.equal(hybrid.workplaceType, 'Hybrid');
+  assert.equal(hybrid.isRemote, false);
+
+  assert.equal(single.location, 'Newark, DE, United States', 'a requisition with no secondary locations keeps its primary place');
+
+  // A work-model-only secondary NAME ("Remote") is a place the API names, not
+  // a derived hint — it stays in the string, as the parent's location does.
+  assert.equal(workModel.location, 'Austin, TX, United States · Remote');
+});
+
+test('location_filter: allow [Seattle] keeps a requisition whose secondary location is Seattle (parent #7583)', () => {
+  const page = makePage([
+    makeReq({
+      Id: '1001',
+      PrimaryLocation: 'Sunnyvale, CA, United States',
+      secondaryLocations: [
+        { Name: 'San Francisco, CA, United States', CountryCode: 'US' },
+        { Name: 'Seattle, WA, United States', CountryCode: 'US' },
+      ],
+    }),
+  ]);
+  const { jobs: [multi] } = parseOraclecloud(page, SITE, 'Acme');
+  assert.equal(
+    buildLocationFilter({ allow: ['Seattle'] })(multi.location),
+    true,
+    `allow: [Seattle] rejected ${JSON.stringify(multi.location)}`,
   );
 });

@@ -232,7 +232,7 @@ test('PR-2: buildEvaluationPrompt embeds the locale directive', () => {
 });
 
 test('v1.239.1: buildEvaluationPrompt restates the output language after the JD', () => {
-  for (const [lang, name] of [['ja', 'Japanese'], ['uk', 'Ukrainian'], ['ru', 'Russian']]) {
+  for (const [lang, name] of [['ja', 'Japanese'], ['ru', 'Russian']]) {
     const p = buildEvaluationPrompt('Senior Platform Engineer. Kubernetes, Go.', lang);
     const jdEnd = p.lastIndexOf('"""');
     const tail = p.slice(jdEnd);

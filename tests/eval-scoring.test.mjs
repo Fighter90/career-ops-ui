@@ -183,7 +183,7 @@ test('missingBlocks + fallbackBody: a degraded render is detected and the fallba
 });
 
 test('CACHE NEUTRALITY (CAR-111): the stable prefix is byte-identical across all 19 locales', () => {
-  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   const jd = 'Backend Engineer at ExampleCorp. Go, Kubernetes, 450000 RUB/mo.';
   const stables = new Set();
   for (const lang of LOCALES) {
@@ -217,7 +217,7 @@ test('LOCALE-NEUTRAL SCORING INPUT (CAR-239): the full scoring prompt hashes to 
   // takes no lang argument AT ALL, and the JD fence tag is sha256-derived
   // (not random), so the input is byte-reproducible. Hash the assembled
   // bytes ×19 — all equal, and equal across two calls (reproducibility).
-  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const LOCALES = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   const jd = 'Backend Engineer at ExampleCorp. Go, Kubernetes, 450000 RUB/mo.';
   const hashes = new Set();
   for (const _lang of LOCALES) {

@@ -20,7 +20,7 @@ const BLOCKS = [
 ];
 
 test('current help bundles describe the actual A–G shape and optional H', () => {
-  assert.equal(HELP.length, 19, 'all supported help locales are covered');
+  assert.equal(HELP.length, 18, 'all supported help locales are covered');
   for (const name of HELP) {
     const text = read(`docs/help/${name}`);
     const reportSection = text.match(/### [^\n]*A[–-]G[^\n]*\n([\s\S]*?)(?=\n### |\n---\n|$)/);

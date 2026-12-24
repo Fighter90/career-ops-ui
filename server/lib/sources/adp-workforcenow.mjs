@@ -219,6 +219,12 @@ export function extractLocation(job) {
  * @returns {{min?: number, max?: number, currency?: string} | null}
  */
 export function extractSalary(job) {
+  const salaryRange = findCustomField(job?.customFieldGroup, 'stringFields', 'SalaryRange')?.stringValue;
+  // The hourly guard sits at the TOP (parent #7069): the SalaryRange string is
+  // read BEFORE the structured payGradeRange branch, so a grade like
+  // {min: 0, max: 21} whose free-text companion says " Up to 21 (USD) Hourly"
+  // can no longer render "0 - 21 USD" as an annual salary.
+  if (typeof salaryRange === 'string' && /\bhour(?:ly)?\b|\bper\s+hour\b/i.test(salaryRange)) return null;
   const range = job?.payGradeRange;
   const minAmt = range?.minimumRate?.amountValue;
   const maxAmt = range?.maximumRate?.amountValue;
@@ -232,11 +238,13 @@ export function extractSalary(job) {
       ...(typeof currency === 'string' && currency ? { currency } : {}),
     };
   }
-  const salaryRange = findCustomField(job?.customFieldGroup, 'stringFields', 'SalaryRange')?.stringValue;
   const symbolOrCode = findCustomField(job?.customFieldGroup, 'stringFields', 'CurrencySymbolOrCode')?.stringValue;
   if (typeof salaryRange === 'string' && salaryRange.trim()) {
-    if (/\bhour(?:ly)?\b|\bper\s+hour\b/i.test(salaryRange)) return null;
-    const nums = (salaryRange.match(/[\d,]+(?:\.\d+)?/g) || [])
+    // The number regex demands a leading digit (parent #7032): the old
+    // `[\d,]+` read a bare comma as Number('') = 0, so "Competitive, DOE"
+    // paid {min: 0, max: 0} and "$50,000.00 - $70,000.00, annually" read the
+    // comma before "annually" as a zero bound.
+    const nums = (salaryRange.match(/\d[\d,]*(?:\.\d+)?/g) || [])
       .map((n) => Number(n.replace(/,/g, '')))
       .filter((n) => Number.isFinite(n));
     if (nums.length > 0) {
