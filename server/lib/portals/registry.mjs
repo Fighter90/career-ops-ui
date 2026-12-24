@@ -258,6 +258,9 @@ import { jobindexAdapter } from './adapters/jobindex.mjs';
 import { kulaAdapter } from './adapters/kula.mjs';
 // CAR-317 (parent #7336) — VeloraHR per-company ATS (Spanish, public JSON API).
 import { velorahrAdapter } from './adapters/velorahr.mjs';
+// CAR-318 (parent #7811) — Talents Connect (JobShop) per-company ATS
+// (explicit `provider: talents-connect`, careers_url on the employer's own domain).
+import { talentsConnectAdapter } from './adapters/talents-connect.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -545,6 +548,9 @@ export const ALL_ADAPTERS = [
   // CAR-317 (parent #7336) — VeloraHR (per-company ATS on
   // <tenant>.career.velorahr.com/<slug>-<siteId>, public offers JSON API).
   velorahrAdapter,
+  // CAR-318 (parent #7811) — Talents Connect (JobShop) per-company ATS
+  // (explicit `provider: talents-connect`, own-domain shop page read + Typesense search).
+  talentsConnectAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns

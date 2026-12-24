@@ -140,6 +140,7 @@ window.ScanResults = (function () {
     { value: 'startup-jobs', label: 'Startup Jobs' },
     { value: 'taleez', label: 'Taleez' },
     { value: 'talentlink', label: 'TalentLink' },
+    { value: 'talents-connect', label: 'Talents Connect (JobShop)' },
     { value: 'taleo', label: 'Taleo' },
     { value: 'teamtailor', label: 'Teamtailor' },
     { value: 'tes', label: 'Tes' },

@@ -99,7 +99,7 @@ test('registry: Workday defaults site=External when careers_url omits site', () 
 
 test('registry: ALL_ADAPTERS has the expected entries', async () => {
   const { ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
-  assert.equal(ALL_ADAPTERS.length, 149);
+  assert.equal(ALL_ADAPTERS.length, 150);
   const ids = ALL_ADAPTERS.map((a) => a.id).sort();
   assert.deepEqual(ids, [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs',
@@ -119,7 +119,7 @@ test('registry: ALL_ADAPTERS has the expected entries', async () => {
     'pythonorg', 'radancy', 'recruitee', 'redrover', 'remote-com', 'remoteok', 'remotive',
     'remotli', 'rexx', 'rheinmetall', 'rippling', 'rss', 'schoolspring', 'senjob', 'sitemap',
     'smartrecruiters', 'softgarden', 'solidjobs', 'startup-jobs', 'successfactors',
-    'successfactors-classic', 'taleez', 'talentlink', 'taleo', 'teamtailor', 'techinasia',
+    'successfactors-classic', 'taleez', 'talentlink', 'talents-connect', 'taleo', 'teamtailor', 'techinasia',
     'telegram', 'telegram-channel', 'tencent', 'tes', 'thehub', 'themuse', 'tkms', 'torre',
     'trakstar', 'turbohire', 'ultipro', 'vdab', 'velorahr', 'viterbit', 'weworkremotely', 'workable',
     'workday', 'workingnomads', 'wttj', 'yourator', 'zoho-recruit'
