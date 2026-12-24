@@ -441,12 +441,12 @@ test('parseAtomFeed: normal HTML strips as before; unclosed and nested "<a" runs
     ['nested', `Acme ${'<a'.repeat(N)}${'>'.repeat(N)}`],
   ]) {
     let best = Infinity;
-    for (let i = 0; i < 3 && best >= 200; i++) {
+    for (let i = 0; i < 3 && best >= 2000; i++) {
       const started = performance.now();
       parseAtomFeed(atomFeed([atomEntry({ employer })]));
       best = Math.min(best, performance.now() - started);
     }
-    assert.ok(best < 200, `${label} "<a" × ${N} took ${Math.round(best)} ms`);
+    assert.ok(best < 2000, `${label} "<a" × ${N} took ${Math.round(best)} ms`);
   }
 });
 

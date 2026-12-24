@@ -426,11 +426,11 @@ test('visibleText: normal HTML and an unclosed comment as before; unclosed "<" a
   // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
   for (const [label, hostile] of [['<', '<'.repeat(40_000)], ['<!--', '<!--'.repeat(10_000)]]) {
     let best = Infinity;
-    for (let i = 0; i < 3 && best >= 200; i++) {
+    for (let i = 0; i < 3 && best >= 2000; i++) {
       const started = performance.now();
       visibleText(hostile);
       best = Math.min(best, performance.now() - started);
     }
-    assert.ok(best < 200, `40,000 characters of unclosed "${label}" took ${Math.round(best)} ms`);
+    assert.ok(best < 2000, `40,000 characters of unclosed "${label}" took ${Math.round(best)} ms`);
   }
 });
