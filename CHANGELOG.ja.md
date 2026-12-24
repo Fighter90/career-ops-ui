@@ -3,6 +3,15 @@
 > **翻訳ノート** — このファイルは全エントリが日本語本文で完全に翻訳済みです。コードブロック、コミットメッセージ、ファイルパス、URL、環境変数、コマンド、リンクラベルは原文のまま保持しています。
 > _[1.271.3]以降のエントリは翻訳待ちです — 英語の原文が下にあります。_
 
+## [1.271.79] — 2026-12-24
+
+### 修正
+- **Fix** partial page reads in the listed scan sources (gupy, himalayas, hirehive, ibm, jobbankca, kalibrr, magneto, meituan, mokahr, mycareersfuture) so later-page failures keep already-fetched jobs instead of dropping the board.
+
+### メモ
+- Deliberately NOT changed: the other scan sources and shared scanner infrastructure; this wave only fixes partial-read handling in the listed sources.
+
+
 ## [1.271.78] — 2026-12-24
 
 ### 修正

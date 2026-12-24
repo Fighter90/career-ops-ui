@@ -260,20 +260,39 @@ test('kalibrr: fetchKalibrr — a later-page shape throw keeps the collected job
   assert.equal(calls, 2);
   assert.equal(jobs.length, 100, 'page-1 jobs kept');
   assert.equal(jobs.kalibrrTruncated, undefined, 'a shape stop is not a cap truncation');
+  assert.deepEqual(jobs.truncated, { fetched: 100, reason: 'fetch-error' });
 });
 
-test('kalibrr: fetchKalibrr — a later page failing keeps the collected jobs (no truncation flag)', async () => {
+test('kalibrr: fetchKalibrr — a later page failing keeps the collected jobs (no cap flag)', async () => {
   let calls = 0;
   const fetchImpl = async () => {
     calls += 1;
-    if (calls === 1) return jsonResponse(envelope(Array.from({ length: 100 }, (_, i) => row(i))));
+    // No `count`: the short-page fallback keeps the walk going, so page 2 is
+    // actually fetched and its failure is what stops the walk.
+    if (calls === 1) return jsonResponse({ jobs: Array.from({ length: 100 }, (_, i) => row(i)) });
     return { ok: false, status: 503, headers: { get: () => null }, json: async () => ({}) };
   };
   const jobs = await fetchKalibrr(DEFAULT_API, {
     fetchImpl, company: { name: 'Kalibrr' }, delayMs: 0, retries: 0,
   });
+  assert.equal(calls, 2, 'page 2 was fetched and failed');
   assert.equal(jobs.length, 100, 'page-1 jobs kept');
   assert.equal(jobs.kalibrrTruncated, undefined, 'an error stop is not a cap truncation');
+  // Read only in part: the canonical mark says so with the counts it knows.
+  assert.deepEqual(jobs.truncated, { fetched: 100, reason: 'fetch-error' });
+});
+
+test('kalibrr: fetchKalibrr — a fetch-error mark carries the board total when the feed reports one', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls === 1) return jsonResponse(envelope(Array.from({ length: 100 }, (_, i) => row(i)), 999));
+    return { ok: false, status: 503, headers: { get: () => null }, json: async () => ({}) };
+  };
+  const jobs = await fetchKalibrr(DEFAULT_API, {
+    fetchImpl, company: { name: 'Kalibrr' }, delayMs: 0, retries: 0,
+  });
+  assert.deepEqual(jobs.truncated, { fetched: 100, total: 999, reason: 'fetch-error' });
 });
 
 test('kalibrr: fetchKalibrr — normalized rows carry the web-ui shape', async () => {

@@ -50,6 +50,7 @@
 import { fetchJsonWithRetry, delay } from '../http-json.mjs';
 import { htmlToText } from '../html-to-text.mjs';
 import { requireObject, requireArray } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'hirehive',
@@ -314,6 +315,7 @@ export async function fetchHireHive(endpoint, opts = {}) {
   const collected = [];
   const seen = new Set();
   let stoppedAtCap = false;
+  let laterPageFailed = false;
   for (let page = 1; page <= pagesToFetch; page++) {
     if (page > 1) await pause(INTER_PAGE_DELAY_MS);
     const url = `${origin}/api/v2/jobs?page=${page}&page_size=${PAGE_SIZE}`;
@@ -333,6 +335,7 @@ export async function fetchHireHive(endpoint, opts = {}) {
       // Nothing lost by stopping: a later-page failure keeps what a complete
       // first walk already collected (web-ui partials contract).
       console.error(`  ⚠ hirehive: ${who || origin} page ${page} failed (${/** @type {any} */ (err)?.message ?? err}) — keeping the ${seen.size} jobs collected so far`);
+      laterPageFailed = true;
       break;
     }
     for (const job of parsed.jobs) {
@@ -346,5 +349,10 @@ export async function fetchHireHive(endpoint, opts = {}) {
   if (stoppedAtCap) {
     console.warn(`hirehive: ${who || origin} has more than ${pagesToFetch * PAGE_SIZE} postings; raise max_pages on this entry`);
   }
-  return collected.map(normalize);
+  // The mapped array is a NEW array, so the mark has to land on it. A cap stop
+  // or a later-page failure means the board was only partly read.
+  const out = collected.map(normalize);
+  if (stoppedAtCap) markTruncated(out, 'page-cap', { fetched: out.length });
+  else if (laterPageFailed) markTruncated(out, 'fetch-error', { fetched: out.length });
+  return out;
 }

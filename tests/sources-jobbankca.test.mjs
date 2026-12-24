@@ -308,8 +308,10 @@ test('fetchJobBankCa paginates while pages are full, stops on a short page', asy
   const impl = fakeSearch({ python: [fullPage(1000), atomFeed([atomEntry({ href: 'https://www.jobbank.gc.ca/jobsearch/jobposting/2000' })])] });
   const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['python'] } } });
   assert.equal(jobs.length, 101); // 100 (full page 1) + 1 (short page 2)
+  assert.equal(jobs.truncated, undefined, 'a fully read board stays unmarked');
   const pages = impl.calls.map((c) => new URL(c.url).searchParams.get('page'));
   assert.deepEqual(pages, ['1', '2']); // stopped after the short page 2
+  assert.equal(jobs.truncated, undefined, 'a fully read board is left unmarked');
 });
 
 test('fetchJobBankCa stops after one request when page 1 is already short', async () => {
@@ -345,6 +347,21 @@ test('fetchJobBankCa does not throw when one keyword fails and another answers e
   const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['ok', 'bad'] } } });
   assert.equal(jobs.length, 0);
   assert.equal(jobs.truncated?.reason, 'fetch-error');
+});
+
+test('fetchJobBankCa keeps page 1 and marks the board partial when a later page fails', async () => {
+  // Page 1 is full (100 raw entries), page 2 answers a permanent 404 — this keyword's
+  // pagination ends early, so the rest of the board was never read.
+  const impl = async (url) => {
+    const page = new URL(url).searchParams.get('page');
+    return page === '1' ? okText(fullPage(4000)) : errStatus(404);
+  };
+  const jobs = await fetchJobBankCa(FEED_URL, {
+    fetchImpl: impl, delayMs: 0, retryDelayMs: 0,
+    company: { name: 'JB', jobbankca: { keywords: ['python'] } },
+  });
+  assert.equal(jobs.length, 100, 'page 1 is kept');
+  assert.deepEqual(jobs.truncated, { fetched: 100, reason: 'fetch-error' });
 });
 
 test('fetchJobBankCa throws when every keyword request fails (total outage)', async () => {
