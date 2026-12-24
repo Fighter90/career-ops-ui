@@ -119,7 +119,7 @@ export function extractPost(child) {
   // &#8211;, &#232;, &uuml; — decode too instead of surviving into the title.
   const plain = decodeEntities(raw
     .replace(/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi, (_, href) => href)
-    .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, '\n')
+    .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*(>?)/gi, (tag, close) => (close ? '\n' : tag))
     .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)))
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');

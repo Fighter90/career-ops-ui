@@ -50,7 +50,7 @@ let decodeEntities;
 let stripHtmlComments;
 let replaceScriptStyleBlocks;
 let sharedVisibleText;
-let remotli; let rheinmetall; let rss; let senjob; let successfactors; let telegram; let rexx; let tkms; let cvStudio;
+let remotli; let rheinmetall; let rss; let senjob; let successfactors; let telegram; let rexx; let tkms; let cvStudio; let hackernews;
 before(async () => {
   tmpRoot = mkdtempSync(join(tmpdir(), 'linear-tag-strip-'));
   process.env.CAREER_OPS_ROOT = tmpRoot;
@@ -65,6 +65,7 @@ before(async () => {
   rexx = await import('../server/lib/sources/rexx.mjs');
   tkms = await import('../server/lib/sources/tkms.mjs');
   cvStudio = await import('../server/lib/routes/cv-studio.mjs');
+  hackernews = await import('../server/lib/sources/hackernews.mjs');
 });
 after(() => {
   delete process.env.CAREER_OPS_ROOT;
@@ -193,6 +194,8 @@ const RETIRED = [
   ['a lazy /<!--[\\s\\S]*?-->/', new RegExp(String.raw`<!--${LAZY}-->`)],
   ['a lazy /<script[\\s\\S]*?<\\/script>/ (or its <style> twin)', new RegExp(String.raw`<(?:script|style)(?:\\b)?${LAZY}<\\/(?:script|style)`, 'i')],
   ['a lazy /<(script|style)[^>]*>[\\s\\S]*?<\\/\\1>/', new RegExp(String.raw`<\(script\|style\)(?:\\b)?\[\^>\]\*>${LAZY}<\\/\\1`)],
+  ['a quadratic tag strip with a tag-name class or alternation (e.g. /<\\/?[a-zA-Z][^>]*>/ or /<\\/?(?:p|br|div|li|h[1-6])\\b[^>]*>/)',
+    new RegExp(String.raw`\.replace\(\s*\/<\\?\/?\??(?:\[[^\]]+\]|\(\?:[^)]*\))[^/\n]*?\[\^>\][*+]>`)],
 ];
 
 /** Every retired shape in `src`, with the line it sits on. */
@@ -235,6 +238,9 @@ test('the guard flags each retired spelling — and nothing else', () => {
     String.raw`str.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, '#')`, // a branch of an alternation
     "const re = new RegExp('<[^>]*>', 'g')", // built at runtime is still the shape
     String.raw`text.replace(/<script.*?<\/script>/gis, '')`, // a dot run under the s flag
+    String.raw`s.replace(/<\/?[a-zA-Z][^>]*>/g, '')`, // the telegram spelling
+    String.raw`s.replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, '\n')`, // the hackernews spelling
+    String.raw`s.replace(/<\/?[a-z][^>]+>/g, ' ')`, // the same shape with the `+` quantifier
   ];
   for (const src of flagged) assert.equal(hits(src).length, 1, `not flagged:\n${src}`);
 
@@ -383,6 +389,31 @@ const oldRexx = (fragment) => {
   } while (s !== prev);
   return decodeEntities(s).replace(/\s+/g, ' ').trim();
 };
+const oldHackernews = (child) => {
+  if (!child || child.deleted || child.dead) return null;
+  const raw = typeof child.text === 'string' ? child.text : '';
+  if (!raw.trim()) return null;
+  const plain = decodeEntities(raw
+    .replace(/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi, (_, href) => href)
+    .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, '\n')
+    .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)))
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n');
+  const lines = plain.split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 0) return null;
+  const rawTitle = lines[0]
+    .replace(/https?:\/\/[^\s]+/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .slice(0, 200);
+  if (!rawTitle) return null;
+  const urlMatch = plain.match(/https?:\/\/[^\s<>"')]+/);
+  if (!urlMatch) return null;
+  const url = urlMatch[0].replace(/[.,;!?)]+$/, '');
+  return { title: rawTitle, url, rawText: plain };
+};
+const HN_CHILD = (body) => ({ text: `${body}\nhttps://jobs.example.test/4711` });
+
 const MAX_JD = 24 * 1024; // routes/cv-studio.mjs
 const oldCvStudio = (html) => {
   let text = String(html || '')
@@ -463,6 +494,18 @@ const MODULES = [
       ['visibleText on 40,000 unclosed "<"', () => telegram.visibleText(unclosed('<'))],
       ['visibleText on 40,000 unclosed "<!--"', () => telegram.visibleText(unclosed('<!--'))],
       ['parseChannelPage on a post body of 40,000 "<!--"', () => telegram.parseChannelPage(TELEGRAM_POST(unclosed('<!--')), 'chan')],
+      ['visibleText on 40,000 unclosed "<a"', () => telegram.visibleText(unclosed('<a'))],
+      ['parseChannelPage on a post body of 40,000 "<a"', () => telegram.parseChannelPage(TELEGRAM_POST(unclosed('<a')), 'chan')],
+    ],
+  },
+  {
+    label: 'sources/hackernews.mjs',
+    run: (f) => JSON.stringify(hackernews.extractPost(HN_CHILD(f))),
+    old: (f) => JSON.stringify(oldHackernews(HN_CHILD(f))),
+    tokens: true,
+    slow: [
+      ['extractPost on a post body of 40,000 "<p"', () => hackernews.extractPost(HN_CHILD(unclosed('<p')))],
+      ['extractPost on a post body of 40,000 "<br"', () => hackernews.extractPost(HN_CHILD(unclosed('<br')))],
     ],
   },
   {
