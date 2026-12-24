@@ -343,7 +343,8 @@ test('fetchJobBankCa does not throw when one keyword fails and another answers e
     return okText(atomFeed([]));
   };
   const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['ok', 'bad'] } } });
-  assert.deepEqual(jobs, []);
+  assert.equal(jobs.length, 0);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
 });
 
 test('fetchJobBankCa throws when every keyword request fails (total outage)', async () => {
@@ -447,4 +448,36 @@ test('parseAtomFeed: normal HTML strips as before; unclosed and nested "<a" runs
     }
     assert.ok(best < 200, `${label} "<a" × ${N} took ${Math.round(best)} ms`);
   }
+});
+
+// ---------------------------------------------------------------------------
+// CAR-325 (parent #6988) — a partly read board is marked, never silent
+// ---------------------------------------------------------------------------
+
+test('fetchJobBankCa leaves a fully read board unmarked', async () => {
+  const impl = fakeSearch({ python: [atomFeed([atomEntry()])] });
+  const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['python'] } } });
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs.truncated, undefined);
+});
+
+test('fetchJobBankCa keeps page 1 and marks the board partial when a later page fails', async () => {
+  const impl = async (url) => {
+    const page = Number(new URL(url).searchParams.get('page'));
+    return page === 1 ? okText(fullPage(1000)) : errStatus(404);
+  };
+  const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['python'] } } });
+  assert.equal(jobs.length, 100);
+  assert.deepEqual(jobs.truncated, { reason: 'fetch-error', fetched: 100 });
+});
+
+test('fetchJobBankCa marks the board partial when one keyword fails and another answers', async () => {
+  const impl = async (url) => {
+    const kw = new URL(url).searchParams.get('searchstring');
+    if (kw === 'bad') return errStatus(503);
+    return okText(atomFeed([atomEntry()]));
+  };
+  const jobs = await fetchJobBankCa(FEED_URL, { fetchImpl: impl, delayMs: 0, company: { jobbankca: { keywords: ['ok', 'bad'] } } });
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
 });

@@ -69,6 +69,7 @@ import {
   BROWSER_LIKE_USER_AGENT,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'occ',
@@ -324,6 +325,9 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
   const errors = [];
   let succeeded = 0; // query/state pairs whose first page the board answered
   let requests = 0;
+  // A page after the first failing ends that pair's pagination early; the
+  // board is then only partly read (parent #6987).
+  let laterPageFailed = false;
 
   for (const query of queries) {
     for (const state of states) {
@@ -346,6 +350,7 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
           // Recall-first: one bad keyword/state/page must not kill the board,
           // but record it for the outage guard below.
           if (page === 1) errors.push(`${pair}: ${(err && err.message) || err}`);
+          else laterPageFailed = true;
           break;
         }
 
@@ -398,6 +403,11 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
   // [] here would read downstream as a live board with no matching jobs.
   if (succeeded === 0 && errors.length) {
     throw new Error(`occ: all ${errors.length} search request(s) failed — ${errors[0]}`);
+  }
+  // A failed pair or a later page that never answered means the board was only
+  // partly read; say so instead of presenting the partial result as whole.
+  if (errors.length || laterPageFailed) {
+    markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
   }
   return jobs;
 }

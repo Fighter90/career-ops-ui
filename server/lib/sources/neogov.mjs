@@ -45,6 +45,7 @@ import {
   BROWSER_LIKE_USER_AGENT,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'neogov',
@@ -166,6 +167,18 @@ export function parseEndpoint(endpoint) {
 // other match is the one the old pattern made, so the output is the same.
 /** @param {string} s */
 const text = (s) => decodeEntities(String(s).replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
+
+/**
+ * Raw `<li class="list-item">` count on a page. Counted BEFORE parsing so one
+ * malformed card cannot make a full page look short — a short page at the
+ * ceiling is then the board's own end, not a page cap (parent #7278).
+ * @param {unknown} html
+ * @returns {number}
+ */
+export function countNeogovCards(html) {
+  const src = typeof html === 'string' ? html : '';
+  return src.split(/<li class="list-item"/i).length - 1;
+}
 
 /**
  * Parse one `/careers/home/index` HTML page. Exported for unit tests.
@@ -309,10 +322,12 @@ export async function fetchNeogov(endpoint, opts = {}) {
   const seen = new Set();
   let stoppedOnEmpty = false;
   let pagesFetched = 0;
+  let lastPageFull = false;
   for (let page = 1; page <= pagesToFetch; page++) {
     if (page > 1) await sleep(INTER_PAGE_DELAY_MS, signal);
     const html = await fetchTextWithRetry(fetchImpl, buildPageUrl(t, page), { signal, sleep, retryDelayMs });
     pagesFetched++;
+    lastPageFull = countNeogovCards(html) >= PAGE_SIZE;
     const found = parseNeogovPage(html, name, t.origin);
     // A page that adds nothing new is the end — or the site ignoring `page`
     // and repeating itself. Either way, stop instead of looping.
@@ -328,8 +343,9 @@ export async function fetchNeogov(endpoint, opts = {}) {
       break;
     }
   }
-  if (!stoppedOnEmpty && pagesFetched >= ceiling && !(probeMax > 0 && probeMax < ceiling)) {
+  if (!stoppedOnEmpty && lastPageFull && pagesFetched >= ceiling && !(probeMax > 0 && probeMax < ceiling)) {
     console.warn(`neogov: ${name || t.agency}: stopped at ${ceiling} pages (${ceiling * PAGE_SIZE} postings); raise max_pages on this entry`);
+    markTruncated(jobs, 'page-cap', { fetched: jobs.length });
   }
   return jobs;
 }

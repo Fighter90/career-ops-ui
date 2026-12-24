@@ -427,3 +427,35 @@ test('parseCards(): normal HTML strips as before; 40,000 unclosed "<" within bud
   }
   assert.ok(best < 200, `40,000 unclosed "<" took ${Math.round(best)} ms`);
 });
+
+// ---------------------------------------------------------------------------
+// CAR-325 (parent #6987) — a partly read board is marked, never silent
+// ---------------------------------------------------------------------------
+
+test('fetchOcc(): leaves a fully read board unmarked', async () => {
+  const { impl } = router(() => res(FIXTURE));
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['a'], max_pages: 1 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined);
+});
+
+test('fetchOcc(): keeps page 1 and marks the board partial when a later page fails', async () => {
+  const { impl } = router((url) => (/pagina-2/.test(url) ? res('gone', 404) : res(FIXTURE)));
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['a'], max_pages: 2 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(jobs.truncated, { reason: 'fetch-error', fetched: 2 });
+});
+
+test('fetchOcc(): marks the board partial when one keyword fails and another answers', async () => {
+  const { impl } = router((url) => (url === 'https://www.occ.com.mx/empleos/de-dead/' ? res('gone', 404) : res(FIXTURE)));
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['dead', 'alive'], max_pages: 1 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
+});
+
+test('fetchOcc(): marks the board partial when one keyword is challenged and another parses', async () => {
+  const { impl } = router((url) => (url === 'https://www.occ.com.mx/empleos/de-roto/' ? res(CHALLENGE_PAGE) : res(FIXTURE)));
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['roto', 'bueno'], max_pages: 1 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
+});
