@@ -99,13 +99,7 @@ test('career-ops-ui.sh: a verb invoked through a .bin-style symlink resolves scr
     try {
       out = execFileSync('bash', [join(bin, 'career-ops-ui'), 'doctor'], {
         encoding: 'utf8',
-        // 120 s, not 30 s: doctor cold-imports the whole server graph
-        // (registry scan of every source + all route modules, ~10 s idle)
-        // and the full suite runs its files in parallel on this machine,
-        // where the same import measured 13–30+ s — gate runs killed it at
-        // exactly 30 s with empty stdout (the report prints only at the
-        // end). Harness headroom; the assertions below are unchanged.
-        timeout: 120_000,
+        timeout: 30_000,
         stdio: ['ignore', 'pipe', 'pipe'],
         env: { ...process.env, CAREER_OPS_ROOT: dir, NO_OPEN: '1' },
       });
