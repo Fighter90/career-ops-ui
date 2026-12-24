@@ -14,7 +14,7 @@ import { readFileSync, existsSync, appendFileSync, mkdirSync } from 'node:fs';
 import yaml from 'js-yaml';
 import { PATHS } from './paths.mjs';
 import { addPipelineUrl } from './parsers.mjs';
-import { sanitizeTsvField, normalizeScanUrl } from './scan-sanitize.mjs';
+import { sanitizeTsvField, normalizeScanUrl, safePostingUrl } from './scan-sanitize.mjs';
 import { normalizeUrl } from './url-key.mjs';
 // CAR-223 (#4789/#5285) — the pure language-dedup helpers (parent scan.mjs):
 // language forms, the seen-version machinery, and the preferred_languages pick.
@@ -34,7 +34,7 @@ import { parseYearsRequirement, buildYearsMinFilter } from './jd-years.mjs';
 import { buildTrustValidator } from './trust-validator.mjs';
 import { buildTierFilter } from './classify-tier.mjs';
 import { loadQuarantine, isQuarantined, quarantineAdd, pruneQuarantine, saveQuarantine, isPermanentFailure, RETRY_AFTER_DAYS } from './scan-quarantine.mjs';
-import { boardTruncation, describeTruncation } from './board-truncation.mjs';
+import { boardTruncation, describeTruncation, partialBoardsNote } from './board-truncation.mjs';
 import { isTransientFetchError } from './fetch-error-kind.mjs';
 import { closesAtIso } from './posting-close.mjs';
 import { withFileLock, atomicWrite } from './file-lock.mjs';
@@ -466,7 +466,9 @@ export function collectSeenUrls(policy = {}) {
   // (`url | first_seen | portal | title | company | status …`).
   let historyText = '';
   try { historyText = readFileSync(PATHS.scanHistory, 'utf8'); } catch {}
-  for (const line of historyText.split('\n')) {
+  // #7941 — a CRLF-written file must read as rows, not as rows with a
+  // trailing carriage return riding on the last cell.
+  for (const line of historyText.split(/\r?\n/)) {
     const cells = line.split('\t');
     const parentFormat = /^https?:\/\//i.test(cells[0] || '');
     if (!parentFormat && cells.length < 6) continue;
@@ -527,7 +529,8 @@ export function collectSeenUrls(policy = {}) {
     let text = '';
     try { text = readFileSync(p, 'utf8'); } catch { continue; }
     let inProcessed = false;
-    for (const line of text.split('\n')) {
+    // #7941 — the same CRLF tolerance as the history reader above.
+    for (const line of text.split(/\r?\n/)) {
       inProcessed = processedSectionAfter(line, inProcessed);
       for (const m of line.matchAll(/https?:\/\/\S+/g)) {
         const token = normalizeUrl(m[0]) || m[0];
@@ -960,7 +963,13 @@ export async function runEnScan(opts = {}) {
       if (truncation) {
         partialSources.push({ company: String(c.name ?? c._api.url), ...truncation });
         if (!items.ultiproTruncated && !items.peoplesoftIncomplete) {
-          log('stderr', `  ⚠ ${describeTruncation(String(c.name ?? ''), truncation)} — board only partly read`);
+          // Parent #7051 (CAR-294) — the tail follows the reason, like the
+          // run summary below: every posting of a descriptions-omitted board
+          // WAS read, so "only partly read" would misreport it.
+          const tail = truncation.reason === 'descriptions-omitted'
+            ? 'board returned without some job descriptions'
+            : 'board only partly read';
+          log('stderr', `  ⚠ ${describeTruncation(String(c.name ?? ''), truncation)} — ${tail}`);
         }
       }
       // A source that stopped early tags its result array; say so instead of
@@ -1189,10 +1198,22 @@ export async function runEnScan(opts = {}) {
   // cut were never scanned, so the run must say so rather than present the
   // partial board as the whole one. The per-board fetch-time ⚠ lines above can
   // drown in the concurrent sweep; this block is the one that survives.
+  // Parent #7051 (CAR-294) — the headline follows the reason: a board that
+  // returned every posting but not their descriptions is not "only PARTLY
+  // read" (nothing was unread), it is missing descriptions.
   if (partialSources.length > 0) {
-    log('stderr', `⚠️  ${partialSources.length} board(s) only PARTLY read — postings beyond the cut were not scanned:`);
+    log('stderr', `⚠️  ${partialSources.length} ${partialBoardsNote(partialSources)}:`);
     for (const t of partialSources) log('stderr', `   • ${describeTruncation(t.company, t)}`);
-    log('stderr', `   For a page cap, raise max_pages on the entry or narrow its search; a fetch error or rate limit that repeats points at the board's host.`);
+    // The advice follows the reason too (parent #7051): raising max_pages
+    // does not fetch descriptions a Greenhouse board left off. web-ui prints
+    // the advice on every run (it keeps no cross-run partial streaks), so
+    // each line is selected by the reasons present in THIS run.
+    if (partialSources.some((t) => t.reason === 'descriptions-omitted')) {
+      log('stderr', '   For descriptions omitted, set greenhouse.fetchDetails: true on the entry when it is off. detailLimit caps how many bodies are fetched, including when that option is already on.');
+    }
+    if (partialSources.some((t) => t.reason !== 'descriptions-omitted')) {
+      log('stderr', `   For a page cap, raise max_pages on the entry or narrow its search; a fetch error or rate limit that repeats points at the board's host.`);
+    }
   }
 
   if (writeFiles) {
@@ -1304,11 +1325,18 @@ function appendToHistory(jobs) {
   // /api/pipeline joins back onto the queue for the #/pipeline close-date
   // chip. Rows written before the column stop short at 6 cells; readers
   // index positionally, so an appended column never moves an old field.
-  const lines = jobs.map((j) =>
-    [new Date().toISOString().slice(0, 10), j.source, j.id, j.company, j.title, normalizeScanUrl(j.url), closesAtIso(j.closesAt) || closesAtIso(j)]
-      .map(sanitizeTsvField)
-      .join('\t')
-  );
+  // #7591 (parent parity) — a posting whose URL is not http(s) gets NO row:
+  // the parent filters such offers out of the write, because an empty-cell
+  // row is skipped silently by every reader (all of which require http(s) on
+  // the cell) — invisible to the seen-set read, it would re-append the same
+  // junk row on every later scan.
+  const lines = jobs
+    .map((j) =>
+      [new Date().toISOString().slice(0, 10), j.source, j.id, j.company, j.title, safePostingUrl(j.url), closesAtIso(j.closesAt) || closesAtIso(j)]
+    )
+    .filter((cells) => cells[5] !== '')
+    .map((cells) => cells.map(sanitizeTsvField).join('\t'));
+  if (lines.length === 0) return;
   appendFileSync(PATHS.scanHistory, lines.join('\n') + '\n');
 }
 
@@ -1327,7 +1355,7 @@ function appendSkippedHistory(jobs) {
   let existing = '';
   try { existing = readFileSync(PATHS.scanHistory, 'utf8'); } catch {}
   const recorded = new Set(
-    existing.split('\n')
+    existing.split(/\r?\n/)
       .map((line) => line.split('\t'))
       .filter((cells) => /^https?:\/\//i.test(cells[0] || '') && String(cells[5] || '').trim() === 'skipped_experience')
       .map((cells) => normalizeUrl(cells[0]) || cells[0])
@@ -1335,7 +1363,14 @@ function appendSkippedHistory(jobs) {
   const rows = [];
   const seen = new Set();
   for (const j of jobs) {
-    const url = normalizeScanUrl(j.url);
+    // #7591 — a non-http(s) URL has no posting to record: it gets no row at
+    // all (the readers skip an empty url cell, so writing one would only
+    // re-append the same junk row on every later scan). Every source parser
+    // pins its own URLs to https, so no live scan reaches this with an unsafe
+    // URL — the gate exists for the source that forgets its pin
+    // (tests/scan-history-url-safety.test.mjs reaches it through a stub adapter).
+    const url = safePostingUrl(j.url);
+    if (!url) continue;
     const key = normalizeUrl(url) || url;
     if (recorded.has(key) || seen.has(key)) continue;
     seen.add(key);
@@ -1354,7 +1389,7 @@ function appendSkippedHistory(jobs) {
   return rows.length;
 }
 
-const LAST_SCAN_PATH = PATHS.applications.replace(/applications\.md$/, 'last-scan.json');
+export const LAST_SCAN_PATH = PATHS.applications.replace(/applications\.md$/, 'last-scan.json');
 
 /**
  * R-12 — why a finished scan must NOT overwrite the saved snapshot, or null

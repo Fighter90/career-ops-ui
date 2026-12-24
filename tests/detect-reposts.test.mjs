@@ -274,7 +274,39 @@ test('sourceHost CAR-186: a trailing-dot host is the same site; unparseable stay
   assert.equal(sourceHost('not a url'), 'not a url', 'unparseable keeps the raw string');
 });
 
+// Parent #7941 — a scan-history file written with CRLF line endings (a Windows
+// edit, a sync tool) must read as rows, not as rows with a trailing carriage
+// return riding on the last cell.
+test('parseScanHistory: CRLF rows are read without trailing carriage returns (#7941)', () => {
+  const rows = parseScanHistory([
+    '2026-01-10\tgreenhouse\ta\tAcme\tData Engineer\thttps://boards.greenhouse.io/acme/jobs/1',
+    '2026-01-15\tgreenhouse\tb\tAcme\tData Engineer\thttps://boards.greenhouse.io/acme/jobs/2',
+  ].join('\r\n') + '\r\n');
+  assert.equal(rows.length, 2, 'both CRLF rows parse');
+  for (const r of rows) {
+    assert.doesNotMatch(r.url, /\r$/, `the url cell carries no CR — got: ${JSON.stringify(r.url)}`);
+    assert.doesNotMatch(r.company, /\r$/);
+    assert.doesNotMatch(r.title, /\r$/);
+    assert.doesNotMatch(String(r.dateStr), /\r$/);
+    assert.doesNotMatch(r.source, /\r$/);
+  }
+  // The cluster still forms: a CRLF file is not a set of one-row strangers.
+  const clusters = detectReposts(rows, 90);
+  assert.equal(clusters.length, 1);
+  assert.equal(clusters[0].repostCount, 2);
+});
+
+test('parseScanHistory: CRLF web-ui rows (url in the last read cell) stay clean too', () => {
+  const rows = parseScanHistory(
+    '2026-01-10\tgreenhouse\ta\tAcme\tData Engineer\thttps://boards.greenhouse.io/acme/jobs/1\t\r\n'
+    + '2026-01-11\tgreenhouse\tb\tAcme\tData Engineer\thttps://boards.greenhouse.io/acme/jobs/2\t2026-06-01\r\n',
+  );
+  assert.equal(rows.length, 2);
+  assert.doesNotMatch(rows[0].url, /\r$/, 'a 7-cell row closing on an empty cell reads clean');
+  assert.doesNotMatch(rows[1].url, /\r$/, 'the url cell never carries the row terminator');
 // ============================================================================
+});
+
 // CAR-289 (parent 2026-08-21 span floor + #2703 aggregator skip, P-R1 drift):
 // the two constraints that separate a repost from a CONCURRENT opening and
 // from a multi-employer board. Row shape mirrors parseScanHistory's output.
