@@ -156,6 +156,54 @@ function parseChineseAmount(raw) {
   return { min, max, mid: (min + max) / 2 };
 }
 
+// Units that scale a written amount: inline in the figure ("12 LPA",
+// "€1.5M") and, plus the word forms thousands/mm/mn, inside a trailing
+// magnitude bracket ("(in thousands)", "(₹8-12 (LPA))"). Longest first per
+// family so "mio" / "crores" win over "m" / "cr".
+const INLINE_UNIT_SRC = 'k|mio\\.?|millions?|m|lpa|lakhs?|lacs?|crores?|cr|l';
+const BRACKET_UNIT_SRC = `thousands?|mm|mn|${INLINE_UNIT_SRC}`;
+const BRACKET_ANNUAL_SRC = '(?:[\\s,]+(?:per\\s+(?:year|yr|annum)|a\\s+(?:year|yr)|p\\.\\s*a\\.?|annual(?:ly)?|yearly)|\\/\\s*(?:year|yr|y))';
+const BRACKETED_MAGNITUDE_RE = new RegExp(
+  `^(?:in\\s+)?(${BRACKET_UNIT_SRC})(?:\\s+([A-Za-z]{3}))?${BRACKET_ANNUAL_SRC}?$`,
+  'i',
+);
+// A magnitude word in any other bracket shape ("(thousands negotiable)") is
+// ambiguous; slashes and ampersands mark tags like "(m/w/d)" or "(L&D)".
+const MAGNITUDE_WORD_RE = new RegExp(
+  `(?<![A-Za-z/&+\\-])(?:thousands?|millions?|mio\\.?|lakhs?|lacs?|crores?|lpa|mm|mn|k|cr|m|l)(?![A-Za-z/&+\\-])`,
+  'i',
+);
+
+/** @param {string} unit */
+function salaryUnitFactor(unit) {
+  const u = unit.toLowerCase();
+  if (u === 'k' || u.startsWith('thousand')) return 1000;
+  if (u === 'm' || u === 'mm' || u === 'mn' || u.startsWith('mio') || u.startsWith('million')) return 1_000_000;
+  if (u === 'cr' || u.startsWith('crore')) return 10_000_000;
+  return 100_000; // l, lpa, lac(s), lakh(s)
+}
+
+/**
+ * Scale named by a trailing parenthetical: a number for a magnitude bracket
+ * ("(in thousands)", "(LPA)"), undefined when the parenthetical is only a
+ * note ("(Spain)"), and null when it names a magnitude in a shape the parser
+ * cannot read safely (so no note strip drops the unit).
+ *
+ * @param {string} inner
+ * @returns {number | null | undefined}
+ */
+function bracketedMagnitudeScale(inner) {
+  const m = inner.trim().match(BRACKETED_MAGNITUDE_RE);
+  if (m) {
+    // A lone lower-case "m" commonly marks a monthly figure, not millions.
+    if (m[1] === 'm') return null;
+    // A three-letter token after the unit is a currency only when ISO-4217.
+    if (m[2] && !canonicalCurrencyCode(m[2])) return null;
+    return salaryUnitFactor(m[1]);
+  }
+  return MAGNITUDE_WORD_RE.test(inner) ? null : undefined;
+}
+
 /**
  * Parse a written amount or range into numbers. Annual suffixes and currency
  * tokens are stripped, never interpreted: the currency is the caller's to
@@ -189,25 +237,14 @@ export function parseAmount(raw) {
   // "80-100 (in lakhs)") scales the figure, so it is read before the note
   // strip below, which would drop it and leave the amount in base units.
   let scale = 1;
-  const magnitude = s.match(
-    /\s*\(\s*(?:in\s+)?(thousands?|millions?|mio\.?|lakhs?|lacs?|crores?|lpa|mm|mn|m|k|cr|l)(?:\s+[A-Za-z]{3})?(?:(?:[\s,]+(?:per\s+(?:year|yr|annum)|a\s+(?:year|yr)|p\.\s*a\.?|annual(?:ly)?|yearly))|\/\s*(?:year|yr|y))?\s*\)\s*$/i,
-  );
+  const magnitude = s.match(/\s*\(([^()]*)\)\s*$/);
   if (magnitude) {
-    scale = /^(?:thousands?|k)$/i.test(magnitude[1])
-      ? 1000
-      : /^(?:millions?|mio\.?|mm|mn|m)$/i.test(magnitude[1])
-        ? 1_000_000
-        : /^(?:crores?|cr)$/i.test(magnitude[1])
-          ? 10_000_000
-          : 100_000;
-    s = s.slice(0, magnitude.index).trim();
-  } else {
-    // A trailing parenthetical that names a magnitude but is not the one
-    // complete unit above ("(thousands negotiable)") is ambiguous: dropping
-    // it as a note would return the figure in base units, off by orders of
-    // magnitude, so fail closed instead.
-    const note = s.match(/\(([^()\d]*)\)\s*$/);
-    if (note && /(?<![A-Za-z])(?:thousands?|millions?|mio\.?|lakhs?|lacs?|crores?|lpa|mm|mn|k|m|cr|l)(?![A-Za-z])/i.test(note[1])) return null;
+    const parsedScale = bracketedMagnitudeScale(magnitude[1]);
+    if (parsedScale === null) return null;
+    if (parsedScale !== undefined) {
+      scale = parsedScale;
+      s = s.slice(0, magnitude.index).trim();
+    }
   }
   // A trailing parenthetical with no digits is a note ("(note: negotiable)",
   // "(Spain)"), never part of the figure.
@@ -257,19 +294,12 @@ export function parseAmount(raw) {
     .replace(/^from\s+(?=\d)/i, '')
     .replace(/^([\d.,]+\s*(?:k|m|mio\.?|millions?|lpa|lacs?|lakhs?|l|cr|crores?)?)\s+(?:to|through|thru)\s+(?=\d)/i, '$1 - ');
   // k, M / Mio / million, and the Indian lakh (L, LPA) and crore (Cr)
-  const UNIT_RE = '(k|m|mio\\.?|millions?|lpa|lacs?|lakhs?|l|cr|crores?)';
-  const unitFactor = (unit) => {
-    const u = unit.toLowerCase();
-    if (u === 'k') return 1000;
-    if (u === 'm' || u.startsWith('mio') || u.startsWith('million')) return 1_000_000;
-    if (u === 'cr' || u.startsWith('crore')) return 10_000_000;
-    return 100_000; // l, lpa, lac(s), lakh(s)
-  };
+  const UNIT_RE = `(${INLINE_UNIT_SRC})`;
   const toNum = (numStr, unit) => {
     const n = Number(canonicalizeSeparators(numStr));
     // "80k (in thousands)" names two magnitudes; neither reading is safe.
     if (!Number.isFinite(n) || (unit && scale !== 1)) return null;
-    return n * (unit ? unitFactor(unit) : scale);
+    return n * (unit ? salaryUnitFactor(unit) : scale);
   };
   const range = s.match(new RegExp(`^([\\d.,]+)\\s*${UNIT_RE}?\\s*[-–—~〜]\\s*([\\d.,]+)\\s*${UNIT_RE}?$`, 'i'));
   if (range) {
