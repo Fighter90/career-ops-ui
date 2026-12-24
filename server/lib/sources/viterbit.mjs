@@ -116,7 +116,40 @@ function challengeError(origin, err) {
 const CARD_ONLY_CLASSES = new Set(['kt-widget4__username', 'vb-label-custom']);
 /** An element's `class` attribute (whitespace before the name, so `data-class` is not one). */
 const CLASS_ATTR = /\sclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
-const STYLE_OR_SCRIPT = /<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+
+/**
+ * Remove `<style>…</style>` / `<script>…</script>` blocks in linear time —
+ * the linear form of `/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi`
+ * (parent #7384). The lazy regex rescanned the rest of the page from every
+ * opener that had no closer, so a hostile page of `<style ` openers stalled
+ * the event loop. Each opener pairs with the first matching closer after its
+ * `>`; a tag kind with no closer can have none later, so it is marked dead.
+ * @param {string} page
+ */
+function stripStyleScriptBlocks(page) {
+  const opener = /<(style|script)\b/gi;
+  const closer = { style: /<\/style\s*>/gi, script: /<\/script\s*>/gi };
+  const dead = new Set();
+  let out = '';
+  let from = 0;
+  for (let m = opener.exec(page); m; m = opener.exec(page)) {
+    const name = m[1].toLowerCase();
+    if (dead.has(name)) continue;
+    const gt = page.indexOf('>', m.index + m[0].length);
+    if (gt === -1) break; // no `>` after this opener — none after any later one either
+    const closeRe = name === 'style' ? closer.style : closer.script;
+    closeRe.lastIndex = gt + 1;
+    const close = closeRe.exec(page);
+    if (!close) {
+      dead.add(name);
+      continue;
+    }
+    out += page.slice(from, m.index) + ' ';
+    from = close.index + close[0].length;
+    opener.lastIndex = from;
+  }
+  return from === 0 ? page : out + page.slice(from);
+}
 
 /**
  * Whether any element outside <style> and <script> has a card-only class as
@@ -125,7 +158,7 @@ const STYLE_OR_SCRIPT = /<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
  * @param {string} page
  */
 function hasCardMarkup(page) {
-  for (const m of page.replace(STYLE_OR_SCRIPT, ' ').matchAll(CLASS_ATTR)) {
+  for (const m of stripStyleScriptBlocks(page).matchAll(CLASS_ATTR)) {
     if ((m[1] ?? m[2] ?? m[3]).split(/\s+/).some((token) => CARD_ONLY_CLASSES.has(token))) return true;
   }
   return false;

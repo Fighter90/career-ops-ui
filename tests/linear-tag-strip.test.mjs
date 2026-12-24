@@ -51,6 +51,7 @@ let stripHtmlComments;
 let replaceScriptStyleBlocks;
 let sharedVisibleText;
 let remotli; let rheinmetall; let rss; let senjob; let successfactors; let telegram; let rexx; let tkms; let cvStudio; let hackernews;
+let viterbit; let radancy; let personio; let kula; let cleanLlmMarkdown; let generalistWorld;
 before(async () => {
   tmpRoot = mkdtempSync(join(tmpdir(), 'linear-tag-strip-'));
   process.env.CAREER_OPS_ROOT = tmpRoot;
@@ -66,6 +67,12 @@ before(async () => {
   tkms = await import('../server/lib/sources/tkms.mjs');
   cvStudio = await import('../server/lib/routes/cv-studio.mjs');
   hackernews = await import('../server/lib/sources/hackernews.mjs');
+  viterbit = await import('../server/lib/sources/viterbit.mjs');
+  radancy = await import('../server/lib/sources/radancy.mjs');
+  personio = await import('../server/lib/sources/personio.mjs');
+  kula = await import('../server/lib/sources/kula.mjs');
+  ({ cleanLlmMarkdown } = await import('../server/lib/llm-output.mjs'));
+  generalistWorld = await import('../server/lib/sources/generalist-world.mjs');
 });
 after(() => {
   delete process.env.CAREER_OPS_ROOT;
@@ -196,20 +203,92 @@ const RETIRED = [
   ['a lazy /<(script|style)[^>]*>[\\s\\S]*?<\\/\\1>/', new RegExp(String.raw`<\(script\|style\)(?:\\b)?\[\^>\]\*>${LAZY}<\\/\\1`)],
   ['a quadratic tag strip with a tag-name class or alternation (e.g. /<\\/?[a-zA-Z][^>]*>/ or /<\\/?(?:p|br|div|li|h[1-6])\\b[^>]*>/)',
     new RegExp(String.raw`\.replace\(\s*\/<\\?\/?\??(?:\[[^\]]+\]|\(\?:[^)]*\))[^/\n]*?\[\^>\][*+]>`)],
-  ['a .replace tag strip with a lazy `.*?<\\/tag>` run (e.g. an anchor-to-href rewrite)',
-    /\.replace\(\s*\/<(?!(?:script|style)(?:\\b)?)[^\n]*\.\*\?<\\\/[^\n]*?>/],
+  ['a raw-text closer regex with [^>]*> (script/style/textarea)',
+    /<\\\/(?:script|style|textarea)[^\n]*\[\^>\][*+]/],
 ];
 
-/** Every retired shape in `src`, with the line it sits on. */
+// A `.replace` strip can hide its regex behind a const or over lines. These
+// helpers resolve the first argument of every `.replace` / `.replaceAll` call
+// to its regex literal and inspect the pattern itself, so the guard catches
+// the quadratic shapes wherever they are spelled, not only inline.
+
+/** Regex literal assigned to a const/let/var in `src` (comments already blanked). */
+function regexConsts(src) {
+  const map = new Map();
+  const re = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/g;
+  for (let m = re.exec(src); m; m = re.exec(src)) {
+    let i = re.lastIndex;
+    while (i < src.length && /\s/.test(src[i])) i += 1;
+    if (src[i] !== '/') continue;
+    const end = regexEnd(src, i);
+    if (end) map.set(m[1], src.slice(i, end));
+  }
+  return map;
+}
+
+/** The regex literal passed to `.replace(` ending at `start`, or null. */
+function replaceRegex(src, start, consts) {
+  let i = start;
+  while (i < src.length && /\s/.test(src[i])) i += 1;
+  if (src[i] === '/') {
+    const end = regexEnd(src, i);
+    return end ? src.slice(i, end) : null;
+  }
+  const id = /^[A-Za-z_$][\w$]*/.exec(src.slice(i));
+  return id ? consts.get(id[0]) ?? null : null;
+}
+
+/** Binary-search line number (1-based) for an offset in `src`. */
+function lineAt(lineStarts, offset) {
+  let lo = 0;
+  let hi = lineStarts.length;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (lineStarts[mid] <= offset) lo = mid;
+    else hi = mid;
+  }
+  return lo + 1;
+}
+
+/** Every retired shape in `src`, with the line it sits on (one hit per line). */
 function hits(src) {
-  const found = [];
   const original = src.split('\n');
-  code(src).split('\n').forEach((line, i) => {
+  const text = code(src);
+  const byLine = new Map();
+  const add = (line, shape) => {
+    if (!byLine.has(line)) byLine.set(line, { line, shape, text: (original[line - 1] ?? '').trim().slice(0, 120) });
+  };
+  text.split('\n').forEach((line, i) => {
     for (const [shape, re] of RETIRED) {
-      if (re.test(line)) found.push({ line: i + 1, shape, text: original[i].trim().slice(0, 120) });
+      if (re.test(line)) add(i + 1, shape);
     }
   });
-  return found;
+
+  // A `.replace` block strip: a lazy any-char run between an opener and its
+  // closer (tag, comment, CDATA or paired backreference), or a tag strip
+  // whose [^>]* / [^>]+ class is not guarded by the `(>?)` unclosed-clause.
+  const consts = regexConsts(text);
+  const lineStarts = [0];
+  for (let i = 0; i < text.length; i += 1) if (text[i] === '\n') lineStarts.push(i + 1);
+  const replaceCall = /\.replace(?:All)?\(/g;
+  for (let m = replaceCall.exec(text); m; m = replaceCall.exec(text)) {
+    const literal = replaceRegex(text, m.index + m[0].length, consts);
+    if (!literal) continue;
+    const body = /^\/([\s\S]*)\/[a-z]*$/.exec(literal);
+    if (!body) continue;
+    const pat = body[1];
+    if (pat.startsWith('^')) continue; // one start position, not quadratic
+    const lazy = /(?:\[\\s\\S\]|\.)\s*[*+]\?/.test(pat);
+    const backref = /\\[1-9]/.test(pat);
+    const htmlOpener = pat.includes('<');
+    const htmlCloser = pat.includes('<\\/') || pat.includes('-->') || pat.includes('\\]\\]>');
+    if (lazy && ((htmlOpener && htmlCloser) || backref)) {
+      add(lineAt(lineStarts, m.index), 'a lazy block strip in .replace (opener … lazy run … closer)');
+    } else if (htmlOpener && !pat.includes('(>?)') && /\[\^>\][*+]>/.test(pat)) {
+      add(lineAt(lineStarts, m.index), 'a .replace tag strip with a tag-name class or alternation (e.g. /<\\/?(?:p|br)\\b[^>]*>/)');
+    }
+  }
+  return [...byLine.values()].sort((a, b) => a.line - b.line);
 }
 
 function* mjsFiles(dir) {
@@ -244,6 +323,21 @@ test('the guard flags each retired spelling — and nothing else', () => {
     String.raw`s.replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, '\n')`, // the hackernews spelling
     String.raw`s.replace(/<\/?[a-z][^>]+>/g, ' ')`, // the same shape with the `+` quantifier
     String.raw`s.replace(/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi, (_, href) => href)`, // the hackernews anchor fastener
+    // A lazy script/style block with the alternation reversed and whitespace
+    // before the closer (viterbit), inline or through a const.
+    String.raw`s.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')`,
+    String.raw`const STYLE_OR_SCRIPT = /<(style|script)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
+page.replace(STYLE_OR_SCRIPT, ' ')`,
+    // Lazy block strips of ordinary tags (radancy span, personio block).
+    String.raw`inner.replace(/<span[\s\S]*?<\/span>/gi, ' ')`,
+    String.raw`xml.replace(/<jobDescriptions\b[^>]*>[\s\S]*?<\/jobDescriptions>/gi, '')`,
+    // A lazy CDATA strip and a paired-tag backreference strip.
+    String.raw`descRaw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')`,
+    String.raw`s.replace(/<\s*(tool_call|tool_response)\s*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')`,
+    String.raw`s.replace(/\[\s*(TOOL_CALL|TOOL_RESPONSE)\s*\][\s\S]*?\[\s*\/\s*\1\s*\]/gi, '')`,
+    // A tag strip with a scoped alternation behind a const, declared over two lines.
+    'const SCAFFOLD_ANY_TAG =\n  /<\\/?\\s*(?:tool_call|tool_response)\\b[^>]*>/gi;\nclean = s.replace(SCAFFOLD_ANY_TAG, \'\');',
+    String.raw`const RAW_TEXT_END = /<\/script(?=[\s/>])[^>]*>/gi;`,
   ];
   for (const src of flagged) assert.equal(hits(src).length, 1, `not flagged:\n${src}`);
 
@@ -258,6 +352,10 @@ test('the guard flags each retired spelling — and nothing else', () => {
     String.raw`const q = s.replace(/["']/g, ''); const r = x.match(/\d+\/\d+/);`, // quotes inside a regex literal
     'const a = n / 2; const b = a / 3;', // division
     `const kind = ${Q}script${Q}; const open = new RegExp(${Q}<\${kind}\\\\b${Q}, 'gi');`, // the linear opener
+    String.raw`s.replace(/<span[^>]*(>?)/gi, (tag, close) => (close ? ' ' : tag))`, // the linear tag forms
+    String.raw`s.replace(/<span\b[^>]*(>?)/gi, '')`,
+    String.raw`raw.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/, '$1')`, // anchored, one start position
+    String.raw`s.replace(/<\/style\s*>/gi, '')`, // exact closer, no [^>]*> class
   ];
   for (const src of clean) assert.deepEqual(hits(src), [], `flagged:\n${src}`);
 
@@ -646,5 +744,136 @@ function assertFast(label, fn) {
 test('every wave-3 module strips a run of unclosed "<", "<!--" or "<script>" in linear time', () => {
   for (const m of MODULES) {
     for (const [label, fn] of m.slow) assertFast(`${m.label}: ${label}`, fn);
+  }
+});
+
+// ── review round 3: the other real quadratic strips under server/lib ───────
+
+const FOLLOW_UP_SLOW_N = 20_000;
+
+test('viterbit script/style block strip is linear and still drops CSS/JS classes', () => {
+  const emptyPage = (extra) => `<!DOCTYPE html><html><head>${extra}</head><body>`
+    + '<div class="vb-jobs" id="empty-jobs"><div class="kt-widget4__item">No offers</div></div></body></html>';
+  assert.deepEqual(
+    viterbit.parseViterbitBoard(emptyPage('<style>.kt-widget4__username{}</style><script>var x="vb-label-custom";</script>'), 'https://careers.acme.example', 'X'),
+    [],
+  );
+  assert.throws(
+    () => viterbit.parseViterbitBoard(emptyPage('<p class="vb-label-custom">x</p>'), 'https://careers.acme.example', 'X'),
+    /still carries job card markup/,
+  );
+  assert.deepEqual(
+    viterbit.parseViterbitBoard(emptyPage('<style>.vb-job-title{}</style >'), 'https://careers.acme.example', 'X'),
+    [],
+  );
+  assertFast('viterbit parseViterbitBoard on repeated unclosed "<style "', () =>
+    viterbit.parseViterbitBoard('<div id="empty-jobs"></div>' + '<style '.repeat(FOLLOW_UP_SLOW_N), 'https://careers.acme.example', 'X'));
+});
+
+test('radancy legacy span strip is linear and still strips spans from bare anchor text', () => {
+  const html = '<ul><li><a href="/job/c/s/1/1" data-job-id="1"><span>A</span> Role <span>B</span></a></li></ul>';
+  const rows = radancy.parseLegacyResults(html, 'https://careers.acme.example', 'X');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].title, 'Role');
+  assertFast('radancy parseLegacyResults on repeated unclosed "<span>"', () =>
+    radancy.parseLegacyResults('<section><ul><li><a href="/job/c/s/1/1" data-job-id="1">'
+      + '<span>'.repeat(30_000) + '</a></li></ul></section>', 'https://careers.acme.example', 'X'));
+});
+
+test('personio <jobDescriptions> pre-strip is linear and still removes the subtree', () => {
+  const xml = '<workzag-jobs><position><id>1</id><name>Role</name>'
+    + '<jobDescriptions><jobDescription><name>Fake</name></jobDescription></jobDescriptions>'
+    + '</position></workzag-jobs>';
+  const rows = personio.parsePersonioXml(xml, 'Acme', 'acme.jobs.personio.de');
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].title, 'Role');
+  assertFast('personio parsePersonioXml on repeated unclosed "<jobDescriptions "', () =>
+    personio.parsePersonioXml('<workzag-jobs>' + '<jobDescriptions '.repeat(10_000) + '</workzag-jobs>', 'Acme', 'acme.jobs.personio.de'));
+});
+
+test('kula CDATA blanking/unwrapping is linear and still unwraps closed sections', () => {
+  const feed = '<rss><channel><title>Acme</title><item><title>Role</title>'
+    + '<link>https://careers.kula.ai/acme/123</link>'
+    + '<description><![CDATA[<p>Senior</p>]]><![CDATA[ Dev]]></description>'
+    + '</item></channel></rss>';
+  const rows = kula.parseKulaFeed(feed, 'acme', 'Acme');
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].description, /Senior/);
+  assert.match(rows[0].description, /Dev/);
+  const hostile = '<rss><channel><title>X</title><item><title>'
+    + '<![CDATA['.repeat(FOLLOW_UP_SLOW_N)
+    + '</title><link>https://careers.kula.ai/acme/123</link></item></channel></rss>';
+  assertFast('kula parseKulaFeed on repeated unclosed "<![CDATA["', () => kula.parseKulaFeed(hostile, 'acme', 'Acme'));
+});
+
+test('llm-output scaffold strips are linear and keep their cleanup semantics', () => {
+  assert.equal(cleanLlmMarkdown('A <tool_call>{"x":1}</tool_call> B'), 'A  B');
+  assert.equal(cleanLlmMarkdown('A [TOOL_CALL]secret[/TOOL_CALL] B'), 'A  B');
+  assert.equal(cleanLlmMarkdown('A <tool_call data-x="1">z</tool_call> B'), 'A z B');
+  assertFast('cleanLlmMarkdown on repeated unclosed "<tool_call>"', () =>
+    cleanLlmMarkdown('<tool_call>'.repeat(30_000)));
+  assertFast('cleanLlmMarkdown on repeated unclosed "<tool_call "', () =>
+    cleanLlmMarkdown('<tool_call '.repeat(FOLLOW_UP_SLOW_N)));
+  assertFast('cleanLlmMarkdown on repeated unclosed "[TOOL_CALL]"', () =>
+    cleanLlmMarkdown('[TOOL_CALL]'.repeat(30_000)));
+});
+
+test('generalist-world raw-text closers strip script/style/textarea in linear time', () => {
+  assert.equal(generalistWorld.stripNonRendered('<p>hi</p><script>var x=1;</script><p>bye</p>'), '<p>hi</p> <p>bye</p>');
+  assert.equal(generalistWorld.stripNonRendered('<style>x</style ><p>a</p>'), ' <p>a</p>');
+  assert.equal(generalistWorld.stripNonRendered('<textarea>x</textarea><p>b</p>'), ' <p>b</p>');
+  assertFast('stripNonRendered on repeated unclosed "</script "', () =>
+    generalistWorld.stripNonRendered('<script>' + '</script '.repeat(FOLLOW_UP_SLOW_N) + 'x'));
+  assertFast('stripNonRendered on repeated unclosed "</style "', () =>
+    generalistWorld.stripNonRendered('<style>' + '</style '.repeat(FOLLOW_UP_SLOW_N) + 'x'));
+});
+
+// The retired regex chain, kept verbatim as the oracle for the linear
+// llm-output strip (only the speed was allowed to change).
+function oldCleanLlmMarkdown(md) {
+  if (!md || typeof md !== 'string') return '';
+  const SCAFFOLD_TAGS = /<\s*(tool_call|tool_response|tool_use|function_call|function_results?|thinking)\s*>[\s\S]*?<\s*\/\s*\1\s*>/gi;
+  const SCAFFOLD_BRACKETS = /\[\s*(TOOL_CALL|TOOL_RESPONSE|FUNCTION_CALL)\s*\][\s\S]*?\[\s*\/\s*\1\s*\]/gi;
+  const SCAFFOLD_DANGLING = /<\s*(tool_call|tool_response|tool_use|function_call)\s*>[\s\S]*$/i;
+  const SCAFFOLD_FENCE = /```\s*(?:tool_call|tool_response|tool_use|function_call|function_results?|thinking)\b[\s\S]*?```/gi;
+  const SCAFFOLD_ANY_TAG =
+    /<\/?\s*(?:tool_call|tool_response|tool_use|function_call|function_results?|thinking|invoke|parameter|function_calls|antml:[a-z_]+)\b[^>]*>/gi;
+  let s = md
+    .replace(SCAFFOLD_FENCE, '')
+    .replace(SCAFFOLD_TAGS, '')
+    .replace(SCAFFOLD_BRACKETS, '');
+  if (/<\s*(tool_call|tool_response|tool_use|function_call)\s*>/i.test(s)) {
+    s = s.replace(SCAFFOLD_DANGLING, '');
+  }
+  s = s.replace(SCAFFOLD_ANY_TAG, '');
+  s = s.replace(/\n{3,}/g, '\n\n').trim();
+  const whole = s.match(/^```(?:markdown|md)[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/i);
+  if (whole) s = whole[1].trim();
+  return s;
+}
+
+test('llm-output linear scaffold strips match the retired regex chain on tokens', () => {
+  const fragments = [
+    '',
+    'A <tool_call>{"x":1}</tool_call> B',
+    'A <TOOL_CALL>{"x":1}</TOOL_CALL> B',
+    'A < tool_call >x< / tool_call > B',
+    'A <tool_call a="1">x</tool_call> B',
+    'A <tool_call</tool_call> B',
+    'A [TOOL_CALL]secret[/TOOL_CALL] B',
+    'A [ TOOL_CALL ]secret[ / TOOL_CALL ] B',
+    'A [TOOL_CALL]unclosed B [TOOL_RESPONSE]y[/TOOL_RESPONSE]',
+    'A </tool_response> B',
+    'A <function_results>f</function_results> B',
+    'A <function_result>f</function_result> B',
+    'A <function_results>f</function_results> B <tool_call>bad',
+    '```tool_call\nx\n```\nA',
+    'A <antml:invoke>x</antml:invoke> B',
+    '\n\n\nA\n\n\nB',
+  ];
+  const tokens = ['<', '>', '</', '<tool_call>', '</tool_call>', '<tool_call ', '<TOOL_CALL>', '</TOOL_CALL>',
+    '[TOOL_CALL]', '[/TOOL_CALL]', 'a', ' ', '\n', '"', '```tool_call', '```markdown', '```', 'x'];
+  for (const f of [...fragments, ...tokenStrings(tokens, 2500, 12, 17)]) {
+    assert.equal(cleanLlmMarkdown(f), oldCleanLlmMarkdown(f), `differs on ${JSON.stringify(f)}`);
   }
 });

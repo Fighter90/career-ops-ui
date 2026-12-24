@@ -136,11 +136,31 @@ const BOARD_MARKER_RE = /<[a-zA-Z][^\s>]*\s(?:[^>]*?\s)?(?:class="(?:[^"]*\s)?gw
 // removed blocks hold only inlined CSS and analytics (about 120 KB of the
 // 300 KB response) and no card markup.
 const TAG_START_RE = /<(\/?)([a-zA-Z][^\s/>]*)/y;
+// The closing-name prefix is linear; the end of the closer is found with
+// indexOf('>') so a run of unclosed `</script ` candidates cannot rescan the
+// rest of the page from each one (parent #7384).
 const RAW_TEXT_END = new Map([
-  ['script', /<\/script(?=[\s/>])[^>]*>/gi],
-  ['style', /<\/style(?=[\s/>])[^>]*>/gi],
-  ['textarea', /<\/textarea(?=[\s/>])[^>]*>/gi],
+  ['script', /<\/script(?=[\s/>])/gi],
+  ['style', /<\/style(?=[\s/>])/gi],
+  ['textarea', /<\/textarea(?=[\s/>])/gi],
 ]);
+
+/**
+ * Index just past the `>` that ends the first raw-text closer at/after `from`,
+ * or -1 when there is none.
+ * @param {string} html
+ * @param {string} name
+ * @param {number} from
+ * @returns {number}
+ */
+function rawTextEnd(html, name, from) {
+  const re = RAW_TEXT_END.get(name);
+  re.lastIndex = from;
+  const m = re.exec(html);
+  if (!m) return -1;
+  const gt = html.indexOf('>', m.index + m[0].length);
+  return gt === -1 ? -1 : gt + 1;
+}
 const TAG_WHITESPACE = ' \t\n\r\f';
 // Every sequence the tokenizer accepts as the end of a comment: `-->`, the
 // incorrectly closed `--!>`, and the abrupt `<!-->` / `<!--->` (searched
@@ -213,9 +233,8 @@ export function stripNonRendered(html) {
       stop = tagEnd(html, TAG_START_RE.lastIndex);
       const rawEnd = closing ? undefined : RAW_TEXT_END.get(name);
       if (rawEnd) {
-        rawEnd.lastIndex = stop;
-        const end = rawEnd.exec(html);
-        stop = end ? end.index + end[0].length : html.length;
+        const end = rawTextEnd(html, name, stop);
+        stop = end === -1 ? html.length : end;
         drop = true;
       } else if (name === 'template') {
         if (!closing) {
