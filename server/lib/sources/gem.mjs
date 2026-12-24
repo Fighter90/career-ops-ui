@@ -146,7 +146,14 @@ function toIsoDateFromSeconds(value) {
   return new Date(n * 1000).toISOString().slice(0, 10);
 }
 
-/** Strip tags → decode entities → collapse whitespace. @param {unknown} html */
+/**
+ * Strip tags → decode entities → collapse whitespace.
+ *
+ * The strip is linear (parent #7384): a match is replaced only when the tag
+ * closed, so a run of unclosed `<` is handed back once instead of being
+ * rescanned to the end of the text from every `<`.
+ * @param {unknown} html
+ */
 function htmlToText(html) {
   if (typeof html !== 'string' || !html) return '';
   return decodeEntities(html.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();

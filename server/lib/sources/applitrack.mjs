@@ -143,6 +143,10 @@ export function assertApplitrackUrl(url) {
 /**
  * Markup → plain text: tags stripped, entities decoded, U+FFFD dropped,
  * whitespace collapsed.
+ *
+ * The strip is linear (parent #7384): a match is replaced only when the tag
+ * closed, so a run of unclosed `<` is handed back once instead of being
+ * rescanned to the end of the text from every `<`.
  * @param {string} s
  */
 function text(s) {

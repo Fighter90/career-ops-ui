@@ -177,6 +177,9 @@ function replaceAnchorHrefs(raw) {
   return last === 0 ? raw : out + raw.slice(last);
 }
 
+/** Parent test-facing name for the linear anchor pass. */
+export { replaceAnchorHrefs as replaceAnchorsWithHref };
+
 /**
  * Parse a single HN comment child into { title, url } or null.
  *

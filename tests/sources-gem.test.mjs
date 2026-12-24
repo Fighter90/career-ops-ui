@@ -486,3 +486,29 @@ test('fetchGem: isoCountry folding flows through the GraphQL fetch end-to-end', 
     `location = ${JSON.stringify(jobs[0]?.location)}`);
 });
 
+// CAR-324 (parent #7384): the strip in htmlToText() is linear. Each unclosed
+// `<` used to send /<[^>]*>/g rescanning to the end of the fragment — 40,000
+// of them took about 4 s on a description a posting supplies, with the event
+// loop blocked. The linear form hands an unclosed run back unchanged, so the
+// output is the same.
+test('buildJobDescriptionText: a "<" inside an attribute is part of the tag, an unclosed "<" is text (as before)', () => {
+  assert.equal(buildJobDescriptionText({ descriptionHtml: '<p title="a<b">Body &amp; more.</p>' }), 'Body & more.');
+  assert.equal(buildJobDescriptionText({ descriptionHtml: '5 < 10' }), '5 < 10');
+});
+
+test('buildJobDescriptionText: 40,000 unclosed "<" are stripped within budget (linear, parent #7384)', () => {
+  const hostile = '<'.repeat(40_000);
+  const posting = { descriptionHtml: hostile };
+  assert.equal(buildJobDescriptionText(posting), hostile);
+  // The quadratic strip takes seconds on every run; the linear one well under
+  // a millisecond, which a loaded runner can still stall — the fastest of
+  // three runs is what the bound is checked against.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i += 1) {
+    const started = performance.now();
+    buildJobDescriptionText(posting);
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `a 40,000-character run of "<" took ${best.toFixed(0)} ms — the quadratic strip is back`);
+});
+
