@@ -259,7 +259,11 @@ export function extractById(html, id) {
   return null;
 }
 
-/** extractById() + strip tags + decode entities + collapse whitespace. */
+/** extractById() + strip tags + decode entities + collapse whitespace.
+ * CAR-325 (parent #7384): linear. `/<[^>]*>/g` rescans the rest of the text from
+ * every `<` of an unclosed run — quadratic, seconds per call on 40,000 of them.
+ * The `(>?)` form consumes such a run once and hands it back unchanged; every
+ * other match is the one the old pattern made, so the output is the same. */
 export function extractTextById(html, id) {
   const raw = extractById(html, id);
   if (raw === null) return null;

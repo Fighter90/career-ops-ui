@@ -139,7 +139,12 @@ export function assertOraclecloudUrl(url, branded = null) {
   return url;
 }
 
-/** Strip tags + collapse whitespace. @param {string} s */
+// Strip tags + collapse whitespace.
+// CAR-325 (parent #7384): linear. `/<[^>]*>/g` rescans the rest of the text from
+// every `<` of an unclosed run — quadratic, seconds per call on 40,000 of them.
+// The `(>?)` form consumes such a run once and hands it back unchanged; every
+// other match is the one the old pattern made, so the output is the same.
+/** @param {string} s */
 function clean(s) {
   return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }

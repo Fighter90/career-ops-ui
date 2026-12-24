@@ -161,3 +161,24 @@ test('fetchPhenom: a board that fits under MAX_JOBS logs no truncation', async (
   }
   assert.deepEqual(errors.filter((e) => /truncated/.test(e)), []);
 });
+
+// CAR-325 (parent #7384): jobLocation() and the title strip ran `/<[^>]*>/g`,
+// quadratic on text with many `<` and no closing `>` — each opener scans to
+// the end before it fails, then the next one does the same (40,000 of them
+// took seconds per call).
+
+test('parseRefineSearch: normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  const one = (fields) => ({ refineSearch: { status: 200, totalHits: 1, data: { jobs: [{ jobId: '1', ...fields }] } } });
+  const { jobs } = parseRefineSearch(one({ title: 'Role <b>1</b> &amp; more', location: 'City <b>X</b>, <i>ST</i>' }), CFG, 'Allianz');
+  assert.equal(jobs[0].title, 'Role 1 & more');
+  assert.equal(jobs[0].location, 'City X , ST');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 2000; i++) {
+    const started = performance.now();
+    parseRefineSearch(one({ title: '<'.repeat(40_000), location: '<'.repeat(40_000) }), CFG, 'Allianz');
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 2000, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});

@@ -124,6 +124,12 @@ after(async () => {
  */
 async function openScan({ lang = 'en', theme = 'light', width = 1440, height = 900 } = {}) {
   const context = await browser.newContext({ viewport: { width, height } });
+  // index.html pulls the Inter stylesheet from Google Fonts. Abort the fetches
+  // so the run never loads them (the unit gate has no network) and the geometry
+  // checks always measure the same fallback font instead of racing a web-font
+  // swap. 'aborted' matches BENIGN_CONSOLE (no stray console error in metrics);
+  // the <link rel="preconnect"> hints are not requests, so they stay untouched.
+  await context.route(/^https?:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//, (r) => r.abort('aborted'));
   await context.addInitScript(([storageLang, storageTheme]) => {
     try { localStorage.setItem('career-ops-ui:lang', storageLang); } catch {}
     try { localStorage.setItem('theme', storageTheme); } catch {}
@@ -131,7 +137,11 @@ async function openScan({ lang = 'en', theme = 'light', width = 1440, height = 9
   const page = await context.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' && !BENIGN_CONSOLE.test(m.text())) errors.push(m.text()); });
-  await page.goto(baseUrl + '/#/scan');
+  // `load` waits for every subresource, including the Google Fonts stylesheet
+  // in index.html — an external host the unit gate must not depend on (it made
+  // this file flake with a 30 s goto timeout when the suite ran in parallel).
+  // Readiness is the rendered row below, not the load event.
+  await page.goto(baseUrl + '/#/scan', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#scan-results table tbody tr', { timeout: 15000 });
   await page.waitForTimeout(250); // let fonts/paint settle before any geometry read
   return { context, page, errors };
