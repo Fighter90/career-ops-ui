@@ -36,6 +36,7 @@
  */
 import { decodeEntities } from '../html-entities.mjs';
 import { htmlToText } from '../html-to-text.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import {
   fetchText,
   delay,
@@ -347,5 +348,8 @@ export async function fetchMagneto(endpoint, opts = {}) {
     console.error(`⚠️  magneto: ${entry.name} truncated at max_pages=${maxPages} / max_jobs=${maxJobs} (${jobs.length} jobs) — raise max_pages or max_jobs on this entry for more`);
     jobs.magnetoTruncated = true;
   }
+  // A later page that failed was never read, so the result says the board is
+  // partial too (board-truncation.mjs); the cap stop keeps its legacy tag.
+  if (stopReason === 'fetch-error') markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
   return jobs;
 }

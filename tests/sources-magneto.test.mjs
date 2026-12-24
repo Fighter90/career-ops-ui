@@ -204,12 +204,14 @@ test('magneto: fetchMagneto — a page-1 fetch failure throws (no board to repor
   assert.equal(calls, 1, 'a permanent 4xx is not retried');
 });
 
-test('magneto: fetchMagneto — a later page failing keeps the earlier pages (partials, not a flag)', async () => {
+test('magneto: fetchMagneto — a later page failing keeps the earlier pages (partials, not a cap flag)', async () => {
   const { calls, fetchImpl } = makeFetch({ 1: page(card(1)), 2: { status: 503 } });
   const jobs = await fetchMagneto(BASE, { fetchImpl, delayMs: 0, retries: 0 });
   assert.equal(calls.length, 2);
   assert.equal(jobs.length, 1, 'page-1 jobs kept');
   assert.equal(jobs.magnetoTruncated, undefined, 'an error stop is not a cap truncation');
+  // Partly read, so the scanner must log the board partial, not reachable.
+  assert.deepEqual(jobs.truncated, { fetched: 1, reason: 'fetch-error' });
 });
 
 test('magneto: fetchMagneto — a transient failure is retried and the page still parses', async () => {
@@ -295,8 +297,10 @@ test('magneto: fetchMagneto — an employer-less card keeps ? and a location-les
 test('magneto: fetchMagneto — pagination stops on a page with no new ids and honours max_pages', async () => {
   const p1 = page(card(1), card(2));
   const repeat = makeFetch({ 1: p1, 2: p1 });
-  assert.equal((await fetchMagneto(BASE, { fetchImpl: repeat.fetchImpl, delayMs: 0 })).length, 2);
+  const repeated = await fetchMagneto(BASE, { fetchImpl: repeat.fetchImpl, delayMs: 0 });
+  assert.equal(repeated.length, 2);
   assert.equal(repeat.calls.length, 2);
+  assert.equal(repeated.truncated, undefined, 'a board that ran out of new ids is complete, so unmarked');
 
   const walk = makeFetch({ 1: page(card(1)), 2: page(card(2)), 3: page(card(3)) });
   const jobs = await fetchMagneto(BASE, { fetchImpl: walk.fetchImpl, delayMs: 0, company: { max_pages: 2 } });

@@ -194,6 +194,7 @@ test('fetchHimalayas: walks offset pages until a short page, sending limit+offse
   const jobs = await fetchHimalayas(FEED_URL, { fetchImpl: impl });
   assert.equal(jobs.length, 41);
   assert.equal(impl.calls.length, 3); // short page 3 ends the walk
+  assert.equal(jobs.truncated, undefined, 'a board read to its last page stays unmarked');
   const u1 = new URL(impl.calls[0]);
   assert.equal(u1.searchParams.get('limit'), '20'); // the server-clamped page size
   assert.equal(u1.searchParams.get('offset'), '0');
@@ -206,6 +207,8 @@ test('fetchHimalayas: page cap bounds the walk when every page is full', async (
   const jobs = await fetchHimalayas(FEED_URL, { fetchImpl: impl });
   assert.equal(impl.calls.length, 50); // DEFAULT_MAX_PAGES
   assert.equal(jobs.length, 1000);
+  // A full last page means the feed had more to give: the board is partial.
+  assert.deepEqual(jobs.truncated, { fetched: 1000, reason: 'page-cap' });
 });
 
 test('fetchHimalayas: max_pages / opts.maxPages lower the cap, clamped to MAX_PAGES_CAP', async () => {
@@ -245,6 +248,8 @@ test('fetchHimalayas: a later-page failure keeps the pages already fetched', asy
   const jobs = await fetchHimalayas(FEED_URL, { fetchImpl: impl });
   assert.equal(jobs.length, 20); // partials kept
   assert.equal(impl.calls.length, 2); // walk ended, not aborted
+  // The rest of the feed was never read, so the result says the board is partial.
+  assert.deepEqual(jobs.truncated, { fetched: 20, reason: 'fetch-error' });
 });
 
 test('fetchHimalayas: builds salary from minSalary/maxSalary/currency', async () => {
