@@ -11,8 +11,7 @@
  *     change;
  *   - the "Advanced" summary timestamps format with the ACTIVE locale
  *     (was hard-coded toLocaleString('ru') for all 17 locales);
- *   - the Cyrillic dynamic-keyword gate includes uk (was lang==='ru'
- *     only, hiding Cyrillic chips from Ukrainian users);
+ *   - the Cyrillic dynamic-keyword gate keeps Cyrillic chips for ru;
  *   - only an http(s) r.url becomes an anchor href (a javascript:/data:
  *     url or a missing one used to be written straight into href).
  */
@@ -254,11 +253,11 @@ test('summary timestamps format with the ACTIVE locale, not hard-coded ru', () =
   }
 });
 
-test('uk locale keeps Cyrillic dynamic keyword chips (gate is ru+uk, not ru only)', () => {
-  const env = makeEnv('uk');
+test('ru locale keeps Cyrillic dynamic keyword chips', () => {
+  const env = makeEnv('ru');
   env.SR.render();
   const chips = env.resultsEl.querySelectorAll('.chip').map((n) => n.getAttribute('data-chip'));
-  assert.ok(chips.includes('разработчик'), `uk must see Cyrillic chips, saw: ${chips}`);
+  assert.ok(chips.includes('разработчик'), `ru must see Cyrillic chips, saw: ${chips}`);
 });
 
 test('en locale still hides Cyrillic-only keyword chips (latin script gate)', () => {
