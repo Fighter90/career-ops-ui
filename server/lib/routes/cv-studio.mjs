@@ -1,3 +1,4 @@
+// TODO: split by concern (prompt builders vs the routes) — 400–800 LOC band.
 /**
  * CV Studio — "make it human / match my voice" route (v1.92.0, Epic 21).
  *
@@ -188,20 +189,21 @@ export function buildTailorPrompt(ctx, jd, headline, lang) {
 /**
  * A fetched page → the plain text an LLM prompt may quote as its SOURCE (the
  * "add to CV" route). Nothing here is rendered as HTML — the client renders
- * answers through UI.md, the escape-first boundary — so this is prompt hygiene,
- * not a sanitizer for markup:
+ * answers through UI.md, the escape-first boundary — so this is prompt
+ * hygiene, not an HTML sanitizer:
  *
  *   1. drop script/style CONTENT;
- *   2. strip tags to a fixed point (a strip can reveal a new tag), eight passes;
- *   3. remove every remaining < / > outright — this sweep is what makes the
+ *   2. strip tags to a fixed point (a strip can reveal a new tag), 8 passes;
+ *   3. remove every remaining < / > outright — the sweep is what makes the
  *      bounded loop safe: even if the cap trips, no angle bracket, hence no
  *      partial tag, survives it (CodeQL incomplete-multi-character-sanitization);
  *   4. collapse whitespace, cap at MAX_JD.
  *
- * Every step is linear (parent #7384 / #7386). The URL is user-supplied and the
- * body up to 512 KB, so a page of `<` or of unterminated `<script>` used to
- * hold this server's event loop for seconds to minutes: each step's regex
- * rescanned the rest of the page from every opener that never closed.
+ * Every step is linear. The URL is user-supplied and the body may be 512 KB,
+ * and the regexes each step used to run rescanned the rest of the page from
+ * every opener that never closed: 60 000 `<script ` openers held this
+ * process's event loop for 84 s, 200 000 `<` for 97 s. The text is the old
+ * chain's on every input; only the time changes.
  * Exported for tests.
  * @param {unknown} html the page body (`safeGet` → `text`)
  * @returns {string}
@@ -213,8 +215,10 @@ export function htmlToSourceText(html) {
   let passes = 0;
   do {
     prev = text;
-    // A tag is replaced only when it closed: a run of `<` with no `>` is
-    // consumed once and handed back instead of being rescanned from every `<`.
+    // The linear form of the old `/<[^>]*>/g` pass — not stripTags(), which is
+    // the `+` form. A tag is replaced only once it closed: a run of `<` with
+    // no `>` is matched whole and handed back instead of being rescanned from
+    // every `<`.
     text = text.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag));
   } while (text !== prev && ++passes < 8);
   return text
@@ -225,33 +229,29 @@ export function htmlToSourceText(html) {
 }
 
 /**
- * `text.replace(/<KIND\b[\s\S]*?<\/KIND[^>]*>/gi, ' ')` — from each `<script` /
- * `<style` opener to the first closer of its kind after it (any case, anything
- * before the `>`) — in linear time, with the same result on every input. The
- * lazy regex rescanned the rest of the page from every opener that has no
- * closer; 40,000 `<script>` openers took about seven seconds on a body the
- * route accepts. Here every closer is listed once and read off in order as the
- * openers advance (the technique of html-to-text.mjs's replaceScriptStyleBlocks,
- * whose closer rule is stricter than this route's).
+ * `text.replace(/<KIND\b[\s\S]*?<\/KIND[^>]*>/gi, ' ')` in linear time, the
+ * same result on every input: from each `<script` / `<style` opener to the
+ * first `</kind` after it that has a `>`. The route's own rule is kept rather
+ * than html-to-text.mjs's replaceScriptStyleBlocks() — that one needs the
+ * opener to close with `>` and the closer to be bare, so `<script>…</script >`
+ * would keep its content as prompt text here. A `</kind` with no `>` after it
+ * ends the scan: no later opener has a closer either.
  * @param {string} text
  * @param {'script' | 'style'} kind
  * @returns {string}
  */
 function dropMediaBlocks(text, kind) {
-  const closers = [];
-  for (const m of text.matchAll(new RegExp(`<\\/${kind}[^>]*>`, 'gi'))) {
-    closers.push({ start: m.index, end: m.index + m[0].length });
-  }
   const opener = new RegExp(`<${kind}\\b`, 'gi');
+  const closer = new RegExp(`</${kind}`, 'gi');
   let out = '';
   let from = 0;
-  let next = 0; // the first closer that may still lie ahead of an opener
   for (let m = opener.exec(text); m; m = opener.exec(text)) {
-    while (next < closers.length && closers[next].start < opener.lastIndex) next += 1;
-    // No closer after this opener, so none after any later one either.
-    if (next === closers.length) break;
+    closer.lastIndex = m.index + m[0].length;
+    const c = closer.exec(text);
+    const gt = c ? text.indexOf('>', c.index + c[0].length) : -1;
+    if (gt < 0) break;
     out += `${text.slice(from, m.index)} `;
-    from = closers[next].end;
+    from = gt + 1;
     opener.lastIndex = from;
   }
   return from === 0 ? text : out + text.slice(from);
@@ -343,10 +343,10 @@ export function registerCvStudioRoutes(app) {
         if (r.status < 200 || r.status >= 300) {
           return res.status(422).json({ error: `source fetch failed (HTTP ${r.status})` });
         }
-        // Plain-TEXT extraction for an LLM prompt — htmlToSourceText (script and
-        // style content dropped, tags stripped to a fixed point, then every
-        // remaining < / > removed; linear on hostile input). safeGet returns
-        // { status, text, finalUrl } — the body is `text`.
+        // Plain-TEXT extraction for an LLM prompt — htmlToSourceText (script
+        // and style content dropped, tags stripped to a fixed point, then
+        // every remaining < / > removed; linear on a hostile page). safeGet
+        // returns { status, text, finalUrl } — the body is `text`.
         source = htmlToSourceText(r.text);
         origin = url;
       } catch (e) {

@@ -26,6 +26,8 @@ import { closeDatesByUrl, closeDateForUrl } from '../posting-close.mjs';
 import { safeGet } from '../safe-fetch.mjs';
 import { withFileLock, atomicWrite } from '../file-lock.mjs';
 import { writeRateLimit } from '../rate-limit.mjs';
+// CAR-285 (parent #7384, #7385) — the shared linear script/style and tag
+// strips; the lazy regexes stalled the event loop on a page of `<`.
 import { replaceScriptStyleBlocks, stripTags } from '../html-to-text.mjs';
 
 const PREVIEW_TIMEOUT_MS = 15_000;
@@ -184,6 +186,10 @@ export function registerPipelineRoutes(app) {
       if (r.status < 200 || r.status >= 300) {
         return res.json({ status: r.status, text: '(HTTP ' + r.status + ')' });
       }
+      // CAR-285 (parent #7384, #7385) — linear script/style and tag strips.
+      // The lazy block regexes and `/<[^>]+>/g` rescanned the rest of the page
+      // from every opener that had no closer: a 32 KB page of `<` (this route's
+      // raw budget) stalled the event loop for seconds.
       const text = stripTags(replaceScriptStyleBlocks(r.text, ''))
         .replace(/&[a-z]+;/gi, ' ')
         .replace(/[ \t]+/g, ' ')

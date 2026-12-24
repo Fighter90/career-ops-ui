@@ -34,27 +34,21 @@ test('shell-out endpoints are rate-limited (followup ×2 + stats/patterns) and i
 
 test('add-entry extraction: fixed-point strip + residual [<>] sweep (order matters)', () => {
   const src = read('server', 'lib', 'routes', 'cv-studio.mjs');
-  // The pin follows the strip, not a spelling. `/<[^>]*>/g` is quadratic on a
-  // run of unclosed `<` and the parent retired it for the linear
-  // `/<[^>]*(>?)/g` (career-ops #7384: providers/_html-to-text.mjs, kept out of
-  // every provider by the parent's tests/providers/linear-tag-strip.test.mjs).
-  // What this asserts is unchanged: a fixed-point loop, its eight-pass bound,
-  // and the [<>] sweep AFTER it — the sweep is what makes the bound safe.
-  const loop = src.indexOf('do {\n    prev = text;');
+  // CAR-352 — a pass of the loop is the linear form: a `<` with no `>` after
+  // it is handed back once instead of being rescanned from every `<`.
   const strip = src.indexOf("text = text.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag));");
-  const bound = src.indexOf('} while (text !== prev && ++passes < 8);');
+  const loop = src.lastIndexOf('do {', strip);
+  const bounded = src.indexOf('} while (text !== prev && ++passes < 8);', strip);
   const sweep = src.indexOf(".replace(/[<>]/g, ' ')");
-  assert.ok(loop !== -1, 'fixed-point tag-strip loop missing');
-  assert.ok(strip !== -1, 'the tag strip is not the linear <[^>]*(>?) form');
-  assert.ok(strip > loop, 'the tag strip must run INSIDE the fixed-point loop');
-  assert.ok(bound > strip, 'the strip loop must keep its eight-pass bound');
-  assert.ok(sweep !== -1, 'residual [<>] sweep missing');
-  assert.ok(sweep > bound, 'the [<>] sweep must run AFTER the strip loop — it is what makes the 8-pass bound safe');
+  assert.ok(loop !== -1 && strip !== -1 && bounded > strip, 'fixed-point tag-strip loop missing');
+  assert.ok(sweep > bounded, 'the [<>] sweep must run AFTER the strip loop — it is what makes the 8-pass bound safe');
 });
 
 test('sanitization semantics: no < or > survives pathological inputs', () => {
-  // Mirror the route's chain exactly (script/style content drop → fixed-point
-  // strip → [<>] sweep) and drive it with the reviewer's pathological cases.
+  // The chain the route shipped with, step for step (script/style content
+  // drop → fixed-point strip → [<>] sweep). CAR-352 made the route's own strip
+  // linear with the same output on every input; the route's function is
+  // exercised in tests/html-strip-linear.test.mjs.
   const sanitize = (input) => {
     let text = String(input || '')
       .replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, ' ')

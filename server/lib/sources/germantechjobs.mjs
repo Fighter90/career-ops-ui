@@ -12,7 +12,11 @@
  *
  * Ported from the parent's providers/germantechjobs.mjs (upstream #6346). The
  * board is one of the swissdevjobs.ch / devitjobs family (same stack, same
- * feed shape); this source reads the GermanTechJobs board only.
+ * feed shape); by default this source reads the GermanTechJobs board, and a
+ * `feed_url` override on any other family host (FAMILY_HOSTS below) reads
+ * that board instead (parent #7685). Rows link only to their own board, so a
+ * link is trusted only when its family host equals the board being read
+ * (cleanUrl).
  *
  * Two properties of the feed shape the parser:
  *
@@ -32,13 +36,14 @@
  *    (sampled: 20 of 626 items mention a location line, the rest pack
  *    salary/requirements/tech only). The PARSE layer therefore emits location
  *    '' on every row — the feed's truth. The normalized ROW carries the
- *    board-level country default (BOARD_LOCATION, 'Germany'): the board's own
- *    identity (germantechjobs.de, a mandatory € salary on every posting,
- *    German-formatted figures) is a country claim, not a city, and the board
- *    default follows the apple/google DEFAULT_LOCATION precedent. It feeds
- *    the #/scan country facet (Countries.detectCountry('Germany') → de) and
- *    the server location_filter (block: Germany now correctly drops the
- *    board; strict allow-lists now see the real country instead of a
+ *    board-level country default (BOARD_LOCATION / BOARD_COUNTRIES): a board
+ *    of the family is a country claim of its own — GermanTechJobs Germany,
+ *    SwissDevJobs Switzerland, DEVITjobs UK the United Kingdom, DEVITjobs NL
+ *    the Netherlands — not a city, and the board default follows the
+ *    apple/google DEFAULT_LOCATION precedent. It feeds the #/scan country
+ *    facet (Countries.detectCountry('Switzerland') → ch) and the server
+ *    location_filter (block: Switzerland now correctly drops the Swiss board;
+ *    strict allow-lists now see the real country instead of a
  *    always-passing empty). A CITY is never invented — recovering one would
  *    cost one detail-page request per posting
  *    (`window.__detailedJob` carries cityCategory/actualCity), which is not a
@@ -54,8 +59,8 @@
  * Wire in via a `job_boards:` entry (or `tracked_companies:`) with
  * `provider: germantechjobs` — the board serves one board-wide feed with no
  * per-entry URL, so the adapter claims an entry only when it names the
- * provider. An optional `feed_url:` override (pinned to the board host)
- * covers a mirror.
+ * provider. An optional `feed_url:` override (pinned to the family hosts)
+ * reads another board of the family or a mirror.
  *
  * Used by the germantechjobs adapter (server/lib/portals/adapters/germantechjobs.mjs).
  */
@@ -71,19 +76,43 @@ export const meta = {
 
 export const FEED_URL = 'https://germantechjobs.de/rss';
 export const TRUSTED_HOST = 'germantechjobs.de';
+/** The boards of the family, each serving its own `/rss` (parent #7685). */
+export const FAMILY_HOSTS = ['germantechjobs.de', 'swissdevjobs.ch', 'devitjobs.uk', 'devitjobs.nl'];
+
+/**
+ * The family host a hostname belongs to (itself or a dot-bounded subdomain),
+ * or ''. Exported for the adapter and tests.
+ * @param {string} hostname
+ * @returns {string}
+ */
+export function familyHost(hostname) {
+  const host = String(hostname).toLowerCase();
+  return FAMILY_HOSTS.find((h) => host === h || host.endsWith(`.${h}`)) || '';
+}
 
 /**
  * Board-level country default on every normalized row. The feed carries no
  * per-item location (see the header), so the row fills the country the BOARD
  * is — never a city. apple/google set the same DEFAULT_LOCATION precedent.
+ * BOARD_LOCATION is the default board's country; BOARD_COUNTRIES carries the
+ * country of each family board (parent #7685).
  */
 export const BOARD_LOCATION = 'Germany';
 
+/** The country each board of the family is — the row's board-level default. */
+const BOARD_COUNTRIES = {
+  [TRUSTED_HOST]: BOARD_LOCATION,
+  'swissdevjobs.ch': 'Switzerland',
+  'devitjobs.uk': 'United Kingdom',
+  'devitjobs.nl': 'Netherlands',
+};
+
 /**
- * Defence-in-depth endpoint check: HTTPS on the board host (subdomain form
- * allowed — `x.germantechjobs.de` carries a dot boundary, so a look-alike
- * like `eviltermantechjobs.de` never matches). Runs on the endpoint the
- * adapter resolved, before any request.
+ * Defence-in-depth endpoint check: HTTPS on ANY host of the family (subdomain
+ * form allowed — `x.swissdevjobs.ch` carries a dot boundary, so a look-alike
+ * like `eviltermantechjobs.de` never matches), the same fixed allowlist the
+ * adapter's regex pins. Runs on the endpoint the adapter resolved, before any
+ * request.
  * @param {string} url
  * @returns {string} the validated url
  */
@@ -95,8 +124,8 @@ export function assertGermantechjobsUrl(url) {
     throw new Error(`germantechjobs: invalid URL: ${url}`);
   }
   if (parsed.protocol !== 'https:') throw new Error(`germantechjobs: URL must use HTTPS: ${url}`);
-  if (parsed.hostname !== TRUSTED_HOST && !parsed.hostname.endsWith(`.${TRUSTED_HOST}`)) {
-    throw new Error(`germantechjobs: untrusted hostname "${parsed.hostname}" — must be ${TRUSTED_HOST}`);
+  if (!familyHost(parsed.hostname)) {
+    throw new Error(`germantechjobs: untrusted hostname "${parsed.hostname}" — must be one of ${FAMILY_HOSTS.join(', ')}`);
   }
   return url;
 }
@@ -106,10 +135,11 @@ export function assertGermantechjobsUrl(url) {
  *   "Data Architect (all Genders) @ BORA Gruppe Deutschland [48.000 - 70.000 €]"
  *   "CIAM Platform Engineer (w/m/d) @ SEW-EURODRIVE GmbH & Co KG [50.000 - 80.000 €]"
  * The company is after the LAST " @ ", the role before it, and a trailing
- * salary bracket "[... €]" is stripped from the role — its inner text is
- * returned as `salary` (the display string the #/scan salary facet parses;
- * never annualized here). Only a bracket carrying € is a salary bracket — a
- * location bracket like "[Düsseldorf]" is not. When no " @ " is present there
+ * salary bracket "[... €]", "[... £]" or "[... CHF ...]" is stripped from the
+ * role — its inner text is returned as `salary` (the display string the #/scan
+ * salary facet parses; never annualized here). Only a bracket carrying a
+ * currency of the family is a salary bracket — a location bracket like
+ * "[Düsseldorf]" is not. When no " @ " is present there
  * is no identifiable employer: company is '' and the caller drops the row
  * rather than attributing it to the board or the entry name. Exported for
  * tests.
@@ -119,7 +149,7 @@ export function assertGermantechjobsUrl(url) {
 export function splitTitle(rawTitle) {
   let text = String(rawTitle ?? '').trim();
   let salary = '';
-  const bracket = text.match(/\s*\[([^\]]*€[^\]]*)\]\s*$/);
+  const bracket = text.match(/\s*\[([^\]]*(?:€|£|CHF)[^\]]*)\]\s*$/);
   if (bracket) {
     salary = bracket[1].replace(/\s+/g, ' ').trim();
     text = text.slice(0, bracket.index).trim();
@@ -137,13 +167,15 @@ export function splitTitle(rawTitle) {
 /**
  * Canonical posting URL — the feed appends its own attribution to every link
  * (`?utm_source=our_rss_feed&utm_medium=…`), so the query is dropped and the
- * stable /jobs/<slug> path is kept. Only https: links on this board are
- * accepted; anything else is unusable (''), which drops the row. Exported
- * for tests.
+ * stable /jobs/<slug> path is kept. Only https: links on the board being read
+ * are accepted — its family host must equal `boardHost`, so another family
+ * board's link drops the row too; anything else is unusable (''), which drops
+ * the row. Exported for tests.
  * @param {unknown} value
+ * @param {string} [boardHost] the family host the feed came from (default germantechjobs.de)
  * @returns {string}
  */
-export function cleanUrl(value) {
+export function cleanUrl(value, boardHost = TRUSTED_HOST) {
   if (!value) return '';
   let parsed;
   try {
@@ -151,8 +183,7 @@ export function cleanUrl(value) {
   } catch {
     return '';
   }
-  const host = parsed.hostname.toLowerCase();
-  const trusted = host === TRUSTED_HOST || host.endsWith(`.${TRUSTED_HOST}`);
+  const trusted = familyHost(parsed.hostname) === boardHost;
   if (parsed.protocol !== 'https:' || !trusted) return '';
   return `https://${parsed.hostname}${parsed.pathname}`;
 }
@@ -232,9 +263,10 @@ const ENVELOPE_RE = /<rss\b[^>]*>[\s\S]*<channel\b[^>]*>[\s\S]*<\/channel>[\s\S]
  *   error so a broken fetch never reads as "zero jobs".
  *
  * @param {unknown} xml raw RSS feed body
+ * @param {string} [boardHost] the family host the feed came from (default germantechjobs.de)
  * @returns {Array<{title: string, url: string, company: string, location: string, salary?: string, description?: string, postedAt?: number}>}
  */
-export function parseGermantechjobsFeed(xml) {
+export function parseGermantechjobsFeed(xml, boardHost = TRUSTED_HOST) {
   if (typeof xml !== 'string') {
     throw new Error(`germantechjobs: unexpected feed response — expected an <rss><channel> envelope, got: ${typeof xml}`);
   }
@@ -269,7 +301,7 @@ export function parseGermantechjobsFeed(xml) {
   for (const m of maskedXml.matchAll(/<item\b[^>]*>[\s\S]*?<\/item>/gi)) {
     const item = xml.slice(m.index, m.index + m[0].length);
 
-    const url = cleanUrl(tagText(item, 'link') || tagText(item, 'guid'));
+    const url = cleanUrl(tagText(item, 'link') || tagText(item, 'guid'), boardHost);
     if (!url) continue;
 
     const rawTitle = tagText(item, 'title');
@@ -307,8 +339,12 @@ export function parseGermantechjobsFeed(xml) {
   return jobs;
 }
 
-/** Scanner job-row shape for one parsed posting. */
-function normalize(row) {
+/**
+ * Scanner job-row shape for one parsed posting.
+ * @param {object} row a parse row
+ * @param {string} [boardLocation] the country its board is (default Germany)
+ */
+function normalize(row, boardLocation = BOARD_LOCATION) {
   return {
     id: `germantechjobs-${row.url}`,
     title: row.title,
@@ -321,8 +357,8 @@ function normalize(row) {
     salary: row.salary || '',
     // The board-level country default feeds the country facet; the feed
     // carries no per-item location, so a CITY is never invented (see
-    // BOARD_LOCATION).
-    location: row.location || BOARD_LOCATION,
+    // BOARD_LOCATION / BOARD_COUNTRIES — each family board is its own country).
+    location: row.location || boardLocation,
     isRemote: /remote|удал[её]н/i.test(row.title),
     workplaceType: '',
     relocates: false,
@@ -364,5 +400,9 @@ export async function fetchGermantechjobs(endpoint, opts = {}) {
       accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
     },
   });
-  return parseGermantechjobsFeed(xml).map(normalize);
+  const boardHost = familyHost(new URL(feedUrl).hostname);
+  // Each family board is its own country; BOARD_LOCATION covers a host that
+  // ever joins FAMILY_HOSTS without a country (normalize's default).
+  return parseGermantechjobsFeed(xml, boardHost)
+    .map((row) => normalize(row, BOARD_COUNTRIES[boardHost]));
 }

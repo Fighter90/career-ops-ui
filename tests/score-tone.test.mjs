@@ -83,3 +83,53 @@ test('scoreTone: real letter grades still take the grade fallback', () => {
   assert.equal(ScoreTone.scoreTone('D'), 'bad');
   assert.equal(ScoreTone.scoreTone('F'), 'bad');
 });
+
+// CAR-369 (parent #8316) — de/fr/ru trackers write the Score cell with a comma
+// decimal ("4,2/5", often markdown-bold). The server already reads it as 4.2
+// (parseApplications, v1.241.0); this helper — the ONE client-side score
+// read, shared with role-stats.js and the #/stats view — knew only the dot
+// and turned the same cell into 4.
+
+test('CAR-369: scoreNum reads a comma decimal like the server does (4,2/5 → 4.2)', () => {
+  assert.equal(ScoreTone.scoreNum('4,2/5'), 4.2);
+  assert.equal(ScoreTone.scoreNum('**4,2/5**'), 4.2, 'markdown-bold cell');
+  assert.equal(ScoreTone.scoreNum('3,5/5'), 3.5);
+  assert.equal(ScoreTone.scoreNum(' 2,75 '), 2.75, 'two decimals, padded');
+});
+
+test('CAR-369: the dot behaviour is unchanged; empty / garbage stays NaN', () => {
+  assert.equal(ScoreTone.scoreNum('3.8/5'), 3.8);
+  assert.equal(ScoreTone.scoreNum('**4.2/5**'), 4.2, 'markdown-bold cell');
+  assert.equal(ScoreTone.scoreNum('4'), 4);
+  assert.equal(ScoreTone.scoreNum(4.2), 4.2, 'a number passes through');
+  assert.ok(Number.isNaN(ScoreTone.scoreNum(NaN)), 'a non-finite number is not a score');
+  for (const bad of ['', '   ', 'N/A', '—', 'B+', '**—**', null, undefined]) {
+    assert.ok(Number.isNaN(ScoreTone.scoreNum(bad)), `not a score: ${String(bad)}`);
+  }
+});
+
+test('CAR-369: a comma score takes its real tone tier (4,2/5 is good, not warn)', () => {
+  // Thresholds 4.2 / 3.8 / 3.0: the old read (4, 3) dropped each row a tier.
+  assert.equal(ScoreTone.scoreTone('4,2/5'), 'good');
+  assert.equal(ScoreTone.scoreTone('3,9/5'), 'warn');
+  assert.equal(ScoreTone.scoreTone('3,5/5'), 'muted');
+  assert.equal(ScoreTone.scoreClass('2,9/5'), 'score-low');
+});
+
+test('CAR-369: parseScore is the null-returning form the #/stats readers share', () => {
+  assert.equal(ScoreTone.parseScore('4,2/5'), 4.2);
+  assert.equal(ScoreTone.parseScore('**4,2/5**'), 4.2, 'markdown-bold cell');
+  assert.equal(ScoreTone.parseScore('3,5/5'), 3.5);
+  assert.equal(ScoreTone.parseScore('3.8/5'), 3.8, 'the dot read is unchanged');
+  assert.equal(ScoreTone.parseScore(4.2), 4.2, 'a number passes through');
+  assert.deepEqual(
+    ['', '—', 'N/A', 'B+', null, undefined, NaN].map((s) => ScoreTone.parseScore(s)),
+    [null, null, null, null, null, null, null],
+    'empty / garbage → null (never 0, never NaN)',
+  );
+  // One read in two shapes: the null form is scoreNum with NaN folded to null.
+  for (const s of ['4,2/5', '3.8/5', 'B+', '']) {
+    const n = ScoreTone.scoreNum(s);
+    assert.equal(ScoreTone.parseScore(s), Number.isNaN(n) ? null : n, `score ${s}`);
+  }
+});
