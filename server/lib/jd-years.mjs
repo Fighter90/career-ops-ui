@@ -55,6 +55,7 @@
  */
 
 import { decodeEntities } from './html-entities.mjs';
+import { replaceScriptStyleBlocks } from './html-to-text.mjs';
 
 
 /**
@@ -172,15 +173,33 @@ function toNumber(raw) {
 // input parses identically either way.
 const BLOCK_END_RE = /<\/(p|div|ul|ol|h[1-6]|tr|section|article|blockquote)\s*>/gi;
 
+/**
+ * Replace every `<li …>` opener with `'\n- '` in linear time — the linear
+ * form of `/<li[^>]*>/gi` (parent #7384). The regex rescanned to the end from
+ * every unclosed `<li` opener.
+ * @param {string} html
+ */
+function stripLiOpeners(html) {
+  const opener = /<li/gi;
+  let out = '';
+  let from = 0;
+  for (let m = opener.exec(html); m; m = opener.exec(html)) {
+    const gt = html.indexOf('>', m.index + m[0].length);
+    if (gt === -1) break; // no `>` after this opener — none after a later one either
+    out += html.slice(from, m.index) + '\n- ';
+    from = gt + 1;
+    opener.lastIndex = from;
+  }
+  return from === 0 ? html : out + html.slice(from);
+}
+
 /** @param {string} html */
 function htmlToLines(html) {
   if (typeof html !== 'string' || !html) return '';
-  const stripped = decodeEntities(html)
-    .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '\n- ')
+  const stripped = stripLiOpeners(replaceScriptStyleBlocks(decodeEntities(html), ' ')
+    .replace(/<br\s*\/?>/gi, '\n'))
     .replace(BLOCK_END_RE, '\n')
-    .replace(/<[^>]+>/g, ' ');
+    .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag));
   return decodeEntities(stripped)
     .replace(/[ \t\u00a0]+/g, ' ')
     .replace(/ *\n */g, '\n')
@@ -210,6 +229,17 @@ function sentences(line) {
   return line.split(/(?<=[a-z0-9)]{2}[.!?])\s+(?=[A-Z("])|;\s+|\s+[•·]\s+/).map(s => s.trim()).filter(Boolean);
 }
 
+/**
+ * The line states a figure: a digit, or a spelled-out count of years ("five
+ * years"). A short line holding either is a requirement, not a heading
+ * (parent #7808 — "Requires five years of experience" used to read as a
+ * section heading and its bar was never parsed).
+ * @param {string} text
+ */
+function hasFigure(text) {
+  return /\d/.test(text) || text.search(MENTION_RE) !== -1;
+}
+
 /** @param {string} line */
 function headingKind(line) {
   // "Preferred Qualifications (any 2 of the following)": the parenthetical
@@ -217,8 +247,8 @@ function headingKind(line) {
   const bare = line.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
   // A lead-in line that introduces a preferred list, however long ("It would
   // be great if you also have the following things").
-  if (bare.length <= 120 && !/\d/.test(bare) && PREFERRED_HEADING.test(bare) && /(?::|\bfollowing\b[\w\s]*)$/i.test(bare)) return 'preferred';
-  if (bare.length > 60 || /\d/.test(bare)) return null;
+  if (bare.length <= 120 && !hasFigure(bare) && PREFERRED_HEADING.test(bare) && /(?::|\bfollowing\b[\w\s]*)$/i.test(bare)) return 'preferred';
+  if (bare.length > 60 || hasFigure(bare)) return null;
   const words = bare.split(/\s+/).length;
   if (!/:$/.test(bare) && (words > 6 || /[.!?]$/.test(bare))) return null;
   // A digit only inside a parenthetical is allowed for a heading that names
@@ -226,7 +256,7 @@ function headingKind(line) {
   const known = PREFERRED_HEADING.test(bare) ? 'preferred'
     // "Additional Qualifications" may be required or preferred: unclear.
     : REQUIRED_HEADING.test(bare) && !/^additional\b/i.test(bare) ? 'required' : null;
-  if (/\d/.test(line) && !known) return null;
+  if (hasFigure(line) && !known) return null;
   return known ?? 'other';
 }
 

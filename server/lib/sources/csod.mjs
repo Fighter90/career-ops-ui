@@ -171,9 +171,6 @@ export function parseRequisitions(json, cfg, companyName = '') {
   for (const r of list) {
     if (!r || typeof r !== 'object') continue;
     const id = r.requisitionId != null ? String(r.requisitionId) : '';
-    // The strip is linear (parent #7384): a match is replaced only when the
-    // tag closed, so a run of unclosed `<` is handed back once instead of
-    // being rescanned to the end of the title from every `<`.
     const title = decodeEntities(String(r.displayJobTitle || '').replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
     if (!id || !title) continue;
     const location = cleanLocations(r.locations);

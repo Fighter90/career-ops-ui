@@ -141,7 +141,7 @@ export function assertOraclecloudUrl(url, branded = null) {
 
 /** Strip tags + collapse whitespace. @param {string} s */
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 // NaN-safe Date.parse — `|| undefined` would also coerce a valid epoch 0.
@@ -228,21 +228,39 @@ export function buildJobUrl(site, id) {
 }
 
 /**
- * Assemble a location string for a requisition. Prefers PrimaryLocation; else
- * builds from the expanded workLocation object. Returns "" when nothing is
- * available. The remote/hybrid signal goes into workplaceType, not location.
+ * Every place a requisition is open in, each once, in the API's order:
+ * PrimaryLocation (else built from the expanded workLocation object), then the
+ * Name of each expanded secondaryLocations entry, which is where a
+ * multi-location requisition lists its other places (parent #7583). No
+ * work-model hint — web-ui carries the remote/hybrid signal in workplaceType.
  * @param {any} req
+ * @returns {string[]}
  */
-function assembleLocation(req) {
-  const primary = typeof req.PrimaryLocation === 'string' ? req.PrimaryLocation.trim() : '';
-  if (primary) return primary;
-  if (Array.isArray(req.workLocation) && req.workLocation.length) {
+function resolvePlaces(req) {
+  let primary = typeof req.PrimaryLocation === 'string' ? req.PrimaryLocation.trim() : '';
+  if (!primary && Array.isArray(req.workLocation) && req.workLocation.length) {
     const wl = req.workLocation[0] || {};
-    return [wl.TownOrCity, wl.Region, wl.Country]
+    primary = [wl.TownOrCity, wl.Region, wl.Country]
       .filter((v) => typeof v === 'string' && v.trim())
       .join(', ');
   }
-  return '';
+  const places = primary ? [primary] : [];
+  for (const loc of Array.isArray(req.secondaryLocations) ? req.secondaryLocations : []) {
+    const name = typeof loc?.Name === 'string' ? loc.Name.trim() : '';
+    if (name && !places.includes(name)) places.push(name);
+  }
+  return places;
+}
+
+/**
+ * Assemble a location string for a requisition: its places joined with " · ",
+ * the multi-place separator greenhouse/lever share, so a location_filter
+ * naming any one of them sees the posting. Returns "" when nothing is
+ * available. The remote/hybrid signal goes into workplaceType, not location.
+ * @param {string[]} places - from resolvePlaces(req)
+ */
+function assembleLocation(places) {
+  return places.join(' · ');
 }
 
 /** ORC WorkplaceTypeCode → web-ui workplaceType. @param {any} code */
@@ -296,13 +314,14 @@ export function parseOraclecloud(json, site, companyName) {
     const title = typeof req.Title === 'string' ? clean(req.Title) : '';
     const postedAt = toEpochMs(req.PostedDate);
     const workplaceType = workplaceTypeOf(req.WorkplaceTypeCode);
+    const places = resolvePlaces(req);
     jobs.push({
       id: `oraclecloud-${id || url}`,
       title,
       company: companyName,
       url,
       salary: '',
-      location: assembleLocation(req),
+      location: assembleLocation(places),
       isRemote: workplaceType === 'Remote',
       workplaceType,
       relocates: false,

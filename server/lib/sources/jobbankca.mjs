@@ -304,7 +304,9 @@ function stripTags(s) {
   let out = s;
   do {
     prev = out;
-    out = out.replace(/<[^>]+>/g, '');
+    // The `+` form in linear time: an unclosed `<` run is consumed once and
+    // handed back unchanged, so the loop still ends on its first unchanged pass.
+    out = out.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? '' : tag));
   } while (out !== prev);
   // A malformed/nested bracket construct (`<<a>b>`) can leave a lone `>` (or,
   // symmetrically, a lone `<`) behind even at fixed point: the loop only ever

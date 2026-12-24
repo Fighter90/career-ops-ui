@@ -22,25 +22,46 @@
  * list YouTube, DeepMind and other Alphabet companies' postings, so the card's
  * employer is the company, not the portals.yml entry name (CodeRabbit, #4078).
  * A card without that markup falls back to the entry name, the link's
- * aria-label or slug for the title, and a blank location.
+ * aria-label or slug for the title, and a blank location; a card with no
+ * title anywhere (no h3, no aria-label, empty slug) is left out — not a row
+ * the scan's filters can judge (#7320).
  *
- * PAGINATION (parent PR #6761 / #6694 parity). The results are paged with a
- * 1-based `page` query parameter (omitted on page 1), PAGE_SIZE cards per full
- * page, newest first under `sort_by=date`. Until 2026-11-08 this source read
- * only the first page because `google.com/robots.txt` disallows the `page=`
- * results URLs; rule 6 of the parent's Source Indexing Policy stopped treating
- * robots.txt as a gate (#6691, #6694), so the walk now continues page by page
- * (upstream `providers/google.mjs`). A query ends on the first empty page, a
- * page that repeats an id already seen in the same walk, or a short page
- * (fewer than PAGE_SIZE cards), and is otherwise bounded by `max_pages` per
- * query (resolveMaxPages: DEFAULT_MAX_PAGES, hard ceiling MAX_PAGES_CAP).
+ * PAGINATION (parent PR #6761 / #6694 parity; #7320 link-based novelty). The
+ * results are paged with a 1-based `page` query parameter (omitted on page 1),
+ * PAGE_SIZE postings per full page, newest first under `sort_by=date`. Until
+ * 2026-11-08 this source read only the first page because
+ * `google.com/robots.txt` disallows the `page=` results URLs; rule 6 of the
+ * parent's Source Indexing Policy stopped treating robots.txt as a gate
+ * (#6691, #6694), so the walk now continues page by page (upstream
+ * `providers/google.mjs`). Novelty and "last page" are judged by the posting
+ * LINKS a page carries (postingLinkIds / countPostingLinks), not by the
+ * parsed cards: one card the parser cannot read no longer reads as "Google
+ * re-served an earlier page" (an early stop — later postings never fetched)
+ * nor as a short page. A query ends on the first empty page, a page that adds
+ * no new posting link, or a page with fewer than PAGE_SIZE posting links, and
+ * is otherwise bounded by `max_pages` per query (resolveMaxPages:
+ * DEFAULT_MAX_PAGES, hard ceiling MAX_PAGES_CAP).
  *
- * A walk stopped by the page cap or by a failed request marks the returned
- * array with the canonical partial-read shape (markTruncated,
+ * PARTIAL READS. A walk stopped by the page cap or by a failed request marks
+ * the returned array with the canonical partial-read shape (markTruncated,
  * board-truncation.mjs), so a scan reports the board `partial` instead of
- * presenting a cut prefix as the whole one. One failed query never loses the
+ * presenting a cut prefix as the whole one. Two more marks (#7320): a later
+ * page that still links to postings but parses no card stops the walk with
+ * `unparsable-page`; postings a page linked to that no card ever returned
+ * mark the result `unread-postings`. One failed query never loses the
  * queries already collected (recall-first); only a total outage — every query
  * failing on its first page — throws, and it throws the FIRST error.
+ *
+ * FULL BOARD (opt-in, `google: { full_board: true }`, parent #7315/#7320).
+ * The query walk reads only what the queries match, and nothing reports the
+ * titles the queries never matched. The same results page with NO `q` lists
+ * the whole board, newest first, with the full card on every posting.
+ * full_board walks that one unqueried listing instead of the queries
+ * (`queries` is ignored; `location` still applies) with its own page budget
+ * (FULL_BOARD_DEFAULT_MAX_PAGES, ceiling FULL_BOARD_MAX_PAGES_CAP,
+ * `max_pages` overrides) — one listing of the whole board (3,127 worldwide on
+ * 2026-11-19) needs far more pages than one query; hitting it marks
+ * `page-cap` like any other cap.
  *
  * Deviations from the parent, per the web-ui source contract:
  *   - the parent's ctx transport (ctx.fetchText / ctx.maxPages probe seam)
@@ -51,8 +72,16 @@
  *     CAR-268).
  *   - card text goes through the shared web-ui html-to-text helper (the same
  *     strip-before-decode pipeline the parent's shared helper implements).
+ *   - the parent throws on a page 1 that links to postings but parses no
+ *     card, per page; web-ui keeps its aggregate guard (every query answered
+ *     200 and nothing parsed anywhere → throw) and is stricter for a page
+ *     with no posting links and no explicit "no results" text (upstream
+ *     returns []). Neither difference is part of #7320's intent to change.
+ *   - the row keeps the web-ui shape: no `locations[]` array and no
+ *     `queryScope` marker (scan-summary-only upstream).
  *
- * Ported from the parent's providers/google.mjs (parity v1.253.0 + PR #6761).
+ * Ported from the parent's providers/google.mjs (parity v1.253.0 + PR #6761;
+ * #7320 link-based walk + full_board).
  */
 import { htmlToText } from '../html-to-text.mjs';
 import { fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
@@ -80,24 +109,38 @@ export const DEFAULT_QUERIES = [
 export const PAGE_SIZE = 20;
 export const DEFAULT_MAX_PAGES = 10; // 200 postings per query
 export const MAX_PAGES_CAP = 50; // hard ceiling even for a max_pages override
+// full_board walks one unqueried listing of the whole board: 200 pages is
+// 4,000 postings, room over the 3,127 seen worldwide on 2026-11-19 (#7320).
+export const FULL_BOARD_DEFAULT_MAX_PAGES = 200;
+export const FULL_BOARD_MAX_PAGES_CAP = 300;
 export const INTER_PAGE_DELAY_MS = 400;
 
 // The anchor that closes each card; the markup since the previous anchor is that
 // card. Google serves the href relative ("jobs/results/…"); a path prefix is
-// tolerated, and the URL is rebuilt from BASE either way.
+// tolerated, and the URL is rebuilt from BASE either way. It accepts the same
+// quoting as POSTING_LINK_RE (double/single/unquoted), and the slug is
+// optional, so every posting link the page is counted for is one the parser
+// can read (#7320).
 // [spec, review round CAR-86 #20] ANCHOR_RE is O(k·n) backtracking (no
 // catastrophic case found — bounded input, one page per request); cap the HTML
 // length here if a live page ever grows past the scanner's sanity size.
-const ANCHOR_RE = /<a\b[^>]*?\bhref="(?:[^"]*\/)?jobs\/results\/(\d+)-([a-z0-9-]+)[^"]*"[^>]*>/g;
+const ANCHOR_RE = /<a\b[^>]*?\bhref\s*=\s*["']?(?:[^"'\s>]*\/)?jobs\/results\/(\d+)(?:-([^"'\s>?#/]*))?[^>]*>/gi;
 const H3_RE = /<h3\b[^>]*>([^<]+)<\/h3>/g;
 const EMPLOYER_LINE_RE = /<p class="l103df">([\s\S]*?)<\/p>/g;
 const ARIA_TITLE_RE = /\baria-label="Learn more about ([^"]+)"/;
 // "+2 more" is Google collapsing the rest of the list, not a place.
 const MORE_RE = /^\+\d+ more$/;
 
-// Any posting link the page still carries, however the markup shifted — the
-// "this is a results page" signal when zero cards parsed.
-const POSTING_LINK_RE = /jobs\/results\/\d+/;
+// Any numeric posting link the page still carries, however the markup shifted
+// — the "this is a results page" signal when zero cards parsed (kept from the
+// pre-#7320 parser; the walk itself counts links through POSTING_LINK_RE).
+const RESULTS_PAGE_RE = /jobs\/results\/\d+/;
+// Any link to a posting under jobs/results/, whatever its quoting or ID shape
+// (double/single/unquoted, numeric or not). It counts the postings a page
+// links to BEFORE card parsing, so a card the parser cannot read still counts
+// toward a full page (#7320). The bare listing link ("jobs/results/?…") has
+// no path segment and is skipped.
+const POSTING_LINK_RE = /\bhref\s*=\s*["']?(?:[^"'\s>]*\/)?jobs\/results\/([^"'\s>?#/]+)/gi;
 // Google's own empty-state copy. Only this explicit marker keeps a zero-card
 // board quiet (see fetchGoogle): every other zero-card answer is a markup
 // change worth failing on.
@@ -123,11 +166,13 @@ export function assertGoogleUrl(url) {
 }
 
 /**
- * Read the `google:` block of an entry: the phrase queries and the location.
- * Empty or non-string queries are dropped; a block with none falls back to
- * DEFAULT_QUERIES (so `provider: google` alone still scans).
+ * Read the `google:` block of an entry: the phrase queries, the location and
+ * the opt-in full-board mode. Empty or non-string queries are dropped; a block
+ * with none falls back to DEFAULT_QUERIES (so `provider: google` alone still
+ * scans). full_board replaces the queries with one unqueried walk of the
+ * whole listing (#7320).
  * @param {any} entry
- * @returns {{ queries: string[], location: string }}
+ * @returns {{ queries: string[], location: string, fullBoard: boolean }}
  */
 export function parseGoogleConfig(entry) {
   const c = (entry && entry.google) || {};
@@ -137,35 +182,46 @@ export function parseGoogleConfig(entry) {
   return {
     queries: queries.length ? queries : [...DEFAULT_QUERIES],
     location: typeof c.location === 'string' && c.location.trim() ? c.location.trim() : DEFAULT_LOCATION,
+    fullBoard: c.full_board === true,
   };
 }
 
 /**
- * Resolve the per-query page cap: a positive integer `max_pages` on the entry,
- * capped at MAX_PAGES_CAP; the default otherwise. Exported for unit tests
- * (parent parity — PR #6761 / #6694).
+ * Resolve the per-walk page cap: a positive integer `max_pages` on the entry,
+ * capped at the mode's hard ceiling; the mode's default otherwise. full_board
+ * gets its own, much larger budget — one listing of the whole board needs far
+ * more pages than one query (#7320). Exported for unit tests (parent parity —
+ * PR #6761 / #6694; full_board #7320).
  * @param {any} entry
  * @returns {number}
  */
 export function resolveMaxPages(entry) {
+  const full = parseGoogleConfig(entry).fullBoard;
   const v = entry?.max_pages;
-  if (Number.isInteger(v) && v > 0) return Math.min(v, MAX_PAGES_CAP);
-  return DEFAULT_MAX_PAGES;
+  if (Number.isInteger(v) && v > 0) {
+    return Math.min(v, full ? FULL_BOARD_MAX_PAGES_CAP : MAX_PAGES_CAP);
+  }
+  return full ? FULL_BOARD_DEFAULT_MAX_PAGES : DEFAULT_MAX_PAGES;
 }
 
 /**
- * The URL of one query's results page. Page 1 is the param-less URL (the shape
- * the robots file historically served, and what the adapter's endpoint uses);
- * later pages carry the 1-based `page` parameter. URLSearchParams, not
- * hand-built encodeURIComponent: q and location come from portals.yml, and
- * URLSearchParams never throws on a malformed string.
+ * The URL of one results page. Page 1 is the param-less URL (the shape the
+ * robots file historically served, and what the adapter's endpoint uses);
+ * later pages carry the 1-based `page` parameter. An empty query omits `q` —
+ * that is the full-board listing: the whole board, newest first (#7320).
+ * URLSearchParams, not hand-built encodeURIComponent: q and location come
+ * from portals.yml, and URLSearchParams never throws on a malformed string.
  * @param {string} query
  * @param {string} location
  * @param {number} [page] 1-based; 1 (or anything below 2) omits the param
  * @returns {string}
  */
 export function buildQueryUrl(query, location, page = 1) {
-  const params = new URLSearchParams({ q: String(query), location: String(location), sort_by: 'date' });
+  // The query-mode URL keeps its historical shape (?q=… first — the adapter's
+  // provenance endpoint pins it); the full-board listing omits q entirely.
+  const params = query !== ''
+    ? new URLSearchParams({ q: String(query), location: String(location), sort_by: 'date' })
+    : new URLSearchParams({ location: String(location), sort_by: 'date' });
   if (page > 1) params.set('page', String(page));
   return `${BASE}?${params}`;
 }
@@ -198,12 +254,16 @@ export function parseResultsPage(html) {
   const cards = [];
   let prevEnd = 0;
   for (const a of String(html).matchAll(ANCHOR_RE)) {
-    const [tag, id, slug] = a;
+    const [tag, id, slug = ''] = a;
     const card = html.slice(prevEnd, a.index);
     prevEnd = /** @type {number} */ (a.index) + tag.length;
     const h3 = lastMatch(H3_RE, card);
     const aria = tag.match(ARIA_TITLE_RE);
     const title = (h3 && text(h3[1])) || (aria && text(aria[1])) || titleFromSlug(slug);
+    // No title anywhere (no h3, no aria-label, empty slug): not a row the
+    // scan's filters can judge. Leave it out, and the walk counts it as an
+    // unread posting (#7320).
+    if (!title) continue;
     const line = lastMatch(EMPLOYER_LINE_RE, card);
     let employer = '';
     let locations = [];
@@ -219,6 +279,32 @@ export function parseResultsPage(html) {
   return cards;
 }
 
+/**
+ * The distinct postings a results page links to, before card parsing drops
+ * any. Keyed by the numeric ID when the path starts with one — the same key
+ * the parsed cards use, so the two can be compared (#7320).
+ *
+ * @param {string} html
+ * @returns {Set<string>}
+ */
+export function postingLinkIds(html) {
+  const ids = new Set();
+  for (const m of String(html).matchAll(POSTING_LINK_RE)) {
+    ids.add(/^\d+/.exec(m[1])?.[0] ?? m[1]);
+  }
+  return ids;
+}
+
+/**
+ * Count the distinct postings a results page links to, before card parsing.
+ *
+ * @param {string} html
+ * @returns {number}
+ */
+export function countPostingLinks(html) {
+  return postingLinkIds(html).size;
+}
+
 function normalize(card, entry) {
   return {
     id: `google-${card.id}`,
@@ -227,7 +313,8 @@ function normalize(card, entry) {
     // DeepMind, …); the entry name is only the fallback for a card whose
     // markup carries none.
     company: card.employer || String(entry?.name ?? ''),
-    url: `${BASE}${card.id}-${card.slug}`,
+    // A link without a slug is still a working posting URL (#7320).
+    url: card.slug ? `${BASE}${card.id}-${card.slug}` : `${BASE}${card.id}`,
     salary: '',
     location: card.locations.join('; '),
     isRemote: /remote|удал[её]н/i.test(card.title),
@@ -240,14 +327,18 @@ function normalize(card, entry) {
 }
 
 /**
- * Fetch + normalize the Google Careers results across the entry's queries,
- * PAGE_SIZE cards a page per query (see the pagination note).
- * Mirrors the parent's fetch() (PR #6761): postings are deduplicated by id
- * across queries AND within one query's walk, a card's employer wins over the
- * entry name, a page that repeats ids is past the end, and a failed page keeps
- * everything collected so far (marking the result partial) rather than losing
- * it — only a total outage (every query failing on its first page) throws the
- * first error.
+ * Fetch + normalize the Google Careers results. Mirrors the parent's fetch()
+ * (PR #6761; #7320): postings are deduplicated by id across queries AND within
+ * one query's walk, a card's employer wins over the entry name, and novelty /
+ * "last page" are judged by the posting LINKS a page carries, not the parsed
+ * cards — one unreadable card no longer ends the walk early. A failed page
+ * keeps everything collected so far (marking the result partial) rather than
+ * losing it; only a total outage (every query failing on its first page)
+ * throws the first error. Partial reads surface through the canonical marks:
+ * `page-cap`, `fetch-error`, `unparsable-page` (a later page links to
+ * postings but no card parses) and `unread-postings` (a linked posting no
+ * card ever returned). With `google: { full_board: true }` the walk runs once
+ * over the unqueried listing (q omitted) with its own page budget.
  *
  * @param {string} endpoint - a results URL on www.google.com (asserted here;
  *   the query actually fetched is rebuilt per query, the endpoint only pins
@@ -262,18 +353,27 @@ export async function fetchGoogle(endpoint, opts = {}) {
   // Host pin before any request (SSRF guard): the adapter derived this
   // endpoint from the fixed BASE; re-validate it here.
   assertGoogleUrl(endpoint);
-  const { queries, location } = parseGoogleConfig(entry);
+  const { queries: configured, location, fullBoard } = parseGoogleConfig(entry);
+  // full_board: one unqueried walk of the whole listing (q omitted, `queries`
+  // ignored) — every row carries the real card title/employer/locations the
+  // scan's filters need, which keyword queries cannot promise (#7315/#7320).
+  const queries = fullBoard ? [''] : configured;
   const maxPages = resolveMaxPages(entry);
   const name = String(entry?.name ?? 'Google');
   // Test seam; the default honors the abort signal while pacing between pages.
   const sleep = opts.sleep || ((ms) => delay(ms, signal));
 
   const byId = new Map();
+  // Posting IDs a page linked to that no card has returned yet. A later page
+  // or query that returns one takes it off; any left at the end are missing
+  // (#7320).
+  const unreadIds = new Set();
   let requestsMade = 0;
   let succeeded = 0; // queries whose first page answered (i.e. the source answered)
   let sawNoResults = false; // a page said outright it has no results
-  let truncated = false; // a query ran out of pages on a full, fresh page
-  let fetchFailed = false; // a query stopped on a failed request
+  let truncated = false; // a walk ran out of pages on a full, fresh page
+  let fetchFailed = false; // a walk stopped on a failed request
+  let unparsablePage = false; // a later page linked to postings but parsed none
   let firstPageFailures = 0;
   let firstPageError;
   for (const [qi, q] of queries.entries()) {
@@ -309,23 +409,44 @@ export async function fetchGoogle(endpoint, opts = {}) {
           firstPageFailures += 1;
         }
         const cause = err instanceof Error ? err.message : String(err);
-        console.error(`⚠️  google: ${name} stopped "${q}" at page ${page} (${byId.size} jobs so far): ${cause}`);
+        console.error(`⚠️  google: ${name} stopped ${q === '' ? 'the full board' : `"${q}"`} at page ${page} (${byId.size} jobs so far): ${cause}`);
         break;
       }
       requestsMade += 1;
       queryAnswered = true;
-      if (!POSTING_LINK_RE.test(html) && NO_RESULTS_RE.test(html)) {
+      if (!RESULTS_PAGE_RE.test(html) && NO_RESULTS_RE.test(html)) {
         sawNoResults = true;
       }
       const cards = parseResultsPage(html);
+      const linkIds = postingLinkIds(html);
+      const postingLinks = linkIds.size;
+      // A later page that still links to postings but parses no card is a
+      // markup failure, not the end of the board: stop, and mark the result
+      // partial so an early stop is not read as the whole board (#7320).
+      // Page 1 is judged by the aggregate check below — a markup change must
+      // not read as an empty board.
+      if (page > 1 && cards.length === 0 && postingLinks > 0) {
+        unparsablePage = true;
+        console.error(`⚠️  google: ${name} stopped ${q === '' ? 'the full board' : `"${q}"`} at page ${page}: it links to ${postingLinks} posting(s) but no card could be parsed (${byId.size} jobs so far)`);
+        break;
+      }
+      // Novelty is read from every posting the page links to, not only the
+      // parsed cards, so a page whose one new posting failed to parse is not
+      // mistaken for Google re-serving an earlier page (#7320).
       let newThisQuery = 0;
+      for (const id of linkIds) {
+        if (!seenThisQuery.has(id)) { seenThisQuery.add(id); newThisQuery += 1; }
+      }
       for (const c of cards) {
-        if (!seenThisQuery.has(c.id)) { seenThisQuery.add(c.id); newThisQuery += 1; }
         if (!byId.has(c.id)) byId.set(c.id, c);
       }
-      // Stop at this query's last page: empty, re-served (no new ids), or
-      // short (a full page is PAGE_SIZE cards).
-      if (cards.length === 0 || newThisQuery === 0 || cards.length < PAGE_SIZE) break;
+      for (const id of unreadIds) if (byId.has(id)) unreadIds.delete(id);
+      for (const id of linkIds) if (!byId.has(id)) unreadIds.add(id);
+      // Stop at this query's last page: empty, re-served (no new posting
+      // links), or short. "Short" counts every posting link on the page, not
+      // the parsed cards, so one unparsable card on a full page does not end
+      // the walk (#7320).
+      if (cards.length === 0 || newThisQuery === 0 || postingLinks < PAGE_SIZE) break;
       if (page === maxPages) truncated = true;
     }
     if (queryAnswered) succeeded += 1;
@@ -346,8 +467,19 @@ export async function fetchGoogle(endpoint, opts = {}) {
 
   let jobs = [...byId.values()].map((card) => normalize(card, entry));
   if (truncated) {
-    console.error(`⚠️  google: ${name} hit the ${maxPages}-page cap on at least one query — raise max_pages on this entry for more`);
+    console.error(fullBoard
+      ? `⚠️  google: ${name} hit the ${maxPages}-page cap on the full board (${jobs.length} postings read) — raise max_pages on this entry for more (up to ${FULL_BOARD_MAX_PAGES_CAP})`
+      : `⚠️  google: ${name} hit the ${maxPages}-page cap on at least one query — raise max_pages on this entry for more`);
     jobs = markTruncated(jobs, 'page-cap', { fetched: jobs.length });
+  }
+  if (unparsablePage) {
+    jobs = markTruncated(jobs, 'unparsable-page', { fetched: jobs.length });
+  }
+  if (unreadIds.size > 0) {
+    // Linked on a page, but no card on any page returned it: the walk went
+    // on, but the result is not the whole board (#7320).
+    console.error(`⚠️  google: ${name} could not read ${unreadIds.size} linked posting(s) (${jobs.length} read)`);
+    jobs = markTruncated(jobs, 'unread-postings', { fetched: jobs.length });
   }
   if (fetchFailed) {
     jobs = markTruncated(jobs, 'fetch-error', { fetched: jobs.length });

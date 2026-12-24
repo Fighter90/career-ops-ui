@@ -97,103 +97,88 @@ export function findHiringThreadId(searchJson) {
   return null;
 }
 
+const LINE_TERMINATOR_RE = /[\n\r\u2028\u2029]/;
+
 /**
- * `text.replace(/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi, (_, href) => href)`
- * in O(n log n), with the same result on every input. Exported for tests.
+ * Replace each `<a ... href="...">...</a>` anchor with its href, as the retired
+ * regex `/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi` did, in linear time.
  *
- * At an `<a` plus one whitespace character, the pattern reads up to the first
- * `>` (g1) and backtracks from there for `href="`; then the value up to the
- * next `"`, everything up to the next `>`, and the shortest run with no line
- * terminator in it up to the first `</a>`. Once `href="` is placed each of
- * those parts has one way to match, so whether an `href="` completes depends
- * on its own position alone, and the pattern takes the rightmost one between
- * the opener and g1 that does. The regex worked that out again from every
- * opener, rescanning the rest of the text when none completed; here each
- * `href="` is tried once and every lookup is a binary search.
- *
- * Ported from parent career-ops (#7384). The input is third-party HN comment
- * text: one malformed or hostile comment must not stall the scan.
- *
- * @param {string} text
+ * The regex rescanned the rest of the comment from every `<a ` opener that had
+ * no closing `>` (and from every closed anchor with no `</a>` on the same
+ * line), so a hostile comment stalled the scanner. Precomputing the next `>`,
+ * quote, closer and newline makes each candidate O(1); the anchor shape (tag
+ * attributes, ignored case, a dot run that stops at a line terminator) is kept.
+ * @param {string} raw
  * @returns {string}
  */
-export function replaceAnchorsWithHref(text) {
-  const positions = (re) => [...text.matchAll(re)].map((m) => m.index);
-  const gts = positions(/>/g);
-  const quotes = positions(/"/g);
-  const closers = positions(/<\/a>/gi);
-  const lineEnds = positions(/[\n\r\u2028\u2029]/g);
-  const hrefs = positions(/href="/gi);
-  // Index of the first element >= pos (list.length when there is none).
-  const firstAtOrAfter = (list, pos) => {
-    let lo = 0;
-    let hi = list.length;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (list[mid] < pos) lo = mid + 1;
-      else hi = mid;
-    }
-    return lo;
-  };
-  const next = (list, pos) => {
-    const i = firstAtOrAfter(list, pos);
-    return i < list.length ? list[i] : -1;
-  };
-  /** @type {Map<number, {end: number, href: string} | null>} */
-  const completions = new Map();
-  const completion = (h) => {
-    if (completions.has(h)) return completions.get(h);
-    let result = null;
-    const quote = next(quotes, h + 6);
-    if (quote > h + 6) {
-      const gt = next(gts, quote + 1);
-      const closer = gt === -1 ? -1 : next(closers, gt + 1);
-      const lineEnd = gt === -1 ? -1 : next(lineEnds, gt + 1);
-      if (closer !== -1 && (lineEnd === -1 || lineEnd > closer)) {
-        result = { end: closer + 4, href: text.slice(h + 6, quote) };
-      }
-    }
-    completions.set(h, result);
-    return result;
-  };
-  // For the `>` at g1: the rightmost completing `href="` after the previous
-  // `>` and ending before g1.
-  /** @type {Map<number, {h: number, end: number, href: string} | null>} */
-  const rightmost = new Map();
-  const rightmostBefore = (g1) => {
-    if (rightmost.has(g1)) return rightmost.get(g1);
-    const g1Index = firstAtOrAfter(gts, g1);
-    const previousGt = g1Index > 0 ? gts[g1Index - 1] : -1;
-    let found = null;
-    for (let i = firstAtOrAfter(hrefs, g1 - 5) - 1; i >= 0 && hrefs[i] > previousGt; i--) {
-      const done = completion(hrefs[i]);
-      if (done) {
-        found = { h: hrefs[i], ...done };
-        break;
-      }
-    }
-    rightmost.set(g1, found);
-    return found;
-  };
-  const opener = /<a\s/gi;
-  let out = '';
-  let from = 0;
-  for (let m = opener.exec(text); m; m = opener.exec(text)) {
-    const bodyStart = m.index + 3;
-    const g1 = next(gts, bodyStart);
-    // No `>` after this opener: none after any later one either.
-    if (g1 === -1) break;
-    const found = rightmostBefore(g1);
-    if (found && found.h >= bodyStart) {
-      out += text.slice(from, m.index) + found.href;
-      from = found.end;
-      opener.lastIndex = found.end;
-    } else {
-      opener.lastIndex = m.index + 1;
-    }
+function replaceAnchorHrefs(raw) {
+  const n = raw.length;
+  if (n < 6) return raw;
+
+  const nextGt = new Int32Array(n + 1);
+  const nextQuote = new Int32Array(n + 1);
+  const nextLineTerm = new Int32Array(n + 1);
+  const nextClose = new Int32Array(n + 1);
+  nextGt[n] = n;
+  nextQuote[n] = n;
+  nextLineTerm[n] = n;
+  nextClose[n] = n;
+  const eqCI = (ch, lower) => ch === lower || ch === lower.toUpperCase();
+  for (let i = n - 1; i >= 0; i--) {
+    const c = raw[i];
+    nextGt[i] = c === '>' ? i : nextGt[i + 1];
+    nextQuote[i] = c === '"' ? i : nextQuote[i + 1];
+    nextLineTerm[i] = LINE_TERMINATOR_RE.test(c) ? i : nextLineTerm[i + 1];
+    const closeHere = i + 3 < n && c === '<' && raw[i + 1] === '/'
+      && eqCI(raw[i + 2], 'a') && raw[i + 3] === '>';
+    nextClose[i] = closeHere ? i : nextClose[i + 1];
   }
-  return from === 0 ? text : out + text.slice(from);
+
+  // Every `href="..."` that can actually close its tag and reach `</a>` on the
+  // same line as the content. Sorted by position, so one binary search finds
+  // the rightmost valid one before a candidate's first `>`.
+  const hrefs = [];
+  for (let h = 0; h + 6 <= n; h++) {
+    if (!eqCI(raw[h], 'h') || !eqCI(raw[h + 1], 'r') || !eqCI(raw[h + 2], 'e')
+      || !eqCI(raw[h + 3], 'f') || raw[h + 4] !== '=' || raw[h + 5] !== '"') continue;
+    const valueStart = h + 6;
+    const valueEnd = valueStart < n ? nextQuote[valueStart] : n;
+    if (valueEnd >= n || valueEnd === valueStart) continue;
+    const tagEnd = nextGt[valueEnd + 1];
+    if (tagEnd >= n) continue;
+    const contentStart = tagEnd + 1;
+    const closeAt = nextClose[contentStart];
+    if (closeAt >= n || nextLineTerm[contentStart] <= closeAt) continue;
+    hrefs.push({ h, valueStart, valueEnd, end: closeAt + 4 });
+  }
+  if (hrefs.length === 0) return raw;
+
+  let out = '';
+  let last = 0;
+  let cursor = 0;
+  for (let s = 0; s + 2 < n; s++) {
+    if (s < cursor || raw[s] !== '<' || !eqCI(raw[s + 1], 'a') || !/\s/.test(raw[s + 2])) continue;
+    const attrStart = s + 3;
+    const maxHrefStart = nextGt[attrStart] - 6;
+    if (maxHrefStart < attrStart) continue;
+    let lo = 0;
+    let hi = hrefs.length - 1;
+    let found = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (hrefs[mid].h <= maxHrefStart) { found = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    if (found < 0 || hrefs[found].h < attrStart) continue;
+    const hit = hrefs[found];
+    out += raw.slice(last, s) + raw.slice(hit.valueStart, hit.valueEnd);
+    last = hit.end;
+    cursor = hit.end;
+  }
+  return last === 0 ? raw : out + raw.slice(last);
 }
+
+/** Parent test-facing name for the linear anchor pass. */
+export { replaceAnchorHrefs as replaceAnchorsWithHref };
 
 /**
  * Parse a single HN comment child into { title, url } or null.
@@ -215,14 +200,7 @@ export function extractPost(child) {
   // Anchors: replace with href so the URL survives tag stripping. Shared
   // decoder (not a 7-form local map) so numeric and other named entities —
   // &#8211;, &#232;, &uuml; — decode too instead of surviving into the title.
-  //
-  // All three passes are linear (parent #7384). Each used to rescan the rest
-  // of the comment from every opener that never completed — an `<a` with no
-  // `>` or no `</a>`, a `<p` with no `>`, an unclosed `<` — which is quadratic
-  // on a malformed or hostile comment. replaceAnchorsWithHref() is the anchor
-  // pass; the other two replace a match only when the tag closed and hand an
-  // unclosed run back once, as it was. The output is the same on every input.
-  const plain = decodeEntities(replaceAnchorsWithHref(raw)
+  const plain = decodeEntities(replaceAnchorHrefs(raw)
     .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*(>?)/gi, (tag, close) => (close ? '\n' : tag))
     .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)))
     .replace(/\r\n/g, '\n')

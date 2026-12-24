@@ -31,7 +31,10 @@
  * (server/lib/portals/adapters/senjob.mjs).
  */
 import { fetchText, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
-import { decodeEntities } from '../html-entities.mjs';
+// The shared visibleText IS this source's, made linear (parent #7384): its lazy
+// comment regex and `/<[^>]+>/` rescanned the rest of an anchor body from
+// every opener that never closed. Re-exported for the tests that import it here.
+import { visibleText } from '../html-to-text.mjs';
 
 export const DEFAULT_LIST_URL = 'https://senjob.com/offres-d-emploi.php';
 
@@ -70,24 +73,14 @@ const POSTING_ANCHOR_RE =
 const HIDDEN_ISO_DATE_RE = /display:\s*none;?\s*"?>\s*(\d{4}-\d{2}-\d{2})\s*</i;
 
 /**
- * Collapse a markup fragment to its visible text.
+ * Collapse a markup fragment to its visible text (html-to-text.mjs).
  * Comments are stripped FIRST: the anchor bodies carry `<!-- d ico postulez -->`
  * between the title and a spacer image, and a naive tag strip would leave the
  * comment body sitting inside the title. Entities are decoded through the shared
  * decoder (single pass, C0-safe — a numeric reference outside XML 1.0 §2.2 Char
  * stays literal rather than emitting a control character or lone surrogate).
- * @param {string} fragment
- * @returns {string}
  */
-export function visibleText(fragment) {
-  return decodeEntities(
-    String(fragment ?? '')
-      .replace(/<!--[\s\S]*?-->/g, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  )
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { visibleText };
 
 /**
  * Build the list URL for a page. Page 1 is the bare base — the board links it
