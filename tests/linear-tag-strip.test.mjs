@@ -196,6 +196,8 @@ const RETIRED = [
   ['a lazy /<(script|style)[^>]*>[\\s\\S]*?<\\/\\1>/', new RegExp(String.raw`<\(script\|style\)(?:\\b)?\[\^>\]\*>${LAZY}<\\/\\1`)],
   ['a quadratic tag strip with a tag-name class or alternation (e.g. /<\\/?[a-zA-Z][^>]*>/ or /<\\/?(?:p|br|div|li|h[1-6])\\b[^>]*>/)',
     new RegExp(String.raw`\.replace\(\s*\/<\\?\/?\??(?:\[[^\]]+\]|\(\?:[^)]*\))[^/\n]*?\[\^>\][*+]>`)],
+  ['a .replace tag strip with a lazy `.*?<\\/tag>` run (e.g. an anchor-to-href rewrite)',
+    /\.replace\(\s*\/<(?!(?:script|style)(?:\\b)?)[^\n]*\.\*\?<\\\/[^\n]*?>/],
 ];
 
 /** Every retired shape in `src`, with the line it sits on. */
@@ -241,6 +243,7 @@ test('the guard flags each retired spelling — and nothing else', () => {
     String.raw`s.replace(/<\/?[a-zA-Z][^>]*>/g, '')`, // the telegram spelling
     String.raw`s.replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, '\n')`, // the hackernews spelling
     String.raw`s.replace(/<\/?[a-z][^>]+>/g, ' ')`, // the same shape with the `+` quantifier
+    String.raw`s.replace(/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi, (_, href) => href)`, // the hackernews anchor fastener
   ];
   for (const src of flagged) assert.equal(hits(src).length, 1, `not flagged:\n${src}`);
 
@@ -506,6 +509,8 @@ const MODULES = [
     slow: [
       ['extractPost on a post body of 40,000 "<p"', () => hackernews.extractPost(HN_CHILD(unclosed('<p')))],
       ['extractPost on a post body of 40,000 "<br"', () => hackernews.extractPost(HN_CHILD(unclosed('<br')))],
+      ['extractPost on a post body of 40,000 "<a "', () => hackernews.extractPost(HN_CHILD(unclosed('<a ')))],
+      ['extractPost on 40,000 "<a href=\\"x\\">" with no closer', () => hackernews.extractPost(HN_CHILD(unclosed('<a href="x">')))],
     ],
   },
   {
@@ -557,6 +562,34 @@ test('every wave-3 module strips exactly as it did (well-formed markup, and what
     for (const s of tokenStrings(TOKENS, 5000, 10, 7)) {
       assert.equal(m.run(s), m.old(s), `${m.label} on ${JSON.stringify(s)}`);
     }
+  }
+});
+
+test('hackernews anchor-to-href rewrite matches the retired regex on anchors and hostile runs', () => {
+  const anchors = [
+    '<a href="https://x.test/a">Senior Dev</a>',
+    '<a class="x" href="https://x.test/b">Role</a> tail',
+    '<a href="x">unclosed anchor',
+    '<a href="x">line\n</a>',
+    '<A HREF="x">Upper</A>',
+    '<a href="a>b">gt</a>',
+    '<a href="x"><a href="y">nested</a>',
+    '<a  href="x" class="y">spaced</a>',
+  ];
+  const anchorTokens = ['<a ', '<A ', '<a', 'href="', 'HREF="', 'href=', '"', '>', '</a>', '</A>', '</a >', '\n', '\r', 'x', '<', ' ', '/', 'a', ' =', 'h', 'r', 'e', 'f', 'a>', '">', '/a>'];
+  for (const f of anchors) {
+    assert.equal(
+      JSON.stringify(hackernews.extractPost(HN_CHILD(f))),
+      JSON.stringify(oldHackernews(HN_CHILD(f))),
+      `anchor fragment ${JSON.stringify(f)}`,
+    );
+  }
+  for (const s of tokenStrings(anchorTokens, 5000, 12, 11)) {
+    assert.equal(
+      JSON.stringify(hackernews.extractPost(HN_CHILD(s))),
+      JSON.stringify(oldHackernews(HN_CHILD(s))),
+      `anchor tokens ${JSON.stringify(s)}`,
+    );
   }
 });
 
