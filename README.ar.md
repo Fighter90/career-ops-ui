@@ -15,14 +15,14 @@ _واجهة غير رسمية — لا علاقة لها بـ career-ops / santi
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#الاختبارات)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#المتطلبات)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.81-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.81)
+[![release](https://img.shields.io/badge/release-v1.271.83-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.83)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 أحدث إصدار — v1.271.81** — **موجة المزامنة مع الأب (parent-sync)** شُحنت بواسطة سرب من 6 وكلاء: مصدر مسح **جديد — rexx-systems** (مواقع وظائف تحمل هوية صاحب العمل على CNAME تابع لـ rexx — تثبيت صريح عبر `provider: rexx`، والسجل **141 = 136 EN + 5 RU · 136 adapters**)؛ **رواتب Lever** تُقرأ من `salaryRange` مع تحويل سنوي على أساس Ashby (×2080 للساعي، ×52 للأسبوعي، ×12 للشهري)؛ منشورات **workable** و**bamboohr** تحمل هوية الإدراج الأصلية لنظام ATS (listingIdentity) — shortcode/tenant + id، قواعد المعرّفات المعتمة، واللجوء إلى dedup عبر URL؛ **avature** يتجاهل روابط `javascript:`/`data:`/`mailto:` ولم يعد ينهي جولته عند صفحة أُسقطت روابطها كلها؛ **gupy** يسقط صفحات الوظائف السرية أيضًا عبر شعار العنصر البديل الخاص بها والمجال الفرعي للمستأجر المطابق لـ `confidencia`. الاختبارات: 9992.
+> **🆕 أحدث إصدار — v1.271.83** — **موجة المزامنة مع الأب (parent-sync)** شُحنت بواسطة سرب من 6 وكلاء: مصدر مسح **جديد — rexx-systems** (مواقع وظائف تحمل هوية صاحب العمل على CNAME تابع لـ rexx — تثبيت صريح عبر `provider: rexx`، والسجل **141 = 136 EN + 5 RU · 136 adapters**)؛ **رواتب Lever** تُقرأ من `salaryRange` مع تحويل سنوي على أساس Ashby (×2080 للساعي، ×52 للأسبوعي، ×12 للشهري)؛ منشورات **workable** و**bamboohr** تحمل هوية الإدراج الأصلية لنظام ATS (listingIdentity) — shortcode/tenant + id، قواعد المعرّفات المعتمة، واللجوء إلى dedup عبر URL؛ **avature** يتجاهل روابط `javascript:`/`data:`/`mailto:` ولم يعد ينهي جولته عند صفحة أُسقطت روابطها كلها؛ **gupy** يسقط صفحات الوظائف السرية أيضًا عبر شعار العنصر البديل الخاص بها والمجال الفرعي للمستأجر المطابق لـ `confidencia`. الاختبارات: 9992.
 >
-> **السابق — v1.271.80** — **إغلاق CAR-269: سداد دين التغطية**. كل ملف كان مستثنىً سابقًا يقيس الآن فعليًا فوق الحد — jd-parse من 78.77 إلى 98.62 % من التفرعات، talentlink/tkms/tkms-adapter/_salary-text/posting-close/states إلى 100 % — وقائمة الاستثناءات لا تتضمن أي مصدر من مصادر المنتج (+39 اختبارًا؛ ثلاث علامات `node:coverage ignore` على تفرعات دفاعية ميتة). يتطلب مسار الإنقاذ الخاص بالسرب الآن علامة squash على PR قبل وسم العمل بأنه منجز (كان قد أُغلق CAR-269 مرتين بوصفه منجزًا بواسطة كومِتات بنية تحتية اكتفت بذكر المعرّف).
+> **السابق — v1.271.82** — **إغلاق CAR-269: سداد دين التغطية**. كل ملف كان مستثنىً سابقًا يقيس الآن فعليًا فوق الحد — jd-parse من 78.77 إلى 98.62 % من التفرعات، talentlink/tkms/tkms-adapter/_salary-text/posting-close/states إلى 100 % — وقائمة الاستثناءات لا تتضمن أي مصدر من مصادر المنتج (+39 اختبارًا؛ ثلاث علامات `node:coverage ignore` على تفرعات دفاعية ميتة). يتطلب مسار الإنقاذ الخاص بالسرب الآن علامة squash على PR قبل وسم العمل بأنه منجز (كان قد أُغلق CAR-269 مرتين بوصفه منجزًا بواسطة كومِتات بنية تحتية اكتفت بذكر المعرّف).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -407,8 +407,20 @@ npm run test:coverage       # مثل npm test + تغطية V8
 - نقاط النهاية المتدفقة تقتل العملية الفرعية عند انقطاع العميل — لا ماسحات يتيمة.
 - نقاط النهاية الكاتبة تلمس مسارات career-ops المعروفة فقط: `data/` و`jds/` و`cv.md` و`config/` و`portals.yml` و`output/` و`reports/` و`interview-prep/` و`modes/_profile.md`.
 
-## القيود
+---
 
+## الخصوصية: ما يبقى على حاسوبك، وما يُرسَل إلى مزوّد الذكاء الاصطناعي
+
+- **تخزين محلي.** سيرتك (`cv.md`) وملفك (`config/`) ومتتبعك (`data/applications.md`) وخط الأنابيب والتقارير وملفات JD المحفوظة وتحضير المقابلات وخطط networking ومفاتيح `.env` تبقى على جهازك داخل مجلد career-ops الأصلي. افتراضيًا يستمع الخادم على `127.0.0.1` (`HOST` يمكنه تغيير ذلك)، والتطبيق نفسه لا يرسل قياسًا عن بُعد، وسجل النشاط يسجّل بيانات وصفية للإجراء فقط (دون أجسام الطلبات).
+- **تخزين محلي + مفتاح مزوّد سحابي.** عند تشغيل إجراء ذكاء اصطناعي مباشر (`#/evaluate`، بحث متعمق، وضع، CV Studio)، يُرسَل الموجِّه — بما فيه `cv.md` و`config/profile.yml` وtwo-pager وملاحظة memory — عبر HTTPS إلى المزوّد الذي أعددت مفتاحه (Anthropic وGemini وOpenRouter وOpenAI …) مع مفتاحك. تنطبق قواعد الاحتفاظ والتدريب لدى ذلك المزوّد.
+- **تخزين محلي + Ollama.** اضبط `OLLAMA_BASE_URL` على عنوان Ollama المحلي (مثلًا `http://localhost:11434/v1`) وثبّت `LLM_PROVIDER=ollama`؛ عندها يذهب الموجِّه نفسه إلى ذلك العنوان فقط — ولا يتلقى أي مزوّد سحابي سيرتك. في وضع auto لا يُجرَّب Ollama إلا بعد المزوّدين المذكورين قبله (Anthropic … Fireworks)؛ ويأتي Ark وArkCN بعده. ثبّت `LLM_PROVIDER=ollama` إن وُجد مفتاح أي مزوّد آخر، ولاحظ أن `OLLAMA_BASE_URL` غير المحلي يرسل الموجِّه إلى ذلك المضيف.
+- **طلبات صادرة أخرى.** الفحص يجلب منصات الوظائف العامة — تأتي استعلامات البحث من `portals.yml`، وتستعمل مصادر مثل gupy وjobbankca وmycareersfuture وplatsbanken احتياطيًا `target_roles` من `config/profile.yml` عندما لا تحمل الخانة كلمات مفتاحية خاصة بها (لا يُرسَل سوى أسماء الأدوار هذه، لا `cv.md` ولا مفاتيحك)؛ ومُرمِّز `#/map` يرسل موقع الوظيفة واسم الشركة فقط — لا سيرتك ولا ملفك — إلى OpenStreetMap Nominatim (استضفه بنفسك عبر `NOMINATIM_URL`)؛ بلاطات `#/map` وخط واجهة المستخدم يُحمّلان من مضيفاتها العامة. موقع cvstart.org منفصل عن التطبيق: وإن استخدم تحليلات الزيارات (Yandex Metrika) فذلك للموقع فقط — التطبيق المثبَّت لا يحمّلها أبدًا.
+
+حركة الذكاء الاصطناعي الصادرة مثبَّتة عبر `tests/privacy-ollama-egress.test.mjs`؛ والتقرير الكامل لتدفقات البيانات في `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## القيود
 الأوضاع المدارة بالكامل عبر LLM (`oferta` و`deep` و`contacto` و`apply` و`batch` و`patterns` و`followup`) تحتاج LLM لتعمل فعلًا. تختار web-ui المزوّد من الترتيب التلقائي **Anthropic ← Gemini ← OpenAI ← Qwen ← OpenRouter ← GitHub Models ← Hermes ← DeepSeek ← GLM (Z.ai) ← Kimi (Moonshot) ← MiniMax ← Mistral ← Grok (xAI) ← Together ← Fireworks ← Ollama ← BytePlus Ark ← Volcengine Ark** (أو ما ثبّته `LLM_PROVIDER`):
 
 1. **Anthropic (المفضَّل)** — اضبط `ANTHROPIC_API_KEY` في `.env` للمشروع الأصلي؛ تُضمَّن `cv.md` و`config/profile.yml` و`modes/_shared.md` تلقائيًا.

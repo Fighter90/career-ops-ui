@@ -14,14 +14,14 @@ _ग़ैर-आधिकारिक UI — career-ops / santifer से न �
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.81-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.81)
+[![release](https://img.shields.io/badge/release-v1.271.83-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.83)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 नवीनतम रिलीज़ — v1.271.81 — v1.271.16** — **6 एजेंटों के झुंड द्वारा भेजी गई parent-sync लहर**: नया स्कैन स्रोत **rexx-systems** (rexx CNAME पर नियोक्ता के ब्रांडेड होस्ट पर करियर साइटें — स्पष्ट `provider: rexx` पिन, रजिस्ट्री **141 = 136 EN + 5 RU · 136 एडेप्टर**); **Lever वेतन** `salaryRange` से Ashby आधार पर वार्षिकीकरण के साथ पढ़ा जाता है (प्रति घंटा ×2080, साप्ताहिक ×52, मासिक ×12); **workable** और **bamboohr** पोस्टिंग ATS-नेटिव listingIdentity रखते हैं (shortcode/टेनेंट + id, ओपेक-id नियम, URL डीडुप फ़ॉलबैक); **avature** `javascript:`/`data:`/`mailto:` लिंक हटाता है और जिस पृष्ठ के सभी लिंक हटा दिए गए थे उस पर अब चालना समाप्त नहीं करता; **gupy** प्लेसहोल्डर लोगो और `confidencia` टेनेंट सबडोमेन से गोपनीय करियर पृष्ठों को भी हटाता है। टेस्ट 9992।
+> **🆕 नवीनतम रिलीज़ — v1.271.83 — v1.271.16** — **6 एजेंटों के झुंड द्वारा भेजी गई parent-sync लहर**: नया स्कैन स्रोत **rexx-systems** (rexx CNAME पर नियोक्ता के ब्रांडेड होस्ट पर करियर साइटें — स्पष्ट `provider: rexx` पिन, रजिस्ट्री **141 = 136 EN + 5 RU · 136 एडेप्टर**); **Lever वेतन** `salaryRange` से Ashby आधार पर वार्षिकीकरण के साथ पढ़ा जाता है (प्रति घंटा ×2080, साप्ताहिक ×52, मासिक ×12); **workable** और **bamboohr** पोस्टिंग ATS-नेटिव listingIdentity रखते हैं (shortcode/टेनेंट + id, ओपेक-id नियम, URL डीडुप फ़ॉलबैक); **avature** `javascript:`/`data:`/`mailto:` लिंक हटाता है और जिस पृष्ठ के सभी लिंक हटा दिए गए थे उस पर अब चालना समाप्त नहीं करता; **gupy** प्लेसहोल्डर लोगो और `confidencia` टेनेंट सबडोमेन से गोपनीय करियर पृष्ठों को भी हटाता है। टेस्ट 9992।
 >
-> **पिछला — v1.271.80 — v1.271.15** — **CAR-269 बंद: कवरेज ऋण चुकाया गया**। पहले मुफ़्त किया गया हर फ़ाइल अब वास्तव में दहलीज़ के ऊपर मापा जाता है — jd-parse 78.77→98.62 % शाखाएँ, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — और मुफ़्त सूची में कोई उत्पाद स्रोत नहीं (+39 टेस्ट; मृत रक्षात्मक शाखाओं पर तीन `node:coverage ignore` चिह्न)। झुंड का सैल्वेज पथ अब काम को Done कहने से पहले PR-squash चिह्न मांगता है (CAR-269 दो बार केवल पहचानकर्ता का उल्लेख करने वाले इंफ्रा कमिट्स द्वारा Done के रूप में गलती से बंद किया गया था)।
+> **पिछला — v1.271.82 — v1.271.15** — **CAR-269 बंद: कवरेज ऋण चुकाया गया**। पहले मुफ़्त किया गया हर फ़ाइल अब वास्तव में दहलीज़ के ऊपर मापा जाता है — jd-parse 78.77→98.62 % शाखाएँ, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — और मुफ़्त सूची में कोई उत्पाद स्रोत नहीं (+39 टेस्ट; मृत रक्षात्मक शाखाओं पर तीन `node:coverage ignore` चिह्न)। झुंड का सैल्वेज पथ अब काम को Done कहने से पहले PR-squash चिह्न मांगता है (CAR-269 दो बार केवल पहचानकर्ता का उल्लेख करने वाले इंफ्रा कमिट्स द्वारा Done के रूप में गलती से बंद किया गया था)।
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -630,8 +630,18 @@ russian_portals:
 
 ---
 
-## सीमाएँ
+## गोपनीयता: आपके कंप्यूटर पर क्या रहता है और AI प्रदाता के पास क्या जाता है
 
+- **लोकल स्टोरेज।** आपका CV (`cv.md`), प्रोफ़ाइल (`config/`), ट्रैकर (`data/applications.md`), पाइपलाइन, रिपोर्ट, सहेजे गए JD, इंटरव्यू तैयारी, नेटवर्किंग योजनाएँ और `.env` कुंजियाँ आपकी मशीन पर, पैरेंट career-ops फ़ोल्डर में रहती हैं। डिफ़ॉल्ट रूप से सर्वर `127.0.0.1` से बंधा होता है (`HOST` से बदल सकते हैं), ऐप स्वयं कोई टेलीमेट्री नहीं भेजता, और उसका गतिविधि लॉग केवल कार्रवाई का मेटाडेटा दर्ज करता है (अनुरोध के मुख्य भाग नहीं)।
+- **लोकल स्टोरेज + आपकी क्लाउड प्रदाता कुंजी।** लाइव AI क्रिया (`#/evaluate`, डीप रिसर्च, कोई मोड, CV Studio) चलाने पर प्रॉम्प्ट — जिसमें `cv.md`, `config/profile.yml`, two-pager और memory नोट शामिल है — HTTPS से उस प्रदाता को, जिसकी कुंजी आपने सेट की है (Anthropic, Gemini, OpenRouter, OpenAI…), आपकी कुंजी के साथ भेजा जाता है। उस प्रदाता की रिटेंशन और ट्रेनिंग नियम लागू होते हैं।
+- **लोकल स्टोरेज + Ollama।** `OLLAMA_BASE_URL` को अपने लोकल Ollama एंडपॉइंट पर सेट करें (जैसे `http://localhost:11434/v1`) और `LLM_PROVIDER=ollama` पिन करें; तब वही प्रॉम्प्ट केवल उसी एंडपॉइंट पर जाता है — कोई क्लाउड AI प्रदाता आपका CV नहीं पाता। auto मोड में Ollama केवल उससे पहले सूचीबद्ध प्रदाताओं (Anthropic … Fireworks) के बाद आज़माया जाता है; Ark और ArkCN उसके बाद आते हैं। यदि किसी अन्य प्रदाता की कुंजी सेट है तो `LLM_PROVIDER=ollama` पिन करें, और ध्यान रखें कि गैर-लोकल `OLLAMA_BASE_URL` प्रॉम्प्ट को उस होस्ट पर भेजता है।
+- **अन्य आउटबाउंड अनुरोध।** स्कैन सार्वजनिक जॉब बोर्ड पढ़ते हैं — क्वेरी `portals.yml` से आती हैं, और gupy, jobbankca, mycareersfuture व platsbanken जैसे स्रोत किसी प्रविष्टि में अपने कीवर्ड न होने पर `config/profile.yml` के `target_roles` पर लौटते हैं (केवल वही भूमिका-नाम भेजे जाते हैं, `cv.md` या आपकी कुंजियाँ नहीं); `#/map` जियोकोडर केवल नौकरी का स्थान और कंपनी का नाम — कभी आपका CV या प्रोफ़ाइल नहीं — OpenStreetMap Nominatim को भेजता है (`NOMINATIM_URL` से स्वयं होस्ट करें); `#/map` टाइल्स और UI फ़ॉन्ट अपने सार्वजनिक होस्ट से लोड होते हैं। cvstart.org वेबसाइट ऐप से अलग है: अगर वह विज़िट एनालिटिक्स (Yandex Metrika) उपयोग करती है तो वह केवल साइट के लिए है — इंस्टॉल किया ऐप उसे कभी लोड नहीं करता।
+
+AI आउटबाउंड ट्रैफ़िक `tests/privacy-ollama-egress.test.mjs` से पिन किया गया है; पूरी डेटा फ़्लो रिपोर्ट `docs/reviews/2026-12-29-car-426-privacy-data-flows.md` में है।
+
+---
+
+## सीमाएँ
 पूर्णतः LLM-संचालित मोड (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) को वास्तव में चलने के लिए एक LLM की आवश्यकता होती है। वेब UI `auto` क्रम **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes** (या जो भी `LLM_PROVIDER` पिन करता है) से एक प्रोवाइडर रिज़ॉल्व करता है:
 
 1. **Anthropic (प्राथमिकता)** — पैरेंट प्रोजेक्ट के `.env` में `ANTHROPIC_API_KEY` सेट करें। `runAnthropic` से रूट होता है जिसमें `cv.md` / `config/profile.yml` / `modes/_shared.md` / मोड टेम्पलेट स्वचालित रूप से इनलाइन होते हैं (REVIEW-A1)। v1.8.0+ में लाइव सत्यापित, जहाँ `claude-sonnet-4-6` एक डीप-रिसर्च कॉल के लिए 26 KB का ग्राउंडेड markdown लौटाता है।

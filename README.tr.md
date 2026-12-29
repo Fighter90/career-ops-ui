@@ -12,14 +12,14 @@ _Resmi olmayan arayüz — career-ops / santifer ile bağlantılı değildir ve 
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.81-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.81)
+[![release](https://img.shields.io/badge/release-v1.271.83-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.83)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Son sürüm — v1.271.81 — v1.271.16** — **6 ajanlı sürü tarafından gönderilen parent-sync dalgası**: YENİ tarama kaynağı **rexx-systems** (rexx CNAME'i üzerinden işverenin markalı barındırıcısında kariyer siteleri — açık `provider: rexx` pini, kayıt **141 = 136 EN + 5 RU · 136 adaptör**); **Lever maaşı**, `salaryRange`'den Ashby temeliyle yıllandırılarak okunur (saatlik ×2080, haftalık ×52, aylık ×12); **workable** ve **bamboohr** ilanları ATS'nin yerleşik listingIdentity'sini taşır (shortcode/kiracı + id, opak-id kuralları, URL tekilleştirmesine geri dönüş); **avature**, `javascript:`/`data:`/`mailto:` bağlantılarını düşürür ve tüm bağlantıları düşürülmüş bir sayfada gezinmeyi artık sonlandırmaz; **gupy**, yer tutucu logosu ve `confidencia` kiracı alt alan adıyla gizli kariyer sayfalarını da düşürür. Test: 9992.
+> **🆕 Son sürüm — v1.271.83 — v1.271.16** — **6 ajanlı sürü tarafından gönderilen parent-sync dalgası**: YENİ tarama kaynağı **rexx-systems** (rexx CNAME'i üzerinden işverenin markalı barındırıcısında kariyer siteleri — açık `provider: rexx` pini, kayıt **141 = 136 EN + 5 RU · 136 adaptör**); **Lever maaşı**, `salaryRange`'den Ashby temeliyle yıllandırılarak okunur (saatlik ×2080, haftalık ×52, aylık ×12); **workable** ve **bamboohr** ilanları ATS'nin yerleşik listingIdentity'sini taşır (shortcode/kiracı + id, opak-id kuralları, URL tekilleştirmesine geri dönüş); **avature**, `javascript:`/`data:`/`mailto:` bağlantılarını düşürür ve tüm bağlantıları düşürülmüş bir sayfada gezinmeyi artık sonlandırmaz; **gupy**, yer tutucu logosu ve `confidencia` kiracı alt alan adıyla gizli kariyer sayfalarını da düşürür. Test: 9992.
 >
-> **Önceki — v1.271.80 — v1.271.15** — **CAR-269 kapandı: kapsam borcu ödendi**. Daha önce muaf tutulan her dosya artık gerçekten eşikmanın üzerinde ölçülüyor — jd-parse %78,77→%98,62 dallar, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → %100 — ve muafiyet listesi ürün kaynağı içermiyor (+39 test; ölü savunma dallarında üç `node:coverage ignore` işareti). Sürünün kurtarma yolu artık işi Done olarak adlandırmadan önce bir PR-squash işareti istiyor (CAR-269, yalnızca tanımlayıcıdan bahseden altyapı commit'leri tarafından iki kez Done olarak kapatılmıştı).
+> **Önceki — v1.271.82 — v1.271.15** — **CAR-269 kapandı: kapsam borcu ödendi**. Daha önce muaf tutulan her dosya artık gerçekten eşikmanın üzerinde ölçülüyor — jd-parse %78,77→%98,62 dallar, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → %100 — ve muafiyet listesi ürün kaynağı içermiyor (+39 test; ölü savunma dallarında üç `node:coverage ignore` işareti). Sürünün kurtarma yolu artık işi Done olarak adlandırmadan önce bir PR-squash işareti istiyor (CAR-269, yalnızca tanımlayıcıdan bahseden altyapı commit'leri tarafından iki kez Done olarak kapatılmıştı).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -627,8 +627,18 @@ Herhangi bir şirket girdisini açık bir `api:` URL'siyle de genişletebilirsin
 
 ---
 
-## Sınırlamalar
+## Gizlilik: bilgisayarınızda ne kalır, yapay zeka sağlayıcısına ne gider
 
+- **Yerel depolama.** CV'niz (`cv.md`), profiliniz (`config/`), takipçiniz (`data/applications.md`), pipeline, raporlar, kayıtlı JD'ler, mülakat hazırlığı, networking planları ve `.env` anahtarları üst career-ops klasöründe, kendi makinenizde kalır. Varsayılan olarak sunucu `127.0.0.1`'e bağlanır (`HOST` bunu değiştirebilir), uygulamanın kendisi telemetri göndermez ve etkinlik günlüğü yalnızca işlem meta verilerini kaydeder (istek gövdelerini değil).
+- **Yerel depolama + bulut sağlayıcı anahtarınız.** Canlı bir yapay zeka işlemi (`#/evaluate`, derin araştırma, bir mod, CV Studio) çalıştırdığınızda, `cv.md`, `config/profile.yml`, two-pager ve memory notunu içeren istem, anahtarını ayarladığınız sağlayıcıya (Anthropic, Gemini, OpenRouter, OpenAI…) anahtarınızla birlikte HTTPS üzerinden gönderilir. O sağlayıcının saklama ve eğitim kuralları geçerlidir.
+- **Yerel depolama + Ollama.** `OLLAMA_BASE_URL` değerini yerel Ollama uç noktanıza ayarlayın (ör. `http://localhost:11434/v1`) ve `LLM_PROVIDER=ollama` sabitleyin; o zaman aynı istem yalnızca o uç noktaya gider — hiçbir bulut AI sağlayıcısı CV'nizi almaz. auto modunda Ollama yalnızca kendisinden önce listelenen sağlayıcılardan (Anthropic … Fireworks) sonra denenir; Ark ve ArkCN ondan sonra gelir. Başka bir sağlayıcı anahtarı ayarlıysa `LLM_PROVIDER=ollama` sabitleyin; yerel olmayan `OLLAMA_BASE_URL` istemi o ana bilgisayara gönderir.
+- **Diğer giden istekler.** Taramalar genel iş panolarını okur — sorgular `portals.yml`'den gelir ve gupy, jobbankca, mycareersfuture, platsbanken gibi kaynaklar bir girdide kendi anahtar kelimeleri yoksa `config/profile.yml` içindeki `target_roles` değerine düşer (yalnızca bu rol adları gönderilir, `cv.md` veya anahtarlarınız değil); `#/map` konum kodlayıcısı yalnızca ilanın konumunu ve şirket adını — asla CV'nizi veya profilinizi — OpenStreetMap Nominatim'e gönderir (kendi sunucunuzda `NOMINATIM_URL` ile barındırın); `#/map` döşemeleri ve arayüz yazı tipi kendi genel sunucularından yüklenir. cvstart.org sitesi uygulamadan ayrıdır: ziyaret analitiği (Yandex Metrika) kullanıyorsa bu yalnızca siteye aittir — kurulu uygulama onu asla yüklemez.
+
+AI giden trafiği `tests/privacy-ollama-egress.test.mjs` ile sabitlenmiştir; tam veri akışı raporu `docs/reviews/2026-12-29-car-426-privacy-data-flows.md` adresindedir.
+
+---
+
+## Sınırlamalar
 Tamamen LLM güdümlü modların (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) gerçekten çalışması için bir LLM gereklidir. Web arayüzü, bir sağlayıcıyı `auto` sırasından **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes** (veya `LLM_PROVIDER` neyi sabitlerse) çözer:
 
 1. **Anthropic (tercih edilen)** — üst projenin `.env` dosyasında `ANTHROPIC_API_KEY` ayarlayın. `cv.md` / `config/profile.yml` / `modes/_shared.md` / mod şablonu otomatik olarak satır içine yerleştirilmiş şekilde `runAnthropic` üzerinden yönlendirir (REVIEW-A1). v1.8.0+'da `claude-sonnet-4-6` ile bir derinlemesine araştırma çağrısı için 26 KB temellendirilmiş markdown döndürerek canlı doğrulandı.
