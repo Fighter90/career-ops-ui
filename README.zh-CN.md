@@ -605,12 +605,12 @@ russian_portals:
 
 ## 隐私：什么留在你的电脑上，什么会发给 AI 提供方
 
-- **本地存储。** 你的简历（`cv.md`）、档案（`config/`）、投递跟踪（`data/applications.md`）、流水线、报告、保存的 JD、面试准备、networking 计划以及 `.env` 密钥都保存在你电脑上的父级 career-ops 文件夹中。应用绑定 `127.0.0.1`，不发送遥测，活动日志会隐藏密钥。
+- **本地存储。** 你的简历（`cv.md`）、档案（`config/`）、投递跟踪（`data/applications.md`）、流水线、报告、保存的 JD、面试准备、networking 计划以及 `.env` 密钥都保存在你电脑上的父级 career-ops 文件夹中。默认情况下服务器绑定 `127.0.0.1`（`HOST` 可更改），应用本身不发送遥测，活动日志只记录操作元数据（不含请求正文）。
 - **本地存储 + 你的云提供方密钥。** 当你运行实时 AI 操作（`#/evaluate`、深度调研、某个模式、CV Studio）时，提示词——包括 `cv.md`、`config/profile.yml`、two-pager 和 memory 笔记——会通过 HTTPS 连同你的密钥发送给你配置密钥的提供方（Anthropic、Gemini、OpenRouter、OpenAI 等）。该提供方的保留和训练规则适用。
-- **本地存储 + Ollama。** 设置 `LLM_PROVIDER=ollama` 且 `OLLAMA_BASE_URL` 指向本地 Ollama（默认 `http://127.0.0.1:11434/v1`）时，同样的提示词只发往该端点——任何云端 AI 提供方都收不到你的简历。如果同时配置了云端密钥，请固定 `LLM_PROVIDER=ollama`；否则自动顺序会优先选择云端提供方。
+- **本地存储 + Ollama。** 把 `OLLAMA_BASE_URL` 设为本地 Ollama 端点（例如 `http://localhost:11434/v1`）并固定 `LLM_PROVIDER=ollama`，同样的提示词就只发往该端点——任何云端 AI 提供方都收不到你的简历。Ollama 不会被隐式选中：自动顺序会优先选择已配置的云端提供方；若 `OLLAMA_BASE_URL` 指向非本地主机，提示词就会发往那里。
 - **其他出站请求。** 扫描会请求公开招聘平台（不含简历或档案）；`#/map` 地理编码器只把职位的地点和公司名发给 OpenStreetMap Nominatim（绝不含简历或档案；可用 `NOMINATIM_URL` 自托管）；`#/map` 瓦片和界面字体会从各自的公共主机加载。cvstart.org 网站与应用相互独立：如果它使用访问分析（Yandex Metrika），那只属于网站——安装的应用绝不会加载它。
 
-由 `tests/privacy-ollama-egress.test.mjs` 验证；数据流报告见 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`。
+AI 出站流量由 `tests/privacy-ollama-egress.test.mjs` 固定；完整数据流报告见 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`。
 
 ---
 

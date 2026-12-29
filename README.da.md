@@ -629,12 +629,12 @@ Du kan også udvide enhver virksomhedspost med en eksplicit `api:`-URL. Se [`doc
 
 ## Privatliv: hvad bliver på din computer, og hvad går til en AI-udbyder
 
-- **Lokal opbevaring.** Dit CV (`cv.md`), profil (`config/`), tracker (`data/applications.md`), pipeline, rapporter, gemte JD'er, interviewforberedelse, networking-planer og `.env`-nøgler ligger på din maskine i den overordnede career-ops-mappe. Appen lytter på `127.0.0.1`, sender ingen telemetri, og aktivitetsloggen skjuler hemmeligheder.
+- **Lokal opbevaring.** Dit CV (`cv.md`), profil (`config/`), tracker (`data/applications.md`), pipeline, rapporter, gemte JD'er, interviewforberedelse, networking-planer og `.env`-nøgler ligger på din maskine i den overordnede career-ops-mappe. Som standard lytter serveren på `127.0.0.1` (`HOST` kan ændre det), appen selv sender ingen telemetri, og aktivitetsloggen registrerer kun handlingsmetadata (ikke request bodies).
 - **Lokal opbevaring + din cloud-udbydernøgle.** Når du kører en live AI-handling (`#/evaluate`, dyb research, en tilstand, CV Studio), sendes prompten — inklusive `cv.md`, `config/profile.yml`, two-pageren og memory-notatet — over HTTPS til den udbyder, hvis nøgle du har sat op (Anthropic, Gemini, OpenRouter, OpenAI …), sammen med din nøgle. Udbyderens regler for opbevaring og træning gælder.
-- **Lokal opbevaring + Ollama.** Med `LLM_PROVIDER=ollama` og `OLLAMA_BASE_URL` pegende på din lokale Ollama (standard `http://127.0.0.1:11434/v1`) går samme prompt kun til det endpoint — ingen cloud-AI-udbyder modtager dit CV. Fastlås `LLM_PROVIDER=ollama`, hvis der også er cloud-nøgler; ellers foretrækker auto-rækkefølgen cloud-udbydere først.
+- **Lokal opbevaring + Ollama.** Sæt `OLLAMA_BASE_URL` til din lokale Ollama-endpoint (fx `http://localhost:11434/v1`), og fastlås `LLM_PROVIDER=ollama`; så går samme prompt kun til det endpoint — ingen cloud-AI-udbyder modtager dit CV. Ollama vælges ikke implicit: auto-rækkefølgen foretrækker konfigurerede cloud-udbydere, og en `OLLAMA_BASE_URL` mod en ikke-lokal host sender prompten derhen.
 - **Andre udgående kald.** Scan henter offentlige jobportaler (uden CV eller profil); `#/map`-geokoderen sender kun opslagets placering og firmanavn — aldrig dit CV eller profil — til OpenStreetMap Nominatim (self-host med `NOMINATIM_URL`); `#/map`-fliser og UI-skrifttypen indlæses fra deres offentlige hosts. Sitet cvstart.org er separat fra appen: hvis det bruger besøgsanalyse (Yandex Metrika), gælder det kun sitet — den installerede app indlæser det aldrig.
 
-Verificeret af `tests/privacy-ollama-egress.test.mjs`; datastrømsrapporten ligger i `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+AI-udgående trafik er fastlåst af `tests/privacy-ollama-egress.test.mjs`; den fulde datastrømsrapport er `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
 
 ---
 

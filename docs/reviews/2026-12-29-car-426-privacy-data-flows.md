@@ -21,14 +21,14 @@
 | Кэш геокодера | `web-ui/.cache/geocode.json` | `GET /api/geocode` (единственная запись web-ui вне родителя) |
 | Настройки интерфейса | `localStorage` браузера (язык, тема, закреплённые/сохранённые поиски, prefs карты, ширина сайдбара, настройки задач) | SPA |
 
-Секреты не пишутся в `data/activity.jsonl`: `logActivity` пишет только `{ts, action, target, ok, detail:null}` (`server/lib/activity-log.mjs`), а маршрут `/api/config` маскирует `SECRET_KEYS`. Отдельного «облачного» хранилища или синхронизации у приложения нет.
+Секреты не пишутся в `data/activity.jsonl`: middleware `activityMiddleware` пишет только `{ts, action, target, ok, detail:null}` (`server/lib/activity-log.mjs`), отдельные маршруты добавляют короткий `detail` (причина/байты, без тел запросов), а `/api/config` маскирует `SECRET_KEYS`. Отдельного «облачного» хранилища или синхронизации у приложения нет. По умолчанию сервер слушает `127.0.0.1`; переменная `HOST` может изменить адрес привязки.
 
 ### 1.2. Что уходит в сеть
 
 | Поток | Куда | Что именно передаётся | Когда |
 |---|---|---|---|
 | **LLM-провайдер (ключ в облаке)** | Anthropic `api.anthropic.com`; Google `generativelanguage.googleapis.com`; OpenAI-совместимые: OpenAI, DashScope (Qwen), OpenRouter, GitHub Models, Hermes, DeepSeek, Z.ai, Moonshot, MiniMax, Mistral, xAI, Together, Fireworks, BytePlus/Volcengine Ark; локальный Hermes — `HERMES_BASE_URL` | HTTP POST `/chat/completions` или `/v1/messages` с `Authorization: Bearer <ключ>`. В `messages[].content` — собранный промпт: `cv.md`, `config/profile.yml`, `config/memory.md`, `config/two-pager.yml`, `modes/*.md` и текст вакансии (или другой вход задачи). Токен-бюджет `CONTEXT_CAPS` (192 КБ). | Только по действию пользователя: `#/evaluate`, deep research, режимы, CV Studio, интервью, networking, career-plan, orientation, market, docs-assistant, auto-pipeline и т.п. |
-| **LLM: Ollama** | `OLLAMA_BASE_URL` (по умолчанию `http://localhost:11434/v1`) | Тот же промпт, тот же POST `/chat/completions`, ключ не нужен (placeholder `Bearer ollama`). Если `OLLAMA_BASE_URL` указывает на нелокальный хост — данные уйдут туда; для локального режима должен указывать на loopback. | Те же действия при `LLM_PROVIDER=ollama` (или когда Ollama — первый configured-провайдер в `AUTO_ORDER`; Ollama стоит последним). |
+| **LLM: Ollama** | `OLLAMA_BASE_URL` — задаётся явно (например, `http://localhost:11434/v1`; константа-fallback в коде — `http://localhost:11434/v1`). Без заданного `OLLAMA_BASE_URL` (`hasOllamaKey()` требует его) Ollama не считается настроенной. | Тот же промпт, тот же POST `/chat/completions`, ключ не нужен (placeholder `Bearer ollama`). Если `OLLAMA_BASE_URL` указывает на нелокальный хост — данные уйдут туда; для локального режима должен указывать на loopback. | Те же действия при `LLM_PROVIDER=ollama` (или когда Ollama — первый configured-провайдер в `AUTO_ORDER`; Ollama стоит в конце авто-очереди, 16-я из 18, после неё Ark/ArkCN — облачные провайдеры проверяются раньше). |
 | **Gemini subprocess** | локальный процесс `gemini-eval.mjs` → тот же Google endpoint | JD-файл в temp `output/`, промпт через скрипт родителя | `#/evaluate` при выборе Gemini `/api/auto-pipeline` |
 | **Сканер вакансий** | 157 источников (152 EN + 5 RU), адреса из `portals.yml` / адаптеров | Только HTTP GET публичных API/страниц бордов (`http-json.mjs`, `fetch-timeout.mjs`). **CV, профиль, ключи туда не передаются**; в запросе — поисковые параметры из `portals.yml` (роль/регион/язык). | `#/scan`, авто-скан по расписанию в родителе |
 | **Проверка/загрузка страниц вакансий** | `safeGet` (SSRF-safe): preview пайплайна, `auto-pipeline`, CV Studio add-entry, `GET /api/liveness`, `POST /api/portals/health`, `/api/logo?domain=` | URL страницы вакансии / сайта компании; тело ответа (JD/HTML/favicon) — без CV/профиля | по клику пользователя |
@@ -55,13 +55,14 @@
 
 ### Режим «локальное хранилище + Ollama»
 
-- `LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://127.0.0.1:11434/v1`; облачные ключи не заданы.
+- `LLM_PROVIDER=ollama`, `OLLAMA_BASE_URL=http://127.0.0.1:11434/v1` (явно задан; без него Ollama не считается настроенной); облачные ключи не заданы.
 - Снятые запросы (2 шт.: scoring и render):
   - `POST http://127.0.0.1:11434/v1/chat/completions`
   - заголовки: `Content-Type`, `Authorization: Bearer ollama` (placeholder, не секрет)
   - длина тела: 6539 / 4860 символов; маркеры `cv.md` и `config/profile.yml` присутствуют — они обрабатываются локальной моделью.
 - Ни одного запроса на не-loopback хост нет; локальные чтения `/api/cv`, `/api/profile`, `/api/dashboard`, `/api/health`, `/api/config` дали 0 вызовов `fetch`.
-- Вывод: при `LLM_PROVIDER=ollama` и локальном `OLLAMA_BASE_URL` данные профиля не покидают компьютер. Остальные внешние запросы (скан, геокодер, тайлы, шрифты) не содержат CV/профиля. Важно: `AUTO_ORDER` ставит Ollama последней — если в `.env` одновременно есть облачный ключ, нужно явно закрепить `LLM_PROVIDER=ollama`.
+- Дополнительно проверено тестами: при `LLM_PROVIDER=ollama` заданный облачный ключ (OpenRouter) не перебивает пин (запросы только на loopback); в режиме `auto` при заданных облачном ключе и `OLLAMA_BASE_URL` выбирается облачный провайдер; `hasOllamaKey()` ложен без `OLLAMA_BASE_URL`.
+- Вывод: при `LLM_PROVIDER=ollama` и локальном `OLLAMA_BASE_URL` данные профиля не покидают компьютер. Остальные внешние запросы (скан, геокодер, тайлы, шрифты) не содержат CV/профиля. Важно: `AUTO_ORDER` ставит Ollama после облачных провайдеров (16-я из 18) — если в `.env` одновременно есть облачный ключ, нужно явно закрепить `LLM_PROVIDER=ollama`; `OLLAMA_BASE_URL` с нелокальным хостом отправит промпт туда.
 
 ### Режим «облако» (облачная версия продукта)
 
@@ -83,10 +84,10 @@ EN:
 ### Режим 2 — локальное хранение + Ollama
 
 RU (короткий):
-> Всё остаётся на вашем компьютере: файлы — локально, а живые AI-запросы идут только к вашей локальной Ollama (`OLLAMA_BASE_URL`). Облачный провайдер не получает резюме. Чтобы гарантировать этот режим, закрепите `LLM_PROVIDER=ollama`; сканирование вакансий, геокодер карты и шрифты по-прежнему обращаются к своим публичным серверам без вашего CV.
+> Всё остаётся на вашем компьютере: файлы — локально, а живые AI-запросы идут только к вашей локальной Ollama, если задать `OLLAMA_BASE_URL` (например, `http://localhost:11434/v1`) и закрепить `LLM_PROVIDER=ollama`. Облачный провайдер не получает резюме. Ollama не выбирается неявно: авто-порядок предпочитает облачных провайдеров. Сканирование вакансий, геокодер карты и шрифты по-прежнему обращаются к своим публичным серверам без вашего CV.
 
 EN:
-> Everything stays on your computer: files are local, and live AI requests go only to your local Ollama (`OLLAMA_BASE_URL`). No cloud provider receives your CV. Pin `LLM_PROVIDER=ollama` to guarantee this mode; job scanning, the map geocoder and fonts still talk to their public servers without your CV.
+> Everything stays on your computer with Ollama selected: files are local, and live AI requests go only to your local Ollama when `OLLAMA_BASE_URL` is set (e.g. `http://localhost:11434/v1`) and `LLM_PROVIDER=ollama` is pinned. No cloud provider receives your CV in that mode. Ollama is not selected implicitly: the auto order prefers configured cloud providers. Job scanning, the map geocoder and fonts still talk to their public servers without your CV.
 
 ### Режим 3 — облачная версия (если/когда появится)
 
@@ -100,8 +101,8 @@ EN (draft):
 
 | Поверхность | Что было | Что сделано/итог |
 |---|---|---|
-| **Лендинг cvstart.org** (`site/src/i18n/*.json`, 18 локалей) | `hero.privacy` — «Ваше CV и отклики никогда не покидают ваш компьютер»; `faq.a2` — «CV не покидает ваш компьютер»; `method.neverBody` — «всё работает локально»; `meta.desc` — «100% локально/100% local»; `promo.sub` — «почему данные остаются на вашем компьютере»; `how.1.desc` — «ничего не работает в облаке»; `features.11.desc` — «no telemetry» без уточнения | Все 7 ключей (плюс `faq.a3`) обновлены во всех 18 локалях: написано, что файлы хранятся на компьютере, живые AI-вызовы идут выбранному провайдеру, а с Ollama остаются на машине; `meta.desc` больше не заявляет «100% локально»; `faq.a3` прямо говорит, что промпт с CV и профилем уходит настроенному провайдеру (или локальной Ollama); `features.11.desc` говорит «no app telemetry». Зафиксировано тестом `tests/privacy-copy-honesty.test.mjs`. |
-| **README ×18** | Абсолютного обещания «CV никогда не покидает компьютер» в README не было; описания локального хранения и отсутствия телеметрии корректны | В каждый README добавлен раздел «Privacy: what stays on your computer, what goes to an AI provider» (локализованный): локальное хранение, облачный ключ → провайдер получает CV/профиль, Ollama → только локальный endpoint, прочие запросы (сканер/геокодер/тайлы/шрифты), отдельность сайта cvstart.org; ссылка на тест и этот отчёт. Тест проверяет наличие раздела и токенов Ollama/Nominatim/cvstart.org во всех 18 README. |
+| **Лендинг cvstart.org** (`site/src/i18n/*.json`, 18 локалей) | `hero.privacy` — «Ваше CV и отклики никогда не покидают ваш компьютер»; `faq.a2` — «CV не покидает ваш компьютер»; `method.neverBody` — «всё работает локально»; `meta.desc` — «100% локально/100% local»; `promo.sub` — «почему данные остаются на вашем компьютере»; `how.1.desc` — «ничего не работает в облаке»; `features.11.desc` — «no telemetry» без уточнения; плитка `StatsBar.astro` — «100% Local-first»; `prov.lead` — «fully local via Ollama» | Все ключи обновлены во всех 18 локалях: файлы хранятся на компьютере, живые AI-вызовы идут настроенному провайдеру, а с локальным endpoint Ollama (при выбранной Ollama) остаются на машине — без абсолютных «никогда»; `meta.desc` и плитка `StatsBar` больше не заявляют «100%»; `faq.a3` прямо говорит, что промпт с CV и профилем уходит настроенному провайдеру (или локальной Ollama), и что привязка к `127.0.0.1` — по умолчанию (`HOST` меняет); `features.11.desc` и `method.neverBody` говорят «no app telemetry» (сайт отдельно); `prov.lead` — «local Ollama endpoint». Зафиксировано тестом `tests/privacy-copy-honesty.test.mjs`. |
+| **README ×18** | Абсолютного обещания «CV никогда не покидает компьютер» в README не было; описания локального хранения и отсутствия телеметрии корректны | В каждый README добавлен раздел «Privacy: what stays on your computer, what goes to an AI provider» (локализованный): локальное хранение (привязка `127.0.0.1` — по умолчанию, `HOST` меняет; телеметрии приложения нет; журнал активности — метаданные действий), облачный ключ → провайдер получает CV/профиль, Ollama → только при явно заданном `OLLAMA_BASE_URL` (пример `http://localhost:11434/v1`) и `LLM_PROVIDER=ollama`, иначе авто-порядок предпочитает облако; прочие запросы (сканер/геокодер/тайлы/шрифты), отдельность сайта cvstart.org; тест закрепляет только AI-исходящие, полная карта — в этом отчёте. Тест проверяет токены Ollama/Nominatim/cvstart.org/localhost-URL/`LLM_PROVIDER=ollama`/`HOST` во всех 18 README. |
 | **Карточка Product Hunt** | В репозитории есть только embed-карточка с теглайном «The open-source job search command center» — обещаний о приватности нет | Менять не нужно. Для внешнего текста карточки Product Hunt нельзя использовать «your CV never leaves your computer» без оговорки про облачный ключ; безопасная формулировка: «Open-source job-search command center that runs on your machine — local files, local Ollama option, or your own AI provider key». |
 | **Страница сравнения (CAR-424, `site/src/lib/compare.ts` + `Compare.astro`)** | Строка «Where your data lives» = «Your machine»; «Self-hosted / works offline» = Yes | Строка о месте хранения верна: файлы хранятся на вашей машине (подтверждено картой). «Works offline» верно для локальной работы/оценки с Ollama; сканирование, геокодер и облачный AI требуют сети — в отчёте зафиксировано; абсолютных обещаний приватности в таблице нет. |
 | **Яндекс Метрика на cvstart.org (CAR-410)** | В текущем дереве скрипта аналитики нет; сайт отдельный от приложения | Тексты явно разделяют: приложение не отправляет телеметрию и не загружает сайтовую аналитику; если CAR-410 добавит Яндекс Метрику, она относится только к страницам cvstart.org. |
@@ -123,5 +124,5 @@ node --test tests/privacy-ollama-egress.test.mjs
 node --test tests/privacy-copy-honesty.test.mjs
 ```
 
-- `tests/privacy-ollama-egress.test.mjs` — 3 теста: Ollama-режим (только loopback), локальные чтения без `fetch`, облачный ключ OpenRouter (CV/профиль уходят провайдеру).
-- `tests/privacy-copy-honesty.test.mjs` — 6 тестов: тексты лендинга во всех 18 локалях, отсутствие абсолютных обещаний, секция в README ×18.
+- `tests/privacy-ollama-egress.test.mjs` — 6 тестов: Ollama-режим (только loopback), локальные чтения без `fetch`, облачный ключ OpenRouter (CV/профиль уходят провайдеру), пин `LLM_PROVIDER=ollama` против заданного облачного ключа, `auto` предпочитает облако при обоих ключах, `hasOllamaKey()` ложен без `OLLAMA_BASE_URL`.
+- `tests/privacy-copy-honesty.test.mjs` — 7 тестов: тексты лендинга во всех 18 локалях, отсутствие абсолютных обещаний и «100%» (включая плитку StatsBar), секция и контракт Ollama в README ×18.

@@ -225,3 +225,57 @@ test('cloud-key mode (OpenRouter): the prompt with CV + profile is sent to the p
   assert.ok(calls.every((c) => String(c.headers.Authorization || '').startsWith('Bearer sk-or-v1-')),
     'provider key travels in the Authorization header');
 });
+
+test('pinned Ollama wins over a configured cloud key (LLM_PROVIDER=ollama)', async () => {
+  clearProviderEnv();
+  process.env.LLM_PROVIDER = 'ollama';
+  process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11434/v1';
+  process.env.OPENROUTER_API_KEY = 'sk-or-v1-car426-test-only-key-aaaaaaaaaaaaaaaa';
+  process.env.CAREER_OPS_ROOT = dir;
+
+  const calls = [];
+  installSpy(calls);
+  try {
+    await postEvaluate();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+
+  assert.ok(calls.length >= 2, `expected scoring + render calls to Ollama, got ${calls.length}`);
+  for (const c of calls) {
+    assert.equal(c.host, '127.0.0.1', `pinned Ollama must not contact a remote host, saw ${c.url}`);
+  }
+  assert.equal(calls.some((c) => /openrouter\.ai|anthropic\.com|googleapis\.com|openai\.com/i.test(c.host)), false,
+    'a configured cloud key must not override an explicit Ollama pin');
+});
+
+test('auto order prefers a configured cloud provider over Ollama', async () => {
+  clearProviderEnv();
+  process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11434/v1';
+  process.env.OPENROUTER_API_KEY = 'sk-or-v1-car426-test-only-key-aaaaaaaaaaaaaaaa';
+  process.env.CAREER_OPS_ROOT = dir;
+
+  const calls = [];
+  installSpy(calls);
+  try {
+    await postEvaluate();
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+
+  assert.ok(calls.length >= 2, `expected scoring + render calls, got ${calls.length}`);
+  for (const c of calls) {
+    assert.equal(c.host, 'openrouter.ai', `auto with cloud + Ollama must use the cloud provider, saw ${c.url}`);
+  }
+  assert.equal(calls.some((c) => c.host === '127.0.0.1'), false,
+    'auto mode must not silently pick Ollama while a cloud provider is configured');
+});
+
+test('Ollama is not available unless OLLAMA_BASE_URL is set', async () => {
+  clearProviderEnv();
+  process.env.CAREER_OPS_ROOT = dir;
+  const { hasOllamaKey } = await import('../server/lib/openai.mjs');
+  assert.equal(hasOllamaKey(), false, 'Ollama must not look configured without OLLAMA_BASE_URL');
+  process.env.OLLAMA_BASE_URL = 'http://localhost:11434/v1';
+  assert.equal(hasOllamaKey(), true, 'setting OLLAMA_BASE_URL makes Ollama available');
+});

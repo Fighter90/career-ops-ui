@@ -629,12 +629,12 @@ Puoi anche estendere qualsiasi voce di azienda con un URL `api:` esplicito. Vedi
 
 ## Privacy: cosa resta sul tuo computer e cosa va al provider IA
 
-- **Archiviazione locale.** Il tuo CV (`cv.md`), il profilo (`config/`), il tracker (`data/applications.md`), la pipeline, i report, le JD salvate, la preparazione ai colloqui, i piani di networking e le chiavi `.env` restano sul tuo computer nella cartella padre career-ops. L'app ascolta su `127.0.0.1`, non invia telemetria e il log attività oscura i segreti.
+- **Archiviazione locale.** Il tuo CV (`cv.md`), il profilo (`config/`), il tracker (`data/applications.md`), la pipeline, i report, le JD salvate, la preparazione ai colloqui, i piani di networking e le chiavi `.env` restano sul tuo computer nella cartella padre career-ops. Per impostazione predefinita il server ascolta su `127.0.0.1` (`HOST` può cambiarlo), l'app stessa non invia telemetria e il log attività registra metadati dell'azione (non corpi delle richieste).
 - **Archiviazione locale + la tua chiave di un provider cloud.** Quando esegui un'azione IA live (`#/evaluate`, deep research, una modalità, CV Studio), il prompt — inclusi `cv.md`, `config/profile.yml`, il two-pager e la nota memory — viene inviato via HTTPS al provider di cui hai configurato la chiave (Anthropic, Gemini, OpenRouter, OpenAI…), insieme alla tua chiave. Valgono le regole di conservazione e addestramento di quel provider.
-- **Archiviazione locale + Ollama.** Con `LLM_PROVIDER=ollama` e `OLLAMA_BASE_URL` che punta al tuo Ollama locale (predefinito `http://127.0.0.1:11434/v1`), lo stesso prompt va solo a quell'endpoint: nessun provider IA cloud riceve il tuo CV. Fissa `LLM_PROVIDER=ollama` se sono presenti anche chiavi cloud; altrimenti l'ordine auto preferisce prima i provider cloud.
+- **Archiviazione locale + Ollama.** Imposta `OLLAMA_BASE_URL` sul tuo endpoint Ollama locale (es. `http://localhost:11434/v1`) e fissa `LLM_PROVIDER=ollama`; così lo stesso prompt va solo a quell'endpoint: nessun provider IA cloud riceve il tuo CV. Ollama non viene scelto implicitamente: l'ordine auto preferisce i provider cloud configurati, e un `OLLAMA_BASE_URL` che punta a un host non locale invia il prompt lì.
 - **Altre richieste in uscita.** Le scansioni leggono job board pubblici (senza CV né profilo); il geocodificatore di `#/map` invia solo luogo e nome azienda dell'annuncio — mai il tuo CV o profilo — a OpenStreetMap Nominatim (self-host con `NOMINATIM_URL`); i tile di `#/map` e il font dell'interfaccia arrivano dai loro host pubblici. Il sito cvstart.org è separato dall'app: se usa analytics di visite (Yandex Metrika), riguarda solo il sito — l'app installata non lo carica mai.
 
-Verificato da `tests/privacy-ollama-egress.test.mjs`; il report dei flussi dati è in `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+Il traffico IA in uscita è fissato da `tests/privacy-ollama-egress.test.mjs`; il report completo dei flussi dati è in `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
 
 ---
 

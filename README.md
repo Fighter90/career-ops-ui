@@ -657,12 +657,12 @@ You can also extend any company entry with an explicit `api:` URL. See [`docs/po
 
 ## Privacy: what stays on your computer, what goes to an AI provider
 
-- **Local storage.** Your CV (`cv.md`), profile (`config/`), tracker (`data/applications.md`), pipeline, reports, saved JDs, interview prep, networking plans and the `.env` keys live on your machine in the parent career-ops folder. The app binds to `127.0.0.1`, sends no telemetry, and its activity log redacts secrets.
-- **Local storage + your cloud provider key.** When you run a live AI action (`#/evaluate`, deep research, a mode, CV Studio), the prompt — including `cv.md`, `config/profile.yml`, the two-pager and the memory note — is sent over HTTPS to the AI provider whose key you configured (Anthropic, Gemini, OpenRouter, OpenAI, …), with your key. That provider's retention and training rules apply to it.
-- **Local storage + Ollama.** With `LLM_PROVIDER=ollama` and `OLLAMA_BASE_URL` pointing at your local Ollama (`http://127.0.0.1:11434/v1` by default), the same prompt goes only to that endpoint — no cloud AI provider receives your CV. Pin `LLM_PROVIDER=ollama` if cloud keys are also set; the auto order otherwise prefers cloud providers first.
+- **Local storage.** Your CV (`cv.md`), profile (`config/`), tracker (`data/applications.md`), pipeline, reports, saved JDs, interview prep, networking plans and the `.env` keys live on your machine in the parent career-ops folder. By default the server binds to `127.0.0.1` (`HOST` can change that), the app itself sends no telemetry, and its activity log records action metadata (not request bodies).
+- **Local storage + your cloud provider key.** When you run a live AI action (`#/evaluate`, deep research, a mode, CV Studio), the prompt — including `cv.md`, `config/profile.yml`, the two-pager and the memory note — is sent to the AI provider endpoint whose key you configured (Anthropic, Gemini, OpenRouter, OpenAI, …), with your key. That provider's retention and training rules apply to it.
+- **Local storage + Ollama.** Set `OLLAMA_BASE_URL` to your local Ollama endpoint (e.g. `http://localhost:11434/v1`) and pin `LLM_PROVIDER=ollama`; then the same prompt goes only to that endpoint — no cloud AI provider receives your CV. Ollama is not selected implicitly: the auto order prefers configured cloud providers, and `OLLAMA_BASE_URL` pointing at a non-local host sends the prompt there.
 - **Other outbound requests.** Job scans fetch public job boards (no CV or profile); the `#/map` geocoder sends the posting's location and company name — never your CV or profile — to OpenStreetMap Nominatim (self-host with `NOMINATIM_URL`); `#/map` tiles and the UI font load from their public hosts. The separate cvstart.org landing site is not the app: if it uses visit analytics (Yandex Metrika), that is the website only — the installed app never loads it.
 
-Verified by `tests/privacy-ollama-egress.test.mjs`; the data-flow report is `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+AI egress is pinned by `tests/privacy-ollama-egress.test.mjs`; the full data-flow report is `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
 
 ---
 

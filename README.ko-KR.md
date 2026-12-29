@@ -606,12 +606,12 @@ russian_portals:
 
 ## 개인정보: 내 컴퓨터에 남는 것과 AI 제공자에게 가는 것
 
-- **로컬 저장.** CV(`cv.md`), 프로필(`config/`), 지원 현황(`data/applications.md`), 파이프라인, 보고서, 저장한 JD, 면접 준비, 네트워킹 계획, `.env` 키는 상위 career-ops 폴더의 내 컴퓨터에 있습니다. 앱은 `127.0.0.1`에 바인딩되고 텔레메트리를 보내지 않으며 활동 로그에서 비밀을 가립니다.
+- **로컬 저장.** CV(`cv.md`), 프로필(`config/`), 지원 현황(`data/applications.md`), 파이프라인, 보고서, 저장한 JD, 면접 준비, 네트워킹 계획, `.env` 키는 상위 career-ops 폴더의 내 컴퓨터에 있습니다. 기본적으로 서버는 `127.0.0.1`에 바인딩되며(`HOST`로 변경 가능), 앱 자체는 텔레메트리를 보내지 않고 활동 로그에는 작업 메타데이터만 기록합니다(요청 본문은 기록하지 않음).
 - **로컬 저장 + 클라우드 제공자 키.** 실시간 AI 작업(`#/evaluate`, 심층 리서치, 모드, CV Studio)을 실행하면 `cv.md`, `config/profile.yml`, two-pager, 메모 노트를 포함한 프롬프트가 설정한 키의 제공자(Anthropic, Gemini, OpenRouter, OpenAI…)에게 HTTPS로, 당신의 키와 함께 전송됩니다. 해당 제공자의 보존·학습 정책이 적용됩니다.
-- **로컬 저장 + Ollama.** `LLM_PROVIDER=ollama`이고 `OLLAMA_BASE_URL`이 로컬 Ollama(기본 `http://127.0.0.1:11434/v1`)를 가리키면 같은 프롬프트가 그 엔드포인트로만 갑니다 — 어떤 클라우드 AI 제공자도 CV를 받지 않습니다. 클라우드 키도 있다면 `LLM_PROVIDER=ollama`를 고정하세요. 그렇지 않으면 auto 순서가 클라우드 제공자를 먼저 선호합니다.
+- **로컬 저장 + Ollama.** `OLLAMA_BASE_URL`을 로컬 Ollama 엔드포인트(예: `http://localhost:11434/v1`)로 설정하고 `LLM_PROVIDER=ollama`를 고정하면, 같은 프롬프트가 그 엔드포인트로만 갑니다 — 어떤 클라우드 AI 제공자도 CV를 받지 않습니다. Ollama는 암묵적으로 선택되지 않습니다: auto 순서는 설정된 클라우드 제공자를 먼저 선호하며, `OLLAMA_BASE_URL`이 비로컬 호스트를 가리키면 프롬프트가 그곳으로 전송됩니다.
 - **기타 외부 요청.** 스캔은 공개 채용 보드를 조회합니다(CV·프로필 없음). `#/map` 지오코더는 공고의 위치와 회사명만 OpenStreetMap Nominatim으로 보냅니다(CV·프로필은 절대 보내지 않음; `NOMINATIM_URL`로 자체 호스팅 가능). `#/map` 타일과 UI 글꼴은 공개 호스트에서 로드됩니다. cvstart.org 웹사이트는 앱과 별개이며, 방문 분석(Yandex Metrika)을 쓰더라도 사이트에만 해당합니다 — 설치된 앱은 절대 로드하지 않습니다.
 
-`tests/privacy-ollama-egress.test.mjs`로 검증하며, 데이터 흐름 보고서는 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`에 있습니다.
+AI 아웃바운드 경로는 `tests/privacy-ollama-egress.test.mjs`로 고정되며, 전체 데이터 흐름 보고서는 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`에 있습니다.
 
 ---
 

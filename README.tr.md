@@ -629,12 +629,12 @@ Herhangi bir şirket girdisini açık bir `api:` URL'siyle de genişletebilirsin
 
 ## Gizlilik: bilgisayarınızda ne kalır, yapay zeka sağlayıcısına ne gider
 
-- **Yerel depolama.** CV'niz (`cv.md`), profiliniz (`config/`), takipçiniz (`data/applications.md`), pipeline, raporlar, kayıtlı JD'ler, mülakat hazırlığı, networking planları ve `.env` anahtarları üst career-ops klasöründe, kendi makinenizde kalır. Uygulama `127.0.0.1`'e bağlanır, telemetri göndermez ve etkinlik günlüğü sırları gizler.
+- **Yerel depolama.** CV'niz (`cv.md`), profiliniz (`config/`), takipçiniz (`data/applications.md`), pipeline, raporlar, kayıtlı JD'ler, mülakat hazırlığı, networking planları ve `.env` anahtarları üst career-ops klasöründe, kendi makinenizde kalır. Varsayılan olarak sunucu `127.0.0.1`'e bağlanır (`HOST` bunu değiştirebilir), uygulamanın kendisi telemetri göndermez ve etkinlik günlüğü yalnızca işlem meta verilerini kaydeder (istek gövdelerini değil).
 - **Yerel depolama + bulut sağlayıcı anahtarınız.** Canlı bir yapay zeka işlemi (`#/evaluate`, derin araştırma, bir mod, CV Studio) çalıştırdığınızda, `cv.md`, `config/profile.yml`, two-pager ve memory notunu içeren istem, anahtarını ayarladığınız sağlayıcıya (Anthropic, Gemini, OpenRouter, OpenAI…) anahtarınızla birlikte HTTPS üzerinden gönderilir. O sağlayıcının saklama ve eğitim kuralları geçerlidir.
-- **Yerel depolama + Ollama.** `LLM_PROVIDER=ollama` ve `OLLAMA_BASE_URL` yerel Ollama'nızı gösterdiğinde (varsayılan `http://127.0.0.1:11434/v1`), aynı istem yalnızca o uç noktaya gider — hiçbir bulut AI sağlayıcısı CV'nizi almaz. Bulut anahtarları da varsa `LLM_PROVIDER=ollama` sabitleyin; aksi halde auto sırası önce bulut sağlayıcılarını tercih eder.
+- **Yerel depolama + Ollama.** `OLLAMA_BASE_URL` değerini yerel Ollama uç noktanıza ayarlayın (ör. `http://localhost:11434/v1`) ve `LLM_PROVIDER=ollama` sabitleyin; o zaman aynı istem yalnızca o uç noktaya gider — hiçbir bulut AI sağlayıcısı CV'nizi almaz. Ollama örtük olarak seçilmez: auto sırası yapılandırılmış bulut sağlayıcılarını tercih eder ve `OLLAMA_BASE_URL` yerel olmayan bir ana bilgisayarı gösteriyorsa istemi oraya gönderir.
 - **Diğer giden istekler.** Taramalar genel iş panolarını okur (CV veya profil yok); `#/map` konum kodlayıcısı yalnızca ilanın konumunu ve şirket adını — asla CV'nizi veya profilinizi — OpenStreetMap Nominatim'e gönderir (kendi sunucunuzda `NOMINATIM_URL` ile barındırın); `#/map` döşemeleri ve arayüz yazı tipi kendi genel sunucularından yüklenir. cvstart.org sitesi uygulamadan ayrıdır: ziyaret analitiği (Yandex Metrika) kullanıyorsa bu yalnızca siteye aittir — kurulu uygulama onu asla yüklemez.
 
-Doğrulama: `tests/privacy-ollama-egress.test.mjs`; veri akışı raporu: `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+AI giden trafiği `tests/privacy-ollama-egress.test.mjs` ile sabitlenmiştir; tam veri akışı raporu `docs/reviews/2026-12-29-car-426-privacy-data-flows.md` adresindedir.
 
 ---
 
