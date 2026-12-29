@@ -8,7 +8,9 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.81 (2026-12-29 — 9988 → 9992 tests: **v1.271.81** — Keep scan SSE stream alive with heartbeats, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.83 (2026-12-29 — 9992 → 9992 tests: **v1.271.83** — Add design for CVStart comparison pages, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-29 — 9992 → 9992 tests: **v1.271.82** — Document vacancy import wizard design, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-29 — 9988 → 9992 tests: **v1.271.81** — Keep scan SSE stream alive with heartbeats, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9946 → 9988 tests: **v1.271.80** — Add Wellfound scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9935 → 9946 tests: **v1.271.79** — Keep fetched jobs when a later scan page fails, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9905 → 9935 tests: **v1.271.78** — Add Kariyer.net as a new scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
