@@ -70,6 +70,40 @@ const TECHNICAL = /\bcoverage\b|\bbranch\w*\b|\blines?\b|\btests?\b|\bpages?\b|\
 // A CSS-style declaration (e.g. `width: 86%`) is not a claim.
 const STYLE_DECL = /(?:^|[;{\s"'(])(?:width|height|min-width|max-width|inline-size|block-size|top|left|right|bottom|opacity|flex-basis|fill|stroke|stop-color|background(?:-size|-position)?|font-size|border-radius)\s*(?::|=)\s*["']?[^;}"']*\b86\s*%/i;
 
+// The figure can be spelled with a percent word in any UI locale (e.g.
+// German "86 Prozent", Turkish "yüzde 86"); symbols (%/％/٪) need no word
+// boundary, words must end at a word boundary so "86 percentage points" and
+// "86 percentual" don't match. A decimal comma ("0,86%") is not the figure.
+const PERCENT_SYMBOL = '[%％٪]';
+const PERCENT_WORD = [
+  'percent',
+  'per\\s+cent',
+  'pct\\.?',
+  'prozent',
+  'pour\\s*cent',
+  'pourcent',
+  'por\\s+ciento',
+  'por\\s+cento',
+  'per\\s+cento',
+  'procent\\p{L}*',
+  'proc\\.',
+  'процент\\p{L}*',
+  'проц\\.',
+  'प्रतिशत',
+  'சதவீதம்',
+  'phần\\s+trăm',
+  'بالمئة',
+  'بالمائة',
+  'في\\s+المائة',
+  'في\\s+المئة',
+].join('|');
+// CJK scripts do not separate words with spaces, so particles attach directly.
+const PERCENT_WORD_CJK = 'パーセント|퍼센트|百分比';
+const FIGURE_86 = new RegExp(
+  `(?<![\\d.,])(?:86\\s*(?:${PERCENT_SYMBOL}|(?:${PERCENT_WORD})(?![\\p{L}\\p{M}])|(?:${PERCENT_WORD_CJK}))|(?:yüzde|百分之)\\s*86(?![\\d.,]))`,
+  'iu',
+);
+
 // Abbreviation dots must not end a sentence ("86% of U.S. job seekers").
 const ABBREVIATIONS = /\b(U\.S\.|U\.K\.|E\.U\.|e\.g\.|E\.g\.|i\.e\.|I\.e\.|vs\.|Mr\.|Mrs\.|Ms\.|Dr\.)/g;
 
@@ -160,7 +194,7 @@ function claimUnits(src, ext) {
 function unqualifiedLines(src, ext = '.md') {
   const bad = [];
   for (const unit of claimUnits(src, ext)) {
-    if (!/(?<![\d.])86\s*%/.test(unit.text)) continue;
+    if (!unit.text.includes('86') || !FIGURE_86.test(unit.text)) continue;
     const prose = unit.prose === true;
     if (!prose && STYLE_DECL.test(unit.text)) continue;
     if (SUSPICION.test(unit.text) && ATTRIBUTION.test(unit.text)) continue;
@@ -192,6 +226,40 @@ test('CAR-428: the guard catches bare claims across locales and accepts qualifie
   assert.deepEqual(unqualifiedLines('86%的职位是假的。'), [1]);
   assert.deepEqual(unqualifiedLines('86% of people agree.'), [1]);
   assert.deepEqual(unqualifiedLines('86% of people agree.', '.js'), []);
+  // The figure written with a spelled-out percent word, across locales.
+  assert.deepEqual(unqualifiedLines('86 percent of job seekers hit ghost jobs.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 per cent of job seekers hit ghost jobs.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 Prozent der Bewerber trafen auf Geisterjobs.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 pour cent des candidats ont vu une offre fantôme.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 por ciento de los candidatos vieron una oferta fantasma.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 por cento dos candidatos viram uma vaga fantasma.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 per cento dei candidati ha visto un annuncio fantasma.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 procent kandydatów spotkało ofertę widmo.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 procent ansøgere så et spøgelsesjob.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 процентов соискателей сталкивались с вакансией-призраком.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 パーセントの求職者が幽霊の求人を見ました。'), [1]);
+  assert.deepEqual(unqualifiedLines('86퍼센트의 구직자가 유령 일자리를 보았습니다.'), [1]);
+  assert.deepEqual(unqualifiedLines('百分之86的求职者遇到过幽灵职位。'), [1]);
+  assert.deepEqual(unqualifiedLines('86 百分比の求職者が幽霊の求人を見ました。'), [1]);
+  assert.deepEqual(unqualifiedLines('yüzde 86 aday hayalet ilanla karşılaştı.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 بالمئة من الباحثين عن عمل واجهوا وظيفة وهمية.'), [1]);
+  assert.deepEqual(unqualifiedLines('86٪ من الباحثين عن عمل واجهوا وظيفة وهمية.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 प्रतिशत नौकरी चाहने वालों ने भूतिया विज्ञापन देखा।'), [1]);
+  assert.deepEqual(unqualifiedLines('86 சதவீதம் வேலை தேடுபவர்கள் ஆவி வேலைப்பாடுகளைப் பார்த்தனர்.'), [1]);
+  assert.deepEqual(unqualifiedLines('86 phần trăm người tìm việc gặp tin tuyển dụng ma.'), [1]);
+  // Spelled-out wording with the measured qualifier and attribution is fine.
+  assert.deepEqual(
+    unqualifiedLines('86 Prozent der Bewerber gaben an, eine Stelle vermutet zu haben, die nicht auf einem aktiven Einstellungsbedarf beruhte (ResumeBuilder.com).'),
+    [],
+  );
+  assert.deepEqual(
+    unqualifiedLines('86 percent of recent U.S. job seekers say they suspected a posting was not tied to an active hiring need (ResumeBuilder.com).'),
+    [],
+  );
+  // Decimal-comma values are not the 86% figure.
+  assert.deepEqual(unqualifiedLines('The share rose to 0,86% last quarter.'), []);
+  assert.deepEqual(unqualifiedLines('Der Anteil stieg auf 0,86 % der Fälle.'), []);
+  assert.deepEqual(unqualifiedLines('Доля выросла до 0,86 % случаев.'), []);
   // Topic context is taken from the whole block, not one sentence.
   assert.deepEqual(unqualifiedLines('Ghost jobs are everywhere. 86% of people agree.'), [1]);
   assert.deepEqual(unqualifiedLines('At the top: 86% of job seekers hit ghost jobs.'), [1]);
