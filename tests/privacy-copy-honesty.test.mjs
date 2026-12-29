@@ -53,9 +53,9 @@ test('landing copy no longer promises that the CV never leaves the computer', ()
   assert.doesNotMatch(en['prov.lead'], /fully local/i);
   assert.match(en['hero.privacy'], /stored on your computer/i);
   assert.match(en['hero.privacy'], /provider you choose/i);
-  assert.match(en['hero.privacy'], /local Ollama endpoint/i);
+  assert.match(en['hero.privacy'], /Ollama selected at a local endpoint/i);
   assert.match(en['faq.a2'], /provider you choose/i);
-  assert.match(en['faq.a2'], /local Ollama endpoint/i);
+  assert.match(en['faq.a2'], /Ollama selected at a local endpoint/i);
   assert.match(en['faq.a3'], /provider you configured/i);
   assert.match(en['faq.a3'], /by default/i);
   assert.match(en['method.neverBody'], /provider you choose/i);
@@ -66,7 +66,9 @@ test('landing copy no longer promises that the CV never leaves the computer', ()
 });
 
 test('no site locale keeps an absolute Ollama promise ("never leaves")', () => {
-  const ABSOLUTE = /\bnever\b|никогда|jamais|nunca|nigdy|aldrig|أبدًا|asla|कभी|ஒருபோதும்|không bao giờ/i;
+  // "never"/absolute-never words in every site locale, plus the CJK phrasings
+  // that say "does not leave" without a standalone "never" token.
+  const ABSOLUTE = /\bnever\b|никогда|jamais|nunca|nigdy|\bnie\b|\bmai\b|aldrig|أبدًا|لا تغادر|asla|कभी|ஒருபோதும்|không bao giờ|決して|絶対|出ません|出ない|離れません|벗어나|절대|않습니다|不会离开|不會離開|绝不|絕不|从不|從不|永远不|永遠不|不离开|不離開/i;
   for (const loc of SITE_LOCALES) {
     const d = dict(loc);
     for (const key of ['hero.privacy', 'faq.a2']) {
@@ -97,8 +99,7 @@ test('site meta description and stat band drop every absolute "100% local" claim
     }
   }
   const stats = readFileSync(resolve(ROOT, 'site', 'src', 'components', 'StatsBar.astro'), 'utf8');
-  const markup = stats.slice(stats.indexOf('---', 4) + 3);
-  assert.doesNotMatch(markup, /100\s*%/, 'StatsBar.astro still renders a 100% local tile');
+  assert.doesNotMatch(stats, /100\s*%/, 'StatsBar.astro still renders a 100% local tile');
 });
 
 test('EN README carries the verified privacy data-flow section', () => {

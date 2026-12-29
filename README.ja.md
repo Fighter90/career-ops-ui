@@ -610,7 +610,7 @@ russian_portals:
 
 - **ローカル保存。** CV（`cv.md`）、プロフィール（`config/`）、応募トラッカー（`data/applications.md`）、パイプライン、レポート、保存したJD、面接準備、ネットワーキング計画、`.env` のキーは、親 career-ops フォルダ内のあなたのマシンにあります。既定ではサーバーは `127.0.0.1` にバインドされ（`HOST` で変更可）、アプリ自体はテレメトリを送らず、アクティビティログには操作メタデータのみを記録します（リクエスト本文は記録しません）。
 - **ローカル保存 + クラウドプロバイダーのキー。** ライブAI操作（`#/evaluate`、ディープリサーチ、モード、CV Studio）を実行すると、プロンプト（`cv.md`、`config/profile.yml`、ツーページャー、メモを含む）が、設定したキーの提供者（Anthropic、Gemini、OpenRouter、OpenAI など）へ HTTPS で、あなたのキーとともに送信されます。その提供者の保持・学習ポリシーが適用されます。
-- **ローカル保存 + Ollama。** `OLLAMA_BASE_URL` をローカルの Ollama エンドポイント（例：`http://localhost:11434/v1`）に設定し、`LLM_PROVIDER=ollama` を固定すると、同じプロンプトはそのエンドポイントにのみ送られ、クラウドAI提供者にCVは渡りません。Ollama は暗黙に選ばれません：auto 順序は設定済みのクラウド提供者を先に選び、`OLLAMA_BASE_URL` が非ローカルホストを指す場合はそこへプロンプトを送ります。
+- **ローカル保存 + Ollama。** `OLLAMA_BASE_URL` をローカルの Ollama エンドポイント（例：`http://localhost:11434/v1`）に設定し、`LLM_PROVIDER=ollama` を固定すると、同じプロンプトはそのエンドポイントにのみ送られ、クラウドAI提供者にCVは渡りません。auto モードでは Ollama は先に列挙された提供者（Anthropic … Fireworks）の後にだけ試され、Ark と ArkCN がその後に続きます。他の提供者キーが一つでも設定されている場合は `LLM_PROVIDER=ollama` を固定してください。非ローカルの `OLLAMA_BASE_URL` はプロンプトをそのホストへ送ります。
 - **その他の外向き通信。** スキャンは公開求人ボードを取得します（CVやプロフィールは送りません）。`#/map` のジオコーダーは求人の勤務地と企業名のみを OpenStreetMap Nominatim に送信します（CV・プロフィールは送りません。`NOMINATIM_URL` で自前ホスト可）。`#/map` のタイルとUIフォントは各公開ホストから読み込みます。cvstart.org のウェブサイトはアプリとは別で、訪問解析（Yandex Metrika）を使う場合もサイト限定です — インストールしたアプリは決して読み込みません。
 
 AI の外向き通信は `tests/privacy-ollama-egress.test.mjs` で固定され、データフロー全報告は `docs/reviews/2026-12-29-car-426-privacy-data-flows.md` にあります。

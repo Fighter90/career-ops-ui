@@ -55,6 +55,7 @@ let dir;
 let createApp;
 let bootedServer;
 let baseUrl;
+let hasOllamaKey;
 
 const LONG_LINE = 'The candidate meets the requirement with direct platform evidence: owned the service end to end, ran on-call for it, and migrated the stack to the posted tooling. '.repeat(4);
 const answers = twoShapeAnswers({
@@ -132,6 +133,7 @@ before(async () => {
   process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11434/v1';
 
   ({ createApp } = await import('../server/index.mjs'));
+  ({ hasOllamaKey } = await import('../server/lib/openai.mjs'));
   const app = createApp();
   bootedServer = await new Promise((r) => {
     const s = app.listen(0, '127.0.0.1', () => r(s));
@@ -271,11 +273,14 @@ test('auto order prefers a configured cloud provider over Ollama', async () => {
     'auto mode must not silently pick Ollama while a cloud provider is configured');
 });
 
-test('Ollama is not available unless OLLAMA_BASE_URL is set', async () => {
+test('Ollama is not available unless OLLAMA_BASE_URL is set', () => {
   clearProviderEnv();
   process.env.CAREER_OPS_ROOT = dir;
-  const { hasOllamaKey } = await import('../server/lib/openai.mjs');
-  assert.equal(hasOllamaKey(), false, 'Ollama must not look configured without OLLAMA_BASE_URL');
-  process.env.OLLAMA_BASE_URL = 'http://localhost:11434/v1';
-  assert.equal(hasOllamaKey(), true, 'setting OLLAMA_BASE_URL makes Ollama available');
+  try {
+    assert.equal(hasOllamaKey(), false, 'Ollama must not look configured without OLLAMA_BASE_URL');
+    process.env.OLLAMA_BASE_URL = 'http://localhost:11434/v1';
+    assert.equal(hasOllamaKey(), true, 'setting OLLAMA_BASE_URL makes Ollama available');
+  } finally {
+    delete process.env.OLLAMA_BASE_URL;
+  }
 });
