@@ -122,17 +122,17 @@
 |---|---|---|---|
 | Overview | KPI: tracked, scored, companies, total postings | total postings 3 611 — да; tracker-часть — 0 строк в снимке | нужен трекер (в снимке пуст) |
 | Overview | Status funnel, score distribution, top companies, conversion rates | **нет** | 0 строк трекера; ждут заполненного `applications.md` |
-| Overview | Vacancies by country | да: 15 корзин, Ru 2 464, US 98, GB 21, remote 685, other 302, без location 234 | неоднозначность remote/other/missing; city не выделен |
+| Overview | Vacancies by country | да: в `byCountry` 15 корзин (Ru 2 464, US 98, GB 21, remote 685, other 302 — в `other` входят и 234 строки без `location`); сам график рисует до 14 корзин (`slice(0, 14)`) | неоднозначность remote/other/missing; city не выделен |
 | Overview | Vacancies by source | да: 7 источников, 3 611 строк | один источник (hh.ru) даёт 2 048 строк (56.7 %) — перекос выборки |
 | Overview | Postings by week | частично: 1 563 строки с датой (43.3 %); 2 048 без даты (hh.ru) не попадают | окно 12 недель от даты рендера; hh.ru не имеет даты; это дата публикации источника, не first-seen |
 | Overview | Median salary by grade | технически строится (210 строк с grade + распарсенной зарплатой: lead 53, staff 15, senior 85, mid 47, junior 10) | **нельзя считать корректным**: смешаны RUB/USD/EUR/GBP и месячные/годовые; level — эвристика по title (33.1 %); нужна нормализация и порог выборки |
 | Overview | Time between stages (stage velocity) | нет | нужен трекер / родительский `funnel-velocity.mjs` |
 | My pipeline | все графики и конверсии | нет | 0 строк трекера |
-| Target-role trend | KPI, postings by target role, vacancies by country/role, build-a-chart | счётчики — да; зарплатные срезы — только с оговоркой | target-role match — эвристика; salaryByCountry покрывает 502 из 558 распарсенных строк (56 без страны); зарплаты смешаны по периоду/валюте; FX статический |
+| Target-role trend | KPI, postings by target role, vacancies by country/role, build-a-chart | счётчики — да; зарплатные срезы — только с оговоркой | target-role match — эвристика; `salaryByCountry` включает корзины Remote/Other и покрывает все 558 распарсенных строк (как и KPI «With a parseable salary»); зарплаты смешаны по периоду/валюте; FX статический |
 | Target-role trend | Salary by country: min/avg/median/max + year/month toggle | технически да | тот же дефект периода/валюты; переключатель year/month делит уже «годовые» значения на 12 — для месячных RUB это случайное число |
 | Target-role trend | Vacancy trend (saved snapshots) | **нет истории** | `data/role-stats.jsonl` отсутствует; снапшот сохраняется только вручную кнопкой; в снапшоте только `totalJobs`, `matchedJobs`, `perRole{role,total,medianUsd}`, `byCountry{code,count}` — без истории зарплат, навыков, уровня, формата и источников |
 | Details | Facet chips (country/status/source), KPIs, table | country/source/table — да; status — пусто | статус только из трекера; таблица `date` пуста для 2 048 строк; salary-ячейка смешивает периоды |
-| Details | Salary range by country | технически да (5 корзин) | 56 строк без country; месячные RUB как годовые; `minUsd` до $55; нужна нормализация |
+| Details | Salary range by country | технически да (в снимке 5 корзин; `salaryRangeByCountry(filtered, 8)` — потолок 8) | 56 строк без country в график не входят (в Trend они лежат в Other); месячные RUB как годовые; `minUsd` до $55; нужна нормализация |
 | Details | Status funnel | нет (пусто) | нужен трекер |
 | Details | Entries by month | да: 1 563 строки с датой, 2048 без даты отброшены | hh.ru без даты; не путать с датой первого обнаружения |
 | Details | Top companies | да, но шумно | 426 telegram-строк имеют `@channel` как компанию; нужен нормализованный работодатель |
@@ -178,4 +178,5 @@
 - Все числа получены из read-only файлов снимка `data/last-scan.json`, `data/scan-history.tsv`, `data/pipeline.md`, `data/applications.md`, `data/applications.db` и `reports/`; персональные данные не использовались.
 - Для проверки парсеров использованы реальные функции репозитория (`public/js/lib/role-stats.js`, `public/js/lib/skills.js`, `public/js/lib/job-facets.js`, `public/js/lib/countries.js`, `server/lib/sources/_salary-text.mjs`) и версии `_salary-text.mjs` из коммитов CAR-334 (`faa6895a6`), CAR-335 (`e9db3ec01`), CAR-372 (`4dab98dd1`).
 - Не проверялось: живой прод-сервер и свежий скан после 2026-10-17; данные трекера на проде могли измениться (в этом снимке `applications.md` пуст); поведение родительских скриптов `salary-gap.mjs`/`funnel-velocity.mjs`/`analyze-patterns.mjs` на этом снимке не запускалось.
+- Уточнено по ревью: Overview-график по странам рисует до 14 корзин (`slice(0, 14)`) и складывает пустой `location` в корзину `other`; Trend `salaryByCountry` включает Remote/Other и покрывает все 558 распарсенных строк, а 56 строк без country исключает только Details-график `salaryRangeByCountry` (потолок 8 корзин).
 - Код продукта не изменялся; тесты не добавлялись.
