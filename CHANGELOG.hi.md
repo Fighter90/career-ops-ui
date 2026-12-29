@@ -3,6 +3,33 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.83] — 2026-12-29
+
+### ठीक किया गया
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### नोट्स
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### ठीक किया गया
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### नोट्स
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### ठीक किया गया
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### नोट्स
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
 ## [1.271.80] — 2026-12-24
 
 ### ठीक किया गया

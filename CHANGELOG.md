@@ -1,3 +1,30 @@
+## [1.271.83] — 2026-12-29
+
+### Fixed
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### Notes
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### Fixed
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### Notes
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### Fixed
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### Notes
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
 ## [1.271.80] — 2026-12-24
 
 ### Fixed

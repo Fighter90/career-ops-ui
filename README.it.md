@@ -7,19 +7,19 @@
 
 _Interfaccia non ufficiale — non affiliata né approvata da career-ops / santifer._
 
-[![tests](https://img.shields.io/badge/tests-9988%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-9992%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.80-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.80)
+[![release](https://img.shields.io/badge/release-v1.271.83-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.83)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Ultima release — v1.271.80 — v1.271.16** — l'**onda parent-sync, spedita da uno sciame di 6 agenti**: una NUOVA fonte di scansione **rexx-systems** (siti carriera sul host brandizzato del datore di lavoro tramite CNAME rexx — pin esplicito `provider: rexx`, registro **141 = 136 EN + 5 RU · 136 adattatori**); lo **stipendio Lever** viene letto da `salaryRange` con annualizzazione in base Ashby (orario ×2080, settimanale ×52, mensile ×12); gli annunci **workable** e **bamboohr** portano la listingIdentity nativa dell'ATS (shortcode/tenant + id, regole opaque-id, fallback alla dedup per URL); **avature** scarta i link `javascript:`/`data:`/`mailto:` e non termina più la camminata su una pagina i cui link sono stati tutti scartati; **gupy** scarta anche le pagine carriera confidenziali tramite il logo segnaposto e il sottodominio tenant `confidencia`. Test 9988.
+> **🆕 Ultima release — v1.271.83 — v1.271.16** — l'**onda parent-sync, spedita da uno sciame di 6 agenti**: una NUOVA fonte di scansione **rexx-systems** (siti carriera sul host brandizzato del datore di lavoro tramite CNAME rexx — pin esplicito `provider: rexx`, registro **141 = 136 EN + 5 RU · 136 adattatori**); lo **stipendio Lever** viene letto da `salaryRange` con annualizzazione in base Ashby (orario ×2080, settimanale ×52, mensile ×12); gli annunci **workable** e **bamboohr** portano la listingIdentity nativa dell'ATS (shortcode/tenant + id, regole opaque-id, fallback alla dedup per URL); **avature** scarta i link `javascript:`/`data:`/`mailto:` e non termina più la camminata su una pagina i cui link sono stati tutti scartati; **gupy** scarta anche le pagine carriera confidenziali tramite il logo segnaposto e il sottodominio tenant `confidencia`. Test 9992.
 >
-> **Precedente — v1.271.79 — v1.271.15** — **CAR-269 chiuso: il debito di copertura è stato saldato**. Ogni file precedentemente esentato ora misura realmente sopra la soglia — jd-parse 78.77→98.62 % di rami, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — e la lista delle esenzioni non contiene sorgenti di prodotto (+39 test; tre marcatori `node:coverage ignore` su rami difensivi morti). Il percorso di salvataggio dello sciame ora richiede un marcatore PR-squash prima di dichiarare Done (CAR-269 era stato chiuso come Done due volte da commit di infrastruttura che si limitavano a menzionare l'identificatore).
+> **Precedente — v1.271.82 — v1.271.15** — **CAR-269 chiuso: il debito di copertura è stato saldato**. Ogni file precedentemente esentato ora misura realmente sopra la soglia — jd-parse 78.77→98.62 % di rami, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — e la lista delle esenzioni non contiene sorgenti di prodotto (+39 test; tre marcatori `node:coverage ignore` su rami difensivi morti). Il percorso di salvataggio dello sciame ora richiede un marcatore PR-squash prima di dichiarare Done (CAR-269 era stato chiuso come Done due volte da commit di infrastruttura che si limitavano a menzionare l'identificatore).
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -627,8 +627,18 @@ Puoi anche estendere qualsiasi voce di azienda con un URL `api:` esplicito. Vedi
 
 ---
 
-## Limitazioni
+## Privacy: cosa resta sul tuo computer e cosa va al provider IA
 
+- **Archiviazione locale.** Il tuo CV (`cv.md`), il profilo (`config/`), il tracker (`data/applications.md`), la pipeline, i report, le JD salvate, la preparazione ai colloqui, i piani di networking e le chiavi `.env` restano sul tuo computer nella cartella padre career-ops. Per impostazione predefinita il server ascolta su `127.0.0.1` (`HOST` può cambiarlo), l'app stessa non invia telemetria e il log attività registra metadati dell'azione (non corpi delle richieste).
+- **Archiviazione locale + la tua chiave di un provider cloud.** Quando esegui un'azione IA live (`#/evaluate`, deep research, una modalità, CV Studio), il prompt — inclusi `cv.md`, `config/profile.yml`, il two-pager e la nota memory — viene inviato via HTTPS al provider di cui hai configurato la chiave (Anthropic, Gemini, OpenRouter, OpenAI…), insieme alla tua chiave. Valgono le regole di conservazione e addestramento di quel provider.
+- **Archiviazione locale + Ollama.** Imposta `OLLAMA_BASE_URL` sul tuo endpoint Ollama locale (es. `http://localhost:11434/v1`) e fissa `LLM_PROVIDER=ollama`; così lo stesso prompt va solo a quell'endpoint: nessun provider IA cloud riceve il tuo CV. In modalità auto Ollama viene provato solo dopo i provider elencati prima (Anthropic … Fireworks); Ark e ArkCN vengono dopo. Fissa `LLM_PROVIDER=ollama` se è impostata qualsiasi altra chiave di provider, e nota che un `OLLAMA_BASE_URL` non locale invia il prompt a quell'host.
+- **Altre richieste in uscita.** Le scansioni leggono job board pubblici — le query vengono da `portals.yml`, e fonti come gupy, jobbankca, mycareersfuture e platsbanken ricorrono a `target_roles` di `config/profile.yml` quando una voce non ha parole chiave proprie (vengono inviati solo quei nomi di ruolo, non `cv.md` né le tue chiavi); il geocodificatore di `#/map` invia solo luogo e nome azienda dell'annuncio — mai il tuo CV o profilo — a OpenStreetMap Nominatim (self-host con `NOMINATIM_URL`); i tile di `#/map` e il font dell'interfaccia arrivano dai loro host pubblici. Il sito cvstart.org è separato dall'app: se usa analytics di visite (Yandex Metrika), riguarda solo il sito — l'app installata non lo carica mai.
+
+Il traffico IA in uscita è fissato da `tests/privacy-ollama-egress.test.mjs`; il report completo dei flussi dati è in `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limitazioni
 Le modalità completamente guidate da LLM (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) hanno bisogno di un LLM per girare davvero. La web UI risolve un provider dall'ordine `auto` **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes** (o qualunque cosa fissi `LLM_PROVIDER`):
 
 1. **Anthropic (preferito)** — imposta `ANTHROPIC_API_KEY` nel `.env` del progetto principale. Passa attraverso `runAnthropic` con `cv.md` / `config/profile.yml` / `modes/_shared.md` / template di modalità inseriti inline automaticamente (REVIEW-A1). Verificato in tempo reale in v1.8.0+ con `claude-sonnet-4-6` che restituisce 26 KB di markdown documentato per una chiamata di ricerca approfondita.
