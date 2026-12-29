@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.82] — 2026-12-29
+
+### Исправлено
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### Примечания
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
 ## [1.271.81] — 2026-12-29
 
 ### Исправлено

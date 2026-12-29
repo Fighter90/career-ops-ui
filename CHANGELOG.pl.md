@@ -4,6 +4,15 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.82] — 2026-12-29
+
+### Naprawiono
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### Uwagi
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
 ## [1.271.81] — 2026-12-29
 
 ### Naprawiono

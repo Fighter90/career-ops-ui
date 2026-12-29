@@ -1,3 +1,12 @@
+## [1.271.82] — 2026-12-29
+
+### Fixed
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### Notes
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
 ## [1.271.81] — 2026-12-29
 
 ### Fixed
