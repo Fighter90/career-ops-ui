@@ -26,6 +26,20 @@ import { statSync } from 'node:fs';
 import { detectRepostsFromFile, DEFAULT_WINDOW_DAYS } from '../detect-reposts.mjs';
 import { annotateSnapshotFit, loadProfileTargetRoles } from '../title-fit.mjs';
 
+// CAR-375 — a scan runs in-process across many slow adapters; the SSE stream
+// can stay silent for tens of seconds between results. An idle reverse proxy
+// or timeout layer then closes the connection, which the SPA reports as
+// «✗ ATS error: connection lost» while the scan is still walking boards. A
+// comment frame (`: keepalive`) every 15 s keeps the pipe warm; EventSource
+// ignores comment frames. Env override exists for tests / operators with
+// shorter proxy idle timeouts.
+export const SSE_HEARTBEAT_MS = 15_000;
+export function resolveSseHeartbeatMs(raw, fallback = SSE_HEARTBEAT_MS) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return fallback;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 10 ? Math.floor(parsed) : fallback;
+}
+
 /**
  * Open an SSE response with the standard headers used across this repo.
  * Returns a `send(event, data)` writer.
@@ -38,9 +52,23 @@ function openSse(res) {
     'X-Accel-Buffering': 'no',
   });
   res.flushHeaders?.();
+  // SSE hygiene (mirrors auto-pipeline): a client that vanishes mid-scan must
+  // not turn the next write into an uncaught error that takes the process down.
+  res.on('error', () => { /* client vanished — nothing to do */ });
+  const heartbeat = setInterval(() => {
+    if (res.writableEnded || res.destroyed) return;
+    try { res.write(': keepalive\n\n'); } catch { /* socket torn down */ }
+  }, resolveSseHeartbeatMs(process.env.CAREER_OPS_SSE_HEARTBEAT_MS));
+  heartbeat.unref?.();
+  const stopHeartbeat = () => clearInterval(heartbeat);
+  res.on('close', stopHeartbeat);
+  res.on('finish', stopHeartbeat);
   return (event, data) => {
-    if (event) res.write(`event: ${event}\n`);
-    res.write(`data: ${JSON.stringify(data)}\n\n`);
+    if (res.writableEnded || res.destroyed) return;
+    try {
+      if (event) res.write(`event: ${event}\n`);
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+    } catch { /* socket torn down between the guard and the write */ }
   };
 }
 
