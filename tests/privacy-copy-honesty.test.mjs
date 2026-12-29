@@ -124,6 +124,26 @@ test('EN README carries the verified privacy data-flow section', () => {
     'section scopes the test claim to the AI egress path');
 });
 
+test('READMEs disclose the scanner target_roles fallback instead of claiming scans send no profile', () => {
+  const readmes = readdirSync(ROOT).filter((f) => /^README(\..+)?\.md$/.test(f));
+  assert.ok(readmes.length >= 18, `expected 18 READMEs, found ${readmes.length}`);
+  for (const name of readmes) {
+    const text = readFileSync(resolve(ROOT, name), 'utf8');
+    assert.ok(text.includes('target_roles'),
+      `${name} must disclose that some scan sources fall back to config/profile.yml target_roles`);
+    assert.ok(text.includes('config/profile.yml'),
+      `${name} must name config/profile.yml as the target_roles source`);
+  }
+  const en = readFileSync(resolve(ROOT, 'README.md'), 'utf8');
+  const section = en.slice(en.indexOf('## Privacy: what stays on your computer, what goes to an AI provider'));
+  const end = section.indexOf('\n## ', 4);
+  const body = end === -1 ? section : section.slice(0, end);
+  assert.doesNotMatch(body, /Job scans fetch public job boards \(no CV or profile\)/,
+    'EN README still claims scans send no profile data');
+  assert.match(body, /target_roles/, 'EN README privacy section must name the target_roles fallback');
+  assert.match(body, /portals\.yml/, 'EN README privacy section must keep portals.yml as the primary scan query source');
+});
+
 test('every README carries the privacy section tokens (Ollama, Nominatim, cvstart.org, local Ollama contract)', () => {
   const readmes = readdirSync(ROOT).filter((f) => /^README(\..+)?\.md$/.test(f));
   assert.ok(readmes.length >= 18, `expected 18 READMEs, found ${readmes.length}`);
