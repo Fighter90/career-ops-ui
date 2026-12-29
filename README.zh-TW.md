@@ -606,8 +606,18 @@ russian_portals:
 
 ---
 
-## 限制
+## 隱私：什麼留在你的電腦上，什麼會送給 AI 供應方
 
+- **本機儲存。** 你的履歷（`cv.md`）、檔案（`config/`）、投遞追蹤（`data/applications.md`）、流程、報告、儲存的 JD、面試準備、networking 計畫以及 `.env` 金鑰都保存在你電腦上的父層 career-ops 資料夾中。應用程式綁定 `127.0.0.1`、不傳送遙測，活動日誌會隱藏機密。
+- **本機儲存 + 你的雲端供應方金鑰。** 執行即時 AI 操作（`#/evaluate`、深度研究、某個模式、CV Studio）時，提示詞——包含 `cv.md`、`config/profile.yml`、two-pager 與 memory 筆記——會透過 HTTPS 連同你的金鑰送給你設定金鑰的供應方（Anthropic、Gemini、OpenRouter、OpenAI 等）。該供應方的保留與訓練規則適用。
+- **本機儲存 + Ollama。** 設定 `LLM_PROVIDER=ollama` 且 `OLLAMA_BASE_URL` 指向本機 Ollama（預設 `http://127.0.0.1:11434/v1`）時，同樣的提示詞只送往該端點——任何雲端 AI 供應方都收不到你的履歷。若同時設有雲端金鑰，請固定 `LLM_PROVIDER=ollama`；否則自動順序會優先選擇雲端供應方。
+- **其他對外請求。** 掃描會讀取公開求職平台（不含履歷或檔案）；`#/map` 地理編碼器只把職缺的地點與公司名稱送給 OpenStreetMap Nominatim（絕不含履歷或檔案；可用 `NOMINATIM_URL` 自架）；`#/map` 圖磚與介面字型從各自的公開主機載入。cvstart.org 網站與應用程式彼此獨立：若它使用訪問分析（Yandex Metrika），那僅屬於網站——安裝的應用程式絕不會載入它。
+
+由 `tests/privacy-ollama-egress.test.mjs` 驗證；資料流報告見 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`。
+
+---
+
+## 限制
 完全由 LLM 驅動的模式(`oferta`、`deep`、`contacto`、`apply`、`batch`、`patterns`、`followup`)實際執行需要一個 LLM。Web UI 提供三個選項:
 
 1. **Anthropic(較佳)** — 在父專案 `.env` 中設定 `ANTHROPIC_API_KEY`。透過 `runAnthropic` 路由,並自動內嵌 `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode 模板(REVIEW-A1)。已於 v1.8.0+ 驗證 live 運作,使用 `claude-sonnet-4-6` 為一次深度研究呼叫回傳 26 KB 經資料佐證的 markdown。

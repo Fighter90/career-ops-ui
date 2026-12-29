@@ -407,8 +407,20 @@ npm run test:coverage       # مثل npm test + تغطية V8
 - نقاط النهاية المتدفقة تقتل العملية الفرعية عند انقطاع العميل — لا ماسحات يتيمة.
 - نقاط النهاية الكاتبة تلمس مسارات career-ops المعروفة فقط: `data/` و`jds/` و`cv.md` و`config/` و`portals.yml` و`output/` و`reports/` و`interview-prep/` و`modes/_profile.md`.
 
-## القيود
+---
 
+## الخصوصية: ما يبقى على حاسوبك، وما يُرسَل إلى مزوّد الذكاء الاصطناعي
+
+- **تخزين محلي.** سيرتك (`cv.md`) وملفك (`config/`) ومتتبعك (`data/applications.md`) وخط الأنابيب والتقارير وملفات JD المحفوظة وتحضير المقابلات وخطط networking ومفاتيح `.env` تبقى على جهازك داخل مجلد career-ops الأصلي. التطبيق يرتبط بـ `127.0.0.1` ولا يرسل قياسًا عن بُعد، وسجل النشاط يخفي الأسرار.
+- **تخزين محلي + مفتاح مزوّد سحابي.** عند تشغيل إجراء ذكاء اصطناعي مباشر (`#/evaluate`، بحث متعمق، وضع، CV Studio)، يُرسَل الموجِّه — بما فيه `cv.md` و`config/profile.yml` وtwo-pager وملاحظة memory — عبر HTTPS إلى المزوّد الذي أعددت مفتاحه (Anthropic وGemini وOpenRouter وOpenAI …) مع مفتاحك. تنطبق قواعد الاحتفاظ والتدريب لدى ذلك المزوّد.
+- **تخزين محلي + Ollama.** مع `LLM_PROVIDER=ollama` و`OLLAMA_BASE_URL` الموجَّه إلى Ollama المحلي (افتراضيًا `http://127.0.0.1:11434/v1`)، يذهب الموجِّه نفسه إلى ذلك العنوان فقط — ولا يتلقى أي مزوّد سحابي سيرتك. ثبّت `LLM_PROVIDER=ollama` إن كانت لديك مفاتيح سحابية أيضًا؛ وإلا فترتيب auto يفضّل المزوّدين السحابيين أولًا.
+- **طلبات صادرة أخرى.** الفحص يجلب منصات الوظائف العامة (دون CV أو ملف)؛ ومُرمِّز `#/map` يرسل موقع الوظيفة واسم الشركة فقط — لا سيرتك ولا ملفك — إلى OpenStreetMap Nominatim (استضفه بنفسك عبر `NOMINATIM_URL`)؛ بلاطات `#/map` وخط واجهة المستخدم يُحمّلان من مضيفاتها العامة. موقع cvstart.org منفصل عن التطبيق: وإن استخدم تحليلات الزيارات (Yandex Metrika) فذلك للموقع فقط — التطبيق المثبَّت لا يحمّلها أبدًا.
+
+موثَّق عبر `tests/privacy-ollama-egress.test.mjs`؛ وتقرير تدفقات البيانات في `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## القيود
 الأوضاع المدارة بالكامل عبر LLM (`oferta` و`deep` و`contacto` و`apply` و`batch` و`patterns` و`followup`) تحتاج LLM لتعمل فعلًا. تختار web-ui المزوّد من الترتيب التلقائي **Anthropic ← Gemini ← OpenAI ← Qwen ← OpenRouter ← GitHub Models ← Hermes ← DeepSeek ← GLM (Z.ai) ← Kimi (Moonshot) ← MiniMax ← Mistral ← Grok (xAI) ← Together ← Fireworks ← Ollama ← BytePlus Ark ← Volcengine Ark** (أو ما ثبّته `LLM_PROVIDER`):
 
 1. **Anthropic (المفضَّل)** — اضبط `ANTHROPIC_API_KEY` في `.env` للمشروع الأصلي؛ تُضمَّن `cv.md` و`config/profile.yml` و`modes/_shared.md` تلقائيًا.

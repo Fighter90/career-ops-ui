@@ -655,8 +655,18 @@ You can also extend any company entry with an explicit `api:` URL. See [`docs/po
 
 ---
 
-## Limitations
+## Privacy: what stays on your computer, what goes to an AI provider
 
+- **Local storage.** Your CV (`cv.md`), profile (`config/`), tracker (`data/applications.md`), pipeline, reports, saved JDs, interview prep, networking plans and the `.env` keys live on your machine in the parent career-ops folder. The app binds to `127.0.0.1`, sends no telemetry, and its activity log redacts secrets.
+- **Local storage + your cloud provider key.** When you run a live AI action (`#/evaluate`, deep research, a mode, CV Studio), the prompt — including `cv.md`, `config/profile.yml`, the two-pager and the memory note — is sent over HTTPS to the AI provider whose key you configured (Anthropic, Gemini, OpenRouter, OpenAI, …), with your key. That provider's retention and training rules apply to it.
+- **Local storage + Ollama.** With `LLM_PROVIDER=ollama` and `OLLAMA_BASE_URL` pointing at your local Ollama (`http://127.0.0.1:11434/v1` by default), the same prompt goes only to that endpoint — no cloud AI provider receives your CV. Pin `LLM_PROVIDER=ollama` if cloud keys are also set; the auto order otherwise prefers cloud providers first.
+- **Other outbound requests.** Job scans fetch public job boards (no CV or profile); the `#/map` geocoder sends the posting's location and company name — never your CV or profile — to OpenStreetMap Nominatim (self-host with `NOMINATIM_URL`); `#/map` tiles and the UI font load from their public hosts. The separate cvstart.org landing site is not the app: if it uses visit analytics (Yandex Metrika), that is the website only — the installed app never loads it.
+
+Verified by `tests/privacy-ollama-egress.test.mjs`; the data-flow report is `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limitations
 The fully LLM-driven modes (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) need an LLM to actually run. The web UI resolves a provider from the `auto` order **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes → DeepSeek → GLM (Z.ai) → Kimi (Moonshot) → MiniMax → Mistral → Grok (xAI) → Together → Fireworks → Ollama → BytePlus Ark → Volcengine Ark** (or whatever `LLM_PROVIDER` pins):
 
 1. **Anthropic (preferred)** — set `ANTHROPIC_API_KEY` in the parent project's `.env`. Routes through `runAnthropic` with `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode template inlined automatically (REVIEW-A1). Verified live in v1.8.0+ with `claude-sonnet-4-6` returning 26 KB of grounded markdown for a deep-research call.

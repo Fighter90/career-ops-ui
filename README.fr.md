@@ -594,8 +594,18 @@ Vous pouvez aussi étendre toute entrée d'entreprise avec une URL `api:` explic
 
 ---
 
-## Limites
+## Confidentialité : ce qui reste sur votre ordinateur, ce qui va au fournisseur d'IA
 
+- **Stockage local.** Votre CV (`cv.md`), votre profil (`config/`), votre suivi (`data/applications.md`), le pipeline, les rapports, les JD archivées, la préparation d'entretien, les plans de networking et les clés `.env` restent sur votre machine, dans le dossier parent career-ops. L'app écoute sur `127.0.0.1`, n'envoie aucune télémétrie et son journal d'activité masque les secrets.
+- **Stockage local + votre clé de fournisseur cloud.** Lors d'une action IA en direct (`#/evaluate`, recherche approfondie, un mode, CV Studio), le prompt — `cv.md`, `config/profile.yml`, le two-pager et la note de mémoire compris — est envoyé en HTTPS au fournisseur dont vous avez configuré la clé (Anthropic, Gemini, OpenRouter, OpenAI…), avec votre clé. Les règles de rétention et d'entraînement de ce fournisseur s'appliquent.
+- **Stockage local + Ollama.** Avec `LLM_PROVIDER=ollama` et `OLLAMA_BASE_URL` pointant vers votre Ollama local (`http://127.0.0.1:11434/v1` par défaut), le même prompt ne va qu'à ce point de terminaison — aucun fournisseur cloud ne reçoit votre CV. Épinglez `LLM_PROVIDER=ollama` si des clés cloud sont aussi présentes ; sinon l'ordre auto privilégie d'abord les fournisseurs cloud.
+- **Autres requêtes sortantes.** Les scans interrogent les job boards publics (sans CV ni profil) ; le géocodeur de `#/map` envoie le lieu et le nom d'entreprise de l'offre — jamais votre CV ni votre profil — à OpenStreetMap Nominatim (auto-hébergez-le via `NOMINATIM_URL`) ; les tuiles de `#/map` et la police de l'interface viennent de leurs hôtes publics. Le site cvstart.org est distinct de l'app : s'il utilise une analytique de visite (Yandex Metrika), cela ne concerne que le site — l'app installée ne la charge jamais.
+
+Vérifié par `tests/privacy-ollama-egress.test.mjs` ; le rapport des flux de données est dans `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limites
 Les modes entièrement pilotés par LLM (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) ont besoin d'un LLM pour s'exécuter réellement. L'UI résout un fournisseur selon l'ordre `auto` **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes** (ou ce que `LLM_PROVIDER` épingle) :
 
 1. **Anthropic (préféré)** — définissez `ANTHROPIC_API_KEY` dans le `.env` du projet parent. Passe par `runAnthropic` avec `cv.md` / `config/profile.yml` / `modes/_shared.md` / modèle de mode inlinés automatiquement (REVIEW-A1). Vérifié en live dès la v1.8.0 avec `claude-sonnet-4-6` renvoyant 26 Ko de markdown ancré pour un appel de recherche approfondie.

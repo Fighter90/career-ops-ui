@@ -606,8 +606,18 @@ russian_portals:
 
 ---
 
-## 制限事項
+## プライバシー：お使いのコンピュータに残るもの、AIプロバイダーに送られるもの
 
+- **ローカル保存。** CV（`cv.md`）、プロフィール（`config/`）、応募トラッカー（`data/applications.md`）、パイプライン、レポート、保存したJD、面接準備、ネットワーキング計画、`.env` のキーは、親 career-ops フォルダ内のあなたのマシンにあります。アプリは `127.0.0.1` にバインドされ、テレメトリを送らず、アクティビティログでは秘密情報を伏せます。
+- **ローカル保存 + クラウドプロバイダーのキー。** ライブAI操作（`#/evaluate`、ディープリサーチ、モード、CV Studio）を実行すると、プロンプト（`cv.md`、`config/profile.yml`、ツーページャー、メモを含む）が、設定したキーの提供者（Anthropic、Gemini、OpenRouter、OpenAI など）へ HTTPS で、あなたのキーとともに送信されます。その提供者の保持・学習ポリシーが適用されます。
+- **ローカル保存 + Ollama。** `LLM_PROVIDER=ollama` で `OLLAMA_BASE_URL` がローカルの Ollama（既定は `http://127.0.0.1:11434/v1`）を指す場合、同じプロンプトはそのエンドポイントにのみ送られ、クラウドAI提供者にCVは渡りません。クラウドキーも設定している場合は `LLM_PROVIDER=ollama` を固定してください（auto はクラウド提供者を優先します）。
+- **その他の外向き通信。** スキャンは公開求人ボードを取得します（CVやプロフィールは送りません）。`#/map` のジオコーダーは求人の勤務地と企業名のみを OpenStreetMap Nominatim に送信します（CV・プロフィールは送りません。`NOMINATIM_URL` で自前ホスト可）。`#/map` のタイルとUIフォントは各公開ホストから読み込みます。cvstart.org のウェブサイトはアプリとは別で、訪問解析（Yandex Metrika）を使う場合もサイト限定です — インストールしたアプリは決して読み込みません。
+
+検証：`tests/privacy-ollama-egress.test.mjs`、データフロー報告：`docs/reviews/2026-12-29-car-426-privacy-data-flows.md`。
+
+---
+
+## 制限事項
 完全に LLM 駆動のモード(`oferta`、`deep`、`contacto`、`apply`、`batch`、`patterns`、`followup`)は、実際に動作させるには LLM を必要とします。Web UI は 3 つの選択肢を提供します。
 
 1. **Anthropic(優先)** — 親プロジェクトの `.env` に `ANTHROPIC_API_KEY` を設定します。`runAnthropic` を経由し、`cv.md` / `config/profile.yml` / `modes/_shared.md` / モードテンプレートを自動的にインライン化します(REVIEW-A1)。v1.8.0 以降、`claude-sonnet-4-6` を用いたライブ動作を確認しており、deep-research コールで約 26 KB のグラウンディング済み Markdown を返します。

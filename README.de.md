@@ -627,8 +627,18 @@ Sie können auch jeden Unternehmenseintrag mit einer expliziten `api:`-URL erwei
 
 ---
 
-## Einschränkungen
+## Privatsphäre: Was auf deinem Rechner bleibt und was an einen KI-Anbieter geht
 
+- **Lokaler Speicher.** Dein CV (`cv.md`), Profil (`config/`), Tracker (`data/applications.md`), Pipeline, Berichte, gespeicherte JDs, Interview-Vorbereitung, Networking-Pläne und `.env`-Schlüssel liegen auf deinem Rechner im übergeordneten career-ops-Ordner. Die App lauscht auf `127.0.0.1`, sendet keine Telemetrie, und das Aktivitätslog schwärzt Geheimnisse.
+- **Lokaler Speicher + dein Cloud-Anbieter-Schlüssel.** Bei einer Live-KI-Aktion (`#/evaluate`, Deep Research, ein Modus, CV Studio) wird der Prompt — inklusive `cv.md`, `config/profile.yml`, Two-Pager und Memory-Notiz — per HTTPS an den Anbieter geschickt, dessen Schlüssel du eingerichtet hast (Anthropic, Gemini, OpenRouter, OpenAI …), zusammen mit deinem Schlüssel. Es gelten die Aufbewahrungs- und Trainingsregeln dieses Anbieters.
+- **Lokaler Speicher + Ollama.** Mit `LLM_PROVIDER=ollama` und `OLLAMA_BASE_URL` auf dein lokales Ollama (Standard `http://127.0.0.1:11434/v1`) geht derselbe Prompt nur an diesen Endpunkt — kein Cloud-KI-Anbieter erhält deinen CV. Pinne `LLM_PROVIDER=ollama`, wenn auch Cloud-Schlüssel gesetzt sind; sonst bevorzugt die Auto-Reihenfolge zuerst Cloud-Anbieter.
+- **Weitere ausgehende Anfragen.** Scans fragen öffentliche Jobbörsen ab (ohne CV oder Profil); der `#/map`-Geokoder sendet nur Ort und Firmenname der Stelle — nie deinen CV oder dein Profil — an OpenStreetMap Nominatim (selbst hosten per `NOMINATIM_URL`); `#/map`-Kacheln und UI-Schrift laden von ihren öffentlichen Hosts. Die Website cvstart.org ist getrennt von der App: Nutzt sie Besucher-Analytics (Yandex Metrika), betrifft das nur die Website — die installierte App lädt sie nie.
+
+Verifiziert durch `tests/privacy-ollama-egress.test.mjs`; der Datenfluss-Bericht steht in `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Einschränkungen
 Die vollständig LLM-gesteuerten Modi (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) benötigen ein LLM, um tatsächlich zu laufen. Die Web-UI löst einen Anbieter aus der `auto`-Reihenfolge **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes** auf (oder was auch immer `LLM_PROVIDER` festlegt):
 
 1. **Anthropic (bevorzugt)** — setzen Sie `ANTHROPIC_API_KEY` in der `.env` des übergeordneten Projekts. Leitet über `runAnthropic` mit automatisch eingebettetem `cv.md` / `config/profile.yml` / `modes/_shared.md` / Modus-Vorlage (REVIEW-A1). Live verifiziert in v1.8.0+ mit `claude-sonnet-4-6`, das 26 KB fundiertes Markdown für einen Tiefenrecherche-Aufruf zurückgibt.

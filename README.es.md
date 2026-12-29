@@ -603,8 +603,18 @@ También puedes extender cualquier entrada de empresa con una URL `api:` explíc
 
 ---
 
-## Limitaciones
+## Privacidad: qué se queda en tu equipo y qué va al proveedor de IA
 
+- **Almacenamiento local.** Tu CV (`cv.md`), perfil (`config/`), seguimiento (`data/applications.md`), pipeline, informes, JDs guardadas, preparación de entrevistas, planes de networking y las claves de `.env` viven en tu equipo, en la carpeta padre de career-ops. La app escucha en `127.0.0.1`, no envía telemetría y su registro de actividad oculta los secretos.
+- **Almacenamiento local + tu clave de proveedor en la nube.** Cuando ejecutas una acción de IA en vivo (`#/evaluate`, investigación profunda, un modo, CV Studio), el prompt —incluidos `cv.md`, `config/profile.yml`, el two-pager y la nota de memoria— se envía por HTTPS al proveedor al que pertenece la clave que configuraste (Anthropic, Gemini, OpenRouter, OpenAI…), con tu clave. Se aplican las reglas de retención y entrenamiento de ese proveedor.
+- **Almacenamiento local + Ollama.** Con `LLM_PROVIDER=ollama` y `OLLAMA_BASE_URL` apuntando a tu Ollama local (`http://127.0.0.1:11434/v1` por defecto), el mismo prompt solo va a ese endpoint: ningún proveedor de IA en la nube recibe tu CV. Fija `LLM_PROVIDER=ollama` si también tienes claves en la nube; si no, el orden auto prefiere primero a los proveedores en la nube.
+- **Otras peticiones salientes.** Los escaneos consultan portales públicos (sin CV ni perfil); el geocodificador de `#/map` envía la ubicación y el nombre de la empresa de la vacante —nunca tu CV ni tu perfil— a OpenStreetMap Nominatim (autoalójalo con `NOMINATIM_URL`); los mosaicos de `#/map` y la fuente de la interfaz se cargan desde sus hosts públicos. El sitio cvstart.org es independiente de la app: si usa analítica de visitas (Yandex Metrika), es solo del sitio; la app instalada nunca la carga.
+
+Verificado por `tests/privacy-ollama-egress.test.mjs`; el informe de flujos de datos está en `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limitaciones
 Los modos completamente impulsados por LLM (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) necesitan un LLM para ejecutarse de verdad. La web UI te ofrece tres opciones:
 
 1. **Anthropic (preferido)** — establece `ANTHROPIC_API_KEY` en el `.env` del proyecto padre. Enruta a través de `runAnthropic` con `cv.md` / `config/profile.yml` / `modes/_shared.md` / template del modo incrustados automáticamente (REVIEW-A1). Verificado en vivo desde v1.8.0+ con `claude-sonnet-4-6` devolviendo 26 KB de markdown fundamentado en una llamada deep-research.
