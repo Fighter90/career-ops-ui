@@ -3,6 +3,15 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.83] — 2026-12-29
+
+### ठीक किया गया
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### नोट्स
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
 ## [1.271.82] — 2026-12-29
 
 ### ठीक किया गया

@@ -3,6 +3,15 @@
 > **i18n 註記** — 本檔案已完整翻譯為繁體中文(臺灣慣用語)。規範英文正文仍以 [🇬🇧 CHANGELOG.md](CHANGELOG.md) 為準。
 > _自 [1.271.3] 起的條目待翻譯——英文原文見下方。_
 
+## [1.271.83] — 2026-12-29
+
+### 修復
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### 備註
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
 ## [1.271.82] — 2026-12-29
 
 ### 修復

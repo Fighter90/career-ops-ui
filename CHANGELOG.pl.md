@@ -4,6 +4,15 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.83] — 2026-12-29
+
+### Naprawiono
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### Uwagi
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
 ## [1.271.82] — 2026-12-29
 
 ### Naprawiono
