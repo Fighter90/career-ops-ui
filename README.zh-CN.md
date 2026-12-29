@@ -603,8 +603,18 @@ russian_portals:
 
 ---
 
-## 限制
+## 隐私：什么留在你的电脑上，什么会发给 AI 提供方
 
+- **本地存储。** 你的简历（`cv.md`）、档案（`config/`）、投递跟踪（`data/applications.md`）、流水线、报告、保存的 JD、面试准备、networking 计划以及 `.env` 密钥都保存在你电脑上的父级 career-ops 文件夹中。默认情况下服务器绑定 `127.0.0.1`（`HOST` 可更改），应用本身不发送遥测，活动日志只记录操作元数据（不含请求正文）。
+- **本地存储 + 你的云提供方密钥。** 当你运行实时 AI 操作（`#/evaluate`、深度调研、某个模式、CV Studio）时，提示词——包括 `cv.md`、`config/profile.yml`、two-pager 和 memory 笔记——会通过 HTTPS 连同你的密钥发送给你配置密钥的提供方（Anthropic、Gemini、OpenRouter、OpenAI 等）。该提供方的保留和训练规则适用。
+- **本地存储 + Ollama。** 把 `OLLAMA_BASE_URL` 设为本地 Ollama 端点（例如 `http://localhost:11434/v1`）并固定 `LLM_PROVIDER=ollama`，同样的提示词就只发往该端点——任何云端 AI 提供方都收不到你的简历。在自动模式下，Ollama 只会在排在前面的提供方（Anthropic … Fireworks）之后尝试；Ark 和 ArkCN 排在它之后。只要设置了任何其他提供方密钥，就请固定 `LLM_PROVIDER=ollama`；另外，非本地的 `OLLAMA_BASE_URL` 会把提示词发往该主机。
+- **其他出站请求。** 扫描会请求公开招聘平台 — 查询参数来自 `portals.yml`，gupy、jobbankca、mycareersfuture、platsbanken 等来源在某条目没有自己的关键词时会回退到 `config/profile.yml` 的 `target_roles`（只发送这些职位名称，不含 `cv.md` 或你的密钥）；`#/map` 地理编码器只把职位的地点和公司名发给 OpenStreetMap Nominatim（绝不含简历或档案；可用 `NOMINATIM_URL` 自托管）；`#/map` 瓦片和界面字体会从各自的公共主机加载。cvstart.org 网站与应用相互独立：如果它使用访问分析（Yandex Metrika），那只属于网站——安装的应用绝不会加载它。
+
+AI 出站流量由 `tests/privacy-ollama-egress.test.mjs` 固定；完整数据流报告见 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`。
+
+---
+
+## 限制
 完全 LLM 驱动的 modes(`oferta`、`deep`、`contacto`、`apply`、`batch`、`patterns`、`followup`)真正运行时需要 LLM。Web UI 提供三档选项:
 
 1. **Anthropic(首选)** —— 在父项目 `.env` 中设置 `ANTHROPIC_API_KEY`。请求经 `runAnthropic` 路由,自动内联 `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode 模板(REVIEW-A1)。自 v1.8.0 起已实测,`claude-sonnet-4-6` 对一次深度调研调用返回 26 KB 的有据 markdown。

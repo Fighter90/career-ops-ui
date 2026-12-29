@@ -627,8 +627,18 @@ Du kan også udvide enhver virksomhedspost med en eksplicit `api:`-URL. Se [`doc
 
 ---
 
-## Begrænsninger
+## Privatliv: hvad bliver på din computer, og hvad går til en AI-udbyder
 
+- **Lokal opbevaring.** Dit CV (`cv.md`), profil (`config/`), tracker (`data/applications.md`), pipeline, rapporter, gemte JD'er, interviewforberedelse, networking-planer og `.env`-nøgler ligger på din maskine i den overordnede career-ops-mappe. Som standard lytter serveren på `127.0.0.1` (`HOST` kan ændre det), appen selv sender ingen telemetri, og aktivitetsloggen registrerer kun handlingsmetadata (ikke request bodies).
+- **Lokal opbevaring + din cloud-udbydernøgle.** Når du kører en live AI-handling (`#/evaluate`, dyb research, en tilstand, CV Studio), sendes prompten — inklusive `cv.md`, `config/profile.yml`, two-pageren og memory-notatet — over HTTPS til den udbyder, hvis nøgle du har sat op (Anthropic, Gemini, OpenRouter, OpenAI …), sammen med din nøgle. Udbyderens regler for opbevaring og træning gælder.
+- **Lokal opbevaring + Ollama.** Sæt `OLLAMA_BASE_URL` til din lokale Ollama-endpoint (fx `http://localhost:11434/v1`), og fastlås `LLM_PROVIDER=ollama`; så går samme prompt kun til det endpoint — ingen cloud-AI-udbyder modtager dit CV. I auto-tilstand prøves Ollama kun efter udbyderne før den (Anthropic … Fireworks); Ark og ArkCN kommer efter den. Fastlås `LLM_PROVIDER=ollama`, hvis nogen anden udbydernøgle er sat, og bemærk at en ikke-lokal `OLLAMA_BASE_URL` sender prompten til den host.
+- **Andre udgående kald.** Scan henter offentlige jobportaler — forespørgslerne kommer fra `portals.yml`, og kilder som gupy, jobbankca, mycareersfuture og platsbanken falder tilbage til `target_roles` fra `config/profile.yml`, når en post ikke har egne nøgleord (kun disse rollenavne sendes, ikke `cv.md` eller dine nøgler); `#/map`-geokoderen sender kun opslagets placering og firmanavn — aldrig dit CV eller profil — til OpenStreetMap Nominatim (self-host med `NOMINATIM_URL`); `#/map`-fliser og UI-skrifttypen indlæses fra deres offentlige hosts. Sitet cvstart.org er separat fra appen: hvis det bruger besøgsanalyse (Yandex Metrika), gælder det kun sitet — den installerede app indlæser det aldrig.
+
+AI-udgående trafik er fastlåst af `tests/privacy-ollama-egress.test.mjs`; den fulde datastrømsrapport er `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Begrænsninger
 De fuldt LLM-drevne tilstande (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) har brug for en LLM for faktisk at køre. Web-UI'en løser en provider fra `auto`-rækkefølgen **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes** (eller hvad `LLM_PROVIDER` fastlåser):
 
 1. **Anthropic (foretrukket)** — sæt `ANTHROPIC_API_KEY` i det overordnede projekts `.env`. Ruter gennem `runAnthropic` med `cv.md` / `config/profile.yml` / `modes/_shared.md` / tilstandsskabelon indlejret automatisk (REVIEW-A1). Verificeret live i v1.8.0+ med `claude-sonnet-4-6`, der returnerede 26 KB jordforbundet markdown for et deep-research-kald.

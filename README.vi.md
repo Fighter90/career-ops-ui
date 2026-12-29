@@ -298,8 +298,20 @@ Khối-`portals.yml` mà-UI-này-nhận-thêm — xem-mục-«Quét» ở-trên;
 - Các-endpoint-stream giết-tiến-trình-con khi-client-ngắt-kết-nối — không-sót-scanner-mồ-côi.
 - Các-endpoint-ghi chỉ-chạm-những-đường-dẫn-career-ops-đã-biết: `data/`, `jds/`, `cv.md`, `config/`, `portals.yml`, `output/`, `reports/`, `interview-prep/`, `modes/_profile.md`.
 
-## Giới-hạn
+---
 
+## Quyền riêng tư: cái gì ở lại trên máy của bạn, cái gì gửi tới nhà cung cấp AI
+
+- **Lưu trữ cục bộ.** CV (`cv.md`), hồ sơ (`config/`), tracker (`data/applications.md`), pipeline, báo cáo, JD đã lưu, tài liệu phỏng vấn, kế hoạch networking và khóa `.env` nằm trên máy bạn trong thư mục career-ops cha. Mặc định máy chủ bind vào `127.0.0.1` (`HOST` có thể thay đổi), bản thân ứng dụng không gửi telemetry, và nhật ký hoạt động chỉ ghi siêu dữ liệu hành động (không ghi nội dung yêu cầu).
+- **Lưu trữ cục bộ + khóa nhà cung cấp đám mây của bạn.** Khi chạy một hành động AI trực tiếp (`#/evaluate`, nghiên cứu sâu, một chế độ, CV Studio), prompt — gồm `cv.md`, `config/profile.yml`, two-pager và ghi chú memory — được gửi qua HTTPS tới nhà cung cấp mà bạn đã đặt khóa (Anthropic, Gemini, OpenRouter, OpenAI…), kèm khóa của bạn. Quy tắc lưu giữ và huấn luyện của nhà cung cấp đó áp dụng.
+- **Lưu trữ cục bộ + Ollama.** Đặt `OLLAMA_BASE_URL` tới endpoint Ollama cục bộ của bạn (ví dụ `http://localhost:11434/v1`) và ghim `LLM_PROVIDER=ollama`; khi đó cùng prompt đó chỉ đi tới endpoint đó — không nhà cung cấp AI đám mây nào nhận CV của bạn. Ở chế độ auto, Ollama chỉ được thử sau các nhà cung cấp đứng trước nó (Anthropic … Fireworks); Ark và ArkCN đứng sau nó. Ghim `LLM_PROVIDER=ollama` nếu có bất kỳ khóa nhà cung cấp nào khác, và lưu ý `OLLAMA_BASE_URL` không cục bộ sẽ gửi prompt tới host đó.
+- **Các yêu cầu ra ngoài khác.** Quét đọc bảng việc làm công khai — truy vấn lấy từ `portals.yml`, và các nguồn như gupy, jobbankca, mycareersfuture và platsbanken dùng dự phòng `target_roles` trong `config/profile.yml` khi một mục không có từ khóa riêng (chỉ những tên vai trò đó được gửi, không phải `cv.md` hay khóa của bạn); trình mã hóa địa lý `#/map` chỉ gửi vị trí và tên công ty của tin tuyển dụng — không bao giờ gửi CV hay hồ sơ — tới OpenStreetMap Nominatim (tự host bằng `NOMINATIM_URL`); bản đồ `#/map` và phông chữ giao diện tải từ host công khai của chúng. Trang cvstart.org tách biệt với ứng dụng: nếu nó dùng phân tích lượt truy cập (Yandex Metrika), đó chỉ là của trang — ứng dụng đã cài không bao giờ tải nó.
+
+Lưu lượng AI đi ra được ghim bởi `tests/privacy-ollama-egress.test.mjs`; báo cáo đầy đủ về luồng dữ liệu nằm tại `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Giới-hạn
 Các-mode-chạy-hoàn-toàn-bằng-LLM (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) cần-một-LLM-thực-sự-mới-chạy. web-ui chọn-provider theo-thứ-tự-`auto` **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes → DeepSeek → GLM (Z.ai) → Kimi (Moonshot) → MiniMax → Mistral → Grok (xAI) → Together → Fireworks → Ollama → BytePlus Ark → Volcengine Ark** (hoặc-một-provider-được-`LLM_PROVIDER`-ghim):
 
 1. **Anthropic (ưu-tiên)** — đặt-`ANTHROPIC_API_KEY` trong-`.env` của-dự-án-gốc; `cv.md` / `config/profile.yml` / `modes/_shared.md` được-inline-tự-động.

@@ -627,8 +627,18 @@ Herhangi bir şirket girdisini açık bir `api:` URL'siyle de genişletebilirsin
 
 ---
 
-## Sınırlamalar
+## Gizlilik: bilgisayarınızda ne kalır, yapay zeka sağlayıcısına ne gider
 
+- **Yerel depolama.** CV'niz (`cv.md`), profiliniz (`config/`), takipçiniz (`data/applications.md`), pipeline, raporlar, kayıtlı JD'ler, mülakat hazırlığı, networking planları ve `.env` anahtarları üst career-ops klasöründe, kendi makinenizde kalır. Varsayılan olarak sunucu `127.0.0.1`'e bağlanır (`HOST` bunu değiştirebilir), uygulamanın kendisi telemetri göndermez ve etkinlik günlüğü yalnızca işlem meta verilerini kaydeder (istek gövdelerini değil).
+- **Yerel depolama + bulut sağlayıcı anahtarınız.** Canlı bir yapay zeka işlemi (`#/evaluate`, derin araştırma, bir mod, CV Studio) çalıştırdığınızda, `cv.md`, `config/profile.yml`, two-pager ve memory notunu içeren istem, anahtarını ayarladığınız sağlayıcıya (Anthropic, Gemini, OpenRouter, OpenAI…) anahtarınızla birlikte HTTPS üzerinden gönderilir. O sağlayıcının saklama ve eğitim kuralları geçerlidir.
+- **Yerel depolama + Ollama.** `OLLAMA_BASE_URL` değerini yerel Ollama uç noktanıza ayarlayın (ör. `http://localhost:11434/v1`) ve `LLM_PROVIDER=ollama` sabitleyin; o zaman aynı istem yalnızca o uç noktaya gider — hiçbir bulut AI sağlayıcısı CV'nizi almaz. auto modunda Ollama yalnızca kendisinden önce listelenen sağlayıcılardan (Anthropic … Fireworks) sonra denenir; Ark ve ArkCN ondan sonra gelir. Başka bir sağlayıcı anahtarı ayarlıysa `LLM_PROVIDER=ollama` sabitleyin; yerel olmayan `OLLAMA_BASE_URL` istemi o ana bilgisayara gönderir.
+- **Diğer giden istekler.** Taramalar genel iş panolarını okur — sorgular `portals.yml`'den gelir ve gupy, jobbankca, mycareersfuture, platsbanken gibi kaynaklar bir girdide kendi anahtar kelimeleri yoksa `config/profile.yml` içindeki `target_roles` değerine düşer (yalnızca bu rol adları gönderilir, `cv.md` veya anahtarlarınız değil); `#/map` konum kodlayıcısı yalnızca ilanın konumunu ve şirket adını — asla CV'nizi veya profilinizi — OpenStreetMap Nominatim'e gönderir (kendi sunucunuzda `NOMINATIM_URL` ile barındırın); `#/map` döşemeleri ve arayüz yazı tipi kendi genel sunucularından yüklenir. cvstart.org sitesi uygulamadan ayrıdır: ziyaret analitiği (Yandex Metrika) kullanıyorsa bu yalnızca siteye aittir — kurulu uygulama onu asla yüklemez.
+
+AI giden trafiği `tests/privacy-ollama-egress.test.mjs` ile sabitlenmiştir; tam veri akışı raporu `docs/reviews/2026-12-29-car-426-privacy-data-flows.md` adresindedir.
+
+---
+
+## Sınırlamalar
 Tamamen LLM güdümlü modların (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) gerçekten çalışması için bir LLM gereklidir. Web arayüzü, bir sağlayıcıyı `auto` sırasından **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes** (veya `LLM_PROVIDER` neyi sabitlerse) çözer:
 
 1. **Anthropic (tercih edilen)** — üst projenin `.env` dosyasında `ANTHROPIC_API_KEY` ayarlayın. `cv.md` / `config/profile.yml` / `modes/_shared.md` / mod şablonu otomatik olarak satır içine yerleştirilmiş şekilde `runAnthropic` üzerinden yönlendirir (REVIEW-A1). v1.8.0+'da `claude-sonnet-4-6` ile bir derinlemesine araştırma çağrısı için 26 KB temellendirilmiş markdown döndürerek canlı doğrulandı.

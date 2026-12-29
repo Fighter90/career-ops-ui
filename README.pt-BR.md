@@ -604,8 +604,18 @@ Você também pode estender qualquer entrada de empresa com uma URL `api:` expl�
 
 ---
 
-## Limitações
+## Privacidade: o que fica no seu computador e o que vai ao provedor de IA
 
+- **Armazenamento local.** Seu CV (`cv.md`), perfil (`config/`), acompanhamento (`data/applications.md`), pipeline, relatórios, JDs salvas, preparação de entrevista, planos de networking e as chaves do `.env` ficam na sua máquina, na pasta pai do career-ops. Por padrão o servidor escuta em `127.0.0.1` (`HOST` pode mudar isso), o próprio app não envia telemetria e seu log de atividades registra metadados da ação (não corpos de requisição).
+- **Armazenamento local + sua chave de provedor na nuvem.** Ao rodar uma ação de IA ao vivo (`#/evaluate`, pesquisa profunda, um modo, CV Studio), o prompt — incluindo `cv.md`, `config/profile.yml`, o two-pager e a nota de memória — é enviado por HTTPS ao provedor cuja chave você configurou (Anthropic, Gemini, OpenRouter, OpenAI…), junto com sua chave. Valem as regras de retenção e treinamento desse provedor.
+- **Armazenamento local + Ollama.** Defina `OLLAMA_BASE_URL` com seu endpoint local do Ollama (por exemplo `http://localhost:11434/v1`) e fixe `LLM_PROVIDER=ollama`; aí o mesmo prompt vai só para esse endpoint — nenhum provedor de IA na nuvem recebe seu CV. No modo auto o Ollama só é tentado depois dos provedores que o precedem (Anthropic … Fireworks); Ark e ArkCN vêm depois. Fixe `LLM_PROVIDER=ollama` se houver qualquer outra chave de provedor, e note que um `OLLAMA_BASE_URL` não local envia o prompt para esse host.
+- **Outras requisições de saída.** As buscas consultam portais públicos — as consultas vêm de `portals.yml`, e fontes como gupy, jobbankca, mycareersfuture e platsbanken recorrem a `target_roles` de `config/profile.yml` quando uma entrada não tem palavras-chave próprias (só esses nomes de cargo são enviados, não `cv.md` nem suas chaves); o geocodificador do `#/map` envia o local e o nome da empresa da vaga — nunca seu CV ou perfil — ao OpenStreetMap Nominatim (hospede você mesmo via `NOMINATIM_URL`); os tiles do `#/map` e a fonte da interface vêm de seus hosts públicos. O site cvstart.org é separado do app: se usar analytics de visitas (Yandex Metrika), é só do site — o app instalado nunca o carrega.
+
+O tráfego de saída da IA está fixado por `tests/privacy-ollama-egress.test.mjs`; o relatório completo de fluxos de dados está em `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limitações
 Os modos totalmente LLM-driven (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) precisam de um LLM para de fato rodar. A web UI oferece três opções:
 
 1. **Anthropic (preferida)** — defina `ANTHROPIC_API_KEY` no `.env` do projeto pai. O fluxo passa por `runAnthropic` com `cv.md` / `config/profile.yml` / `modes/_shared.md` / template de modo embutidos automaticamente (REVIEW-A1). Verificado ao vivo em v1.8.0+ com `claude-sonnet-4-6` devolvendo 26 KB de markdown fundamentado para uma chamada de deep-research.

@@ -655,8 +655,18 @@ You can also extend any company entry with an explicit `api:` URL. See [`docs/po
 
 ---
 
-## Limitations
+## Privacy: what stays on your computer, what goes to an AI provider
 
+- **Local storage.** Your CV (`cv.md`), profile (`config/`), tracker (`data/applications.md`), pipeline, reports, saved JDs, interview prep, networking plans and the `.env` keys live on your machine in the parent career-ops folder. By default the server binds to `127.0.0.1` (`HOST` can change that), the app itself sends no telemetry, and its activity log records action metadata (not request bodies).
+- **Local storage + your cloud provider key.** When you run a live AI action (`#/evaluate`, deep research, a mode, CV Studio), the prompt — including `cv.md`, `config/profile.yml`, the two-pager and the memory note — is sent to the AI provider endpoint whose key you configured (Anthropic, Gemini, OpenRouter, OpenAI, …), with your key. That provider's retention and training rules apply to it.
+- **Local storage + Ollama.** Set `OLLAMA_BASE_URL` to your local Ollama endpoint (e.g. `http://localhost:11434/v1`) and pin `LLM_PROVIDER=ollama`; then the same prompt goes only to that endpoint — no cloud AI provider receives your CV. In auto mode Ollama is tried only after the providers listed before it (Anthropic … Fireworks); Ark and ArkCN come after it. Pin `LLM_PROVIDER=ollama` if any other provider key is set, and note that a non-local `OLLAMA_BASE_URL` sends the prompt to that host.
+- **Other outbound requests.** Job scans fetch public job boards — queries come from `portals.yml`, and sources such as gupy, jobbankca, mycareersfuture and platsbanken fall back to `target_roles` from `config/profile.yml` when an entry has no keywords of its own (only those role titles are sent, not `cv.md` or your keys); the `#/map` geocoder sends the posting's location and company name — never your CV or profile — to OpenStreetMap Nominatim (self-host with `NOMINATIM_URL`); `#/map` tiles and the UI font load from their public hosts. The separate cvstart.org landing site is not the app: if it uses visit analytics (Yandex Metrika), that is the website only — the installed app never loads it.
+
+AI egress is pinned by `tests/privacy-ollama-egress.test.mjs`; the full data-flow report is `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limitations
 The fully LLM-driven modes (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) need an LLM to actually run. The web UI resolves a provider from the `auto` order **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes → DeepSeek → GLM (Z.ai) → Kimi (Moonshot) → MiniMax → Mistral → Grok (xAI) → Together → Fireworks → Ollama → BytePlus Ark → Volcengine Ark** (or whatever `LLM_PROVIDER` pins):
 
 1. **Anthropic (preferred)** — set `ANTHROPIC_API_KEY` in the parent project's `.env`. Routes through `runAnthropic` with `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode template inlined automatically (REVIEW-A1). Verified live in v1.8.0+ with `claude-sonnet-4-6` returning 26 KB of grounded markdown for a deep-research call.

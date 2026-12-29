@@ -627,8 +627,18 @@ Puoi anche estendere qualsiasi voce di azienda con un URL `api:` esplicito. Vedi
 
 ---
 
-## Limitazioni
+## Privacy: cosa resta sul tuo computer e cosa va al provider IA
 
+- **Archiviazione locale.** Il tuo CV (`cv.md`), il profilo (`config/`), il tracker (`data/applications.md`), la pipeline, i report, le JD salvate, la preparazione ai colloqui, i piani di networking e le chiavi `.env` restano sul tuo computer nella cartella padre career-ops. Per impostazione predefinita il server ascolta su `127.0.0.1` (`HOST` può cambiarlo), l'app stessa non invia telemetria e il log attività registra metadati dell'azione (non corpi delle richieste).
+- **Archiviazione locale + la tua chiave di un provider cloud.** Quando esegui un'azione IA live (`#/evaluate`, deep research, una modalità, CV Studio), il prompt — inclusi `cv.md`, `config/profile.yml`, il two-pager e la nota memory — viene inviato via HTTPS al provider di cui hai configurato la chiave (Anthropic, Gemini, OpenRouter, OpenAI…), insieme alla tua chiave. Valgono le regole di conservazione e addestramento di quel provider.
+- **Archiviazione locale + Ollama.** Imposta `OLLAMA_BASE_URL` sul tuo endpoint Ollama locale (es. `http://localhost:11434/v1`) e fissa `LLM_PROVIDER=ollama`; così lo stesso prompt va solo a quell'endpoint: nessun provider IA cloud riceve il tuo CV. In modalità auto Ollama viene provato solo dopo i provider elencati prima (Anthropic … Fireworks); Ark e ArkCN vengono dopo. Fissa `LLM_PROVIDER=ollama` se è impostata qualsiasi altra chiave di provider, e nota che un `OLLAMA_BASE_URL` non locale invia il prompt a quell'host.
+- **Altre richieste in uscita.** Le scansioni leggono job board pubblici — le query vengono da `portals.yml`, e fonti come gupy, jobbankca, mycareersfuture e platsbanken ricorrono a `target_roles` di `config/profile.yml` quando una voce non ha parole chiave proprie (vengono inviati solo quei nomi di ruolo, non `cv.md` né le tue chiavi); il geocodificatore di `#/map` invia solo luogo e nome azienda dell'annuncio — mai il tuo CV o profilo — a OpenStreetMap Nominatim (self-host con `NOMINATIM_URL`); i tile di `#/map` e il font dell'interfaccia arrivano dai loro host pubblici. Il sito cvstart.org è separato dall'app: se usa analytics di visite (Yandex Metrika), riguarda solo il sito — l'app installata non lo carica mai.
+
+Il traffico IA in uscita è fissato da `tests/privacy-ollama-egress.test.mjs`; il report completo dei flussi dati è in `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limitazioni
 Le modalità completamente guidate da LLM (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) hanno bisogno di un LLM per girare davvero. La web UI risolve un provider dall'ordine `auto` **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes** (o qualunque cosa fissi `LLM_PROVIDER`):
 
 1. **Anthropic (preferito)** — imposta `ANTHROPIC_API_KEY` nel `.env` del progetto principale. Passa attraverso `runAnthropic` con `cv.md` / `config/profile.yml` / `modes/_shared.md` / template di modalità inseriti inline automaticamente (REVIEW-A1). Verificato in tempo reale in v1.8.0+ con `claude-sonnet-4-6` che restituisce 26 KB di markdown documentato per una chiamata di ricerca approfondita.

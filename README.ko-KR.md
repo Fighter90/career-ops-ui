@@ -604,8 +604,18 @@ russian_portals:
 
 ---
 
-## 제한 사항
+## 개인정보: 내 컴퓨터에 남는 것과 AI 제공자에게 가는 것
 
+- **로컬 저장.** CV(`cv.md`), 프로필(`config/`), 지원 현황(`data/applications.md`), 파이프라인, 보고서, 저장한 JD, 면접 준비, 네트워킹 계획, `.env` 키는 상위 career-ops 폴더의 내 컴퓨터에 있습니다. 기본적으로 서버는 `127.0.0.1`에 바인딩되며(`HOST`로 변경 가능), 앱 자체는 텔레메트리를 보내지 않고 활동 로그에는 작업 메타데이터만 기록합니다(요청 본문은 기록하지 않음).
+- **로컬 저장 + 클라우드 제공자 키.** 실시간 AI 작업(`#/evaluate`, 심층 리서치, 모드, CV Studio)을 실행하면 `cv.md`, `config/profile.yml`, two-pager, 메모 노트를 포함한 프롬프트가 설정한 키의 제공자(Anthropic, Gemini, OpenRouter, OpenAI…)에게 HTTPS로, 당신의 키와 함께 전송됩니다. 해당 제공자의 보존·학습 정책이 적용됩니다.
+- **로컬 저장 + Ollama.** `OLLAMA_BASE_URL`을 로컬 Ollama 엔드포인트(예: `http://localhost:11434/v1`)로 설정하고 `LLM_PROVIDER=ollama`를 고정하면, 같은 프롬프트가 그 엔드포인트로만 갑니다 — 어떤 클라우드 AI 제공자도 CV를 받지 않습니다. auto 모드에서 Ollama는 앞에 나열된 제공자(Anthropic … Fireworks) 다음에만 시도되며 Ark와 ArkCN이 그 뒤에 옵니다. 다른 제공자 키가 하나라도 있으면 `LLM_PROVIDER=ollama`를 고정하세요. 비로컬 `OLLAMA_BASE_URL`은 프롬프트를 그 호스트로 보냅니다.
+- **기타 외부 요청.** 스캔은 공개 채용 보드를 조회합니다 — 검색어는 `portals.yml`에서 오며, gupy·jobbankca·mycareersfuture·platsbanken 같은 소스는 항목에 자체 키워드가 없으면 `config/profile.yml`의 `target_roles`로 대체합니다(전송되는 것은 그 역할 이름들뿐이며 `cv.md`나 키는 보내지 않습니다). `#/map` 지오코더는 공고의 위치와 회사명만 OpenStreetMap Nominatim으로 보냅니다(CV·프로필은 절대 보내지 않음; `NOMINATIM_URL`로 자체 호스팅 가능). `#/map` 타일과 UI 글꼴은 공개 호스트에서 로드됩니다. cvstart.org 웹사이트는 앱과 별개이며, 방문 분석(Yandex Metrika)을 쓰더라도 사이트에만 해당합니다 — 설치된 앱은 절대 로드하지 않습니다.
+
+AI 아웃바운드 경로는 `tests/privacy-ollama-egress.test.mjs`로 고정되며, 전체 데이터 흐름 보고서는 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`에 있습니다.
+
+---
+
+## 제한 사항
 완전히 LLM 주도로 동작하는 모드(`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`)는 실행을 위해 LLM이 필요합니다. 웹 UI는 세 가지 옵션을 제공합니다.
 
 1. **Anthropic (우선)** — 부모 프로젝트의 `.env`에 `ANTHROPIC_API_KEY`를 설정합니다. `runAnthropic`을 경유하며 `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode 템플릿이 자동으로 인라인됩니다(REVIEW-A1). v1.8.0+에서 `claude-sonnet-4-6`이 deep-research 호출에 대해 26 KB의 grounded markdown을 반환하는 것을 라이브 검증했습니다.
