@@ -15,8 +15,8 @@
 //
 // Usage: node evals/workflow/run.mjs [--task <id>] [--trajectory <record.json>]
 
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readFileSync, existsSync, readdirSync, realpathSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import yaml from 'js-yaml';
@@ -93,6 +93,12 @@ function gradeSiteMirrors() {
     missing.length ? `stale: ${missing.join(', ')}` : `${files.length}/${files.length} at ${v}`);
 }
 
+export function parseTestCountArrows(text) {
+  // Counts are not fixed-width: a 4-digit-only pattern silently skipped the newest
+  // record once the suite crossed 10,000 tests (CAR-435).
+  return [...text.matchAll(/(\d+) → (\d+) tests/g)].map((x) => [x[1], x[2]]);
+}
+
 function gradeNoBlanketSweep() {
   const t = 'no-blanket-version-sweep';
   // A historical attribution names an OLD version on purpose. If a sweep rewrote them
@@ -106,7 +112,7 @@ function gradeNoBlanketSweep() {
   // PROJECT-CONTEXT keeps a chain of per-release records; the previous one must still
   // name ITS own test count, not the current one.
   const ctx = read('.claude/PROJECT-CONTEXT.md');
-  const arrows = [...ctx.matchAll(/(\d{4}) → (\d{4}) tests/g)].map((x) => [x[1], x[2]]);
+  const arrows = parseTestCountArrows(ctx);
   const chained = arrows.length < 2 || arrows.every(([, to], i) => i === 0 || arrows[i - 1][0] === to);
   record(t, 'per-release test-count chain is continuous', chained ? 'PASS' : 'FAIL',
     arrows.slice(0, 4).map((a) => a.join('→')).join(', ') || 'no records');
@@ -236,26 +242,39 @@ function reportTrajectory() {
 
 // ── main ───────────────────────────────────────────────────────────────────────
 
-await gradeCountsFrozen();
-gradeQaPrompt();
-gradeSiteMirrors();
-gradeNoBlanketSweep();
-gradeLocaleFanout();
-gradeDivergences();
-gradeNoPortRecorded();
-gradeEvaluateDeterminism();
-reportTrajectory();
+async function main() {
+  await gradeCountsFrozen();
+  gradeQaPrompt();
+  gradeSiteMirrors();
+  gradeNoBlanketSweep();
+  gradeLocaleFanout();
+  gradeDivergences();
+  gradeNoPortRecorded();
+  gradeEvaluateDeterminism();
+  reportTrajectory();
 
-const shown = only ? results.filter((r) => r.task === only) : results;
-const pad = (s, n) => String(s).padEnd(n);
-let fails = 0;
-console.log(`\nworkflow evals — repo state @ v${currentVersion()} (${git('rev-parse', '--short', 'HEAD')})\n`);
-for (const r of shown) {
-  if (r.status === 'FAIL') fails++;
-  const mark = r.status === 'PASS' ? '✓' : r.status === 'FAIL' ? '✗' : '·';
-  console.log(`  ${mark} ${pad(r.task, 30)} ${pad(r.grader, 52)} ${r.detail}`);
+  const shown = only ? results.filter((r) => r.task === only) : results;
+  const pad = (s, n) => String(s).padEnd(n);
+  let fails = 0;
+  console.log(`\nworkflow evals — repo state @ v${currentVersion()} (${git('rev-parse', '--short', 'HEAD')})\n`);
+  for (const r of shown) {
+    if (r.status === 'FAIL') fails++;
+    const mark = r.status === 'PASS' ? '✓' : r.status === 'FAIL' ? '✗' : '·';
+    console.log(`  ${mark} ${pad(r.task, 30)} ${pad(r.grader, 52)} ${r.detail}`);
+  }
+  const pass = shown.filter((r) => r.status === 'PASS').length;
+  const skip = shown.filter((r) => r.status === 'SKIP').length;
+  console.log(`\n  ${pass} pass · ${fails} fail · ${skip} skip\n`);
+  process.exit(fails ? 1 : 0);
 }
-const pass = shown.filter((r) => r.status === 'PASS').length;
-const skip = shown.filter((r) => r.status === 'SKIP').length;
-console.log(`\n  ${pass} pass · ${fails} fail · ${skip} skip\n`);
-process.exit(fails ? 1 : 0);
+
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  }
+}
+
+if (isMain()) await main();
