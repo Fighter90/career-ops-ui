@@ -213,7 +213,7 @@
       { "signal": "S4", "kind": "age", "severity": "medium", "value": 47, "textKey": "ghost.reason.age", "params": { "days": 47 } },
       { "signal": "S2", "kind": "repost", "severity": "medium", "value": 2, "textKey": "ghost.reason.repost", "params": { "count": 2, "from": "2026-11-02", "to": "2026-11-18" } }
     ],
-    "check": null
+    "check": null,
     "disclaimerKey": "ghost.disclaimer"
   }
   ```
