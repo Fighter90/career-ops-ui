@@ -3,6 +3,15 @@
 > **Примечание о переводе.** Файл полностью переведён на русский: тела всех записей переписаны на технический русский без англоязычных заглушек.
 > _Записи, начиная с [1.271.3], ожидают перевода — английский оригинал ниже._
 
+## [1.271.87] — 2026-12-30
+
+### Исправлено
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### Примечания
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
 ## [1.271.86] — 2026-12-30
 
 ### Исправлено
