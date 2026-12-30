@@ -3,6 +3,15 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.89] — 2026-12-30
+
+### ठीक किया गया
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### नोट्स
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
 ## [1.271.88] — 2026-12-30
 
 ### ठीक किया गया
