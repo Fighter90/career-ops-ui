@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.84 (2026-12-30 — 9992 → 10010 tests: **v1.271.84** — Fix no-blanket-version-sweep grader for 5-digit counts, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.85 (2026-12-30 — 10010 → 10011 tests: **v1.271.85** — Design live-vacancy badge and ghost-job risk signal, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-30 — 9992 → 10010 tests: **v1.271.84** — Fix no-blanket-version-sweep grader for 5-digit counts, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-29 — 9992 → 9992 tests: **v1.271.83** — Add design for CVStart comparison pages, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-29 — 9992 → 9992 tests: **v1.271.82** — Document vacancy import wizard design, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-29 — 9988 → 9992 tests: **v1.271.81** — Keep scan SSE stream alive with heartbeats, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
