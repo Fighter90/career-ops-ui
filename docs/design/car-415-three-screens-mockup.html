@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAR-415 — три главных экрана и меню «3 + Ещё» (статический макет)</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f5f6f8; --card:#fff; --ink:#1b1d21; --muted:#5d6470; --line:#d9dde3; --accent:#b4232f; --accent-ink:#fff; --warn:#8a5a00; --warn-bg:#fff4d6; --ok:#1c6b3c; --ok-bg:#e7f6ec; --soft:#eef1f6; --side:#eceff3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15171a; --card:#1f2226; --ink:#eef0f3; --muted:#a8b0bb; --line:#363b42; --accent:#e05a66; --accent-ink:#15171a; --warn:#f0c060; --warn-bg:#3a2f16; --ok:#7fd49b; --ok-bg:#1b3826; --soft:#262a30; --side:#191c20; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  h3 { font-size:13px; margin:0 0 6px; }
+  .lede { color:var(--muted); margin:0 0 20px; max-width: 960px; }
+  .screen { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin:0 0 20px; max-width: 1120px; }
+  .app { display:grid; grid-template-columns: 220px minmax(0,1fr); border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--card); }
+  .sidebar { background:var(--side); border-inline-end:1px solid var(--line); padding:10px; font-size:12px; }
+  .logo { font-weight:700; padding:4px 6px 8px; }
+  .palette { border:1px solid var(--line); border-radius:6px; padding:4px 8px; color:var(--muted); display:flex; justify-content:space-between; margin-bottom:8px; }
+  .main-item { display:flex; gap:6px; align-items:center; padding:6px 8px; border-radius:6px; margin:2px 0; font-weight:600; }
+  .main-item.active { background:var(--card); border:1px solid var(--line); }
+  .more { border:1px dashed var(--line); border-radius:6px; padding:6px 8px; margin-top:8px; color:var(--muted); }
+  .more-list { margin:6px 0 0 8px; padding:0; list-style:none; color:var(--muted); font-weight:400; }
+  .more-list li { padding:1px 0; }
+  .content { padding:14px 16px; }
+  .page-title { font-size:17px; font-weight:650; margin:0 0 4px; }
+  .subtitle { color:var(--muted); margin:0 0 12px; font-size:12px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px; margin:0 0 10px; }
+  .card-accent { border-color:var(--accent); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .spacer { flex:1; }
+  .btn { display:inline-block; border:1px solid var(--line); border-radius:6px; padding:4px 10px; font-size:12px; background:var(--card); color:var(--ink); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .btn.link { border:0; background:transparent; color:var(--accent); padding:0; text-decoration:underline; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px; background:var(--line); color:var(--ink); }
+  .badge-ok { background:var(--ok-bg); color:var(--ok); }
+  .badge-warn { background:var(--warn-bg); color:var(--warn); }
+  .muted { color:var(--muted); font-size:12px; }
+  .hint { color:var(--muted); font-size:11px; }
+  .crumbs { display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:12px; margin:0 0 12px; background:var(--soft); }
+  .crumbs a { color:var(--accent); text-decoration:none; }
+  .crumbs .cur { color:var(--muted); }
+  .vac { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:0 0 8px; font-size:12px; }
+  .vac strong { font-size:13px; }
+  .vac .actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .statusrow { display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap:6px; margin:8px 0 10px; }
+  .statusrow div { border:1px solid var(--line); border-radius:6px; padding:6px; text-align:center; font-size:11px; color:var(--muted); }
+  .statusrow b { color:var(--ink); display:block; font-size:14px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:var(--muted); margin:6px 0 0; }
+  .diagram { font:12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space:pre; overflow:auto; background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+  .table th, .table td { border:1px solid var(--line); padding:5px 7px; text-align:start; vertical-align:top; }
+  .table th { background:var(--soft); font-weight:600; }
+  .note { border-radius:6px; padding:8px 10px; font-size:12px; margin:8px 0; background:var(--soft); }
+  .note-warn { background:var(--warn-bg); color:var(--warn); }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width: 760px) { .app { grid-template-columns:1fr; } .cols2 { grid-template-columns:1fr; } .statusrow { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<h1>CAR-415 — три главных экрана и меню «3 + Ещё»</h1>
+<p class="lede">Статический макет для согласования с владельцем и Максом до любого кода. Не подключён к приложению, без скриптов и внешних ресурсов. Адреса страниц не меняются; все 40 маршрутов остаются доступны из «Ещё» и Ctrl/Cmd+K. Подробности — <code>docs/sdd/specs/2026-12-30-car-415-three-main-screens-design.md</code>.</p>
+
+<section class="screen">
+  <h2>Общий каркас и меню</h2>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">career-ops-ui</div>
+      <div class="palette"><span>⌘ Найти страницу…</span><span>⌘K</span></div>
+      <div class="main-item active">● Профиль и цели</div>
+      <div class="main-item">● Вакансии</div>
+      <div class="main-item">● Отклики</div>
+      <div class="more">▾ Ещё (все страницы)
+        <ul class="more-list">
+          <li><b>К профилю и целям:</b> Резюме, CV Studio, Two-pager, Память, Рынок и зарплаты, План развития, Профориентация, Задачи, Журнал навыков, Проект, Обучение, Dashboard</li>
+          <li><b>К вакансиям:</b> Очередь, Карта, Оценить, Оценить несколько, Быстрый путь, Финансирование, Глубокий рисёрч, Отчёты, Старый batch-промпт (устаревшее)</li>
+          <li><b>К откликам:</b> Чек-лист, Письмо, Follow-up, Написать человеку, Подготовка к интервью, Пробное интервью, Дайджест, Нетворкинг, Паттерны</li>
+          <li><b>Дополнительно:</b> Настройки приложения, Источники, Диагностика, Расходы на ИИ, Журнал действий, Справка, Спросить справку</li>
+        </ul>
+      </div>
+      <div class="more">★ Закреплённые<br>↻ Недавние</div>
+    </aside>
+    <main class="content">
+      <div class="crumbs"><a href="#">Профиль и цели</a> <span>→</span> <a href="#">Дополнительно</a> <span>→</span> <span class="cur">Настройки приложения</span> <span class="spacer"></span> <span class="btn">← К профилю и целям</span></div>
+      <div class="page-title">Пример второстепенной страницы с хлебными крошками</div>
+      <p class="subtitle">Одна строка под шапкой на каждой из 37 второстепенных страниц: первый сегмент — ссылка на главный экран, справа — кнопка возврата. Для технических страниц цепочка идёт через «Дополнительно».</p>
+      <div class="card">
+        <h3>Примеры крошек</h3>
+        <div class="muted">Вакансии → Карта · Вакансии → Отчёт · Отклики → Подготовка к интервью · Отклики → Follow-up · Профиль и цели → CV Studio · Профиль и цели → Дополнительно → Диагностика</div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<section class="screen">
+  <h2>Главный экран 1 — «Профиль и цели» (<code>#/profile</code>)</h2>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">career-ops-ui</div>
+      <div class="main-item active">● Профиль и цели</div>
+      <div class="main-item">● Вакансии</div>
+      <div class="main-item">● Отклики</div>
+      <div class="more">▸ Ещё</div>
+    </aside>
+    <main class="content">
+      <div class="page-title">Профиль и цели</div>
+      <p class="subtitle">Что дальше: заполните резюме и цели → откройте вакансии.</p>
+      <div class="card card-accent">
+        <h3>Резюме</h3>
+        <div class="row"><span class="btn primary">Загрузить файл</span><span class="btn">Вставить текст</span><span class="spacer"></span><span class="muted">cv.md · 2 340 слов</span><span class="btn link">Открыть редактор →</span></div>
+        <div class="hint" style="margin-top:6px">DOCX · ODT · RTF · PDF · HTML · TXT · MD. 🔒 Резюме хранится на Вашем компьютере. <span class="btn link">Подробнее ▾</span></div>
+      </div>
+      <div class="card">
+        <h3>Роли и страны</h3>
+        <div class="row" style="margin-bottom:6px"><span class="muted" style="width:120px">Желаемые роли</span><span class="badge">Product Manager ×</span> <span class="btn">+</span></div>
+        <div class="row" style="margin-bottom:6px"><span class="muted" style="width:120px">Страны и формат</span><span class="badge">Россия / удалённо ×</span> <span class="btn">+</span></div>
+        <div class="row" style="margin-bottom:6px"><span class="muted" style="width:120px">Зарплата от</span><span class="badge">150 000 ₽ / мес</span></div>
+        <div class="row"><span class="spacer"></span><span class="btn">Сохранить</span></div>
+      </div>
+      <div class="card">
+        <h3>Подключить ИИ (необязательно)</h3>
+        <p class="muted" style="margin:0 0 8px">Пока ключ не подключён: скан вакансий и чек-лист работают, а оценка идёт через готовый промпт.</p>
+        <div class="row"><span class="btn primary">Подключить ИИ за 2 минуты</span><span class="btn link">Как без ключа?</span></div>
+        <div class="hint" style="margin-top:6px">Мастер CAR-416 открывается модальным окном (без нового маршрута); шаг 2 из 4, можно пропустить.</div>
+      </div>
+      <div class="row" style="justify-content:center;margin:12px 0"><span class="btn primary">Смотреть вакансии →</span></div>
+      <div class="note"><b>Ещё по профилю и целям:</b> Резюме · Dashboard · CV Studio · Two-pager · Память · Рынок и зарплаты · План развития · Профориентация · Задачи · Журнал навыков · Проект · Обучение<br><b>Дополнительно:</b> Настройки приложения · Источники · Диагностика · Расходы на ИИ · Журнал действий · Справка · Спросить справку</div>
+      <details class="note">
+        <summary>Пример раскрывашки «Подробнее» про хранение резюме</summary>
+        Файл <code>cv.md</code> лежит на этом компьютере. Когда Вы запускаете AI-оценку, текст резюме и профиля уходит выбранному провайдеру (Anthropic, OpenRouter и др.) по HTTPS; в режиме Ollama с локальным адресом — остаётся на компьютере. Сканирование вакансий резюме не отправляет (названия целевых ролей могут уходить на доски, см. CAR-426). (Оговорка обязательна по CAR-426; точная формулировка — на согласовании.)
+      </details>
+    </main>
+  </div>
+</section>
+
+<section class="screen">
+  <h2>Главный экран 2 — «Вакансии» (<code>#/scan</code>)</h2>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">career-ops-ui</div>
+      <div class="main-item">● Профиль и цели</div>
+      <div class="main-item active">● Вакансии</div>
+      <div class="main-item">● Отклики</div>
+      <div class="more">▸ Ещё</div>
+    </aside>
+    <main class="content">
+      <div class="page-title">Вакансии</div>
+      <div class="row" style="margin-bottom:8px"><span class="btn primary">Запустить скан</span><span class="btn">Оценить несколько</span><span class="btn">Карта</span><span class="btn">Ещё ▾</span><span class="spacer"></span><span class="badge badge-ok">ИИ: подключён</span></div>
+      <div class="row" style="margin-bottom:8px"><span class="muted">Найдено 128 · Оценено 14 · Очередь 31</span><span class="spacer"></span><span class="badge">Поиск…</span><span class="badge">Страна ▾</span><span class="badge">Зарплата ▾</span><span class="badge">Только с баллом</span></div>
+
+      <div class="vac">
+        <div class="row"><strong>Акме · Product Manager · Москва / удалённо</strong><span class="spacer"></span><span class="badge badge-ok">Балл 4.2 / 5</span></div>
+        <div class="muted" style="margin:4px 0">«Подходит: опыт в B2B и SQL» · 180 000 ₽ · мес · опубликовано 2 дня назад</div>
+        <div class="actions"><span class="btn primary">Подготовить отклик →</span><span class="btn">На карте</span><span class="btn">О компании ▾</span><span class="btn link">Отчёт</span></div>
+      </div>
+      <div class="vac">
+        <div class="row"><strong>Бета · Senior PM · Санкт-Петербург</strong><span class="spacer"></span><span class="badge badge-warn">Балл 2.1 / 5</span></div>
+        <div class="muted" style="margin:4px 0">«Не хватает: домен выплат» · зарплата не указана · опубликовано 6 дней назад</div>
+        <div class="actions"><span class="btn primary">Подготовить отклик →</span><span class="btn">На карте</span><span class="btn">О компании ▾</span><span class="btn link">Отчёт</span></div>
+      </div>
+      <div class="vac">
+        <div class="row"><strong>Гамма · Product Manager</strong><span class="spacer"></span><span class="badge">Совпадение по названию 78 %</span></div>
+        <div class="muted" style="margin:4px 0">Бесплатная оценка по ключевым словам — это не оценка вакансии.</div>
+        <div class="actions"><span class="btn">Оценить</span><span class="btn primary">Подготовить отклик →</span></div>
+      </div>
+
+      <div class="note">
+        <b>Карточка вакансии (quick-view):</b> Описание · Зарплата · <a href="#">На карте</a> · <a href="#">Отчёт (балл и причины)</a> · <a href="#">О компании: глубокий рисёрч</a> · <a href="#">Финансирование</a> · Признаки призрачности (CAR-418) · <span class="btn primary">Подготовить отклик →</span>
+      </div>
+      <div class="note note-warn">Без ключа строка состояния: «ИИ не подключён — оценка вручную» + <b>Подключить ИИ за 2 минуты</b> / <b>Как без ключа?</b> (красного баннера на экран нет).</div>
+    </main>
+  </div>
+</section>
+
+<section class="screen">
+  <h2>Главный экран 3 — «Отклики» (<code>#/tracker</code>)</h2>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">career-ops-ui</div>
+      <div class="main-item">● Профиль и цели</div>
+      <div class="main-item">● Вакансии</div>
+      <div class="main-item active">● Отклики</div>
+      <div class="more">▸ Ещё</div>
+    </aside>
+    <main class="content">
+      <div class="page-title">Отклики</div>
+      <div class="row" style="margin-bottom:8px"><span class="btn primary">+ Добавить отклик</span><span class="btn">Импорт CSV</span><span class="spacer"></span><span class="badge">Канбан</span><span class="badge">Таблица</span></div>
+      <div class="muted" style="margin-bottom:8px">Очередь: 31 ждут оценки → <span class="btn link">Открыть очередь</span> (<code>#/pipeline</code>)</div>
+      <div class="statusrow">
+        <div><b>3</b>Evaluated</div><div><b>5</b>Applied</div><div><b>2</b>Responded</div><div><b>0</b>Assessment</div><div><b>1</b>Interview</div><div><b>0</b>Offer</div>
+      </div>
+      <div class="vac">
+        <div class="row"><strong>Акме · Product Manager · Applied · 28.12.2026</strong><span class="spacer"></span><span class="badge">Статус: Applied ▾</span></div>
+        <div class="muted" style="margin:6px 0">Действия строки: Чек-лист отклика · Сопроводительное письмо · Follow-up · Письма ▾ (написать человеку, нетворкинг) · Интервью ▾ (подготовка, пробное, дайджест)</div>
+        <div class="actions"><span class="btn">Чек-лист</span><span class="btn">Письмо</span><span class="btn">Follow-up</span><span class="btn">Интервью ▾</span><span class="btn">Письма ▾</span><span class="btn link">Отчёт ↗</span></div>
+      </div>
+      <div class="vac">
+        <div class="row"><strong>Бета · Senior PM · Interview · 20.12.2026</strong><span class="spacer"></span><span class="badge badge-ok">Статус: Interview ▾</span></div>
+        <div class="actions"><span class="btn primary">Подготовка к интервью</span><span class="btn">Пробное интервью</span><span class="btn">Написать человеку</span><span class="btn">Follow-up</span></div>
+      </div>
+      <div class="note">Ещё: <a href="#">Разбор отказов и паттернов</a> · <a href="#">Дайджест интервью</a> · <a href="#">Найти ещё вакансии →</a></div>
+    </main>
+  </div>
+</section>
+
+<section class="screen">
+  <h2>Схема ссылок</h2>
+  <div class="diagram">┌──────────────────────────────┐
+│ 1. ПРОФИЛЬ И ЦЕЛИ  #/profile │
+│ Резюме · Роли и страны       │
+└──────┬──────────────┬────────┘
+       │ резюме/цели/рост   │ Дополнительно (техническое)
+       ▼                    ▼
+ cv, cv-studio, two-pager,   config, portals, health, usage, activity,
+ memory, career-plan,        help, docs-assistant
+ orientation, tasks, stats,
+ assessments, project,
+ training, dashboard
+       │
+       │ «Смотреть вакансии →»
+       ▼
+┌──────────────────────────────┐       ┌──────────────────────────────┐
+│ 2. ВАКАНСИИ  #/scan          │       │ 3. ОТКЛИКИ  #/tracker        │
+│ список: балл · причина ·     │       │ пайплайн и статусы           │
+│ «Подготовить отклик»         │       │ канбан / таблица             │
+└──────┬──────────────┬────────┘       └──────┬───────────────┬───────┘
+       │ карточка     │ «Подготовить отклик»      │ строка        │
+       ▼ вакансии     └───────────────────────────┘ отклика       ▼
+ map, reports, deep, funded,           apply, cover, followup,     interview-prep,
+ evaluate, batch, auto, pipeline       contacto, networking,       mock-interview,
+                                       patterns                    interview-digest</div>
+  <table class="table">
+    <thead><tr><th>Главный экран</th><th>Сколько страниц</th><th>Что открывается напрямую</th></tr></thead>
+    <tbody>
+      <tr><td>Профиль и цели (#/profile)</td><td>20 (включая сам экран)</td><td>Резюме, CV Studio, Two-pager, Память, Рынок и зарплаты, Цели и рост, Dashboard, Дополнительно (ключи/провайдер, источники, диагностика, расходы, журнал, справка)</td></tr>
+      <tr><td>Вакансии (#/scan)</td><td>10 (включая сам экран)</td><td>Из карточки: карта, отчёт, компания (глубокий рисёрч, финансирование), оценка; очередь, массовая оценка, быстрый путь; устаревший batch-prompt в «Ещё»</td></tr>
+      <tr><td>Отклики (#/tracker)</td><td>10 (включая сам экран)</td><td>Из строки: чек-лист, письмо, follow-up, написать человеку, подготовка к интервью, пробное интервью, дайджест, нетворкинг, паттерны</td></tr>
+    </tbody>
+  </table>
+  <div class="legend"><span>Все 40 маршрутов сохранены.</span><span>Алиасы #/settings и #/outreach работают.</span><span>«Ещё» и Ctrl/Cmd+K показывают полный список.</span><span>Адреса не меняются.</span></div>
+</section>
+</body>
+</html>
