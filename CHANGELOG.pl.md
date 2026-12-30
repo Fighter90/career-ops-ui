@@ -4,6 +4,15 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.86] — 2026-12-30
+
+### Naprawiono
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### Uwagi
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
 ## [1.271.85] — 2026-12-30
 
 ### Naprawiono

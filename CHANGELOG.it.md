@@ -3,6 +3,15 @@
 
 > Questo changelog contiene ora la cronologia completa delle versioni. Le voci pubblicate prima della localizzazione italiana (v1.85.0) compaiono sotto nell'originale inglese — traduzione in attesa; il riferimento resta [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.86] — 2026-12-30
+
+### Corretto
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### Note
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
 ## [1.271.85] — 2026-12-30
 
 ### Corretto
