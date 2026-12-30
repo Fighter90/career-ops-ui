@@ -435,6 +435,16 @@ plenty:
   - { name: We Work Remotely,  provider: weworkremotely, enabled: true }   # v1.79.0 — board-wide RSS feed
 ```
 
+### The [Jobs API](https://thejobsapi.com/) daily US feed
+
+Add this entry to scan a rotating set of 500 US postings without an API key.
+It includes on-site, hybrid and remote jobs. Your filters run locally after
+the scanner retrieves the feed. Open the employer link to check availability.
+
+```yaml
+  - { name: The Jobs API, provider: thejobsapi, enabled: true }
+```
+
 ### IBM careers (config-driven — global, language-agnostic)
 
 POSTs to IBM's careers search API. One endpoint serves every locale. Reads the

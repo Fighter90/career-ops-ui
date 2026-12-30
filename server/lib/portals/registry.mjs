@@ -69,6 +69,7 @@ import { talentlinkAdapter } from './adapters/talentlink.mjs';
 // v1.81.0 — 13 new job-board providers.
 // Board-wide public APIs (provider-selected, fixed endpoint):
 import { thehubAdapter } from './adapters/thehub.mjs';
+import { thejobsapiAdapter } from './adapters/thejobsapi.mjs';
 import { arbeitnowAdapter } from './adapters/arbeitnow.mjs';
 import { himalayasAdapter } from './adapters/himalayas.mjs';
 import { jobicyAdapter } from './adapters/jobicy.mjs';
@@ -344,6 +345,7 @@ export const ALL_ADAPTERS = [
   // v1.81.0 — 13 new job-board providers.
   // Board-wide public APIs, provider-selected (like RemoteOK / Remotive):
   thehubAdapter,
+  thejobsapiAdapter,
   arbeitnowAdapter,
   himalayasAdapter,
   jobicyAdapter,
