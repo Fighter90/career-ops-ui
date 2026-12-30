@@ -127,15 +127,15 @@
 **Русский (RU):**
 
 - **H1:** «Найдите работу быстрее — без сотен откликов в пустоту» (53 символа; ~2–3 строки)
-- **Подзаголовок:** «Месяцы поиска, отклики без ответа и ручная подгонка резюме под каждую вакансию. Получайте подходящие вакансии с понятной оценкой и готовый отклик — письмо и резюме под конкретную вакансию.» (длинно: при 18px это ~3–4 строки; в вёрстке `max-w-xl text-base leading-relaxed`, при переполнении сократить до «Месяцы поиска, отклики без ответа и резюме под каждую вакансию вручную. Получайте подходящие вакансии с оценкой и готовый отклик — письмо и резюме под конкретную работу.», ~175 символов)
+- **Подзаголовок:** «Месяцы поиска, отклики без ответа и ручная подгонка резюме под каждую вакансию. Получайте подходящие вакансии с понятной оценкой и готовый отклик — письмо и резюме под конкретную вакансию.» (длинно: при `text-base` = 16px это ~3–4 строки; в вёрстке `max-w-xl text-base leading-relaxed`, при переполнении сократить до «Месяцы поиска, отклики без ответа и резюме под каждую вакансию вручную. Получайте подходящие вакансии с оценкой и готовый отклик — письмо и резюме под конкретную работу.», ~175 символов)
 - **Главная CTA:** «Начать поиск»
 - **Второстепенная CTA:** «Смотреть видео, 4 мин» (с иконкой ▶; открывает `VideoModal`)
 - **Опциональная строка доверия (без терминов):** «Бесплатно · без подписки» — или не показывать вовсе (решение владельца; см. §10; если показывать, рядом/в подсказке должна быть честная оговорка, что облачному ИИ-провайдеру может понадобиться свой ключ).
 
 **English (EN, источник истины):**
 
-- **H1:** «Find a job faster — without sending hundreds of applications into the void» (75 символов; ~3–4 строки на 1280px — проверить замером, при переполнении допустимо «Find a job faster — not hundreds of applications into the void», 63 символа)
-- **Subheadline:** «Months of searching, applications that never get an answer, and rewriting your resume for every role. Get matched jobs with a clear fit score and a ready-to-send application — a tailored cover letter and resume for that job.» (длинно: ~3–4 строки при 18px; при переполнении сократить до «Months of searching, applications that never get an answer, rewriting your resume for every role. Get matched jobs with a clear fit score and a ready-to-send application — cover letter and resume tailored to that job.», ~215 символов, `text-base`)
+- **H1:** «Find a job faster — without sending hundreds of applications into the void» (74 символа; ~3–4 строки на 1280px — проверить замером, при переполнении допустимо «Find a job faster — not hundreds of applications into the void», 62 символа)
+- **Subheadline:** «Months of searching, applications that never get an answer, and rewriting your resume for every role. Get matched jobs with a clear fit score and a ready-to-send application — a tailored cover letter and resume for that job.» (длинно: ~3–4 строки при `text-base` 16px; при переполнении сократить до «Months of searching, applications that never get an answer, rewriting your resume for every role. Get matched jobs with a clear fit score and a ready-to-send application — cover letter and resume tailored to that job.», ~215 символов, `text-base`)
 - **Primary CTA:** «Start your search»
 - **Secondary CTA:** «Watch the video, 4 min» (▶ icon; opens `VideoModal`)
 - **Optional trust line:** «Free · no subscription» — or omit it (same honest AI-provider-key caveat as RU if shown).
@@ -258,6 +258,7 @@ Issue перечисляет: **open-source, MIT, LLM, API, локально, а
   4. Ссылка «Как хранятся ваши данные →» на блок приватности (НЕ заменять на самостоятельный слоган «Ваши файлы — у вас»: без оговорки про AI-провайдера он читается как абсолютное обещание и конфликтует с CAR-426; формулировку согласовать с CAR-426-гейтом).
 - Технические подробности (10 000+ автотестов = `facts.tests` 10 010, 18 ИИ-провайдеров, MIT, локально, разбивка EN/RU адаптеров) не выводить на лендинг в первом экране; они остаются в `OpenSource` (там `facts.tests` уже выводится в `open.version`), README, help и `/methodology/`. Если владелец хочет сохранить эти числа на лендинге — перенести их в секцию `OpenSource` как «под капотом» (вариант B), но не в полосу сразу под hero.
 - **Нельзя выдумывать метрики результата** («пользователи находят работу в 2 раза быстрее», «+40 % откликов») — таких измерений нет; все числа на лендинге должны быть либо из `facts.json`, либо явно помечены как пример/демо.
+- При переписывании `StatsBar.astro` заодно обновить устаревшие комментарии в нём (строки 14–30 всё ещё говорят 123 / 118 / 19 локалей) — код-поведение от них не зависит, но они вводят в заблуждение.
 - Гейты `tests/site-landing-v2.test.mjs` на `StatsBar.astro` обновляются вместе с компонентом осознанно, не ослабляясь: тест сейчас требует в `StatsBar.astro` `facts.sources.length`, `facts.tests`, `facts.locales`, `facts.adaptersEn`, `facts.adaptersRu`, `replace('{sources}')`, метку `VERIFIED YYYY-MM-DD` и отсутствие литерала `12[01]` в разметке, а во всех 18 локалях — `stats.note` без цифр и с `{sources}/{en}/{ru}`. После переписывания тест должен проверять тот же принцип («каждое видимое число — из `facts.json`, ни одного литерала»); если плитка `tests`/`providers` уходит с лендинга, соответствующие ассерты заменяются на новые (`facts.sources.length`, `facts.locales`), а плейсхолдеры `stats.note` сохраняются или заменяются новыми плейсхолдерами без хардкода; `tests/site-landing-v2.test.mjs` также перечисляет ключи `stats.t.*`/`stats.note`, поэтому список ключей и `DEAD` обновляются синхронно.
 
 ### 6.2 Честность приватности (CAR-426) не страдает
@@ -278,7 +279,7 @@ Issue перечисляет: **open-source, MIT, LLM, API, локально, а
   - верхний отступ: `pt-24` (96px; 64px шапки + 32px зазора) или `clamp(88px, 8vh, 112px)` — включает клиренс фиксированной шапки;
   - нижний отступ: ~`pb-8`/`pb-10` (32–40px);
   - заголовок: `clamp(2.1rem, 3.6vw, 3.4rem)`, `leading-[1.08]`, 2–4 строки в `max-w-[34rem]`–`max-w-xl`;
-  - подзаголовок: `text-base` (18px — предпочтительно при длинном тексте) или `text-lg`, `leading-relaxed`, 2–4 строки, `max-w-xl`;
+  - подзаголовок: `text-base` (16px — предпочтительно при длинном тексте) или `text-lg` (18px), `leading-relaxed`, 2–4 строки, `max-w-xl`;
   - кнопки: одна строка на ≥1280, высота ~44–48px, отступ сверху 20–24px;
   - опциональная строка доверия: 1 строка, `text-sm`.
   - **Итого левая колонка (верхний край hero = 96px от верха viewport):** 96 + (~3–4×50px заголовок = 150–200) + 16 + (~3–4×26px подзаголовок = 78–104) + 24 + 48 + 32 ≈ **444–520px** — с запасом в 720px (шапка 64px уже внутри 96px, не суммируется). Цифры — бюджет, финальная проверка только измерением (§7.2); при EN-копии в 4 строки заголовка и 4 строки подзаголовка всё ещё ≤ ~540px.
@@ -310,7 +311,7 @@ Issue перечисляет: **open-source, MIT, LLM, API, локально, а
    - `Hero.astro` не содержит `InstallTabs`, `data-copy`, `hero.ctaGithub`, `hero.ctaDocs`, `hero.fineprint`, `hero.pill`, `Product Hunt`, `127.0.0.1`, `DemoPanel`-этапов/ATS-имён в разметке; `Header.astro` на лендинге (`page === ''`) не рендерит `GitHubButton` (ни desktop, ни mobile-меню), а `header.cta` не `btn-primary`; `Footer.astro` при этом сохраняет Product Hunt;
    - в hero ровно одна главная CTA (`btn-primary` с `href="#get-started"`/локализованным якорем) и одна второстепенная с `data-video-modal`; отдельных кнопок GitHub/документации/установки нет;
    - новые ключи `hero.h1`, `hero.sub`, `hero.ctaPrimary`, `hero.ctaWatch` (+ опционально `hero.trust`) существуют и непусты во всех 18 локалях;
-   - запрещённые термины (§3.3) отсутствуют в `hero.h1`/`hero.sub`/`hero.cta*`/`hero.trust` в `en.json` и `ru.json` (и в списке эквивалентов для остальных локалей); regex с границами слов (`\b(?:open[- ]?source|opensource|MIT|LLM|API|Ollama|Node|npx|curl|git|localhost|127\.0\.0\.1)\b`), чтобы `MIT` не ловил `limit`, а `git` — `GitHub` в разрешённом имени `career-ops-ui` не встречается;
+   - запрещённые термины (§3.3) отсутствуют в `hero.h1`/`hero.sub`/`hero.cta*`/`hero.trust` в `en.json` и `ru.json` (и в списке эквивалентов для остальных локалей); regex с флагом `i` и границами слов `\b(?:open[- ]?source|opensource|MIT|LLM|API|Ollama|Node|npx|curl|git|localhost|127\.0\.0\.1)\b` — границы слов не дают `MIT` совпасть с `limit`, а `git` с `GitHub` (буква `H` после `git` — словесный символ, граница не срабатывает);
    - визуал результата: бейдж «Демо-пример»/`demo.badge` (или новый ключ) присутствует, `role="img"` + `aria-label` есть, `aria-hidden` на декоративных строках, нет `127.0.0.1`/названий ATS;
    - `StatsBar` не идёт сразу после `Hero` в `Landing.astro` (или переписан и не содержит запрещённых терминов в видимых подписях), числа — по-прежнему из `facts.json`;
    - `Hero.astro` не рендерит `hero.privacy` (перенесён), а новый блок приватности существует и рендерится ниже.
