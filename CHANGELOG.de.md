@@ -3,6 +3,15 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.84] — 2026-12-30
+
+### Behoben
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### Hinweise
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
 ## [1.271.83] — 2026-12-29
 
 ### Behoben

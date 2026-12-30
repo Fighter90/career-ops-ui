@@ -5,6 +5,15 @@
 > ⏳ **Nota de cobertura** — este archivo incluye ahora el historial completo; las entradas anteriores a la v1.12.0 aparecen en el original inglés a la espera de traducción.
 > _Las entradas a partir de [1.271.3] están pendientes de traducción — el original en inglés aparece abajo._
 
+## [1.271.84] — 2026-12-30
+
+### Corregido
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### Notas
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
 ## [1.271.83] — 2026-12-29
 
 ### Corregido
