@@ -299,7 +299,7 @@ URL oferty i JD. Pomocnik generuje krokową listę kontrolną zgłoszenia:
 jako listy todo. Złóż aplikację przez rzeczywisty formularz firmy. Dołącz PDF
 wygenerowany w kroku 8.
 
-**Krok 17 — Skontaktuj się z prawdziwym człowiekiem.** Otwórz tryb **Outreach**
+**Krok 17 — Skontaktuj się z prawdziwym człowiekiem.** Otwórz tryb **Kontakt**
 (`#/contacto` w pasku bocznym). Model przygotowuje krótką wiadomość na LinkedIn /
 email dostosowaną do briefu firmy z kroku 14. Spersonalizuj
 wstęp (jeden konkretny szczegół z briefu z pogłębionego researchu).
@@ -1491,7 +1491,7 @@ Ten sam łańcuch awaryjny co Evaluate:
 **Tablica kadencji (v1.117.0).** Strona follow-upów otwiera się teraz deterministyczną **tablicą kadencji** zasilaną przez `followup-cadence.mjs` rodzica: pilność każdej aplikacji (🔴 pilne / 🟠 zaległe / 🟡 oczekuje / 🔵 zimne) z dniami do następnego kroku, plus przycisk **Zasiej daty follow-upów**, który przypina pierwszą datę każdemu wierszowi Applied (`followup-seed.mjs --backfill`). Bez skryptów rodzica tablica uczciwie pokazuje „niedostępne".
 
 Siedem kreatorów promptów: idee **Projekt**, plany **Szkolenie**,
-e-maile **Follow-up**, oceny **Partia**, **Outreach** do
+e-maile **Przypomnienia**, oceny **Partia**, **Kontakt** do
 rekruterów, jednostronicowe materiały **Przygotowanie do rozmowy** i
 retrospekcje **Wzorce**. Każdy opakowuje konkretny szablon `modes/<slug>.md`:
 

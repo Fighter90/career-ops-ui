@@ -227,7 +227,7 @@ Klik på **💾 Gem**. Serveren validerer YAML'en og stempler den kanoniske
 venstre, live preview til højre.
 
 **Trin 6 — Vælg én vej til at udfylde editoren:**
-- **Upload et eksisterende CV** — klik på **📁 Upload CV**, vælg en af
+- **Upload et eksisterende CV** — klik på **📁 Indlæs CV**, vælg en af
   `.docx / .odt / .rtf / .pdf / .html / .txt / .md`. Serveren
   konverterer til markdown via pandoc eller pdftotext, saniterer XSS
   og lægger resultatet i editoren. **Gennemgå konverteringen** —
@@ -304,7 +304,7 @@ indsendelsestjekliste:
 tjeklisten som din to-do-liste. Indsend gennem virksomhedens faktiske
 formular. Vedhæft den PDF, du genererede i trin 8.
 
-**Trin 17 — Ræk ud til et rigtigt menneske.** Åbn **Outreach**-tilstanden
+**Trin 17 — Ræk ud til et rigtigt menneske.** Åbn **Kontakt**-tilstanden
 (`#/contacto` i sidebjælken). Modellen udarbejder en kort LinkedIn- /
 e-mail-besked skræddersyet til virksomhedsbriefet fra trin 14. Personaliser
 indledningen (én specifik detalje fra dit dybe research-brief).
@@ -411,7 +411,7 @@ Tre faner:
 2. **Profil** — **felt-for-felt-formular** over `config/profile.yml`
    (web-ui 1.32.0). Gem **fletter** ind i filen — dine arketyper,
    proof points og eventuelle brugerdefinerede nøgler bevares urørte.
-3. **Modes** — **struktureret feltformular** for `modes/_profile.md`
+3. **Tilstande** — **struktureret feltformular** for `modes/_profile.md`
    (web-ui 1.54.3), afledt af det dokumenterede skema. Liste-type-
    sektioner — **Target Roles / Adaptive Framing / Comp Targets** —
    gengives som gentagelige linjepost-inputs (tilføj/fjern rækker); prosa-
@@ -555,7 +555,7 @@ brev. Lever i `cv.md` i den overordnede projektrod.
 - **Indsæt det direkte** — tekstfeltet til venstre er en markdown-
   editor. Højre rude spejler, hvad LLM'en (og din fremtidige
   rekrutterer) ser.
-- **📁 Upload CV** — vælg en lokal fil i et af disse formater, og
+- **📁 Indlæs CV** — vælg en lokal fil i et af disse formater, og
   serveren konverterer den til markdown for dig:
   - **Tekstformater** — `.md`, `.markdown`, `.txt`, `.html`, `.htm`
     sendes igennem (HTML går via pandoc → GFM markdown).
@@ -1045,7 +1045,7 @@ historik og skriver hits ind i `data/last-scan.json` og
 Hver fase slutter med en `✓ done · NEW=N`-opsummering. Hvis du kun ser ATS-fasen, er din stand på en pre-v1.29.2-build — opgradér. Pre-v1.29.2 lukkede SSE-klienten ved den første `done`-event, og den regionale fase blev stille droppet (`tests/scan-stream-multi-phase.test.mjs` er regression-nettet).
 
 Live SSE-log streamer til højre rude, mens scanningen kører. Klik
-**Stop** (eller naviger bare væk) for at afbryde — serveren annullerer
+**Afbryd** (eller naviger bare væk) for at afbryde — serveren annullerer
 in-flight HTTPS-anmodninger via `AbortController`.
 
 ### Filtrering af resultater
@@ -1062,7 +1062,7 @@ V2-resultatchromen holder styringerne synlige:
   (virksomhed, rolle, løn, alder) for at sortere efter den; klik igen
   for at vende retningen.
 - **Hurtig visning** (`scan.v2.quickView`) — klik på en række for at folle dens opslagsbeskrivelse ud på stedet (**Beskrivelse**, `scan.v2.description`) uden at forlade siden; opslag uden gemt brødtekst siger det (`scan.v2.noDescription`) i stedet for at vise et tomt kort.
-- **Log** (`scan.v2.log`) — kollaps/udfold den streamende scan-log for
+- **Logbog** (`scan.v2.log`) — kollaps/udfold den streamende scan-log for
   at give tabellen hele bredden.
 
 Hver række har sine egne handlinger: **Vurdér** (`scan.v2.evaluate`)
@@ -1366,7 +1366,7 @@ kombineres:
 - **Scoreinterval** (`rep2.bandLabel`) — **Høj (4.5+)** / **God (4.0+)** / **Mellem (3.5+)** / **Under 3,5** (`rep2.bandHigh` … `rep2.bandLow`), plus en spand til rapporter, hvis header ikke bærer en parserbar score.
 - **Fra dato / Til dato** (`rep2.dateFrom` / `rep2.dateTo`) — afgræns
   listen til en periode.
-- **Sortér efter** (`rep2.sortLabel`) — **Dato** / **Score** / **Virksomhed** (`rep2.sortDate` …), stigende eller faldende (`rep2.sortDirAsc` / `rep2.sortDirDesc`).
+- **Sortér efter** (`rep2.sortLabel`) — **Dato** / **Vurdering** / **Virksomhed** (`rep2.sortDate` …), stigende eller faldende (`rep2.sortDirAsc` / `rep2.sortDirDesc`).
 - Et **scorefordelingshistogram** (`rep2.histogramLabel`) — klik på en
   søjle for at filtrere til det interval og se din pipelines form med
   ét blik.
@@ -1452,7 +1452,7 @@ Trackers tavlevisning er genopbygget som én **kanban-tragt**: skift med kontakt
 ### Filtre
 
 - **Status**-dropdown.
-- **Score**-dropdown — `≥ 4.0` (høj), `≥ 3.0` (mid), `< 3.0` (lav).
+- **Vurdering**-dropdown — `≥ 4.0` (høj), `≥ 3.0` (mid), `< 3.0` (lav).
 - **Søg** — delstreng-match på tværs af virksomhed + rolle.
 
 Hvert filter nulstiller paginatoren til side 1. 25 rækker per side.
@@ -1549,7 +1549,7 @@ Samme fallback-kæde som Evaluate:
 **Kadencetavle (v1.117.0).** Opfølgningssiden åbner nu med en deterministisk **kadencetavle** drevet af forælderens `followup-cadence.mjs`: hastighed pr. ansøgning (🔴 akut / 🟠 forsinket / 🟡 venter / 🔵 kold) med dage til næste skridt, plus en **Så opfølgningsdatoer**-knap, der fastgør en første dato for hver Applied-række (`followup-seed.mjs --backfill`). Uden forælderens scripts viser tavlen ærligt "ikke tilgængelig".
 
 Syv prompt-byggere: **Projekt**-idéer, **Uddannelse**-planer,
-**Opfølgning**-e-mails, **Batch**-evalueringer, **Outreach** til
+**Opfølgning**-e-mails, **Batch**-evalueringer, **Kontakt** til
 rekrutterere, **Interviewforberedelse**-onepagers og **Mønstre**-
 retrospektiver. Hver enkelt indkapsler en specifik `modes/<slug>.md`-skabelon:
 
@@ -2277,7 +2277,7 @@ At læse interviewforberedelse er én ting; at *sige svarene højt* er noget hel
 ### At starte en session
 
 - Indtast en **målrolle** (og eventuelt en **virksomhed**). Indsæt også **jobbeskrivelsen**, hvis du har den — spørgsmålene bliver mærkbart skarpere.
-- Klik **Start interview**. Intervieweren åbner med ét fokuseret spørgsmål tilpasset rollen og din baggrund.
+- Klik **Start samtale**. Intervieweren åbner med ét fokuseret spørgsmål tilpasset rollen og din baggrund.
 - Skriv dit svar og klik **Send svar**. Gentag så længe du vil — det er en samtale, ikke en fast quiz.
 
 ### Hvad hver tur giver dig
@@ -2285,7 +2285,7 @@ At læse interviewforberedelse er én ting; at *sige svarene højt* er noget hel
 Efter hvert svar svarer intervieweren med tre dele:
 
 - **Feedback** — hvad der ramte plet (styrker), og hvad der manglede, formuleret i **STAR+R**-termer (Situation, Task, Action, Result, Reflection). Den navngiver præcis den dimension, du sprang over.
-- **Score** — en hurtig `N/5` med en enkelt linjes begrundelse, så du kan mærke fremgang gennem en session.
+- **Vurdering** — en hurtig `N/5` med en enkelt linjes begrundelse, så du kan mærke fremgang gennem en session.
 - **Næste spørgsmål** — et opfølgende spørgsmål, der bevidst borer i den svageste del af dit sidste svar.
 
 Alt er forankret i dine rigtige materialer: `cv.md`, `config/profile.yml`, `config/two-pager.yml` og dit STAR+R-historiebank (`interview-prep/story-bank.md`) indlejres alle i prompten. Intervieweren vil presse på reelle huller, men opfinder aldrig erfaring, du ikke har. Hvis der ikke er sat en LLM-nøgle, giver siden dig en klar-til-brug-prompt til at indsætte i en hvilken som helst assistent — den samme ærlige nødløsning, der bruges andre steder i appen.
@@ -2394,7 +2394,7 @@ Siden **Statistik** samler tre visninger under én sektion: en AI-genereret mark
 
 ### Markedsrapport
 
-Fanen **Markedsrapport** beder modellen om en løn- og arbejdsmarkedsanalyse af *dine* målroller — den læser dit CV og din profil for at vide, hvilke roller og hvilket senioritetsniveau der skal dækkes. Skriv en **Region / marked** (for eksempel `Russia`, `EU-remote`, `US` eller `Germany`), vælg en **Valuta**, og klik på **Generér markedsrapport**. Du får en struktureret rapport med et ledelsesresumé, løn efter niveau (median plus P10/P25/P75/P92), de største arbejdsgivere, en tabel over efterspurgte kompetencer, hyppigheden af goder, fordelingen mellem kontor/hybrid/remote, tendenser over 12-24 måneder inklusive AI's indvirkning og vejledning til forhandling. Hvert tal er et **retningsangivende skøn ud fra modellens træningsviden** — ikke skrabet eller live data — og det siger rapporten selv; behandl tallene som intervaller, ikke som citater. Uden en API-nøgle sat får du i stedet en kopier-og-indsæt-prompt frem for en opdigtet rapport. Brug **Download .md**, **Gem som PDF** eller **Kopiér** for at få rapporten ud af appen.
+Fanen **Markedsrapport** beder modellen om en løn- og arbejdsmarkedsanalyse af *dine* målroller — den læser dit CV og din profil for at vide, hvilke roller og hvilket senioritetsniveau der skal dækkes. Skriv en **Region / marked** (for eksempel `Russia`, `EU-remote`, `US` eller `Germany`), vælg en **Valuta**, og klik på **Generér markedsrapport**. Du får en struktureret rapport med et ledelsesresumé, løn efter niveau (median plus P10/P25/P75/P92), de største arbejdsgivere, en tabel over efterspurgte kompetencer, hyppigheden af goder, fordelingen mellem kontor/hybrid/remote, tendenser over 12-24 måneder inklusive AI's indvirkning og vejledning til forhandling. Hvert tal er et **retningsangivende skøn ud fra modellens træningsviden** — ikke skrabet eller live data — og det siger rapporten selv; behandl tallene som intervaller, ikke som citater. Uden en API-nøgle sat får du i stedet en kopier-og-indsæt-prompt frem for en opdigtet rapport. Brug **Hent .md**, **Gem som PDF** eller **Kopiér** for at få rapporten ud af appen.
 
 ### Min pipeline
 
@@ -2442,7 +2442,7 @@ Planen lander i et redigerbart tekstfelt — juster hvad som helst, og klik dere
 
 ### Eksport
 
-Brug **Download .md**, **Gem som PDF** eller **Kopiér** for at tage planen ud af appen — de samme eksportknapper, der bruges på tværs af appens AI-rapporter. PDF'en går gennem den eksisterende inline-PDF-generator; Markdown er en direkte download.
+Brug **Hent .md**, **Gem som PDF** eller **Kopiér** for at tage planen ud af appen — de samme eksportknapper, der bruges på tværs af appens AI-rapporter. PDF'en går gennem den eksisterende inline-PDF-generator; Markdown er en direkte download.
 
 ### Karriereopgave-tavle
 
@@ -2469,7 +2469,7 @@ Den er en **AI-refleksion af, hvordan dit CV læses — ikke en psykometrisk tes
 
 ### Eksport
 
-Brug **Download .md**, **Gem som PDF** eller **Kopiér** for at beholde profilen — de samme eksportknapper, der bruges på tværs af appens AI-rapporter. PDF'en går gennem den eksisterende inline-PDF-generator; Markdown er en direkte download.
+Brug **Hent .md**, **Gem som PDF** eller **Kopiér** for at beholde profilen — de samme eksportknapper, der bruges på tværs af appens AI-rapporter. PDF'en går gennem den eksisterende inline-PDF-generator; Markdown er en direkte download.
 
 ## 29. CareerOps-manifestet
 

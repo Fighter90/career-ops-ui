@@ -370,7 +370,7 @@ Il feedback in tempo reale è uno **stepper** verticale (ogni passo si
 illumina in corso → fatto / fallito; `aria-current` segna il passo attivo e
 una live-region educata per screen reader annuncia ogni transizione). In
 caso di successo la card del risultato porta direttamente al rapporto
-salvato (**Visualizza rapporto**, `auto.viewReport`) e al **tracker**
+salvato (**Visualizza rapporto**, `auto.viewReport`) e al **monitoraggio**
 (`auto.viewTracker`). Un passo
 fallito è marcato in rosso con il suo messaggio e il pulsante si riabilita così
 puoi correggere l'URL e riprovare senza ricaricare. Avviare una nuova passata
@@ -1564,7 +1564,7 @@ Stessa catena di ripiego di Evaluate:
 **Bacheca di cadenza (v1.117.0).** La pagina di follow-up ora si apre con una **bacheca di cadenza** deterministica alimentata dal `followup-cadence.mjs` del padre: urgenza per candidatura (🔴 urgente / 🟠 in ritardo / 🟡 in attesa / 🔵 freddo) con i giorni al passo successivo, più un pulsante **Semina date di follow-up** che fissa una prima data per ogni riga Applied (`followup-seed.mjs --backfill`). Senza gli script del padre la bacheca mostra onestamente "non disponibile".
 
 Sette costruttori di prompt: idee di **Progetto**, piani di **Formazione**,
-email di **Follow-up**, valutazioni **Batch**, **Contatto** verso
+email di **Solleciti**, valutazioni **Batch**, **Contatto** verso
 recruiter, one-pager di **Preparazione al colloquio**, e retrospettive **Pattern**.
 Ciascuno avvolge uno specifico template `modes/<slug>.md`:
 
