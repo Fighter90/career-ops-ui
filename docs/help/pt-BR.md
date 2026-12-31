@@ -379,7 +379,7 @@ O feedback é um **stepper** vertical (cada passo acende em
 running → done / failed; `aria-current` marca o passo ativo e uma
 live-region educada para leitores de tela anuncia cada transição). No
 sucesso, o cartão de resultado linka direto ao relatório salvo
-(**Ver relatório**, `auto.viewReport`) e ao **tracker**
+(**Ver relatório**, `auto.viewReport`) e ao **acompanhamento**
 (`auto.viewTracker`). Um passo falho é marcado em vermelho com sua
 mensagem e o botão reabilita, para você corrigir a URL e tentar de
 novo sem recarregar. Iniciar uma nova execução enquanto outra ainda

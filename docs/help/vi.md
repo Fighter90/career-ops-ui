@@ -359,7 +359,7 @@ Phản hồi trực tiếp là một **stepper** dọc (từng bước sáng lê
 running → done / failed; `aria-current` đánh dấu bước đang chạy và
 một live-region lịch sự cho trình đọc màn hình thông báo mọi chuyển
 tiếp). Thành công thì thẻ kết quả dẫn thẳng tới báo cáo đã lưu
-(**Xem báo cáo**, `auto.viewReport`) và **tracker**
+(**Xem báo cáo**, `auto.viewReport`) và **theo dõi**
 (`auto.viewTracker`). Bước thất bại được đánh dấu đỏ kèm thông điệp
 và nút được bật lại để bạn sửa URL và thử lại mà không cần tải lại
 trang. Khởi chạy một lượt mới trong khi lượt cũ vẫn đang chạy là an
@@ -401,7 +401,7 @@ Ba tab:
 2. **Hồ sơ** — **biểu mẫu theo từng trường** cho `config/profile.yml`
    (web-ui 1.32.0). Lưu **hợp nhất** vào tệp — archetype,
    điểm chứng minh và mọi khóa tùy chỉnh của bạn được giữ nguyên.
-3. **Modes** — **biểu mẫu trường có cấu trúc** cho `modes/_profile.md`
+3. **Chế độ** — **biểu mẫu trường có cấu trúc** cho `modes/_profile.md`
    (web-ui 1.54.3), suy ra từ schema được tài liệu hóa. Các mục dạng danh sách — **Target Roles / Adaptive Framing / Comp Targets** —
    hiển thị thành các ô nhập dòng lặp-được (thêm/xóa dòng); các mục dạng văn xuôi — **Exit Narrative / Location Policy** —
    hiển thị thành textarea có nhãn; mọi mục lạ hoặc không-phải-danh-sách quay về
