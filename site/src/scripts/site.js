@@ -95,7 +95,6 @@ for (const widget of document.querySelectorAll('[data-install]')) {
 /* ----------------------------------------------------- CAR-385: compare */
 for (const btn of document.querySelectorAll('[data-compare-toggle]')) {
   const body = document.getElementById(btn.getAttribute('aria-controls') || '');
-  const extraRows = body ? body.querySelectorAll('[data-compare-extra]') : [];
   const label = btn.querySelector('[data-compare-toggle-label]');
   btn.addEventListener('click', () => {
     const next = btn.getAttribute('aria-expanded') !== 'true';

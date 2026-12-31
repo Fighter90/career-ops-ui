@@ -64,6 +64,7 @@ test('Compare keeps 6 primary rows and hides the rest behind a disclosure', () =
 test('toggle script and i18n keys exist across all 18 site dictionaries', () => {
   const js = read('src', 'scripts', 'site.js');
   assert.match(js, /compare-toggle/, 'site.js must wire the comparison disclosure');
+  assert.match(js, /classList\.toggle\('compare-expanded'/, 'site.js must toggle compare-expanded');
   const i18nDir = resolve(SITE, 'src', 'i18n');
   const files = readdirSync(i18nDir).filter((f) => f.endsWith('.json'));
   assert.ok(files.length >= 18, 'expected 18 site dictionaries');

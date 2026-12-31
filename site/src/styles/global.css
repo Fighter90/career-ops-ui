@@ -374,7 +374,7 @@ html.js .compare-toggle {
 html.js [data-compare-extra] {
   display: none;
 }
-html.js #compare-table-body.compare-expanded [data-compare-extra] {
+html.js .compare-expanded [data-compare-extra] {
   display: table-row;
 }
 
