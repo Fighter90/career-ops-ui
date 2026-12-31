@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.88 (2026-12-30 — 10011 → 10011 tests: **v1.271.88** — Design the three main screens and page cross-links, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.89 (2026-12-30 — 10011 → 10011 tests: **v1.271.89** — Design landing first screen around seeker outcome, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.88** — Design the three main screens and page cross-links, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.87** — Design the Connect AI API key wizard, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.86** — Document CVStart name check and disclaimer, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-30 — 10010 → 10011 tests: **v1.271.85** — Design live-vacancy badge and ghost-job risk signal, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (

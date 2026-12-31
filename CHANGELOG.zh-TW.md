@@ -3,6 +3,15 @@
 > **i18n 註記** — 本檔案已完整翻譯為繁體中文(臺灣慣用語)。規範英文正文仍以 [🇬🇧 CHANGELOG.md](CHANGELOG.md) 為準。
 > _自 [1.271.3] 起的條目待翻譯——英文原文見下方。_
 
+## [1.271.89] — 2026-12-30
+
+### 修復
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### 備註
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
 ## [1.271.88] — 2026-12-30
 
 ### 修復

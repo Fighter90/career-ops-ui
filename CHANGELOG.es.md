@@ -5,6 +5,15 @@
 > ⏳ **Nota de cobertura** — este archivo incluye ahora el historial completo; las entradas anteriores a la v1.12.0 aparecen en el original inglés a la espera de traducción.
 > _Las entradas a partir de [1.271.3] están pendientes de traducción — el original en inglés aparece abajo._
 
+## [1.271.89] — 2026-12-30
+
+### Corregido
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### Notas
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
 ## [1.271.88] — 2026-12-30
 
 ### Corregido
