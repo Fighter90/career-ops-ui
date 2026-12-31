@@ -97,7 +97,8 @@ test('normalizeWttjHit: maps a full hit to the 12-field web-ui shape', () => {
   assert.equal(j.title, 'Senior Data Engineer');
   assert.equal(j.company, 'Example SAS');
   assert.equal(j.url, 'https://www.welcometothejungle.com/en/companies/example-sas/jobs/senior-data-engineer_abc123');
-  assert.equal(j.location, 'Paris, France, Remote');
+  assert.equal(j.location, 'Paris, France · Lyon, France · Remote');
+  assert.deepEqual(j.locations, ['Paris, France', 'Lyon, France']);
   assert.equal(j.isRemote, true);
   assert.equal(j.workplaceType, 'Remote');
   assert.equal(j.salary, '60000–80000 EUR');
@@ -129,6 +130,43 @@ test('normalizeWttjHit: bare hit falls back to the board name and omits absent s
   assert.equal(j.isRemote, false);
   assert.equal(j.workplaceType, 'Onsite');
   assert.equal(j.id, 'wttj-acme-job-1');
+});
+
+// Parent #10438: offices.country_code:FR matches a hit when ANY office is in
+// France, so keeping only offices[0] let a multi-office role miss the filter
+// and hid every other place the posting is open in.
+test('normalizeWttjHit: keeps every office, joined with " · " and deduped case-insensitively', async () => {
+  const { buildLocationFilter } = await import('../server/lib/location-filter.mjs');
+  const multi = normalizeWttjHit({
+    name: 'Data Analyst',
+    slug: 'data-analyst_1',
+    organization: { name: 'Acme', slug: 'acme' },
+    remote: 'no',
+    offices: [
+      { city: 'London', country: 'United Kingdom' },
+      { city: 'Paris', country: 'France' },
+      { city: 'Paris', country: 'France' },
+      { city: 'paris', country: 'FRANCE' },
+      null,
+    ],
+  });
+  assert.equal(multi.location, 'London, United Kingdom · Paris, France');
+  assert.deepEqual(multi.locations, ['London, United Kingdom', 'Paris, France']);
+  assert.equal(buildLocationFilter({ allow: ['France'] })(multi.location), true, 'location_filter sees a non-first office');
+});
+
+test('normalizeWttjHit: a single office keeps the single-office location and adds locations', () => {
+  const single = normalizeWttjHit({
+    name: 'Engineer',
+    slug: 'engineer-1',
+    organization: { name: 'Acme', slug: 'acme' },
+    offices: [{ city: 'Paris', country: 'France' }],
+    remote: 'fulltime',
+  });
+  assert.equal(single.location, 'Paris, France, Remote');
+  assert.deepEqual(single.locations, ['Paris, France']);
+  const noOffices = normalizeWttjHit({ name: 'Job', slug: 'job-1', organization: { slug: 'acme' } });
+  assert.equal('locations' in noOffices, false);
 });
 
 test('normalizeWttjHit: returns null for missing org slug, path-unsafe slugs, and non-objects', () => {

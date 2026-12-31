@@ -12,6 +12,7 @@
  */
 import { fetchJson } from '../http-json.mjs';
 import { requireArray } from './_shape.mjs';
+import { compensationCurrency, compensationPeriod, parseAnnualCompensation } from './_salary-text.mjs';
 
 export const BREEZY_HOST_RE = /^[a-z0-9][a-z0-9-]*\.breezy\.hr$/;
 
@@ -46,6 +47,31 @@ function containsWholeWord(text, word) {
 function withCountry(name, country) {
   const c = typeof country === 'string' ? country.trim() : '';
   return c && !containsWholeWord(name, c) ? `${name}, ${c}` : name;
+}
+
+/**
+ * The display salary string for a Breezy posting's free-text `salary` field
+ * (parent #10520). The same field carries annual, monthly and hourly pay, so
+ * only an explicitly annual amount is kept; the annual-bonus wording is
+ * neutralized first (in "Monthly salary: USD 10,000 (plus annual bonus)" only
+ * the bonus is annual) and a trailing non-numeric note is dropped before
+ * parsing (the parent's parseAmount rule). '' when the period is not annual or
+ * no amount reads; a bare "$" never becomes a guessed currency.
+ * @param {unknown} raw
+ * @returns {string}
+ */
+function salaryText(raw) {
+  const text = typeof raw === 'string'
+    ? raw.replace(/\b(?:annual|yearly)\s+(?:performance\s+)?bonus(?:es)?\b/gi, 'bonus')
+    : '';
+  if (!text || compensationPeriod(text) !== 'annual') return '';
+  const cleaned = text.replace(/\s*\([^()\d]*\)\s*$/, '').trim();
+  const amount = parseAnnualCompensation(cleaned);
+  if (!amount || !(amount.max > 0)) return '';
+  const lo = amount.min > 0 ? amount.min : amount.max;
+  const range = lo === amount.max ? String(amount.max) : `${lo}–${amount.max}`;
+  const currency = compensationCurrency(cleaned);
+  return currency ? `${range} ${currency}` : range;
 }
 
 /**
@@ -106,7 +132,7 @@ export function parseBreezyResponse(json, companyName) {
       title: String(j.name),
       company: companyName,
       url,
-      salary: '',
+      salary: salaryText(j.salary),
       location,
       isRemote,
       workplaceType: workModel === 'Hybrid' ? 'Hybrid' : isRemote ? 'Remote' : 'Onsite',

@@ -126,6 +126,14 @@ function formatSalary(h) {
   return currency ? `${range} ${currency}` : range;
 }
 
+/** One office as "city, country", or '' when it names neither. */
+function officePlace(office) {
+  return [office?.city, office?.country]
+    .map((part) => (typeof part === 'string' ? part.trim() : ''))
+    .filter(Boolean)
+    .join(', ');
+}
+
 /**
  * Normalize a single Algolia hit into the 12-field web-ui job shape. Returns
  * null when required fields (name, slug, organization.slug) are missing or the
@@ -152,12 +160,21 @@ export function normalizeWttjHit(h) {
   const isRemote = remote === 'fulltime';
   const workplaceType = isRemote ? 'Remote' : remote === 'partial' ? 'Hybrid' : 'Onsite';
 
-  const office = Array.isArray(h.offices) && h.offices.length > 0 ? h.offices[0] : null;
-  const parts = [];
-  if (office && typeof office.city === 'string' && office.city.trim()) parts.push(office.city.trim());
-  if (office && typeof office.country === 'string' && office.country.trim()) parts.push(office.country.trim());
-  if (isRemote) parts.push('Remote');
-  const location = parts.join(', ');
+  // Parent #10438: offices.country_code matches a hit when ANY of its offices
+  // is in that country, so every office is kept (deduped without case, first
+  // spelling wins), joined with " · ". A single office keeps the old ", Remote"
+  // form.
+  const offices = Array.isArray(h.offices) ? h.offices : [];
+  const places = new Map();
+  for (const place of offices.map(officePlace).filter(Boolean)) {
+    const key = place.toLowerCase();
+    if (!places.has(key)) places.set(key, place);
+  }
+  const locations = [...places.values()];
+  let location = locations.join(' · ');
+  if (isRemote) {
+    location = location ? `${location}${locations.length > 1 ? ' · ' : ', '}Remote` : 'Remote';
+  }
 
   const ts = h.published_at_timestamp;
   const date = Number.isFinite(ts) && ts > 0 ? new Date(ts * 1000).toISOString().slice(0, 10) : '';
@@ -169,6 +186,7 @@ export function normalizeWttjHit(h) {
     url,
     salary: formatSalary(h),
     location,
+    ...(locations.length > 0 ? { locations } : {}),
     isRemote,
     workplaceType,
     relocates: false,
