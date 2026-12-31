@@ -34,6 +34,33 @@ Router.register('evaluate', async () => {
     jdInput.value = `URL: ${prefillUrl}\n\n[paste JD text here]`;
   }
 
+  const saveName = c('input', { type: 'text', className: 'input', id: 'eval-save-name' });
+  async function saveOnly() {
+    const text = jdInput.value.trim();
+    if (!text) {
+      UI.toast(t('eval.emptyJd', 'JD is required — paste the full job description'), 'error');
+      jdInput.focus();
+      return;
+    }
+    const payload = { text, slug: saveName.value.trim() };
+    try {
+      let result;
+      try {
+        result = await API.post('/api/jds', payload);
+      } catch (err) {
+        if (err.status !== 409 || !err.data?.name) throw err;
+        const replace = await UI.confirm(
+          t('eval.replaceJd', 'Replace the saved job description?'), err.data.name,
+          { danger: true, confirmLabel: t('common.save', 'Save') });
+        if (!replace) return;
+        result = await API.post('/api/jds', { ...payload, overwrite: true });
+      }
+      UI.toast(t('eval.savedAs', 'Saved') + ' · ' + result.name, 'success');
+    } catch (err) {
+      UI.toast(err.message, 'error');
+    }
+  }
+
   async function run() {
     const jd = jdInput.value.trim();
     // UX-D-F (v1.58.43) — empty submit used to fall through the
@@ -258,12 +285,17 @@ Router.register('evaluate', async () => {
       c('label', { htmlFor: 'save-jd', className: 'flex', style: { gap: '8px', userSelect: 'none' } }, [
         saveJd, c('span', null, t('eval.saveJd')),
       ]),
-      c('div', { className: 'flex gap-3 mt-3' }, [
+      c('div', { className: 'field mt-3' }, [
+        c('label', { htmlFor: 'eval-save-name' }, t('eval.saveName', 'File name for Save only (optional)')),
+        saveName,
+      ]),
+      c('div', { className: 'flex gap-3 mt-3', style: { flexWrap: 'wrap' } }, [
         // WS2 #20 — spinner-wrap so the button disables + shows a busy
         // state during the long LLM call (was plain `onClick: run`,
         // allowing duplicate submissions).
         c('button', { className: 'btn btn-primary', onClick: (e) => UI.withSpinner(e.currentTarget, run) }, t('eval.btnEval')),
-        c('button', { className: 'btn btn-ghost', onClick: () => { jdInput.value = ''; out.innerHTML = ''; } }, t('eval.btnClear')),
+        c('button', { id: 'eval-save-only', className: 'btn btn-ghost', onClick: (e) => UI.withSpinner(e.currentTarget, saveOnly) }, t('eval.saveOnly', 'Save only')),
+        c('button', { className: 'btn btn-ghost', onClick: () => { saveName.value = ''; jdInput.value = ''; out.innerHTML = ''; } }, t('eval.btnClear')),
       ]),
     ]),
 
