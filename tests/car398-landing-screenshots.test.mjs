@@ -29,6 +29,15 @@ test('showcase renders two large screens with visible captions and no tabs', () 
   assert.match(src, /showcase\.alt\.scan/);
 });
 
+test('showcase has a fenced Astro frontmatter block', () => {
+  const src = readFileSync(resolve(ROOT, 'site/src/components/ScreenshotShowcase.astro'), 'utf8');
+  const lines = src.split(/\r?\n/);
+  assert.equal(lines[0], '---', 'file must open with a --- frontmatter fence');
+  const close = lines.indexOf('---', 1);
+  assert.ok(close > 0, 'frontmatter must close with a --- fence');
+  assert.match(lines.slice(1, close).join('\n'), /import \{ Picture \} from 'astro:assets'/, 'imports belong inside frontmatter');
+});
+
 test('dashboard capture script seeds clean demo data and a usable provider key', () => {
   const src = readFileSync(resolve(ROOT, 'scripts/capture-dashboard-screenshots.mjs'), 'utf8');
   assert.match(src, /GEMINI_API_KEY=/, 'seeded fixture .env must configure a provider so no no-key banner shows');
