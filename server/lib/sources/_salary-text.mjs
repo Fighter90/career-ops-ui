@@ -131,6 +131,48 @@ function parseChineseAmount(raw) {
   return { min, max, mid: (min + max) / 2 };
 }
 
+// ISO-4217 active alpha codes (as of 2026). Any three-capital token is not
+// necessarily a currency: Indian tenants write "12 LPA" and "8-12 CTC", which
+// a bare [A-Z]{3} turns into a fake code and a wrong-magnitude figure. Only
+// this whitelist reads as a currency code (RMB kept as the legacy spelling
+// the Chinese parser exposes). Kept in sync with zoho-recruit.mjs until the
+// source imports this module.
+const ISO_4217_CODES = [
+  'AED', 'AFN', 'ALL', 'AMD', 'ANG', 'AOA', 'ARS', 'AUD', 'AWG', 'AZN',
+  'BAM', 'BBD', 'BDT', 'BGN', 'BHD', 'BIF', 'BMD', 'BND', 'BOB', 'BOV', 'BRL', 'BSD', 'BTN', 'BWP', 'BYN', 'BZD',
+  'CAD', 'CDF', 'CHE', 'CHF', 'CHW', 'CLF', 'CLP', 'CNY', 'COP', 'COU', 'CRC', 'CUP', 'CVE', 'CZK',
+  'DJF', 'DKK', 'DOP', 'DZD',
+  'EGP', 'ERN', 'ETB', 'EUR',
+  'FJD', 'FKP',
+  'GBP', 'GEL', 'GHS', 'GIP', 'GMD', 'GNF', 'GTQ', 'GYD',
+  'HKD', 'HNL', 'HTG', 'HUF',
+  'IDR', 'ILS', 'INR', 'IQD', 'IRR', 'ISK',
+  'JMD', 'JOD', 'JPY',
+  'KES', 'KGS', 'KHR', 'KMF', 'KPW', 'KRW', 'KWD', 'KYD', 'KZT',
+  'LAK', 'LBP', 'LKR', 'LRD', 'LSL', 'LYD',
+  'MAD', 'MDL', 'MGA', 'MKD', 'MMK', 'MNT', 'MOP', 'MRU', 'MUR', 'MVR', 'MWK', 'MXN', 'MXV', 'MYR', 'MZN',
+  'NAD', 'NGN', 'NIO', 'NOK', 'NPR', 'NZD',
+  'OMR',
+  'PAB', 'PEN', 'PGK', 'PHP', 'PKR', 'PLN', 'PYG',
+  'QAR',
+  'RMB', 'RON', 'RSD', 'RUB', 'RWF',
+  'SAR', 'SBD', 'SCR', 'SDG', 'SEK', 'SGD', 'SHP', 'SLE', 'SOS', 'SRD', 'SSP', 'STN', 'SYP', 'SZL',
+  'THB', 'TJS', 'TMT', 'TND', 'TOP', 'TRY', 'TTD', 'TWD', 'TZS',
+  'UAH', 'UGX', 'USD', 'USN', 'UYI', 'UYU', 'UYW', 'UZS',
+  'VES', 'VND', 'VUV',
+  'WST',
+  'XAF', 'XCD', 'XDR', 'XOF', 'XPF', 'XSU', 'XTS', 'XUA',
+  'YER',
+  'ZAR', 'ZMW', 'ZWG', 'ZWL',
+];
+const ISO_4217_SRC = ISO_4217_CODES.join('|');
+const CURRENCY_PREFIX_RE = new RegExp(`(^|[\\s–—-])(?:[Kk][Rr]\\.?|[Rr][Ss]\\.?|(?:${ISO_4217_SRC}))\\s*(?=\\d)`, 'g');
+const CURRENCY_TRAILING_RE = new RegExp(`\\s*(?:${ISO_4217_SRC})\\s*$`, 'i');
+const CURRENCY_CODE_RE = new RegExp(`(?<![A-Za-z])(?:${ISO_4217_SRC})(?![A-Za-z])`, 'g');
+// Indian magnitude words are not absolute annual amounts: "12 LPA" is 12
+// lakhs per annum (~1,200,000), not 12. Refuse them rather than unit-mangle.
+const INDIAN_MAGNITUDE_RE = /\b(?:lpa|ctc|lakhs?|lacs?)\b/i;
+
 /**
  * Parse a written amount or range into numbers. Annual suffixes and currency
  * tokens are stripped, never interpreted: the currency is the caller's to
@@ -144,6 +186,7 @@ function parseChineseAmount(raw) {
 export function parseAmount(raw) {
   let s = String(raw ?? '').trim();
   if (!s || s === '?' || s === '-' || /^(n\/?a|null)$/i.test(s)) return null;
+  if (INDIAN_MAGNITUDE_RE.test(s)) return null;
   if (ZH_HINT_RE.test(s)) return parseChineseAmount(s);
   // Keep period recognition separate from amount parsing, but allow an explicit
   // annual suffix to coexist with the numeric value.
@@ -163,7 +206,7 @@ export function parseAmount(raw) {
   // (or a no-break / thin space) followed by exactly three digits and no fourth
   // is grouping, so "80 - 90k" and other spaced ranges keep their meaning.
   s = s
-    .replace(/(^|[\s–—-])(?:[Kk][Rr]\.?|[Rr][Ss]\.?|[A-Z]{3})\s*(?=\d)/g, '$1')
+    .replace(CURRENCY_PREFIX_RE, '$1')
     .replace(/\s*[Kk][Rr]\.?$/, '')
     .replace(/,-(?=\s|$|[–—-])/g, '')
     .replace(/(\d)[    ](?=\d{3}(?!\d))/g, '$1')
@@ -172,12 +215,11 @@ export function parseAmount(raw) {
     .replace(/(?<![A-Za-z])(?:US|CA|AU|NZ|HK|NT|MX|R|S|A|C)\$/g, '')
     .trim();
   // Strip currency symbols anywhere (US pay-transparency ranges often repeat the
-  // symbol on both bounds: "$123,684—$254,644 USD") and a trailing 3-letter
-  // ISO-4217-style alpha token (any case — "450k SEK", "80-90k eur"). Exactly
-  // three letters, so the lone "k" magnitude suffix ("80k") is never eaten, and
-  // prose ("competitive") still fails the numeric match below even after losing
-  // its last three letters.
-  s = s.replace(/[€$£¥₹]/g, '').replace(/\s*[A-Za-z]{3}\s*$/, '').trim();
+  // symbol on both bounds: "$123,684—$254,644 USD") and a trailing ISO-4217
+  // alpha code (any case — "450k SEK", "80-90k eur"). Only a whitelisted code
+  // is stripped, so magnitude suffixes ("k") and words like "LPA"/"CTC" survive
+  // (the latter already refused above).
+  s = s.replace(/[€$£¥₹]/g, '').replace(CURRENCY_TRAILING_RE, '').trim();
   s = stripAnnual(s);
   const toNum = (numStr, kFlag) => {
     const n = parseFloat(canonicalizeSeparators(numStr));
@@ -203,7 +245,7 @@ export function parseAmount(raw) {
  * The pay period a compensation string names, or null when it names none.
  *
  * @param {unknown} raw
- * @returns {'annual' | 'monthly' | 'hourly' | null}
+ * @returns {'annual' | 'monthly' | 'weekly' | 'daily' | 'hourly' | null}
  */
 export function compensationPeriod(raw) {
   const value = String(raw ?? '');
@@ -215,6 +257,8 @@ export function compensationPeriod(raw) {
   if (/(?:\/\s*(?:year|yr)\b|\bper\s+(?:year|annum)\b|\bannual(?:ly)?\b|\byearly\b)/i.test(value)) return 'annual';
   if (/(?:\/\s*(?:month|mo)\b|\bper\s+month\b|\bmonthly\b)/i.test(value)) return 'monthly';
   if (/(?:\/\s*(?:hour|hr)\b|\bper\s+hour\b|\bhourly\b)/i.test(value)) return 'hourly';
+  if (/(?:\/\s*(?:week|wk)\b|\bper\s+week\b|\bweekly\b)/i.test(value)) return 'weekly';
+  if (/(?:\/\s*day\b|\bper\s+day\b|\bdaily\b)/i.test(value)) return 'daily';
   // Weak annual hints, checked only after every explicit pay period: "a year"
   // and "p.a." also appear in review-timing prose ("reviewed twice a year"),
   // which must never reclassify a monthly or hourly figure as annual pay.
@@ -229,8 +273,6 @@ const CURRENCY_MARKERS = /** @type {[RegExp, string][]} */ ([
   [/(?<![A-Za-z])R\$/, 'BRL'], [/(?<![A-Za-z])S\$/, 'SGD'], [/(?<![A-Za-z])(?:A|AU)\$/, 'AUD'], [/(?<![A-Za-z])(?:C|CA)\$/, 'CAD'],
   [/(?<![A-Za-z])NZ\$/, 'NZD'], [/(?<![A-Za-z])HK\$/, 'HKD'], [/(?<![A-Za-z])NT\$/, 'TWD'], [/(?<![A-Za-z])US\$/, 'USD'], [/(?<![A-Za-z])MX\$/, 'MXN'],
 ]);
-const CURRENCY_CODE_RE = /(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g;
-
 /**
  * The currency a compensation string names: its one upper-case three-letter
  * code ("USD"), else its one unambiguous symbol (€, £, ₹). `undefined` when it

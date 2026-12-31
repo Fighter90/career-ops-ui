@@ -85,6 +85,12 @@ test('compensationPeriod: "a year" / "p.a." read as annual, only after every exp
   assert.equal(compensationPeriod('$5,000 USD • per month; review after a year'), 'monthly');
   assert.equal(compensationPeriod('5,000 USD per month, reviewed a year'), 'monthly');
   assert.equal(compensationPeriod('$25/hr, reviewed a year'), 'hourly');
+  assert.equal(compensationPeriod('$500 per week, reviewed a year'), 'weekly');
+  assert.equal(compensationPeriod('$500 weekly, reviewed a year'), 'weekly');
+  assert.equal(compensationPeriod('$500 per day, reviewed a year'), 'daily');
+  assert.equal(compensationPeriod('$500 daily, reviewed a year'), 'daily');
+  assert.equal(parseAnnualCompensation('$500 per week, reviewed a year'), null);
+  assert.equal(parseAnnualCompensation('$500 per day, reviewed a year'), null);
 });
 
 test('compensationCurrency: ₹ is INR; "Rs" stays unread like a bare "$" (#8277)', () => {
@@ -98,10 +104,21 @@ test('parseAmount: existing spellings keep their meaning around the new shapes (
   assertAmount('85,000 - 95,000', { min: 85000, max: 95000 });
   assertAmount('12,345', { min: 12345, max: 12345 });
 });
-// The parent suite also pins "12-18 LPA" / "1.2 Cr per annum" as null: its
-// trailing-code strip keeps only real ISO-4217 codes. web-ui still strips any
-// trailing 3-letter token, so those spellings read as small figures here —
-// that whitelist is a separate parent change, not part of #8277.
+// The parent suite also pins "12-18 LPA" / "1.2 Cr per annum" as null: only
+// real ISO-4217 codes read as currency, and LPA/CTC/lakh/lac are magnitudes
+// (refused outright rather than turned into a tiny figure).
+test('parseAmount: LPA/CTC/lakh magnitudes are refused, and ₹ still names INR (#8277)', () => {
+  assertAmount('12-18 LPA', null);
+  assertAmount('1.2 Cr per annum', null);
+  assertAmount('₹12 LPA', null);
+  assertAmount('Rs. 12 LPA', null);
+  assertAmount('Rs 9 LPA', null);
+  assertAmount('₹8-12 CTC', null);
+  assertAmount('₹12 lakhs', null);
+  assertAmount('₹5 lac', null);
+  assert.equal(compensationCurrency('₹12 LPA'), 'INR');
+  assert.equal(compensationCurrency('12-18 LPA'), undefined);
+});
 
 test('parseAmount: existing spellings keep their meaning', () => {
   assertAmount('2000k-2600k NOK', { min: 2000000, max: 2600000 });
