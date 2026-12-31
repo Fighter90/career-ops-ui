@@ -130,6 +130,8 @@
   "compare.note": "{date}時点の比較。各ベンダーの公開価格・機能ページに基づきます:",
   "compare.error": "誤りを見つけましたか?",
   "compare.issue": "Issueを作成",
+  "compare.showAll": "比較をすべて表示",
+  "compare.showLess": "折りたたむ",
   "helpTeaser.h2": "プロジェクトヘルプ",
   "helpTeaser.sub": "完全なユーザーガイドは{n}言語すべてに翻訳され、アプリに同梱されています。",
   "helpTeaser.c1.title": "career-ops-uiとは",

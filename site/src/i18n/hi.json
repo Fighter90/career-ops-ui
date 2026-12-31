@@ -128,6 +128,8 @@
   "compare.note": "{date} को तुलना की गई। हर विक्रेता के सार्वजनिक प्राइसिंग और फ़ीचर पेजों पर आधारित:",
   "compare.error": "कोई त्रुटि मिली?",
   "compare.issue": "एक इशू खोलें",
+  "compare.showAll": "पूरी तुलना दिखाएँ",
+  "compare.showLess": "कम दिखाएँ",
   "helpTeaser.h2": "प्रोजेक्ट सहायता",
   "helpTeaser.sub": "पूरी यूज़र गाइड सभी {n} भाषाओं में अनूदित है और ऐप के साथ आती है।",
   "helpTeaser.c1.title": "career-ops-ui क्या है",

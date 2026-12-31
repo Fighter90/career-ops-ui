@@ -130,6 +130,8 @@
   "compare.note": "比較時間:{date}。依據各廠商公開的價格與功能頁面:",
   "compare.error": "發現錯誤?",
   "compare.issue": "建立 issue",
+  "compare.showAll": "顯示完整比較",
+  "compare.showLess": "收合",
   "helpTeaser.h2": "專案說明",
   "helpTeaser.sub": "完整使用者指南已翻譯成全部 {n} 種語言,隨應用程式一起提供。",
   "helpTeaser.c1.title": "什麼是 career-ops-ui",

@@ -130,6 +130,8 @@
   "compare.note": "Сверено {date}. По публичным страницам цен и возможностей вендоров:",
   "compare.error": "Нашли ошибку?",
   "compare.issue": "Создайте issue",
+  "compare.showAll": "Показать всё сравнение",
+  "compare.showLess": "Свернуть",
   "helpTeaser.h2": "Помощь по проекту",
   "helpTeaser.sub": "Полное руководство пользователя переведено на все {n} языков и поставляется вместе с приложением.",
   "helpTeaser.c1.title": "Что такое career-ops-ui",

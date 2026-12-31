@@ -350,6 +350,34 @@ html.js .hero-seq-3 { animation-delay: 160ms; }
   }
 }
 
+/* CAR-385: the comparison block is the second screen — compact vertical
+   rhythm so the six primary rows fit one 1440×900 viewport. */
+.compare-section {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+@media (min-width: 768px) {
+  .compare-section {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+}
+.compare-toggle {
+  display: none;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.25rem;
+}
+html.js .compare-toggle {
+  display: inline-flex;
+}
+/* Progressive enhancement: without JS every row stays visible. */
+html.js [data-compare-extra] {
+  display: none;
+}
+html.js .compare-expanded [data-compare-extra] {
+  display: table-row;
+}
+
 /* Compare table: sticky first column on horizontal scroll (mobile) */
 .compare-scroll {
   overflow-x: auto;

@@ -130,6 +130,8 @@
   "compare.note": "Sammenlignet {date}. Baseret på hver leverandørs offentlige pris- og funktionssider:",
   "compare.error": "Fundet en fejl?",
   "compare.issue": "Opret en issue",
+  "compare.showAll": "Vis hele sammenligningen",
+  "compare.showLess": "Vis mindre",
   "helpTeaser.h2": "Projekthjælp",
   "helpTeaser.sub": "Den komplette brugervejledning er oversat til alle {n} sprog og følger med appen.",
   "helpTeaser.c1.title": "Hvad er career-ops-ui",
