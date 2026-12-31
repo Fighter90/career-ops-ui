@@ -150,14 +150,11 @@ test('a token that ends in a long punctuation run is trimmed in linear time', ()
 
 test('a page full of descriptions is read in linear time', () => {
   // Review on #9738: every skipped description tokenized the rest of the page.
-  // Measure CPU time, not wall time: a loaded CI box deschedules the larger
-  // run mid-flight and wall time then reads as superlinear work.
   const time = (repeats) => {
     const body = 'The role is filled with opportunities, and candidates will learn from mentors. '.repeat(repeats);
-    const started = process.cpuUsage();
+    const started = performance.now();
     classify(body);
-    const { user, system } = process.cpuUsage(started);
-    return (user + system) / 1000;
+    return performance.now() - started;
   };
   const small = Math.max(time(400), 1);
   const large = time(1600);
