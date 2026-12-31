@@ -178,6 +178,33 @@ if ('IntersectionObserver' in window && !reduced) {
   for (const el of document.querySelectorAll('.terminal')) el.classList.add('played');
 }
 
+/* ---------------------------------------- CAR-397: step clips (lazy, muted) */
+(() => {
+  const clips = document.querySelectorAll('video[data-clip-src]');
+  if (!clips.length) return;
+  // Poster-first: no autoplay for reduced motion, data saver or slow links,
+  // and no IntersectionObserver means the static poster stays in place.
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const slow = Boolean(conn && /(^|-)2g$/.test(conn.effectiveType || ''));
+  if (reduced || (conn && conn.saveData) || slow || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        const video = en.target;
+        if (en.isIntersecting) {
+          if (!video.src) video.src = video.dataset.clipSrc;
+          const p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else if (!video.paused) {
+          video.pause();
+        }
+      }
+    },
+    { threshold: 0.25 }
+  );
+  for (const video of clips) io.observe(video);
+})();
+
 /* --------------------------------------------------------- language banner */
 (() => {
   const banner = document.getElementById('lang-banner');
