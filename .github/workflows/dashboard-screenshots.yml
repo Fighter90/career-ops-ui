@@ -100,9 +100,12 @@ jobs:
           mkdir -p /tmp/career-ops-fixture/{data,modes,config,reports}
           echo "# CV" > /tmp/career-ops-fixture/cv.md
           echo "candidate:" > /tmp/career-ops-fixture/config/profile.yml
-          echo "  full_name: T" >> /tmp/career-ops-fixture/config/profile.yml
+          echo "  full_name: Alex Rivera" >> /tmp/career-ops-fixture/config/profile.yml
           echo "tracked_companies: []" > /tmp/career-ops-fixture/portals.yml
           echo "# Applications" > /tmp/career-ops-fixture/data/applications.md
+          # CAR-398 — a usable-looking demo key keeps the no-key warning
+          # banner out of the captured dashboard (never sent anywhere).
+          printf 'LLM_PROVIDER=gemini\nGEMINI_API_KEY=AIzaSyPlaceholderDemoKey0123456789abcd\n' > /tmp/career-ops-fixture/.env
           echo "oferta" > /tmp/career-ops-fixture/modes/oferta.md
           CAREER_OPS_ROOT=/tmp/career-ops-fixture node server/index.mjs &
           # Wait for :4317 to come up

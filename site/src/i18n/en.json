@@ -84,6 +84,7 @@
   "features.12.desc": "The app, the full user guide and this site ship in {n} languages — including right-to-left Arabic.",
   "showcase.h2": "One tab instead of ten",
   "showcase.sub": "A docs-style dashboard over your own files: scan, evaluate, apply and track without leaving the page.",
+  "showcase.capDashboard": "One home screen: your pipeline inbox, active applications and the next step at a glance.",
   "showcase.c1.title": "Scan results",
   "showcase.c1.desc": "Fresh postings from every configured board, deduplicated and filtered by your target roles.",
   "showcase.c2.title": "Fit score",

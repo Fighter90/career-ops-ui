@@ -84,6 +84,7 @@
   "features.12.desc": "Aplikacja, pełny podręcznik i ta strona są dostępne w {n} językach — w tym po arabsku, pisanym od prawej do lewej.",
   "showcase.h2": "Jedna karta zamiast dziesięciu",
   "showcase.sub": "Panel w stylu dokumentacji nad Twoimi własnymi plikami: skanuj, oceniaj, aplikuj i śledź bez opuszczania strony.",
+  "showcase.capDashboard": "Jeden ekran główny: skrzynka pipeline'u, aktywne aplikacje i następny krok na pierwszy rzut oka.",
   "showcase.c1.title": "Wyniki skanowania",
   "showcase.c1.desc": "Świeże oferty ze wszystkich skonfigurowanych portali, zdeduplikowane i przefiltrowane pod Twoje docelowe role.",
   "showcase.c2.title": "Ocena dopasowania",

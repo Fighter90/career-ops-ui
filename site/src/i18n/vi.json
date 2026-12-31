@@ -84,6 +84,7 @@
   "features.12.desc": "Ứng dụng, toàn bộ hướng dẫn người dùng và trang này phát hành bằng {n} ngôn ngữ — kể cả tiếng Ả Rập viết từ phải sang trái.",
   "showcase.h2": "Một tab thay cho mười",
   "showcase.sub": "Một bảng điều khiển kiểu-tài-liệu trên chính các tệp của bạn: quét, đánh giá, ứng tuyển và theo dõi không rời trang.",
+  "showcase.capDashboard": "Một màn hình chính: hộp thư pipeline, đơn ứng tuyển đang hoạt động và bước tiếp theo trong nháy mắt.",
   "showcase.c1.title": "Kết quả quét",
   "showcase.c1.desc": "Tin đăng mới từ mọi bảng đã cấu hình, khử trùng lặp và lọc theo vị trí mục tiêu của bạn.",
   "showcase.c2.title": "Điểm khớp",
