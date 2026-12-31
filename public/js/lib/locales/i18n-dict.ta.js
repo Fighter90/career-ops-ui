@@ -947,6 +947,8 @@ window.__I18N_DICT_TA = {
   'track.status.interview': "நேர்காணல்",
   'track.status.offer': "ஆஃபர்",
   'track.status.rejected': "மறுக்கப்பட்டது",
+  'track.status.timeout': "காலம் முடிந்தது",
+  'track.status.offline': "மூடப்பட்டது",
   'track.status.discarded': "கைவிடப்பட்டது",
   'track.status.skip': "தவிர்க்கப்பட்டது",
   'track.status.hired': "ஆட்சேர்ப்பு",

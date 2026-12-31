@@ -940,6 +940,8 @@ window.__I18N_DICT_IT = {
   'track.status.interview': "Colloquio",
   'track.status.offer': "Offerta",
   'track.status.rejected': "Rifiutata",
+  'track.status.timeout': "Tempo scaduto",
+  'track.status.offline': "Chiusa",
   'track.status.discarded': "Scartata",
   'track.status.skip': "Saltata",
   'track.status.hired': "Assunta",

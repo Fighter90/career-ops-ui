@@ -940,6 +940,8 @@ window.__I18N_DICT_JA = {
   'track.status.interview': "面接",
   'track.status.offer': "オファー",
   'track.status.rejected': "不採用",
+  'track.status.timeout': "タイムアウト",
+  'track.status.offline': "掲載終了",
   'track.status.discarded': "中止",
   'track.status.skip': "見送り",
   'track.status.hired': "採用",

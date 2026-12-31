@@ -55,7 +55,7 @@ const HEALTH = read('public', 'js', 'views', 'health.js');
 // mirrored by server/lib/states.mjs FALLBACK). The CLIENT never hardcodes
 // this list for filtering — it is only the test's translation-coverage
 // checklist.
-const STAGE_IDS = ['evaluated', 'applied', 'responded', 'interview', 'offer', 'rejected', 'discarded', 'skip', 'hired'];
+const STAGE_IDS = ['evaluated', 'applied', 'responded', 'interview', 'offer', 'rejected', 'timeout', 'offline', 'discarded', 'skip', 'hired'];
 
 // ── WCAG 2.x relative luminance + contrast (used by test 5) ────────────────
 const lum = (hex) => {
@@ -103,7 +103,7 @@ test('tracker: status translations are real, not en copies (scripts + wording)',
     for (const lang of I18N_LANGS) {
       if (lang === 'en') continue;
       const diff = STAGE_IDS.filter((id) => DICT[`track.status.${id}`][lang] !== DICT[`track.status.${id}`].en);
-      assert.ok(diff.length >= 6, `${lang}: only ${diff.length}/9 status labels differ from en — not a translation`);
+      assert.ok(diff.length >= 6, `${lang}: only ${diff.length}/${STAGE_IDS.length} status labels differ from en — not a translation`);
     }
   }
 });

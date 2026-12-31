@@ -172,7 +172,7 @@ function mountParallax(hero) {
 // ── CAR-114 — status funnel math (pure; vm-testable) ────────────────────────
 // Finding 3 — byStatus is a CURRENT-STATE map, not cumulative: the pending
 // inbox ("Pipeline") is a separate universe from the tracker, and chaining
-// conversions through terminal stages (Rejected / Discarded / SKIP) is
+// conversions through terminal stages (Rejected / Timeout / Offline / Discarded / SKIP) is
 // meaningless. The forward path is the canonical stage order minus the
 // terminal stages; `reached` at step k sums the forward stages k..end (a
 // row in Interview has implicitly passed Evaluated/Applied/Responded);
@@ -230,7 +230,7 @@ function funnelCompute(byStatus, stages, aliases) {
 // Terminal-negative stages branch OFF the forward path (finding 3). The
 // labels come from the server's canonical vocabulary; if a future server
 // renames them they degrade into forward stages — never into errors.
-const DASH_TERMINAL_STAGES = new Set(['Rejected', 'Discarded', 'SKIP']);
+const DASH_TERMINAL_STAGES = new Set(['Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP']);
 
 // CAR-93 — dashboard Refresh re-runs the route via Router.render() WITHOUT
 // a hashchange, so per-visit window listeners stacked one set per re-render.

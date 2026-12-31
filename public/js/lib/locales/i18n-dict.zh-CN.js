@@ -940,6 +940,8 @@ window.__I18N_DICT_ZH_CN = {
   'track.status.interview': "面试中",
   'track.status.offer': "Offer",
   'track.status.rejected': "被拒",
+  'track.status.timeout': "超时",
+  'track.status.offline': "已下线",
   'track.status.discarded': "已放弃",
   'track.status.skip': "跳过",
   'track.status.hired': "已入职",

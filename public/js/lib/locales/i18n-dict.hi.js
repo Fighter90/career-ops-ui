@@ -943,6 +943,8 @@ window.__I18N_DICT_HI = {
   'track.status.interview': "साक्षात्कार",
   'track.status.offer': "ऑफ़र",
   'track.status.rejected': "अस्वीकृत",
+  'track.status.timeout': "समय समाप्त",
+  'track.status.offline': "बंद",
   'track.status.discarded': "हटा दिया",
   'track.status.skip': "छोड़ा गया",
   'track.status.hired': "नियुक्त",

@@ -97,6 +97,14 @@ test('preview matches by report # and writes nothing', async () => {
   assert.equal(existsSync(journalPath), false, 'a dry-run must not write the journal');
 });
 
+test('preview: no_response maps to the canonical Timeout state (parent outcome-types parity)', async () => {
+  const r = await post({ selector: '1', type: 'no_response', dryRun: true });
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(d.canonicalState, 'Timeout');
+  assert.equal(existsSync(journalPath), false, 'a dry-run must not write the journal');
+});
+
 test('preview matches by company name and normalizes a hyphenated type', async () => {
   const r = await post({ selector: 'Globex', type: 'offer-received', dryRun: true });
   assert.equal(r.status, 200);

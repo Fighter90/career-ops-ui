@@ -31,6 +31,11 @@ const FALLBACK = [
   { id: 'interview', label: 'Interview', aliases: ['entrevista', 'mülakat', 'mulakat'], description: 'Active interview process', group: 'interview' },
   { id: 'offer', label: 'Offer', aliases: ['oferta', 'teklif'], description: 'Offer received', group: 'offer' },
   { id: 'rejected', label: 'Rejected', aliases: ['rechazado', 'rechazada', 'reddedildi'], description: 'Rejected by company', group: 'rejected' },
+  // parent parity (#9470 / #10072, #10027) — Timeout / Offline terminal
+  // states, dashboard_group `rejected`, with the multilingual aliases from
+  // templates/states.yml.
+  { id: 'timeout', label: 'Timeout', aliases: ['timed_out', 'timed out', 'no_response', 'no response', 'no_reply', 'no reply', 'sin respuesta', '已超时', '已超時', '超时', '超時', 'sans réponse', 'sans_reponse', 'yanıt yok', 'yanit_yok', 'yanit yok'], description: 'No response for over 6 months after applying', group: 'rejected' },
+  { id: 'offline', label: 'Offline', aliases: ['closed', 'expired', 'position closed', 'posting_closed', 'posting closed', '已下线', '已下線', '下线', '下線', 'offre fermée', 'offre_fermee'], description: 'Job posting went offline or closed after applying', group: 'rejected' },
   { id: 'discarded', label: 'Discarded', aliases: ['descartado', 'descartada', 'cerrada', 'cancelada', 'iptal edildi', 'iptal_edildi', 'ıptal edildi', 'ıptal_edildi'], description: 'Discarded by candidate or offer closed', group: 'discarded' },
   { id: 'skip', label: 'SKIP', aliases: ['no_aplicar', 'no aplicar', 'skip', 'monitor', 'geo blocker', 'geo_blocker', 'uygun değil', 'uygun_değil', 'uygun degil', 'uygun_degil'], description: "Doesn't fit, don't apply", group: 'skip' },
   { id: 'hired', label: 'Hired', aliases: ['contratado', 'contratada', 'hired', 'accepted', 'accept', 'kabul edildi', 'kabul_edildi', 'işe alındı', 'ise alindi', 'işe alindi'], description: 'Offer accepted, job landed!', group: 'hired' },

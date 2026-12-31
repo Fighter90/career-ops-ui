@@ -940,6 +940,8 @@ window.__I18N_DICT_TR = {
   'track.status.interview': "Görüşme",
   'track.status.offer': "Teklif",
   'track.status.rejected': "Reddedildi",
+  'track.status.timeout': "Zaman aşımı",
+  'track.status.offline': "Kapandı",
   'track.status.discarded': "İptal edildi",
   'track.status.skip': "Atlandı",
   'track.status.hired': "İşe alındı",

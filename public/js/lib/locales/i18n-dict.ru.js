@@ -940,6 +940,8 @@ window.__I18N_DICT_RU = {
   'track.status.interview': "Собеседование",
   'track.status.offer': "Оффер",
   'track.status.rejected': "Отказ",
+  'track.status.timeout': "Тайм-аут",
+  'track.status.offline': "Закрыта",
   'track.status.discarded': "Исключена",
   'track.status.skip': "Не подходит",
   'track.status.hired': "Нанят",
