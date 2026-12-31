@@ -84,6 +84,7 @@
   "features.12.desc": "Appen, den fulde vejledning og dette websted findes på {n} sprog — inklusive arabisk, skrevet fra højre mod venstre.",
   "showcase.h2": "Én fane i stedet for ti",
   "showcase.sub": "Et dashboard i docs-stil oven på dine egne filer: scan, vurdér, ansøg og følg op uden at forlade siden.",
+  "showcase.capDashboard": "Én startskærm: din pipeline-indbakke, aktive ansøgninger og næste skridt på et øjeblik.",
   "showcase.c1.title": "Scanningsresultater",
   "showcase.c1.desc": "Friske opslag fra alle konfigurerede portaler, dedupliceret og filtreret efter dine målroller.",
   "showcase.c2.title": "Matchscore",

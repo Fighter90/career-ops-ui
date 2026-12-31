@@ -84,6 +84,7 @@
   "features.12.desc": "L'app, la guida completa e questo sito esistono in {n} lingue — incluso l'arabo, scritto da destra a sinistra.",
   "showcase.h2": "Una scheda al posto di dieci",
   "showcase.sub": "Una dashboard in stile docs sopra i tuoi file: scansiona, valuta, candidati e traccia senza lasciare la pagina.",
+  "showcase.capDashboard": "Una schermata iniziale: casella di ingresso della pipeline, candidature attive e prossimo passo a colpo d'occhio.",
   "showcase.c1.title": "Risultati della scansione",
   "showcase.c1.desc": "Annunci freschi da ogni board configurata, deduplicati e filtrati sui tuoi ruoli target.",
   "showcase.c2.title": "Punteggio di compatibilità",

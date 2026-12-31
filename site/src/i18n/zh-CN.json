@@ -84,6 +84,7 @@
   "features.12.desc": "应用、完整指南和本站均提供 {n} 种语言 — 包括从右往左书写的阿拉伯语。",
   "showcase.h2": "一个标签页,顶十个",
   "showcase.sub": "架在你自己文件之上的 docs 风格仪表盘:搜索、评估、投递、跟踪,全程不用离开页面。",
+  "showcase.capDashboard": "一个首页：管线收件箱、进行中的投递和下一步操作一目了然。",
   "showcase.c1.title": "搜索结果",
   "showcase.c1.desc": "来自所有已配置平台的新职位,去重后按你的目标职位筛选。",
   "showcase.c2.title": "匹配评分",

@@ -84,6 +84,7 @@
   "features.12.desc": "Uygulama, eksiksiz kılavuz ve bu site {n} dilde sunulur — sağdan sola yazılan Arapça dahil.",
   "showcase.h2": "On sekme yerine bir sekme",
   "showcase.sub": "Kendi dosyalarınızın üzerinde docs tarzı bir pano: sayfadan ayrılmadan tarayın, değerlendirin, başvurun ve takip edin.",
+  "showcase.capDashboard": "Tek bir ana ekran: pipeline gelen kutunuz, aktif başvurularınız ve sonraki adım bir bakışta.",
   "showcase.c1.title": "Tarama sonuçları",
   "showcase.c1.desc": "Yapılandırılmış tüm panolardan taze ilanlar; tekrarsız ve hedef rollerinize göre süzülmüş.",
   "showcase.c2.title": "Uyum puanı",

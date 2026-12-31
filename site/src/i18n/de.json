@@ -84,6 +84,7 @@
   "features.12.desc": "App, Handbuch und diese Website gibt es in {n} Sprachen — inklusive Arabisch von rechts nach links.",
   "showcase.h2": "Ein Tab statt zehn",
   "showcase.sub": "Ein Dashboard im Docs-Stil über deinen eigenen Dateien: scannen, bewerten, bewerben und verfolgen, ohne die Seite zu verlassen.",
+  "showcase.capDashboard": "Ein Startbildschirm: Pipeline-Posteingang, aktive Bewerbungen und der nächste Schritt auf einen Blick.",
   "showcase.c1.title": "Scan-Ergebnisse",
   "showcase.c1.desc": "Frische Stellen von jeder konfigurierten Börse, dedupliziert und nach deinen Zielrollen gefiltert.",
   "showcase.c2.title": "Match-Score",

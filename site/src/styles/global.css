@@ -790,25 +790,6 @@ html.js .compare-expanded [data-compare-extra] {
   100% { left: 66.5%; opacity: 0; }
 }
 
-/* Light-theme tab bar for the screenshot switcher (the dark-terminal
-   .install-tab selected style is overridden by this later rule). */
-.shots-tablist {
-  display: flex;
-  gap: 2px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--color-line);
-}
-.shots-tab {
-  white-space: nowrap;
-}
-.shots-tab[aria-selected='true'] {
-  color: var(--color-ink);
-  border-bottom-color: var(--color-rausch);
-}
-.shots-panel {
-  margin-top: 18px;
-}
-
 /* -------------------------------------------------------- numbers band */
 .num-tile {
   display: flex;
