@@ -16,7 +16,7 @@ const { label, class: className = '', locale } = Astro.props;
 const stars = typeof facts.stars === 'number' ? facts.stars : null;
 ---
 
-<a href={facts.repoUrl} class={`btn-ghost !px-4 !py-2 text-sm ${className}`} rel="noopener">
+<a href={facts.repoUrl} class={`btn-ghost !px-4 !py-2 text-sm whitespace-nowrap ${className}`} rel="noopener">
   <Icon name="github" class="h-[18px] w-[18px]" />
   <span>{label}</span>
   <span

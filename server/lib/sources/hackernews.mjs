@@ -114,6 +114,9 @@ const LINE_TERMINATOR_RE = /[\n\r\u2028\u2029]/;
 function replaceAnchorHrefs(raw) {
   const n = raw.length;
   if (n < 6) return raw;
+  // No `</a>` anywhere means the anchor pattern can never match; skip the
+  // precomputation arrays for text made of unclosed openers.
+  if (!/<\/a>/i.test(raw)) return raw;
 
   const nextGt = new Int32Array(n + 1);
   const nextQuote = new Int32Array(n + 1);
@@ -181,6 +184,33 @@ function replaceAnchorHrefs(raw) {
 export { replaceAnchorHrefs as replaceAnchorsWithHref };
 
 /**
+ * Replace every complete `<...>` tag whose body is non-empty with a space and
+ * keep `<>` / unclosed `<...` unchanged — the same output as
+ * `s.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))`
+ * without the regex callback cost on text dense in tags.
+ * @param {string} s
+ * @returns {string}
+ */
+function stripTagBodies(s) {
+  const n = s.length;
+  let out = '';
+  let last = 0;
+  let i = 0;
+  while (i < n) {
+    const lt = s.indexOf('<', i);
+    if (lt < 0) break;
+    const gt = s.indexOf('>', lt + 1);
+    if (gt < 0) break;
+    if (gt > lt + 1) {
+      out += s.slice(last, lt) + ' ';
+      last = gt + 1;
+    }
+    i = gt + 1;
+  }
+  return last === 0 ? s : out + s.slice(last);
+}
+
+/**
  * Parse a single HN comment child into { title, url } or null.
  *
  * - Strips HTML tags (anchors: href value replaces the tag so URL extraction works).
@@ -200,9 +230,8 @@ export function extractPost(child) {
   // Anchors: replace with href so the URL survives tag stripping. Shared
   // decoder (not a 7-form local map) so numeric and other named entities —
   // &#8211;, &#232;, &uuml; — decode too instead of surviving into the title.
-  const plain = decodeEntities(replaceAnchorHrefs(raw)
-    .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*(>?)/gi, (tag, close) => (close ? '\n' : tag))
-    .replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag)))
+  const plain = decodeEntities(stripTagBodies(replaceAnchorHrefs(raw)
+    .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*(>?)/gi, (tag, close) => (close ? '\n' : tag))))
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');
 
