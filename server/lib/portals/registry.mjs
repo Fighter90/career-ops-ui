@@ -258,6 +258,9 @@ import { jobindexAdapter } from './adapters/jobindex.mjs';
 // Parent #9280 — it-jobbank (Denmark) board-wide RSS twin of an it-jobbank
 // search (explicit `provider: itjobbank` or a www.it-jobbank.dk URL).
 import { itjobbankAdapter } from './adapters/itjobbank.mjs';
+// Parent #8736 — d.vinci per-tenant ATS (<tenant>.dvinci-hr.com auto-detected,
+// or explicit `provider: dvinci` for a tenant on its own domain).
+import { dvinciAdapter } from './adapters/dvinci.mjs';
 // CAR-316 (parent #7291) — Kula per-tenant ATS (careers.kula.ai/<slug>, RSS 2.0 feed).
 import { kulaAdapter } from './adapters/kula.mjs';
 // CAR-319 (parent #7164) — Kariyer.net (Türkiye's largest job board; board-wide
@@ -571,6 +574,9 @@ export const ALL_ADAPTERS = [
   // Parent #9280 — it-jobbank (Denmark) board-wide RSS twin of an it-jobbank
   // search (explicit `provider: itjobbank` or a www.it-jobbank.dk URL).
   itjobbankAdapter,
+  // Parent #8736 — d.vinci per-tenant ATS (one public jobPublication/list.json
+  // feed per tenant; <tenant>.dvinci-hr.com auto-detected or `provider: dvinci`).
+  dvinciAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
