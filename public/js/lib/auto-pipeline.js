@@ -241,7 +241,7 @@
               setStep(data.step || 0, 'failed', 'HTTP ' + data.status);
               break;
             }
-            renderError(data.step, data.message);
+            renderError(data.step, data.message, data);
             break;
         }
       };
@@ -264,12 +264,43 @@
       }
     }
 
-    function renderError(step, message) {
+    function renderError(step, message, data) {
       resultRoot.innerHTML = '';
       resultRoot.style.display = '';
+      // CAR-431 — a rejected provider key gets localized copy + guidance; the
+      // raw provider detail stays behind a Details disclosure. The header
+      // refreshes when the key was rejected.
+      const err = new Error(message || 'network error');
+      if (data && typeof data === 'object') {
+        err.data = data;
+        if (data.status != null) err.status = data.status;
+        if (data.code) err.code = data.code;
+        if (data.provider) err.provider = data.provider;
+      }
+      const explain = (window.ProviderStatus && typeof window.ProviderStatus.explainError === 'function')
+        ? window.ProviderStatus.explainError(err, t) : null;
+      const authProblem = (explain && explain.kind === 'provider_auth')
+        || (data && data.code === 'provider_auth');
+      if (authProblem && typeof CustomEvent === 'function'
+        && typeof document !== 'undefined' && typeof document.dispatchEvent === 'function') {
+        document.dispatchEvent(new CustomEvent('providers-changed'));
+      }
       resultRoot.appendChild(c('div', { className: 'card mt-3', style: { borderInlineStart: '3px solid var(--error, #c93030)' } }, [
         c('strong', null, '⚠ ' + t('auto.failed', 'Auto-pipeline failed') + ` (${step})`),
-        c('p', { style: { margin: '8px 0 0', fontSize: '14px' } }, message),
+        explain
+          ? c('div', { style: { marginTop: '8px' } }, [
+              c('div', { style: { fontWeight: '600', marginBottom: '4px' } }, explain.message),
+              c('div', { style: { marginBottom: '8px' } }, explain.hint),
+              c('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' } }, [
+                c('a', { href: '#/config?tab=api-keys' }, t('provider.authCta', 'Open Settings →')),
+                c('a', { href: '#/health' }, t('provider.healthCta', 'Open Health')),
+              ]),
+              explain.detail ? c('details', null, [
+                c('summary', { style: { cursor: 'pointer', fontSize: '12px', color: 'var(--foggy)' } }, t('toast.details', 'Details')),
+                c('code', { style: { display: 'block', marginTop: '4px', fontSize: '12px', overflowWrap: 'anywhere' } }, explain.detail),
+              ]) : null,
+            ])
+          : c('p', { style: { margin: '8px 0 0', fontSize: '14px' } }, message),
       ]));
     }
 

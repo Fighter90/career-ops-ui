@@ -208,6 +208,25 @@ test('CAR-239: the scoring call runs at temperature 0 with the fixed seed; the r
   }
 });
 
+test('EVAL_SCORE_MAX_TOKENS only changes scoring requests', async () => {
+  const previous = process.env.EVAL_SCORE_MAX_TOKENS;
+  try {
+    for (const [value, expected] of [['6000', 6000], ['0', 2000], ['5k', 2000], ['99999', 32768]]) {
+      process.env.EVAL_SCORE_MAX_TOKENS = value;
+      setAnswers(twoShapeAnswers({ scoring: scoringFixture(), body: longBody() }));
+      calls = [];
+      await runTwoStepEvaluation(JD_R, 'en', { maxTokens: 9000 });
+      const scoring = calls.filter(c => isScoringCall(c.prompt));
+      assert.ok(scoring.length);
+      for (const c of scoring) assert.equal(c.maxTokens, expected);
+      assert.equal(calls.at(-1).maxTokens, 9000);
+    }
+  } finally {
+    if (previous === undefined) delete process.env.EVAL_SCORE_MAX_TOKENS;
+    else process.env.EVAL_SCORE_MAX_TOKENS = previous;
+  }
+});
+
 test('CAR-239: EVAL_SCORE_SEED overrides the default and reaches the scoring body', async () => {
   process.env.EVAL_SCORE_SEED = '7';
   try {

@@ -45,6 +45,20 @@ export interface Row {
 
 export const COMPETITORS = ['Jobscan', 'Teal', 'Huntr', 'Rezi'] as const;
 
+/**
+ * CAR-385 — the six rows a job seeker needs at a glance. The remaining rows
+ * stay in the table but are hidden behind the "Show full comparison" toggle
+ * so the block fits one screen (1440×900) without internal scrolling.
+ */
+export const PRIMARY_ROW_KEYS = [
+  'compare.row.price',
+  'compare.row.data',
+  'compare.row.scan',
+  'compare.row.score',
+  'compare.row.tailor',
+  'compare.row.limits',
+] as const;
+
 export function buildRows(adapters: number, locales: number): Row[] {
   return [
     {

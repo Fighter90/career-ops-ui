@@ -107,6 +107,7 @@ function createResizablePager(initialSize, onChange) {
     get page() { return inner.page; },
     get pageSize() { return inner.pageSize; },
     reset() { inner.reset(); },
+    setPage(n) { if (typeof inner.setPage === 'function') inner.setPage(n); },
     slice(arr) { return inner.slice(arr); },
     controls(visibleCount, totalCount) { return inner.controls(visibleCount, totalCount); },
     setPageSize(n) { inner = UI.paginate({ pageSize: n, onChange }); },
@@ -433,6 +434,9 @@ Router.register('scan', async () => {
     // state (Retry) instead of silently leaving a skeleton/partial render
     // on screen forever.
     resultsEverLoaded = false;
+    lastLoadedQuery = null;
+    suppressQueryAutoFetch = true;
+    refreshSeq++;
     if (window.Countries && window.Countries.resetCache) window.Countries.resetCache(); // FULL-R5
     SR.render();
   }
@@ -450,36 +454,101 @@ Router.register('scan', async () => {
   // failure after resetResultsCache() rendered as "No results"), both
   // indistinguishable from a broken page. resultsEverLoaded separates
   // "nothing yet" (error state + Retry) from "had data" (keep the table).
-  async function refreshResults() {
-    const mySeq = ++refreshSeq;
-    try {
-      const next = await API.get('/api/scan-results');
-      if (mySeq !== refreshSeq) return; // a newer refresh owns the table now
-      lastResults = next;
-      // FULL-R5 — the location strings changed; drop the countries memo.
-      if (window.Countries && window.Countries.resetCache) window.Countries.resetCache();
-      resultsEverLoaded = true;
-    } catch (e) {
-      if (mySeq !== refreshSeq) return;
-      // Network blip — keep the previous table instead of wiping it.
-      // CAR-93 — unless nothing was ever loaded: then show an error state,
-      // never a blank area that reads as a dead page.
-      if (!resultsEverLoaded) {
-        resultsEl.replaceChildren(c('div', { className: 'empty', role: 'alert' }, [
-          c('strong', null, '✗ ' + t('common.error', 'Error')),
-          (e && e.message) ? c('p', { style: { margin: '8px 0 12px', color: 'var(--foggy)', wordBreak: 'break-word' } }, String(e.message)) : null,
-          c('button', {
-            className: 'btn btn-ghost btn-sm',
-            onClick: () => refreshResults(),
-          }, '↻ ' + t('common.retry', 'Retry')),
-        ]));
-      }
-      return;
+  // CAR-380 — the #/scan table is server-side filtered/sorted/paged now:
+  // build the query from the live filter elements + pager + sort + language
+  // (the same parameters the old client-side render used to apply locally).
+  let lastLoadedQuery = null;
+  let inFlightQuery = null;
+  let inFlightPromise = null;
+  let suppressQueryAutoFetch = false;
+  function buildScanQuery() {
+    const params = new URLSearchParams();
+    params.set('page', String((pager.page || 0) + 1));
+    params.set('size', String(pager.pageSize || PAGE_SIZE));
+    const st = filtersApi.getFilterState();
+    // CAR-93 — a saved-search restore stashes a value whose <option> does not
+    // exist yet in dataset.want; send the stashed value too so the first
+    // server query is already filtered (the DOM select catches up on paint).
+    const want = (el) => (el && el.dataset && el.dataset.want) || '';
+    const source = st.source || want(filterSource);
+    const country = st.country || want(filterCountry);
+    const seniority = st.seniority || want(filterSeniority);
+    if (st.text) params.set('q', st.text);
+    if (st.exclude) params.set('ex', st.exclude);
+    if (st.remote) params.set('type', st.remote);
+    if (st.salaryMin) params.set('smin', st.salaryMin);
+    if (st.salaryMax) params.set('smax', st.salaryMax);
+    if (st.salaryAny) params.set('nsal', '1');
+    if (source) params.set('src', source);
+    if (country) params.set('cc', country);
+    if (seniority) params.set('sen', seniority);
+    if (st.scope && st.scope !== 'all') params.set('scope', st.scope);
+    if (st.age) params.set('age', st.age);
+    if (st.favOnly) {
+      params.set('fav', '1');
+      const favs = (window.ScanPrefs && window.ScanPrefs.listFavorites) ? window.ScanPrefs.listFavorites() : [];
+      for (const u of favs) params.append('favUrl', String(u));
     }
-    SR.render();
-    // F-011: notify the Active-Companies counter (and any other listener)
-    // that the result corpus changed so they can recompute their labels.
-    document.body.dispatchEvent(new CustomEvent('scan:refresh'));
+    if (st.tech && st.tech.length) params.set('tech', st.tech.join(','));
+    if (st.level && st.level.length) params.set('lvl', st.level.join(','));
+    if (st.dynamic && st.dynamic.length) params.set('kw', st.dynamic.join(','));
+    const sort = SR && typeof SR.getSort === 'function' ? SR.getSort() : null;
+    if (sort && sort.key) { params.set('sort', sort.key); params.set('dir', sort.dir); }
+    const lang = (window.I18n && I18n.getLang && I18n.getLang()) || 'en';
+    params.set('lang', lang);
+    return params.toString();
+  }
+  function syncPagedQuery() {
+    if (suppressQueryAutoFetch) return;
+    let q;
+    try { q = buildScanQuery(); } catch { return; }
+    if (q === lastLoadedQuery || q === inFlightQuery) return;
+    refreshResults().catch(() => {});
+  }
+  async function refreshResults() {
+    suppressQueryAutoFetch = false;
+    const requestKey = buildScanQuery();
+    if (inFlightPromise && inFlightQuery === requestKey) return inFlightPromise;
+    const mySeq = ++refreshSeq;
+    const run = (async () => {
+      try {
+        const next = await API.get('/api/scan-results?' + requestKey);
+        if (mySeq !== refreshSeq) return; // a newer refresh owns the table now
+        lastResults = next;
+        lastLoadedQuery = requestKey;
+        if (next && next.mode === 'page' && Number.isFinite(next.page) && typeof pager.setPage === 'function') {
+          pager.setPage(next.page - 1);
+        }
+        // FULL-R5 — the location strings changed; drop the countries memo.
+        if (window.Countries && window.Countries.resetCache) window.Countries.resetCache();
+        resultsEverLoaded = true;
+      } catch (e) {
+        if (mySeq !== refreshSeq) return;
+        // Network blip — keep the previous table instead of wiping it.
+        // CAR-93 — unless nothing was ever loaded: then show an error state,
+        // never a blank area that reads as a dead page.
+        if (!resultsEverLoaded) {
+          resultsEl.replaceChildren(c('div', { className: 'empty', role: 'alert' }, [
+            c('strong', null, '✗ ' + t('common.error', 'Error')),
+            (e && e.message) ? c('p', { style: { margin: '8px 0 12px', color: 'var(--foggy)', wordBreak: 'break-word' } }, String(e.message)) : null,
+            c('button', {
+              className: 'btn btn-ghost btn-sm',
+              onClick: () => refreshResults(),
+            }, '↻ ' + t('common.retry', 'Retry')),
+          ]));
+        }
+        return;
+      } finally {
+        if (inFlightQuery === requestKey) { inFlightQuery = null; inFlightPromise = null; }
+      }
+      SR.render();
+      // F-011: notify the Active-Companies counter (and any other listener)
+      // that the result corpus changed so they can recompute their labels.
+      document.body.dispatchEvent(new CustomEvent('scan:refresh'));
+    })();
+    inFlightQuery = requestKey;
+    inFlightPromise = run;
+    return run;
   }
   // v1.30.0 — replaces the hardcoded 200-row truncation. UI.paginate
   // auto-clamps the page when filters narrow the list (so the user
@@ -528,6 +597,7 @@ Router.register('scan', async () => {
     onSortChange: () => { if (view.syncUrl) view.syncUrl(); }, // getSort rides the URL mirror
     onFilterChange: () => { if (view.syncUrl) view.syncUrl(); },
     onQuickView: (r) => { if (view.openQuickView) view.openQuickView(r); },
+    onPagedQuery: () => syncPagedQuery(),
     getLastResults: () => lastResults,
   });
 
@@ -649,6 +719,7 @@ Router.register('scan', async () => {
     apiCompanies,
     SR,
     portalsErr,
+    getLastResults: () => lastResults,
     addRefreshListener: addScanRefreshListener,
     onFilterByName: (name) => {
       filterText.value = name;

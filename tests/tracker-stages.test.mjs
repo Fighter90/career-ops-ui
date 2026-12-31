@@ -23,6 +23,8 @@ const ALIASES = {
   rejected: 'Rejected', rechazado: 'Rejected',
   skip: 'SKIP', monitor: 'SKIP',
   hired: 'Hired', contratado: 'Hired',
+  timeout: 'Timeout', timed_out: 'Timeout', 'no response': 'Timeout', no_response: 'Timeout',
+  offline: 'Offline', closed: 'Offline', expired: 'Offline', 'position closed': 'Offline',
 };
 const STAGES = ['Evaluated', 'Applied', 'Interview', 'Offer', 'Rejected', 'SKIP', 'Hired'];
 
@@ -36,6 +38,13 @@ test('foldStatus folds an alias (and a localized alias) to its canonical label',
   assert.equal(TS.foldStatus('aplicado', ALIASES), 'Applied');
   assert.equal(TS.foldStatus('entrevista', ALIASES), 'Interview');
   assert.equal(TS.foldStatus('monitor', ALIASES), 'SKIP');
+});
+
+test('foldStatus folds Timeout and Offline aliases (#9470)', () => {
+  assert.equal(TS.foldStatus('timed_out', ALIASES), 'Timeout');
+  assert.equal(TS.foldStatus('No Response', ALIASES), 'Timeout');
+  assert.equal(TS.foldStatus('closed', ALIASES), 'Offline');
+  assert.equal(TS.foldStatus('expired', ALIASES), 'Offline');
 });
 
 test('foldStatus tolerates stray markdown bold + whitespace', () => {

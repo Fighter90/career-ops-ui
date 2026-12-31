@@ -8,7 +8,21 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.77 (2026-12-24 — 9868 → 9905 tests: **v1.271.77** — Strip Linear tags from scan source titles, wave 1, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.91 (2026-12-31 — 10010 → 10167 tests: **v1.271.91** — external-contributor pack (@codeser): Evaluate Save only, EVAL_SCORE_MAX_TOKENS, The Jobs API source; Indian salary notation; site security overrides; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-31 — 10011 → 10010 tests: **v1.271.90** — Add Cloud waitlist design doc and HTML mockup, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.89** — Design landing first screen around seeker outcome, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.88** — Design the three main screens and page cross-links, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.87** — Design the Connect AI API key wizard, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.86** — Document CVStart name check and disclaimer, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-30 — 10010 → 10011 tests: **v1.271.85** — Design live-vacancy badge and ghost-job risk signal, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-30 — 9992 → 10010 tests: **v1.271.84** — Fix no-blanket-version-sweep grader for 5-digit counts, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-29 — 9992 → 9992 tests: **v1.271.83** — Add design for CVStart comparison pages, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-29 — 9992 → 9992 tests: **v1.271.82** — Document vacancy import wizard design, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-29 — 9988 → 9992 tests: **v1.271.81** — Keep scan SSE stream alive with heartbeats, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-24 — 9946 → 9988 tests: **v1.271.80** — Add Wellfound scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-24 — 9935 → 9946 tests: **v1.271.79** — Keep fetched jobs when a later scan page fails, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-24 — 9905 → 9935 tests: **v1.271.78** — Add Kariyer.net as a new scan source, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-24 — 9868 → 9905 tests: **v1.271.77** — Strip Linear tags from scan source titles, wave 1, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9845 → 9868 tests: **v1.271.76** — Strip source text in linear time for the h–p batch, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9828 → 9845 tests: **v1.271.75** — Fix quadratic HTML stripping across scan sources, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-24 — 9812 → 9828 tests: **v1.271.74** — Add listingIdentity to Recruitee, Rippling and Workday, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (

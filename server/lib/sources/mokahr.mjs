@@ -24,6 +24,7 @@
 import { createDecipheriv } from 'node:crypto';
 import { fetchJson, BROWSER_LIKE_USER_AGENT, delay } from '../http-json.mjs';
 import { htmlToText } from '../html-to-text.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import { requireArray } from './_shape.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 
@@ -244,7 +245,9 @@ export async function fetchMokaHr(_url, opts = {}) {
         // keeping rather than a tenant reported as empty.
         if (!succeededOnce) throw err;
         console.error(`  ⚠ mokahr: keyword "${keyword}" page ${page} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
-        return [...seen.values()];
+        // The rest of the board was never read: the result says so, so the
+        // scanner logs it partial instead of reachable (board-truncation.mjs).
+        return markTruncated([...seen.values()], 'fetch-error', { fetched: seen.size });
       }
 
       // Page-1 shape guard (FULL-M3): a plaintext 200 whose payload carries no

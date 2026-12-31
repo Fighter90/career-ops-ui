@@ -7,19 +7,19 @@
 
 _非官方介面 — 與 career-ops / santifer 無關聯，亦未獲其認可。_
 
-[![tests](https://img.shields.io/badge/tests-9905%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.77-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.77)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 最新版本 — v1.271.77** — **parent-sync 波次**，由 6 個代理組成的 swarm 發布：全新的 **rexx-systems** 掃描來源（在 rexx CNAME 上以雇主品牌網域呈現的招募網站——僅限以 `provider: rexx` 明確指定，註冊表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪資**改讀 `salaryRange`，並以 Ashby 同基準年化（時薪 ×2080、週薪 ×52、月薪 ×12）；**workable** 與 **bamboohr** 的職缺帶有 ATS 原生的 listingIdentity（shortcode／租戶 + id、opaque-id 規則、URL 去重回退）；**avature** 捨棄 `javascript:`／`data:`／`mailto:` 連結，且走訪不再因整頁連結全遭捨棄而提前結束；**gupy** 另依佔位標誌與 `confidencia` 租戶子網域捨棄機密招募頁面。測試 9905。
+> **🆕 最新版本 — v1.271.91** — **社群包**：[@codeser](https://github.com/codeser) 的三項貢獻——評估頁面上的**僅儲存**（不花費模型呼叫即可儲存職缺描述；關閉 #751）、可設定的 **`EVAL_SCORE_MAX_TOKENS`** 兩階段評估評分預算（預設 2000，夾在 256–32768；關閉 #728），以及全新的 **The Jobs API**（`thejobsapi`）掃描來源與其介接器（選用的美國 feed、無需憑證，註冊表 **159 = 154 EN + 5 RU · 154 adapters**）；另外還有**印度薪資寫法**（lakh 分組、「a year」/「p.a.」後綴、拒絕 LPA/CTC 的 ISO-4217 白名單）、`js-yaml` 4.3.3，以及已修補的 `domutils`/`css-what` 網站覆寫。測試 10167。
 >
-> **前一版本 — v1.271.76** — **CAR-269 結案：覆蓋率欠帳清償**。先前豁免的每個檔案現在實測均高於門檻——jd-parse 78.77→98.62 % 分支覆蓋率，talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 %——豁免清單不再包含任何產品原始碼（+39 個測試；三個針對死防禦分支的 `node:coverage ignore` 標記）。swarm 的搶救路徑現在要求先有 PR-squash 標記，才能將工作標為 Done（CAR-269 曾兩次被僅在提交訊息中提及該識別碼的基礎設施提交誤標為 Done）。
+> **前一版本 — v1.271.90** — **parent-sync 波次**，由 6 個代理組成的 swarm 發布：全新的 **rexx-systems** 掃描來源（在 rexx CNAME 上以雇主品牌網域呈現的招募網站——僅限以 `provider: rexx` 明確指定，註冊表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪資**改讀 `salaryRange`，並以 Ashby 同基準年化（時薪 ×2080、週薪 ×52、月薪 ×12）；**workable** 與 **bamboohr** 的職缺帶有 ATS 原生的 listingIdentity（shortcode／租戶 + id、opaque-id 規則、URL 去重回退）；**avature** 捨棄 `javascript:`／`data:`／`mailto:` 連結，且走訪不再因整頁連結全遭捨棄而提前結束；**gupy** 另依佔位標誌與 `confidencia` 租戶子網域捨棄機密招募頁面。測試 10010。
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -606,8 +606,18 @@ russian_portals:
 
 ---
 
-## 限制
+## 隱私：什麼留在你的電腦上，什麼會送給 AI 供應方
 
+- **本機儲存。** 你的履歷（`cv.md`）、檔案（`config/`）、投遞追蹤（`data/applications.md`）、流程、報告、儲存的 JD、面試準備、networking 計畫以及 `.env` 金鑰都保存在你電腦上的父層 career-ops 資料夾中。預設情況下伺服器綁定 `127.0.0.1`（`HOST` 可更改），應用程式本身不傳送遙測，活動日誌只記錄操作中繼資料（不含請求主體）。
+- **本機儲存 + 你的雲端供應方金鑰。** 執行即時 AI 操作（`#/evaluate`、深度研究、某個模式、CV Studio）時，提示詞——包含 `cv.md`、`config/profile.yml`、two-pager 與 memory 筆記——會透過 HTTPS 連同你的金鑰送給你設定金鑰的供應方（Anthropic、Gemini、OpenRouter、OpenAI 等）。該供應方的保留與訓練規則適用。
+- **本機儲存 + Ollama。** 把 `OLLAMA_BASE_URL` 設為本機 Ollama 端點（例如 `http://localhost:11434/v1`）並固定 `LLM_PROVIDER=ollama`，同樣的提示詞就只送往該端點——任何雲端 AI 供應方都收不到你的履歷。在自動模式下，Ollama 只會在排在前面的供應方（Anthropic … Fireworks）之後嘗試；Ark 與 ArkCN 排在它之後。只要設定了任何其他供應方金鑰，就請固定 `LLM_PROVIDER=ollama`；另外，非本機的 `OLLAMA_BASE_URL` 會把提示詞送往該主機。
+- **其他對外請求。** 掃描會讀取公開求職平台 — 查詢參數來自 `portals.yml`，gupy、jobbankca、mycareersfuture、platsbanken 等來源在某條目沒有自己的關鍵字時會回退到 `config/profile.yml` 的 `target_roles`（只送出這些職位名稱，不含 `cv.md` 或你的金鑰）；`#/map` 地理編碼器只把職缺的地點與公司名稱送給 OpenStreetMap Nominatim（絕不含履歷或檔案；可用 `NOMINATIM_URL` 自架）；`#/map` 圖磚與介面字型從各自的公開主機載入。cvstart.org 網站與應用程式彼此獨立：若它使用訪問分析（Yandex Metrika），那僅屬於網站——安裝的應用程式絕不會載入它。
+
+AI 對外流量由 `tests/privacy-ollama-egress.test.mjs` 固定；完整資料流報告見 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`。
+
+---
+
+## 限制
 完全由 LLM 驅動的模式(`oferta`、`deep`、`contacto`、`apply`、`batch`、`patterns`、`followup`)實際執行需要一個 LLM。Web UI 提供三個選項:
 
 1. **Anthropic(較佳)** — 在父專案 `.env` 中設定 `ANTHROPIC_API_KEY`。透過 `runAnthropic` 路由,並自動內嵌 `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode 模板(REVIEW-A1)。已於 v1.8.0+ 驗證 live 運作,使用 `claude-sonnet-4-6` 為一次深度研究呼叫回傳 26 KB 經資料佐證的 markdown。
@@ -793,6 +803,7 @@ MIT。詳見 [LICENSE](LICENSE)。
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[全部貢獻者 →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

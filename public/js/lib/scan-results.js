@@ -52,6 +52,7 @@ window.ScanResults = (function () {
     { value: 'deel', label: 'Deel' },
     { value: 'deutschebahn', label: 'Deutsche Bahn' },
     { value: 'dover', label: 'Dover' },
+    { value: 'dvinci', label: 'd.vinci' },
     { value: 'eightfold', label: 'Eightfold' },
     { value: 'eploy', label: 'Eploy' },
     { value: 'factorial', label: 'Factorial' },
@@ -79,6 +80,7 @@ window.ScanResults = (function () {
     { value: 'ibm', label: 'IBM' },
     { value: 'icims', label: 'iCIMS' },
     { value: 'inhire', label: 'InHire' },
+    { value: 'itjobbank', label: 'IT-jobbank' },
     { value: 'itjobs', label: 'ITJobs' },
     { value: 'itviec', label: 'ITviec' },
     { value: 'jazzhr', label: 'JazzHR' },
@@ -93,6 +95,7 @@ window.ScanResults = (function () {
     { value: 'joinup', label: 'JOINUP' },
     { value: 'justjoin', label: 'JustJoin.it' },
     { value: 'kalibrr', label: 'Kalibrr' },
+    { value: 'kariyer', label: 'Kariyer.net' },
     { value: 'keka', label: 'Keka' },
     { value: 'kula', label: 'Kula' },
     { value: 'landingjobs', label: 'Landing.jobs' },
@@ -149,6 +152,7 @@ window.ScanResults = (function () {
     { value: 'telegram-channel', label: 'Telegram (strict)' },
     { value: 'tencent', label: 'Tencent' },
     { value: 'thehub', label: 'The Hub' },
+    { value: 'thejobsapi', label: 'The Jobs API' },
     { value: 'themuse', label: 'The Muse' },
     { value: 'tkms', label: 'TKMS' },
     { value: 'torre', label: 'Torre' },
@@ -158,6 +162,7 @@ window.ScanResults = (function () {
     { value: 'vdab', label: 'VDAB' },
     { value: 'velorahr', label: 'VeloraHR' },
     { value: 'viterbit', label: 'Viterbit' },
+    { value: 'wellfound', label: 'Wellfound' },
     { value: 'weworkremotely', label: 'We Work Remotely' },
     { value: 'wttj', label: 'Welcome to the Jungle' },
     { value: 'workable', label: 'Workable' },
@@ -215,6 +220,11 @@ window.ScanResults = (function () {
     }
     return { title: clean, country };
   }
+
+  // CAR-380 — the server-paged response shape from GET /api/scan-results?page=…
+  // (rows already filtered/sorted/paged + aggregates for chips). The legacy
+  // {en,ru} snapshot shape stays supported for local/unit harnesses.
+  const isPagedResult = (rr) => !!(rr && rr.mode === 'page' && Array.isArray(rr.rows));
 
   function create(ctx) {
     const c = window.UI.el;
@@ -288,10 +298,11 @@ window.ScanResults = (function () {
     senior: t('scan.sen.senior', 'Senior'), mid: t('scan.sen.mid', 'Mid'),
     junior: t('scan.sen.junior', 'Junior'), intern: t('scan.sen.intern', 'Intern'),
   }[s] || s);
-  function paintCountryOptions(rows) {
+  function paintCountryOptions(rows, countriesList) {
     const prev = ctx.filterCountry.value;
     while (ctx.filterCountry.children.length > 1) ctx.filterCountry.removeChild(ctx.filterCountry.lastChild);
-    for (const co of window.Countries.countriesIn(rows)) {
+    const countries = Array.isArray(countriesList) ? countriesList : window.Countries.countriesIn(rows);
+    for (const co of countries) {
       ctx.filterCountry.appendChild(c('option', { value: co.code }, `${co.flag} ${co.name} (${co.count})`));
     }
     // CAR-93 — a saved-search restore stashes the desired value in
@@ -306,12 +317,18 @@ window.ScanResults = (function () {
       if (want) delete ctx.filterCountry.dataset.want;
     }
   }
-  function paintSeniorityOptions(rows) {
+  function paintSeniorityOptions(rows, seniorityAgg) {
     const prev = ctx.filterSeniority.value;
     while (ctx.filterSeniority.children.length > 1) ctx.filterSeniority.removeChild(ctx.filterSeniority.lastChild);
     const counts = {};
-    for (const r of rows || []) { const s = senOf(r); if (s) counts[s] = (counts[s] || 0) + 1; }
-    for (const s of SEN_ORDER) {
+    let order = SEN_ORDER;
+    if (seniorityAgg && seniorityAgg.counts && typeof seniorityAgg.counts === 'object') {
+      Object.assign(counts, seniorityAgg.counts);
+      if (Array.isArray(seniorityAgg.order) && seniorityAgg.order.length) order = seniorityAgg.order;
+    } else {
+      for (const r of rows || []) { const s = senOf(r); if (s) counts[s] = (counts[s] || 0) + 1; }
+    }
+    for (const s of order) {
       if (!counts[s]) continue;
       ctx.filterSeniority.appendChild(c('option', { value: s }, `${senLabel(s)} (${counts[s]})`));
     }
@@ -324,15 +341,22 @@ window.ScanResults = (function () {
     }
   }
   function getRows() {
+    const rr = ctx.getLastResults() || {};
+    if (isPagedResult(rr)) return rr.rows || [];
     const scope = ctx.filterScope.value || 'all';
-    const en = ctx.getLastResults().en;
-    const ru = ctx.getLastResults().ru;
+    const en = rr.en;
+    const ru = rr.ru;
     const enRows = (scope === 'fresh' ? en?.fresh : (en?.filtered || en?.fresh)) || [];
     const ruRows = (scope === 'fresh' ? ru?.fresh : (ru?.filtered || ru?.fresh)) || [];
     return [...enRows, ...ruRows];
   }
   function render() {
     syncDensity(); // the pagebar density toggle may have flipped since last render
+    const rr = ctx.getLastResults() || {};
+    const paged = isPagedResult(rr);
+    if (typeof ctx.onPagedQuery === 'function') {
+      try { ctx.onPagedQuery(); } catch { /* fetch trigger is best-effort */ }
+    }
     // v1.243.0 — every re-render (facet-chip toggle, favorite star, filter
     // apply) wipes and rebuilds this whole subtree. Carry across what the
     // user was looking at: the focused chip (buildChipRow tags its chips
@@ -359,22 +383,39 @@ window.ScanResults = (function () {
     ctx.resultsEl.innerHTML = '';
     const allRows = getRows();
     // v1.78.0 — refresh the country dropdown from the (scope-filtered) corpus so
-    // it lists exactly the countries present, each with a count.
-    paintCountryOptions(allRows);
-    paintSeniorityOptions(allRows);
+    // it lists exactly the countries present, each with a count. CAR-380 —
+    // paged responses carry the server-computed aggregates for the chips.
+    const agg = paged ? (rr.aggregates || {}) : null;
+    if (paged) {
+      paintCountryOptions(allRows, agg.countries || []);
+      paintSeniorityOptions(allRows, agg.seniority || null);
+    } else {
+      paintCountryOptions(allRows);
+      paintSeniorityOptions(allRows);
+    }
     const lang = (window.I18n && I18n.getLang()) || 'en';
     // v1.243.0 — format with the ACTIVE locale; a hard-coded 'ru' read
     // wrong (or plain wrong-script) for the other 16 locales.
-    const enWhen = ctx.getLastResults().en?.when ? new Date(ctx.getLastResults().en.when).toLocaleString(lang) : null;
-    const ruWhen = ctx.getLastResults().ru?.when ? new Date(ctx.getLastResults().ru.when).toLocaleString(lang) : null;
+    const summaryInfo = (region) => {
+      if (paged) {
+        const s = rr.summary && rr.summary[region];
+        return s && s.when ? { when: s.when, fresh: s.fresh || 0, filtered: s.filtered || 0 } : null;
+      }
+      const s = rr[region];
+      return s && s.when ? { when: s.when, fresh: s.fresh?.length || 0, filtered: s.filtered?.length || 0 } : null;
+    };
+    const enInfo = summaryInfo('en');
+    const ruInfo = summaryInfo('ru');
+    const enWhen = enInfo ? new Date(enInfo.when).toLocaleString(lang) : null;
+    const ruWhen = ruInfo ? new Date(ruInfo.when).toLocaleString(lang) : null;
 
     // Header summary — labels neutralized to "ATS / Regional" so the
     // adapter geography isn't baked into the UI (F-010).
     const atsLabel = t('scan.atsBadge', 'ATS adapters');
     const regionalLabel = t('scan.regionalBadge', 'Regional portals');
     const summary = c('div', { className: 'flex gap-3 mb-3', style: { flexWrap: 'wrap' } }, [
-      enWhen && c('span', { className: 'badge badge-info' }, `${atsLabel} · ${enWhen} · ${ctx.getLastResults().en.fresh?.length || 0} ${t('scan.pillNew', 'new')} / ${ctx.getLastResults().en.filtered?.length || 0} ${t('scan.pillMatching', 'matching')}`),
-      ruWhen && c('span', { className: 'badge badge-info' }, `${regionalLabel} · ${ruWhen} · ${ctx.getLastResults().ru.fresh?.length || 0} ${t('scan.pillNew', 'new')} / ${ctx.getLastResults().ru.filtered?.length || 0} ${t('scan.pillMatching', 'matching')}`),
+      enWhen && c('span', { className: 'badge badge-info' }, `${atsLabel} · ${enWhen} · ${enInfo.fresh} ${t('scan.pillNew', 'new')} / ${enInfo.filtered} ${t('scan.pillMatching', 'matching')}`),
+      ruWhen && c('span', { className: 'badge badge-info' }, `${regionalLabel} · ${ruWhen} · ${ruInfo.fresh} ${t('scan.pillNew', 'new')} / ${ruInfo.filtered} ${t('scan.pillMatching', 'matching')}`),
     ]);
     ctx.resultsEl.appendChild(summary);
 
@@ -387,7 +428,7 @@ window.ScanResults = (function () {
       ctx.resultsEl.appendChild(F.buildActiveBar(c, () => { ctx.pager.reset(); render(); ctx.onFilterChange && ctx.onFilterChange(); }));
     }
 
-    if (!allRows.length) {
+    if (!allRows.length && (!paged || !(agg.total > 0))) {
       ctx.resultsEl.appendChild(c('div', { className: 'empty' }, t('scan.noResults')));
       return;
     }
@@ -395,12 +436,13 @@ window.ScanResults = (function () {
     // ── Chip facets (skills + level + dynamic keywords) — CAR-115: inline
     // live filters above the table (the "Advanced filters" disclosure is
     // gone). Dynamic keywords adapt to the scanned corpus, so non-
-    // engineering profiles get meaningful chips too.
-    const facets = window.Skills.computeFacets(allRows);
+    // engineering profiles get meaningful chips too. CAR-380 — paged mode
+    // reads the server aggregates instead of recomputing over all rows.
+    const facets = paged ? (agg.facets || { tech: {}, level: {} }) : window.Skills.computeFacets(allRows);
     // Filter dynamic keywords by script — non-Russian UI shouldn't show
     // Cyrillic-only tokens like "разработчик" leaking from Habr data.
     const script = lang === 'ru' ? 'all' : 'latin';
-    const dynKeywords = window.Skills.extractDynamicKeywords(allRows, { limit: 20, script });
+    const dynKeywords = paged ? (agg.keywords || []) : window.Skills.extractDynamicKeywords(allRows, { limit: 20, script });
     const dynCounts = Object.fromEntries(dynKeywords);
     const chipsBody = c('div', { className: 'v2-scan-facets' });
     if (Object.keys(facets.tech).length) chipsBody.appendChild(buildChipRow(t('scan.chip.stack'), facets.tech, ctx.activeTech));
@@ -443,6 +485,10 @@ window.ScanResults = (function () {
     const starredSet = new Set(window.ScanPrefs.listFavorites());
     const salMin = parseInt(ctx.filterSalaryMin.value, 10);
     const salMax = parseInt(ctx.filterSalaryMax.value, 10);
+    // Filtering runs over the loaded rows in both modes: in paged mode the
+    // server already filtered the page, and re-applying the same predicate
+    // keeps the table responsive between a filter click and the network
+    // answer (the old page's rows narrow instantly before the new page lands).
     const rows = allRows.filter((r) => {
       const hay = (r.company + ' ' + r.title + ' ' + (r.location || '')).toLowerCase();
       if (qTerms.length && !qTerms.some((term) => hay.includes(term))) return false;      // include (OR)
@@ -489,20 +535,30 @@ window.ScanResults = (function () {
     // by both en-scanner and ru-scanner.
     // v1.30.0 — sort the FULL filtered set FIRST (so the boost-to-top
     // invariant holds across pages), then page-slice.
-    const sortedAll = rows.slice().sort((a, b) => {
-      const ab = a && a._boosted ? 1 : 0;
-      const bb = b && b._boosted ? 1 : 0;
-      return bb - ab;
-    });
-    // CAR-115 — an explicit user sort (th click, URL ?sort=) re-orders the
-    // boost-first partition; ties stay stable so the default order survives.
-    applyUserSort(sortedAll);
-    const sorted = ctx.pager.slice(sortedAll);
+    let sorted;
+    if (paged) {
+      // Server rows are already boost-sorted, user-sorted and page-sliced.
+      sorted = rows;
+    } else {
+      const sortedAll = rows.slice().sort((a, b) => {
+        const ab = a && a._boosted ? 1 : 0;
+        const bb = b && b._boosted ? 1 : 0;
+        return bb - ab;
+      });
+      // CAR-115 — an explicit user sort (th click, URL ?sort=) re-orders the
+      // boost-first partition; ties stay stable so the default order survives.
+      applyUserSort(sortedAll);
+      sorted = ctx.pager.slice(sortedAll);
+    }
     // CAR-115 — rows newly surfaced by the last scan get a one-time
     // fade/slide highlight (fresh = the run's `fresh` set, not every row).
     const freshUrls = new Set();
-    for (const region of [ctx.getLastResults().en, ctx.getLastResults().ru]) {
-      for (const r of ((region && region.fresh) || [])) if (r && r.url) freshUrls.add(r.url);
+    if (paged) {
+      for (const r of sorted) if (r && r._fresh && r.url) freshUrls.add(r.url);
+    } else {
+      for (const region of [rr.en, rr.ru]) {
+        for (const r of ((region && region.fresh) || [])) if (r && r.url) freshUrls.add(r.url);
+      }
     }
     // CAR-115 — the row nodes are built ONCE and kept in `rowNodes`; the
     // windowed tbody below attaches only the visible slice of them.
@@ -785,8 +841,13 @@ window.ScanResults = (function () {
     // hint. With everything on one page controls() renders just the
     // "N items" summary (never null — see UI.paginate), so small result
     // sets stay clean.
-    const ctl = ctx.pager.controls(sorted.length, rows.length);
-    if (ctl) ctx.resultsEl.appendChild(ctl);
+    if (paged) {
+      const ctl = ctx.pager.controls(sorted.length, rr.total || 0);
+      if (ctl) ctx.resultsEl.appendChild(ctl);
+    } else {
+      const ctl = ctx.pager.controls(sorted.length, rows.length);
+      if (ctl) ctx.resultsEl.appendChild(ctl);
+    }
     // CAR-93 — restore the star / pager focus AFTER the table + pager are
     // back in the tree (the chip restore above runs before they exist).
     if (prevFocusKey || prevFocusMark) {

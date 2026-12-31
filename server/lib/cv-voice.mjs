@@ -100,35 +100,6 @@ function stripHeadBlocks(s) {
 }
 
 /**
- * Linear replacement for `/<[^>]*(>?)/g` with the closed-tag replacer: a tag
- * closed by the next `>` becomes one space; from an unclosed `<` the rest is
- * kept unchanged. One forward walk instead of a regex match and callback per
- * tag (43,000 tags: ~20 ms → ~3 ms).
- * @param {string} s
- * @returns {string}
- */
-function stripClosedTags(s) {
-  let out = '';
-  let last = 0;
-  let spaces = 0;
-  for (let i = 0; i < s.length;) {
-    const lt = s.indexOf('<', i);
-    if (lt === -1) break;
-    const gt = s.indexOf('>', lt + 1);
-    if (gt === -1) break;
-    if (lt > last) {
-      if (spaces) { out += ' '.repeat(spaces); spaces = 0; }
-      out += s.slice(last, lt);
-    }
-    spaces += 1;
-    last = gt + 1;
-    i = gt + 1;
-  }
-  if (spaces) out += ' '.repeat(spaces);
-  return out + s.slice(last);
-}
-
-/**
  * Bounded, line-preserving markup strip. Upstream imports its own
  * `stripMarkup` from verify-cv-facts.mjs (which does not exist in this repo);
  * this is the local stand-in: the <head>/<title> block and comments are
@@ -156,7 +127,7 @@ function linesOf(text) {
   // closed tag is the match the shortcut made, so the output is the same.
   // The `*` form on purpose, not stripTags() (the `+` form): `<>` is one
   // space here, as it was.
-  do { prev = out; out = stripClosedTags(out); } while (out !== prev && ++passes < 8);
+  do { prev = out; out = out.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag)); } while (out !== prev && ++passes < 8);
   return out.replace(/[<>]/g, ' ').replace(/\r\n?/g, '\n').split('\n');
 }
 

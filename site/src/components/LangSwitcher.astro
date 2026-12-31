@@ -5,8 +5,9 @@ import Icon from './Icon.astro';
 interface Props {
   locale: Locale;
   page: Page;
+  placement?: 'top' | 'bottom';
 }
-const { locale, page } = Astro.props;
+const { locale, page, placement = 'bottom' } = Astro.props;
 ---
 
 <details class="lang-switcher relative">
@@ -23,7 +24,10 @@ const { locale, page } = Astro.props;
   <ul
     role="listbox"
     aria-label={t(locale, 'a11y.lang')}
-    class="lang-menu absolute inset-inline-end-0 top-[calc(100%+8px)] z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]"
+    class:list={[
+      'lang-menu absolute inset-inline-end-0 z-50 min-w-48 rounded-[16px] border border-line bg-paper p-2 shadow-[var(--shadow-hover)]',
+      placement === 'top' ? 'bottom-[calc(100%+8px)]' : 'top-[calc(100%+8px)]',
+    ]}
   >
     {LOCALES.map((l) => (
       <li>

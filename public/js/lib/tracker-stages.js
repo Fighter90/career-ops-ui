@@ -13,9 +13,9 @@
  * 2. The CAR-117 move engine — status changes go through the EXISTING per-row
  *    write mechanism the view already uses: the outcome relay
  *    (POST /api/outcome → parent outcome.mjs → set-status.mjs). No invented
- *    endpoints. Its outcome types cover exactly four canonical states (r2 #3:
- *    Discarded is excluded — no_response/offer_declined would fabricate
- *    company behaviour), so those are the only move targets; every other
+ *    endpoints. Its outcome types exposed by the board cover exactly four
+ *    canonical states (r2 #3: Discarded is excluded — offer_declined would
+ *    fabricate an offer), so those are the only move targets; every other
  *    column is read-only in the kanban and every move is previewed before it
  *    is written. There is NO undo (r2 #1): the writer is append-only, so an
  *    outcome-write "revert" would fabricate candidate history — the preview's
@@ -50,6 +50,17 @@ window.TrackerStages = (function () {
     return raw == null ? '' : String(raw);
   }
 
+  // CAR-377 — the ONE canonical-status → i18n-key function for display
+  // surfaces (dashboard, pipeline, stats, tracker). The canonical value stays
+  // untouched in data/comparisons; only the visible label passes through the
+  // track.status.* keys, falling back to the raw value for unknown stages.
+  function statusLabel(raw, translate, aliases) {
+    const folded = aliases ? foldStatus(raw, aliases) : (raw == null ? '' : String(raw));
+    if (!folded) return '';
+    const key = 'track.status.' + folded.toLowerCase();
+    return typeof translate === 'function' ? translate(key, folded) : folded;
+  }
+
   // { <stageLabel>: n } for EVERY stage the server sent — including zero-count
   // stages, which is what gives the board its full-funnel CRM look. Unknown
   // statuses are ignored here (they surface only in the ALL count the caller
@@ -72,11 +83,12 @@ window.TrackerStages = (function () {
   // by the pipeline/CLI flows — the kanban renders it but refuses drops.
   //
   // TODO(Discarded): deliberately NOT a move target (r2 review #3). The
-  // outcome writer has no candidate-initiated discard type — `no_response`
-  // would fabricate "company ghosted me" (feeding company-history's
-  // silent-on-you) and `offer_declined` would fabricate an offer. Until the
-  // parent ships an honest type, Discarded is reachable only through the
-  // row's Outcome button, where the user picks the semantics themselves.
+  // outcome writer has no honest candidate-initiated discard type —
+  // `offer_declined` would fabricate an offer. Discarded is reachable only
+  // through the row's Outcome button, where the user picks the semantics
+  // themselves. (Timeout can be recorded through the outcome modal via
+  // no_response; both Timeout and Offline are settable through the inline
+  // status select; neither is a kanban drop target.)
   const MOVES = {
     Interview: 'interview_progress',
     Offer: 'offer_received',
@@ -809,6 +821,7 @@ window.TrackerStages = (function () {
   return {
     norm: norm,
     foldStatus: foldStatus,
+    statusLabel: statusLabel,
     stageCounts: stageCounts,
     MOVES: MOVES,
     isWritableState: isWritableState,

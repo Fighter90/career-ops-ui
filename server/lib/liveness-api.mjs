@@ -46,6 +46,7 @@ import { PATH_BREAKING_CHAR, PATH_BREAKING_CHAR_ENCODED_ONCE } from './sources/a
 import { isZohoRecordClosed, parseZohoDetailPage } from './sources/zoho-recruit.mjs';
 import { hireHiveTenantOf } from './sources/hirehive.mjs';
 import { resolveHibobTenant } from './sources/hibob.mjs';
+import { isTelegramPostPermalink } from './telegram-url.mjs';
 
 const TIMEOUT_MS = 8_000;
 // Arbeitsagentur: the hexadecimal digits of an encoded character can be in either case.
@@ -186,41 +187,33 @@ const SR_POSTING_PATH_RE = /^\/([^/]+)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 // the parent's guard here rather than narrowing the check to that board.
 const ZOHO_RECRUIT_HOST_RE = /^([a-z0-9][a-z0-9-]*)\.zohorecruit\.(?:com|ca|eu|in|com\.au|jp|sa|com\.cn)$/;
 
+const hostIs = (host, suffix) => host === suffix || host.endsWith(`.${suffix}`);
+
+// Boards whose own link names the posting, so a gh_jid in the query is a
+// leftover (ids from the parent ats-vendor.mjs, mirrored as host checks).
+// Not every such board is here. A site that can front another ATS, such as
+// CareerPuck, must stay off the list.
+function ownsPostingId(host) {
+  return hostIs(host, 'lever.co')
+    || hostIs(host, 'ashbyhq.com')
+    || host === 'apply.workable.com' || host === 'jobs.workable.com'
+    || hostIs(host, 'myworkdayjobs.com') || hostIs(host, 'myworkdaysite.com')
+    || hostIs(host, 'smartrecruiters.com')
+    || host === 'jobs.jobvite.com' || host === 'app.jobvite.com'
+    || hostIs(host, 'teamtailor.com')
+    || hostIs(host, 'recruitee.com')
+    || hostIs(host, 'icims.com')
+    || hostIs(host, 'jobs.personio.de') || hostIs(host, 'jobs.personio.com')
+    || hostIs(host, 'breezy.hr')
+    || hostIs(host, 'bamboohr.com')
+    || host === 'ats.rippling.com'
+    || hostIs(host, 'hirehive.com')
+    || /(^|\.)zohorecruit\.(?:com|ca|eu|in|com\.au|jp|sa|com\.cn)$/.test(host)
+    || hostIs(host, 'ultipro.com') || hostIs(host, 'ultipro.ca')
+    || hostIs(host, 'careers.hibob.com');
+}
+
 const ATS_PROVIDERS = [
-  {
-    id: 'greenhouse-embedded',
-    // Company careers pages can expose only gh_jid, with no Greenhouse board.
-    // The embed redirect supplies the board; a second per-job API request is
-    // still required because even closed jobs can have an embed redirect.
-    // An already-redirected embed URL on a board host (`…/embed/job_app?token=N`,
-    // no `for`) is the same posting — read its token as the id and let the
-    // followEmbed supply the board. #7526
-    match(u) {
-      if (GREENHOUSE_BOARD_HOSTS.has(u.hostname)) {
-        if (u.protocol !== 'https:' || !/^\/embed\/job_app\/?$/.test(u.pathname) || u.searchParams.has('for')) return null;
-        const id = u.searchParams.get('token');
-        return id && /^\d+$/.test(id) ? { id } : null;
-      }
-      if (/(^|\.)greenhouse\.io$/.test(u.hostname)) return null;
-      const id = u.searchParams.get('gh_jid');
-      return id && /^\d+$/.test(id) ? { id } : null;
-    },
-    api: ({ id }) => `https://boards.greenhouse.io/embed/job_app?token=${id}`,
-    // web-ui adaptation: the parent fetches with `redirect: 'manual'` and reads
-    // the Location header. safeGet instead follows the chain itself (each hop
-    // isValidJobUrl-revalidated), so the redirect target is `res.finalUrl`. No
-    // redirect at all → finalUrl is the embed URL, which carries no `for` → null.
-    followEmbed(res, { id }) {
-      let target;
-      try { target = new URL(res.finalUrl); } catch { return null; }
-      if (target.protocol !== 'https:' || !/(^|\.)greenhouse\.io$/.test(target.hostname)) return null;
-      const board = target.searchParams.get('for');
-      // The board is one URL path segment. isSafeValue also accepts Workday's
-      // multi-segment paths, so reject a decoded slash here explicitly.
-      if (!isSafeValue(board) || board.includes('/') || target.searchParams.get('token') !== id) return null;
-      return `https://boards-api.greenhouse.io/v1/boards/${board}/jobs/${id}`;
-    },
-  },
   {
     id: 'greenhouse',
     // boards[.eu].greenhouse.io and job-boards[.eu].greenhouse.io:
@@ -372,6 +365,8 @@ const ATS_PROVIDERS = [
       : `https://${tenant}.${shard}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/job/${jobPath}`,
     // A withdrawn posting answers a structured 403 whose body says why; the 200
     // takes the generic per-job reading, proof the posting is live.
+    // A throttled or failing CXS API says nothing about the posting (#8425).
+    apiUnavailableUncertain: true,
     interpretStatuses: [403],
     interpret: (json) => classifyWorkday403(json),
   },
@@ -665,21 +660,76 @@ const ATS_PROVIDERS = [
     api404Authoritative: false,
     interpret: (json, parts, status) => classifyVdabVacancy(json, parts.id, status),
   },
+  {
+    id: 'greenhouse-embedded',
+    // Last in the list, so a board with its own entry answers for its own links.
+    // Company careers pages can expose only gh_jid, with no Greenhouse board.
+    // The embed redirect supplies the board; a second per-job API request is
+    // still required because even closed jobs can have an embed redirect.
+    // An already-redirected embed URL on a board host (`…/embed/job_app?token=N`,
+    // no `for`) is the same posting — read its token as the id and let the
+    // followEmbed supply the board. #7526
+    // Scanners often record these pages as plain http (http://block.xyz/careers/
+    // jobs/N?gh_jid=N); only the gh_jid matters and both API hosts are fixed, so
+    // the page's scheme is accepted.
+    acceptsHttp: true,
+    match(u) {
+      if (GREENHOUSE_BOARD_HOSTS.has(u.hostname)) {
+        if (u.protocol !== 'https:' || !/^\/embed\/job_app\/?$/.test(u.pathname) || u.searchParams.has('for')) return null;
+        const id = u.searchParams.get('token');
+        return id && /^\d+$/.test(id) ? { id } : null;
+      }
+      if (/(^|\.)greenhouse\.io$/.test(u.hostname)) return null;
+      // On these boards the link's path is the posting; a gh_jid in the query is a leftover.
+      if (ownsPostingId(u.hostname.toLowerCase())) return null;
+      const id = u.searchParams.get('gh_jid');
+      if (!id || !/^\d+$/.test(id)) return null;
+      // The careers domain's name (block.xyz, careers.stripe.com) is the usual
+      // board slug. It is only a guess, so followEmbed uses it only after the
+      // embed endpoint has no public job under this id, and only when that
+      // board exists.
+      const labels = u.hostname.toLowerCase().split('.');
+      const boardHint = labels.length >= 2 ? labels[labels.length - 2] : '';
+      return /^[a-z0-9-]+$/.test(boardHint) ? { id, boardHint } : { id };
+    },
+    api: ({ id }) => `https://boards.greenhouse.io/embed/job_app?token=${id}`,
+    // web-ui adaptation: the parent fetches with `redirect: 'manual'` and reads
+    // the Location header. safeGet instead follows the chain itself (each hop
+    // isValidJobUrl-revalidated), so the redirect target is `res.finalUrl`. No
+    // redirect at all → finalUrl is the embed URL, which carries no `for` → null.
+    // A closed job answers the embed with 404 and no board, so the per-job API
+    // is asked on the board the careers domain names (#9143).
+    async followEmbed(res, { id, boardHint }, ctx = {}) {
+      if (res.status === 404 && boardHint && ctx.get) {
+        const board = await ctx.get(`https://boards-api.greenhouse.io/v1/boards/${boardHint}`, ctx.fetchOpts('application/json'));
+        if (!board || board.status !== 200) return null;
+        return `https://boards-api.greenhouse.io/v1/boards/${boardHint}/jobs/${id}`;
+      }
+      let target;
+      try { target = new URL(res.finalUrl); } catch { return null; }
+      if (target.protocol !== 'https:' || !/(^|\.)greenhouse\.io$/.test(target.hostname)) return null;
+      const board = target.searchParams.get('for');
+      // The board is one URL path segment. isSafeValue also accepts Workday's
+      // multi-segment paths, so reject a decoded slash here explicitly.
+      if (!isSafeValue(board) || board.includes('/') || target.searchParams.get('token') !== id) return null;
+      return `https://boards-api.greenhouse.io/v1/boards/${board}/jobs/${id}`;
+    },
+  },
 ];
 
 /**
  * Decide liveness for one Ashby posting from its org's job-board API payload.
  * Pure + deterministic (no I/O), mirroring classifyLiveness in liveness-core.mjs.
  *
- * The public board lists only currently-published postings, so a posting that is
- * absent (or explicitly `isListed: false`) has been removed/unlisted → expired.
- * A present, listed posting → active. An unexpected shape → null (inconclusive),
- * so a future API change degrades to an uncertain result rather than a false
- * "expired".
+ * A present, listed posting → active. A posting the board does not list, absent
+ * or explicitly `isListed: false`, → uncertain: Ashby keeps an unlisted posting
+ * live behind its direct link, so absence from the public board is not proof it
+ * closed (#9093). An unexpected shape → null (inconclusive), so a future API
+ * change degrades to an uncertain result rather than a false "expired".
  *
  * @param {any} json - parsed job-board response, expected shape `{ jobs: [...] }`
  * @param {string} jobId - the {jobId} from jobs.ashbyhq.com/{org}/{jobId}
- * @returns {{ result: 'active' | 'expired', code: string, reason: string } | null}
+ * @returns {{ result: 'active' | 'uncertain', code: string, reason: string } | null}
  */
 export function classifyAshbyBoard(json, jobId) {
   if (!json || !Array.isArray(json.jobs)) return null; // unexpected shape → fall back
@@ -688,7 +738,7 @@ export function classifyAshbyBoard(json, jobId) {
   if (job && job.isListed !== false) {
     return { result: 'active', code: 'ashby_api_ok', reason: 'Ashby posting is listed on the board (live)' };
   }
-  return { result: 'expired', code: 'ashby_api_unlisted', reason: 'Ashby posting not listed on the board — removed/unlisted' };
+  return { result: 'uncertain', code: 'ashby_api_unlisted', reason: 'Ashby posting not listed on the public board (removed, or unlisted but live)' };
 }
 
 /**
@@ -1031,6 +1081,7 @@ export function resolveAtsApi(rawUrl) {
       interpret: provider.interpret,
       interpretStatuses: provider.interpretStatuses,
       api404Authoritative: provider.api404Authoritative !== false,
+      apiUnavailableUncertain: provider.apiUnavailableUncertain === true,
     };
   }
   return null;
@@ -1059,9 +1110,15 @@ export function _setSafeGet(fn) { _get = fn || safeGet; }
 export async function checkLivenessViaApi(url, deps = {}) {
   const get = deps.safeGet || _get;
   const sleep = deps.sleep || defaultSleep;
+  // A Telegram channel post permalink is a message page, not an employer
+  // posting: no ATS API can confirm it, and its 404/410 must not close the
+  // vacancy (#9690).
+  if (isTelegramPostPermalink(url)) {
+    return { result: 'uncertain', code: 'non_employer_post_url', reason: 'Telegram post permalink — a channel message, not an employer posting page' };
+  }
   const resolved = resolveAtsApi(url);
   if (!resolved) return null;
-  const { ats, parts, interpret, interpretStatuses, timeoutMs, throttleMs, accept, headers, rawBody, followEmbed, api404Authoritative } = resolved;
+  const { ats, parts, interpret, interpretStatuses, timeoutMs, throttleMs, accept, headers, rawBody, followEmbed, api404Authoritative, apiUnavailableUncertain } = resolved;
   let { apiUrl } = resolved;
   const withProvider = (r) => (r ? { ...r, provider: ats } : r);
   const fetchOpts = (acceptHeader, extra) => ({
@@ -1087,7 +1144,7 @@ export async function checkLivenessViaApi(url, deps = {}) {
     if (res && followEmbed) {
       // Two-step (greenhouse-embedded, workable-short): the first response only
       // names the board/account; the per-job API on the fixed host decides.
-      const jobApiUrl = followEmbed(res, parts);
+      const jobApiUrl = await followEmbed(res, parts, { get, fetchOpts });
       if (!jobApiUrl) return null;
       apiUrl = jobApiUrl;
       res = await get(apiUrl, fetchOpts('application/json'));
@@ -1134,6 +1191,11 @@ export async function checkLivenessViaApi(url, deps = {}) {
   }
   if (res.status === 200) {
     return withProvider({ result: 'active', code: `${ats}_api_ok`, reason: 'ATS API returns the posting (live)' });
+  }
+  // Workday only: a throttled or failing CXS API says nothing about the posting
+  // (#8425). Report uncertain so a later scan retries.
+  if (apiUnavailableUncertain && (res.status === 429 || res.status >= 500)) {
+    return withProvider({ result: 'uncertain', code: `${ats}_api_unavailable`, reason: `ATS API answered ${res.status} — inconclusive, retry later` });
   }
   return null; // 429 / 5xx / other → inconclusive
 }

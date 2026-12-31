@@ -5,6 +5,143 @@
 > ⏳ **Nota de cobertura** — este archivo incluye ahora el historial completo; las entradas anteriores a la v1.12.0 aparecen en el original inglés a la espera de traducción.
 > _Las entradas a partir de [1.271.3] están pendientes de traducción — el original en inglés aparece abajo._
 
+## [1.271.91] — 2026-12-31
+
+### Añadido
+- **Evaluar: Solo guardar** (#762, contribución de [@codeser](https://github.com/codeser)) — la página Evaluar puede guardar una descripción de puesto en `jds/` sin ejecutar una evaluación. Un nuevo botón **Solo guardar** con un campo opcional de nombre de archivo hace POST a `/api/jds`; si el archivo ya existe, pregunta antes de reemplazarlo. Nuevas cadenas `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` en las 18 locales de la interfaz. Cierra #751.
+- **Presupuesto de puntuación configurable** (#761, contribución de [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` fija el presupuesto de salida del paso de puntuación de la evaluación en dos pasos (por defecto 2000, limitado al rango 256–32768 de los proveedores). Cierra #728.
+- **The Jobs API (`thejobsapi`) — una NUEVA fuente de escaneo** (#763, contribución de [@codeser](https://github.com/codeser)) — un feed estadounidense compartido opcional de hasta cinco páginas × 100 vacantes, sin credenciales. Pin de host a `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), descarta anuncios caducados y enlaces no seguros, y aporta tipo de lugar de trabajo, etiqueta salarial y snippet. Registro **159 = 154 EN + 5 RU · 154 adaptadores**.
+- **IT-jobbank (`itjobbank`) — una NUEVA fuente de escaneo** (#772) — el tablón de carreras danés IT-jobbank (it-jobbank.dk), leído a través del gemelo RSS de una URL de búsqueda (`/jobsoegning.rss`, recorrido `page=N`, `max_pages` por defecto 20 / máximo 250); `careers_url` se autodetecta en el host fijado, `provider: itjobbank` lo selecciona de forma explícita.
+- **Documento de canales de empleo de Telegram** (#769) — `docs/telegram-channels.md`: una lista verificada de canales de empleo de Telegram que publican vistas previas públicas `t.me/s/` (adición solo de configuración — sin cambios en el código del escáner).
+- **Estados Timeout y Offline del tracker** (#770) — dos nuevos estados canónicos del tracker traídos del padre: **Timeout** (sin respuesta durante más de 6 meses tras aplicar; alias `timed_out`, `no_response`, `no reply`, además de variantes multilingües) y **Offline** (la oferta quedó offline o cerrada tras aplicar; alias `closed`, `expired`, `posting_closed`, además de variantes multilingües), ambos en el grupo `rejected`, seleccionables en el selector inline de estado (no son destinos de arrastre en el kanban); etiquetas en los 18 idiomas de la interfaz.
+
+### Corregido
+- **Notación salarial india y sufijos anuales** (#733) — `_salary-text.mjs` lee la agrupación india 3-2-2 (`12,00,000`), acepta «a year» / «p.a.» como sufijos anuales, pone en lista blanca los códigos de moneda ISO-4217 para que `12 LPA` / `8-12 CTC` se rechacen en lugar de leerse como un importe de moneda falso, y maneja periodos semanales/diarios (también en `zoho-recruit`).
+- **Fallos de páginas posteriores de thejobsapi** (#767) — una página fallida después de la primera conserva los parciales ya obtenidos en lugar de descartar el tablero; los conteos de `CONTEXT.md` sincronizados a 159 / 154.
+- **Ola de liveness (paridad con el padre)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` incorporan el endurecimiento de avisos de cierre del padre: reglas de sujeto y guardas de cierre, detección de prórroga de plazo («closed from 1 January» → «cerrado desde el 1 de enero»), manejo de la frase «filled with», prosa «no longer», verbos de cierre en francés, avisos de cierre del gobierno del Reino Unido, i18n de avisos de cierre, manejo de caídas de Workday, manejo de redirecciones de GitHub `?jid=` (cerrado / otro tablón) y un lector de URL de publicaciones de Telegram (`telegram-url.mjs`).
+- **Dependencias** — `js-yaml` actualizado 4.3.2 → 4.3.3 (#765); el sitio cvstart.org sobrescribe `domutils` (^4.1.2) y `css-what` (^8.1.0) a versiones parcheadas (#766).
+- **Guard de pruebas tras #761** (#768) — el guard estático de fuente de CAR-229 acepta el nuevo helper `scoringMaxTokens()` y el valor por defecto `: 2000;`.
+
+### Notas
+- Deliberadamente NO cambiado: el presupuesto de puntuación por defecto sigue en 2000 tokens cuando `EVAL_SCORE_MAX_TOKENS` no está definido; las etiquetas `LPA`/`CTC` se rechazan en lugar de adivinarse; `thejobsapi` es opt-in explícito (`provider: thejobsapi`, sin auto-reclamación de tableros de empresa).
+
+## [1.271.90] — 2026-12-31
+
+### Corregido
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### Notas
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
+## [1.271.89] — 2026-12-30
+
+### Corregido
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### Notas
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
+## [1.271.88] — 2026-12-30
+
+### Corregido
+- **Added** a design and HTML mockup for the three main screens — onboarding profile → vacancies → applications — plus cross-linking for the remaining 40 pages, and refined the connect-AI wizard design.
+
+### Notas
+- Deliberately NOT changed: no production UI, routes, or onboarding flow were implemented — this change is design documentation and a mockup only.
+
+
+## [1.271.87] — 2026-12-30
+
+### Corregido
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### Notas
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
+## [1.271.86] — 2026-12-30
+
+### Corregido
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### Notas
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
+## [1.271.85] — 2026-12-30
+
+### Corregido
+- **Added** a design for a «live vacancy» badge and ghost-job risk signal in the job card and list, so stale postings can be flagged before a candidate applies.
+
+### Notas
+- Deliberately NOT changed: no card or list UI, scanner check, filter or API was touched — this release ships only the design document, with implementation left to a follow-up.
+
+
+## [1.271.84] — 2026-12-30
+
+### Corregido
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### Notas
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
+## [1.271.83] — 2026-12-29
+
+### Corregido
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### Notas
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### Corregido
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### Notas
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### Corregido
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### Notas
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
+## [1.271.80] — 2026-12-24
+
+### Corregido
+- **Added** Wellfound as a new scan source, with source module, adapter, registry entry, updated source counts, localized help docs, and tests so users can scan Wellfound listings alongside existing boards.
+
+### Notas
+- Deliberately NOT changed: existing scan sources, their adapters and configurations were not modified.
+
+
+## [1.271.79] — 2026-12-24
+
+### Corregido
+- **Fix** partial page reads in the listed scan sources (gupy, himalayas, hirehive, ibm, jobbankca, kalibrr, magneto, meituan, mokahr, mycareersfuture) so later-page failures keep already-fetched jobs instead of dropping the board.
+
+### Notas
+- Deliberately NOT changed: the other scan sources and shared scanner infrastructure; this wave only fixes partial-read handling in the listed sources.
+
+
+## [1.271.78] — 2026-12-24
+
+### Corregido
+- **Added** Kariyer.net as a new scan source with its adapter, registry wiring, and localized docs, so Turkish job seekers can scan that board alongside existing sources.
+
+### Notas
+- Deliberately NOT changed: existing scan sources, adapters, and scan filters remain untouched.
+
+
 ## [1.271.77] — 2026-12-24
 
 ### Corregido

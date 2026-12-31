@@ -105,6 +105,21 @@ test('parseTencentResponse: drops posts without title or any URL; a wrong-shape 
   assert.deepEqual(parseTencentResponse({ Data: { Posts: [], Count: 0 } }, 'x'), { jobs: [], total: 0 });
 });
 
+// Parent #10124: a null Posts is an empty board only beside a zero Count
+// (number or text). Number(null)/Number('') are 0 too, so those still throw.
+test('parseTencentResponse: accepts Posts:null only beside a zero Count', () => {
+  assert.deepEqual(parseTencentResponse({ Data: { Posts: null, Count: 0 } }, 'x'), { jobs: [], total: 0 });
+  assert.deepEqual(parseTencentResponse({ Data: { Posts: null, Count: '0' } }, 'x'), { jobs: [], total: 0 });
+  for (const count of [1, '5', null, '', false, undefined]) {
+    assert.throws(
+      () => parseTencentResponse({ Data: { Posts: null, Count: count } }, 'x'),
+      /tencent: unexpected response/,
+      `count ${JSON.stringify(count)}`,
+    );
+  }
+  assert.throws(() => parseTencentResponse({ Data: { Count: 5, Posts: null } }, 'x'), /tencent: unexpected response/);
+});
+
 test('parseTencentResponse: a missing/blank Count reads as an UNKNOWN total, not 0', () => {
   // total=Infinity is the sentinel: the paginator must not stop after page 1
   // just because the server omitted Count — only a short/empty page ends it.
@@ -189,6 +204,85 @@ test('fetchTencent: honors max_pages from the company entry', async () => {
   const fetchImpl = fakeFetch([fullPage]);
   await fetchTencent(DEFAULT_API, { fetchImpl, company: { max_pages: 2 } });
   assert.equal(fetchImpl.calls.length, 2);
+});
+
+// ── Parent #10124: retry / keep partials when a response is not a board ──
+
+test('fetchTencent: retries a response that is not a board before failing', async () => {
+  let asked = 0;
+  const fetchImpl = async () => {
+    asked += 1;
+    return { ok: true, json: async () => (asked === 1
+      ? { code: 429, message: 'too many requests' }
+      : makePage([makePost({ PostId: 'retry-1' })], 1)) };
+  };
+  const sleeps = [];
+  const jobs = await fetchTencent(DEFAULT_API, {
+    fetchImpl, company: { name: '腾讯', keywords: ['AI'] }, sleep: async (ms) => { sleeps.push(ms); },
+  });
+  assert.equal(jobs.length, 1);
+  assert.equal(asked, 2);
+  assert.ok(sleeps.length >= 1 && sleeps[0] > 0);
+});
+
+test('fetchTencent: a first response that is not a board fails the board', async () => {
+  const fetchImpl = async () => ({ ok: true, json: async () => ({}) });
+  await assert.rejects(
+    () => fetchTencent(DEFAULT_API, { fetchImpl, company: { name: '腾讯', keywords: ['AI'] }, sleep: async () => {} }),
+    /tencent: unexpected response/,
+  );
+});
+
+test('fetchTencent: a later bad-shape response keeps earlier jobs and marks the board partial', async () => {
+  const fetchImpl = async (url) => {
+    const keyword = new URL(url).searchParams.get('keyword');
+    return { ok: true, json: async () => (keyword === 'AI'
+      ? makePage([makePost({ PostId: 'keep-1' })], 1)
+      : {}) };
+  };
+  const lines = [];
+  const orig = console.error;
+  console.error = (...a) => { lines.push(a.join(' ')); };
+  let jobs;
+  try {
+    jobs = await fetchTencent(DEFAULT_API, {
+      fetchImpl,
+      company: { name: '腾讯', keywords: ['AI', '大模型'] },
+      sleep: async () => {},
+    });
+  } finally { console.error = orig; }
+  assert.equal(jobs.length, 1);
+  assert.deepEqual(jobs.truncated, { fetched: 1, reason: 'unrecognised-page' });
+  assert.ok(lines.some((l) => l.includes('was not a board')), lines.join('\n'));
+});
+
+test('fetchTencent: a later fetch error marks the collected jobs partial', async () => {
+  const fetchImpl = async (url) => {
+    const keyword = new URL(url).searchParams.get('keyword');
+    return keyword === 'AI'
+      ? { ok: true, json: async () => makePage([makePost({ PostId: 'keep-2' })], 1) }
+      : { ok: false, status: 503 };
+  };
+  let jobs;
+  const orig = console.error;
+  console.error = () => {};
+  try {
+    jobs = await fetchTencent(DEFAULT_API, {
+      fetchImpl,
+      company: { name: '腾讯', keywords: ['AI', '大模型'] },
+      sleep: async () => {},
+    });
+  } finally { console.error = orig; }
+  assert.equal(jobs.length, 1);
+  assert.deepEqual(jobs.truncated, { fetched: 1, reason: 'fetch-error' });
+});
+
+test('fetchTencent: a first HTML response fails the board', async () => {
+  const fetchImpl = async () => ({ ok: true, json: async () => { throw new SyntaxError('Unexpected token < in JSON'); } });
+  await assert.rejects(
+    () => fetchTencent(DEFAULT_API, { fetchImpl, company: { name: '腾讯', keywords: ['AI'] }, sleep: async () => {} }),
+    /non-JSON 2xx response|Unexpected token/,
+  );
 });
 
 // ── Phase 2 (v1.242.0): max_pages clamping + unknown-total pagination ──

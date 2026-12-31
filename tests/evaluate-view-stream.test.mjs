@@ -45,7 +45,9 @@ test('postStream is awaited inside the executor and the settled flag gates the t
   assert.ok(marks.length >= 2, `done + error must each mark settled (found ${marks.length})`);
   // …and the done handler resolves, the error handler rejects.
   assert.match(EVAL, /ev === 'done'\) \{ settled = true; resolve\(data\); \}/);
-  assert.match(EVAL, /ev === 'error'\) \{ settled = true; reject\(new Error\(data\.message \|\| 'stream error'\)\); \}/);
+  // CAR-431 — the error frame payload rides the thrown error (data/code/provider)
+  // so the catch can localize a rejected provider key and refresh the header.
+  assert.match(EVAL, /ev === 'error'\) \{[\s\S]{0,300}?settled = true;[\s\S]{0,400}?err\.data = data;[\s\S]{0,300}?reject\(err\);/);
 });
 
 test('after postStream resolves, a non-aborted run without a terminal frame rejects with err.evaluate.noTerminal', () => {

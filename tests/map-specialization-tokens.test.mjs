@@ -112,6 +112,10 @@ before(async () => {
   await new Promise((r) => { server = app.listen(0, '127.0.0.1', () => { baseUrl = `http://127.0.0.1:${server.address().port}`; r(); }); });
   // `browser` is the load-time probe's launch — already up, do not launch again.
   context = await browser.newContext();
+  // Strictly offline: the map is unusable in an air-gapped gate if `load`
+  // waits on the Google Fonts stylesheet or the OSM tile host.
+  await context.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort());
 });
 
 after(async () => {

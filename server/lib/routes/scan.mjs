@@ -25,6 +25,21 @@ import { PATHS } from '../paths.mjs';
 import { statSync } from 'node:fs';
 import { detectRepostsFromFile, DEFAULT_WINDOW_DAYS } from '../detect-reposts.mjs';
 import { annotateSnapshotFit, loadProfileTargetRoles } from '../title-fit.mjs';
+import { buildPagedScanResults, buildScanAggregatesResult, buildLiteScanResults } from '../scan-query.mjs';
+
+// CAR-375 — a scan runs in-process across many slow adapters; the SSE stream
+// can stay silent for tens of seconds between results. An idle reverse proxy
+// or timeout layer then closes the connection, which the SPA reports as
+// «✗ ATS error: connection lost» while the scan is still walking boards. A
+// comment frame (`: keepalive`) every 15 s keeps the pipe warm; EventSource
+// ignores comment frames. Env override exists for tests / operators with
+// shorter proxy idle timeouts.
+export const SSE_HEARTBEAT_MS = 15_000;
+export function resolveSseHeartbeatMs(raw, fallback = SSE_HEARTBEAT_MS) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') return fallback;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 10 ? Math.floor(parsed) : fallback;
+}
 
 /**
  * Open an SSE response with the standard headers used across this repo.
@@ -38,9 +53,23 @@ function openSse(res) {
     'X-Accel-Buffering': 'no',
   });
   res.flushHeaders?.();
+  // SSE hygiene (mirrors auto-pipeline): a client that vanishes mid-scan must
+  // not turn the next write into an uncaught error that takes the process down.
+  res.on('error', () => { /* client vanished — nothing to do */ });
+  const heartbeat = setInterval(() => {
+    if (res.writableEnded || res.destroyed) return;
+    try { res.write(': keepalive\n\n'); } catch { /* socket torn down */ }
+  }, resolveSseHeartbeatMs(process.env.CAREER_OPS_SSE_HEARTBEAT_MS));
+  heartbeat.unref?.();
+  const stopHeartbeat = () => clearInterval(heartbeat);
+  res.on('close', stopHeartbeat);
+  res.on('finish', stopHeartbeat);
   return (event, data) => {
-    if (event) res.write(`event: ${event}\n`);
-    res.write(`data: ${JSON.stringify(data)}\n\n`);
+    if (res.writableEnded || res.destroyed) return;
+    try {
+      if (event) res.write(`event: ${event}\n`);
+      res.write(`data: ${JSON.stringify(data)}\n\n`);
+    } catch { /* socket torn down between the guard and the write */ }
   };
 }
 
@@ -270,6 +299,14 @@ export function registerScanRoutes(app) {
   //
   // `total` is the count BEFORE paging, so an agent can answer "how many are
   // there?" honestly from one request even when it only renders `limit` rows.
+  // CAR-380 — filter-chip aggregates without any result rows. The #/scan
+  // filter bar used to compute these client-side over the whole 2.8–3.4 MB
+  // snapshot; the same detectors now run server-side (scan-query.mjs).
+  app.get('/api/scan-results/aggregates', (req, res) => {
+    const snapshot = servedSnapshot();
+    res.json({ ...buildScanAggregatesResult(snapshot, req.query), workdayFallback: getLastWorkdayFallback() });
+  });
+
   app.get('/api/scan-results', (req, res) => {
     // v1.17.0 — surface lastWorkdayFallback so the SPA's Active
     // Companies card can render 🔒 chips for CAPTCHA-gated tenants.
@@ -280,6 +317,19 @@ export function registerScanRoutes(app) {
     // roles. Never filters, orders or changes a count; missing/invalid profile
     // → rows served untouched (no chips).
     const snapshot = servedSnapshot();
+    // CAR-380 — lightweight snapshot for #/map and #/stats: same region keys,
+    // no descriptions/snippets (the payload was 3.4 MB for rows the map only
+    // places as pins and the stats only aggregate).
+    if (req.query.view === 'lite' || req.query.view === 'map') {
+      res.json({ ...buildLiteScanResults(snapshot), workdayFallback: getLastWorkdayFallback() });
+      return;
+    }
+    // CAR-380 — server-side page/filter/sort mode (triggered by page/size).
+    // The #/scan SPA reads one page + aggregates instead of the full snapshot.
+    if (req.query.page !== undefined || req.query.size !== undefined || req.query.pageSize !== undefined) {
+      res.json({ ...buildPagedScanResults(snapshot, req.query), workdayFallback: getLastWorkdayFallback() });
+      return;
+    }
     const q = String(req.query.q || '').trim();
     const region = String(req.query.region || '').trim().toLowerCase();
     const setName = String(req.query.set || 'filtered').trim().toLowerCase();

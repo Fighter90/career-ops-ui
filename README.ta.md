@@ -7,19 +7,19 @@
 
 _அதிகாரப்பூர்வமற்ற இடைமுகம் — career-ops / santifer உடன் எந்தத் தொடர்பும் அல்ல, அவர்களால் அங்கீகரிக்கப்படவும் இல்லை._
 
-[![tests](https://img.shields.io/badge/tests-9905%20passed-brightgreen)](#சோதனைகள்)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#சோதனைகள்)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#சோதனைகள்)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#சோதனைகள்)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#தேவைகள்)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.77-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.77)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 சமீபத்திய வெளியீடு — v1.271.77** — **parent-sync wave**, 6-agent swarm மூலம் வழங்கப்பட்டது: புதிய **rexx-systems** scan source (rexx CNAME-இல் இயங்கும் முதலாளி-பிராண்ட் career sites — வெளிப்படையான `provider: rexx` pin, registry **141 = 136 EN + 5 RU · 136 adapters**); **Lever salary** இப்போது `salaryRange`-இலிருந்து Ashby-அடிப்படை ஆண்டு-மாற்றத்துடன் படிக்கப்படுகிறது (மணிநேரம் ×2080, வாரம் ×52, மாதம் ×12); **workable** மற்றும் **bamboohr** postings ATS-சொந்த listingIdentity-ஐ சுமக்கின்றன (shortcode/tenant + id, opaque-id விதிகள், URL-dedup fallback); **avature** `javascript:`/`data:`/`mailto:` இணைப்புகளை drop செய்கிறது, மேலும் அனைத்து இணைப்புகளும் drop செய்யப்பட்ட பக்கத்தில் தன் walk-ஐ இனி முடிக்காது; **gupy** confidential career pages-ஐ அவற்றின் placeholder logo மற்றும் `confidencia` tenant subdomain மூலமும் drop செய்கிறது. டெஸ்ட்கள் 9905.
+> **🆕 சமீபத்திய வெளியீடு — v1.271.91** — **சமூகத் தொகுப்பு**: [@codeser](https://github.com/codeser)-இன் மூன்று பங்களிப்புகள் — Evaluate-இல் **Save only** (model call-ஐச் செலவழிக்காமல் ஒரு job description-ஐச் சேமிக்கவும்; #751-ஐ மூடுகிறது), இரு-படி evaluation-க்கான அமைக்கக்கூடிய **`EVAL_SCORE_MAX_TOKENS`** scoring budget (default 2000, 256–32768 வரம்பில் clamp; #728-ஐ மூடுகிறது), மற்றும் அதன் adapter-உடன் புதிய **The Jobs API** (`thejobsapi`) scan source (விருப்பமான US feed, credentials இல்லை, registry **159 = 154 EN + 5 RU · 154 adapters**); மேலும் **இந்திய சம்பளக் குறியீடு** (lakh grouping, «a year»/«p.a.» suffixes, LPA/CTC-ஐ நிராகரிக்கும் ISO-4217 whitelist), `js-yaml` 4.3.3, மற்றும் patched `domutils`/`css-what` site overrides. டெஸ்ட்கள் 10167.
 >
-> **முந்தைய வெளியீடு — v1.271.76** — **CAR-269 மூடப்பட்டது: coverage கடன் திருப்பிச் செலுத்தப்பட்டது**. முன்பு விலக்கு அளிக்கப்பட்ட ஒவ்வொரு file-உம் இப்போது உண்மையிலேயே வரம்புக்கு மேல் அளவிடப்படுகிறது — jd-parse 78.77→98.62 % branches, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — மேலும் விலக்குப் பட்டியலில் எந்த product source-உம் இல்லை (+39 டெஸ்ட்கள்; இறந்த defensive branches-இல் மூன்று `node:coverage ignore` markers). Swarm-இன் salvage path இப்போது வேலையை Done என்று அழைக்கும் முன் ஒரு PR-squash marker-ஐக் கட்டாயப்படுத்துகிறது (CAR-269 அடையாளத்தை வெறுமனே குறிப்பிட்ட infra commits மூலம் இருமுறை Done என தவறாக மூடப்பட்டிருந்தது). டெஸ்ட்கள் 8450.
+> **முந்தைய வெளியீடு — v1.271.90** — **parent-sync wave**, 6-agent swarm மூலம் வழங்கப்பட்டது: புதிய **rexx-systems** scan source (rexx CNAME-இல் இயங்கும் முதலாளி-பிராண்ட் career sites — வெளிப்படையான `provider: rexx` pin, registry **141 = 136 EN + 5 RU · 136 adapters**); **Lever salary** இப்போது `salaryRange`-இலிருந்து Ashby-அடிப்படை ஆண்டு-மாற்றத்துடன் படிக்கப்படுகிறது (மணிநேரம் ×2080, வாரம் ×52, மாதம் ×12); **workable** மற்றும் **bamboohr** postings ATS-சொந்த listingIdentity-ஐ சுமக்கின்றன (shortcode/tenant + id, opaque-id விதிகள், URL-dedup fallback); **avature** `javascript:`/`data:`/`mailto:` இணைப்புகளை drop செய்கிறது, மேலும் அனைத்து இணைப்புகளும் drop செய்யப்பட்ட பக்கத்தில் தன் walk-ஐ இனி முடிக்காது; **gupy** confidential career pages-ஐ அவற்றின் placeholder logo மற்றும் `confidencia` tenant subdomain மூலமும் drop செய்கிறது. டெஸ்ட்கள் 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -272,8 +272,20 @@ HOST=127.0.0.1                    # இயல்புநிலை loopback
 - **XSS எல்லை:** `stripDangerousMarkdown()` (CV) + escape-முதன்மை `UI.md()` (rendering).
 - **பதிவுகளில் ரகசியங்கள் இல்லை;** ரகசியங்கள் சேமிக்கப்பட்ட பிறகு மறைக்கப்படும்.
 
-## வரம்புகள்
+---
 
+## தனியுரிமை: உங்கள் கணினியில் எது இருக்கிறது, AI வழங்குநருக்கு எது செல்கிறது
+
+- **உள்ளூர் சேமிப்பு.** உங்கள் CV (`cv.md`), சுயவிவரம் (`config/`), டிராக்கர் (`data/applications.md`), பைப்லைன், அறிக்கைகள், சேமித்த JD-கள், நேர்காணல் தயாரிப்பு, networking திட்டங்கள் மற்றும் `.env` கீகள் பேரண்ட் career-ops கோப்புறையில் உங்கள் கணினியில் இருக்கும். இயல்பாக சர்வர் `127.0.0.1`-ல் இயங்குகிறது (`HOST` மாற்றலாம்), ஆப் தானே டெலிமெட்ரி அனுப்புவதில்லை, செயல்பாட்டுப் பதிவு செயலின் மெட்டாடேட்டாவை மட்டுமே சேமிக்கிறது (கோரிக்கை உடலை அல்ல).
+- **உள்ளூர் சேமிப்பு + உங்கள் கிளவுட் வழங்குநர் கீ.** நேரடி AI செயலை (`#/evaluate`, ஆழ்ந்த ஆய்வு, ஒரு பயன்முறை, CV Studio) இயக்கும்போது, `cv.md`, `config/profile.yml`, two-pager மற்றும் memory குறிப்பை உள்ளடக்கிய ப்ராம்ப்ட், நீங்கள் கீ அமைத்த வழங்குநருக்கு (Anthropic, Gemini, OpenRouter, OpenAI…) உங்கள் கீயுடன் HTTPS வழியாக அனுப்பப்படும். அந்த வழங்குநரின் தக்கவைப்பு மற்றும் பயிற்சி விதிகள் பொருந்தும்.
+- **உள்ளூர் சேமிப்பு + Ollama.** `OLLAMA_BASE_URL`-ஐ உங்கள் உள்ளூர் Ollama எண்ட்பாயின்ட்டாக அமைத்து (எ.கா. `http://localhost:11434/v1`) `LLM_PROVIDER=ollama`-வை நிரந்தரமாக்கவும்; அப்போது அதே ப்ராம்ப்ட் அந்த எண்ட்பாயின்ட்க்கு மட்டுமே செல்லும் — எந்த கிளவுட் AI வழங்குநரும் உங்கள் CV-யைப் பெறாது. auto பயன்முறையில் Ollama தனக்கு முன் பட்டியலிடப்பட்ட வழங்குநர்களுக்குப் (Anthropic … Fireworks) பின்னரே முயற்சிக்கப்படும்; Ark மற்றும் ArkCN அதற்குப் பின் வரும். வேறு எந்த வழங்குநர் கீயும் அமைக்கப்பட்டிருந்தால் `LLM_PROVIDER=ollama`-வை நிரந்தரமாக்கவும்; உள்ளூர் அல்லாத `OLLAMA_BASE_URL` ப்ராம்ப்டை அந்த ஹோஸ்ட்டுக்கு அனுப்பும்.
+- **மற்ற வெளிச்செல்லும் கோரிக்கைகள்.** ஸ்கேன் பொது வேலை வாரியங்களைப் படிக்கும் — தேடல் வினவல்கள் `portals.yml`-இலிருந்து வரும்; gupy, jobbankca, mycareersfuture, platsbanken போன்ற மூலங்கள் ஒரு பதிவில் சொந்த முக்கியச்சொற்கள் இல்லாதபோது `config/profile.yml`-இன் `target_roles`-க்கு திரும்பும் (அந்த பங்குப் பெயர்கள் மட்டுமே அனுப்பப்படும், `cv.md` அல்லது உங்கள் விசைகள் அல்ல); `#/map` புவிக்குறியீட்டாளர் வேலையின் இடம் மற்றும் நிறுவனப் பெயரை மட்டுமே — உங்கள் CV அல்லது சுயவிவரத்தை ஒருபோதும் அல்ல — OpenStreetMap Nominatim-க்கு அனுப்பும் (`NOMINATIM_URL` மூலம் சொந்தமாக ஹோஸ்ட் செய்யலாம்); `#/map` ஓட்டைகள் மற்றும் UI எழுத்துரு தங்கள் பொது ஹோஸ்ட்களிலிருந்து ஏற்றப்படும். cvstart.org தளம் ஆப்பிலிருந்து தனியானது: அது பார்வையாளர் பகுப்பாய்வு (Yandex Metrika) பயன்படுத்தினால் அது தளத்திற்கு மட்டுமே — நிறுவப்பட்ட ஆப் அதை ஒருபோதும் ஏற்றாது.
+
+AI வெளிச்செல்லும் போக்குவரத்து `tests/privacy-ollama-egress.test.mjs`-ல் நிரந்தரமாக்கப்பட்டுள்ளது; முழு தரவு ஓட்ட அறிக்கை `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## வரம்புகள்
 - படிவங்களை UI நிரப்பாது — அது பட்டியலைத் தரும்; உண்மையான fill Playwright MCP மூலம் CLI-இல்.
 - தொலைநோக்கி இல்லை; எல்லாம் உள்ளூர்.
 - ஸ்கேனிங் public boards API-களை மட்டுமே தாக்கும்; login தேவைப்படும் பலகைகள் ஆதரவில்லை.
@@ -403,6 +415,7 @@ career-ops-ui-வை முன்னெடுக்க உதவும் அன
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[எல்லாப் பங்களிப்பாளர்களும் →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

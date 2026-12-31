@@ -101,10 +101,16 @@ before(async () => {
   await new Promise((r) => { server = app.listen(0, '127.0.0.1', () => { baseUrl = `http://127.0.0.1:${server.address().port}`; r(); }); });
   // `browser` is the load-time probe's launch — already up, do not launch again.
   context = await browser.newContext();
-  await context.route('**/api/geocode?**', (route) => {
+  await context.route('**/api/geocode?q=**', (route) => {
     const company = new URL(route.request().url()).searchParams.get('company') || '';
     const at = GEO[company] || { lat: 0, lon: 0 };
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...at, exact: false }) });
+  });
+  await context.route('**/api/geocode/batch', (route) => {
+    let items = [];
+    try { items = route.request().postDataJSON()?.items || []; } catch { /* malformed body */ }
+    const results = items.map((it) => ({ ...(GEO[it.company || ''] || { lat: 0, lon: 0 }), exact: false }));
+    route.fulfill({ contentType: 'application/json', body: JSON.stringify({ results }) });
   });
   await context.route('https://tile.openstreetmap.org/**', (route) => route.abort());
   // Strictly offline: the real suite tolerates the Google Fonts fetch, this
