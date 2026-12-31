@@ -130,6 +130,20 @@ function resolveLocation(item, places) {
   return [...places, remote ? 'Remote' : ''].filter(Boolean).join(' · ');
 }
 
+// The posting's work arrangement from <remoteStatus> (parent #10482 / #10517):
+// hybrid/onsite/fully state the type directly. `none` may only mean the
+// employer left the field unset, and `temporary` does not say what the role
+// becomes afterwards, so neither states a type and the field stays unknown.
+// An absent status keeps web-ui's remote inference.
+function resolveWorkplace(item, isRemote) {
+  const status = tagText(item, 'remoteStatus').toLowerCase();
+  if (status === 'hybrid') return 'Hybrid';
+  if (status === 'onsite') return 'Onsite';
+  if (status === 'fully') return 'Remote';
+  if (status === 'none' || status === 'temporary') return '';
+  return isRemote ? 'Remote' : 'Onsite';
+}
+
 /**
  * Parse a Teamtailor `/jobs.rss` feed page into the web-ui rich job shape.
  * Exported for unit tests. The `<link>` is the dedup key; items without a
@@ -171,7 +185,7 @@ export function parseTeamtailorFeed(xml, companyName = '') {
       salary: '',
       location,
       isRemote,
-      workplaceType: isRemote ? 'Remote' : 'Onsite',
+      workplaceType: resolveWorkplace(item, isRemote),
       relocates: false,
       date: toIsoDate(tagText(item, 'pubDate')),
       snippet: dept || '',

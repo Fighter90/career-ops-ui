@@ -320,6 +320,14 @@ export function parseRecruiteeResponse(json, companyName, { allLanguages = false
 
     const location = assembleLocation(j);
     const isRemote = !!j.remote || /remote/i.test(location);
+    // Parent #10515: a single true workplace flag names the arrangement;
+    // missing or mixed flags imply no single type (unknown, so
+    // workplace_filter include_unknown decides).
+    const modes = [];
+    if (j.remote === true) modes.push('Remote');
+    if (j.hybrid === true) modes.push('Hybrid');
+    if (j.on_site === true) modes.push('Onsite');
+    const workplaceType = modes.length === 1 ? modes[0] : '';
     const listingIdentity = recruiteeListingIdentity(boardSlug, j.id);
 
     for (const version of languageVersions(j, allLanguages, preferredLanguageRank, entryLanguage)) {
@@ -332,7 +340,7 @@ export function parseRecruiteeResponse(json, companyName, { allLanguages = false
         salary: '',
         location,
         isRemote,
-        workplaceType: isRemote ? 'Remote' : 'Onsite',
+        workplaceType,
         relocates: false,
         date: '',
         snippet: '',
