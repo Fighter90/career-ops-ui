@@ -482,12 +482,13 @@ table.tbl tr.row-boosted td:first-child { box-shadow: inset 3px 0 0 var(--rausch
 .conn-banner .btn-dark { background: rgba(0,0,0,.4); border: none; color: #fff; }
 .conn-banner .btn-dark:hover { background: rgba(0,0,0,.6); }
 
-/* v1.55.3 (UX-2) — 4-provider OR onboarding: .onboarding-warn = loud cold-start banner
-   (0 keys); .onboarding-ok = quiet provider chip (≥1). CAR-23 — in-flow, --rausch-dark/--paper pair. */
+/* v1.55.3 (UX-2) — 4-provider OR onboarding: .onboarding-warn = calm neutral hint
+   (0 keys, CAR-405: no alarming red at first launch); .onboarding-ok = quiet provider chip (≥1). */
 #onboarding-banner[hidden] { display: none; }
 #onboarding-banner.onboarding-warn {
-  background: var(--rausch-dark);
-  color: var(--paper);
+  background: var(--elev);
+  color: var(--hof);
+  border-bottom: 1px solid var(--slate);
   padding: 10px 24px;
   display: flex;
   align-items: center;
@@ -495,8 +496,6 @@ table.tbl tr.row-boosted td:first-child { box-shadow: inset 3px 0 0 var(--rausch
   font-size: 14px;
   font-weight: 500;
 }
-#onboarding-banner.onboarding-warn .btn-dark { background: rgba(0,0,0,.4); border: none; color: #fff; } /* literal white — see .conn-banner above */
-#onboarding-banner.onboarding-warn .btn-dark:hover { background: rgba(0,0,0,.6); }
 #onboarding-banner.onboarding-ok {
   padding: 6px 24px;
   font-size: var(--font-size-sm);
