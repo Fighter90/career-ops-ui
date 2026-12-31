@@ -84,6 +84,7 @@
   "features.12.desc": "L'app, le guide complet et ce site existent en {n} langues — y compris l'arabe, écrit de droite à gauche.",
   "showcase.h2": "Un onglet au lieu de dix",
   "showcase.sub": "Un tableau de bord façon docs par-dessus vos propres fichiers : scannez, évaluez, postulez et suivez sans quitter la page.",
+  "showcase.capDashboard": "Un écran d'accueil : votre boîte de réception du pipeline, vos candidatures actives et la prochaine étape en un coup d'œil.",
   "showcase.c1.title": "Résultats de scan",
   "showcase.c1.desc": "Des offres fraîches depuis chaque board configuré, dédupliquées et filtrées selon vos postes cibles.",
   "showcase.c2.title": "Score d'adéquation",

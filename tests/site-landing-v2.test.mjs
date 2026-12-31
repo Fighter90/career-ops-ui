@@ -177,30 +177,14 @@ test('every screenshot slot renders a fresh v2 capture — no placeholder remain
     'showcase must not carry placeholder remnants',
   );
   assert.match(showcase, /astro:assets/, 'showcase must render real captures via astro:assets');
-  // The four data-view tabs render the EN captures (only EN was captured for
-  // them); each tab must name its capture file.
-  for (const name of ['scan', 'pipeline', 'tracker', 'reports']) {
-    assert.match(showcase, new RegExp(`${name}-en\\.png`), `tab ${name} must render ${name}-en.png`);
-  }
-  // The dashboard tab is per-locale (fresh ×19, same family as job-map).
-  assert.match(showcase, /screenshotFor\(/, 'dashboard tab must pick the locale capture via lib/screenshots');
-
-  // Dashboard sits in hero visibility — eager; the four data views lazy.
-  // The panels share one templated <Picture>, so assert the loading contract
-  // itself. NOTE: Astro's <Picture> destructures loading with a 'lazy'
-  // DEFAULT, so `undefined` would still render lazy — the eager entry must
-  // produce the literal 'eager'.
-  assert.match(
-    showcase,
-    /loading=\{SHOTS\[tab\.name\]\.eager \? 'eager' : 'lazy'\}/,
-    'the loading contract must be explicit (Picture defaults undefined to lazy)',
-  );
-  assert.doesNotMatch(showcase, /loading="lazy"/, 'no hardcoded lazy on the shared Picture (flag-driven instead)');
-  assert.match(
-    showcase,
-    /dashboard: \{ src: screenshotFor\(locale\.file\), eager: true \}/,
-    'the dashboard capture alone must be eager (hero visibility)',
-  );
+  // CAR-398 — the showcase shows 1–2 large screens directly, not tabs with
+  // five screens. The dashboard is per-locale; the scan view is the EN capture.
+  assert.match(showcase, /screenshotFor\(locale\.file\)/, 'dashboard must pick the locale capture via lib/screenshots');
+  assert.match(showcase, /scan-en\.png/, 'scan screen must render scan-en.png');
+  assert.doesNotMatch(showcase, /pipeline-en\.png|tracker-en\.png|reports-en\.png/,
+    'the removed five-tab switcher must not render extra data-view screens');
+  assert.match(showcase, /loading="eager"/, 'dashboard capture must load eagerly');
+  assert.match(showcase, /loading="lazy"/, 'scan capture must load lazily');
 
   const jobMap = readFileSync(resolve(SITE, 'src', 'components', 'JobMapShowcase.astro'), 'utf8');
   assert.doesNotMatch(jobMap, /ScreenshotSlot|shot-slot|placeholder/i, 'job-map must not carry placeholder remnants');
@@ -249,33 +233,30 @@ test('the built EN landing renders the real captures (when dist exists)', () => 
   if (!existsSync(index)) return; // dist is a build artifact — checked after `cd site && npm run build`
   const html = readFileSync(index, 'utf8');
   assert.doesNotMatch(html, /placeholder/i, 'dist/index.html must not mention placeholders');
-  for (const name of ['dashboard', 'scan', 'pipeline', 'tracker', 'reports']) {
+  for (const name of ['dashboard', 'scan']) {
     assert.match(html, new RegExp(`${name}-en\\.[a-zA-Z0-9_.-]+\\.(?:png|webp|avif)`),
       `dist/index.html must embed a ${name} capture`);
   }
-  // Loading contract survived the build: dashboard eager (hero visibility),
-  // the data views lazy.
+  // Loading contract survived the build: dashboard eager, scan lazy.
   const imgTag = (needle) => html.match(new RegExp(`<img[^>]*${needle}[^>]*>`))?.[0] ?? '';
   assert.doesNotMatch(imgTag('dashboard-en'), /loading="lazy"/, 'dashboard capture must render eager');
   assert.match(imgTag('scan-en'), /loading="lazy"/, 'scan capture must render lazy');
 });
 
-test('the screenshot switcher is a real ARIA tablist reusing the site tab engine', () => {
+test('CAR-398 — the showcase shows large screens with captions instead of a five-tab switcher', () => {
   const showcase = readFileSync(resolve(SITE, 'src', 'components', 'ScreenshotShowcase.astro'), 'utf8');
-  assert.match(showcase, /role="tablist"/, 'missing tablist');
-  assert.match(showcase, /role="tab"/, 'missing tabs');
-  assert.match(showcase, /role="tabpanel"/, 'missing tabpanels');
-  assert.match(showcase, /data-install/, 'must reuse the generic [data-install] tab engine (no new JS)');
-  assert.match(showcase, /a11y\.shotTabs/, 'tablist needs an accessible name');
-  // The component builds its keys dynamically — pin the exact key set they
-  // resolve to, against the EN dictionary.
-  const NAMES = ['dashboard', 'scan', 'pipeline', 'tracker', 'reports'];
-  for (const name of NAMES) assert.match(showcase, new RegExp(`'${name}'`), `tab "${name}" missing`);
+  assert.doesNotMatch(showcase, /role="tablist"|role="tab"|role="tabpanel"/, 'tabs must be gone from the showcase');
+  assert.doesNotMatch(showcase, /data-install/, 'must not reuse the tab engine for screenshots');
+  const figures = showcase.match(/<figure\b/g) || [];
+  assert.equal(figures.length, 2, 'exactly two large screens (dashboard + scan)');
+  const captions = showcase.match(/<figcaption\b/g) || [];
+  assert.equal(captions.length, 2, 'each screen carries its own visible caption');
   const en = JSON.parse(readFileSync(resolve(SITE, 'src', 'i18n', 'en.json'), 'utf8'));
-  for (const name of NAMES) {
-    const key = `showcase.tab${name[0].toUpperCase()}${name.slice(1)}`;
-    assert.equal(typeof en[key], 'string', `en.json missing ${key} (the dynamic builder resolves to it)`);
+  for (const key of ['showcase.capDashboard', 'showcase.c1.desc', 'showcase.tabDashboard', 'showcase.c1.title']) {
+    assert.equal(typeof en[key], 'string', `en.json missing ${key}`);
   }
+  assert.match(showcase, /showcase\.capDashboard/, 'dashboard caption key missing');
+  assert.match(showcase, /showcase\.c1\.desc/, 'scan caption key missing');
 });
 
 test('the numbers band derives every count from facts.json (never a literal)', () => {
@@ -327,6 +308,7 @@ test('the landing screenshot keys exist in all 19 site locale dictionaries', () 
     'hero.ctaDocs',
     'demo.badge', 'demo.note', 'demo.stageScan', 'demo.stageEval', 'demo.stageTrack', 'demo.a11y',
     'a11y.shotTabs',
+    'showcase.capDashboard',
     'showcase.alt.dashboard', 'showcase.alt.scan', 'showcase.alt.pipeline',
     'showcase.alt.tracker', 'showcase.alt.reports',
     'showcase.tabDashboard', 'showcase.tabScan', 'showcase.tabPipeline',
@@ -335,7 +317,7 @@ test('the landing screenshot keys exist in all 19 site locale dictionaries', () 
     'stats.t.local', 'stats.note',
     'map.alt',
   ];
-  assert.equal(KEYS.length, 26);
+  assert.equal(KEYS.length, 27);
   for (const code of SITE_LOCALES) {
     const dict = JSON.parse(readFileSync(resolve(SITE, 'src', 'i18n', `${code}.json`), 'utf8'));
     for (const k of KEYS) {

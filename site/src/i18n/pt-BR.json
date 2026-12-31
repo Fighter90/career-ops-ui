@@ -84,6 +84,7 @@
   "features.12.desc": "O app, o guia completo e este site existem em {n} idiomas — incluindo árabe, escrito da direita para a esquerda.",
   "showcase.h2": "Uma aba em vez de dez",
   "showcase.sub": "Um painel estilo docs sobre seus próprios arquivos: busque, avalie, candidate-se e acompanhe sem sair da página.",
+  "showcase.capDashboard": "Uma tela inicial: sua caixa de entrada do pipeline, candidaturas ativas e o próximo passo em um relance.",
   "showcase.c1.title": "Resultados da busca",
   "showcase.c1.desc": "Vagas frescas de todos os portais configurados, deduplicadas e filtradas pelos seus cargos-alvo.",
   "showcase.c2.title": "Nota de aderência",
