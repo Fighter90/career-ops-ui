@@ -56,12 +56,15 @@ test('Company column carries the founder', () => {
 
 test('every site locale dictionary carries footer.company', () => {
   const i18nDir = resolve(SITE, 'src', 'i18n');
-  const files = readdirSync(i18nDir).filter((f) => f.endsWith('.json'));
-  assert.ok(files.length >= 18, 'expected the full locale dictionary set');
-  for (const file of files) {
-    const dict = JSON.parse(readFileSync(resolve(i18nDir, file), 'utf8'));
-    assert.equal(typeof dict['footer.company'], 'string', `${file} missing footer.company`);
-    assert.ok(dict['footer.company'].trim().length > 0, `${file} empty footer.company`);
+  const localesTs = readFileSync(resolve(i18nDir, 'locales.ts'), 'utf8');
+  const codes = [...localesTs.matchAll(/\bcode:\s*'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(codes.length > 0, 'no locale codes found in locales.ts');
+  const files = readdirSync(i18nDir).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
+  assert.deepEqual([...files].sort(), [...codes].sort(), 'locale dictionaries must match the LOCALES registry');
+  for (const code of codes) {
+    const dict = JSON.parse(readFileSync(resolve(i18nDir, `${code}.json`), 'utf8'));
+    assert.equal(typeof dict['footer.company'], 'string', `${code}.json missing footer.company`);
+    assert.ok(dict['footer.company'].trim().length > 0, `${code}.json empty footer.company`);
   }
 });
 
