@@ -22,6 +22,7 @@ test('Landing renders Compare as the second block, immediately after Hero', () =
   const order = [...main.matchAll(/<([A-Z][A-Za-z]+)\s+locale=/g)].map((m) => m[1]);
   assert.equal(order[0], 'Hero', 'Hero must stay the first block');
   assert.equal(order[1], 'Compare', `Compare must be the second block (got ${order.slice(0, 3).join(', ')})`);
+  assert.equal(order.filter((c) => c === 'Compare').length, 1, 'Compare must render exactly once');
 });
 
 test('Compare keeps 6 primary rows and hides the rest behind a disclosure', () => {
@@ -47,12 +48,17 @@ test('Compare keeps 6 primary rows and hides the rest behind a disclosure', () =
   assert.match(cmp, /aria-expanded="false"/, 'toggle starts collapsed and announces state');
   assert.match(cmp, /compare\.showAll/, 'collapsed label key compare.showAll');
   assert.match(cmp, /compare\.showLess/, 'expanded label key compare.showLess');
-  assert.match(cmp, /\bhidden\b/, 'extra rows must be hidden initially');
+  assert.match(cmp, /data-compare-extra=\{extra/, 'extra rows must be flagged for the disclosure');
+  assert.doesNotMatch(cmp, /\bhidden=/, 'no-JS readers must still see every row');
   // No internal vertical scroll: only horizontal scroll for narrow screens.
   const css = read('src', 'styles', 'global.css');
-  const block = css.slice(css.indexOf('.compare-scroll {'));
+  const start = css.indexOf('.compare-scroll {');
+  assert.ok(start >= 0, '.compare-scroll rule missing');
+  const block = css.slice(start);
   const rule = block.slice(0, block.indexOf('}') + 1);
   assert.doesNotMatch(rule, /max-height|overflow-y/, 'compare block must not scroll vertically');
+  assert.match(css, /html\.js \[data-compare-extra\]\s*\{\s*display:\s*none;/, 'extra rows hidden only with JS');
+  assert.match(css, /\.compare-expanded \[data-compare-extra\]\s*\{\s*display:\s*table-row;/, 'expanded table restores extra rows');
 });
 
 test('toggle script and i18n keys exist across all 18 site dictionaries', () => {

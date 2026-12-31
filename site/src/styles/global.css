@@ -363,8 +363,19 @@ html.js .hero-seq-3 { animation-delay: 160ms; }
   }
 }
 .compare-toggle {
+  display: none;
   font-size: 0.9rem;
   padding: 0.55rem 1.25rem;
+}
+html.js .compare-toggle {
+  display: inline-flex;
+}
+/* Progressive enhancement: without JS every row stays visible. */
+html.js [data-compare-extra] {
+  display: none;
+}
+html.js #compare-table-body.compare-expanded [data-compare-extra] {
+  display: table-row;
 }
 
 /* Compare table: sticky first column on horizontal scroll (mobile) */

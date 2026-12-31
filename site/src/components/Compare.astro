@@ -48,7 +48,7 @@ function cellText(cell: Cell): string | null {
           {rows.map((row) => {
             const extra = !primaryKeys.has(row.labelKey);
             return (
-              <tr class="border-b border-line last:border-0" hidden={extra} data-compare-extra={extra ? '' : undefined}>
+              <tr class="border-b border-line last:border-0" data-compare-extra={extra ? '' : undefined}>
                 <th scope="row" class="px-5 py-2.5 text-start font-semibold">{t(locale, row.labelKey)}</th>
                 {row.cells.map((cell, i) => (
                   <td class:list={['px-5 py-2.5 align-top', i === 0 && 'bg-[#fff1f3] font-semibold']}>

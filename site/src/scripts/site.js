@@ -100,7 +100,7 @@ for (const btn of document.querySelectorAll('[data-compare-toggle]')) {
   btn.addEventListener('click', () => {
     const next = btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', String(next));
-    for (const row of extraRows) row.hidden = !next;
+    if (body) body.classList.toggle('compare-expanded', next);
     if (label) label.textContent = next ? btn.dataset.hideLabel || '' : btn.dataset.showLabel || '';
   });
 }
