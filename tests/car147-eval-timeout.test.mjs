@@ -84,7 +84,10 @@ test('source-static: the two-step evaluate carries per-step ceilings and a ≤30
   // Scoring is a bounded JSON answer: ≤120 s, small budget, temperature 0
   // (CAR-239 — a measurement, not a creative step; was 0.1 in v1.268.0).
   assert.match(two, /SCORING_TIMEOUT_MS = 120_000/);
-  assert.match(two, /SCORING_MAX_TOKENS = 2000/);
+  // The scoring budget defaults to 2000; EVAL_SCORE_MAX_TOKENS can raise it
+  // (PR #761) while the clamp keeps it inside the providers' 256–32768 range.
+  assert.match(two, /function scoringMaxTokens\(\)/);
+  assert.match(two, /: 2000;/);
   assert.match(two, /SCORING_TEMPERATURE = 0;/);
   // CAR-239 determinism knobs exist: the seed + self-consistency helpers.
   assert.match(two, /export function evalScoreSeed/);
