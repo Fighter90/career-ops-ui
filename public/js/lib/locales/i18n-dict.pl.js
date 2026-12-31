@@ -939,6 +939,8 @@ window.__I18N_DICT_PL = {
   'track.status.interview': "Rozmowa",
   'track.status.offer': "Oferta",
   'track.status.rejected': "Odrzucona",
+  'track.status.timeout': "Brak odpowiedzi",
+  'track.status.offline': "Zamknięta",
   'track.status.discarded': "Porzucona",
   'track.status.skip': "Pominięta",
   'track.status.hired': "Zatrudniona",

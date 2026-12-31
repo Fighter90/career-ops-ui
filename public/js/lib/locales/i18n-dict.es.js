@@ -940,6 +940,8 @@ window.__I18N_DICT_ES = {
   'track.status.interview': "Entrevista",
   'track.status.offer': "Oferta",
   'track.status.rejected': "Rechazada",
+  'track.status.timeout': "Tiempo agotado",
+  'track.status.offline': "Oferta cerrada",
   'track.status.discarded': "Descartada",
   'track.status.skip': "No aplicar",
   'track.status.hired': "Contratado",

@@ -940,6 +940,8 @@ window.__I18N_DICT_KO = {
   'track.status.interview': "면접 중",
   'track.status.offer': "오퍼",
   'track.status.rejected': "불합격",
+  'track.status.timeout': "응답 시간 초과",
+  'track.status.offline': "마감됨",
   'track.status.discarded': "제외됨",
   'track.status.skip': "지원 안 함",
   'track.status.hired': "입사",

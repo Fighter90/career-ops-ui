@@ -939,6 +939,8 @@ window.__I18N_DICT_AR = {
   'track.status.interview': "مقابلة",
   'track.status.offer': "عرض عمل",
   'track.status.rejected': "مرفوض",
+  'track.status.timeout': "انتهت المهلة",
+  'track.status.offline': "مغلقة",
   'track.status.discarded': "مستبعد",
   'track.status.skip': "تم التخطي",
   'track.status.hired': "تم التوظيف",

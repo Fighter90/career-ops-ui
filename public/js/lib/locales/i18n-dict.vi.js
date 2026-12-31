@@ -934,6 +934,8 @@ window.__I18N_DICT_VI = {
   'track.status.interview': "Phỏng vấn",
   'track.status.offer': "Offer",
   'track.status.rejected': "Bị từ chối",
+  'track.status.timeout': "Quá thời hạn",
+  'track.status.offline': "Đã đóng",
   'track.status.discarded': "Đã loại bỏ",
   'track.status.skip': "BỎ QUA",
   'track.status.hired': "Được nhận",

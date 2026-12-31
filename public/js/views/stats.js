@@ -403,7 +403,7 @@ Router.register('stats', async () => {
     // ── tracker-derived charts ──
     if (rows.length) {
       // 1. Status funnel (canonical order, folded through the alias map).
-      const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+      const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP'];
       const counts = stageCountsFolded(rows, fold);
       const funnel = order.filter((s) => counts[s]).map((s) => ({ label: s, value: counts[s] }));
       Object.keys(counts).filter((s) => !order.includes(s)).forEach((s) => funnel.push({ label: s, value: counts[s] }));
@@ -621,7 +621,7 @@ Router.register('stats', async () => {
 
     // Status funnel (canonical order). v1.243.0 (views-3) — statuses are
     // FOLDED through the server alias map before counting (stageCountsFolded).
-    const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+    const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP'];
     const counts = stageCountsFolded(rows, fold);
     const funnel = order.filter((s) => counts[s]).map((s) => ({ label: s, value: counts[s] }));
     Object.keys(counts).filter((s) => !order.includes(s)).forEach((s) => funnel.push({ label: s, value: counts[s] }));
@@ -643,7 +643,11 @@ Router.register('stats', async () => {
     // v1.243.0 (views-3) — the comparisons run on FOLDED statuses
     // (rowsReachedStage), so aliased rows no longer shrink the denominators.
     const advanced = (...statuses) => rowsReachedStage(rows, fold, statuses);
-    const applied = advanced('Applied', 'Responded', 'Interview', 'Offer', 'Hired');
+    // Parent parity: Timeout and Offline are rank-1 submitted outcomes, so
+    // they join the applied denominator; Rejected stays out of this client
+    // denominator (pre-existing web-ui behaviour; the relayed lifetime funnel
+    // counts it via the parent stats.mjs).
+    const applied = advanced('Applied', 'Timeout', 'Offline', 'Responded', 'Interview', 'Offer', 'Hired');
     const responded = advanced('Responded', 'Interview', 'Offer', 'Hired');
     const interviewed = advanced('Interview', 'Offer', 'Hired');
     const offered = advanced('Offer', 'Hired');
@@ -1128,7 +1132,7 @@ Router.register('stats', async () => {
 
       // (b) Status funnel — canonical order first (statuses are already folded
       // to canonical stages by buildEntries), unknown labels last.
-      const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+      const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP'];
       const counts = {};
       for (const e of filtered) {
         if (e.status) counts[e.status] = (counts[e.status] || 0) + 1;

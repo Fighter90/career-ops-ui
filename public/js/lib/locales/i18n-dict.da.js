@@ -939,6 +939,8 @@ window.__I18N_DICT_DA = {
   'track.status.interview': "Interview",
   'track.status.offer': "Tilbud",
   'track.status.rejected': "Afvist",
+  'track.status.timeout': "Tidsudløb",
+  'track.status.offline': "Lukket",
   'track.status.discarded': "Kasseret",
   'track.status.skip': "Sprunget over",
   'track.status.hired': "Ansat",
