@@ -255,6 +255,9 @@ import { viterbitAdapter } from './adapters/viterbit.mjs';
 // CAR-315 (parent #7768) — Jobindex (Denmark) board-wide RSS twin of a
 // Jobindex search (explicit `provider: jobindex` or a www.jobindex.dk URL).
 import { jobindexAdapter } from './adapters/jobindex.mjs';
+// Parent #9280 — it-jobbank (Denmark) board-wide RSS twin of an it-jobbank
+// search (explicit `provider: itjobbank` or a www.it-jobbank.dk URL).
+import { itjobbankAdapter } from './adapters/itjobbank.mjs';
 // CAR-316 (parent #7291) — Kula per-tenant ATS (careers.kula.ai/<slug>, RSS 2.0 feed).
 import { kulaAdapter } from './adapters/kula.mjs';
 // CAR-319 (parent #7164) — Kariyer.net (Türkiye's largest job board; board-wide
@@ -565,6 +568,9 @@ export const ALL_ADAPTERS = [
   // CAR-320 (parent #7353) — Wellfound (company pages or the filtered board
   // via `provider: wellfound` + a `wellfound:` block).
   wellfoundAdapter,
+  // Parent #9280 — it-jobbank (Denmark) board-wide RSS twin of an it-jobbank
+  // search (explicit `provider: itjobbank` or a www.it-jobbank.dk URL).
+  itjobbankAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns
