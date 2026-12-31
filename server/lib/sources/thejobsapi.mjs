@@ -60,8 +60,17 @@ export async function fetchTheJobsApi(feedUrl = FEED_URL, opts = {}) {
   url.searchParams.set('limit', '100');
   for (let page = 0; page < 5; page++) {
     if (page) await delay(pageDelayMs, signal);
-    const data = await fetchJson(fetchImpl, url.href, { signal, redirect: 'error' });
-    if (!Array.isArray(data?.jobs)) throw new Error('thejobsapi: missing jobs array');
+    let data;
+    try {
+      data = await fetchJson(fetchImpl, url.href, { signal, redirect: 'error' });
+      if (!Array.isArray(data?.jobs)) throw new Error('thejobsapi: missing jobs array');
+    } catch (err) {
+      // Page 1 failing means the feed is unusable; a later page failing
+      // after earlier pages succeeded keeps the partials already collected.
+      if (page === 0) throw err;
+      console.warn(`thejobsapi: page ${page + 1} failed — ${err?.message || err} (keeping ${jobs.size} jobs fetched so far)`);
+      break;
+    }
     for (const entry of data.jobs) {
       const job = normalize(entry);
       if (job && !jobs.has(job.url)) jobs.set(job.url, job);

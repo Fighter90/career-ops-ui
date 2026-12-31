@@ -63,6 +63,33 @@ test('empty results and unexpected response shapes are distinguishable', async (
   await assert.rejects(fetchTheJobsApi(FEED_URL, { fetchImpl: async () => response({}) }), /jobs array/);
 });
 
+test('a later-page fetch failure keeps the jobs already fetched', async () => {
+  let calls = 0;
+  const jobs = await fetchTheJobsApi(FEED_URL, {
+    pageDelayMs: 0,
+    fetchImpl: async () => {
+      calls += 1;
+      if (calls === 1) return response({ jobs: [posting], next_cursor: 'page-2' });
+      throw new Error('HTTP 503');
+    },
+  });
+  assert.equal(calls, 2);
+  assert.deepEqual(jobs.map(j => j.id), ['thejobsapi-123']);
+});
+
+test('a later page with an unexpected shape keeps the partials', async () => {
+  let calls = 0;
+  const jobs = await fetchTheJobsApi(FEED_URL, {
+    pageDelayMs: 0,
+    fetchImpl: async () => {
+      calls += 1;
+      return response(calls === 1 ? { jobs: [posting], next_cursor: 'page-2' } : { oops: true });
+    },
+  });
+  assert.equal(calls, 2);
+  assert.deepEqual(jobs.map(j => j.id), ['thejobsapi-123']);
+});
+
 test('caps a nonterminating feed and keeps one-sided and missing pay distinct', async () => {
   let calls = 0;
   const salaries = [null, { min: 10 }, { min: 20, max: 20 }, {}, { max: 50 }];
