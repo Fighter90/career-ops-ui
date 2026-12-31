@@ -52,6 +52,7 @@ window.ScanResults = (function () {
     { value: 'deel', label: 'Deel' },
     { value: 'deutschebahn', label: 'Deutsche Bahn' },
     { value: 'dover', label: 'Dover' },
+    { value: 'dvinci', label: 'd.vinci' },
     { value: 'eightfold', label: 'Eightfold' },
     { value: 'eploy', label: 'Eploy' },
     { value: 'factorial', label: 'Factorial' },
