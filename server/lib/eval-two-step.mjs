@@ -50,7 +50,15 @@ import { scoringCacheKey, readScoringCache, writeScoringCache, scoringModelIdent
 import { languageOk } from '../../scripts/remote-qa/lang-check.mjs';
 
 const SCORING_TIMEOUT_MS = 120_000;
-const SCORING_MAX_TOKENS = 2000;
+// EVAL_SCORE_MAX_TOKENS gives reasoning models room for the JSON answer.
+// Keep the existing budget unless explicitly configured. Both Anthropic
+// and OpenAI-compatible clients bound output to 256–32768 tokens.
+function scoringMaxTokens() {
+  const value = Number(process.env.EVAL_SCORE_MAX_TOKENS);
+  return Number.isSafeInteger(value) && value > 0
+    ? Math.min(32768, Math.max(256, value))
+    : 2000;
+}
 const RENDER_TIMEOUT_MS = 300_000;
 // CAR-239 — the scoring step is a measurement: temperature 0 (was 0.1 in
 // v1.268.0; the prod acceptance gate showed the spread that buys).
@@ -185,6 +193,7 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
 
   if (!scoring) {
     const seed = evalScoreSeed();
+    const maxTokens = scoringMaxTokens();
     const acceptsSeed = providerAcceptsSeed(resolveProvider()?.mode);
     const samples = evalScoreSamples(acceptsSeed);
     for (let attempt = 0; attempt < 2 && !scoring; attempt += 1) {
@@ -196,7 +205,7 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
       // shared cascade; every sample's usage is absorbed below.
       const answers = await Promise.all(
         Array.from({ length: samples }, () => runActiveProvider(scoringPrompt, {
-          maxTokens: SCORING_MAX_TOKENS,
+          maxTokens,
           timeoutMs: SCORING_TIMEOUT_MS,
           temperature: SCORING_TEMPERATURE,
           seed,
