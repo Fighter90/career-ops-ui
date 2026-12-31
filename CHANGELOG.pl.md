@@ -4,6 +4,15 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.90] — 2026-12-31
+
+### Naprawiono
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### Uwagi
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
 ## [1.271.89] — 2026-12-30
 
 ### Naprawiono

@@ -3,6 +3,15 @@
 > **说明** — 本文件已完整翻译为出版级简体中文(中国大陆用语规范),包含全部历史版本条目。代码块、提交信息、文件路径、URL、环境变量、命令行片段以及 CSP / SSRF / TOCTOU / WCAG / ATS / JD / SSE / REST / API 等通用英文缩写按原文保留。
 > _自 [1.271.3] 起的条目待翻译——英文原文见下方。_
 
+## [1.271.90] — 2026-12-31
+
+### 修复
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### 备注
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
 ## [1.271.89] — 2026-12-30
 
 ### 修复

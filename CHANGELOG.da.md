@@ -3,6 +3,15 @@
 
 > **Oversættelsesnote.** Filen er oversat til dansk: de seneste poster (fra v1.77.0 og bagud, inkl. v1.76.0 / v1.75.2 / v1.75.1 / v1.75.0) er fuldt oversat til teknisk dansk. Ældre poster bevares på engelsk; versionsoverskrifter og datoer er identiske med den engelske kildefil.
 
+## [1.271.90] — 2026-12-31
+
+### Rettet
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### Noter
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
 ## [1.271.89] — 2026-12-30
 
 ### Rettet
