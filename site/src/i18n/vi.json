@@ -127,6 +127,8 @@
   "compare.note": "So sánh vào {date}. Dựa trên trang giá và tính năng công khai của từng nhà cung cấp:",
   "compare.error": "Thấy lỗi?",
   "compare.issue": "Mở một issue",
+  "compare.showAll": "Xem toàn bộ so sánh",
+  "compare.showLess": "Thu gọn",
   "helpTeaser.h2": "Trợ giúp dự án",
   "helpTeaser.sub": "Toàn bộ hướng dẫn người dùng được dịch sang cả {n} ngôn ngữ và đi kèm ứng dụng.",
   "helpTeaser.c1.title": "career-ops-ui là gì",

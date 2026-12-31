@@ -130,6 +130,8 @@
   "compare.note": "{date} tarihinde karşılaştırıldı. Her satıcının herkese açık fiyat ve özellik sayfalarına dayanır:",
   "compare.error": "Hata mı buldunuz?",
   "compare.issue": "Issue açın",
+  "compare.showAll": "Tam karşılaştırmayı göster",
+  "compare.showLess": "Daha az göster",
   "helpTeaser.h2": "Proje yardımı",
   "helpTeaser.sub": "Eksiksiz kullanıcı kılavuzu {n} dilin tamamına çevrildi ve uygulamayla birlikte gelir.",
   "helpTeaser.c1.title": "career-ops-ui nedir",

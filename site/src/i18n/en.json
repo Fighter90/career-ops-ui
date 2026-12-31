@@ -128,6 +128,8 @@
   "compare.note": "Compared on {date}. Based on each vendor's public pricing and feature pages:",
   "compare.error": "Found an error?",
   "compare.issue": "Open an issue",
+  "compare.showAll": "Show full comparison",
+  "compare.showLess": "Show less",
   "helpTeaser.h2": "Project help",
   "helpTeaser.sub": "The full user guide is translated into all {n} languages and ships with the app.",
   "helpTeaser.c1.title": "What is career-ops-ui",

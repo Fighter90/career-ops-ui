@@ -130,6 +130,8 @@
   "compare.note": "تمت المقارنة في {date}. استنادًا إلى صفحات الأسعار والميزات العامة لكل مزوّد:",
   "compare.error": "وجدت خطأ؟",
   "compare.issue": "افتح issue",
+  "compare.showAll": "إظهار المقارنة الكاملة",
+  "compare.showLess": "إظهار أقل",
   "helpTeaser.h2": "مساعدة المشروع",
   "helpTeaser.sub": "دليل المستخدم الكامل مترجم إلى جميع اللغات الـ{n} ويأتي مع التطبيق.",
   "helpTeaser.c1.title": "ما هو career-ops-ui",

@@ -92,6 +92,19 @@ for (const widget of document.querySelectorAll('[data-install]')) {
   select(tabs[0] && tabs[0].dataset.tab);
 }
 
+/* ----------------------------------------------------- CAR-385: compare */
+for (const btn of document.querySelectorAll('[data-compare-toggle]')) {
+  const body = document.getElementById(btn.getAttribute('aria-controls') || '');
+  const extraRows = body ? body.querySelectorAll('[data-compare-extra]') : [];
+  const label = btn.querySelector('[data-compare-toggle-label]');
+  btn.addEventListener('click', () => {
+    const next = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(next));
+    for (const row of extraRows) row.hidden = !next;
+    if (label) label.textContent = next ? btn.dataset.hideLabel || '' : btn.dataset.showLabel || '';
+  });
+}
+
 /* ------------------------------------------------------------ copy buttons */
 /* CAR-141: the async Clipboard API is refused in headless browsers,
  * permission-denied contexts and insecure origins — the old early-return

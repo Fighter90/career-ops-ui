@@ -130,6 +130,8 @@
   "compare.note": "{date} 기준 비교. 각 업체의 공개 가격·기능 페이지에 근거:",
   "compare.error": "오류를 발견하셨나요?",
   "compare.issue": "이슈 열기",
+  "compare.showAll": "전체 비교 보기",
+  "compare.showLess": "접기",
   "helpTeaser.h2": "프로젝트 도움말",
   "helpTeaser.sub": "전체 사용자 가이드가 {n}개 언어로 모두 번역되어 앱과 함께 제공됩니다.",
   "helpTeaser.c1.title": "career-ops-ui란",
