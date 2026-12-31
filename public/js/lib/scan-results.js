@@ -150,6 +150,7 @@ window.ScanResults = (function () {
     { value: 'telegram-channel', label: 'Telegram (strict)' },
     { value: 'tencent', label: 'Tencent' },
     { value: 'thehub', label: 'The Hub' },
+    { value: 'thejobsapi', label: 'The Jobs API' },
     { value: 'themuse', label: 'The Muse' },
     { value: 'tkms', label: 'TKMS' },
     { value: 'torre', label: 'Torre' },
