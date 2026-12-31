@@ -139,10 +139,9 @@ test('a token that ends in a long punctuation run is trimmed in linear time', ()
   // it, so the work grew with the square of the token.
   const time = (run) => {
     const body = `The role is filled with x${'-'.repeat(run)}x.`;
-    const started = process.cpuUsage();
+    const started = performance.now();
     classify(body);
-    const { user, system } = process.cpuUsage(started);
-    return (user + system) / 1000;
+    return performance.now() - started;
   };
   const small = Math.max(time(4000), 1);
   const large = time(16000);
