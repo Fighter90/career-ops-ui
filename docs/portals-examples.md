@@ -228,6 +228,13 @@ redirect can't bounce the fetch off-domain (SSRF-safe).
   - name: Acme
     careers_url: https://acme.teamtailor.com
     enabled: true
+
+  # d.vinci — https://<tenant>.dvinci-hr.com (public /jobPublication/list.json
+  # feed, whole board in one response). A tenant on its own domain needs
+  # `provider: dvinci`, e.g. careers_url: https://dein-weg-zu.dvinci.de/de/jobs
+  - name: Hansgrohe
+    careers_url: https://hansgrohe.dvinci-hr.com/de/jobs
+    enabled: true
 ```
 
 ## Scan options (v1.80.0)
