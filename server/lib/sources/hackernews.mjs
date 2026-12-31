@@ -97,6 +97,8 @@ export function findHiringThreadId(searchJson) {
   return null;
 }
 
+const LINE_TERMINATOR_RE = /[\n\r\u2028\u2029]/;
+
 /**
  * Replace each `<a ... href="...">...</a>` anchor with its href, as the retired
  * regex `/<a\s[^>]*href="([^"]+)"[^>]*>.*?<\/a>/gi` did, in linear time.
@@ -106,13 +108,15 @@ export function findHiringThreadId(searchJson) {
  * line), so a hostile comment stalled the scanner. Precomputing the next `>`,
  * quote, closer and newline makes each candidate O(1); the anchor shape (tag
  * attributes, ignored case, a dot run that stops at a line terminator) is kept.
- * Indexing is by char code so the scan allocates nothing per character.
  * @param {string} raw
  * @returns {string}
  */
 function replaceAnchorHrefs(raw) {
   const n = raw.length;
   if (n < 6) return raw;
+  // No `</a>` anywhere means the anchor pattern can never match; skip the
+  // precomputation arrays for text made of unclosed openers.
+  if (!/<\/a>/i.test(raw)) return raw;
 
   const nextGt = new Int32Array(n + 1);
   const nextQuote = new Int32Array(n + 1);
@@ -122,16 +126,14 @@ function replaceAnchorHrefs(raw) {
   nextQuote[n] = n;
   nextLineTerm[n] = n;
   nextClose[n] = n;
-  const isAsciiCI = (code, lower) => code === lower || code === lower - 32;
+  const eqCI = (ch, lower) => ch === lower || ch === lower.toUpperCase();
   for (let i = n - 1; i >= 0; i--) {
-    const code = raw.charCodeAt(i);
-    nextGt[i] = code === 62 ? i : nextGt[i + 1];
-    nextQuote[i] = code === 34 ? i : nextQuote[i + 1];
-    // LINE_TERMINATOR_RE: \n \r U+2028 U+2029
-    nextLineTerm[i] = code === 10 || code === 13 || code === 0x2028 || code === 0x2029
-      ? i : nextLineTerm[i + 1];
-    const closeHere = i + 3 < n && code === 60 && raw.charCodeAt(i + 1) === 47
-      && isAsciiCI(raw.charCodeAt(i + 2), 97) && raw.charCodeAt(i + 3) === 62;
+    const c = raw[i];
+    nextGt[i] = c === '>' ? i : nextGt[i + 1];
+    nextQuote[i] = c === '"' ? i : nextQuote[i + 1];
+    nextLineTerm[i] = LINE_TERMINATOR_RE.test(c) ? i : nextLineTerm[i + 1];
+    const closeHere = i + 3 < n && c === '<' && raw[i + 1] === '/'
+      && eqCI(raw[i + 2], 'a') && raw[i + 3] === '>';
     nextClose[i] = closeHere ? i : nextClose[i + 1];
   }
 
@@ -140,9 +142,8 @@ function replaceAnchorHrefs(raw) {
   // the rightmost valid one before a candidate's first `>`.
   const hrefs = [];
   for (let h = 0; h + 6 <= n; h++) {
-    if (!isAsciiCI(raw.charCodeAt(h), 104) || !isAsciiCI(raw.charCodeAt(h + 1), 114)
-      || !isAsciiCI(raw.charCodeAt(h + 2), 101) || !isAsciiCI(raw.charCodeAt(h + 3), 102)
-      || raw.charCodeAt(h + 4) !== 61 || raw.charCodeAt(h + 5) !== 34) continue;
+    if (!eqCI(raw[h], 'h') || !eqCI(raw[h + 1], 'r') || !eqCI(raw[h + 2], 'e')
+      || !eqCI(raw[h + 3], 'f') || raw[h + 4] !== '=' || raw[h + 5] !== '"') continue;
     const valueStart = h + 6;
     const valueEnd = valueStart < n ? nextQuote[valueStart] : n;
     if (valueEnd >= n || valueEnd === valueStart) continue;
@@ -159,13 +160,7 @@ function replaceAnchorHrefs(raw) {
   let last = 0;
   let cursor = 0;
   for (let s = 0; s + 2 < n; s++) {
-    if (s < cursor) continue;
-    if (raw.charCodeAt(s) !== 60 || !isAsciiCI(raw.charCodeAt(s + 1), 97)) continue;
-    const wsCode = raw.charCodeAt(s + 2);
-    // /\s/ equivalent for ASCII, regex fallback for the Unicode space set.
-    const isWs = wsCode === 32 || (wsCode >= 9 && wsCode <= 13)
-      || (wsCode > 127 && /\s/.test(raw[s + 2]));
-    if (!isWs) continue;
+    if (s < cursor || raw[s] !== '<' || !eqCI(raw[s + 1], 'a') || !/\s/.test(raw[s + 2])) continue;
     const attrStart = s + 3;
     const maxHrefStart = nextGt[attrStart] - 6;
     if (maxHrefStart < attrStart) continue;
@@ -185,14 +180,18 @@ function replaceAnchorHrefs(raw) {
   return last === 0 ? raw : out + raw.slice(last);
 }
 
+/** Parent test-facing name for the linear anchor pass. */
+export { replaceAnchorHrefs as replaceAnchorsWithHref };
+
 /**
- * Linear replacement for `/<([^>]*)(>?)/g` with the same replacement callback:
- * a closed tag with a non-empty body becomes a space, `<>` and an unclosed
- * `<...` run are kept verbatim.
+ * Replace every complete `<...>` tag whose body is non-empty with a space and
+ * keep `<>` / unclosed `<...` unchanged — the same output as
+ * `s.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))`
+ * without the regex callback cost on text dense in tags.
  * @param {string} s
  * @returns {string}
  */
-function stripTagMarkup(s) {
+function stripTagBodies(s) {
   const n = s.length;
   let out = '';
   let last = 0;
@@ -201,7 +200,7 @@ function stripTagMarkup(s) {
     const lt = s.indexOf('<', i);
     if (lt < 0) break;
     const gt = s.indexOf('>', lt + 1);
-    if (gt < 0) break; // `<[^>]*` runs to the end without closing: kept
+    if (gt < 0) break;
     if (gt > lt + 1) {
       out += s.slice(last, lt) + ' ';
       last = gt + 1;
@@ -210,9 +209,6 @@ function stripTagMarkup(s) {
   }
   return last === 0 ? s : out + s.slice(last);
 }
-
-/** Parent test-facing name for the linear anchor pass. */
-export { replaceAnchorHrefs as replaceAnchorsWithHref };
 
 /**
  * Parse a single HN comment child into { title, url } or null.
@@ -234,7 +230,7 @@ export function extractPost(child) {
   // Anchors: replace with href so the URL survives tag stripping. Shared
   // decoder (not a 7-form local map) so numeric and other named entities —
   // &#8211;, &#232;, &uuml; — decode too instead of surviving into the title.
-  const plain = decodeEntities(stripTagMarkup(replaceAnchorHrefs(raw)
+  const plain = decodeEntities(stripTagBodies(replaceAnchorHrefs(raw)
     .replace(/<\/?(?:p|br|div|li|h[1-6])\b[^>]*(>?)/gi, (tag, close) => (close ? '\n' : tag))))
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');

@@ -161,10 +161,14 @@ async function measureAC1(page) {
     const de = document.documentElement;
     const postings = [...document.querySelectorAll(sel.postingCell)];
     const wrap = document.querySelector('#scan-results .table-wrap');
+    const titleWidths = postings
+      .map((p) => (p.querySelector(sel.postingTitle)?.clientWidth ?? 0));
     return {
       docOverflow: de.scrollWidth - de.clientWidth,
       wrapOverflow: wrap ? wrap.scrollWidth - wrap.clientWidth : -1,
       postingCount: postings.length,
+      minTitleWidth: titleWidths.length ? Math.min(...titleWidths) : 0,
+      zeroWidthTitles: titleWidths.filter((w) => w <= 0).length,
       overflowingPostings: postings.filter((p) => p.scrollWidth > p.clientWidth + 1).length,
       // Measure the CONTENT element (span inside the td), never the td: table
       // cells stretch vertically to their row's height, so a td's own box says
@@ -202,6 +206,9 @@ test('AC1: posting column ≤ 2 lines, zero overflow at 1440 px and 390 px', { s
         `the posting column must be bounded, not sprawl`);
       assert.equal(m.overflowingPostings, 0,
         `${width}px: ${m.overflowingPostings} posting cells render wider than their box`);
+      assert.equal(m.zeroWidthTitles, 0,
+        `${width}px: ${m.zeroWidthTitles} posting titles collapsed to 0 px ` +
+        `(min ${m.minTitleWidth}px) — the posting column must use the available row width`);
       assert.deepEqual(m.multiLinePostings, [],
         `${width}px: posting cells exceed the two-line budget (title line 1 + meta line 2): ` +
         JSON.stringify(m.multiLinePostings));

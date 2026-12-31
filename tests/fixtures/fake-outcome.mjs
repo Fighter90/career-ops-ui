@@ -33,7 +33,7 @@ const OUTCOME_MAP = {
   hired: 'Hired', accepted: 'Hired',
   offer_declined: 'Discarded', declined: 'Discarded',
   rejected: 'Rejected', rejection: 'Rejected',
-  no_response: 'Discarded', ghosted: 'Discarded',
+  no_response: 'Timeout', ghosted: 'Timeout',
   interview_only: 'Interview',
 };
 

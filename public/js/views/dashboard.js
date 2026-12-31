@@ -172,7 +172,7 @@ function mountParallax(hero) {
 // ── CAR-114 — status funnel math (pure; vm-testable) ────────────────────────
 // Finding 3 — byStatus is a CURRENT-STATE map, not cumulative: the pending
 // inbox ("Pipeline") is a separate universe from the tracker, and chaining
-// conversions through terminal stages (Rejected / Discarded / SKIP) is
+// conversions through terminal stages (Rejected / Timeout / Offline / Discarded / SKIP) is
 // meaningless. The forward path is the canonical stage order minus the
 // terminal stages; `reached` at step k sums the forward stages k..end (a
 // row in Interview has implicitly passed Evaluated/Applied/Responded);
@@ -230,7 +230,34 @@ function funnelCompute(byStatus, stages, aliases) {
 // Terminal-negative stages branch OFF the forward path (finding 3). The
 // labels come from the server's canonical vocabulary; if a future server
 // renames them they degrade into forward stages — never into errors.
-const DASH_TERMINAL_STAGES = new Set(['Rejected', 'Discarded', 'SKIP']);
+const DASH_TERMINAL_STAGES = new Set(['Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP']);
+
+// CAR-405 — a brand-new user (zero applications, pipeline URLs, reports and
+// status counts) gets one next step instead of the full counter grid.
+function isFirstRunDashboard(data) {
+  const counts = (data && data.counts) || {};
+  const apps = Number(counts.applications) || 0;
+  const pipeline = Number(counts.pipeline) || 0;
+  const reports = Number(counts.reports) || 0;
+  let statuses = 0;
+  if (data && data.byStatus && typeof data.byStatus === 'object') {
+    for (const n of Object.values(data.byStatus)) statuses += Number(n) || 0;
+  }
+  return apps === 0 && pipeline === 0 && reports === 0 && statuses === 0;
+}
+
+// CAR-405 — group the funnel: the inbox plus active forward stages stay in the
+// main strip; zero-count forward stages and terminal stages are collapsed.
+function funnelGroups(steps) {
+  const main = [];
+  const rare = [];
+  for (const st of steps || []) {
+    if (!st) continue;
+    if (st.inbox || (!st.terminal && st.n > 0)) main.push(st);
+    else rare.push(st);
+  }
+  return { main, rare };
+}
 
 // CAR-93 — dashboard Refresh re-runs the route via Router.render() WITHOUT
 // a hashchange, so per-visit window listeners stacked one set per re-render.
@@ -252,6 +279,11 @@ Router.register('dashboard', async () => {
   ]);
   const c = UI.el;
   const t = (k, f) => I18n.t(k, f);
+  const firstRun = isFirstRunDashboard(data);
+  const stageAliases = (stagesInfo && stagesInfo.aliases) || {};
+  const statusLabel = (s) => (window.TrackerStages && typeof window.TrackerStages.statusLabel === 'function'
+    ? window.TrackerStages.statusLabel(s, t, stageAliases)
+    : (s || ''));
 
   function scoreClass(n) {
     if (n == null) return '';
@@ -337,7 +369,15 @@ Router.register('dashboard', async () => {
         ])
       : c('div', { className: 'dash-hero-focal dash-hero-focal--empty' },
           t('dash.heroNoEval', 'No evaluations yet — paste a job URL to get your first report.'));
-    const GREETING = t('dash.greeting', 'Welcome back — here\u2019s where your search stands.');
+    const GREETING = firstRun
+      ? t('dash.firstRun.greeting', 'Welcome! Let\u2019s get your job search started.')
+      : t('dash.greeting', 'Welcome back — here\u2019s where your search stands.');
+    const FIRST_RUN_BODY = firstRun
+      ? c('p', {
+          className: 'v2-dash-firstrun-body',
+          style: { margin: '0', color: 'var(--foggy-strong)', fontSize: 'var(--font-size-md)', maxWidth: '60ch' },
+        }, t('dash.firstRun.body', 'Start with one step: upload your CV, then run your first scan.'))
+      : null;
     // Presentation note: overlays.css sits at the 800-LOC ceiling, so the
     // hero's structural styling is inline here (this view's established
     // pattern); only the blur-plane base + reduced-motion rules are CSS.
@@ -370,6 +410,7 @@ Router.register('dashboard', async () => {
           className: 'v2-dash-greeting',
           style: { margin: '0', color: 'var(--foggy-strong)', fontSize: 'var(--font-size-base)' },
         }, GREETING),
+        FIRST_RUN_BODY,
         c('div', {
           className: 'v2-dash-split',
           role: 'group',
@@ -379,16 +420,20 @@ Router.register('dashboard', async () => {
           // Finding 10 — aria-current means "current item in a set", not
           // "the primary action"; the visual weight + DOM order carry the
           // emphasis, no ARIA state is asserted.
+          // CAR-405 — a first-run user gets ONE primary next step (upload the
+          // CV); returning users keep the Scan-now primary.
           c('button', {
             className: 'btn btn-primary btn-hero',
-            onClick: () => Router.go('/scan'),
-          }, '🌐 ' + t('dash.scanNow', 'Scan now')),
+            onClick: () => (firstRun ? Router.go('/cv') : Router.go('/scan')),
+          }, firstRun
+            ? '📄 ' + t('dash.firstRun.uploadCv', 'Upload CV')
+            : '🌐 ' + t('dash.scanNow', 'Scan now')),
           c('button', {
             className: 'btn btn-ghost btn-hero v2-dash-split-seg',
             onClick: () => Router.go('/auto'),
           }, '✨ ' + t('dash.autoPipeline', 'Auto-pipeline a URL')),
         ]),
-        focal,
+        firstRun ? null : focal,
       ]),
     ]);
     hero.classList.add('v2-dash-hero');
@@ -405,83 +450,88 @@ Router.register('dashboard', async () => {
   // canonical funnel stays visible.
   function funnelSection() {
     const stages = (stagesInfo && Array.isArray(stagesInfo.stages)) ? stagesInfo.stages : [];
-    const aliases = (stagesInfo && stagesInfo.aliases) || {};
-    const fc = funnelCompute(data.byStatus, stages, aliases);
-
-    // Localized display label — same composition as #/tracker (the canonical
-    // value stays canonical everywhere it is DATA).
-    const statusLabel = (s) => {
-      const key = 'track.status.' + String(s || '').toLowerCase();
-      return t(key, s || '');
-    };
+    const fc = funnelCompute(data.byStatus, stages, stageAliases);
 
     // The inbox ("Pipeline") is its own universe, not funnel step 0
     // (finding 3) — it carries NO conversion chip.
     const steps = [{ label: t('nav.pipeline', 'Pipeline'), n: data.counts.pipeline || 0, conv: null, inbox: true }]
       .concat(fc.steps.map((st) => ({ ...st, label: statusLabel(st.key) })));
     const max = Math.max(1, ...steps.map((s) => s.n));
-
-    const strip = c('ol', {
-      className: 'v2-dash-funnel',
-      style: {
-        listStyle: 'none', margin: '0', padding: '0',
-        display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3) var(--space-4)',
-      },
-    },
-      steps.map((st) => {
-        const pct = st.n > 0 ? Math.max(6, Math.round((st.n / max) * 100)) : 0;
-        return c('li', {
-          className: 'v2-dash-fstep' + (st.n === 0 ? ' v2-dash-fstep--zero' : ''),
+    // CAR-405 — active stages stay visible; zero-count and terminal stages
+    // collapse into a <details> so the funnel reads as a short summary.
+    const { main, rare } = funnelGroups(steps);
+    const olStyle = {
+      listStyle: 'none', margin: '0', padding: '0',
+      display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3) var(--space-4)',
+    };
+    const renderStep = (st) => {
+      const pct = st.n > 0 ? Math.max(6, Math.round((st.n / max) * 100)) : 0;
+      return c('li', {
+        className: 'v2-dash-fstep' + (st.n === 0 ? ' v2-dash-fstep--zero' : ''),
+        style: {
+          flex: '1 1 96px', minWidth: '96px',
+          display: 'flex', flexDirection: 'column', gap: '2px',
+          padding: 'var(--space-2) var(--space-3)',
+          border: '1px solid var(--slate)',
+          borderRadius: 'var(--radius-sm)',
+          background: 'var(--paper)',
+          ...(st.n === 0 ? { opacity: '.62' } : {}),
+        },
+      }, [
+        st.conv != null ? c('span', {
+          className: 'v2-dash-fconv', 'aria-hidden': 'true',
           style: {
-            flex: '1 1 96px', minWidth: '96px',
-            display: 'flex', flexDirection: 'column', gap: '2px',
-            padding: 'var(--space-2) var(--space-3)',
-            border: '1px solid var(--slate)',
-            borderRadius: 'var(--radius-sm)',
-            background: 'var(--paper)',
-            ...(st.n === 0 ? { opacity: '.62' } : {}),
+            alignSelf: 'center', color: 'var(--foggy-strong)',
+            fontSize: 'var(--font-size-sm)', fontVariantNumeric: 'tabular-nums',
+            whiteSpace: 'nowrap',
           },
-        }, [
-          st.conv != null ? c('span', {
-            className: 'v2-dash-fconv', 'aria-hidden': 'true',
-            style: {
-              alignSelf: 'center', color: 'var(--foggy-strong)',
-              fontSize: 'var(--font-size-sm)', fontVariantNumeric: 'tabular-nums',
-              whiteSpace: 'nowrap',
-            },
-          }, '→ ' + st.conv) : null,
-          c('span', {
-            className: 'v2-dash-fstep-label',
-            style: {
-              color: 'var(--foggy-strong)', fontSize: 'var(--font-size-md)',
-              overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
-            },
-          }, st.label),
-          c('span', {
-            className: 'v2-dash-fstep-n',
-            style: {
-              color: 'var(--hof)', fontSize: 'var(--font-size-xl)',
-              fontWeight: '700', fontVariantNumeric: 'tabular-nums',
-            },
-          }, fmtNum(st.n)),
-          c('span', {
-            className: 'v2-dash-fstep-bar', 'aria-hidden': 'true',
-            style: {
-              height: '6px', borderRadius: 'var(--radius-pill)',
-              background: 'var(--elev)', overflow: 'hidden',
-            },
+        }, '→ ' + st.conv) : null,
+        c('span', {
+          className: 'v2-dash-fstep-label',
+          style: {
+            color: 'var(--foggy-strong)', fontSize: 'var(--font-size-md)',
+            overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
           },
-            c('span', {
-              className: 'v2-dash-fstep-fill',
-              style: {
-                display: 'block', height: '100%', borderRadius: 'inherit',
-                background: st.n > 0 ? 'var(--rausch-fill)' : 'var(--slate)',
-                transition: 'width var(--transition)',
-                width: pct + '%',
-              },
-            })),
-        ]);
-      }));
+        }, st.label),
+        c('span', {
+          className: 'v2-dash-fstep-n',
+          style: {
+            color: 'var(--hof)', fontSize: 'var(--font-size-xl)',
+            fontWeight: '700', fontVariantNumeric: 'tabular-nums',
+          },
+        }, fmtNum(st.n)),
+        c('span', {
+          className: 'v2-dash-fstep-bar', 'aria-hidden': 'true',
+          style: {
+            height: '6px', borderRadius: 'var(--radius-pill)',
+            background: 'var(--elev)', overflow: 'hidden',
+          },
+        },
+          c('span', {
+            className: 'v2-dash-fstep-fill',
+            style: {
+              display: 'block', height: '100%', borderRadius: 'inherit',
+              background: st.n > 0 ? 'var(--rausch-fill)' : 'var(--slate)',
+              transition: 'width var(--transition)',
+              width: pct + '%',
+            },
+          })),
+      ]);
+    };
+    const strip = c('ol', { className: 'v2-dash-funnel', style: olStyle }, main.map(renderStep));
+    const rareTotal = rare.reduce((a, s) => a + (Number(s.n) || 0), 0);
+    const rareSection = rare.length
+      ? c('details', { className: 'v2-dash-rare', style: { marginTop: 'var(--space-3)' } }, [
+          c('summary', {
+            style: {
+              cursor: 'pointer', color: 'var(--foggy-strong)',
+              fontSize: 'var(--font-size-sm)', fontWeight: 600,
+            },
+          }, t('dash.funnel.rare', 'Rare statuses') + ' · ' + fmtNum(rareTotal)),
+          c('ol', { className: 'v2-dash-funnel v2-dash-funnel--rare', style: { ...olStyle, marginTop: 'var(--space-2)' } },
+            rare.map(renderStep)),
+        ])
+      : null;
 
     // The one action the funnel should trigger when the process stalls after
     // evaluation (the review's exact scenario).
@@ -510,6 +560,23 @@ Router.register('dashboard', async () => {
     const unknownChips = fc.unknown.map((u) =>
       c('div', { className: 'dash-chip ' + StatusClass.of(u.label) }, `${u.label} · ${u.n}`));
 
+    // Finding 11 — a fresh install shows the shared empty state, not a wall
+    // of zero tiles. CAR-216 — the bare «No results» line became the v2empty
+    // pattern (title + body + the real first step), matching the dashboard's
+    // other tiles. CAR-405 — otherwise the active strip plus the collapsed
+    // rare-status details.
+    const funnelBody = fc.isEmpty
+      ? c('div', { className: 'empty' }, [
+          c('p', { style: { fontWeight: 600, margin: '0 0 4px' } },
+            t('v2empty.dash.statusesTitle', 'No statuses to show yet')),
+          c('p', { style: { color: 'var(--foggy)', fontSize: '13px', margin: '0 0 12px' } },
+            t('v2empty.dash.statusesBody', 'Evaluate a posting and track it — its application status joins the funnel here.')),
+          c('p', { style: { margin: '0' } },
+            c('a', { className: 'btn btn-ghost btn-sm', href: '#/evaluate' },
+              t('v2empty.reports.openEvaluate', 'Run an evaluation'))),
+        ])
+      : c('div', null, [strip, rareSection]);
+
     return c('section', { className: 'section v2-dash-funnel-sec' }, [
       c('h2', { className: 'section-title' }, t('dash.statuses', 'Application statuses')),
       c('div', {
@@ -517,21 +584,7 @@ Router.register('dashboard', async () => {
         style: { padding: 'var(--space-4)' },
       }, [
         summary,
-        // Finding 11 — a fresh install shows the shared empty state, not a
-        // wall of zero tiles. CAR-216 — the bare «No results» line became the
-        // v2empty pattern (title + body + the real first step), matching the
-        // dashboard's other tiles.
-        fc.isEmpty
-          ? c('div', { className: 'empty' }, [
-              c('p', { style: { fontWeight: 600, margin: '0 0 4px' } },
-                t('v2empty.dash.statusesTitle', 'No statuses to show yet')),
-              c('p', { style: { color: 'var(--foggy)', fontSize: '13px', margin: '0 0 12px' } },
-                t('v2empty.dash.statusesBody', 'Evaluate a posting and track it — its application status joins the funnel here.')),
-              c('p', { style: { margin: '0' } },
-                c('a', { className: 'btn btn-ghost btn-sm', href: '#/evaluate' },
-                  t('v2empty.reports.openEvaluate', 'Run an evaluation'))),
-            ])
-          : strip,
+        funnelBody,
         unknownChips.length ? c('div', {
           className: 'flex gap-3',
           style: { flexWrap: 'wrap', marginTop: '10px' },
@@ -567,7 +620,7 @@ Router.register('dashboard', async () => {
           'Your profile is still on the default template. Every report and email will use this name until you fix it.')),
       c('a', {
         href: '#/config',
-        className: 'btn btn-primary btn-sm',
+        className: 'btn btn-ghost btn-sm',
       }, t('onboarding.fixProfile', 'Open profile settings')),
     ]);
   }
@@ -621,10 +674,12 @@ Router.register('dashboard', async () => {
     heroBlock(),
 
     // ── CAR-114 — status funnel (real counts + conversions) ──────────────
-    funnelSection(),
+    // CAR-405 — a first-run user sees only the header + hero next step;
+    // the dense counters and lists appear once there is activity.
+    firstRun ? null : funnelSection(),
 
     // ── 4 metric cards — Intl separators, count-up, trend delta ──────────
-    c('div', { className: 'card-row' }, [
+    firstRun ? null : c('div', { className: 'card-row' }, [
       metric(t('dash.apps'), data.counts.applications, t('dash.tracker'),
         '', false, deltaChip(trendDelta('applications', data.counts.applications), 'applications')),
       metric(t('dash.pipeline'), data.counts.pipeline, t('dash.pending'),
@@ -636,7 +691,7 @@ Router.register('dashboard', async () => {
     ]),
 
     // ── Quick actions (every sidebar item, grouped by purpose) ────────────
-    c('section', { className: 'section' }, [
+    firstRun ? null : c('section', { className: 'section' }, [
       c('h2', { className: 'section-title' }, t('dash.quick.title', 'Quick actions')),
 
       // U-5 (v1.58.25) — dropped the duplicate 'Scan all sources' card.
@@ -681,10 +736,10 @@ Router.register('dashboard', async () => {
     ]),
 
     // ── Recent + Pipeline (existing 2-col grid) ───────────────────────────
-    c('div', { className: 'grid-2 section' }, [
+    firstRun ? null : c('div', { className: 'grid-2 section' }, [
       c('div', null, [
         c('h2', { className: 'section-title' }, t('dash.recent')),
-        recentTable(data.recent, scoreClass),
+        recentTable(data.recent, scoreClass, statusLabel),
       ]),
       c('div', null, [
         c('h2', { className: 'section-title' }, t('dash.pipeline')),
@@ -693,7 +748,7 @@ Router.register('dashboard', async () => {
     ]),
 
     // ── Last report (existing) ────────────────────────────────────────────
-    data.lastReport && c('section', { className: 'section' }, [
+    firstRun ? null : data.lastReport && c('section', { className: 'section' }, [
       c('h2', { className: 'section-title' }, t('dash.lastReport')),
       c('div', { className: 'card' }, [
         c('div', { className: 'flex-between' }, [
@@ -711,7 +766,7 @@ Router.register('dashboard', async () => {
     ]),
 
     // ── System status card (live from /api/health) ────────────────────────
-    health && c('section', { className: 'section' }, [
+    firstRun ? null : health && c('section', { className: 'section' }, [
       c('h2', { className: 'section-title' }, t('dash.system.title', 'System status')),
       systemStatusCard(health, t),
     ]),
@@ -721,7 +776,7 @@ Router.register('dashboard', async () => {
   return root;
 });
 
-function recentTable(rows, scoreClass) {
+function recentTable(rows, scoreClass, statusLabel) {
   const c = UI.el;
   const t = (k, f) => window.I18n.t(k, f);
   if (!rows.length) {
@@ -753,7 +808,8 @@ function recentTable(rows, scoreClass) {
       c('td', null,
         c('span', { className: 'score-pill ' + scoreClass(r.scoreNum) }, r.score || '—')
       ),
-      c('td', null, c('span', { className: 'badge ' + StatusClass.of(r.status) }, r.status || '')),
+      c('td', null, c('span', { className: 'badge ' + StatusClass.of(r.status) },
+        statusLabel ? statusLabel(r.status) : (r.status || ''))),
       c('td', null, r.date || ''),
     ]))
   );

@@ -79,7 +79,7 @@ test('Lever 404 → uncertain (api404 non-authoritative, not expired)', async ()
   assert.equal(body.result, 'uncertain');
 });
 
-test('Ashby org board: posting listed → live, unlisted → expired', async () => {
+test('Ashby org board: posting listed → live, unlisted → uncertain', async () => {
   stub.impl = async (url) => ({ status: 200, text: JSON.stringify({ jobs: [{ id: 'uuid-1', isListed: true }] }), finalUrl: url });
   const live = await liveness('https://jobs.ashbyhq.com/acme/uuid-1');
   assert.equal(live.body.result, 'live');
@@ -87,7 +87,8 @@ test('Ashby org board: posting listed → live, unlisted → expired', async () 
 
   stub.impl = async (url) => ({ status: 200, text: JSON.stringify({ jobs: [{ id: 'other', isListed: true }] }), finalUrl: url });
   const gone = await liveness('https://jobs.ashbyhq.com/acme/uuid-1');
-  assert.equal(gone.body.result, 'expired');
+  assert.equal(gone.body.result, 'uncertain', 'an unlisted Ashby posting is not proof of closure (#9093)');
+  assert.equal(gone.body.code, 'ashby_api_unlisted');
 });
 
 test('a cross-origin redirect landing → uncertain (redirect-refusal preserved)', async () => {

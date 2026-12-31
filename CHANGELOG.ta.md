@@ -3,6 +3,117 @@
 > இந்த மாற்றப் பதிவு இப்போது முழு வெளியீட்டு வரலாற்றையும் கொண்டுள்ளது. தமிழ் மொழியாக்கம் (v1.245.0) சேர்க்கப்படுவதற்கு முன் வெளியிடப்பட்ட பதிவுகள் கீழே ஆங்கில அசல் வடிவில் உள்ளன — மொழிபெயர்ப்பு நிலுவையில் உள்ளது; அதிகாரப்பூர்வ ஆவணம் [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 > _[1.271.3] முதல் பதிவுகள் மொழிபெயர்ப்பு நிலுவையில் உள்ளன — ஆங்கில அசல் கீழே._
 
+## [1.271.91] — 2026-12-31
+
+### சேர்க்கப்பட்டது
+- **Evaluate: Save only** (#762, [@codeser](https://github.com/codeser) பங்களிப்பு) — Evaluate பக்கம் ஒரு evaluation-ஐ இயக்காமலேயே ஒரு job description-ஐ `jds/`-இல் சேமிக்க முடியும். விருப்பமான file-name புலத்துடன் கூடிய புதிய **Save only** பொத்தான் `/api/jds`-க்குப் POST செய்கிறது; ஏற்கனவே உள்ள ஒரு file-ஐ மாற்றுவதற்கு முன்பு கேட்கும். 18 UI மொழிகளிலும் புதிய `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` strings. #751-ஐ மூடுகிறது.
+- **அமைக்கக்கூடிய scoring budget** (#761, [@codeser](https://github.com/codeser) பங்களிப்பு) — `EVAL_SCORE_MAX_TOKENS` இரு-படி evaluation-இன் scoring-படியின் output budget-ஐ அமைக்கிறது (default 2000, providers-இன் 256–32768 வரம்புக்குள் clamp செய்யப்படும்). #728-ஐ மூடுகிறது.
+- **The Jobs API (`thejobsapi`) — புதிய scan source** (#763, [@codeser](https://github.com/codeser) பங்களிப்பு) — ஐந்து பக்கங்கள் × 100 jobs வரை கொண்ட விருப்பமான பகிர்ந்த US feed, credentials தேவையில்லை. `https://api.thejobsapi.com/v1/demo/jobs`-க்கு host-pinned (`redirect: 'error'`), காலாவதியான postings-ஐயும் பாதுகாப்பற்ற இணைப்புகளையும் drop செய்கிறது, மேலும் workplace type, salary label மற்றும் snippet-ஐ சுமக்கிறது. Registry **159 = 154 EN + 5 RU · 154 adapters**.
+- **IT-jobbank (`itjobbank`) — புதிய ஸ்கேன் மூலம்** (#772) — டென்மார்க்கின் IT-jobbank (it-jobbank.dk) வேலைத்தளம், ஒரு தேடல் URL-இன் RSS இரட்டையின் (`/jobsoegning.rss`, `page=N` நடை, `max_pages` இயல்புநிலை 20 / அதிகபட்சம் 250) வழியாகப் படிக்கப்படுகிறது; பின் செய்யப்பட்ட ஹோஸ்டில் `careers_url` தானாகவே கண்டறியப்படும், `provider: itjobbank` வெளிப்படையாகத் தேர்ந்தெடுக்கும்.
+- **Telegram வேலை சேனல்கள் ஆவணம்** (#769) — `docs/telegram-channels.md`: பொது `t.me/s/` முன்னோட்டங்களை வெளியிடும் Telegram வேலை சேனல்களின் சரிபார்க்கப்பட்ட பட்டியல் (கட்டமைப்பு சேர்ப்பு மட்டுமே — ஸ்கேனர் குறியீடு மாறவில்லை).
+- **டிராக்கர் Timeout மற்றும் Offline நிலைகள்** (#770) — பெற்றோரிடமிருந்து இரு புதிய நியம டிராக்கர் நிலைகள்: **Timeout** (விண்ணப்பித்த பிறகு 6 மாதங்களுக்கும் மேல் பதில் இல்லை; மாற்றுப் பெயர்கள் `timed_out`, `no_response`, `no reply` மற்றும் பலமொழி வடிவங்கள்) மற்றும் **Offline** (விண்ணப்பித்த பிறகு பதிவு ஆஃப்லைனாகவோ மூடியதாகவோ ஆனது; மாற்றுப் பெயர்கள் `closed`, `expired`, `posting_closed` மற்றும் பலமொழி வடிவங்கள்), இரண்டும் `rejected` குழுவில், இன்லைன் நிலைத் தேர்வியல் மூலம் அமைக்கலாம் (கான்பன் இழுவை இலக்குகள் அல்ல); 18 UI மொழிகளிலும் லேபிள்கள்.
+
+### சரி செய்யப்பட்டது
+- **இந்திய சம்பளக் குறியீடு மற்றும் ஆண்டு suffixes** (#733) — `_salary-text.mjs` 3-2-2 இந்திய grouping-ஐ (`12,00,000`) படிக்கிறது, «a year» / «p.a.»-ஐ ஆண்டு suffixes ஆக ஏற்கிறது, ISO-4217 currency codes-ஐ whitelist செய்வதால் `12 LPA` / `8-12 CTC` பொய்யான currency தொகையாகப் படிக்கப்படாமல் நிராகரிக்கப்படுகின்றன, மேலும் வார/நாள் காலங்களையும் கையாள்கிறது (`zoho-recruit`-இலும்).
+- **thejobsapi-இன் பிந்தைய-பக்கம் தோல்விகள்** (#767) — முதல் பக்கத்திற்குப் பின் தோன்றும் தோல்வியுற்ற பக்கம் board-ஐ நிராகரிக்காமல் ஏற்கனவே fetch செய்யப்பட்ட partials-ஐத் தக்கவைக்கிறது; `CONTEXT.md` எண்ணிக்கைகள் 159 / 154-க்கு ஒத்திசைக்கப்பட்டன.
+- **Liveness அலை (பெற்றோர் சமநிலை)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` பெற்றோரின் மூடல்-அறிவிப்பு கடினமாக்கத்தைப் பெறுகின்றன: மூடல்-கருவி மற்றும் மூடல்-காவல் விதிகள், காலக்கெடு நீட்டிப்பு கண்டறிதல் ("closed from 1 January"), "filled with" சொற்றொடர் கையாளுதல், "no longer" உரைநடை, பிரெஞ்சு மூடல் வினைகள், பிரிட்டிஷ் அரசாங்க மூடல் அறிவிப்புகள், மூடல்-அறிவிப்பு i18n, Workday செயலிழப்பு கையாளுதல், GitHub `?jid=` மூடப்பட்ட / வேறு பலகை வழிமாற்றக் கையாளுதல், மற்றும் Telegram இடுகை URL வாசிப்பி (`telegram-url.mjs`).
+- **Dependencies** — `js-yaml` 4.3.2 → 4.3.3-க்கு உயர்த்தப்பட்டது (#765); cvstart.org site `domutils` (^4.1.2) மற்றும் `css-what` (^8.1.0)-ஐ patched பதிப்புகளுக்கு override செய்கிறது (#766).
+- **#761-க்குப் பின் test guard** (#768) — CAR-229 source-static guard புதிய `scoringMaxTokens()` helper-ஐயும் `: 2000;` default-ஐயும் ஏற்கிறது.
+
+### குறிப்புகள்
+- வேண்டுமென்றே மாற்றவில்லை: `EVAL_SCORE_MAX_TOKENS` அமைக்கப்படாதபோது default scoring budget 2000 tokens ஆகவே இருக்கிறது; `LPA`/`CTC` labels ஊகிக்கப்படாமல் நிராகரிக்கப்படுகின்றன; `thejobsapi` வெளிப்படையான opt-in (`provider: thejobsapi`, company boards-ஐ எதுவும் auto-claim செய்யாது).
+
+
+## [1.271.90] — 2026-12-31
+
+### சரி செய்யப்பட்டது
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### குறிப்புகள்
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
+## [1.271.89] — 2026-12-30
+
+### சரி செய்யப்பட்டது
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### குறிப்புகள்
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
+## [1.271.88] — 2026-12-30
+
+### சரி செய்யப்பட்டது
+- **Added** a design and HTML mockup for the three main screens — onboarding profile → vacancies → applications — plus cross-linking for the remaining 40 pages, and refined the connect-AI wizard design.
+
+### குறிப்புகள்
+- Deliberately NOT changed: no production UI, routes, or onboarding flow were implemented — this change is design documentation and a mockup only.
+
+
+## [1.271.87] — 2026-12-30
+
+### சரி செய்யப்பட்டது
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### குறிப்புகள்
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
+## [1.271.86] — 2026-12-30
+
+### சரி செய்யப்பட்டது
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### குறிப்புகள்
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
+## [1.271.85] — 2026-12-30
+
+### சரி செய்யப்பட்டது
+- **Added** a design for a «live vacancy» badge and ghost-job risk signal in the job card and list, so stale postings can be flagged before a candidate applies.
+
+### குறிப்புகள்
+- Deliberately NOT changed: no card or list UI, scanner check, filter or API was touched — this release ships only the design document, with implementation left to a follow-up.
+
+
+## [1.271.84] — 2026-12-30
+
+### சரி செய்யப்பட்டது
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### குறிப்புகள்
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
+## [1.271.83] — 2026-12-29
+
+### சரி செய்யப்பட்டது
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### குறிப்புகள்
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### சரி செய்யப்பட்டது
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### குறிப்புகள்
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### சரி செய்யப்பட்டது
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### குறிப்புகள்
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
 ## [1.271.80] — 2026-12-24
 
 ### சரி செய்யப்பட்டது

@@ -40,10 +40,11 @@
  *     here; the source fetches through the injected fetchImpl with a local
  *     retry budget, and web-ui's scanner has no probe path (enrichment is
  *     bounded by its own budget alone);
- *   - the parent's shared free-text salary helpers (_salary-text.mjs) have no
- *     web-ui equivalent yet, so the annual-compensation parser this source
- *     needs is inlined module-locally (verbatim semantics); extract it into a
- *     shared server/lib/sources/_salary-text.mjs when a second consumer appears;
+ *   - the parent's shared free-text salary helpers now live in
+ *     server/lib/sources/_salary-text.mjs, but this source still carries its
+ *     own inlined copy (including the LPA/CTC guard and currency fallback);
+ *     wiring it to the shared module is a follow-up, kept separate so the
+ *     Indian-notation change does not alter zoho's existing salary output;
  *   - the parsed salary renders as the web-ui row's STRING salary field (the
  *     remotli/agenticjobs convention — web-ui rows carry salary as a display
  *     string, never a structured object);
@@ -328,8 +329,9 @@ export function parseZohoDetailPage(html) {
 }
 
 // --- Free-text annual-compensation parsing (see the header note) -------------
-// Verbatim semantics of the parent's shared _salary-text.mjs, inlined because
-// web-ui has no second consumer yet. Extract to a shared module when one does.
+// Inlined copy of the parent's free-text salary semantics. The shared module
+// is server/lib/sources/_salary-text.mjs; zoho keeps its own copy until wiring
+// it over is done as a separate change (its existing tests pin this output).
 
 /**
  * Rewrite a number's separators into a form parseFloat reads correctly.

@@ -90,11 +90,11 @@
 |---|---|
 | **Mode** | `modes/<slug>.md` 配下のプロンプトテンプレート。組込み: `oferta`、`deep`、`apply`、`pipeline`、`batch`、`contacto`、`followup`、`interview-prep`、`patterns`、`project`、`training`、`ofertas`、`auto-pipeline`、`pdf`、`latex`、`scan`、`tracker`。 |
 | **Archetype** | `config/profile.yml` のターゲットロールプロファイル。ルーブリックはアクティブな archetype に対してスキル一致を重み付けします — **単一で最重要のフィールド**です。 |
-| **Pipeline** | `data/pipeline.md` — 評価待ちの JD URL の受信箱。 |
-| **Tracker** | `data/applications.md` — すべての評価 + 応募ステータスの履歴的な GFM テーブル。 |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — JD ごとの完全な A–G 評価。ヘッダに score と legitimacy を含みます。 |
+| **パイプライン** | `data/pipeline.md` — 評価待ちの JD URL の受信箱。 |
+| **トラッカー** | `data/applications.md` — すべての評価 + 応募ステータスの履歴的な GFM テーブル。 |
+| **レポート** | `reports/<NNN>-<company>-<DATE>.md` — JD ごとの完全な A–G 評価。ヘッダに score と legitimacy を含みます。 |
 | **Scan history** | `data/scan-history.tsv` — 追記専用ログ。スキャン間で重複を防止します。 |
-| **Proof points** | `cv.md` から抽出した STAR+R 形式の根拠ブロック。評価・apply 回答・面接準備で再利用されます。 |
+| **実績ポイント** | `cv.md` から抽出した STAR+R 形式の根拠ブロック。評価・apply 回答・面接準備で再利用されます。 |
 | **JD store** | `jds/jd-<date>-<ts>.txt` — 評価時に保存された求人説明の原文。監査証跡用です。 |
 | **Interview-prep** | `interview-prep/<company>-<role>.md` — 深掘りリサーチのブリーフとラウンドごとの 1 ページ資料。 |
 | **Batch additions** | `batch/tracker-additions/*.tsv` — `batch-runner.sh` によりキューされた、tracker へのマージ待ち行。 |
@@ -204,7 +204,7 @@ career-ops-ui の `#/dashboard` と `#/tracker` は 4.0 以上の行を
   `GEMINI_API_KEY` を貼り付けます。キーは
   <https://console.anthropic.com/settings/keys> または
   <https://aistudio.google.com/apikey> から取得します。
-- **💾 Save** をクリック。続いて **▶ Test Anthropic**
+- **💾 保存** をクリック。続いて **▶ Test Anthropic**
   (または Gemini) をクリック — 小さな往復通信でキーが動作することを
   確認します。
 
@@ -220,7 +220,7 @@ career-ops-ui の `#/dashboard` と `#/tracker` は 4.0 以上の行を
 - `target.archetypes` — 受け入れるキャリアパターン (最も影響の
   大きいフィールド)
 
-**💾 Save** をクリック。サーバは YAML を検証し、正規の
+**💾 保存** をクリック。サーバは YAML を検証し、正規の
 `# Career-Ops Profile Configuration` ヘッダを刻印します。
 
 ### B. CV (一度のみ、約 10 分)
@@ -229,7 +229,7 @@ career-ops-ui の `#/dashboard` と `#/tracker` は 4.0 以上の行を
 2 カラム: 左にエディタ、右にライブプレビュー。
 
 **ステップ 6 — エディタを埋める方法を 1 つ選びます:**
-- **既存のレジュメをアップロード** — **📁 Upload CV** をクリックし、
+- **既存のレジュメをアップロード** — **📁 履歴書をアップロード** をクリックし、
   `.docx / .odt / .rtf / .pdf / .html / .txt / .md` の
   いずれかを選択。サーバは pandoc または pdftotext で markdown に
   変換し、XSS をサニタイズしてエディタに挿入します。**変換結果を
@@ -312,7 +312,7 @@ Save 先は `interview-prep/<company>-<role>.md`。
 送信します。ステップ 8 で生成した PDF を添付します。
 
 **ステップ 17 — 実在の人間に連絡します。**
-サイドバーで **Outreach** モード (`#/contacto`) を開きます。
+サイドバーで **連絡** モード (`#/contacto`) を開きます。
 モデルがステップ 14 の会社ブリーフに合わせた短い LinkedIn / メール
 メッセージを起草します。冒頭をパーソナライズ (深掘りブリーフからの
 具体的な詳細を 1 つ) して送信します。
@@ -402,7 +402,7 @@ running → done / failed と点灯;`aria-current` がアクティブなステ�
    編集 (career-ops の Node スクリプトが起動時に読むのと同じファイル)。
    このタブはプロバイダ別のモデルセレクタも提供します — `ANTHROPIC_MODEL`・
    `GEMINI_MODEL` と並んで `OPENAI_MODEL`(OpenAI/Codex)。
-2. **Profile** — `config/profile.yml` の直接 YAML エディタ。Save 時に
+2. **プロフィール** — `config/profile.yml` の直接 YAML エディタ。Save 時に
    正規の `# Career-Ops Profile Configuration` ヘッダを刻印します。
 
 どちらのタブでも、保存は即時に反映されます — サーバ再起動は不要です。
@@ -424,7 +424,7 @@ running → done / failed と点灯;`aria-current` がアクティブなステ�
 ### Profile タブ
 
 > **v1.32.0 — 項目別フォーム。** Profile タブは生 YAML の textarea ではなく、**候補者 / ナラティブ / 報酬** の折りたたみセクションを持つフォームになりました。保存時はモデル化された 14 のスカラーパスのみ送信し、サーバが `config/profile.yml` に **マージ** するため、`archetypes`・`proof_points`・独自キーは **そのまま保持** されます。トレードオフ: 項目保存は YAML を再シリアライズするため **`#` コメントは失われます** — 保持や入れ子配列の編集にはタブ下部の **Advanced: edit raw YAML** を使用してください。
-> **v1.35.0 — 配列エディタ。** **Target roles**・**Superpowers**(文字列リスト)、**Archetypes**(name/level/fit)、**Proof points**(name/url/hero-metric)の add/remove エディタを追加。merge-not-replace は同一保証;リストを空にするとキーがクリーンに削除されます。
+> **v1.35.0 — 配列エディタ。** **対象役割**・**強み**(文字列リスト)、**アーキタイプ**(name/level/fit)、**実績ポイント**(name/url/hero-metric)の add/remove エディタを追加。merge-not-replace は同一保証;リストを空にするとキーがクリーンに削除されます。
 > **v1.54.3 — Modes タブの構造化フォーム。** `modes/_profile.md` はセクション別の生 markdown エディタではなくなり、文書化されたスキーマから派生したフィールドフォームになりました。リスト型セクション — **Target Roles / Adaptive Framing / Comp Targets** — は繰り返し可能な行項目入力(行の追加/削除)、散文セクション — **Exit Narrative / Location Policy** — はラベル付き textarea としてレンダリングされ、未知または非リストのセクションはラベル付きの逐語 textarea にフォールバックします。保存は **依然としてセクション単位でマージ** — プリアンブル・未編集セクション・カスタムセクションをバイト単位で保持。ファイル全体の編集(セクション追加/削除・プリアンブル編集)用の *Advanced: raw markdown* はそのまま残ります。
 
 
@@ -432,7 +432,7 @@ running → done / failed と点灯;`aria-current` がアクティブなステ�
 
 - テキストエリアには現在の `config/profile.yml` がそのまま表示
   されます。
-- 編集して **💾 Save** をクリック。サーバが YAML を検証し
+- 編集して **💾 保存** をクリック。サーバが YAML を検証し
   (マッピングであること、`candidate` を含むこと) ファイルに
   書き込みます。
 - 不足していれば `# Career-Ops Profile Configuration` ヘッダが
@@ -516,7 +516,7 @@ Health ページは **Profile customized** チェックを表示し、
 
 - **直接貼り付け** — 左のテキストエリアは markdown エディタです。
   右ペインは LLM (および将来のリクルータ) が見る内容を反映します。
-- **📁 Upload CV** — 以下のいずれかの形式のローカルファイルを選択
+- **📁 履歴書をアップロード** — 以下のいずれかの形式のローカルファイルを選択
   すると、サーバが markdown に変換します:
   - **テキスト形式** — `.md`、`.markdown`、`.txt`、`.html`、`.htm`
     はそのままパススルー (HTML は pandoc → GFM markdown)。
@@ -525,7 +525,7 @@ Health ページは **Profile customized** チェックを表示し、
     `apt install pandoc`)。
   - **PDF** — `.pdf` は Poppler の **pdftotext** で抽出
     (`brew install poppler` / `apt install poppler-utils`)。
-  - 変換された markdown がエディタに挿入されます。**💾 Save** を
+  - 変換された markdown がエディタに挿入されます。**💾 保存** を
     クリックして永続化します。結果はサニタイズされます
     (貼り付けと同じ XSS 除去)。
   - ハード上限: アップロードあたり **10 MB**。それ以上は 413 で
@@ -567,9 +567,9 @@ Health ページは **Profile customized** チェックを表示し、
 - 箇条書き 1 つ = メトリクス付きの実績 1 つ。
   *"Reduced p99 latency by 38%"* は *"improved performance"* より
   あらゆる評価ルーブリックで優位です。
-- セクション順: **Summary** (3–5 行)、**Experience**
-  (新→旧の逆時系列)、**Projects** (最大 5)、**Education**、
-  **Skills** (重複排除、バズワードの羅列禁止)。
+- セクション順: **サマリー** (3–5 行)、**職歴**
+  (新→旧の逆時系列)、**Projects** (最大 5)、**学歴**、
+  **スキル** (重複排除、バズワードの羅列禁止)。
 - 1500 ワード以内に抑えてください。採点ルーブリックは情報密度を
   重視し、冗長な CV はノイズとしてペナルティを受けます。
 
@@ -582,9 +582,9 @@ Health ページは **Profile customized** チェックを表示し、
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals)
 の正規スキーマと 1:1 で対応します。
 
-> **ショートカット:** `#/portals` URL は **App settings** に直接
+> **ショートカット:** `#/portals` URL は **アプリ設定** に直接
 > 解決されるようになり、(地域ソースが設定されている場合は)
-> **Regional sources** グループへジャンプします — ブックマークや
+> **地域ソース** グループへジャンプします — ブックマークや
 > 手入力した `#/portals` リンクはもう 404 になりません (v1.42.0)。
 
 ### `title_filter`
@@ -744,6 +744,7 @@ tracked_companies:
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 RSS/Atom フィードを公開している任意の求人ボード（LaraJobs、WeWorkRemotely、RemoteOK、golangprojects など）に、`provider: rss` と `rss:`（または `feed_url:`）キーを持つエントリを追加するだけでスキャナーを向けられます — **コード変更不要**。RSS アダプターは各 `<item>` を解析し（CDATA + HTML エンティティ、タイトル/会社名はタグ除去）、求人に正規化し、ATS ソースと同じ `title_filter` / `location_filter` + 重複排除 + パイプライン追記のフローを実行します。その後 **RSS** は `#/scan` のフィルタードロップダウンに選択可能なソースとして表示されます。(web-ui v1.62.x)
@@ -941,7 +942,7 @@ $EDITOR portals.yml
 
 - **doctor を実行** は `node doctor.mjs` を実行し、モーダルに出力を
   表示します。
-- **▶ Verify pipeline** は `node verify-pipeline.mjs` を実行します。
+- **▶ パイプラインを検証** は `node verify-pipeline.mjs` を実行します。
 
 ---
 
@@ -1013,7 +1014,7 @@ v2 の結果表示はコントロールを見つけやすく保ちます:
 > やページ切り替えは不要です。
 
 > **v1.80.0 — Max per source とソースの隔離(quarantine)。** Scan ボタンの
-> 隣にある **Max per source** フィールドは、各ボードが提供する求人件数の上限を
+> 隣にある **ソースごとの上限** フィールドは、各ボードが提供する求人件数の上限を
 > 設定します(空 / 0 = 無制限、既定値) — 1 つの巨大なボードが結果を独占して
 > しまう場合に便利です。これとは別に、恒久的な **404 / 410** を返すソースは
 > `data/scan-quarantine.json` に記録され、以降のスキャンではスキップされます
@@ -1026,14 +1027,14 @@ v2 の結果表示はコントロールを見つけやすく保ちます:
 されます):
 
 - **フリーテキスト** — タイトル / 会社名に対する部分一致。
-- **Source** ドロップダウン — レジストリが知るすべてのソース
+- **ソース** ドロップダウン — レジストリが知るすべてのソース
   (現在 123:118 EN + 5 RU、既定は **All sources**)。
   `GET /api/scan/sources` からライブで自動構築されるため、新しく
   追加されたアダプタはアプリの変更なしでここに現れます — リストが
   ハードコードされることはありません。
 - **Remote / Hybrid / Onsite** ドロップダウン。
-- **Country** ドロップダウン — 現在の結果から検出された国で構成される地理フィルターで、各項目は国旗絵文字と件数とともに表示されます(例:`🇩🇪 Germany (12)`)。1 つを選ぶと、その国に紐づく求人だけが残ります。検出は求人の自由記述の勤務地(国名/別名 + ~100 の主要求人市場都市)を国にマッピングします。保守的で決して推測しないため、勤務地を解決できない求人 — または純粋な「Remote」掲載 — は **All countries** の下に残ります。勤務形態ドロップダウンと組み合わせれば、国に紐づく求人*と*リモート求人の両方を見つけられます。
-- **Posted within** ドロップダウン — クライアント側の経過時間フィルター(Last 24 hours / 7 days / 30 days)。`pubDate` がそれより古い行は非表示になります。**日付が記載されていない行は通過します**(データの欠落はペナルティになりません)。
+- **国** ドロップダウン — 現在の結果から検出された国で構成される地理フィルターで、各項目は国旗絵文字と件数とともに表示されます(例:`🇩🇪 Germany (12)`)。1 つを選ぶと、その国に紐づく求人だけが残ります。検出は求人の自由記述の勤務地(国名/別名 + ~100 の主要求人市場都市)を国にマッピングします。保守的で決して推測しないため、勤務地を解決できない求人 — または純粋な「Remote」掲載 — は **すべての国** の下に残ります。勤務形態ドロップダウンと組み合わせれば、国に紐づく求人*と*リモート求人の両方を見つけられます。
+- **投稿期間** ドロップダウン — クライアント側の経過時間フィルター(Last 24 hours / 7 days / 30 days)。`pubDate` がそれより古い行は非表示になります。**日付が記載されていない行は通過します**(データの欠落はペナルティになりません)。
 - **給与 下限 / 給与 上限** (`scan.salaryFrom` / `scan.salaryTo`) — 求人本文から抽出した金額と比較される単純な数値の下限・上限です(通貨は無視、`scan.v2.salaryHint`)。**給与のない求人を含める**(`scan.v2.includeNoSalary`)にチェックを入れると、金額を 1 つも記載しない行が給与フィルターで落ちなくなります。
 - **レベル** (`scan.lblSeniority`) ドロップダウン — Lead / Staff / Senior / Mid / Junior / Intern。タイトルから検出されます。
 - **★ お気に入り** — 任意の行の ☆ をクリックすると求人にスターを付けられます(URL ごとに `localStorage` に保存)。フィルターパネルの **★ お気に入り**(`scan.favOnly`)にチェックを入れると、スター付きの行だけが表示されます。スターはスキャンやリロードをまたいで保持されます。
@@ -1246,16 +1247,16 @@ H. **Draft Application Answers**
 
 ### レポートの保存
 
-**💾 Save report** をクリック (または API 呼び出しの save トグル) で
+**💾 レポートを保存** をクリック (または API 呼び出しの save トグル) で
 markdown を `reports/<date>-<company>-<role>.md` に永続化します。
 レポートのパース済みヘッダ (Score / Legitimacy / URL) は
-**Reports** ページと **Dashboard** に表示されます。
+**レポート** ページと **ダッシュボード** に表示されます。
 
 ### 10 件以上の JD があるならバッチ評価
 
 単一 JD には `#/evaluate` ページが最適ツールですが、pipeline に
 キューされた 10 件以上の URL に対しては JD ごとのクリックスルーは
-非現実的です — 第 14 章の **Batch evaluate** サブセクション (親で
+非現実的です — 第 14 章の **一括評価** サブセクション (親で
 `./batch/batch-runner.sh` を実行) にジャンプして一晩回し、結果を
 `#/reports` / `#/tracker` で確認してください。完全フローは
 [batch-evaluate-offers](https://career-ops.org/docs/introduction/guides/batch-evaluate-offers)。
@@ -1301,7 +1302,7 @@ markdown を `reports/<date>-<company>-<role>.md` に永続化します。
 
 単一レポートビューにはさらに:
 
-- **← All reports** — グリッドに戻る。
+- **← すべてのレポート** — グリッドに戻る。
 - **🔗 Open JD** — 元の求人投稿を新規タブで開く。
 
 ### レポートを PDF に書き出す
@@ -1331,7 +1332,7 @@ Flavored Markdown テーブルとして保存されます。
 
 `Hired`(v1.118.0)は幸せな最終ステータス — オファーを受諾したことを意味します。トラッカーはお祝いバッジで表示し、内定獲得バナーで迎えます。
 
-**ステージタブボード(v1.131.0)。** テーブルの上部にある**ステージタブ帯**を使うと、ファネルをたどることができます:**All** タブに加え、正規ステータスごとのタブがそれぞれ全履歴のライブ件数を表示します — **ゼロ件のステージも含む**ため、パイプライン全体を一目で常に見渡せます。あるステージをクリックするとテーブルがそのステージに絞り込まれ、もう一度クリックすると **All** に戻ります。タブ(と、ローカライズ済み/レガシーなステータスエイリアスを畳み込む件数)は `GET /api/tracker/stages` から供給され、これはサーバーが使うのと同じ `templates/states.yml` を読み込むため、ページ上にハードコードされたリストなしで、タブ構成は親のステータス語彙と自動的に同期し続けます。検索・スコアフィルタ・ソート可能な列・行ごとのレポート/PDF/正当性表示は変更なく、ロゴを有効にすると各行の企業にブランドマークが表示されます。
+**ステージタブボード(v1.131.0)。** テーブルの上部にある**ステージタブ帯**を使うと、ファネルをたどることができます:**すべて** タブに加え、正規ステータスごとのタブがそれぞれ全履歴のライブ件数を表示します — **ゼロ件のステージも含む**ため、パイプライン全体を一目で常に見渡せます。あるステージをクリックするとテーブルがそのステージに絞り込まれ、もう一度クリックすると **すべて** に戻ります。タブ(と、ローカライズ済み/レガシーなステータスエイリアスを畳み込む件数)は `GET /api/tracker/stages` から供給され、これはサーバーが使うのと同じ `templates/states.yml` を読み込むため、ページ上にハードコードされたリストなしで、タブ構成は親のステータス語彙と自動的に同期し続けます。検索・スコアフィルタ・ソート可能な列・行ごとのレポート/PDF/正当性表示は変更なく、ロゴを有効にすると各行の企業にブランドマークが表示されます。
 
 **カンバン表示（v1.269.0 で作り直し）。** ドラッグ＆ドロップのボードはひとつのファネル表示になりました。下記の **カンバン・ファネルボード** を参照してください。以前のプレビュー型カンバン（ボードは *{{t:track.kanbanBoardAria}}* として読み上げ、移動は書き込みの前にプレビュー、パイプライン列は読み取り専用）はもうマウントされません。
 
@@ -1369,19 +1370,19 @@ Flavored Markdown テーブルとして保存されます。
 
 ### フィルタ
 
-- **Status** ドロップダウン。
-- **Score** ドロップダウン — `≥ 4.0` (高)、`≥ 3.0` (中)、
+- **ステータス** ドロップダウン。
+- **スコア** ドロップダウン — `≥ 4.0` (高)、`≥ 3.0` (中)、
   `< 3.0` (低)。
-- **Search** — company + role に対する部分一致。
+- **検索** — company + role に対する部分一致。
 
 すべてのフィルタは paginator を 1 ページ目にリセットします。
 1 ページ 25 行。
 
 ### メンテナンスボタン
 
-- **▶ Normalize** は `normalize-statuses.mjs` を実行 — ステータスの
+- **▶ 正規化** は `normalize-statuses.mjs` を実行 — ステータスの
   綴りを正規化 (`applied` → `Applied`、`interview` → `Interview`)。
-- **▶ Dedup** は `dedup-tracker.mjs` を実行 — `(company, role)` を
+- **▶ 重複を削除** は `dedup-tracker.mjs` を実行 — `(company, role)` を
   キーに大文字小文字非依存で重複行を削除。
 - **▶ Merge** は `merge-tracker.mjs` を実行 —
   `batch/tracker-additions/*.tsv` (親の batch フローが Apply ヘルパー
@@ -1466,9 +1467,9 @@ Evaluate と同じフォールバックチェーン:
 
 **ケイデンスボード (v1.117.0)。** フォローアップページは、親の `followup-cadence.mjs` を用いた決定的な**ケイデンスボード**で開くようになりました:応募ごとの緊急度(🔴 緊急 / 🟠 期限超過 / 🟡 待機 / 🔵 停滞)と次のステップまでの日数、さらに全ての Applied 行に最初のフォローアップ日を固定する**フォローアップ日をシード**ボタン(`followup-seed.mjs --backfill`)。親スクリプトがなければ、ボードは正直に「利用不可」と表示します。
 
-7 つのプロンプトビルダー: **Project** アイデア、**Training**
-プラン、**Follow-up** メール、**Batch** 評価、リクルータへの
-**Outreach**、**Interview prep** 1 ページ資料、**Patterns**
+7 つのプロンプトビルダー: **プロジェクト** アイデア、**トレーニング**
+プラン、**フォローアップ** メール、**バッチ** 評価、リクルータへの
+**連絡**、**面接準備** 1 ページ資料、**パターン**
 レトロスペクティブ。それぞれが特定の `modes/<slug>.md` テンプレートを
 ラップします:
 
@@ -1769,7 +1770,7 @@ npm run doctor
 収束します:
 
 1. **保存済み深掘りリサーチファイル** (`interview-prep/` 配下)、
-   実行した company-role ペアごとに 1 つ。**Deep research** ページ
+   実行した company-role ペアごとに 1 つ。**ディープ調査** ページ
    または `/api/interview-prep` エンドポイント経由でブラウズします。
 2. **Patterns モード** (`#/patterns`) — 自己内省プロンプトを生成:
    「直近 N 回の面接 / オファー / 不合格を通じて、どんなパターンが
@@ -1851,7 +1852,7 @@ evaluate 実行、deep-research 実行、scan 実行、設定変更、モード
 
 ## 17. 新しい求人ポータルソースを追加する方法
 
-career-ops-ui は各求人サイトを **アダプタ** として扱います — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 配下の 1 ファイルが、1 サイトの結果取得と正規化の方法を持ちます。`server/lib/sources/` レジストリは **157** 個のソースを同梱しています — **英語圏 152 個 + ロシア系 5 個** のボードです。英語圏のセットは主要な ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday)、明示的な `provider:` で選択されるボード全体のアグリゲーター(RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …)、および `careers_url` ホストまたは明示的な `api:` URL から自動検出されるテナント単位の ATS(BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …)にわたります。**Deel** ジョブプラットフォーム上のボード（`jobs.deel.com/<slug>` — Klarna などが公開するマルチテナントボード）は URL から自動検出されます。追加は portals.yml への 2 行です。**完全なリストをここで手作業で数える必要はまったくありません — `server/lib/sources/` から自動検出され、`#/scan` の Source ドロップダウンにライブで表示されます。** YAML は §5、コピー&ペースト用のエントリは `docs/portals-examples.md` を参照してください。
+career-ops-ui は各求人サイトを **アダプタ** として扱います — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 配下の 1 ファイルが、1 サイトの結果取得と正規化の方法を持ちます。`server/lib/sources/` レジストリは **160** 個のソースを同梱しています — **英語圏 155 個 + ロシア系 5 個** のボードです。英語圏のセットは主要な ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday)、明示的な `provider:` で選択されるボード全体のアグリゲーター(RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …)、および `careers_url` ホストまたは明示的な `api:` URL から自動検出されるテナント単位の ATS(BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …)にわたります。**Deel** ジョブプラットフォーム上のボード（`jobs.deel.com/<slug>` — Klarna などが公開するマルチテナントボード）は URL から自動検出されます。追加は portals.yml への 2 行です。**完全なリストをここで手作業で数える必要はまったくありません — `server/lib/sources/` から自動検出され、`#/scan` の Source ドロップダウンにライブで表示されます。** YAML は §5、コピー&ペースト用のエントリは `docs/portals-examples.md` を参照してください。
 
 > **v1.69.0 (P-14) — ドロップイン自動検出。** 12 個目のソース追加はいまや **ファイルを置くだけ** で完結します。レジストリ
 > ([`server/lib/sources/registry.mjs`](../../server/lib/sources/registry.mjs))
@@ -2146,7 +2147,7 @@ career-ops-ui の大半は「この求人は自分の CV に合っているか�
   - **絶対に避けたいこと（Deal-breakers）** — 完全に無理なもの（オンサイトのみ、ビザ支援なし、ある金額未満…）。
   - **譲れない一線（Non-negotiables）** — 境界線（勤務地、リモート、報酬の下限…）。
 
-**Save two-pager** をクリックして保存します。これは親 **career-ops プロジェクトのユーザーレイヤー**の `config/two-pager.yml` に書き込まれるため — CV やプロフィールと同様に — システムを更新しても**決して**上書きされません。
+**ツーページャーを保存** をクリックして保存します。これは親 **career-ops プロジェクトのユーザーレイヤー**の `config/two-pager.yml` に書き込まれるため — CV やプロフィールと同様に — システムを更新しても**決して**上書きされません。
 
 ### AI 記入アシスタント
 
@@ -2165,8 +2166,8 @@ career-ops-ui の大半は「この求人は自分の CV に合っているか�
 ### セッションを始める
 
 - **対象の職務**（および任意で**企業**）を入力します。手元にあれば**求人票**も貼り付けてください — 質問が目に見えて鋭くなります。
-- **Start interview** をクリックします。面接官は、その職務とあなたの経歴に合わせた、的を絞った質問一つで口火を切ります。
-- 答えを入力し **Send answer** をクリックします。好きなだけ繰り返してください — 固定のクイズではなく、会話です。
+- **面接を開始** をクリックします。面接官は、その職務とあなたの経歴に合わせた、的を絞った質問一つで口火を切ります。
+- 答えを入力し **回答を送信** をクリックします。好きなだけ繰り返してください — 固定のクイズではなく、会話です。
 
 ### 各ターンで得られるもの
 
@@ -2180,7 +2181,7 @@ career-ops-ui の大半は「この求人は自分の CV に合っているか�
 
 ### セッションの保存と再訪
 
-リハーサルを終えたら **Save transcript** をクリックして残します。これは親プロジェクトのユーザーレイヤーの `interview-prep/mock-{company}-{role}-{date}.md` に書き込まれるため、他の面接対策ノートと並んで保存され、システム更新で上書きされることはありません。ページ下部の **Saved sessions** リストから、どの記録も再度開いたり削除したりできます。別の職務で最初からやり直すには **New interview** を使ってください。
+リハーサルを終えたら **記録を保存** をクリックして残します。これは親プロジェクトのユーザーレイヤーの `interview-prep/mock-{company}-{role}-{date}.md` に書き込まれるため、他の面接対策ノートと並んで保存され、システム更新で上書きされることはありません。ページ下部の **保存されたセッション** リストから、どの記録も再度開いたり削除したりできます。別の職務で最初からやり直すには **新しい面接** を使ってください。
 
 ## 23. ネットワーキングと企業の深掘りリサーチ (`#/networking`)
 
@@ -2208,7 +2209,7 @@ career-ops-ui の大半は「この求人は自分の CV に合っているか�
 
 **CVに追加 (v1.117.0)。** 新しいカードは、プロジェクト・論文・ポートフォリオページ(URLまたは貼り付けテキスト)を、その出典のみに基づくATS対応の箇条書きに変えます — 出典にない指標・雇用主・日付は創作せず省略します。提案を確認して自分でCVエディタに貼り付けます; 自動保存はなく、URLはパイプラインと同じSSRF安全バリデータを通ります。
 
-`#/cv` ページは職務経歴書を*書く*場所であり、**CV Studio**（サイドバーの **Setup → CV Studio 🎨** から開く）はそれを*磨き上げる*場所です。あなたの `cv.md` に、うち2つは決してブラウザの外に出ない、3つの正直なツールを提供します。
+`#/cv` ページは職務経歴書を*書く*場所であり、**CVスタジオ**（サイドバーの **Setup → CV Studio 🎨** から開く）はそれを*磨き上げる*場所です。あなたの `cv.md` に、うち2つは決してブラウザの外に出ない、3つの正直なツールを提供します。
 
 **求人に合わせて最適化(v1.101)。** 求人内容を貼り付けるとCV Studioが最適化した履歴書と対応するカバーレターを作成し、リクルーターのチェックリストゲートを通します(エラーはブロック、警告は助言)。あなたの資料のみに基づきます。
 

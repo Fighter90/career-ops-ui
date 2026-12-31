@@ -4,6 +4,116 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.91] — 2026-12-31
+
+### Dodano
+- **Evaluate: tylko zapis** (#762, wkład [@codeser](https://github.com/codeser)) — strona Evaluate może zapisać opis stanowiska do `jds/` bez uruchamiania oceny. Nowy przycisk **Tylko zapisz** z opcjonalnym polem nazwy pliku wysyła żądanie do `/api/jds`; istniejący plik pyta przed nadpisaniem. Nowe teksty `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` we wszystkich 18 językach interfejsu. Zamyka #751.
+- **Konfigurowalny budżet oceniania** (#761, wkład [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` ustawia budżet wyjścia kroku oceniania w dwuetapowej ewaluacji (domyślnie 2000, przycinany do zakresu 256–32768 oferowanego przez dostawców). Zamyka #728.
+- **The Jobs API (`thejobsapi`) — NOWE źródło skanowania** (#763, wkład [@codeser](https://github.com/codeser)) — opcjonalny współdzielony feed USA do pięciu stron × 100 ofert, bez poświadczeń. Przypięty do hosta `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), odrzuca wygasłe ogłoszenia i niebezpieczne linki oraz niesie typ miejsca pracy, etykietę wynagrodzenia i snippet. Rejestr **159 = 154 EN + 5 RU · 154 adapters**.
+- **IT-jobbank (`itjobbank`) — NOWE źródło skanowania** (#772) — duńskie ogłoszenia IT-jobbank (it-jobbank.dk), czytane przez RSS-owego bliźniaka adresu wyszukiwania (`/jobsoegning.rss`, przejście `page=N`, `max_pages` domyślnie 20 / maks. 250); `careers_url` jest automatycznie rozpoznawany na przypiętym hoście, `provider: itjobbank` wybiera go jawnie.
+- **Dokument kanałów Telegram z ofertami** (#769) — `docs/telegram-channels.md`: zweryfikowana lista kanałów Telegram z ofertami publikujących publiczne podglądy `t.me/s/` (dodanie tylko konfiguracji — kod skanera bez zmian).
+- **Stany tracker Timeout i Offline** (#770) — dwa nowe kanoniczne stany trackera z projektu nadrzędnego: **Timeout** (brak odpowiedzi przez ponad 6 miesięcy od aplikowania; aliasy `timed_out`, `no_response`, `no reply` oraz wersje wielojęzyczne) i **Offline** (oferta zniknęła lub została zamknięta po aplikowaniu; aliasy `closed`, `expired`, `posting_closed` oraz wersje wielojęzyczne), oba w grupie `rejected`, ustawiane przez wbudowany selektor statusu (nie są celami przeciągania na kanbanie); etykiety we wszystkich 18 językach interfejsu.
+
+### Naprawiono
+- **Indyjska notacja wynagrodzeń i roczne sufiksy** (#733) — `_salary-text.mjs` czyta indyjskie grupowanie 3-2-2 (`12,00,000`), akceptuje „a year” / „p.a.” jako sufiksy roczne, stosuje whitelistę kodów walut ISO-4217, dzięki czemu `12 LPA` / `8-12 CTC` są odrzucane, a nie czytane jako fałszywa kwota walutowa, i obsługuje okresy tygodniowe/dzienne (także w `zoho-recruit`).
+- **Błędy dalszych stron w thejobsapi** (#767) — nieudana strona po pierwszej zachowuje już pobrane wyniki częściowe, zamiast odrzucać cały board; liczby w `CONTEXT.md` zsynchronizowane do 159 / 154.
+- **Fala liveness (parytet z projektem nadrzędnym)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` zyskują wzmocnienie komunikatów zamknięcia z projektu nadrzędnego: reguły podmiotu i zabezpieczenia zamknięcia, wykrywanie przedłużenia terminu („closed from 1 January” → „zamknięte od 1 stycznia”), obsługa frazy „filled with”, sformułowania „no longer”, francuskie czasowniki zamknięcia, komunikaty zamknięcia rządu brytyjskiego, i18n komunikatów zamknięcia, obsługa awarii Workday, obsługa przekierowań GitHub `?jid=` (zamknięte / inna tablica) oraz czytnik adresów postów Telegram (`telegram-url.mjs`).
+- **Zależności** — `js-yaml` podniesiony z 4.3.2 → 4.3.3 (#765); strona cvstart.org nadpisuje `domutils` (^4.1.2) i `css-what` (^8.1.0) poprawionymi wersjami (#766).
+- **Strażnik testów po #761** (#768) — statyczny strażnik źródła CAR-229 akceptuje nowy helper `scoringMaxTokens()` oraz domyślną wartość `: 2000;`.
+
+### Uwagi
+- Świadomie NIE zmieniono: domyślny budżet oceniania pozostaje 2000 tokenów, gdy `EVAL_SCORE_MAX_TOKENS` nie jest ustawione; etykiety `LPA`/`CTC` są odrzucane, a nie zgadywane; `thejobsapi` to jawny opt-in (`provider: thejobsapi`, bez automatycznego przypisywania boardów firm).
+
+## [1.271.90] — 2026-12-31
+
+### Naprawiono
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### Uwagi
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
+## [1.271.89] — 2026-12-30
+
+### Naprawiono
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### Uwagi
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
+## [1.271.88] — 2026-12-30
+
+### Naprawiono
+- **Added** a design and HTML mockup for the three main screens — onboarding profile → vacancies → applications — plus cross-linking for the remaining 40 pages, and refined the connect-AI wizard design.
+
+### Uwagi
+- Deliberately NOT changed: no production UI, routes, or onboarding flow were implemented — this change is design documentation and a mockup only.
+
+
+## [1.271.87] — 2026-12-30
+
+### Naprawiono
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### Uwagi
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
+## [1.271.86] — 2026-12-30
+
+### Naprawiono
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### Uwagi
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
+## [1.271.85] — 2026-12-30
+
+### Naprawiono
+- **Added** a design for a «live vacancy» badge and ghost-job risk signal in the job card and list, so stale postings can be flagged before a candidate applies.
+
+### Uwagi
+- Deliberately NOT changed: no card or list UI, scanner check, filter or API was touched — this release ships only the design document, with implementation left to a follow-up.
+
+
+## [1.271.84] — 2026-12-30
+
+### Naprawiono
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### Uwagi
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
+## [1.271.83] — 2026-12-29
+
+### Naprawiono
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### Uwagi
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### Naprawiono
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### Uwagi
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### Naprawiono
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### Uwagi
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
 ## [1.271.80] — 2026-12-24
 
 ### Naprawiono

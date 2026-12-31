@@ -4,6 +4,116 @@
 > ⏳ **참고** — 이 파일은 이제 전체 릴리스 이력을 담고 있습니다. v1.12.0 이전의 6개 항목은 영어 원문 그대로 수록되어 있습니다(번역 대기).
 > _[1.271.3]부터의 항목은 번역 대기 중입니다 — 영어 원문은 아래에 있습니다._
 
+## [1.271.91] — 2026-12-31
+
+### 추가
+- **평가: 저장만** (#762, [@codeser](https://github.com/codeser) 기여) — Evaluate 페이지에서 평가를 실행하지 않고도 구인공고 설명을 `jds/`에 저장할 수 있습니다. 선택적 파일 이름 필드가 있는 새 **저장만** 버튼이 `/api/jds`로 POST합니다; 기존 파일이 있으면 덮어쓰기 전에 확인합니다. 18개 UI 로캘 전체에 새 `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` 문자열이 추가되었습니다. #751 종료.
+- **구성 가능한 스코어링 예산** (#761, [@codeser](https://github.com/codeser) 기여) — `EVAL_SCORE_MAX_TOKENS`가 2단계 평가의 스코어링 단계 출력 예산을 설정합니다(기본값 2000, 프로바이더의 256–32768 범위로 클램프). #728 종료.
+- **The Jobs API (`thejobsapi`) — 새로운 스캔 소스** (#763, [@codeser](https://github.com/codeser) 기여) — 자격 증명 없이 최대 5페이지 × 100건의 공고를 제공하는 선택적 공유 미국 피드입니다. `https://api.thejobsapi.com/v1/demo/jobs`에 호스트 고정(`redirect: 'error'`), 만료된 공고와 안전하지 않은 링크는 버리며, 근무 형태(workplace type), 급여 라벨, 스니펫을 전달합니다. 레지스트리 **159 = 154 EN + 5 RU · 어댑터 153**.
+- **IT-jobbank (`itjobbank`) — 새로운 스캔 소스** (#772) — 덴마크의 IT-jobbank(it-jobbank.dk) 커리어 보드를 검색 URL의 RSS 쌍둥이(`/jobsoegning.rss`, `page=N` 순회, `max_pages` 기본 20 / 최대 250)로 읽습니다; 고정된 호스트에서 `careers_url`을 자동 감지하고 `provider: itjobbank`로 명시적으로 선택합니다.
+- **Telegram 구인 채널 문서** (#769) — `docs/telegram-channels.md`: 공개 `t.me/s/` 미리보기를 게시하는 Telegram 구인 채널의 검증된 목록 (설정 전용 추가 — 스캐너 코드 변경 없음).
+- **트래커 Timeout 및 Offline 상태** (#770) — 부모에서 가져온 두 가지 새로운 정규 트래커 상태: **Timeout** (지원 후 6개월 넘게 응답 없음; 별칭 `timed_out`, `no_response`, `no reply` 및 다국어 표기)과 **Offline** (지원 후 공고가 오프라인 또는 마감됨; 별칭 `closed`, `expired`, `posting_closed` 및 다국어 표기). 둘 다 `rejected` 그룹에 속하고 인라인 상태 선택기로 설정 가능(칸반 드래그 대상은 아님); 18개 UI 로케일 라벨.
+
+### 수정
+- **인도식 급여 표기와 연간 접미사** (#733) — `_salary-text.mjs`가 3-2-2 인도식 그룹화(`12,00,000`)를 읽고, “a year” / “p.a.”를 연간 접미사로 받아들이며, ISO-4217 통화 코드를 화이트리스트로 두어 `12 LPA` / `8-12 CTC`를 가짜 통화 금액으로 읽는 대신 거부하고, 주간/일간 기간도 처리합니다(`zoho-recruit`에도 적용).
+- **thejobsapi 이후 페이지 실패** (#767) — 첫 페이지 이후의 실패한 페이지가 보드를 버리는 대신 이미 가져온 부분 결과를 유지합니다; `CONTEXT.md` 카운트를 159 / 154으로 동기화했습니다.
+- **Liveness 웨이브 (부모 패리티)** (#771) — `liveness-core.mjs` / `liveness-api.mjs`가 부모의 종료 공지 강화를 받습니다: 종료 주체 및 종료 가드 규칙, 마감 연장 감지("closed from 1 January"), "filled with" 문구 처리, "no longer" 문구, 프랑스어 종료 동사, 영국 정부 종료 공지, 종료 공지 i18n, Workday 장애 처리, GitHub `?jid=` 종료/다른 보드 리다이렉트 처리, Telegram 게시물 URL 리더(`telegram-url.mjs`).
+- **의존성** — `js-yaml` 4.3.2 → 4.3.3으로 상향 (#765); cvstart.org 사이트가 `domutils`(^4.1.2)와 `css-what`(^8.1.0)을 패치된 버전으로 오버라이드합니다 (#766).
+- **#761 이후의 테스트 가드** (#768) — CAR-229 소스 정적 가드가 새 `scoringMaxTokens()` 헬퍼와 `: 2000;` 기본값을 허용합니다.
+
+### 참고
+- 의도적으로 변경하지 않음: `EVAL_SCORE_MAX_TOKENS`가 설정되지 않았을 때 기본 스코어링 예산은 2000 토큰으로 유지됩니다; `LPA`/`CTC` 라벨은 추측하는 대신 거부됩니다; `thejobsapi`는 명시적 옵트인입니다(`provider: thejobsapi`, 기업 보드 자동 클레임 없음).
+
+## [1.271.90] — 2026-12-31
+
+### 수정
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### 참고
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
+## [1.271.89] — 2026-12-30
+
+### 수정
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### 참고
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
+## [1.271.88] — 2026-12-30
+
+### 수정
+- **Added** a design and HTML mockup for the three main screens — onboarding profile → vacancies → applications — plus cross-linking for the remaining 40 pages, and refined the connect-AI wizard design.
+
+### 참고
+- Deliberately NOT changed: no production UI, routes, or onboarding flow were implemented — this change is design documentation and a mockup only.
+
+
+## [1.271.87] — 2026-12-30
+
+### 수정
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### 참고
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
+## [1.271.86] — 2026-12-30
+
+### 수정
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### 참고
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
+## [1.271.85] — 2026-12-30
+
+### 수정
+- **Added** a design for a «live vacancy» badge and ghost-job risk signal in the job card and list, so stale postings can be flagged before a candidate applies.
+
+### 참고
+- Deliberately NOT changed: no card or list UI, scanner check, filter or API was touched — this release ships only the design document, with implementation left to a follow-up.
+
+
+## [1.271.84] — 2026-12-30
+
+### 수정
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### 참고
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
+## [1.271.83] — 2026-12-29
+
+### 수정
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### 참고
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### 수정
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### 참고
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### 수정
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### 참고
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
 ## [1.271.80] — 2026-12-24
 
 ### 수정

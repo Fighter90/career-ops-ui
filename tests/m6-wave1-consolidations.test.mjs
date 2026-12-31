@@ -149,6 +149,8 @@ test('M6 status: classifier tiers (Hired celebratory, offer ok, reject/discard b
   assert.equal(StatusClass.of('hired'), 'badge-hired', 'case-insensitive');
   assert.equal(StatusClass.of('Offer'), 'badge-ok');
   assert.equal(StatusClass.of('Rejected'), 'badge-bad');
+  assert.equal(StatusClass.of('Timeout'), 'badge-bad');
+  assert.equal(StatusClass.of('Offline'), 'badge-bad');
   assert.equal(StatusClass.of('Discarded'), 'badge-bad');
   assert.equal(StatusClass.of('Interview'), 'badge-info');
   assert.equal(StatusClass.of('Responded'), 'badge-info');

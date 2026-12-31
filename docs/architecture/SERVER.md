@@ -27,7 +27,7 @@ One module per topic, each exporting `register<Topic>Routes(app)`. Endpoints per
 | `export.mjs` | POST `/api/export/docx` |
 | `followup.mjs` | GET `/api/followup`, POST `/api/followup/seed` |
 | `funded.mjs` | GET `/api/company-funded` |
-| `geocode.mjs` | GET `/api/geocode` (Nominatim proxy, rate-limited, `.cache/geocode.json`) |
+| `geocode.mjs` | GET `/api/geocode`, POST `/api/geocode/batch` (Nominatim proxy, rate-limited, cached in `.cache/geocode.json`) |
 | `health.mjs` | GET `/api/ping`, GET `/api/health`, GET `/api/status/providers`, GET `/api/dashboard` |
 | `help.mjs` | GET `/api/help/:lang` |
 | `interview.mjs` | POST `/api/mock-interview/{turn,save}`, GET/DELETE `/api/mock-interview/sessions[/:name]`, GET `/api/interview/weekly-digest` |

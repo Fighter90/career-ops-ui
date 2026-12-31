@@ -184,8 +184,13 @@ export function parseRss(xml, feedHostname = '') {
   while ((m = itemRe.exec(xml)) !== null) {
     const itemXml = m[1];
 
-    const title    = stripTags(extractField(itemXml, 'title'));
-    const link     = extractLink(itemXml);
+    // Optional publisher metadata namespace (e.g. FreshRemoteRoles `frr:`):
+    // when the item carries explicit fields they beat the generic guesses.
+    const frrField = (tag) => extractField(itemXml, `frr:${tag}`);
+    const rawTitle = extractField(itemXml, 'title');
+    const title    = stripTags(frrField('title') || rawTitle);
+    const frrUrl   = frrField('url');
+    const link     = /^https:\/\//i.test(frrUrl) ? frrUrl : extractLink(itemXml);
     const pubDate  = extractField(itemXml, 'pubDate') || extractField(itemXml, 'dc:date');
     const rawDesc  = extractField(itemXml, 'description') || extractField(itemXml, 'content:encoded');
     const guid     = extractField(itemXml, 'guid') || link;
@@ -194,18 +199,22 @@ export function parseRss(xml, feedHostname = '') {
 
     const snippet = stripTags(rawDesc).slice(0, 500);
 
-    // Derive company: dc:creator → title pattern → feed hostname
-    let company = creator
-      || companyFromTitle(title)
+    // Derive company: explicit frr:company → dc:creator → title pattern → feed hostname
+    let company = stripTags(frrField('company'))
+      || stripTags(creator)
+      || companyFromTitle(stripTags(rawTitle))
       || feedHostname;
-    company = stripTags(company);
 
-    const location = category || '';
+    const frrLocation = stripTags(frrField('location'));
+    const location = frrLocation; // <category> is a topic tag, not a place
 
-    // Remote / workplace type
-    const haystack = `${title} ${snippet} ${location}`;
-    const isRemote = RE_REMOTE.test(haystack);
-    const workplaceType = isRemote ? 'Remote' : 'Onsite';
+    // Remote / workplace type — frr:remote/frr:workplace are authoritative when present.
+    const frrRemote = frrField('remote').trim().toLowerCase() === 'true';
+    const frrWorkplace = stripTags(frrField('workplace'));
+    const haystack = `${title} ${snippet} ${category || ''} ${location}`;
+    const isRemote = frrRemote || /remote/i.test(frrWorkplace) || RE_REMOTE.test(haystack);
+    const workplaceType = frrWorkplace || (isRemote ? 'Remote' : 'Onsite');
+    const salary = stripTags(frrField('salary'));
 
     // Relocation / visa sponsorship
     const relocates = RE_RELOCATE.test(haystack);
@@ -218,8 +227,8 @@ export function parseRss(xml, feedHostname = '') {
       title:         title || '',
       company,
       url:           link  || '',
-      salary:        '',
-      location:      '', // RSS <category> is a topic tag, not a location — leave empty so location_filter passes
+      salary,
+      location,
       isRemote,
       workplaceType,
       relocates,

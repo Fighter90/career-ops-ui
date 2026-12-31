@@ -5,8 +5,9 @@
  *
  * Two kinds of dot: FILLED = an evaluation score (tracker, ScoreTone tiers),
  * RING = a free title-fit hint (pipeline/scan: two-pager FitScore, else the
- * title-fit band). Positions come from /api/geocode (server-side Nominatim,
- * cached): the employer's own address when OSM knows it, else the place centre.
+ * title-fit band). Positions come from POST /api/geocode/batch (server-side
+ * Nominatim, cached — CAR-381): the employer's own address when OSM knows it,
+ * else the place centre.
  *
  * Postings on the same coordinate are spread on a small pixel spiral. At
  * every zoom the pure clusterMarkers() pass (CAR-125) groups dots whose
@@ -204,6 +205,11 @@
   Router.register('map', async () => {
     const c = UI.el;
     const t = (k, f) => I18n.t(k, f);
+    // CAR-434 — the server alias map (aplicado → Applied) folds raw tracker
+    // statuses before the shared localized label lookup; fail-soft.
+    let stageAliases = {};
+    const statusLabel = (s) => (window.TrackerStages && typeof window.TrackerStages.statusLabel === 'function'
+      ? window.TrackerStages.statusLabel(s, t, stageAliases) : (s || ''));
     const myGen = ++gen;
     document.body.classList.add('job-map-active');
 
@@ -227,8 +233,8 @@
       );
     }
 
-    const [scan, jobs, tp, commute, profile] = await Promise.all([
-      API.get('/api/scan-results').catch(() => ({})),
+    const [scan, jobs, tp, commute, profile, stages] = await Promise.all([
+      API.get('/api/scan-results?view=lite').catch(() => ({})),
       API.get('/api/map/jobs').catch(() => ({ pipeline: [], tracker: [] })),
       API.get('/api/two-pager').catch(() => ({})),
       API.get('/api/commute').catch(() => null),
@@ -236,7 +242,9 @@
       // (config/profile.yml → target_roles.primary); /api/profile's summary
       // already exposes them as target_roles.
       API.get('/api/profile').catch(() => ({})),
+      API.get('/api/tracker/stages').catch(() => null),
     ]);
+    stageAliases = (stages && stages.aliases) || {};
     const twoPager = tp && tp.twoPager;
 
     const scanRows = [];
@@ -284,7 +292,7 @@
         color: SCORE_COLORS[s.tone] || SCORE_COLORS.none, rank: 100 + s.num,
         tone: s.tone, evaluated: s.evaluated, scoreNum: s.num, commute: commuteOf(r, r.href),
         label: s.label ? t('map.score', 'Score') + ': ' + s.label : '',
-        title: r.role, lines: [r.company, r.workplace || location, r.status, driveLabel(commuteOf(r, r.href))],
+        title: r.role, lines: [r.company, r.workplace || location, statusLabel(r.status), driveLabel(commuteOf(r, r.href))],
         open: r.reportPath
           ? () => Router.go('/reports/' + r.reportPath.replace(/^(\.\.\/)*reports\//, '').replace(/\.md$/, ''))
           : openUrl(r.href),
@@ -523,8 +531,12 @@
       const toggles = { scan: L.layerGroup(), pipeline: L.layerGroup(), tracker: L.layerGroup() };
       for (const layer of Object.keys(toggles)) if (layerInputs[layer].checked) toggles[layer].addTo(map);
       const drawn = L.layerGroup().addTo(map);
-      // Stop auto-fitting once the user pans/zooms themselves.
+      // CAR-433 — auto-fit frames the data at most once; later geocode ticks
+      // (deferred batch retries) must not reset a zoom the user picked.
       let userMoved = false;
+      let fitted = false;
+      let autoFitting = false;
+      const markUserMoved = () => { if (!autoFitting) userMoved = true; };
 
       if (commute?.home) {
         L.marker([commute.home.lat, commute.home.lon], {
@@ -677,6 +689,7 @@
       // (hover/focus highlight). Rebuilt on every render.
       const markerByPoint = new Map();
       const markerElByPoint = new Map();
+      let hotPoint = null; // survives a render triggered by fit/zoom (e.g. hover before zoomend)
       let ranked = []; // every passing point, best-first (the list filters it by bounds)
       let tidSeq = 0; // review f3 — stable per-point identity for the list memo
       let lastListIds = null; // review f3 — the ordered identities last drawn
@@ -719,12 +732,17 @@
           }
           register(cluster(g.members, at(g.px)).addTo(drawn), g.members);
         }
+        // A late zoomend/overlay render must not drop the active hover/focus
+        // highlight; re-apply it to the rebuilt marker element.
+        if (hotPoint) markerElByPoint.get(hotPoint)?.classList?.add('v2-map-marker-hot');
         syncList();
       }
 
       // ---- CAR-125: the bounds-synced side list ----
       const LIST_CAP = 200;
       function hot(p, on) {
+        if (on) hotPoint = p;
+        else if (hotPoint === p) hotPoint = null;
         markerElByPoint.get(p)?.classList?.toggle('v2-map-marker-hot', on);
       }
       function setListOpen(open) {
@@ -782,8 +800,9 @@
 
       map.on('zoomend overlayadd overlayremove', render);
       map.on('moveend', syncList);
-      map.on('dragstart', () => { userMoved = true; });
-      mapEl.addEventListener('wheel', () => { userMoved = true; }, { passive: true });
+      map.on('dragstart', markUserMoved);
+      map.on('zoomstart', markUserMoved);   // zoom controls, keyboard, pinch, double-click
+      mapEl.addEventListener('wheel', markUserMoved, { passive: true });
       map.on('click', () => { if (sheet.classList.contains('is-peek')) hideSheet(); });
 
       searchInput.addEventListener('input', () => {
@@ -803,7 +822,6 @@
         if (!byKey.has(k)) byKey.set(k, []);
         byKey.get(k).push(p);
       }
-      let done = 0;
       const update = () => {
         // CAR-41 (v1.243.0) — consistent per-layer denominators (see
         // mapLayerStats above): located / total / without-a-location are all
@@ -827,14 +845,21 @@
       // far-away outliers don't zoom the whole region into one blob.
       const fit = (force = false) => {
         if (userMoved && !force) return;
+        if (fitted && !force) return;
         const placed = points.filter((p) => p.lat != null && map.hasLayer(toggles[p.layer]) && passes(p));
         if (!placed.length) return;
         const lats = placed.map((p) => p.lat).sort((a, b) => a - b);
         const lons = placed.map((p) => p.lon).sort((a, b) => a - b);
         const cut = placed.length < 10 ? 0 : Math.floor(0.1 * placed.length);
         const hi = placed.length - 1 - cut;
-        map.fitBounds([[lats[cut], lons[cut]], [lats[hi], lons[hi]]],
-          { maxZoom: 9, padding: [30, 30] });
+        fitted = true;
+        autoFitting = true;
+        try {
+          map.fitBounds([[lats[cut], lons[cut]], [lats[hi], lons[hi]]],
+            { maxZoom: 9, padding: [30, 30] });
+        } finally {
+          autoFitting = false;
+        }
       };
       function savePreferences() {
         MapPrefs?.saveMap({
@@ -925,34 +950,101 @@
         sheetObs = new ResizeObserver(syncSheetOffset);
         sheetObs.observe(sheet);
       }
+      // CAR-433 — render/update run even when the geocode group list is empty
+      // (commute-fixed points or no places), so the map is never blank.
+      render();
       update();
-      // A few lookups in flight: cached places answer at once, while the server
-      // still sends uncached ones to Nominatim one by one.
-      const queue = [...byKey.values()];
-      const worker = async () => {
-        for (let group; (group = queue.shift());) {
-          if (myGen !== gen) return;
-          const company = group[0].company || '';
-          let pos = null;
-          for (const loc of group[0].places) {
-            try {
-              pos = await API.get('/api/geocode?q=' + encodeURIComponent(geoQuery(loc)) + '&company=' + encodeURIComponent(company.slice(0, 200)));
-            } catch { pos = null; }
-            if (pos && pos.lat != null) break;
-          }
-          done++;
-          if (!pos || pos.lat == null) group.forEach((p) => { p.geoDone = true; });
-          else group.forEach((p) => { p.lat = pos.lat; p.lon = pos.lon; p.exact = !!pos.exact; });
-          // Redraw in batches — cheap, but not per lookup; frame the map once early.
-          if (done === 1) fit();
-          if (done === 1 || done % 8 === 0) render();
-          update();
+      // CAR-381 — one batch round for all distinct place+employer groups instead
+      // of a GET per place. The server answers cached keys at once and spends
+      // its Nominatim budget on the rest; deferred groups carry retryAfter and
+      // are retried on their own timer (only the still-pending items go out).
+      const groups = [...byKey.values()];
+      const BATCH_MAX = 500;
+      let pending = groups.map((group) => ({ group, index: 0, dueAt: 0 }));
+      let retryTimer = null;
+      const markDone = (group) => {
+        group.forEach((p) => { p.geoDone = true; });
+      };
+      const advance = (waiter) => {
+        const places = waiter.group[0].places;
+        if (waiter.index + 1 < places.length) {
+          pending.push({ group: waiter.group, index: waiter.index + 1, dueAt: 0 });
+        } else {
+          markDone(waiter.group);
         }
       };
-      await Promise.all(Array.from({ length: 6 }, worker));
+      const schedule = () => {
+        if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+        if (myGen !== gen || !pending.length) return;
+        const dueAt = pending.reduce((min, w) => Math.min(min, w.dueAt), Infinity);
+        retryTimer = setTimeout(() => { retryTimer = null; tick().catch(() => {}); }, Math.max(0, dueAt - Date.now()));
+      };
+      async function tick() {
+        if (myGen !== gen) return;
+        const now = Date.now();
+        const due = pending.filter((w) => w.dueAt <= now + 25);
+        if (!due.length) { schedule(); return; }
+        pending = pending.filter((w) => w.dueAt > now + 25);
+        let changed = false;
+        for (let start = 0; start < due.length; start += BATCH_MAX) {
+          if (myGen !== gen) return;
+          const chunk = due.slice(start, start + BATCH_MAX);
+          const items = chunk.map((w) => ({
+            q: geoQuery(w.group[0].places[w.index]),
+            company: String(w.group[0].company || '').slice(0, 200),
+          }));
+          let payload = null;
+          try {
+            payload = await API.post('/api/geocode/batch', { items });
+          } catch (err) {
+            // A 503 "try later" batch still carries per-item results; a 429
+            // from the route rate limiter is retried after its Retry-After
+            // instead of dropping places; any other failure ends the chunk
+            // (same as a failed single GET).
+            payload = err && err.data && Array.isArray(err.data.results) ? err.data : null;
+            if (!payload) {
+              if (myGen !== gen) return;
+              if (err && err.status === 429) {
+                const wait = Math.max(1, Number(err.data && err.data.retryAfter) || 5);
+                for (const w of chunk) pending.push({ group: w.group, index: w.index, dueAt: Date.now() + wait * 1000 });
+                continue;
+              }
+              for (const w of chunk) markDone(w.group);
+              changed = true;
+              continue;
+            }
+          }
+          if (myGen !== gen) return;
+          const results = Array.isArray(payload.results) ? payload.results : [];
+          const fallbackRetryAfter = Number(payload.retryAfter) > 0 ? Number(payload.retryAfter) : 1;
+          for (let i = 0; i < chunk.length; i++) {
+            const w = chunk[i];
+            const pos = results[i];
+            if (pos && pos.lat != null) {
+              for (const p of w.group) { p.lat = pos.lat; p.lon = pos.lon; p.exact = !!pos.exact; }
+              changed = true;
+            } else if (pos && pos.pending) {
+              const retryAfter = Number(pos.retryAfter) > 0 ? Number(pos.retryAfter) : fallbackRetryAfter;
+              pending.push({ group: w.group, index: w.index, dueAt: Date.now() + Math.max(1, retryAfter) * 1000 });
+            } else if (pos && pos.error) {
+              markDone(w.group);
+              changed = true;
+            } else {
+              advance(w);
+              if (w.index + 1 >= w.group[0].places.length) changed = true;
+            }
+          }
+        }
+        if (myGen !== gen) return;
+        if (changed) { fit(); render(); update(); }
+        schedule();
+      }
+      await tick();
       if (myGen !== gen) return;
-      fit();
-      render();
+      // CAR-433 — with no pending groups (all points commute-fixed / no
+      // places, or every group answered in the first tick) nothing else
+      // triggers the initial fit; fit() is idempotent via `fitted`.
+      if (!pending.length) fit();
     }, 0);
 
     return page;

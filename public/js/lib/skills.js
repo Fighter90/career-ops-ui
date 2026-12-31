@@ -3,7 +3,7 @@
  * Skill / level detection from job titles + snippets.
  * Pure functions exposed on window.Skills for the scan view.
  */
-window.Skills = (function () {
+(function (root) {
   // Order matters slightly — longer/more-specific terms first to avoid bad matches
   // ("Tech Lead" must beat "Lead", "Golang" must beat "Go").
   const TECH_GROUPS = [
@@ -267,10 +267,10 @@ window.Skills = (function () {
     return true;
   }
 
-  return {
+  root.Skills = {
     detectTech, detectLevel, computeFacets, rowMatches,
     extractDynamicKeywords, rowHasKeyword,
     parseAmounts, parseSalaryRange, salaryInRange,
     TECH_GROUPS, LEVEL_GROUPS,
   };
-})();
+})(typeof window !== 'undefined' ? window : globalThis);

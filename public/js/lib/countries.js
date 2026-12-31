@@ -17,7 +17,7 @@
  * "All countries"). It is NOT a geocoder; it covers the countries and major
  * cities that actually appear in tech/job-board postings.
  */
-(function () {
+(function (root) {
   // code = ISO-3166 alpha-2 (lowercased). flag = regional-indicator emoji.
   // aliases = lowercased names/abbreviations that may appear in a location.
   const COUNTRIES = [
@@ -267,5 +267,5 @@
     return !!c && c.code === code;
   }
 
-  window.Countries = { COUNTRIES, detectCountry, countriesIn, rowInCountry, flagFor: (code) => (BY_CODE[code] || {}).flag || '', resetCache };
-})();
+  root.Countries = { COUNTRIES, detectCountry, countriesIn, rowInCountry, flagFor: (code) => (BY_CODE[code] || {}).flag || '', resetCache };
+})(typeof window !== 'undefined' ? window : globalThis);

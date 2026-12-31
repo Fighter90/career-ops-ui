@@ -3,6 +3,116 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.91] — 2026-12-31
+
+### जोड़ा गया
+- **Evaluate: केवल सहेजें** (#762, योगदान [@codeser](https://github.com/codeser) द्वारा) — Evaluate पेज बिना मूल्यांकन चलाए किसी नौकरी का विवरण `jds/` में सहेज सकता है। वैकल्पिक फ़ाइल-नाम फ़ील्ड वाला एक नया **केवल सहेजें** बटन `/api/jds` पर POST करता है; पहले से मौजूद फ़ाइल होने पर बदलने से पहले पूछता है। सभी 18 UI लोकेल में नई `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` स्ट्रिंग्स। #751 बंद करता है।
+- **विन्यास-योग्य स्कोरिंग बजट** (#761, योगदान [@codeser](https://github.com/codeser) द्वारा) — `EVAL_SCORE_MAX_TOKENS` दो-चरणीय मूल्यांकन के स्कोरिंग चरण का आउटपुट बजट तय करता है (डिफ़ॉल्ट 2000, प्रदाताओं की 256–32768 सीमा पर क्लैंप)। #728 बंद करता है।
+- **The Jobs API (`thejobsapi`) — एक नया स्कैन स्रोत** (#763, योगदान [@codeser](https://github.com/codeser) द्वारा) — अधिकतम पाँच पृष्ठ × 100 नौकरियों तक का वैकल्पिक साझा US फ़ीड, बिना क्रेडेंशियल। `https://api.thejobsapi.com/v1/demo/jobs` पर होस्ट-पिन्ड (`redirect: 'error'`), समाप्त पोस्टिंग और असुरक्षित लिंक हटाता है, और workplace प्रकार, सैलरी लेबल तथा स्निपेट रखता है। रजिस्ट्री **159 = 154 EN + 5 RU · 154 एडेप्टर**।
+- **IT-jobbank (`itjobbank`) — नया स्कैन स्रोत** (#772) — डेनमार्क का IT-jobbank (it-jobbank.dk) करियर बोर्ड, किसी खोज URL के RSS जुड़वाँ (`/jobsoegning.rss`, `page=N` वॉक, `max_pages` डिफ़ॉल्ट 20 / अधिकतम 250) के ज़रिए पढ़ा जाता है; पिन किए गए होस्ट पर `careers_url` अपने आप पहचाना जाता है, `provider: itjobbank` इसे स्पष्ट रूप से चुनता है।
+- **Telegram नौकरी चैनल दस्तावेज़** (#769) — `docs/telegram-channels.md`: उन Telegram नौकरी चैनलों की सत्यापित सूची जो सार्वजनिक `t.me/s/` पूर्वावलोकन प्रकाशित करते हैं (केवल कॉन्फ़िग जोड़ — स्कैनर कोड अपरिवर्तित)।
+- **ट्रैकर Timeout और Offline स्थितियाँ** (#770) — पैरेंट से दो नई विहित ट्रैकर स्थितियाँ: **Timeout** (आवेदन के 6 महीने से अधिक समय तक कोई उत्तर नहीं; उपनाम `timed_out`, `no_response`, `no reply` और बहुभाषी रूप) और **Offline** (आवेदन के बाद नौकरी ऑफ़लाइन हो गई या बंद हो गई; उपनाम `closed`, `expired`, `posting_closed` और बहुभाषी रूप), दोनों `rejected` समूह में, इनलाइन स्थिति चयनकर्ता से सेट किए जा सकते हैं (कानबन ड्रॉप लक्ष्य नहीं); सभी 18 UI भाषाओं में लेबल।
+
+### ठीक किया गया
+- **भारतीय सैलरी संकेतन और वार्षिक प्रत्यय** (#733) — `_salary-text.mjs` 3-2-2 भारतीय समूहन (`12,00,000`) पढ़ता है, “a year” / “p.a.” को वार्षिक प्रत्यय के रूप में स्वीकार करता है, ISO-4217 मुद्रा कोड की व्हाइटलिस्ट रखता है ताकि `12 LPA` / `8-12 CTC` नक़ली मुद्रा राशि की तरह पढ़े जाने के बजाय अस्वीकार हों, और साप्ताहिक/दैनिक अवधियाँ भी सँभालता है (`zoho-recruit` में भी)।
+- **thejobsapi के आगे वाले पृष्ठ की विफलताएँ** (#767) — पहले पृष्ठ के बाद कोई विफल पृष्ठ बोर्ड को त्यागने के बजाय पहले से प्राप्त आंशिक परिणाम रखता है; `CONTEXT.md` की गिनतियाँ 159 / 154 पर सिंक हुईं।
+- **Liveness वेव (पैरेंट समानता)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` में पैरेंट की क्लोज़र-सूचना सुदृढ़ीकरण जुड़ता है: क्लोज़र-विषय और क्लोज़र-गार्ड नियम, समय-सीमा विस्तार पहचान ("closed from 1 January"), "filled with" वाक्यांश प्रबंधन, "no longer" शैली, फ़्रेंच क्लोज़र क्रियाएँ, ब्रिटिश सरकार की क्लोज़र सूचनाएँ, क्लोज़र-सूचना i18n, Workday आउटेज प्रबंधन, GitHub `?jid=` क्लोज़्ड / अन्य-बोर्ड रीडायरेक्ट प्रबंधन, और एक Telegram पोस्ट URL रीडर (`telegram-url.mjs`)।
+- **निर्भरताएँ** — `js-yaml` 4.3.2 → 4.3.3 पर अपडेट (#765); cvstart.org साइट `domutils` (^4.1.2) और `css-what` (^8.1.0) को पैच्ड संस्करणों पर ओवरराइड करती है (#766)।
+- **#761 के बाद टेस्ट गार्ड** (#768) — CAR-229 स्रोत-स्टैटिक गार्ड नए `scoringMaxTokens()` हेल्पर और `: 2000;` डिफ़ॉल्ट को स्वीकार करता है।
+
+### नोट्स
+- जानबूझकर नहीं बदला गया: `EVAL_SCORE_MAX_TOKENS` सेट न होने पर डिफ़ॉल्ट स्कोरिंग बजट 2000 टोकन ही रहता है; `LPA`/`CTC` लेबल अनुमान लगाने के बजाय अस्वीकार किए जाते हैं; `thejobsapi` स्पष्ट ऑप्ट-इन है (`provider: thejobsapi`, कंपनी बोर्डों का कोई स्वतः-दावा नहीं)।
+
+## [1.271.90] — 2026-12-31
+
+### ठीक किया गया
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### नोट्स
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
+## [1.271.89] — 2026-12-30
+
+### ठीक किया गया
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### नोट्स
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
+## [1.271.88] — 2026-12-30
+
+### ठीक किया गया
+- **Added** a design and HTML mockup for the three main screens — onboarding profile → vacancies → applications — plus cross-linking for the remaining 40 pages, and refined the connect-AI wizard design.
+
+### नोट्स
+- Deliberately NOT changed: no production UI, routes, or onboarding flow were implemented — this change is design documentation and a mockup only.
+
+
+## [1.271.87] — 2026-12-30
+
+### ठीक किया गया
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### नोट्स
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
+## [1.271.86] — 2026-12-30
+
+### ठीक किया गया
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### नोट्स
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
+## [1.271.85] — 2026-12-30
+
+### ठीक किया गया
+- **Added** a design for a «live vacancy» badge and ghost-job risk signal in the job card and list, so stale postings can be flagged before a candidate applies.
+
+### नोट्स
+- Deliberately NOT changed: no card or list UI, scanner check, filter or API was touched — this release ships only the design document, with implementation left to a follow-up.
+
+
+## [1.271.84] — 2026-12-30
+
+### ठीक किया गया
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### नोट्स
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
+## [1.271.83] — 2026-12-29
+
+### ठीक किया गया
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### नोट्स
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### ठीक किया गया
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### नोट्स
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### ठीक किया गया
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### नोट्स
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
 ## [1.271.80] — 2026-12-24
 
 ### ठीक किया गया

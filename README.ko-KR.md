@@ -7,19 +7,19 @@
 
 _비공식 UI — career-ops / santifer와 제휴하거나 보증받지 않았습니다._
 
-[![tests](https://img.shields.io/badge/tests-9988%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.80-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.80)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 최신 릴리스 — v1.271.80** — 6-에이전트 스웜이 출시한 **parent-sync 웨이브**: 새로운 **rexx-systems** 스캔 소스(rexx CNAME 위에서 운영되는 고용주 브랜드 커리어 사이트 — 명시적 `provider: rexx` 핀, 레지스트리 **141 = 136 EN + 5 RU · 136 adapters**); **Lever 급여**가 `salaryRange`에서 Ashby 기준 연율화로 읽힙니다(시간당 ×2080, 주당 ×52, 월당 ×12); **workable**과 **bamboohr** 공고는 ATS 고유의 listingIdentity(쇼트코드/테넌트 + id, 불투명 id 규칙, URL 중복 제거 폴백)를 전달합니다; **avature**는 `javascript:`/`data:`/`mailto:` 링크를 버리고 링크가 모두 버려진 페이지에서 더는 탐색을 끝내지 않습니다; **gupy**도 자리표시자 로고와 `confidencia` 테넌트 서브도메인으로 기밀 커리어 페이지를 버립니다. 테스트 9988.
+> **🆕 최신 릴리스 — v1.271.91** — **커뮤니티 팩**: [@codeser](https://github.com/codeser) 의 기여 세 가지 — Evaluate의 **저장만 하기**(모델 호출 없이 구인 설명을 저장; #751 종료), 두 단계 평가를 위한 설정 가능한 **`EVAL_SCORE_MAX_TOKENS`** 채점 예산(기본값 2000, 256–32768로 클램프; #728 종료), 그리고 어댑터가 함께 제공되는 새로운 **The Jobs API**(`thejobsapi`) 스캔 소스(선택형 미국 피드, 자격증명 불필요, 레지스트리 **159 = 154 EN + 5 RU · 154 adapters**); 여기에 **인도식 급여 표기**(lakh 그룹화, "a year"/"p.a." 접미사, LPA/CTC를 거부하는 ISO-4217 화이트리스트), `js-yaml` 4.3.3, 그리고 패치된 `domutils`/`css-what` 사이트 오버라이드가 포함됩니다. 테스트 10167.
 >
-> **이전 버전 — v1.271.79** — **CAR-269 종료: 커버리지 부채 상환**. 이전에 예외였던 모든 파일이 이제 실제로 기준선 위로 측정됩니다 — jd-parse 78.77→98.62 % 분기, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — 그리고 예외 목록에는 제품 소스가 하나도 없습니다(+39 테스트; 구조적으로 죽은 방어 분기에 붙은 세 개의 `node:coverage ignore` 마커). 이제 스웜의 salvage 경로는 작업을 Done이라 부르기 전에 PR-스쿼시 마커를 요구합니다(CAR-269는 식별자만 언급한 인프라 커밋에 의해 두 번이나 Done으로 닫혔었습니다).
+> **이전 버전 — v1.271.90** — 6-에이전트 스웜이 출시한 **parent-sync 웨이브**: 새로운 **rexx-systems** 스캔 소스(rexx CNAME 위에서 운영되는 고용주 브랜드 커리어 사이트 — 명시적 `provider: rexx` 핀, 레지스트리 **141 = 136 EN + 5 RU · 136 adapters**); **Lever 급여**가 `salaryRange`에서 Ashby 기준 연율화로 읽힙니다(시간당 ×2080, 주당 ×52, 월당 ×12); **workable**과 **bamboohr** 공고는 ATS 고유의 listingIdentity(쇼트코드/테넌트 + id, 불투명 id 규칙, URL 중복 제거 폴백)를 전달합니다; **avature**는 `javascript:`/`data:`/`mailto:` 링크를 버리고 링크가 모두 버려진 페이지에서 더는 탐색을 끝내지 않습니다; **gupy**도 자리표시자 로고와 `confidencia` 테넌트 서브도메인으로 기밀 커리어 페이지를 버립니다. 테스트 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -604,8 +604,18 @@ russian_portals:
 
 ---
 
-## 제한 사항
+## 개인정보: 내 컴퓨터에 남는 것과 AI 제공자에게 가는 것
 
+- **로컬 저장.** CV(`cv.md`), 프로필(`config/`), 지원 현황(`data/applications.md`), 파이프라인, 보고서, 저장한 JD, 면접 준비, 네트워킹 계획, `.env` 키는 상위 career-ops 폴더의 내 컴퓨터에 있습니다. 기본적으로 서버는 `127.0.0.1`에 바인딩되며(`HOST`로 변경 가능), 앱 자체는 텔레메트리를 보내지 않고 활동 로그에는 작업 메타데이터만 기록합니다(요청 본문은 기록하지 않음).
+- **로컬 저장 + 클라우드 제공자 키.** 실시간 AI 작업(`#/evaluate`, 심층 리서치, 모드, CV Studio)을 실행하면 `cv.md`, `config/profile.yml`, two-pager, 메모 노트를 포함한 프롬프트가 설정한 키의 제공자(Anthropic, Gemini, OpenRouter, OpenAI…)에게 HTTPS로, 당신의 키와 함께 전송됩니다. 해당 제공자의 보존·학습 정책이 적용됩니다.
+- **로컬 저장 + Ollama.** `OLLAMA_BASE_URL`을 로컬 Ollama 엔드포인트(예: `http://localhost:11434/v1`)로 설정하고 `LLM_PROVIDER=ollama`를 고정하면, 같은 프롬프트가 그 엔드포인트로만 갑니다 — 어떤 클라우드 AI 제공자도 CV를 받지 않습니다. auto 모드에서 Ollama는 앞에 나열된 제공자(Anthropic … Fireworks) 다음에만 시도되며 Ark와 ArkCN이 그 뒤에 옵니다. 다른 제공자 키가 하나라도 있으면 `LLM_PROVIDER=ollama`를 고정하세요. 비로컬 `OLLAMA_BASE_URL`은 프롬프트를 그 호스트로 보냅니다.
+- **기타 외부 요청.** 스캔은 공개 채용 보드를 조회합니다 — 검색어는 `portals.yml`에서 오며, gupy·jobbankca·mycareersfuture·platsbanken 같은 소스는 항목에 자체 키워드가 없으면 `config/profile.yml`의 `target_roles`로 대체합니다(전송되는 것은 그 역할 이름들뿐이며 `cv.md`나 키는 보내지 않습니다). `#/map` 지오코더는 공고의 위치와 회사명만 OpenStreetMap Nominatim으로 보냅니다(CV·프로필은 절대 보내지 않음; `NOMINATIM_URL`로 자체 호스팅 가능). `#/map` 타일과 UI 글꼴은 공개 호스트에서 로드됩니다. cvstart.org 웹사이트는 앱과 별개이며, 방문 분석(Yandex Metrika)을 쓰더라도 사이트에만 해당합니다 — 설치된 앱은 절대 로드하지 않습니다.
+
+AI 아웃바운드 경로는 `tests/privacy-ollama-egress.test.mjs`로 고정되며, 전체 데이터 흐름 보고서는 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`에 있습니다.
+
+---
+
+## 제한 사항
 완전히 LLM 주도로 동작하는 모드(`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`)는 실행을 위해 LLM이 필요합니다. 웹 UI는 세 가지 옵션을 제공합니다.
 
 1. **Anthropic (우선)** — 부모 프로젝트의 `.env`에 `ANTHROPIC_API_KEY`를 설정합니다. `runAnthropic`을 경유하며 `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode 템플릿이 자동으로 인라인됩니다(REVIEW-A1). v1.8.0+에서 `claude-sonnet-4-6`이 deep-research 호출에 대해 26 KB의 grounded markdown을 반환하는 것을 라이브 검증했습니다.
@@ -810,6 +820,7 @@ career-ops-ui를 함께 만들어 주신 모든 분께 감사드립니다. 이 �
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[모든 기여자 →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

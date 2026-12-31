@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAR-416 — мастер «Подключить ИИ» (статический макет)</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f5f6f8; --card:#fff; --ink:#1b1d21; --muted:#5d6470; --line:#d9dde3; --accent:#b4232f; --accent-ink:#fff; --warn:#8a5a00; --warn-bg:#fff4d6; --ok:#1c6b3c; --ok-bg:#e7f6ec; --err:#a11a22; --err-bg:#fdecee; --soft:#eef1f6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15171a; --card:#1f2226; --ink:#eef0f3; --muted:#a8b0bb; --line:#363b42; --accent:#e05a66; --accent-ink:#15171a; --warn:#f0c060; --warn-bg:#3a2f16; --ok:#7fd49b; --ok-bg:#1b3826; --err:#ff8a93; --err-bg:#3d1d21; --soft:#262a30; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .lede { color:var(--muted); margin:0 0 20px; max-width: 900px; }
+  .screen { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin:0 0 20px; max-width: 1040px; }
+  .screen h2 { font-size:15px; margin:0 0 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px; background:var(--line); color:var(--ink); }
+  .badge-ok { background:var(--ok-bg); color:var(--ok); }
+  .badge-warn { background:var(--warn-bg); color:var(--warn); }
+  .badge-err { background:var(--err-bg); color:var(--err); }
+  .page-title { font-size:18px; font-weight:650; margin:0 0 6px; }
+  .subtitle { color:var(--muted); margin:0 0 14px; }
+  .steps { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; padding:0; list-style:none; font-size:12px; }
+  .steps li { padding:3px 9px; border:1px solid var(--line); border-radius:999px; color:var(--muted); }
+  .steps li[aria-current="step"] { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .hint { color:var(--muted); font-size:12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .spacer { flex:1; }
+  button { font:inherit; border-radius:6px; padding:6px 12px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:default; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  button:disabled { opacity:.5; }
+  button.link { border:0; background:transparent; color:var(--accent); padding:0; text-decoration:underline; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:14px; margin:0 0 12px; }
+  .card-accent { border-color:var(--accent); }
+  .notice { border-radius:6px; padding:8px 10px; font-size:13px; margin:8px 0; }
+  .notice-warn { background:var(--warn-bg); color:var(--warn); }
+  .notice-err { background:var(--err-bg); color:var(--err); }
+  .notice-ok { background:var(--ok-bg); color:var(--ok); }
+  .notice-soft { background:var(--soft); color:var(--ink); }
+  .footer { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .cols2-wide { display:grid; grid-template-columns: 1.15fr .85fr; gap:18px; }
+  .howto { display:grid; grid-template-columns: minmax(0,1fr) 260px; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .howto:first-of-type { border-top:0; padding-top:0; }
+  .howto h3 { font-size:14px; margin:0 0 4px; }
+  .num { display:inline-flex; width:22px; height:22px; border-radius:50%; align-items:center; justify-content:center; background:var(--accent); color:var(--accent-ink); font-size:12px; font-weight:700; margin-right:6px; }
+  .shot { border:1px solid var(--line); border-radius:8px; padding:8px; background:var(--soft); margin:0; }
+  .shot .chrome { display:flex; gap:4px; margin-bottom:6px; }
+  .shot .dot { width:8px; height:8px; border-radius:50%; background:var(--line); }
+  .shot .browser { background:var(--card); border:1px solid var(--line); border-radius:4px; padding:8px; min-height:110px; font-size:11px; color:var(--muted); }
+  .shot figcaption { font-size:10px; color:var(--muted); margin-top:4px; }
+  .skeleton { height:8px; border-radius:4px; background:var(--line); margin:5px 0; }
+  .skeleton.w60 { width:60%; } .skeleton.w80 { width:80%; } .skeleton.w40 { width:40%; }
+  .mock-btn { display:inline-block; border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:10px; background:var(--card); color:var(--ink); }
+  .mock-btn.accent { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .keyfield { display:flex; align-items:center; gap:8px; border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; background:var(--bg); }
+  .keyfield .grow { flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .keyfield .eye { border:0; background:transparent; color:var(--muted); font-size:14px; padding:0 2px; }
+  .grid-errors { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .err-card { border:1px solid var(--line); border-left:3px solid var(--err); border-radius:8px; padding:12px; }
+  .err-card h3 { font-size:13px; margin:0 0 4px; }
+  .err-card p { margin:4px 0 8px; font-size:13px; }
+  .err-card ul { margin:4px 0 8px 18px; padding:0; font-size:12px; color:var(--muted); }
+  details { border:1px solid var(--line); border-radius:6px; padding:6px 10px; margin:8px 0; }
+  details summary { cursor:pointer; font-size:12px; color:var(--muted); }
+  details[open] summary { margin-bottom:6px; }
+  .tech { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11px; color:var(--muted); direction: ltr; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 10px; }
+  .phone { width:320px; max-width:100%; border:2px solid var(--line); border-radius:22px; padding:12px; background:var(--card); }
+  .phone .bar { width:70px; height:4px; border-radius:99px; background:var(--line); margin:0 auto 10px; }
+  .checking { display:inline-flex; align-items:center; gap:8px; color:var(--muted); }
+  .spin { width:12px; height:12px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--accent); display:inline-block; }
+  .mock-note { font-size:11px; color:var(--muted); margin-top:6px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+  @media (max-width: 760px) {
+    .cols2, .cols2-wide, .grid-errors, .howto { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<h1>«Подключить ИИ» — мастер API-ключа (CAR-416)</h1>
+<p class="lede">Статический документационный макет шага онбординга. Без скриптов и внешних ресурсов; в приложение не встроен. Тексты — русская локаль (EN-источник и копи-дек — в <code>docs/sdd/specs/2026-12-18-car-416-connect-ai-wizard-design.md</code> §5). Схематичные «скриншоты» — плейсхолдеры: перед реализацией заменить реальными снимками <code>01-openrouter-home.png</code>, <code>02-signin.png</code>, <code>03-credits.png</code>, <code>04-keys.png</code> (см. §3.4 спеки). Все 18 локалей, RTL для <code>ar</code>, поле ключа — <code>dir="ltr"</code>.</p>
+
+<!-- ─────────────────────────── State 1: start ─────────────────────────── -->
+<section class="screen" aria-labelledby="s1">
+  <h2 id="s1"><span class="badge">Состояние 1</span> Старт шага «Подключить ИИ» (десктоп)</h2>
+  <ol class="steps">
+    <li>1 Профиль</li><li aria-current="step">2 Подключить ИИ</li><li>3 Импорт</li><li>4 Отклики</li>
+  </ol>
+  <p class="page-title">Подключите ИИ за 2 минуты</p>
+  <p class="subtitle">Нужен один ключ OpenRouter — это как пароль от личного кабинета ИИ. Оценки вакансий и письма готовятся на этом компьютере.</p>
+
+  <div class="card card-accent">
+    <div class="row" style="margin-bottom:6px"><strong>OpenRouter</strong> <span class="badge">Рекомендуем</span> <span class="spacer"></span><span class="hint">~2 минуты</span></div>
+    <p style="margin:4px 0 10px">Одна регистрация — один ключ. Оплата предоплатой: <strong>$5 обычно хватает на 400–800 оценок</strong>. Одна оценка стоит около $0,003–0,012 (меньше цента).</p>
+    <div class="row">
+      <button class="primary" type="button">Получить ключ ↗</button>
+      <button type="button">У меня уже есть ключ</button>
+      <span class="spacer"></span>
+      <button class="link" type="button">Настрою позже</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">«Получить ключ» открывает openrouter.ai в новой вкладке — этот шаг остаётся на месте.</p>
+  </div>
+
+  <div class="notice notice-soft" role="note">🔒 Ключ хранится <strong>только на этом компьютере</strong>. Мы не видим его и не отправляем никуда, кроме выбранного провайдера.</div>
+
+  <details>
+    <summary>Дополнительно: другие провайдеры (17)</summary>
+    <p class="hint">Раскрывается в состояние 5 ниже.</p>
+  </details>
+  <details>
+    <summary>Без ключа: локальная модель на мощном компьютере (Ollama)</summary>
+    <p class="hint">Раскрывается в состояние 6 ниже.</p>
+  </details>
+
+  <div class="footer">
+    <button type="button">← Назад</button>
+    <span class="spacer"></span>
+    <button type="button">Настрою позже</button>
+  </div>
+  <p class="mock-note">Фокус при входе — на заголовке. «Настрою позже» всегда видна, не блокирует приложение и запоминается.</p>
+</section>
+
+<!-- ─────────────────────────── State 2: instructions + screenshots ─────── -->
+<section class="screen" aria-labelledby="s2">
+  <h2 id="s2"><span class="badge">Состояние 2</span> Инструкция «Как получить ключ» + схема-скриншоты</h2>
+  <div class="row" style="margin-bottom:8px">
+    <button class="link" type="button">← Назад к выбору</button>
+    <span class="spacer"></span>
+    <span class="hint">Шаг «Подключить ИИ» · Получить ключ</span>
+  </div>
+
+  <div class="howto">
+    <div>
+      <h3><span class="num">1</span>Откройте OpenRouter</h3>
+      <p style="margin:4px 0 8px">Нажмите «Sign in» или «Get API key».</p>
+      <button type="button">Открыть сайт ↗</button>
+      <p class="hint" style="margin:6px 0 0">https://openrouter.ai/</p>
+    </div>
+    <figure class="shot">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="browser">
+        <strong style="color:var(--ink)">OpenRouter</strong>
+        <div class="skeleton w80"></div><div class="skeleton w60"></div>
+        <div style="margin-top:8px"><span class="mock-btn accent">Sign in</span> <span class="mock-btn">Get API key</span></div>
+      </div>
+      <figcaption>Схема · заменить на 01-openrouter-home.png</figcaption>
+    </figure>
+  </div>
+
+  <div class="howto">
+    <div>
+      <h3><span class="num">2</span>Войдите или создайте аккаунт</h3>
+      <p style="margin:4px 0 8px">Подойдёт Google, GitHub или обычная почта.</p>
+    </div>
+    <figure class="shot">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="browser">
+        <strong style="color:var(--ink)">Вход</strong>
+        <div class="skeleton w80"></div><div class="skeleton w80"></div>
+        <div style="margin-top:6px"><span class="mock-btn">Google</span> <span class="mock-btn">GitHub</span> <span class="mock-btn">Email</span></div>
+      </div>
+      <figcaption>Схема · заменить на 02-signin.png</figcaption>
+    </figure>
+  </div>
+
+  <div class="howto">
+    <div>
+      <h3><span class="num">3</span>Пополните баланс на $5 (один раз)</h3>
+      <p style="margin:4px 0 8px">Это предоплата — больше $5 само не спишется. $5 обычно хватает на 400–800 оценок.</p>
+      <button type="button">Открыть пополнение ↗</button>
+    </div>
+    <figure class="shot">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="browser">
+        <strong style="color:var(--ink)">Credits</strong>
+        <div class="skeleton w60"></div>
+        <div style="margin-top:6px"><span class="mock-btn">$5</span> <span class="mock-btn">$10</span> <span class="mock-btn accent">Add credits</span></div>
+      </div>
+      <figcaption>Схема · заменить на 03-credits.png</figcaption>
+    </figure>
+  </div>
+
+  <div class="howto">
+    <div>
+      <h3><span class="num">4</span>Создайте ключ и скопируйте его целиком</h3>
+      <p style="margin:4px 0 8px">Settings → Keys → Create Key. Назовите ключ «career-ops-ui», при желании задайте <strong>лимит $5</strong> на ключ и скопируйте его. Ключ показывается один раз.</p>
+      <button type="button">Открыть ключи ↗</button>
+    </div>
+    <figure class="shot">
+      <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+      <div class="browser">
+        <strong style="color:var(--ink)">Settings → Keys</strong>
+        <div class="skeleton w80"></div><div class="skeleton w60"></div>
+        <div style="margin-top:6px"><span class="mock-btn accent">Create Key</span> <span class="mock-btn">Copy</span></div>
+      </div>
+      <figcaption>Схема · заменить на 04-keys.png</figcaption>
+    </figure>
+  </div>
+
+  <div class="notice notice-soft">Ключ выглядит так: <code>sk-or-v1-…</code> (обычно 70+ символов). Он показывается один раз — скопируйте его целиком.</div>
+  <div class="footer">
+    <button class="primary" type="button">У меня уже есть ключ — вставить ниже ↓</button>
+    <span class="spacer"></span>
+    <button type="button">Настрою позже</button>
+  </div>
+  <p class="mock-note">Подписи кнопок на сайте провайдера сверяются с живыми скриншотами при реализации. Картинки — статические файлы приложения (CSP <code>img-src</code> не расширяем); alt-текст локализован.</p>
+</section>
+
+<!-- ─────────────────────────── State 3: key input, checking, success ──── -->
+<section class="screen" aria-labelledby="s3">
+  <h2 id="s3"><span class="badge">Состояние 3</span> Поле ключа, «Проверить ключ», успех</h2>
+
+  <div class="cols2">
+    <div>
+      <p class="page-title" style="font-size:15px">Вставьте ключ OpenRouter</p>
+      <label class="hint" for="k1">Ключ OpenRouter</label>
+      <div class="keyfield" style="margin:4px 0 6px">
+        <span class="grow" id="k1" aria-label="Ключ OpenRouter">sk-or-v1-••••••••••••••••••••••••••••••••••••••••••••••••</span>
+        <button class="eye" type="button" aria-label="Показать ключ" aria-pressed="false">👁</button>
+      </div>
+      <p class="hint" style="margin:0 0 10px">Ключ начинается с <code>sk-or-v1-</code> и обычно длиной 70+ символов.</p>
+      <div class="row">
+        <button class="primary" type="button">Проверить ключ</button>
+        <span class="hint">Проверка стоит меньше цента.</span>
+      </div>
+    </div>
+
+    <div>
+      <p class="page-title" style="font-size:15px">Проверяем…</p>
+      <p class="checking" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span> Проверяем ключ… обычно 2–5 секунд</p>
+      <div class="row" style="margin-top:10px">
+        <button type="button" disabled aria-busy="true">Проверить ключ</button>
+        <button type="button">Отменить</button>
+      </div>
+      <p class="mock-note">Поле и кнопка заняты; таймаут 15 с; ключ ещё не сохранён.</p>
+    </div>
+  </div>
+
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+
+  <div class="notice notice-ok" role="status">
+    <strong>✓ Ключ работает. ИИ подключён.</strong><br>
+    OpenRouter · <code>deepseek/deepseek-v3.2</code> · около $0,003–0,012 за оценку<br>
+    <span class="hint">Сохранено в локальных настройках. Ключ хранится только на этом компьютере.</span>
+  </div>
+  <div class="row">
+    <button class="primary" type="button">Продолжить настройку →</button>
+    <button type="button">Изменить ключ</button>
+  </div>
+
+  <div class="cols2" style="margin-top:14px">
+    <div class="card">
+      <strong>Сколько это стоит и как ограничить расходы</strong>
+      <p style="margin:6px 0 0">Одна оценка стоит около $0,003–0,012 (меньше цента). Пополнения на $5 обычно хватает на 400–800 оценок. OpenRouter — предоплата: само ничего не спишется. В OpenRouter → Keys можно задать лимит $5 на сам ключ. Приложение не обращается к ИИ в фоне — только по нажатию.</p>
+    </div>
+    <div class="card">
+      <strong>Где хранится ключ</strong>
+      <p style="margin:6px 0 0">Ключ сохраняется только в локальном файле .env на этом компьютере (доступ только владельцу) и маскируется в настройках. Он не пишется в логи, не коммитится и не отправляется нам. При запуске ИИ выбранному провайдеру уходит только подготовленный промпт — если резюме чувствительное, ознакомьтесь с политикой провайдера.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────────── State 4: errors ─────────────────────────── -->
+<section class="screen" aria-labelledby="s4">
+  <h2 id="s4"><span class="badge">Состояние 4</span> Ошибки — обычным языком, на языке интерфейса</h2>
+  <p class="hint">Сервер отдаёт машинный <code>code</code> + техническую строку <code>tech</code>; SPA показывает локализованный текст по коду. Никаких «502» и сырых английских строк в заголовке.</p>
+  <div class="grid-errors">
+    <div class="err-card" role="alert">
+      <h3>Ключ не подошёл</h3>
+      <p>Проверьте, что скопирован весь ключ и он не удалён в OpenRouter. Если сомневаетесь — создайте новый ключ.</p>
+      <div class="row"><button type="button">Открыть OpenRouter → Keys ↗</button><button type="button">Попробовать другой ключ</button></div>
+      <details><summary>Технические детали</summary><div class="tech">code: invalid_key · OpenRouter API: User not found</div></details>
+    </div>
+    <div class="err-card" role="alert">
+      <h3>На ключе закончились средства</h3>
+      <p>Пополните баланс OpenRouter или поднимите лимит ключа. Обычно достаточно $5 — этого хватает на 400–800 оценок.</p>
+      <div class="row"><button type="button">Открыть пополнение ↗</button><button type="button">Я пополнил — проверить снова</button></div>
+      <details><summary>Технические детали</summary><div class="tech">code: no_credits · OpenRouter API: HTTP 402</div></details>
+    </div>
+    <div class="err-card" role="alert">
+      <h3>Не удалось связаться с OpenRouter</h3>
+      <p>Проверьте подключение к интернету и нажмите «Проверить снова». Ключ никуда не отправлялся.</p>
+      <div class="row"><button type="button">Проверить снова</button></div>
+      <details><summary>Технические детали</summary><div class="tech">code: provider_unreachable · fetch failed</div></details>
+    </div>
+    <div class="err-card" role="alert">
+      <h3>OpenRouter не отвечает</h3>
+      <p>Это бывает при медленном интернете или проблемах у провайдера. Попробуйте ещё раз через минуту.</p>
+      <div class="row"><button type="button">Проверить снова</button></div>
+      <details><summary>Технические детали</summary><div class="tech">code: provider_timeout · timeout (15s)</div></details>
+    </div>
+    <div class="err-card" role="alert">
+      <h3>Похоже, ключ скопирован не целиком</h3>
+      <p>Проверьте, что скопировали всю строку от <code>sk-or-v1-</code> до конца. Скопируйте ключ ещё раз в OpenRouter → Keys.</p>
+      <div class="row"><button type="button">Открыть ключи ↗</button><button type="button">Вставить другой ключ</button></div>
+      <details><summary>Технические детали</summary><div class="tech">code: malformed_key · локальная проверка (без сети)</div></details>
+    </div>
+    <div class="err-card" role="alert">
+      <h3>Провайдер просит немного подождать</h3>
+      <p>Подождите минуту и нажмите «Проверить снова». Ключ при этом рабочий — это временное ограничение частоты.</p>
+      <div class="row"><button type="button">Проверить снова</button></div>
+      <details><summary>Технические детали</summary><div class="tech">code: rate_limited · HTTP 429 · retryAfterSec: 60</div></details>
+    </div>
+  </div>
+  <p class="mock-note">Полная таблица кодов (включая <code>budget_exceeded</code>, <code>model_unavailable</code>, <code>provider_error</code>, <code>unsupported_provider</code>) — §3.3 спеки. Те же коды планируются для ошибок оценки (CAR-368/CAR-376).</p>
+</section>
+
+<!-- ─────────────────────────── State 6: more providers ─────────────────── -->
+<section class="screen" aria-labelledby="s5">
+  <h2 id="s5"><span class="badge">Состояние 5</span> «Дополнительно»: другие провайдеры (17)</h2>
+  <details open>
+    <summary>Дополнительно: другие провайдеры (17)</summary>
+    <p class="hint"><strong>Бесплатный старт</strong></p>
+    <ul>
+      <li><strong>Google Gemini (AI Studio)</strong> — есть бесплатный лимит; нужен Google-аккаунт; ограничения и обработка данных — на стороне Google. <button class="link" type="button">Настроить</button></li>
+      <li><strong>GitHub Models</strong> — есть бесплатный лимит; нужен GitHub-аккаунт и токен с правом <code>models</code>. <button class="link" type="button">Настроить</button></li>
+    </ul>
+    <p class="hint"><strong>Платные</strong></p>
+    <ul>
+      <li><strong>Anthropic (Claude)</strong> — если уже есть ключ Claude; отличное качество длинных отчётов. <button class="link" type="button">Настроить</button></li>
+      <li><strong>OpenAI</strong> — если уже есть ключ OpenAI. <button class="link" type="button">Настроить</button></li>
+      <li><strong>DeepSeek</strong> — самая низкая цена за токены. <button class="link" type="button">Настроить</button></li>
+      <li><strong>Qwen (DashScope)</strong>, <strong>GLM (Z.ai)</strong>, <strong>Kimi (Moonshot)</strong>, <strong>MiniMax</strong>, <strong>Mistral</strong>, <strong>Grok (xAI)</strong>, <strong>Together</strong>, <strong>Fireworks</strong>, <strong>BytePlus Ark</strong>, <strong>Volcengine Ark</strong> — открыть поля в App settings.</li>
+      <li><strong>Hermes</strong> — свой локальный шлюз для продвинутых (см. справку).</li>
+    </ul>
+    <p class="hint"><strong>Локально без ключа</strong></p>
+    <ul>
+      <li><strong>Ollama</strong> — см. состояние 6.</li>
+    </ul>
+    <p class="mock-note">«Настроить» прокручивает/переходит в <code>#/config?tab=api-keys</code> к существующему полю провайдера (подсказки уже есть); отдельные скриншот-инструкции — только у OpenRouter и Ollama.</p>
+  </details>
+</section>
+
+<!-- ─────────────────────────── State 7: Ollama ─────────────────────────── -->
+<section class="screen" aria-labelledby="s6">
+  <h2 id="s6"><span class="badge">Состояние 6</span> Без ключа: локальная модель (Ollama)</h2>
+  <details open>
+    <summary>Без ключа: локальная модель на мощном компьютере (Ollama)</summary>
+    <div class="notice notice-warn" role="note">
+      <strong>Только для мощного компьютера.</strong> Нужно 16 ГБ ОЗУ (рекомендуется 32 ГБ), 8+ ГБ свободного места на диске и видеокарта с 8+ ГБ VRAM или Apple Silicon. На слабом ноутбуке оценка может идти десятки минут и не уложиться в лимит 480 секунд. Качество отчёта ниже, чем у облачной модели.
+    </div>
+    <p>Установите Ollama, выполните <code>ollama pull qwen2.5:14b</code> (или другую модель), оставьте Ollama запущенной и нажмите «Проверить». Ключ не нужен, данные не покидают компьютер.</p>
+    <div class="row">
+      <button class="primary" type="button">Проверить Ollama</button>
+      <span class="hint">Проверим, что Ollama запущена и модель отвечает.</span>
+    </div>
+    <div class="notice notice-err" role="alert" style="margin-top:10px">
+      <strong>Ollama не запущена на этом компьютере.</strong> Запустите приложение Ollama (или <code>ollama serve</code>) и попробуйте снова.
+    </div>
+    <details><summary>Технические детали</summary><div class="tech">code: local_no_server · http://localhost:11434/v1</div></details>
+  </details>
+</section>
+
+<!-- ─────────────────────────── Mobile ──────────────────────────────────── -->
+<section class="screen" aria-labelledby="s8">
+  <h2 id="s8"><span class="badge">Мобильный</span> 390 px — одна колонка</h2>
+  <div class="phone">
+    <div class="bar"></div>
+    <div class="row" style="margin-bottom:8px"><span class="badge">Шаг 2 из 4</span><span class="spacer"></span><button class="link" type="button">Позже</button></div>
+    <p class="page-title" style="font-size:16px">Подключите ИИ за 2 минуты</p>
+    <p class="hint">Один ключ OpenRouter. Оценки и письма — на этом компьютере.</p>
+    <div class="card card-accent" style="padding:10px">
+      <div class="row" style="margin-bottom:4px"><strong>OpenRouter</strong> <span class="badge">Рекомендуем</span></div>
+      <p class="hint" style="margin:0 0 8px">$5 обычно хватает на 400–800 оценок. Одна оценка ≈ $0,003–0,012.</p>
+      <div class="row" style="gap:6px"><button class="primary" type="button" style="flex:1">Получить ключ ↗</button></div>
+      <div class="row" style="margin-top:6px"><button type="button" style="flex:1">У меня уже есть ключ</button></div>
+    </div>
+    <p class="hint">🔒 Ключ хранится только на этом компьютере.</p>
+    <details><summary>Дополнительно (17)</summary></details>
+    <details><summary>Без ключа: Ollama</summary></details>
+  </div>
+  <p class="mock-note">Кнопки на всю ширину; картинки-шаги над текстом; без горизонтального скролла; при фокусе на поле клавиатура не перекрывает кнопку «Проверить ключ».</p>
+</section>
+
+</body>
+</html>

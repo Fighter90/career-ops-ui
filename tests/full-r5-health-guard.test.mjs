@@ -127,7 +127,7 @@ test('FULL-R5: the guarded tree is the ONLY tree — no hand-duplicated summary/
   assert.ok(returns <= 1, 'health.js must have a single return tree (the guarded body)');
   // The inline duplicate carried its own copy of each block; after the fix
   // those appear exactly once (inside the body[] build).
-  for (const marker of ['v2-portals-health-ok', "c('details'", "requiredChecks.map(checkRow)"]) {
+  for (const marker of ['v2-portals-health-ok', "c('details', { className: 'v2-portals-optional'", "requiredChecks.map(checkRow)"]) {
     const count = SRC.split(marker).length - 1;
     assert.ok(count === 1, `"${marker}" must appear exactly once (got ${count}) — the duplicated tree is back`);
   }
