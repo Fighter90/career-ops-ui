@@ -852,6 +852,7 @@ bu önekle oluşturulan bir bağlantı 404 döner (v1.237.0'da düzeltildi).
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Bir RSS/Atom beslemesi yayınlayan herhangi bir iş kartına (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …) tarayıcıyı yöneltmek için `provider: rss` artı bir `rss:` (veya `feed_url:`) anahtarı içeren bir girdi ekleyin — **kod değişikliği yok**. RSS adaptörü her `<item>`'ı ayrıştırır (CDATA + HTML varlıkları, başlıklar/şirketler etiket-arındırılmış), onu bir işe normalleştirir ve ATS kaynaklarıyla aynı `title_filter` / `location_filter` + çiftleme-önleme + pipeline'a-ekleme akışını çalıştırır. **RSS** ardından `#/scan` filtre açılır menüsünde seçilebilir bir kaynak olarak görünür. (web-ui v1.62.x)

@@ -505,6 +505,7 @@ tracked_companies:
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 وجّه الماسح إلى أي لوحة وظائف تنشر تغذية RSS/Atom (LaraJobs وWeWorkRemotely وRemoteOK وgolangprojects وغيرها) بإضافة إدخال مع `provider: rss` بالإضافة إلى مفتاح `rss:` (أو `feed_url:`) — **دون تغييرات برمجية**. مُكيّف RSS يُحلّل كل `<item>` (CDATA + كيانات HTML، العناوين/شعارات الشركات مُجرَّدة من علامات HTML)، يُوحّده إلى وظيفة، ويُشغّل نفس تدفق `title_filter` / `location_filter` + إزالة التكرار + إلحاق الخط الوظيفي كمصادر ATS. **RSS** يظهر بعدها كمصدر قابل للاختيار في القائمة المنسدلة للتصفية في `#/scan`. (web-ui v1.62.x)

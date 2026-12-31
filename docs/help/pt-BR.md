@@ -747,6 +747,7 @@ link construído para qualquer outro mercado com ele retorna 404
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Aponte o scanner para qualquer portal de vagas que publique um feed RSS/Atom (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …) adicionando uma entrada com `provider: rss` e uma chave `rss:` (ou `feed_url:`) — **sem mudanças de código**. O adaptador RSS analisa cada `<item>` (CDATA + entidades HTML, títulos/empresas sem tags), normaliza para uma vaga e executa o mesmo fluxo `title_filter` / `location_filter` + dedup + acréscimo ao pipeline das fontes ATS. Em seguida, **RSS** aparece como fonte selecionável no menu de filtro de `#/scan`. (web-ui v1.62.x)

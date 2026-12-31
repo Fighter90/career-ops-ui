@@ -823,6 +823,7 @@ i v1.237.0).
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Peg scanneren mod et hvilket som helst jobboard, der publicerer et RSS/Atom-feed (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …) ved at tilføje en post med `provider: rss` plus en `rss:` (eller `feed_url:`)-nøgle — **ingen kodeændringer**. RSS-adapteren parser hvert `<item>` (CDATA + HTML-entiteter, titler/virksomheder tag-strippet), normaliserer det til et job og kører samme `title_filter` / `location_filter` + dedup + pipeline-append-flow som ATS-kilder. **RSS** vises derefter som en valgbar kilde i `#/scan`-filter-dropdownen. (web-ui v1.62.x)
