@@ -157,7 +157,7 @@ test('cv: header action buttons are one text-only system (no emoji glyph mix)', 
 
 // ── 5 · tracker ALL tab sentence case ───────────────────────────────────────
 test('tracker: "All statuses" is sentence case wherever the locale has case', () => {
-  const CASED = ['en', 'es', 'pt-BR', 'ru', 'fr', 'pl', 'uk', 'da', 'de', 'it', 'tr'];
+  const CASED = ['en', 'es', 'pt-BR', 'ru', 'fr', 'pl', 'da', 'de', 'it', 'tr'];
   for (const lang of CASED) {
     const v = DICT['track.allStatus'][lang];
     assert.match(v, /^\p{Lu}/u, `${lang}: "${v}" must start with a capital (matches the status labels)`);

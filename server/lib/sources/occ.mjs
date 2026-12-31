@@ -124,10 +124,14 @@ export function assertOccUrl(url) {
 
 /**
  * Strip tags, decode entities, collapse whitespace.
+ * CAR-325 (parent #7384): linear. `/<[^>]+>/g` rescans the rest of the text from
+ * every `<` of an unclosed run — quadratic, seconds per call on 40,000 of them.
+ * The `(>?)` form consumes such a run once and hands it back unchanged; every
+ * other match is the one the old pattern made, so the output is the same.
  * @param {string} html
  */
 function text(html) {
-  return decodeEntities(String(html ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(String(html ?? '').replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -321,8 +325,8 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
   const errors = [];
   let succeeded = 0; // query/state pairs whose first page the board answered
   let requests = 0;
-  // A page AFTER the first failed: that pair is only partly read, while the
-  // pages already collected are kept (parent #6987).
+  // A page after the first failing ends that pair's pagination early; the
+  // board is then only partly read (parent #6987).
   let laterPageFailed = false;
 
   for (const query of queries) {
@@ -346,7 +350,7 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
           // Recall-first: one bad keyword/state/page must not kill the board,
           // but record it for the outage guard below.
           if (page === 1) errors.push(`${pair}: ${(err && err.message) || err}`);
-          else laterPageFailed = true; // the pages already read are kept
+          else laterPageFailed = true;
           break;
         }
 
@@ -400,9 +404,10 @@ export async function fetchOcc(endpoint = BASE_URL, opts = {}) {
   if (succeeded === 0 && errors.length) {
     throw new Error(`occ: all ${errors.length} search request(s) failed — ${errors[0]}`);
   }
-  // Part of the board was never read: a keyword/state pair failed while another
-  // answered, or a later page failed. The result says so, so the scan logs the
-  // board partial instead of reachable (parent #6987).
-  if (errors.length || laterPageFailed) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  // A failed pair or a later page that never answered means the board was only
+  // partly read; say so instead of presenting the partial result as whole.
+  if (errors.length || laterPageFailed) {
+    markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  }
   return jobs;
 }

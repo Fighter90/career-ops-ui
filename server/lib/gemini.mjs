@@ -68,7 +68,7 @@ export async function runGemini(prompt, opts = {}) {
     try { json = JSON.parse(text); } catch { json = { raw: text }; }
     if (!res.ok) {
       const detail = json?.error?.message || json?.error?.status || `HTTP ${res.status}`;
-      return { markdown: '', usage: null, error: `Gemini API: ${detail}` };
+      return { markdown: '', usage: null, error: `Gemini API: ${detail}`, status: res.status };
     }
     // generateContent: candidates[0].content.parts[].text
     const cand = (json.candidates || [])[0] || {};

@@ -261,3 +261,28 @@ test('adapter: matches only on provider=agenticjobs; buildEndpoint default/overr
   assert.equal(agenticjobsAdapter.buildEndpoint({ api: 'https://evil.com/' }), FEED_URL);
   assert.equal(agenticjobsAdapter.buildEndpoint({ agenticjobs: 'http://agentic-engineering-jobs.com/' }), FEED_URL);
 });
+
+// CAR-324 (parent #7384): the passes in stripHtml are linear. The script/style
+// lazy regex and /<[^>]+>/g each rescanned the rest of the text from every
+// opener that never completed — 40,000 unclosed `<` took about 4 s on a
+// description a posting supplies, with the event loop blocked. The linear
+// forms hand an unclosed run back unchanged, so the output is the same.
+test('stripHtml: a "<" inside an attribute is part of the tag, an unclosed "<" is text (as before)', () => {
+  assert.equal(stripHtml('<p title="a<b">Ship &amp; iterate</p>'), 'Ship & iterate');
+  assert.equal(stripHtml('5 < 10 <script>x</script>'), '5 < 10');
+});
+
+test('stripHtml: 40,000 unclosed "<" are stripped within budget (linear, parent #7384)', () => {
+  const hostile = '<'.repeat(40_000);
+  assert.equal(stripHtml(hostile), hostile);
+  // The quadratic strip takes seconds on every run; the linear one well under
+  // a millisecond, which a loaded runner can still stall — the fastest of
+  // three runs is what the bound is checked against.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i += 1) {
+    const started = performance.now();
+    stripHtml(hostile);
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `stripHtml on 40,000 unclosed "<" took ${best.toFixed(0)} ms — the quadratic strip is back`);
+});

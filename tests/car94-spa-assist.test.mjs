@@ -144,7 +144,7 @@ test('CAR-94.3: two-pager Save with an unrecovered failed load requires an expli
 
 test('CAR-94.3: the overwrite warning sentence is localized in all 18 locales', () => {
   const dict = loadAssembledDict();
-  const langs = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+  const langs = ['en', 'es', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'fr', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
   const row = dict['twoPager.overwriteWarn'];
   assert.ok(row && !row['@alias'], 'twoPager.overwriteWarn must be a real dict key');
   for (const lang of langs) {
@@ -248,7 +248,9 @@ for (const [name, SRC, btn] of [['interview-digest', DIGEST, 'btn'], ['orientati
       'emptyState = [status, <btn>Row] — the button must not live inside the replaced content');
     const handler = sliceFn(SRC, ".addEventListener('click', async () => {");
     assert.match(handler, new RegExp(`^\\s{4}${btn}\\.disabled = true;`, 'm'));
-    assert.match(handler, /catch \(err\) \{[\s\S]{0,300}?showStatus\(/,
+    // CAR-431 — orientation's catch now renders a localized provider-error
+    // block before showStatus, so allow room for it.
+    assert.match(handler, /catch \(err\) \{[\s\S]{0,900}?showStatus\(/,
       'the catch path must restore the box content (error + the button below it), not leave the spinner');
     assert.match(handler, new RegExp(`finally \\{\\s*${btn}\\.disabled = false;`),
       'the button is re-enabled on every path');

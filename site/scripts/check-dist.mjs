@@ -27,7 +27,7 @@ export const MAX_CHANGELOG_BYTES = 250 * 1024;
 export function siteSlugs() {
   const src = readFileSync(join(SITE, 'src', 'i18n', 'locales.ts'), 'utf8');
   const slugs = [...src.matchAll(/slug:\s*'([^']*)'/g)].map((m) => m[1]);
-  if (slugs.length < 19) throw new Error(`[check-dist] found only ${slugs.length} locale slugs in src/i18n/locales.ts`);
+  if (slugs.length < 18) throw new Error(`[check-dist] found only ${slugs.length} locale slugs in src/i18n/locales.ts`);
   return slugs;
 }
 
@@ -93,7 +93,7 @@ function main() {
     for (const e of errors) console.error(`  - ${e}`);
     process.exit(1);
   }
-  console.log('[check-dist] ✓ one <h1> per help/changelog page ×19 · changelog pages within budget');
+  console.log('[check-dist] ✓ one <h1> per help/changelog page ×18 · changelog pages within budget');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

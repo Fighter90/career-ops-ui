@@ -13,6 +13,10 @@
  *   2. /api/scan/reposts memoizes detectRepostsFromFile keyed on the
  *      scan-history's mtime+size+window — the clustering is recomputed
  *      only when the history actually changed, not on every page mount.
+ *   3. (2026-12-06) /api/scan-results builds its served snapshot once per
+ *      change of last-scan.json / profile.yml and keeps it capped — every
+ *      call used to re-parse the whole file, and concurrent #/scan + #/map
+ *      mounts stacked those copies until prod died with a heap OOM.
  *
  * CI isolation: CAREER_OPS_ROOT is a fresh mkdtemp, dynamic imports inside
  * before(), in-process server on an ephemeral port.
@@ -107,5 +111,40 @@ describe('GET /api/scan/reposts — memoized on history mtime+size+window', () =
     const d180 = await get('?window=180');
     assert.equal(d7.windowDays, 7);
     assert.equal(d180.windowDays, 180);
+  });
+});
+
+describe('GET /api/scan-results — the served snapshot is parsed once per change (heap OOM, 2026-12-06)', () => {
+  const lastScan = () => resolve(dir, 'data', 'last-scan.json');
+
+  test('repeat reads do not re-parse last-scan.json', async () => {
+    const { readFileSync } = await import('node:fs');
+    const p = lastScan();
+    const pinned = new Date('2026-12-01T00:00:00Z'); // whole seconds: the stat round-trips exactly
+    utimesSync(p, pinned, pinned);
+    const first = await (await fetch(`${baseUrl}/api/scan-results`)).json();
+    // Same size, same mtime, unparseable bytes: a route that re-reads the file would now
+    // serve the empty fallback; the memo keeps serving the snapshot it built.
+    const size = readFileSync(p).length;
+    writeFileSync(p, 'x'.repeat(size));
+    utimesSync(p, pinned, pinned);
+    const again = await (await fetch(`${baseUrl}/api/scan-results`)).json();
+    const paged = await (await fetch(`${baseUrl}/api/scan-results?region=en&limit=10`)).json();
+    assert.deepEqual(again.en, first.en, 'served from the memo, not a fresh parse');
+    assert.equal(paged.rows[0].description.length, 4000, 'the paged mode reads the same capped memo');
+  });
+
+  test('a rewritten last-scan.json is served at once', async () => {
+    const p = lastScan();
+    const next = { ...SNAPSHOT, en: { ...SNAPSHOT.en, filtered: [job('Brand New', { description: 'fresh' })] } };
+    writeFileSync(p, JSON.stringify(next));
+    const later = new Date(Date.now() + 5000);
+    utimesSync(p, later, later);
+    const b = await (await fetch(`${baseUrl}/api/scan-results`)).json();
+    assert.equal(b.en.filtered.length, 1);
+    assert.equal(b.en.filtered[0].title, 'Brand New', 'the memo must invalidate on a changed snapshot file');
+    writeFileSync(p, JSON.stringify(SNAPSHOT));
+    const later2 = new Date(Date.now() + 10000);
+    utimesSync(p, later2, later2);
   });
 });

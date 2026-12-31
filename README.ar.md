@@ -3,35 +3,35 @@
 > واجهة ويب أنيقة بأسلوب التوثيق التقني لخط أنابيب البحث عن عمل بالذكاء الاصطناعي — [career-ops](https://github.com/Fighter90/career-ops).
 > ابحث عن الوظائف وقيّمها واستكشفها وقدّم طلباتك وتتبّع كل عرض من تبويب واحد في المتصفح — بدلاً من التنقل بين Claude Code والطرفية وملفات markdown.
 
-[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | **🇸🇦 العربية** | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+[🇬🇧 English](README.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | **🇸🇦 العربية** | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
 > ترجمات هذا الدليل موجودة في README لكل لغة:
-> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇬🇧 English](README.md) · [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 _واجهة غير رسمية — لا علاقة لها بـ career-ops / santifer ولا تحظى بموافقتهما._
 
-[![tests](https://img.shields.io/badge/tests-8644%20passed-brightgreen)](#الاختبارات)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#الاختبارات)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#الاختبارات)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#الاختبارات)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#المتطلبات)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.19-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.19)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 أحدث إصدار — v1.271.19** — **موجة المزامنة مع الأب (parent-sync)** شُحنت بواسطة سرب من 6 وكلاء: مصدر مسح **جديد — rexx-systems** (مواقع وظائف تحمل هوية صاحب العمل على CNAME تابع لـ rexx — تثبيت صريح عبر `provider: rexx`، والسجل **141 = 136 EN + 5 RU · 136 adapters**)؛ **رواتب Lever** تُقرأ من `salaryRange` مع تحويل سنوي على أساس Ashby (×2080 للساعي، ×52 للأسبوعي، ×12 للشهري)؛ منشورات **workable** و**bamboohr** تحمل هوية الإدراج الأصلية لنظام ATS (listingIdentity) — shortcode/tenant + id، قواعد المعرّفات المعتمة، واللجوء إلى dedup عبر URL؛ **avature** يتجاهل روابط `javascript:`/`data:`/`mailto:` ولم يعد ينهي جولته عند صفحة أُسقطت روابطها كلها؛ **gupy** يسقط صفحات الوظائف السرية أيضًا عبر شعار العنصر البديل الخاص بها والمجال الفرعي للمستأجر المطابق لـ `confidencia`. الاختبارات: 8644.
+> **🆕 أحدث إصدار — v1.271.91** — **حزمة المجتمع**: ثلاث مساهمات من [@codeser](https://github.com/codeser) — **الحفظ فقط** في صفحة التقييم (احتفظ بوصف وظيفة دون صرف نداء نموذج؛ يُغلق #751)، وميزانية تسجيل قابلة للضبط عبر **`EVAL_SCORE_MAX_TOKENS`** للتقييم ذي الخطوتين (الافتراضي 2000، مقيَّدة بين 256 و32768؛ يُغلق #728)، ومصدر مسح جديد **‏The Jobs API** ‏(`thejobsapi`) مع محوّله (تغذية أمريكية اختيارية، بلا بيانات اعتماد، السجل **159 = 154 EN + 5 RU · 154 adapters**)؛ إضافة إلى **تدوين الرواتب الهندي** (تجميع lakh، واللواحق “a year”/“p.a.”، وقائمة بيضاء بـ ISO-4217 ترفض LPA/CTC)، و`js-yaml` 4.3.3، وتجاوزات مُرقَّعة لـ `domutils`/`css-what` في الموقع. الاختبارات: 10167.
 >
-> **السابق — v1.271.18** — **إغلاق CAR-269: سداد دين التغطية**. كل ملف كان مستثنىً سابقًا يقيس الآن فعليًا فوق الحد — jd-parse من 78.77 إلى 98.62 % من التفرعات، talentlink/tkms/tkms-adapter/_salary-text/posting-close/states إلى 100 % — وقائمة الاستثناءات لا تتضمن أي مصدر من مصادر المنتج (+39 اختبارًا؛ ثلاث علامات `node:coverage ignore` على تفرعات دفاعية ميتة). يتطلب مسار الإنقاذ الخاص بالسرب الآن علامة squash على PR قبل وسم العمل بأنه منجز (كان قد أُغلق CAR-269 مرتين بوصفه منجزًا بواسطة كومِتات بنية تحتية اكتفت بذكر المعرّف).
+> **السابق — v1.271.90** — **موجة المزامنة مع الأب (parent-sync)** شُحنت بواسطة سرب من 6 وكلاء: مصدر مسح **جديد — rexx-systems** (مواقع وظائف تحمل هوية صاحب العمل على CNAME تابع لـ rexx — تثبيت صريح عبر `provider: rexx`، والسجل **141 = 136 EN + 5 RU · 136 adapters**)؛ **رواتب Lever** تُقرأ من `salaryRange` مع تحويل سنوي على أساس Ashby (×2080 للساعي، ×52 للأسبوعي، ×12 للشهري)؛ منشورات **workable** و**bamboohr** تحمل هوية الإدراج الأصلية لنظام ATS (listingIdentity) — shortcode/tenant + id، قواعد المعرّفات المعتمة، واللجوء إلى dedup عبر URL؛ **avature** يتجاهل روابط `javascript:`/`data:`/`mailto:` ولم يعد ينهي جولته عند صفحة أُسقطت روابطها كلها؛ **gupy** يسقط صفحات الوظائف السرية أيضًا عبر شعار العنصر البديل الخاص بها والمجال الفرعي للمستأجر المطابق لـ `confidencia`. الاختبارات: 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
 >
 > 📜 سجل الإصدارات الكامل: **[CHANGELOG.ar.md](CHANGELOG.ar.md)**.
 
-[![career-ops-ui](./images/dashboard-ar.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+[![career-ops-ui](./images/dashboard-ar.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ مشاهدة المعاينة](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+**[▶ مشاهدة المعاينة](https://youtu.be/beenLmUsVZg)**
 
 <div dir="rtl">
 
@@ -111,7 +111,7 @@ career-ops هو أول تطبيق مرجعي [لبيان CareerOps](https://care
 | **المتتبّع** | جدول مصفّى للطلبات فوق `data/applications.md` |
 | **السيرة الذاتية (CV)** | محرر markdown مباشر مع معاينة جانبية وحماية XSS من جهة الخادم |
 | **صحة النظام** | شارات حالة الإعداد؛ تشغيل `doctor.mjs` بنقرة واحدة |
-| **المساعدة** | توثيق مدمج بـ 19 لغة (بما فيها العربية) |
+| **المساعدة** | توثيق مدمج بـ 18 لغة (بما فيها العربية) |
 | **مهام المسار المهني** | `#/tasks` — لوحة كانبان شخصية في مجموعة النمو لعملك المهني الخاص (التحضير للمقابلات، التعلّم، التواصل المهني)، منفصلة عن متتبّع الطلبات: أعمدة **Backlog / In Progress / Done** يكون السحب بينها هو تغيير الحالة ذاته (استدعاء API قياسي واحد، متفائل مع تراجع)، ولوحة المفاتيح ←/→ + Enter، ومنتقي حالة لكل بطاقة على الهاتف، وإضافة سريعة في كل عمود، ونافذة تفاصيل (ملاحظات / أولوية / وسوم). تخزين محلي أولًا في `data/career-tasks.json`. |
 
 ## البداية السريعة
@@ -322,7 +322,7 @@ career-ops/
 
 يعمل career-ops على أفضل نحو حين يكون **دائم التشغيل** — يمسح بينما تنام، ويمكن الوصول إليه من أي متصفح. لوضع المنظومة كاملةً على خادم صغير — خط الأنابيب الأصل **career-ops**، وهذا العارض **career-ops-ui**، و**المحرّك** الذي يشغّل الذكاء الاصطناعي (**اشتراك Claude** عبر واجهة Claude Code، أو بوابة **Hermes** محلية، أو مفاتيح API) — جهّز خادمًا افتراضيًا (Node ≥ 18)، وثبّت الأصل + هذا المستودع، واختر محرّكك، واعرض العارض خلف **بروكسي عكسي HTTPS مع مصادقة** مع بقاء ثوابت الأمان (CSP، حارس SSRF، حدّ XSS، لا أسرار في السجلات) سليمة.
 
-📖 تشرح **المساعدة §31** داخل التطبيق («تشغيل المنظومة كاملةً في السحابة») الخطوات بالتفصيل بجميع اللغات الـ19؛ قائمة المشغّل هي [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md)، وتحتوي [صفحة ويكي النشر السحابي](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) على جداول مرجعية.
+📖 تشرح **المساعدة §31** داخل التطبيق («تشغيل المنظومة كاملةً في السحابة») الخطوات بالتفصيل بجميع اللغات الـ18؛ قائمة المشغّل هي [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md)، وتحتوي [صفحة ويكي النشر السحابي](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) على جداول مرجعية.
 
 ## وكيل Hermes + تيليجرام
 
@@ -349,16 +349,16 @@ career-ops/
 
 ## التعريب (Localization)
 
-تحمل الواجهة **19 لغة** — `en` و`es` و`pt-BR` و`ko` و`ja` و`ru` و`zh-CN` و`zh-TW` و`fr` و`pl` و`uk` و`da` و`ar` و`de` و`it` و`tr` و`hi` و`ta` و`vi`. منذ **v1.60.0 (I18N-SPLIT)** تعيش الترجمات **في ملف واحد لكل لغة** تحت [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`، جدول مسطح من `مفتاح → نص` — إضافة إلى `i18n-dict.aliases.js` المشترك. يجمعها [`i18n-dict.js`](public/js/lib/i18n-dict.js) في `window.__I18N_DICT`؛ ويحلّ [`i18n.js`](public/js/lib/i18n.js) النداء `t('مفتاح', 'fallback')`. دون خطوة بناء ودون fetch وقت التشغيل — يعدّل المترجم ملف لغة واحدة.
+تحمل الواجهة **18 لغة** — `en` و`es` و`pt-BR` و`ko` و`ja` و`ru` و`zh-CN` و`zh-TW` و`fr` و`pl` و`da` و`ar` و`de` و`it` و`tr` و`hi` و`ta` و`vi`. منذ **v1.60.0 (I18N-SPLIT)** تعيش الترجمات **في ملف واحد لكل لغة** تحت [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`، جدول مسطح من `مفتاح → نص` — إضافة إلى `i18n-dict.aliases.js` المشترك. يجمعها [`i18n-dict.js`](public/js/lib/i18n-dict.js) في `window.__I18N_DICT`؛ ويحلّ [`i18n.js`](public/js/lib/i18n.js) النداء `t('مفتاح', 'fallback')`. دون خطوة بناء ودون fetch وقت التشغيل — يعدّل المترجم ملف لغة واحدة.
 
-**إضافة سلسلة أو تغييرها:** أضف المفتاح نفسه إلى ملفات اللغات الـ19 كلها (يُراقَب التكافؤ عبر الاختبارات)، واستخدمه عبر `data-i18n="scan.newButton"` في الترميز أو `t('scan.newButton')` في JS، ثم شغّل `npm test`.
+**إضافة سلسلة أو تغييرها:** أضف المفتاح نفسه إلى ملفات اللغات الـ18 كلها (يُراقَب التكافؤ عبر الاختبارات)، واستخدمه عبر `data-i18n="scan.newButton"` في الترميز أو `t('scan.newButton')` في JS، ثم شغّل `npm test`.
 
 </div>
 
 ```js
 // public/js/lib/locales/i18n-dict.en.js   →   'scan.newButton': 'Run scan',
 // public/js/lib/locales/i18n-dict.es.js   →   'scan.newButton': 'Ejecutar búsqueda',
-// …أضف المفتاح نفسه إلى ملفات اللغات الـ19 كلها (التكافؤ تحت بوابة)
+// …أضف المفتاح نفسه إلى ملفات اللغات الـ18 كلها (التكافؤ تحت بوابة)
 ```
 
 <div dir="rtl">
@@ -407,8 +407,20 @@ npm run test:coverage       # مثل npm test + تغطية V8
 - نقاط النهاية المتدفقة تقتل العملية الفرعية عند انقطاع العميل — لا ماسحات يتيمة.
 - نقاط النهاية الكاتبة تلمس مسارات career-ops المعروفة فقط: `data/` و`jds/` و`cv.md` و`config/` و`portals.yml` و`output/` و`reports/` و`interview-prep/` و`modes/_profile.md`.
 
-## القيود
+---
 
+## الخصوصية: ما يبقى على حاسوبك، وما يُرسَل إلى مزوّد الذكاء الاصطناعي
+
+- **تخزين محلي.** سيرتك (`cv.md`) وملفك (`config/`) ومتتبعك (`data/applications.md`) وخط الأنابيب والتقارير وملفات JD المحفوظة وتحضير المقابلات وخطط networking ومفاتيح `.env` تبقى على جهازك داخل مجلد career-ops الأصلي. افتراضيًا يستمع الخادم على `127.0.0.1` (`HOST` يمكنه تغيير ذلك)، والتطبيق نفسه لا يرسل قياسًا عن بُعد، وسجل النشاط يسجّل بيانات وصفية للإجراء فقط (دون أجسام الطلبات).
+- **تخزين محلي + مفتاح مزوّد سحابي.** عند تشغيل إجراء ذكاء اصطناعي مباشر (`#/evaluate`، بحث متعمق، وضع، CV Studio)، يُرسَل الموجِّه — بما فيه `cv.md` و`config/profile.yml` وtwo-pager وملاحظة memory — عبر HTTPS إلى المزوّد الذي أعددت مفتاحه (Anthropic وGemini وOpenRouter وOpenAI …) مع مفتاحك. تنطبق قواعد الاحتفاظ والتدريب لدى ذلك المزوّد.
+- **تخزين محلي + Ollama.** اضبط `OLLAMA_BASE_URL` على عنوان Ollama المحلي (مثلًا `http://localhost:11434/v1`) وثبّت `LLM_PROVIDER=ollama`؛ عندها يذهب الموجِّه نفسه إلى ذلك العنوان فقط — ولا يتلقى أي مزوّد سحابي سيرتك. في وضع auto لا يُجرَّب Ollama إلا بعد المزوّدين المذكورين قبله (Anthropic … Fireworks)؛ ويأتي Ark وArkCN بعده. ثبّت `LLM_PROVIDER=ollama` إن وُجد مفتاح أي مزوّد آخر، ولاحظ أن `OLLAMA_BASE_URL` غير المحلي يرسل الموجِّه إلى ذلك المضيف.
+- **طلبات صادرة أخرى.** الفحص يجلب منصات الوظائف العامة — تأتي استعلامات البحث من `portals.yml`، وتستعمل مصادر مثل gupy وjobbankca وmycareersfuture وplatsbanken احتياطيًا `target_roles` من `config/profile.yml` عندما لا تحمل الخانة كلمات مفتاحية خاصة بها (لا يُرسَل سوى أسماء الأدوار هذه، لا `cv.md` ولا مفاتيحك)؛ ومُرمِّز `#/map` يرسل موقع الوظيفة واسم الشركة فقط — لا سيرتك ولا ملفك — إلى OpenStreetMap Nominatim (استضفه بنفسك عبر `NOMINATIM_URL`)؛ بلاطات `#/map` وخط واجهة المستخدم يُحمّلان من مضيفاتها العامة. موقع cvstart.org منفصل عن التطبيق: وإن استخدم تحليلات الزيارات (Yandex Metrika) فذلك للموقع فقط — التطبيق المثبَّت لا يحمّلها أبدًا.
+
+حركة الذكاء الاصطناعي الصادرة مثبَّتة عبر `tests/privacy-ollama-egress.test.mjs`؛ والتقرير الكامل لتدفقات البيانات في `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## القيود
 الأوضاع المدارة بالكامل عبر LLM (`oferta` و`deep` و`contacto` و`apply` و`batch` و`patterns` و`followup`) تحتاج LLM لتعمل فعلًا. تختار web-ui المزوّد من الترتيب التلقائي **Anthropic ← Gemini ← OpenAI ← Qwen ← OpenRouter ← GitHub Models ← Hermes ← DeepSeek ← GLM (Z.ai) ← Kimi (Moonshot) ← MiniMax ← Mistral ← Grok (xAI) ← Together ← Fireworks ← Ollama ← BytePlus Ark ← Volcengine Ark** (أو ما ثبّته `LLM_PROVIDER`):
 
 1. **Anthropic (المفضَّل)** — اضبط `ANTHROPIC_API_KEY` في `.env` للمشروع الأصلي؛ تُضمَّن `cv.md` و`config/profile.yml` و`modes/_shared.md` تلقائيًا.
@@ -431,10 +443,11 @@ npm run test:coverage       # مثل npm test + تغطية V8
 
 | الملف | ما هو | متى تقرؤه |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | قاموس النطاق: اسمٌ واحد مقبول لكل مفهوم، مع تعليم البدائل المرفوضة بـ*لا تُستخدم*. | **أولاً.** فهو يحسم الالتباسات التي يدفع ثمنها هذا المستودع فعلياً — `source` مقابل `adapter` (123 مقابل 118، ولماذا كلاهما صحيح)، و`mirror` مقابل `relay`، و`telegram` مقابل `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | قاموس النطاق: اسمٌ واحد مقبول لكل مفهوم، مع تعليم المترادفات بـ*تجنّب*، وتعريف موجز والملف الذي يعرّف كل مصطلح. | **أولاً.** فهو يحسم الالتباسات التي يدفع ثمنها هذا المستودع فعلياً — `source` مقابل `adapter` (ولماذا كلا العددين صحيح)، و`mirror` مقابل `relay`، و`telegram` مقابل `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | النص المرجعي للسجلَّين — `source` مقابل `adapter` وعدديهما — والملاحظات خلف بعض صفوف القاموس في `docs/DOMAIN.md`. | عندما يُطرح تساؤل على عدد، أو على السياق وراء مصطلحٍ ما. |
 | **[`PROGRESS.md`](PROGRESS.md)** | حالة العمل: ما أُنجز، والخطوة التالية، والمشكلات المعروفة، و**المقاربات المهجورة**. | في بداية أي جلسة. يُظهر Git ما تغيّر؛ أما هذا الملف فيقول أين وصل العمل وما جُرِّب بالفعل ورُفض. |
 | **[`docs/adr/`](docs/adr/)** | سجلّات قرارات مرقّمة — السياق، والقرار، والعواقب، وما الذي قد يدفعنا لإعادة النظر. | قبل تغيير أي شيء يغطّيه سجلّ. السجلّ هو من يقرّر، لا الإصدار الحالي. |
-| **[`CLAUDE.md`](CLAUDE.md)** | فهرس بشاشة واحدة يشير إلى الملفات الثلاثة أعلاه. | تلقائياً، بواسطة الوكيل. وهو عمداً *ليس* قاعدة معرفة — فالملف الطويل يُتصفَّح سريعاً ثم يُهمَل. |
+| **[`CLAUDE.md`](CLAUDE.md)** | فهرس بشاشة واحدة يشير إلى الملفات الأربعة أعلاه. | تلقائياً، بواسطة الوكيل. وهو عمداً *ليس* قاعدة معرفة — فالملف الطويل يُتصفَّح سريعاً ثم يُهمَل. |
 | **[`evals/workflow/`](evals/workflow/)** | مجموعة مهام ثابتة بمقيِّمين يتحقّقون من سلوك *خط الأنابيب*، لا سلوك المنتج. | قبل تغيير مهارة (skill) أو موجِّه (prompt) أو أداة، وبعده. |
 | **[`.claude/skills/`](.claude/skills/)** | سير عمل مُعلَّب. يُنفِّذ `parent-sync` إصدار تكافؤ كاملاً على تسع مراحل محروسة. | بدلاً من ارتجال إصدار. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | ضمانات تنفيذية — أرضيةٌ حتمية تفشل فشلاً صريحاً، مع طبقة ذكاء اصطناعي استشارية لا تحجب أبداً. | تعمل من تلقاء نفسها. |
@@ -466,8 +479,8 @@ node evals/workflow/run.mjs --task qa-prompt-mandatory
 
 القاموس البالي أسوأ من غيابه، لذا فإنّ كتابة هذه المستندات جزءٌ من الإصدار نفسه —
 تُحمِّلها المرحلة 0 من `parent-sync`، وتُعيد المرحلة 8 توجيه ما تعلّمناه إليها. أضِف
-مصطلحاً إلى `CONTEXT.md` في الالتزام ذاته الذي يقدّم المفهوم؛ وافتح ADR حين يبدو خيارٌ
-ما اعتباطياً خلال ستة أشهر؛ وسجِّل مقاربةً مرفوضة في `PROGRESS.md` لحظة رفضها.
+مصطلحاً إلى `docs/DOMAIN.md` في الالتزام ذاته الذي يقدّم المفهوم؛ وافتح ADR حين يبدو
+خيارٌ ما اعتباطياً خلال ستة أشهر؛ وسجِّل مقاربةً مرفوضة في `PROGRESS.md` لحظة رفضها.
 
 وتُراجَع الأنماط المطبَّقة فعلياً من الكتاب هنا — وتلك غير المطبَّقة — على صفحة ويكي
 [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices).
@@ -562,6 +575,7 @@ MIT. التفاصيل: [LICENSE](LICENSE).
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[كل المساهمين ←](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

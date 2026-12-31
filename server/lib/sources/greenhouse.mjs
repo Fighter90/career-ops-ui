@@ -8,9 +8,13 @@
  * `j.description ?? j.snippet` (en-scanner.mjs), so without it every Greenhouse
  * board passed that filter blind.
  */
-import { htmlToText } from '../html-to-text.mjs';
-import { fetchJson, fetchJsonWithRetry, labeledHttpError, delay } from '../http-json.mjs';
+import { htmlToText, INPUT_CAP } from '../html-to-text.mjs';
+import {
+  fetchJson, fetchJsonWithRetry, labeledHttpError, delay,
+  isCloudflareChallenge, isRetryableError,
+} from '../http-json.mjs';
 import { requireArray, requireContainer } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 const UA = 'career-ops-web-ui/1.0';
 
@@ -46,6 +50,27 @@ const ALLOWED_GREENHOUSE_HOSTS = new Set([
 // ceiling is opt-in per call, so greenhouse asks for it explicitly.
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DETAIL_DELAY_MS = 200; // ADDING_A_PROVIDER.md: 150-250 ms between sequential requests
+
+// Parent #8340 (boards-api answers 403 as well as 429 under load): treat that
+// host-specific throttle shape as retryable for board-list calls only; a 403
+// stays permanent everywhere else. A private/forbidden board cannot be told
+// apart from the load-shaped 403 with no other signal, so this is a deliberate
+// trade-off limited to the board-list endpoint (detail calls keep the default).
+const BOARD_LIST_RETRY_POLICY = {
+  isRetryable: (err) => isRetryableError(err) || (err?.status === 403 && !isCloudflareChallenge(err)),
+};
+
+async function fetchBoardListJson(fetchImpl, url, opts) {
+  try {
+    return await fetchJsonWithRetry(fetchImpl, url, opts, BOARD_LIST_RETRY_POLICY);
+  } catch (err) {
+    if ((err?.status === 429 || err?.status === 403) && !isCloudflareChallenge(err)
+      && err !== null && (typeof err === 'object' || typeof err === 'function')) {
+      err.rateLimited = true;
+    }
+    throw err;
+  }
+}
 
 /** parent _config-utils.mjs::intInRange — non-finite → def, else clamped trunc. */
 function intInRange(val, def, min, max) {
@@ -125,6 +150,30 @@ export function officesUrlFor(apiUrl) {
   return m ? `${m[1]}/offices` : null;
 }
 
+/** Extract clean office name if non-empty string, or '' otherwise. @param {any} office @returns {string} */
+function officeName(office) {
+  return typeof office === 'string' ? office.trim() : (typeof office?.name === 'string' ? office.name.trim() : '');
+}
+
+/**
+ * Trim, skip unnamed, dedupe in a Set, and sort office names (parent #6911).
+ * Accepts an array of office objects (from j.offices) or an iterable of
+ * office names — shared by the inline-offices and /offices-map paths.
+ * Exported for tests.
+ * @param {unknown} offices
+ * @returns {string[]}
+ */
+export function extractSortedOfficeNames(offices) {
+  if (!offices) return [];
+  const set = new Set();
+  const iter = offices instanceof Set || Array.isArray(offices) ? offices : [];
+  for (const item of iter) {
+    const name = officeName(item);
+    if (name) set.add(name);
+  }
+  return [...set].sort();
+}
+
 /** Build jobId → Set(office names) by walking offices → departments → jobs. */
 export function buildOfficeMap(json) {
   const map = new Map();
@@ -132,7 +181,7 @@ export function buildOfficeMap(json) {
     if (!Array.isArray(offices)) return;
     for (const office of offices) {
       if (!office || typeof office !== 'object') continue;
-      const name = typeof office.name === 'string' ? office.name.trim() : '';
+      const name = officeName(office);
       if (name) {
         for (const dept of Array.isArray(office.departments) ? office.departments : []) {
           for (const job of Array.isArray(dept?.jobs) ? dept.jobs : []) {
@@ -154,9 +203,16 @@ export function buildOfficeMap(json) {
 // DOUBLE-encoded HTML. That pipeline (and its rationale) now lives in
 // html-to-text.mjs, shared with the sources given descriptions in the same
 // batch; this wrapper keeps greenhouse's tested export name.
+//
+// The body is kept WHOLE (no DESCRIPTION_CAP, parent #7837): the description
+// filters read the end of a JD too, where visa / relocation wording usually
+// sits — measured on 7,933 public Greenhouse postings, 6,959 ran past 4,000
+// characters (median 6,161), and the cut hid sponsorship refusals from
+// content_filter and visa wording. The 200 KB INPUT_CAP still bounds a
+// hostile or broken board on the way in (explicit inputCap, CAR-294).
 /** Entity-decoded markup → stripped plain text. Exported for tests. */
 export function contentToText(content) {
-  return htmlToText(content);
+  return htmlToText(content, { cap: Infinity, inputCap: INPUT_CAP });
 }
 
 /** Append `content=true` to a boards-api /jobs URL, preserving any existing query. */
@@ -183,12 +239,14 @@ function hasHttpsJobUrl(j) {
 export async function fetchGreenhouse(apiUrl, opts = {}) {
   const { fetchImpl = fetch, signal } = opts; // REVIEW-B3
   assertGreenhouseUrl(apiUrl);
+  const sleepFn = opts.sleep || delay;
   // CAR-264 — every list/detail request reads through the body cap, so an
   // oversized board is REFUSED instead of buffered whole.
   const listOpts = {
     signal,
     headers: { 'User-Agent': UA, Accept: 'application/json' },
     maxBytes: MAX_BODY_BYTES,
+    sleep: sleepFn,
   };
   // Only an oversized body changes the plan; every other failure is the
   // board's, and stays loud. The size refusal carries no `.status`, so it is
@@ -197,7 +255,7 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
   let data;
   let bodiesInline = true;
   try {
-    data = await fetchJson(fetchImpl, withContent(apiUrl), listOpts);
+    data = await fetchBoardListJson(fetchImpl, withContent(apiUrl), listOpts);
   } catch (e) {
     if (e?.code !== 'response_too_large') {
       throw labeledHttpError(e, 'Greenhouse');
@@ -207,7 +265,7 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
     // the same list without content=true.
     const bare = new URL(apiUrl);
     bare.searchParams.delete('content');
-    data = await fetchJson(fetchImpl, bare.href, listOpts)
+    data = await fetchBoardListJson(fetchImpl, bare.href, listOpts)
       .catch((e2) => { throw labeledHttpError(e2, 'Greenhouse'); });
     bodiesInline = false;
   }
@@ -215,10 +273,12 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
   // an empty one — say so instead of reading it as [] and "succeeding".
   requireContainer(data, 'Greenhouse board', 'jobs');
   const jobs = requireArray(data.jobs, 'Greenhouse jobs').filter(hasHttpsJobUrl);
+  // Hoisted (parent #7051): the probe check guards BOTH the detail reads
+  // below and the descriptions-omitted mark after mapping.
+  const probing = Number.isInteger(opts.maxPages) && opts.maxPages > 0;
 
   if (!bodiesInline) {
     const { fetchDetails, detailLimit } = parseDetailConfig(opts.company);
-    const probing = Number.isInteger(opts.maxPages) && opts.maxPages > 0;
     const titleWanted = typeof opts.titleWanted === 'function' ? opts.titleWanted : null;
     const boardSlug = new URL(apiUrl).pathname.match(/^\/v1\/boards\/([^/]+)\/jobs\/?$/)?.[1] || '';
     if (!fetchDetails || probing || !titleWanted || !boardSlug) {
@@ -231,7 +291,6 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
     } else {
       const wanted = jobs.filter((j) => j.id != null && titleWanted(j.title || ''));
       const candidates = wanted.slice(0, detailLimit);
-      const sleepFn = opts.sleep || delay;
       let attempted = 0;
       let filled = 0;
       for (const j of candidates) {
@@ -287,27 +346,38 @@ export async function fetchGreenhouse(apiUrl, opts = {}) {
     }
   }
 
-  return jobs.map((j) => normalize(j, officeMap));
+  const mapped = jobs.map((j) => normalize(j, officeMap));
+  // Parent #7051 — an oversized board read without bodies returned every
+  // posting but not their descriptions; it must not be presented as a fully
+  // read board. Say what it got ({ fetched, total }) under the canonical
+  // reason, unless this was a health probe (nothing consumes a probe).
+  if (!bodiesInline && !probing) {
+    const withBody = mapped.filter((job) => job.description).length;
+    if (withBody < mapped.length) {
+      markTruncated(mapped, 'descriptions-omitted', { fetched: withBody, total: mapped.length });
+    }
+  }
+  return mapped;
 }
 
 function normalize(j, officeMap = null) {
   let loc = j.location?.name || '';
-  // Sorted, because both uses below reach the posting's `location` field and
-  // Greenhouse does not promise this array's order between responses. A board
-  // that re-orders its offices would otherwise rewrite `location`, and a
-  // posting nothing changed about reads as new. (Parent career-ops #3839 fixed
-  // the same class on its office-tree Set; the `offices[0]` fallback is
-  // web-ui's own second instance of it.)
-  const offices = (j.offices || []).map((o) => o.name).filter(Boolean).sort();
+  // extractSortedOfficeNames trims, skips unnamed, dedupes and sorts
+  // (parent #6911): a board that ships " London " twice, or an unnamed
+  // office, used to leak whitespace and duplicates into `location` — and
+  // Greenhouse does not promise this array's order between responses, so a
+  // re-order must not rewrite the location either (parent #3839 fixed the
+  // same class on its office-tree Set; the `offices[0]` fallback is
+  // web-ui's own second instance of it).
+  const offices = extractSortedOfficeNames(j.offices);
   // When the job's location is a bare work model and /jobs
   // embedded no offices, recover the city from the /offices map and fold it
   // into the location string (a `[loc, ...offices]` join)
   // so the returned `location` field — and downstream filtering — sees it.
   if (officeMap && isWorkModelOnly(loc) && !offices.length) {
     const fromMap = officeMap.get(j.id);
-    // Sorted for the same reason: the set is built by walking the office
-    // tree, so its iteration order is Greenhouse's, not ours.
-    if (fromMap && fromMap.size > 0) loc = [loc, ...[...fromMap].sort()].join(' · ');
+    // Same extractor: trim, skip unnamed, dedupe, sort (parent #6911).
+    if (fromMap && fromMap.size > 0) loc = [loc, ...extractSortedOfficeNames(fromMap)].join(' · ');
   }
   const allLocs = [loc, ...offices].filter(Boolean).join(' · ');
   const isRemote = /remote|anywhere|fully\s*distributed/i.test(allLocs) ||

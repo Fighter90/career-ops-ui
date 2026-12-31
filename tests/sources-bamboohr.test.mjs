@@ -16,6 +16,7 @@ import {
   assertBambooHRUrl,
   BAMBOOHR_HOST_RE,
 } from '../server/lib/sources/bamboohr.mjs';
+import { buildLocationFilter } from '../server/lib/location-filter.mjs';
 
 const ORIGIN = 'https://acme.bamboohr.com';
 
@@ -159,4 +160,78 @@ test('assertBambooHRUrl: https + anchored <tenant>.bamboohr.com only', () => {
   // the anchored host regex itself never matches look-alikes
   assert.ok(BAMBOOHR_HOST_RE.test('acme.bamboohr.com'));
   assert.ok(!BAMBOOHR_HOST_RE.test('acme.bamboohr.com.evil.com'));
+});
+
+// ---------------------------------------------------------------------------
+// CAR-300 (parent #7629) — remote openings as live boards list them:
+// `locationType` is "1" and `isRemote` is null. A remote opening has no
+// office, so `location` is empty and the place the hire must be in, if any,
+// is in `atsLocation`. Reading only `location` + `isRemote` left these with
+// location '', workplaceType 'Onsite' — `allow: [Remote]` dropped them and a
+// place-based filter could not rescue them.
+// ---------------------------------------------------------------------------
+
+test('parseBambooHRResponse: locationOf — office place, atsLocation fallback, locationType "1" (parent #7629)', () => {
+  const noPlace = { country: null, state: null, province: null, city: null };
+  const [remote, placeless, notRemote, province, remoteOffice, bothPlaces] = parseBambooHRResponse({
+    meta: { totalCount: 6 },
+    result: [
+      { id: '90', jobOpeningName: 'Lead Business Development Manager', location: { city: null, state: null },
+        atsLocation: { country: 'Canada', state: 'Ontario', province: null, city: 'London' }, isRemote: null, locationType: '1' },
+      { id: '340', jobOpeningName: 'Researcher', location: { city: null, state: null }, atsLocation: noPlace, isRemote: null, locationType: '1' },
+      { id: '83', jobOpeningName: 'Director - Commercial Sales', location: { city: 'London', state: 'Ontario' }, atsLocation: noPlace, isRemote: null, locationType: '2' },
+      { id: '91', jobOpeningName: 'Account Manager', location: { city: null, state: null },
+        atsLocation: { country: 'Germany', state: null, province: 'Bavaria', city: 'Munich' }, isRemote: null, locationType: '1' },
+      { id: '92', jobOpeningName: 'Support Engineer', location: { city: 'Remote', state: null }, atsLocation: noPlace, isRemote: null, locationType: '1' },
+      { id: '93', jobOpeningName: 'Field Engineer', location: { city: 'Toronto', state: 'Ontario' },
+        atsLocation: { country: 'Canada', state: 'Ontario', province: null, city: 'London' }, isRemote: null, locationType: '2' },
+    ],
+  }, 'Acme', 'https://acme.bamboohr.com');
+
+  assert.equal(
+    remote.location,
+    'London, Ontario, Canada, Remote',
+    'reads a remote opening (locationType "1") with its place from atsLocation',
+  );
+  assert.equal(remote.isRemote, true);
+  assert.equal(remote.workplaceType, 'Remote');
+
+  assert.equal(placeless.location, 'Remote', 'gives a remote opening with no place the location "Remote"');
+  assert.equal(placeless.isRemote, true);
+
+  assert.equal(notRemote.location, 'London, Ontario', 'keeps the office of an opening that is not remote');
+  assert.equal(notRemote.isRemote, false);
+  assert.equal(notRemote.workplaceType, 'Onsite');
+
+  assert.equal(
+    province.location,
+    'Munich, Bavaria, Germany, Remote',
+    'reads atsLocation.province when atsLocation.state is empty',
+  );
+
+  assert.equal(remoteOffice.location, 'Remote', 'does not append Remote to a place that already says it');
+
+  assert.equal(bothPlaces.location, 'Toronto, Ontario', 'keeps the office when atsLocation names another place');
+  assert.equal(bothPlaces.isRemote, false);
+});
+
+test('parseBambooHRResponse: the assembled place reaches the location_filter (parent #7629)', () => {
+  const noPlace = { country: null, state: null, province: null, city: null };
+  const [remote, placeless] = parseBambooHRResponse({
+    result: [
+      { id: '90', jobOpeningName: 'Lead Business Development Manager', location: { city: null, state: null },
+        atsLocation: { country: 'Canada', state: 'Ontario', province: null, city: 'London' }, isRemote: null, locationType: '1' },
+      { id: '340', jobOpeningName: 'Researcher', location: { city: null, state: null }, atsLocation: noPlace, isRemote: null, locationType: '1' },
+    ],
+  }, 'Acme', 'https://acme.bamboohr.com');
+  assert.equal(
+    buildLocationFilter({ block: ['Canada'] })(remote.location),
+    false,
+    'block: [Canada] drops a remote opening whose place is in Canada',
+  );
+  assert.equal(
+    buildLocationFilter({ allow: ['Remote'], strict: true })(placeless.location),
+    true,
+    'strict allow: [Remote] keeps a remote opening with no place',
+  );
 });

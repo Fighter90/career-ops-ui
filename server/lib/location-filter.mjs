@@ -22,9 +22,27 @@
  *   - All matches: case-insensitive substring — EXCEPT a two-uppercase-letter
  *     entry ("IN", "DE"): an ISO country code matches case-sensitively as a
  *     whole word against the original-case location (CAR-256, #6616).
+ *   - EXCEPT an entry spelled "DC" / "D.C." (any case): it matches EITHER
+ *     spelling of Washington, DC as a whole word ("DC", "D.C.", …) instead of
+ *     the plain substring, which never matched "D.C." (parent #7296).
+ *   - EXCEPT a bare "Washington" entry in `allow` / `always_allow`: it matches
+ *     the STATE, so the city of Washington, DC is read out of the location
+ *     string first — "Seattle, Washington" passes and "Washington, DC" does
+ *     not (parent #7296). `block` / `block_hard` keep matching both.
+ *   - EXCEPT an entry prefixed `exact:`: it matches the WHOLE location string
+ *     (case/accents/whitespace/trailing punctuation ignored) and never widens
+ *     through metro expansion (parent #9168).
+ *   - EXCEPT local-language spellings in non-ISO keywords: "Germany" also
+ *     matches "Deutschland", "Munich" "München", "remote" "Homeoffice" /
+ *     "Télétravail" (parent #8880, location-names.mjs).
+ *   - An `always_allow` / `allow` keyword also admits the US metro of a
+ *     posting's place ("Round Rock, TX" for "Austin") after both block tiers
+ *     (parent #8361, location-normalize.mjs); `exact:` never widens this way.
  */
 
 import { isCountryKeyword } from './sources/_country.mjs';
+import { normalizeLocation, USPS_STATES } from './location-normalize.mjs';
+import { locationNameVariants, localizedTitleSignalsRemote } from './location-names.mjs';
 
 // ── Keyword prefixes (parity with the parent's title-keywords.mjs) ──
 // `title_filter` and `content_filter` both default to case-insensitive
@@ -184,18 +202,86 @@ export function compileKeywordList(arr, compiler = compileKeyword) {
  * entry is judged on its own spelling, so ['IN', 'in'] compiles one
  * case-sensitive code and one case-insensitive word.
  *
+ * Parent #7296 — a "DC"/"D.C." entry (any case) compiles to the parent's
+ * DC_LOCATION_RE, matching either spelling of Washington, DC as a whole word:
+ * as an ISO-code entry "DC" never matched "D.C." and as a lowercase substring
+ * it never matched either. In `allow` / `always_allow` a bare "Washington"
+ * entry matches the STATE only (`stateNameSkipsDc`): the city of Washington,
+ * DC is rewritten to "district of columbia" before the substring test, so
+ * "Washington, DC" no longer passes through the state name while
+ * "Seattle, Washington" keeps matching. `block` / `block_hard` never skip —
+ * a block written as "Washington" cannot get weaker.
+ *
  * web-ui keeps its substring idiom for non-ISO entries (the parent's
  * word-boundary location compiler stays a documented no-port), so the ONLY
- * whole-word matcher here is the ISO-code one — where substring matching is
- * actively wrong.
+ * whole-word matchers here are the ISO-code one and the DC one — where
+ * substring matching is actively wrong.
  * @param {string} entry raw, untrimmed config entry
+ * @param {{ stateNameSkipsDc?: boolean }} [opts]
  * @returns {(lower: string, original: string) => boolean}
  */
-export function compileLocationEntry(entry) {
-  const trimmed = entry.trim();
-  if (!/^[A-Z]{2}$/.test(trimmed)) {
-    const k = trimmed.toLowerCase();
-    return (lower) => lower.includes(k);
+// The city part of Washington, DC is the name of a US state (#7296). Two
+// consequences, parent verbatim:
+//   - an entry spelled DC or D.C. (any case) matches either spelling, in
+//     every tier — as an ISO code "DC" never matched "D.C.".
+//   - in `allow` / `always_allow` (not in `block*`) the state name
+//     "Washington" no longer matches the city of Washington, DC, so
+//     "Seattle, Washington" passes and "Washington, DC" does not, while
+//     "Seattle, Washington; Washington, DC" still passes on its Seattle
+//     part. The abbreviation "WA" is not read as the state, so list "WA"
+//     separately to admit "Seattle, WA".
+const DC_TOKEN = String.raw`d\.?\s?c(?:\.|(?![\p{L}\p{M}\p{N}]))`;
+const DC_ENTRY_RE = /^d\.?\s?c\.?$/i;
+const DC_LOCATION_RE = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${DC_TOKEN}`, 'u');
+const DC_CITY_RE = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])washington\\s*[,(\\-\u2013\u2014]?\\s*(?:district of columbia|${DC_TOKEN})`, 'gu');
+const withoutDcCity = (lower) => lower.replace(DC_CITY_RE, 'district of columbia');
+
+// `exact:` (parent #9168) matches the WHOLE location string, not a word inside
+// it. `allow: ["United States"]` admits both "United States" and
+// "San Francisco, CA, United States", so a config that wants remote and home
+// metro roles only has no way to accept an employer that writes just the
+// country. `allow: ["exact:United States"]` accepts the bare country and
+// nothing more. Case, accents, surrounding whitespace and trailing punctuation
+// are ignored.
+const EXACT_LOCATION_PREFIX = /^exact:\s*(.*)$/i;
+const collapseWhitespace = (s) => String(s).replace(/\s+/g, ' ');
+const foldPlaceName = (lower) => foldAccents(lower).normalize('NFC');
+const exactLocationValue = (s) => collapseWhitespace(s).toLowerCase().trim().replace(/[\s.,;:!-]+$/u, '');
+
+function compileExactLocation(value) {
+  const target = foldPlaceName(exactLocationValue(value));
+  // A bare `exact:` names nothing. Matching '' would admit every posting whose
+  // location trims to nothing, so it matches nothing instead.
+  if (!target) return () => false;
+  const matcher = (_lower, original) => typeof original === 'string'
+    && foldPlaceName(exactLocationValue(original)) === target;
+  // Metro expansion hands a matcher the metro's name ("Austin, TX") in place of
+  // the posting's location ("Round Rock, TX"). That is a widening, so it skips
+  // exact matchers (see matchesMetro).
+  matcher.isExact = true;
+  return matcher;
+}
+
+export function compileLocationEntry(entry, { stateNameSkipsDc = false } = {}) {
+  const trimmed = collapseWhitespace(entry).trim();
+  const exact = EXACT_LOCATION_PREFIX.exec(trimmed);
+  if (exact) return compileExactLocation(exact[1]);
+  if (DC_ENTRY_RE.test(trimmed)) return (lower) => DC_LOCATION_RE.test(lower);
+  if (stateNameSkipsDc && trimmed.toLowerCase() === 'washington') {
+    return (lower) => withoutDcCity(lower).includes('washington');
+  }
+  // Parent #8880 — an English keyword also names the local spellings
+  // ("Germany" admits "Deutschland", "Munich" admits "München", "remote"
+  // admits "Homeoffice" / "Télétravail"), one matcher per spelling, any of
+  // them counts. Multi-word and accented place names stay case/accent
+  // insensitive substring matches (web-ui's substring idiom; the parent's
+  // whole-word compiler is a documented no-port).
+  if (!/^[A-Z]{2}$/.test(trimmed) || trimmed === 'UK') {
+    const variants = locationNameVariants(trimmed.toLowerCase()).map((v) => foldPlaceName(v));
+    return (lower) => {
+      const folded = foldPlaceName(lower);
+      return variants.some((v) => folded.includes(v));
+    };
   }
   const re = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${trimmed}(?![\\p{L}\\p{M}\\p{N}])`, 'u');
   return (_lower, original) => typeof original === 'string' && re.test(original);
@@ -260,6 +346,45 @@ const WORLDWIDE_LOCATION_LABELS = new Set([
   'remote (worldwide)',
 ]);
 
+// Parent #8880 — the English remote marker and its negations, combined with
+// the localized title words (location-names.mjs). Kept as a pure helper —
+// web-ui's buildLocationFilter takes location only and has no
+// remote_title_fallback tier (documented no-port).
+export const REMOTE_TITLE_RE = /(?<![a-z])remote(?=$|\s*[^a-z\s]|\s+in\b)/;
+export const REMOTE_NEGATED_RE = /\b(?:non|not|no|nicht|kein|keine|ohne|sin|sans|senza|niet|geen|zonder|inte|utan|nie|bez)[^a-z]*remote/;
+
+/**
+ * Whether a title marks the role remote (English marker + German, Spanish,
+ * French, Italian, Portuguese, Dutch, Swedish and Polish words, with their
+ * negations). Complements the substring title_filter — this is the parent's
+ * remote-title signal.
+ * @param {unknown} title
+ * @returns {boolean}
+ */
+export function titleSignalsRemote(title) {
+  if (typeof title !== 'string' || title.trim() === '') return false;
+  const lower = title.toLowerCase();
+  if (REMOTE_NEGATED_RE.test(lower)) return false;
+  return REMOTE_TITLE_RE.test(lower) || localizedTitleSignalsRemote(title);
+}
+
+// Does any keyword name the metro of one of the posting's US places (parent
+// #8361)? A keyword that matches the metro's state on its own is a state
+// entry, and a metro can cross a state line ("Overland Park, KS" is in
+// "Kansas City, MO"), so it does not count.
+function matchesMetro(original, matchers) {
+  const { metro } = normalizeLocation(original);
+  if (!metro) return false;
+  return metro.split('; ').some((name) => {
+    const code = name.slice(-2);
+    const stateName = USPS_STATES.find(([, abbr]) => abbr === code.toLowerCase())?.[0] ?? '';
+    return matchers.some((m) => m(name.toLowerCase(), name)
+      && !m(code.toLowerCase(), code)
+      && !m(stateName, stateName)
+      && !m(`, ${code.toLowerCase()}`, `, ${code}`));
+  });
+}
+
 /**
  * `strict: true` (opt-in, parent parity career-ops @ 98e62de4, #3276): when a
  * restricting tier (`allow` / `block` / `block_hard`) is configured, a posting
@@ -297,9 +422,12 @@ export function buildLocationFilter(locationFilter) {
   // case-sensitively as a whole word against the ORIGINAL-case location while
   // every other spelling keeps the lowercased substring behavior. The
   // lowercased keyword lists below stay for the country-only worldwide check.
-  const match = (list) => cleanStringList(list).map(compileLocationEntry);
+  const match = (list, opts) => cleanStringList(list).map((entry) => compileLocationEntry(entry, opts));
   const allowKeywords = cleanStringList(locationFilter.allow).map((k) => k.toLowerCase());
-  const allow = match(locationFilter.allow);
+  // #7296 — in allow / always_allow a bare "Washington" names the STATE: the
+  // city of Washington, DC is read out before the substring test. block /
+  // block_hard compile without the skip, so a block cannot get weaker.
+  const allow = match(locationFilter.allow, { stateNameSkipsDc: true });
   const block = match(locationFilter.block);
   // v1.248.1 (CAR-60) — the parent's tier model (scan.mjs #652/#4549):
   //   block_hard match → reject (the only tier always_allow cannot override)
@@ -307,7 +435,7 @@ export function buildLocationFilter(locationFilter) {
   //   block match → reject
   //   allow empty → pass; non-empty → ≥ 1 match
   const alwaysAllowKeywords = cleanStringList(locationFilter.always_allow).map((k) => k.toLowerCase());
-  const alwaysAllow = match(locationFilter.always_allow);
+  const alwaysAllow = match(locationFilter.always_allow, { stateNameSkipsDc: true });
   const blockHard = match(locationFilter.block_hard);
   const strict = locationFilter.strict === true && (allow.length > 0 || block.length > 0 || blockHard.length > 0);
   // #6413 / parent #6553 — the worldwide-label fallback. Only when the user
@@ -334,6 +462,11 @@ export function buildLocationFilter(locationFilter) {
     if (block.length > 0 && matches(block)) return false;
     if (allow.length === 0) return true;
     if (matches(allow)) return true;
+    // Parent #8361 — an always_allow/allow keyword also admits the US metros
+    // of the posting's places ("Round Rock, TX" for "Austin"). Checked after
+    // both block tiers (block never reads the metro); exact: matchers are
+    // skipped so they never widen through a metro.
+    if (matchesMetro(original, [...alwaysAllow, ...allow].filter((m) => !m.isExact))) return true;
     // Whole labels only: a substring test would promote qualified or negated
     // geography ("Worldwide except Canada", "Not worldwide") to worldwide.
     // Deliberately AFTER block, so a blocked keyword in the label still rejects.

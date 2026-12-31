@@ -136,7 +136,8 @@ const PAIRS = [
   // CAR-23 [M]: accent fill behind light text (conn-banner / onboarding-warn /
   // notif-badge use the same --rausch-dark + --paper pairing; v3 = accent blue)
   ['.conn-banner text', 'var(--paper)', 'var(--rausch-dark)', AA],
-  ['#onboarding-banner.onboarding-warn text', 'var(--paper)', 'var(--rausch-dark)', AA],
+  // CAR-405 — the 0-key onboarding hint is a calm neutral surface/text pair.
+  ['#onboarding-banner.onboarding-warn text', 'var(--hof)', 'var(--elev)', AA],
   ['.notif-badge count', 'var(--paper)', 'var(--rausch-dark)', AA],
   // CAR-23 [M]: text that sits ON --paper in the danger red must use the
   // AA-tuned --rausch-text (v3 = the cv3 danger ink; 7.47/10.60:1)
@@ -237,7 +238,7 @@ test('the banner Refresh chip stays readable over the translucent-black blend (b
 });
 
 test('banner .btn-dark rules BIND literal white text (owner screenshot: var(--ink) painted black-on-crimson in light)', () => {
-  for (const sel of ['.conn-banner \\.btn-dark', '#onboarding-banner\\.onboarding-warn \\.btn-dark']) {
+  for (const sel of ['.conn-banner \\.btn-dark']) {
     const r = rule(sel);
     assert.match(r, /color:\s*#fff/i, `${sel} must paint literal white — --ink is near-black in light`);
     assert.doesNotMatch(r, /var\(--ink\)/, `${sel} must not ride --ink (theme-flipped to black in light)`);
@@ -260,7 +261,7 @@ test('the flagged selectors actually paint with the AA token pair (source bindin
   assert.match(rule('\\.toast\\s+\\.toast-detail\\s*>\\s*code'), /background:\s*var\(--paper\)/, 'toast detail chip must be --paper');
   assert.match(rule('\\.btn-dark'), /color:\s*var\(--paper\)/, '.btn-dark must paint text from --paper');
   assert.match(rule('\\.conn-banner'), /background:\s*var\(--rausch-dark\)[\s\S]*color:\s*var\(--paper\)/, '.conn-banner must use the --rausch-dark/--paper pair');
-  assert.match(rule('#onboarding-banner\\.onboarding-warn'), /background:\s*var\(--rausch-dark\)[\s\S]*color:\s*var\(--paper\)/, 'onboarding-warn must use the --rausch-dark/--paper pair');
+  assert.match(rule('#onboarding-banner\\.onboarding-warn'), /background:\s*var\(--elev\)[\s\S]*color:\s*var\(--hof\)/, 'onboarding-warn is a calm neutral hint (CAR-405), not a red banner');
 });
 
 test('danger-red text on --paper paints --rausch-text; ACTIVE states paint the accent family (source binding)', () => {

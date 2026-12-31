@@ -508,6 +508,7 @@ test('fetchGupy paginates by offset/limit=100 and stops on a short page', async 
   assert.deepEqual(impl.calls.map((c) => param(c.url, 'offset')), ['0', '100']);
   assert.ok(impl.calls.every((c) => param(c.url, 'limit') === '100'));
   assert.equal(jobs.length, 120);
+  assert.equal(jobs.truncated, undefined, 'a sweep that reached a short page is complete, so unmarked');
 });
 
 test('REGRESSION: a pagination.total that reports the page size is ignored', async () => {
@@ -557,6 +558,9 @@ test('fetchGupy stops a never-ending feed at max_pages and warns', async () => {
   assert.equal(impl.calls.length, 2);
   assert.equal(result.length, 200);
   assert.ok(logged.some((w) => w.includes('truncated at max_pages=2') && w.includes('raise max_pages')), JSON.stringify(logged));
+  // The warned cut is also marked, so the scanner logs the board partial
+  // instead of a complete read (server/lib/board-truncation.mjs).
+  assert.deepEqual(result.truncated, { fetched: 200, reason: 'page-cap' });
 });
 
 test('fetchGupy caps max_pages at 100, the deepest page the API serves (offset 9,900)', async () => {
@@ -578,6 +582,8 @@ test('fetchGupy caps max_pages at 100, the deepest page the API serves (offset 9
   assert.ok(logged[0].includes('truncated at max_pages=100'), logged[0]);
   assert.ok(!logged[0].includes('raise max_pages'), logged[0]);
   assert.ok(logged[0].includes('narrower keywords'), logged[0]);
+  // The API ceiling truncated the sweep, so the result says the board is partial.
+  assert.deepEqual(result.truncated, { fetched: 10_000, reason: 'page-cap' });
 });
 
 test('max_pages is clamped: invalid values fall back to the default of 5', async () => {
@@ -601,6 +607,9 @@ test('opts.maxPages is a TOTAL page budget across keyword sweeps and stays quiet
   assert.equal(impl.calls.length, 1);
   assert.equal(result.length, 100);
   assert.deepEqual(logged, []);
+  // A budget cut keeps the walk quiet and unmarked: it is a probe bound, not
+  // the entry's max_pages.
+  assert.equal(result.truncated, undefined);
 });
 
 test('fetchGupy returns [] after one call per keyword on an empty feed', async () => {
@@ -634,6 +643,8 @@ test('one dead keyword sweep keeps the completed ones and warns', async () => {
   assert.equal(result.length, 2);
   assert.deepEqual(impl.calls.map((c) => param(c.url, 'jobName')), ['A', 'B', 'C']);
   assert.ok(logged.some((w) => w.includes('sweep "B" stopped')));
+  // A keyword that never answered was never read: the board is only partly read.
+  assert.deepEqual(result.truncated, { fetched: 2, reason: 'fetch-error' });
 });
 
 test('a failure mid-sweep keeps the pages already read', async () => {
@@ -645,6 +656,7 @@ test('a failure mid-sweep keeps the pages already read', async () => {
   }));
   assert.equal(result.length, 100);
   assert.deepEqual(impl.calls.map((c) => offsetOf(c.url)), [0, 100]);
+  assert.deepEqual(result.truncated, { fetched: 100, reason: 'fetch-error' });
 });
 
 test('every sweep dead rethrows the ORIGINAL error with status intact', async () => {

@@ -28,6 +28,13 @@ Router.register('stats', async () => {
   const t = (k, f) => I18n.t(k, f);
   const SVGNS = 'http://www.w3.org/2000/svg';
 
+  // CAR-377 — one shared canonical-status → track.status.* lookup (the same
+  // helper the tracker/dashboard/pipeline use). Unknown stages fall back raw.
+  const stageLabel = (s, aliases) => {
+    const TS = window.TrackerStages;
+    return (TS && typeof TS.statusLabel === 'function') ? TS.statusLabel(s, t, aliases) : (s || '');
+  };
+
   // CAR-236 — the view declares its mount first, so a navigation to #/stats
   // costs ONE whole-table /api/tracker read, shared by every tab render that
   // needs the rows (Overview / My pipeline / Details each read the same
@@ -333,7 +340,7 @@ Router.register('stats', async () => {
       // CAR-236 — the shared per-mount read (one fetch per navigation).
       (window.TrackerRows ? TrackerRows.all() : API.get('/api/tracker')).catch(() => ({})),
       API.get('/api/tracker/stages').catch(() => ({})),
-      API.get('/api/scan-results').catch(() => ({})),
+      API.get('/api/scan-results?view=lite').catch(() => ({})),
       API.get('/api/profile').catch(() => ({})),
       API.get('/api/stats/funnel').catch(() => null),
     ]);
@@ -371,13 +378,6 @@ Router.register('stats', async () => {
     // renders when (and only when) a clickable chart actually rendered.
     let clickableRendered = false;
 
-    // CAR-120 — localized stage labels for the velocity hops: the canonical
-    // names go through the same track.status.* keys the #/tracker board uses
-    // (composed in a variable so the static t()-scan sees no phantom key).
-    const stageLabel = (s) => {
-      const k = 'track.status.' + String(s || '').toLowerCase();
-      return t(k, s || '');
-    };
     // Days pluralized via Intl.PluralRules into per-form keys (stats.ovDay_*,
     // {n} replaced by hand — the established track.histDaysSilent pattern).
     const plural = (typeof Intl !== 'undefined' && Intl.PluralRules) ? new Intl.PluralRules(loc) : null;
@@ -403,10 +403,10 @@ Router.register('stats', async () => {
     // ── tracker-derived charts ──
     if (rows.length) {
       // 1. Status funnel (canonical order, folded through the alias map).
-      const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+      const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP'];
       const counts = stageCountsFolded(rows, fold);
-      const funnel = order.filter((s) => counts[s]).map((s) => ({ label: s, value: counts[s] }));
-      Object.keys(counts).filter((s) => !order.includes(s)).forEach((s) => funnel.push({ label: s, value: counts[s] }));
+      const funnel = order.filter((s) => counts[s]).map((s) => ({ label: stageLabel(s, aliases), value: counts[s] }));
+      Object.keys(counts).filter((s) => !order.includes(s)).forEach((s) => funnel.push({ label: stageLabel(s, aliases), value: counts[s] }));
       addChart(t('stats.pipeStatus', 'Status funnel'), funnel);
 
       // 2. Score distribution.
@@ -461,7 +461,7 @@ Router.register('stats', async () => {
     // DIFFERENT states with different messages.
     if (funnelRes && funnelRes.available === true) {
       const vel = velocityItems(funnelRes.velocity).map((v) => ({
-        label: `${stageLabel(v.from)} → ${stageLabel(v.to)}`,
+        label: `${stageLabel(v.from, aliases)} → ${stageLabel(v.to, aliases)}`,
         value: v.value,
       }));
       if (vel.length) {
@@ -621,10 +621,10 @@ Router.register('stats', async () => {
 
     // Status funnel (canonical order). v1.243.0 (views-3) — statuses are
     // FOLDED through the server alias map before counting (stageCountsFolded).
-    const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+    const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP'];
     const counts = stageCountsFolded(rows, fold);
-    const funnel = order.filter((s) => counts[s]).map((s) => ({ label: s, value: counts[s] }));
-    Object.keys(counts).filter((s) => !order.includes(s)).forEach((s) => funnel.push({ label: s, value: counts[s] }));
+    const funnel = order.filter((s) => counts[s]).map((s) => ({ label: stageLabel(s, aliases), value: counts[s] }));
+    Object.keys(counts).filter((s) => !order.includes(s)).forEach((s) => funnel.push({ label: stageLabel(s, aliases), value: counts[s] }));
     wrap.appendChild(section(t('stats.pipeStatus', 'Status funnel'), barChart(funnel)));
 
     // Top companies (CAR-120 — shared helper).
@@ -643,7 +643,11 @@ Router.register('stats', async () => {
     // v1.243.0 (views-3) — the comparisons run on FOLDED statuses
     // (rowsReachedStage), so aliased rows no longer shrink the denominators.
     const advanced = (...statuses) => rowsReachedStage(rows, fold, statuses);
-    const applied = advanced('Applied', 'Responded', 'Interview', 'Offer', 'Hired');
+    // Parent parity: Timeout and Offline are rank-1 submitted outcomes, so
+    // they join the applied denominator; Rejected stays out of this client
+    // denominator (pre-existing web-ui behaviour; the relayed lifetime funnel
+    // counts it via the parent stats.mjs).
+    const applied = advanced('Applied', 'Timeout', 'Offline', 'Responded', 'Interview', 'Offer', 'Hired');
     const responded = advanced('Responded', 'Interview', 'Offer', 'Hired');
     const interviewed = advanced('Interview', 'Offer', 'Hired');
     const offered = advanced('Offer', 'Hired');
@@ -669,7 +673,7 @@ Router.register('stats', async () => {
     const wrap = c('div');
     const [profileRes, scanRes] = await Promise.all([
       API.get('/api/profile').catch(() => ({})),
-      API.get('/api/scan-results').catch(() => ({})),
+      API.get('/api/scan-results?view=lite').catch(() => ({})),
     ]);
     const roles = (profileRes && profileRes.summary && Array.isArray(profileRes.summary.target_roles))
       ? profileRes.summary.target_roles.filter((r) => r && r.trim()) : [];
@@ -894,7 +898,7 @@ Router.register('stats', async () => {
       // CAR-236 — the shared per-mount read (one fetch per navigation).
       (window.TrackerRows ? TrackerRows.all() : API.get('/api/tracker')).catch(() => ({})),
       API.get('/api/tracker/stages').catch(() => ({})),
-      API.get('/api/scan-results').catch(() => ({})),
+      API.get('/api/scan-results?view=lite').catch(() => ({})),
     ]);
     const rows = Array.isArray(trackerRes && trackerRes.rows) ? trackerRes.rows : [];
     const aliases = (stagesRes && stagesRes.aliases) || {};
@@ -927,13 +931,6 @@ Router.register('stats', async () => {
 
     let query = '';
     const active = { country: new Set(), status: new Set(), source: new Set() };
-
-    // Localized stage labels via composed keys — the established pattern that
-    // keeps the static t()-key scan from seeing phantom 'track.status.*' literals.
-    const stageLabel = (s) => {
-      const k = 'track.status.' + String(s || '').toLowerCase();
-      return t(k, s || '');
-    };
 
     // Money formatting in the selected display currency (Intl cached per code).
     const numFmt = (() => {
@@ -1018,7 +1015,7 @@ Router.register('stats', async () => {
             'aria-pressed': on ? 'true' : 'false',
             'data-chip': `${key}:${value}`,
             'data-testid': `statsd-chip-${key}`,
-          }, `${value} (${count})`);
+          }, `${key === 'status' ? stageLabel(value, aliases) : value} (${count})`);
           chip.addEventListener('click', () => {
             if (active[key].has(value)) active[key].delete(value);
             else active[key].add(value);
@@ -1128,13 +1125,13 @@ Router.register('stats', async () => {
 
       // (b) Status funnel — canonical order first (statuses are already folded
       // to canonical stages by buildEntries), unknown labels last.
-      const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+      const order = ['Evaluated', 'Applied', 'Responded', 'Interview', 'Offer', 'Hired', 'Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP'];
       const counts = {};
       for (const e of filtered) {
         if (e.status) counts[e.status] = (counts[e.status] || 0) + 1;
       }
-      const funnel = order.filter((s) => counts[s]).map((s) => ({ label: stageLabel(s), value: counts[s] }));
-      Object.keys(counts).filter((s) => !order.includes(s)).forEach((s) => funnel.push({ label: s, value: counts[s] }));
+      const funnel = order.filter((s) => counts[s]).map((s) => ({ label: stageLabel(s, aliases), value: counts[s] }));
+      Object.keys(counts).filter((s) => !order.includes(s)).forEach((s) => funnel.push({ label: stageLabel(s, aliases), value: counts[s] }));
       if (funnel.length) resultsEl.appendChild(section(t('statsd.chart.funnel', 'Status funnel'), barChart(funnel)));
 
       // (c) Monthly dynamics.
@@ -1207,7 +1204,7 @@ Router.register('stats', async () => {
         tr.appendChild(c('td', null, link));
         tr.appendChild(c('td', null, e.role || '—'));
         tr.appendChild(c('td', { style: { fontVariantNumeric: 'tabular-nums' } }, e.score == null ? '—' : String(e.score)));
-        tr.appendChild(c('td', null, e.status ? stageLabel(e.status) : '—'));
+        tr.appendChild(c('td', null, e.status ? stageLabel(e.status, aliases) : '—'));
         tr.appendChild(c('td', { style: { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, e.date ? String(e.date).slice(0, 10) : '—'));
         tr.appendChild(c('td', { style: { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } }, salaryCell(e)));
         return tr;
@@ -1315,8 +1312,12 @@ Router.register('stats', async () => {
   // parent scripts are absent or the sections are null (fresh install).
   async function renderLifetime() {
     const wrap = c('div');
-    let d = null;
-    try { d = await API.get('/api/stats/lifetime'); } catch { d = null; }
+    const [lifetimeRes, stagesRes] = await Promise.all([
+      API.get('/api/stats/lifetime').catch(() => null),
+      API.get('/api/tracker/stages').catch(() => ({})),
+    ]);
+    const d = lifetimeRes;
+    const aliases = (stagesRes && stagesRes.aliases) || {};
     if (!d || d.available !== true) {
       wrap.appendChild(emptyState(t('stats.lifeUnavailable',
         'Lifetime stats need the parent career-ops project (stats.mjs) next to this app.'), null, ''));
@@ -1332,8 +1333,8 @@ Router.register('stats', async () => {
         chip(t('stats.lifeAvgScore', 'Avg score'), tr.avgScore == null ? '—' : tr.avgScore),
         chip(t('stats.lifeTopScore', 'Top score'), tr.topScore == null ? '—' : tr.topScore),
       ]));
-      const byStatus = tr.byStatus || {};
-      const items = Object.keys(byStatus).map((s) => ({ label: s, value: byStatus[s] || 0 }));
+      const folded = foldStatusCounts(tr.byStatus || {}, aliases);
+      const items = Object.keys(folded).map((s) => ({ label: stageLabel(s, aliases), value: folded[s] }));
       wrap.appendChild(section(t('stats.lifeByStatus', 'Lifetime status roll-up'), barChart(items)));
     }
     const fu = d.funnel || null;
@@ -1413,8 +1414,12 @@ Router.register('stats', async () => {
   // statistical-honesty caveats passed through verbatim.
   async function renderFunnel() {
     const wrap = c('div');
-    let d = null;
-    try { d = await API.get('/api/stats/funnel'); } catch { d = null; }
+    const [funnelRes, stagesRes] = await Promise.all([
+      API.get('/api/stats/funnel').catch(() => null),
+      API.get('/api/tracker/stages').catch(() => null),
+    ]);
+    const d = funnelRes;
+    const aliases = (stagesRes && stagesRes.aliases) || {};
     if (!d || d.available !== true) {
       wrap.appendChild(emptyState(t('stats.funnelUnavailable',
         'Funnel & velocity needs the parent career-ops project (funnel-velocity.mjs) next to this app.'), null, ''));
@@ -1482,7 +1487,7 @@ Router.register('stats', async () => {
         .map((k) => v[k]).filter(Boolean);
       // UI.el does not coerce numbers → always hand it a string child.
       const rows = hops.map((h) => c('tr', null, [
-        c('td', { style: tdL }, `${h.from} → ${h.to}`),
+        c('td', { style: tdL }, `${stageLabel(h.from, aliases)} → ${stageLabel(h.to, aliases)}`),
         c('td', { style: tdR }, h.median != null ? String(h.median) : '—'),
         c('td', { style: tdR }, h.p75 != null ? String(h.p75) : '—'),
         c('td', { style: tdR }, String(h.n ?? 0)),
@@ -1638,6 +1643,19 @@ Router.register('stats', async () => {
 // CAR-120 — the Overview tab's aggregation helpers live here too, top-level,
 // so tests slice and run them against real fixtures the same way.
 
+// Lifetime status roll-up: merge raw keys that fold to the same stage (e.g.
+// Applied + aplicado) into ONE bar so aliases never render duplicate labels.
+function foldStatusCounts(byStatus, aliases) {
+  const TS = typeof window !== 'undefined' ? window.TrackerStages : null;
+  const folded = {};
+  for (const [raw, n] of Object.entries(byStatus || {})) {
+    const key = (TS && typeof TS.foldStatus === 'function') ? TS.foldStatus(raw, aliases) : raw;
+    if (!key) continue;
+    folded[key] = (folded[key] || 0) + (Number(n) || 0);
+  }
+  return folded;
+}
+
 // { <status>: n } counting every row under its FOLDED status. A row with no
 // status counts as 'Evaluated' (the tab's pre-existing convention).
 function stageCountsFolded(rows, fold) {
@@ -1655,14 +1673,16 @@ function rowsReachedStage(rows, fold, stages) {
   return (Array.isArray(rows) ? rows : []).filter((r) => set.has(fold(r && r.status))).length;
 }
 
-// Parse "4.2/5", "4.2", 4.2 → number; else null. (Hoisted from renderPipeline
+// Parse "4.2/5", "4,2/5", "4.2", 4.2 → number; else null. (Hoisted from renderPipeline
 // in CAR-120 so scoreBuckets below can share it.)
+// CAR-369 — the read is the ONE shared client score parse,
+// window.ScoreTone.parseScore (score-tone.js): comma-tolerant like the
+// server's parseApplications, so a de/fr/ru tracker cell ("4,2/5") is 4.2
+// here too — the value the Details table shows for the same row. Without
+// score-tone.js nothing is scored (never a guessed number).
 function scoreVal(raw) {
-  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
-  const m = String(raw || '').match(/(\d+(?:\.\d+)?)/);
-  if (!m) return null;
-  const n = parseFloat(m[1]);
-  return Number.isFinite(n) ? n : null;
+  const ST = typeof window !== 'undefined' ? window.ScoreTone : null;
+  return (ST && typeof ST.parseScore === 'function') ? ST.parseScore(raw) : null;
 }
 
 // Opus r2 (finding 9) — ONE shared distinct-companies fold (trim + case-fold)

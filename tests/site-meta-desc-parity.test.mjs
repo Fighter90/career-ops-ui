@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const SITE = resolve(__dirname, '..', 'site');
 // Site i18n uses `ko` (ko.json), not ko-KR — mirrors tests/site-sources.test.mjs.
-const SITE_LOCALES = ['en', 'es', 'fr', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'pl', 'uk', 'da', 'ar', 'de', 'it', 'tr', 'hi'];
+const SITE_LOCALES = ['en', 'es', 'fr', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi'];
 
 const metaDesc = (loc) =>
   JSON.parse(readFileSync(resolve(SITE, 'src', 'i18n', `${loc}.json`), 'utf8'))['meta.desc'];

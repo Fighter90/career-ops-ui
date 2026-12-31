@@ -24,6 +24,15 @@
  * one. It keeps the generic guards (known key, no newlines, length).
  */
 /**
+ * Issue #728 — validated choice domains for the Anthropic thinking/effort
+ * knobs. Exported so env-config.mjs (validation), eval-two-step.mjs (env
+ * parsing) and the browser descriptors stay on ONE list; the drift gate in
+ * tests/config-select-domains.test.mjs compares them against field-specs.js.
+ */
+export const EVAL_THINKING_VALUES = Object.freeze(['auto', 'on', 'off']);
+export const EVAL_EFFORT_VALUES = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']);
+
+/**
  * CURATED domains — the model dropdowns. These are NOT enforced, and that is
  * deliberate: the lists are a convenience ("adding a new model here is
  * one-line", says field-specs.js), while the real domain belongs to the vendor
@@ -34,10 +43,12 @@
  * so it carries none of the silent-fallback risk that LLM_PROVIDER does.
  *
  * They are kept here anyway so the drift gate can prove the server and the
- * browser never disagree about what the dropdown offers.
+ * browser never disagree about what the dropdown offers. ANTHROPIC_THINKING
+ * and ANTHROPIC_EFFORT below are the exception: they are also listed in
+ * env-config.mjs's CLOSED_DOMAINS and enforced on write.
  */
 export const CURATED_DOMAINS = Object.freeze({
-  ANTHROPIC_MODEL: Object.freeze(["claude-sonnet-4-6", "claude-opus-4-7", "claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-4-5", "claude-3-7-sonnet-latest", "claude-3-5-haiku-latest"]),
+  ANTHROPIC_MODEL: Object.freeze(["claude-sonnet-4-6", "claude-opus-4-7", "claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-4-5"]),
   GEMINI_MODEL: Object.freeze(["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-2.5-pro"]),
   OPENAI_MODEL: Object.freeze(["gpt-5-codex", "gpt-5", "gpt-5-mini", "gpt-4.1", "o4-mini", "o3"]),
   QWEN_MODEL: Object.freeze(["qwen-max", "qwen-plus", "qwen-turbo", "qwen2.5-72b-instruct", "qwen2.5-coder-32b-instruct"]),
@@ -53,6 +64,11 @@ export const CURATED_DOMAINS = Object.freeze({
   OLLAMA_MODEL: Object.freeze(["llama3.2", "llama3.3", "llama3.1", "qwen2.5", "deepseek-r1", "mistral", "gemma3"]),
   ARK_MODEL: Object.freeze(["doubao-pro-32k", "doubao-pro-4k", "doubao-1.5-pro-32k", "doubao-lite-32k"]),
   ARK_CN_MODEL: Object.freeze(["doubao-pro-32k", "doubao-pro-4k", "doubao-1.5-pro-32k", "doubao-lite-32k"]),
+  // Issue #728 — evaluation/Anthropic controls. The select fields for these
+  // also exist in field-specs.js; listed here so the client/server drift gate
+  // sees the same option lists (they are enforced in CLOSED_DOMAINS as well).
+  ANTHROPIC_THINKING: EVAL_THINKING_VALUES,
+  ANTHROPIC_EFFORT: EVAL_EFFORT_VALUES,
 });
 
 export const REMOTE_SELECT_KEYS = Object.freeze(new Set(["OPENROUTER_MODEL"]));

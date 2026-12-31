@@ -72,6 +72,21 @@ test('parseRss: Atom-style href is decoded and https-pinned too', () => {
   assert.equal(mixed.url, 'https://jobs.example.com/6?x=1&y=2');
 });
 
+// ── FreshRemoteRoles frr: metadata ──────────────────────────────────
+
+test('parseRss: frr: metadata supplies title, company, location, remote workplace and salary', () => {
+  const xml = feed(`<item><title>Growth Engineer at Socure</title><link>https://freshremoteroles.com/jobs/socure-growth-engineer?utm_source=rss</link><guid isPermaLink="false">frr-feed-123</guid><pubDate>Thu, 31 Dec 2026 12:02:45 GMT</pubDate><category>Engineering</category><description>Socure · United States · Full-time · $125,000 - $150,000 a year</description><frr:title>Growth Engineer</frr:title><frr:company>Socure</frr:company><frr:url>https://freshremoteroles.com/jobs/socure-growth-engineer</frr:url><frr:location>United States</frr:location><frr:remote>true</frr:remote><frr:workplace>Remote</frr:workplace><frr:salary>$125,000 - $150,000 a year</frr:salary></item>`);
+  const [job] = parseRss(xml, 'freshremoteroles.com');
+  assert.equal(job.title, 'Growth Engineer');
+  assert.equal(job.company, 'Socure');
+  assert.equal(job.url, 'https://freshremoteroles.com/jobs/socure-growth-engineer');
+  assert.equal(job.location, 'United States');
+  assert.equal(job.isRemote, true);
+  assert.equal(job.workplaceType, 'Remote');
+  assert.equal(job.salary, '$125,000 - $150,000 a year');
+  assert.ok(/^rss-/.test(job.id));
+});
+
 // ── fetchRss transport ───────────────────────────────────────────────
 
 test('fetchRss: requests with redirect:error; a non-RSS 200 propagates the parse throw', async () => {

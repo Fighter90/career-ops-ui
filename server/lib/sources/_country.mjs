@@ -7,14 +7,15 @@
 // from everyday spelling (CZ → "Czechia", TR → "Türkiye") and can shift between
 // Node versions — tests should not pin those exact strings.
 //
-// Parent-sync note (CAR-259 wave): the parent's `providers/_country.mjs` also
-// carries the prose country matcher (`countries()`) and the workplace-policy
-// gate (`buildWorkplacePolicy()`), and its recent USPS state-code work ("City,
-// ST", "Remote Europe - DE", per-place matching) lives entirely inside those.
-// That half is a documented web-ui no-port (see location-filter.mjs): web-ui
-// has no workplace-policy machinery, and its location matching stays the
-// substring idiom. This file mirrors only the name lookup and the exact
-// country-keyword classifier — which that change does not touch.
+// Parent-sync note: the parent's `providers/_country.mjs` also carries the
+// prose country matcher (`countries()`) and the workplace-policy gate
+// (`buildWorkplacePolicy()`), and its USPS state-code work ("City, ST",
+// "Remote Europe - DE", per-place matching) lives inside those. That half is a
+// documented web-ui no-port (see location-filter.mjs): web-ui has no
+// workplace-policy machinery, and its location matching stays the substring
+// idiom. This file mirrors the name lookup, the exact country-keyword
+// classifier, `canonicalCountryName` (#8361) and the local-language country
+// aliases (#8880) that location-normalize and location-filter read.
 
 const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
 
@@ -121,6 +122,40 @@ const COUNTRY_ALIASES = [
   ['US', 'usa'], ['US', 'u.s.'], ['US', 'u.s.a.'], ['US', 'united states of america'],
   ['GB', 'uk'], ['GB', 'u.k.'], ['GB', 'great britain'], ['GB', 'england'],
   ['ES', 'espana'], ['ES', 'esp'],
+  // CLDR's long or local names ("Türkiye", "Czechia", "Côte d’Ivoire",
+  // "Hong Kong SAR China", "Macao SAR China") miss the everyday English
+  // spelling that boards write, so "Remote - Turkey" named no country at all
+  // and an allow list spelled that way was not country-only (parent #7532).
+  ['TR', 'turkey'], ['CZ', 'czech republic'], ['CI', 'ivory coast'], ['AE', 'uae'],
+  ['HK', 'hong kong'], ['MO', 'macau'], ['MO', 'macao'], ['PS', 'palestine'],
+  ['MM', 'myanmar'], ['MM', 'burma'],
+  // The country as a board in that language prints it ("Deutschland",
+  // "Allemagne", "España"), accent-folded like every name here (parent #8880).
+  // Words that double as everyday words or US places are left out. Names of
+  // several words are separated by "|".
+  ...Object.entries({
+    DE: 'deutschland|allemagne|alemania|germania|duitsland|tyskland|niemcy|alemanha',
+    AT: 'osterreich|autriche|oostenrijk|osterrike|ausztria',
+    CH: 'schweiz|suisse|suiza|svizzera|zwitserland|szwajcaria|suica',
+    ES: 'spanien|espagne|spagna|espanha|spanje|hiszpania',
+    FR: 'frankreich|francia|frankrijk|frankrike|francja|franca',
+    IT: 'italien|italia|italie|wlochy|włochy',
+    NL: 'niederlande|paises bajos|pays bas|pays-bas|paesi bassi|nederland|nederlanderna|holandia|paises baixos',
+    BE: 'belgien|belgica|belgique|belgio|belgie|belgia',
+    SE: 'schweden|suecia|suede|svezia|zweden|sverige|szwecja',
+    PL: 'polen|polonia|pologne|polska',
+    PT: 'portogallo|portugalia',
+    DK: 'danemark|dinamarca|danimarca|denemarken|danmark|dania',
+    NO: 'norwegen|noruega|norvege|norvegia|noorwegen|norge|norwegia',
+    FI: 'finnland|finlandia|finlande|suomi',
+    IE: 'irland|irlanda|irlande|ierland|irlandia',
+    CZ: 'tschechien|republica checa|republique tcheque|repubblica ceca|tsjechie|tjeckien|czechy|cesko',
+    GB: 'reino unido|royaume uni|royaume-uni|regno unito|verenigd koninkrijk|storbritannien|wielka brytania|vereinigtes konigreich',
+    GR: 'griechenland|grecia|grece|griekenland|grekland|grecja',
+    HU: 'ungarn|hungria|hongrie|ungheria|hongarije|ungern|wegry|magyarorszag',
+    RO: 'rumanien|rumania|roumanie|romenia|roemenie|rumunia',
+    BR: 'brasilien|brasil|bresil|brasile|brazilie|brazylia',
+  }).flatMap(([code, names]) => names.split('|').map((name) => [code, name])),
 ].map(([code, name]) => ({ code, name: fold(name) }));
 
 /** Config-list country token → folded name, so "DEU"/"DE"/"USA" compare equal to the CLDR name. */
@@ -128,6 +163,16 @@ const countryValue = (value) => fold(countryNameFromIso(value)) || value;
 
 // Assigned ISO alpha-2 codes (the values of the alpha-3 table) plus Kosovo.
 const COUNTRY_KEYWORD_CODES = new Set([...Object.values(ALPHA3_TO_ALPHA2), 'XK']);
+
+/**
+ * Whether `code` is an assigned ISO alpha-2 country code — rejects aggregates
+ * such as EU/UN (parent #7745).
+ * @param {unknown} code
+ * @returns {boolean}
+ */
+export function isAssignedCountryCode(code) {
+  return COUNTRY_KEYWORD_CODES.has(code);
+}
 
 /**
  * Whether `value` — a portals.yml `allow`/`always_allow` entry — is an exact
@@ -141,4 +186,17 @@ export function isCountryKeyword(value) {
   const name = countryValue(fold(value));
   return COUNTRY_NAMES.some((country) => COUNTRY_KEYWORD_CODES.has(country.code) && country.name === name)
     || COUNTRY_ALIASES.some((country) => country.name === name);
+}
+
+/**
+ * Display name of an exact country name, alias or ISO code ("USA" -> "United
+ * States"), or '' (parent #8361). Used by location-normalize to write
+ * "Remote (Germany)" and "City, Country" from local-language spellings.
+ * @param {unknown} value
+ */
+export function canonicalCountryName(value) {
+  if (!isCountryKeyword(value)) return '';
+  const name = countryValue(fold(value));
+  const found = [...COUNTRY_NAMES, ...COUNTRY_ALIASES].find((country) => country.name === name);
+  return found ? countryName(found.code) : '';
 }

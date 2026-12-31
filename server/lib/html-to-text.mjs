@@ -25,6 +25,120 @@ const HTML_TAG_RE = /<[a-zA-Z!?/](?:[^<>"']|"[^"]*"|'[^']*')*>/g;
 const MEDIA_OPEN_RE = /<(script|style)\b(?:[^<>"']|"[^"]*"|'[^']*')*>/gi;
 
 /**
+ * Remove complete HTML comments (`<!-- … -->`) in one linear pass.
+ *
+ * A comment body may hold an unquoted `<` (`<!-- salary < 100000 -->`), which
+ * the tag body class above rejects, so a comment would leak as
+ * `!-- salary < 100000 --` text. Comments are removed here first and never
+ * reach HTML_TAG_RE. indexOf, not a lazy regex: `/<!--[\s\S]*?-->/g` is
+ * quadratic on text with many `<!--` and no `-->` (20 000 of them took 768 ms).
+ * An unterminated `<!--` is left in place for the tag matcher and the final
+ * opener cleanup. Ported from parent career-ops (#7289, #7384).
+ *
+ * `replacement` is `' '` — the space the tag strips leave behind — by default;
+ * a line-oriented caller (cv-voice) passes `'\n'`.
+ * @param {string} text
+ * @param {string} [replacement]
+ * @returns {string}
+ */
+export function stripHtmlComments(text, replacement = ' ') {
+  const src = String(text ?? '');
+  let out = '';
+  let from = 0;
+  for (;;) {
+    const start = src.indexOf('<!--', from);
+    if (start < 0) break;
+    const end = src.indexOf('-->', start + 4);
+    if (end < 0) break;
+    out += src.slice(from, start) + replacement;
+    from = end + 3;
+  }
+  return from === 0 ? src : out + src.slice(from);
+}
+
+/**
+ * Remove every closed tag in linear time: `/<[^>]+>/g`, minus its quadratic
+ * failure mode. That shortcut rescans the rest of the input from every `<`, so
+ * a run of unclosed `<` costs O(n²) — `'<'.repeat(200_000)` took 62 s. Here a
+ * match consumes the whole run once (an unclosed `<` is handed back unchanged)
+ * and the next `<` is never tried. Every other match is the one the old
+ * pattern made, so the output is the same on every input; only the time
+ * changes. Ported from parent #7385.
+ * @param {string} text
+ * @returns {string}
+ */
+export function stripTags(text) {
+  return String(text ?? '').replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag));
+}
+
+/**
+ * Every `</kind>` (any case, no whitespace) in the text, as start and end
+ * offsets. Matched on the text itself, not on a lower-cased copy: lower-casing
+ * can change the length (`İ` → `i` + combining dot) and misalign every offset.
+ * @param {string} text
+ * @param {string} kind - `script` or `style`
+ * @returns {Array<{start: number, end: number}>}
+ */
+function exactCloserSpans(text, kind) {
+  const spans = [];
+  for (const m of text.matchAll(new RegExp(`</${kind}>`, 'gi'))) {
+    spans.push({ start: m.index, end: m.index + m[0].length });
+  }
+  return spans;
+}
+
+/** The first span starting at or after `pos`, by binary search. */
+function firstAtOrAfter(spans, pos) {
+  let lo = 0;
+  let hi = spans.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (spans[mid].start < pos) lo = mid + 1;
+    else hi = mid;
+  }
+  return spans[lo];
+}
+
+/**
+ * `text.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, replacement)` (with
+ * `wordBoundary`, a `\b` after the name) in linear time, same result on every
+ * input. Sources strip their blocks with exactly these rules, which are not
+ * stripMedia()'s: the opener ends at its first `>` whatever the quotes say,
+ * and the closer allows no whitespace. The lazy regex rescans the rest of the
+ * text from every opener with no `>` or no closer — quadratic; here no `>`
+ * after an opener means none after any later one, and closers are looked up by
+ * binary search. Ported from parent #7386 / #7384.
+ * @param {string} text
+ * @param {string} replacement
+ * @param {{ wordBoundary?: boolean }} [options]
+ * @returns {string}
+ */
+export function replaceScriptStyleBlocks(text, replacement, { wordBoundary = false } = {}) {
+  const src = String(text ?? '');
+  const closers = { script: exactCloserSpans(src, 'script'), style: exactCloserSpans(src, 'style') };
+  const opener = new RegExp(`<(script|style)${wordBoundary ? '\\b' : ''}`, 'gi');
+  let out = '';
+  let from = 0;
+  // The first `>` at or after the last opener's name. Openers only move
+  // forward, so each stretch of text is searched for `>` once.
+  let gt = -2;
+  for (let m = opener.exec(src); m; m = opener.exec(src)) {
+    const afterName = m.index + m[0].length;
+    if (gt === -2 || (gt !== -1 && gt < afterName)) gt = src.indexOf('>', afterName);
+    if (gt === -1) break;
+    const close = firstAtOrAfter(closers[m[1].toLowerCase()], gt + 1);
+    if (!close) {
+      opener.lastIndex = m.index + 1;
+      continue;
+    }
+    out += src.slice(from, m.index) + replacement;
+    from = close.end;
+    opener.lastIndex = close.end;
+  }
+  return from === 0 ? src : out + src.slice(from);
+}
+
+/**
  * Drop `<script>…</script>` / `<style>…</style>` spans with their contents, in
  * linear time. Each opener pairs with the first matching closer after it; a
  * tag name whose opener has no closer can have none later either, so it is
@@ -52,7 +166,9 @@ function stripMedia(content) {
 
 /** @param {string} content */
 function stripMarkup(content) {
-  return stripMedia(content).replace(HTML_TAG_RE, ' ');
+  // Comments first: a comment body may hold an unquoted `<`, which
+  // HTML_TAG_RE rejects, so the body would otherwise survive as text.
+  return stripMedia(stripHtmlComments(content)).replace(HTML_TAG_RE, ' ');
 }
 
 /**
@@ -69,18 +185,26 @@ function stripMarkup(content) {
  * help bundle): `cap: Infinity` skips the input slice and the output cap.
  * The default keeps scan payloads bounded exactly as before.
  *
+ * `opts.inputCap` decouples the input bound from the output one: a caller
+ * that needs the WHOLE body out but must still bound a hostile board's
+ * payload passes `cap: Infinity, inputCap: INPUT_CAP` (greenhouse, CAR-294
+ * / parent #7837). Unspecified, the historical pairing holds — the default
+ * output cap rides the INPUT_CAP slice, and `cap: Infinity` skips the slice
+ * — so no other caller's behavior changes.
+ *
  * Exported for tests.
  * @param {unknown} content
- * @param {{ cap?: number }} [opts]
+ * @param {{ cap?: number, inputCap?: number }} [opts]
  * @returns {string}
  */
-export function htmlToText(content, { cap = DESCRIPTION_CAP } = {}) {
+export function htmlToText(content, { cap = DESCRIPTION_CAP, inputCap } = {}) {
   if (typeof content !== 'string' || !content) return '';
+  const inLimit = inputCap !== undefined ? inputCap : (cap === Infinity ? Infinity : INPUT_CAP);
   // Strip literal markup BEFORE decoding: quote entities inside a quoted
   // attribute are data, and decoding them first would turn them into false
   // delimiters. The second strip handles entity-escaped tags revealed by the
   // first decode; the final decode retains the double-decode behavior.
-  const decoded = decodeEntities(stripMarkup(cap === Infinity ? content : content.slice(0, INPUT_CAP)));
+  const decoded = decodeEntities(stripMarkup(inLimit === Infinity ? content : content.slice(0, inLimit)));
   // Each decode is followed by a strip, so double-encoded active markup cannot
   // become the final plain-text output. A trailing incomplete opener has no
   // closing `>` for stripMarkup() to consume — `safe &lt;img src=x onerror=1`
@@ -93,4 +217,22 @@ export function htmlToText(content, { cap = DESCRIPTION_CAP } = {}) {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, cap);
+}
+
+/**
+ * Collapse a markup fragment to its visible text.
+ *
+ * Comments are stripped FIRST: an anchor body carries `<!-- d ico postulez -->`
+ * between the title and a spacer image, and a naive tag strip would leave the
+ * comment body sitting inside the title. `stripTags` consumes a tag that never
+ * closes once and keeps it as it was — what `/<[^>]+>/` left behind — without
+ * rescanning the rest of the text from every later `<`. Ported from parent
+ * career-ops #7384, where 32 provider files import it.
+ * @param {string} fragment
+ * @returns {string}
+ */
+export function visibleText(fragment) {
+  return decodeEntities(stripTags(stripHtmlComments(String(fragment ?? ''))))
+    .replace(/\s+/g, ' ')
+    .trim();
 }

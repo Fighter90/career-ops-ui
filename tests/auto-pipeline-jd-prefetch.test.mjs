@@ -216,3 +216,23 @@ test('control: a challenge-TITLED page that is actually a real posting under its
   const err = out.events.find((e) => e.event === 'error');
   assert.ok(!err, 'a posting under its own title is never refused');
 });
+
+// Parent #7737 — a posting page answering 404 or 410 IS the closure evidence
+// (the same reading classifyLiveness gives the status): the entry is refused
+// as closed — never handed to the model as an unreadable page, never retried
+// as a maybe-live posting — and leaves the queue through markPipelineRejected.
+test('a posting page answering 404 or 410 is reported closed, not unreadable (#7737)', async () => {
+  const gone = '<!doctype html><html><head><title>Gone</title></head><body><p>not found</p></body></html>';
+  for (const status of [404, 410]) {
+    const out = await run({ url: PIPE_URL }, gone, { status, provider: twoStep() });
+    const err = out.events.find((e) => e.event === 'error');
+    assert.ok(err, `${status}: expected an SSE error event`);
+    assert.equal(err.data.step, 'fetch');
+    assert.match(err.data.message, new RegExp(`posting closed: HTTP ${status}`),
+      `${status}: the closure is named — got: ${err.data.message}`);
+    assert.equal(providerCalls, 0, `${status}: a closed posting costs no LLM tokens`);
+  }
+  const pipeline = readFileSync(resolve(ROOT, 'data', 'pipeline.md'), 'utf8');
+  assert.match(pipeline, /rejected: posting closed: HTTP 404/, 'the 404 entry left the queue');
+  assert.match(pipeline, /rejected: posting closed: HTTP 410/, 'the 410 entry left the queue');
+});

@@ -90,11 +90,11 @@
 |---|---|
 | **Mode** | `modes/<slug>.md`에 있는 프롬프트 템플릿. 내장: `oferta`, `deep`, `apply`, `pipeline`, `batch`, `contacto`, `followup`, `interview-prep`, `patterns`, `project`, `training`, `ofertas`, `auto-pipeline`, `pdf`, `latex`, `scan`, `tracker`. |
 | **Archetype** | `config/profile.yml`에 있는 타깃 롤 프로필. 루브릭은 활성 archetype에 대한 스킬 매칭에 가중치를 부여 — **가장 중요한 단일 필드**. |
-| **Pipeline** | `data/pipeline.md` — 평가 대기 중인 JD URL의 inbox. |
-| **Tracker** | `data/applications.md` — 모든 평가와 지원 상태의 이력 GFM 테이블. |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — JD별 전체 A–G 평가, 헤더에 score와 legitimacy 포함. |
+| **파이프라인** | `data/pipeline.md` — 평가 대기 중인 JD URL의 inbox. |
+| **트래커** | `data/applications.md` — 모든 평가와 지원 상태의 이력 GFM 테이블. |
+| **보고서** | `reports/<NNN>-<company>-<DATE>.md` — JD별 전체 A–G 평가, 헤더에 score와 legitimacy 포함. |
 | **Scan history** | `data/scan-history.tsv` — append-only 로그. 스캔 간 중복 방지. |
-| **Proof points** | `cv.md`에서 추출한 STAR+R 증거 블록. 평가·apply 답변·인터뷰 준비에 재사용. |
+| **증거 포인트** | `cv.md`에서 추출한 STAR+R 증거 블록. 평가·apply 답변·인터뷰 준비에 재사용. |
 | **JD store** | `jds/jd-<date>-<ts>.txt` — 평가 시 그대로 저장된 채용 공고 원문. 감사 추적용. |
 | **Interview-prep** | `interview-prep/<company>-<role>.md` — 심층 리서치 브리프와 라운드별 한 장 요약. |
 | **Batch additions** | `batch/tracker-additions/*.tsv` — `batch-runner.sh`가 큐잉한, tracker로 병합 대기 중인 행. |
@@ -203,7 +203,7 @@ batch 처리, apply 흐름, Playwright 설정)는
   `GEMINI_API_KEY`를 붙여넣으십시오. 키는
   <https://console.anthropic.com/settings/keys> 또는
   <https://aistudio.google.com/apikey>에서 발급받을 수 있습니다.
-- **💾 Save**를 클릭하십시오. 그 다음 **▶ Test Anthropic** (또는
+- **💾 저장**를 클릭하십시오. 그 다음 **▶ Test Anthropic** (또는
   Gemini)을 클릭하면 작은 왕복 호출이 키가 정상임을 확인합니다.
 
 **4단계 — 같은 페이지의 `Profile` 탭으로 전환합니다.** 여기는
@@ -218,7 +218,7 @@ batch 처리, apply 흐름, Playwright 설정)는
 - `target.archetypes` — 수용 가능한 커리어 패턴 (가장 영향이
   큰 단일 필드).
 
-**💾 Save**를 클릭하십시오. 서버가 YAML을 검증하고 정식 헤더
+**💾 저장**를 클릭하십시오. 서버가 YAML을 검증하고 정식 헤더
 `# Career-Ops Profile Configuration`를 찍어 넣습니다.
 
 ### B. CV (한 번만 수행, 약 10분)
@@ -227,7 +227,7 @@ batch 처리, apply 흐름, Playwright 설정)는
 오른쪽은 라이브 미리보기.
 
 **6단계 — 에디터를 채우는 방법 하나를 선택합니다:**
-- **기존 이력서 업로드** — **📁 Upload CV**를 클릭하고
+- **기존 이력서 업로드** — **📁 이력서 업로드**를 클릭하고
   `.docx / .odt / .rtf / .pdf / .html / .txt / .md` 중
   아무 파일이나 선택. 서버가 pandoc 또는 pdftotext로 마크다운으로
   변환하고 XSS를 정화한 결과를 에디터에 채워줍니다. **변환
@@ -300,7 +300,7 @@ JD를 붙여넣으십시오. 헬퍼가 단계별 제출 체크리스트를 생�
 8단계에서 만든 PDF를 첨부하십시오.
 
 **17단계 — 실제 사람에게 메시지를 보냅니다.** 사이드바에서
-**Outreach** 모드 (`#/contacto`)를 여십시오. 모델이 14단계에서
+**연락** 모드 (`#/contacto`)를 여십시오. 모델이 14단계에서
 만든 회사 브리프에 맞춰 짧은 LinkedIn / 이메일 메시지를
 작성합니다. 오프닝(심층 리서치 브리프의 구체적인 디테일 하나)은
 직접 개인화하십시오. 전송합니다.
@@ -372,7 +372,7 @@ Evaluate → Reports → Deep research → Apply checklist → Outreach
    편집합니다 (career-ops Node 스크립트가 시작 시 읽는 동일 파일).
    이 탭은 공급자별 모델 선택기도 제공합니다 — `ANTHROPIC_MODEL`·
    `GEMINI_MODEL` 옆에 `OPENAI_MODEL`(OpenAI/Codex).
-2. **Profile** — `config/profile.yml`의 직접 YAML 에디터. 저장
+2. **프로필** — `config/profile.yml`의 직접 YAML 에디터. 저장
    시 정식 헤더 `# Career-Ops Profile Configuration`가 찍힙니다.
 
 어느 탭에서 저장하든 즉시 반영됩니다 — 서버 재시작 불필요.
@@ -394,14 +394,14 @@ Evaluate → Reports → Deep research → Apply checklist → Outreach
 ### Profile 탭
 
 > **v1.32.0 — 항목별 폼.** Profile 탭은 더 이상 원본 YAML textarea가 아니라 **지원자 / 내러티브 / 보상** 접이식 섹션 폼입니다. 저장 시 모델링된 14개 스칼라 경로만 전송하며, 서버가 `config/profile.yml`에 **병합**하므로 `archetypes`·`proof_points`·커스텀 키가 **그대로 보존**됩니다. 트레이드오프: 항목 저장은 YAML을 재직렬화하여 **`#` 주석이 사라집니다** — 보존하거나 중첩 배열을 편집하려면 탭 하단의 **Advanced: edit raw YAML** 디스클로저를 사용하세요.
-> **v1.35.0 — 배열 에디터.** **Target roles**·**Superpowers**(문자열 목록), **Archetypes**(name/level/fit), **Proof points**(name/url/hero-metric)용 add/remove 에디터 추가. 동일한 merge-not-replace 보장; 목록을 비우면 키가 깔끔히 제거됩니다.
+> **v1.35.0 — 배열 에디터.** **목표 역할**·**강점**(문자열 목록), **아키타입**(name/level/fit), **증거 포인트**(name/url/hero-metric)용 add/remove 에디터 추가. 동일한 merge-not-replace 보장; 목록을 비우면 키가 깔끔히 제거됩니다.
 > **v1.54.3 — Modes 탭 구조화 폼.** `modes/_profile.md`는 더 이상 섹션별 원본 markdown 에디터가 아니라, 문서화된 스키마에서 파생된 필드 폼입니다. 목록형 섹션 — **Target Roles / Adaptive Framing / Comp Targets** — 은 반복 가능한 라인 항목 입력(행 추가/삭제)으로, 산문 섹션 — **Exit Narrative / Location Policy** — 은 레이블된 textarea로 렌더링되며, 알 수 없거나 비목록 섹션은 레이블된 verbatim textarea로 폴백합니다. 저장은 **여전히 섹션 단위로 병합** — 프리앰블·미변경 섹션·커스텀 섹션이 바이트 단위로 보존됩니다. 전체 파일 편집(섹션 추가/삭제·프리앰블 편집)용 *Advanced: raw markdown* 디스클로저는 그대로 유지됩니다.
 
 
 
 
 - 텍스트 영역은 현재 `config/profile.yml`을 그대로 보여줍니다.
-- 편집 후 **💾 Save**를 클릭하십시오. 서버가 YAML을 검증하고
+- 편집 후 **💾 저장**를 클릭하십시오. 서버가 YAML을 검증하고
   (매핑이어야 하고 `candidate`를 포함해야 함) 파일에 씁니다.
 - 누락된 경우 `# Career-Ops Profile Configuration` 헤더가
   추가됩니다.
@@ -483,7 +483,7 @@ Health 페이지는 `full_name`이 알려진 자리표시자 이름과 일치하
 
 - **직접 붙여넣기** — 왼쪽 텍스트 영역이 마크다운 에디터입니다.
   오른쪽 패널은 LLM(과 미래의 리크루터)이 볼 모습을 미러링합니다.
-- **📁 Upload CV** — 다음 형식 중 로컬 파일을 선택하면 서버가
+- **📁 이력서 업로드** — 다음 형식 중 로컬 파일을 선택하면 서버가
   마크다운으로 변환합니다:
   - **텍스트 형식** — `.md`, `.markdown`, `.txt`, `.html`,
     `.htm`은 그대로 통과 (HTML은 pandoc → GFM markdown).
@@ -492,7 +492,7 @@ Health 페이지는 `full_name`이 알려진 자리표시자 이름과 일치하
     `apt install pandoc`).
   - **PDF** — `.pdf`는 Poppler의 **pdftotext**로 추출
     (`brew install poppler` / `apt install poppler-utils`).
-  - 변환된 마크다운이 에디터에 채워집니다. **💾 Save**로
+  - 변환된 마크다운이 에디터에 채워집니다. **💾 저장**로
     영속화하십시오. 결과는 정화됩니다 (붙여넣기와 동일한 XSS
     제거).
   - 하드 캡: 업로드당 **10 MB**. 더 큰 파일 → 413.
@@ -533,8 +533,8 @@ Health 페이지는 `full_name`이 알려진 자리표시자 이름과 일치하
 - 한 불릿 = 지표 한 개가 있는 한 가지 성과.
   *"p99 latency 38% 감소"*가 *"performance 개선"*보다 모든
   평가 루브릭에서 우수합니다.
-- 섹션 순서: **Summary** (3–5줄), **Experience** (역연대순),
-  **Projects** (최대 5개), **Education**, **Skills** (중복 제거,
+- 섹션 순서: **요약** (3–5줄), **경력** (역연대순),
+  **Projects** (최대 5개), **학력**, **기술** (중복 제거,
   버즈워드 나열 금지).
 - 1500단어 이내로. 채점 루브릭은 정보 밀도가 높은 텍스트를
   좋아하며, 산만한 CV는 노이즈로 감점됩니다.
@@ -548,8 +548,8 @@ Health 페이지는 `full_name`이 알려진 자리표시자 이름과 일치하
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals)
 의 career-ops.org 정식 스키마와 1:1로 일치합니다.
 
-> **단축 경로:** 이제 `#/portals` URL은 곧바로 **App settings**로
-> 해석되며, (지역 소스가 구성된 경우) **Regional sources** 그룹으로
+> **단축 경로:** 이제 `#/portals` URL은 곧바로 **앱 설정**로
+> 해석되며, (지역 소스가 구성된 경우) **지역 소스** 그룹으로
 > 점프합니다 — 그래서 북마크했거나 직접 입력한 `#/portals` 링크가
 > 더 이상 404가 나지 않습니다 (v1.42.0).
 
@@ -707,6 +707,7 @@ locale 접두사는 인도네시아 호스트에서만 사용되므로, 다른 �
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 RSS/Atom 피드를 게시하는 모든 채용 보드(LaraJobs, WeWorkRemotely, RemoteOK, golangprojects 등)에 `provider: rss` 와 `rss:`(또는 `feed_url:`) 키를 가진 항목을 추가하기만 하면 스캐너를 연결할 수 있습니다 — **코드 변경 불필요**. RSS 어댑터는 각 `<item>` 을 파싱하고(CDATA + HTML 엔티티, 제목/회사명 태그 제거) 채용 공고로 정규화한 뒤, ATS 소스와 동일한 `title_filter` / `location_filter` + 중복 제거 + 파이프라인 추가 흐름을 실행합니다. 이후 **RSS** 가 `#/scan` 필터 드롭다운에 선택 가능한 소스로 표시됩니다. (web-ui v1.62.x)
@@ -901,7 +902,7 @@ Node 버전은 응답에서 `"hidden"`으로 대체되어, 호기심 많은 이�
 ### 실행 버튼
 
 - **doctor 실행**는 `node doctor.mjs`를 실행하고 모달에 출력 표시.
-- **▶ Verify pipeline**은 `node verify-pipeline.mjs` 실행.
+- **▶ 파이프라인 확인**은 `node verify-pipeline.mjs` 실행.
 
 ---
 
@@ -970,7 +971,7 @@ v2 결과 크롬은 컨트롤을 눈에 보이게 유지합니다:
 > 갱신됩니다 — 수동 새로고침이나 페이지 전환이 필요 없습니다.
 
 > **v1.80.0 — Max per source & 소스 격리(quarantine).** Scan 버튼 옆의
-> **Max per source** 필드는 각 보드가 기여하는 채용 수를 제한합니다(빈 값/0 =
+> **소스당 최대** 필드는 각 보드가 기여하는 채용 수를 제한합니다(빈 값/0 =
 > 무제한, 기본값) — 거대한 보드 하나가 결과를 지배하지 않도록 할 때 유용합니다.
 > 별도로, 영구적인 **404 / 410**을 반환하는 소스는
 > `data/scan-quarantine.json`에 기록되어 이후 스캔에서 건너뜁니다(자가 복구:
@@ -982,10 +983,10 @@ v2 결과 크롬은 컨트롤을 눈에 보이게 유지합니다:
 **결과 필터**, `scan.filtersGroup` 아래에 묶여 있습니다):
 
 - **자유 텍스트** — 제목/회사에 대한 부분 문자열 일치.
-- **Source** 드롭다운 — 레지스트리가 아는 모든 소스 (현재 123: 118 EN + 5 RU, 기본값 **All sources**). `GET /api/scan/sources`에서 실시간으로 자동 생성되므로, 새로 드롭된 어댑터가 앱 변경 없이 여기에 나타납니다 — 목록은 결코 하드코딩되지 않습니다.
+- **소스** 드롭다운 — 레지스트리가 아는 모든 소스 (현재 123: 118 EN + 5 RU, 기본값 **All sources**). `GET /api/scan/sources`에서 실시간으로 자동 생성되므로, 새로 드롭된 어댑터가 앱 변경 없이 여기에 나타납니다 — 목록은 결코 하드코딩되지 않습니다.
 - **Remote / Hybrid / Onsite** 드롭다운.
-- **Country** 드롭다운 — 현재 결과에서 감지된 국가들로 채워지는 지리 필터로, 각 항목은 국기 이모지와 개수와 함께 표시됩니다(예: `🇩🇪 Germany (12)`). 하나를 선택하면 그 국가에 묶인 역할만 남습니다. 감지는 공고의 자유 텍스트 위치(국가명/별칭 + ~100개 주요 채용 시장 도시)를 국가로 매핑합니다. 보수적이며 결코 추측하지 않으므로, 위치를 확인할 수 없는 공고 — 또는 순수 "Remote" 공고 — 는 **All countries** 아래에 남습니다. 근무 형태 드롭다운과 결합하면 국가에 묶인 역할*과* 원격 역할을 모두 찾을 수 있습니다.
-- **Posted within** 드롭다운 — 클라이언트 측 기간 필터(Last 24 hours / 7 days / 30 days). `pubDate`가 더 오래된 행은 숨겨집니다. **날짜가 없는 행은 통과**합니다(누락된 데이터에는 불이익이 없음).
+- **국가** 드롭다운 — 현재 결과에서 감지된 국가들로 채워지는 지리 필터로, 각 항목은 국기 이모지와 개수와 함께 표시됩니다(예: `🇩🇪 Germany (12)`). 하나를 선택하면 그 국가에 묶인 역할만 남습니다. 감지는 공고의 자유 텍스트 위치(국가명/별칭 + ~100개 주요 채용 시장 도시)를 국가로 매핑합니다. 보수적이며 결코 추측하지 않으므로, 위치를 확인할 수 없는 공고 — 또는 순수 "Remote" 공고 — 는 **모든 국가** 아래에 남습니다. 근무 형태 드롭다운과 결합하면 국가에 묶인 역할*과* 원격 역할을 모두 찾을 수 있습니다.
+- **게시 기간** 드롭다운 — 클라이언트 측 기간 필터(Last 24 hours / 7 days / 30 days). `pubDate`가 더 오래된 행은 숨겨집니다. **날짜가 없는 행은 통과**합니다(누락된 데이터에는 불이익이 없음).
 - **급여 최소 / 급여 최대** (`scan.salaryFrom` / `scan.salaryTo`) — 공고 본문에서 추출한 금액과 비교되는 단순 숫자 경계입니다(통화 무시, `scan.v2.salaryHint`); **무급 채용 포함**(`scan.v2.includeNoSalary`)을 체크하면 아무 숫자도 언급하지 않는 행이 급여 필터에 걸려 사라지지 않습니다.
 - **레벨** 드롭다운 (`scan.lblSeniority`) — Lead / Staff / Senior / Mid / Junior / Intern, 제목에서 감지합니다.
 - **★ 즐겨찾기** — 행의 ☆를 클릭하면 채용을 즐겨찾기에 추가합니다(URL 기준으로 `localStorage`에 저장). 필터 패널에서 **★ 즐겨찾기**(`scan.favOnly`)를 체크하면 즐겨찾기한 행만 표시됩니다. 즐겨찾기는 스캔과 새로고침을 거쳐도 유지됩니다.
@@ -1194,16 +1195,16 @@ H. **Draft Application Answers**
 
 ### 보고서 저장
 
-**💾 Save report**를 클릭하거나 API 호출의 save 토글을 사용하면
+**💾 보고서 저장**를 클릭하거나 API 호출의 save 토글을 사용하면
 마크다운이 `reports/<date>-<company>-<role>.md`에 영속화됩니다.
-보고서의 파싱된 헤더(Score / Legitimacy / URL)는 **Reports**
-페이지와 **Dashboard**에 나타납니다.
+보고서의 파싱된 헤더(Score / Legitimacy / URL)는 **보고서**
+페이지와 **대시보드**에 나타납니다.
 
 ### 10개 이상 JD가 있을 때는 배치 평가
 
 단일 JD라면 이 `#/evaluate` 페이지가 적절한 도구입니다.
 pipeline에 10개 이상 URL이 큐잉되었다면 JD별 클릭은 비현실적이니
-14절의 **Batch evaluate** 하위 절(부모에서 `./batch/batch-runner.sh`
+14절의 **일괄 평가** 하위 절(부모에서 `./batch/batch-runner.sh`
 실행)로 점프해서 밤새 돌리고, `#/reports` / `#/tracker`에서
 결과를 확인하십시오. 전체 흐름:
 [batch-evaluate-offers](https://career-ops.org/docs/introduction/guides/batch-evaluate-offers).
@@ -1245,7 +1246,7 @@ pipeline에 10개 이상 URL이 큐잉되었다면 JD별 클릭은 비현실적�
 
 단일 보고서 뷰에는 다음도 있습니다:
 
-- **← All reports** — 그리드로 돌아감.
+- **← 모든 보고서** — 그리드로 돌아감.
 - **🔗 Open JD** — 원본 채용 공고를 새 탭에서 엽니다.
 
 ### 리포트를 PDF로 내보내기
@@ -1275,7 +1276,7 @@ Markdown 테이블로 존재합니다.
 
 `Hired`(v1.118.0)는 행복한 최종 상태입니다 — 오퍼를 수락했다는 뜻입니다. 트래커는 축하 배지로 표시하고 취업 성공 배너로 맞이합니다.
 
-**스테이지 탭 보드(v1.131.0).** 테이블 위에 **스테이지 탭 스트립**이 있어 퍼널을 따라 이동할 수 있습니다: **All** 탭과 정규 상태별 탭 하나씩, 각각 실시간 전체 이력 카운트를 표시합니다 — **카운트 0인 스테이지도 포함**되어 전체 파이프라인이 한눈에 항상 보입니다. 스테이지를 클릭하면 테이블이 그 스테이지로 필터링되고, 다시 클릭하면 **All**로 돌아갑니다. 탭(그리고 카운트의 지역화된/레거시 상태 별칭 폴딩)은 `GET /api/tracker/stages`에서 오며, 이는 서버가 사용하는 것과 동일한 `templates/states.yml`을 읽습니다 — 따라서 탭 구성은 페이지에 하드코딩된 목록 없이 상위의 상태 어휘와 자동으로 동기화된 상태를 유지합니다. 검색, 점수 필터, 정렬 가능한 컬럼, 행별 리포트/PDF/적법성은 변경되지 않으며, 로고가 활성화된 경우 각 행의 회사에 브랜드 마크가 표시됩니다.
+**스테이지 탭 보드(v1.131.0).** 테이블 위에 **스테이지 탭 스트립**이 있어 퍼널을 따라 이동할 수 있습니다: **전체** 탭과 정규 상태별 탭 하나씩, 각각 실시간 전체 이력 카운트를 표시합니다 — **카운트 0인 스테이지도 포함**되어 전체 파이프라인이 한눈에 항상 보입니다. 스테이지를 클릭하면 테이블이 그 스테이지로 필터링되고, 다시 클릭하면 **전체**로 돌아갑니다. 탭(그리고 카운트의 지역화된/레거시 상태 별칭 폴딩)은 `GET /api/tracker/stages`에서 오며, 이는 서버가 사용하는 것과 동일한 `templates/states.yml`을 읽습니다 — 따라서 탭 구성은 페이지에 하드코딩된 목록 없이 상위의 상태 어휘와 자동으로 동기화된 상태를 유지합니다. 검색, 점수 필터, 정렬 가능한 컬럼, 행별 리포트/PDF/적법성은 변경되지 않으며, 로고가 활성화된 경우 각 행의 회사에 브랜드 마크가 표시됩니다.
 
 **칸반 보기(v1.269.0에서 재구축).** 드래그 앤 드롭 보드는 하나의 퍼널 보기가 되었습니다 — 아래의 **칸반 퍼널 보드**를 참고하세요. 이전의 미리보기식 칸반(보드는 *{{t:track.kanbanBoardAria}}*로 읽혔고, 이동은 기록 전에 미리보기되었으며, 파이프라인 열은 읽기 전용이었습니다)은 더 이상 마운트되지 않습니다.
 
@@ -1312,19 +1313,19 @@ Markdown 테이블로 존재합니다.
 
 ### 필터
 
-- **Status** 드롭다운.
-- **Score** 드롭다운 — `≥ 4.0` (높음), `≥ 3.0` (중간),
+- **상태** 드롭다운.
+- **점수** 드롭다운 — `≥ 4.0` (높음), `≥ 3.0` (중간),
   `< 3.0` (낮음).
-- **Search** — 회사 + 롤에 대한 부분 문자열 일치.
+- **검색** — 회사 + 롤에 대한 부분 문자열 일치.
 
 모든 필터는 페이지네이터를 1페이지로 리셋합니다. 페이지당 25행.
 
 ### 유지보수 버튼
 
-- **▶ Normalize**는 `normalize-statuses.mjs`를 실행 — 상태
+- **▶ 정규화**는 `normalize-statuses.mjs`를 실행 — 상태
   표기를 재정규화 (`applied` → `Applied`, `interview` →
   `Interview`).
-- **▶ Dedup**은 `dedup-tracker.mjs`를 실행 — `(company, role)`
+- **▶ 중복 제거**은 `dedup-tracker.mjs`를 실행 — `(company, role)`
   기준 대소문자 무시 중복 제거.
 - **▶ Merge**는 `merge-tracker.mjs`를 실행 —
   `batch/tracker-additions/*.tsv` (부모의 배치 흐름이 Apply
@@ -1407,9 +1408,9 @@ Evaluate와 동일한 폴백 체인:
 
 **케이던스 보드 (v1.117.0).** 팔로업 페이지가 이제 부모의 `followup-cadence.mjs` 데이터로 구동되는 결정적 **케이던스 보드**로 열립니다: 지원별 긴급도(🔴 긴급 / 🟠 기한 초과 / 🟡 대기 / 🔵 냉각)와 다음 단계까지의 일수, 그리고 모든 Applied 행에 첫 팔로업 날짜를 고정하는 **팔로업 날짜 시드** 버튼(`followup-seed.mjs --backfill`). 부모 스크립트가 없으면 보드는 정직하게 "사용 불가"를 표시합니다.
 
-일곱 개 프롬프트 빌더: **Project** 아이디어, **Training** 계획,
-**Follow-up** 이메일, **Batch** 평가, **Outreach**(리크루터에게),
-**Interview prep** 한 장 요약, **Patterns** 회고. 각각 특정
+일곱 개 프롬프트 빌더: **프로젝트** 아이디어, **교육** 계획,
+**팔로업** 이메일, **배치** 평가, **연락**(리크루터에게),
+**인터뷰 준비** 한 장 요약, **패턴** 회고. 각각 특정
 `modes/<slug>.md` 템플릿을 감쌉니다:
 
 | 페이지 | Slug | 목적 |
@@ -1621,7 +1622,7 @@ SPA의 체크리스트는 Playwright를 호출하지 않고 손으로 폼을 채
    ./batch/batch-runner.sh --retry-failed --max-retries 3
    ```
 
-5. **Reports**는 `reports/`에
+5. **보고서**는 `reports/`에
    `{id}-{company}-{YYYY-MM-DD}.md` 형태로 저장됩니다. 요약 행이
    `batch/tracker-additions/`에 append됩니다.
 
@@ -1701,7 +1702,7 @@ npm run doctor
 리서치 이후, 인터뷰 이전 단계. 이 앱의 세 가지 산출물이 수렴합니다:
 
 1. **저장된 심층 리서치 파일**: `interview-prep/` 아래, 실행한
-   회사-롤 쌍마다 하나. **Deep research** 페이지에서 또는 직접
+   회사-롤 쌍마다 하나. **심층 조사** 페이지에서 또는 직접
    `/api/interview-prep`로 탐색.
 2. **Patterns 모드** (`#/patterns`) — 자기 성찰 프롬프트 생성:
    "지난 N건의 인터뷰 / 오퍼 / 거절을 가로질러 어떤 패턴이
@@ -1781,7 +1782,7 @@ deep research 실행, scan 실행, 설정 변경, 모드 실행.
 
 ## 17. 새 채용 포털 소스를 추가하는 방법
 
-career-ops-ui는 각 채용 사이트를 **어댑터**로 취급합니다 — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 아래의 단일 파일이 한 사이트의 결과를 가져오고 정규화하는 방법을 알고 있습니다. 현재 `server/lib/sources/` 레지스트리는 **141**개의 소스를 포함합니다 — **영문 136개 + 러시아어 5개** 보드. 영문 세트는 주요 ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), 명시적 `provider:`로 선택되는 보드 전체 애그리게이터(RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …), 그리고 `careers_url` 호스트 또는 명시적 `api:` URL에서 자동 감지되는 테넌트별 ATS(BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …)를 아우릅니다. **Deel** 잡 플랫폼의 보드(`jobs.deel.com/<slug>` — Klarna 등이 게시하는 멀티테넌트 보드)는 URL에서 자동 감지되며, 추가는 portals.yml의 두 줄이면 됩니다. **전체 목록은 여기서 손으로 셀 필요가 전혀 없습니다 — `server/lib/sources/`에서 자동으로 검색되어 `#/scan`의 Source 드롭다운에 실시간으로 표시됩니다.** YAML은 §5, 복사·붙여넣기 항목은 `docs/portals-examples.md`를 참조하세요.
+career-ops-ui는 각 채용 사이트를 **어댑터**로 취급합니다 — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 아래의 단일 파일이 한 사이트의 결과를 가져오고 정규화하는 방법을 알고 있습니다. 현재 `server/lib/sources/` 레지스트리는 **160**개의 소스를 포함합니다 — **영문 155개 + 러시아어 5개** 보드. 영문 세트는 주요 ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), 명시적 `provider:`로 선택되는 보드 전체 애그리게이터(RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …), 그리고 `careers_url` 호스트 또는 명시적 `api:` URL에서 자동 감지되는 테넌트별 ATS(BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …)를 아우릅니다. **Deel** 잡 플랫폼의 보드(`jobs.deel.com/<slug>` — Klarna 등이 게시하는 멀티테넌트 보드)는 URL에서 자동 감지되며, 추가는 portals.yml의 두 줄이면 됩니다. **전체 목록은 여기서 손으로 셀 필요가 전혀 없습니다 — `server/lib/sources/`에서 자동으로 검색되어 `#/scan`의 Source 드롭다운에 실시간으로 표시됩니다.** YAML은 §5, 복사·붙여넣기 항목은 `docs/portals-examples.md`를 참조하세요.
 
 > **v1.69.0 (P-14) — 드롭인 자동 검색.** 12번째 소스 추가는 이제
 > **순수 파일 드롭**입니다. 레지스트리
@@ -2045,11 +2046,11 @@ russian_portals:
 
 ## 19. 앱을 내 언어로 현지화하기
 
-인터페이스는 19개 언어로 제공됩니다(English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Українська, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). 화면의 모든 라벨은 번역 사전에서 오며, 앱 로직을 건드리지 않고도 언어를 추가하거나 수정할 수 있습니다.
+인터페이스는 18개 언어로 제공됩니다(English, Español, Français, Português, 한국어, 日本語, Русский, 简体中文, 繁體中文, Polski, Dansk, العربية, Deutsch, Italiano, Türkçe, हिन्दी, தமிழ், Tiếng Việt). 화면의 모든 라벨은 번역 사전에서 오며, 앱 로직을 건드리지 않고도 언어를 추가하거나 수정할 수 있습니다.
 
 **번역이 있는 곳.** v1.60.0부터 각 언어는 `public/js/lib/locales/` 아래 자체 파일입니다 — `i18n-dict.en.js`, `i18n-dict.es.js`, `i18n-dict.ru.js` 등 — `'키': '텍스트'` 쌍의 단순한 목록입니다. 공용 `i18n-dict.aliases.js`는 항상 동일하게 표시되어야 하는 키(사이드바 라벨과 그 페이지 제목)가 하나의 번역을 가리키게 합니다. `i18n-dict.js`가 로드 시 이를 조립하며, 직접 편집하지 않습니다.
 
-**문구 수정/추가.** 해당 언어 파일을 열고 키(예: `'nav.scan'`)를 찾아 텍스트를 수정합니다. 새 라벨을 추가하려면 **19개** 언어 파일 모두에 같은 키와 번역값을 추가한 뒤 페이지에서 `t('your.key')`로 사용합니다. `npm test`를 실행하세요 — 어느 언어든 키가 빠지면 실패하므로 절반만 번역된 채 배포되지 않습니다.
+**문구 수정/추가.** 해당 언어 파일을 열고 키(예: `'nav.scan'`)를 찾아 텍스트를 수정합니다. 새 라벨을 추가하려면 **18개** 언어 파일 모두에 같은 키와 번역값을 추가한 뒤 페이지에서 `t('your.key')`로 사용합니다. `npm test`를 실행하세요 — 어느 언어든 키가 빠지면 실패하므로 절반만 번역된 채 배포되지 않습니다.
 
 **새 언어 추가.** `i18n-dict.en.js`를 `i18n-dict.<code>.js`로 복사해 모든 값을 번역한 뒤, 코드를 `i18n.js`(언어 목록 + 브라우저 자동 감지)와 `i18n-dict.js` 조립기에 등록하고 `index.html`에 `<script>` 한 줄을 추가합니다. 테스트 스냅샷과 도움말 / README 동반 파일을 포함한 전체 체크리스트는 `docs/LOCALIZATION.md`에 있습니다.
 
@@ -2095,7 +2096,7 @@ career-ops-ui의 대부분은 "이 채용 공고가 내 CV와 맞는가?"를 묻
   - **협상 불가 조건(Deal-breakers)** — 절대 안 되는 것(온사이트만 가능, 비자 스폰서 없음, 특정 금액 미만…).
   - **양보할 수 없는 것(Non-negotiables)** — 경계선(근무지, 원격 근무, 연봉 하한선…).
 
-**Save two-pager**를 클릭하면 저장됩니다. 이는 상위 **career-ops 프로젝트의 사용자 레이어**에 있는 `config/two-pager.yml`에 기록되므로 — CV나 프로필과 마찬가지로 — 시스템을 업데이트할 때 **절대** 덮어써지지 않습니다.
+**투페이저 저장**를 클릭하면 저장됩니다. 이는 상위 **career-ops 프로젝트의 사용자 레이어**에 있는 `config/two-pager.yml`에 기록되므로 — CV나 프로필과 마찬가지로 — 시스템을 업데이트할 때 **절대** 덮어써지지 않습니다.
 
 ### AI 작성 도우미
 
@@ -2114,8 +2115,8 @@ career-ops-ui의 대부분은 "이 채용 공고가 내 CV와 맞는가?"를 묻
 ### 세션 시작하기
 
 - **목표 역할**(그리고 선택적으로 **회사**)을 입력합니다. 가지고 있다면 **직무 기술서**도 붙여 넣으세요 — 질문이 눈에 띄게 날카로워집니다.
-- **Start interview**를 클릭합니다. 면접관은 그 역할과 당신의 배경에 맞춘 집중적인 질문 하나로 시작합니다.
-- 답변을 입력하고 **Send answer**를 클릭합니다. 원하는 만큼 반복하세요 — 고정된 퀴즈가 아니라 대화입니다.
+- **면접 시작**를 클릭합니다. 면접관은 그 역할과 당신의 배경에 맞춘 집중적인 질문 하나로 시작합니다.
+- 답변을 입력하고 **답변 보내기**를 클릭합니다. 원하는 만큼 반복하세요 — 고정된 퀴즈가 아니라 대화입니다.
 
 ### 각 턴이 주는 것
 
@@ -2129,7 +2130,7 @@ career-ops-ui의 대부분은 "이 채용 공고가 내 CV와 맞는가?"를 묻
 
 ### 세션 저장 및 다시 보기
 
-리허설을 끝냈으면 **Save transcript**를 클릭해 보관하세요. 이는 상위 프로젝트의 사용자 레이어에 있는 `interview-prep/mock-{company}-{role}-{date}.md`에 기록되므로, 다른 면접 준비 노트와 나란히 저장되며 시스템 업데이트로 덮어써지지 않습니다. 페이지 하단의 **Saved sessions** 목록에서 어떤 기록이든 다시 열거나 삭제할 수 있습니다. 다른 역할로 처음부터 시작하려면 **New interview**를 사용하세요.
+리허설을 끝냈으면 **기록 저장**를 클릭해 보관하세요. 이는 상위 프로젝트의 사용자 레이어에 있는 `interview-prep/mock-{company}-{role}-{date}.md`에 기록되므로, 다른 면접 준비 노트와 나란히 저장되며 시스템 업데이트로 덮어써지지 않습니다. 페이지 하단의 **저장된 세션** 목록에서 어떤 기록이든 다시 열거나 삭제할 수 있습니다. 다른 역할로 처음부터 시작하려면 **새 면접**를 사용하세요.
 
 ## 23. 네트워킹 및 심층 기업 리서치 (`#/networking`)
 
@@ -2157,7 +2158,7 @@ career-ops-ui의 대부분은 "이 채용 공고가 내 CV와 맞는가?"를 묻
 
 **CV에 추가 (v1.117.0).** 새 카드는 프로젝트·논문·포트폴리오 페이지(URL 또는 붙여넣은 텍스트)를 그 출처에만 근거한 ATS 불릿으로 바꿉니다 — 출처에 없는 지표·고용주·날짜는 지어내지 않고 생략합니다. 제안을 검토해 직접 CV 편집기에 붙여넣으며, 자동 저장은 없고 URL은 파이프라인과 동일한 SSRF 안전 검증기를 거칩니다.
 
-`#/cv` 페이지는 이력서를 *작성하는* 곳이고, **CV Studio**(사이드바의 **Setup → CV Studio 🎨**에서 열기)는 이력서를 *다듬는* 곳입니다. `cv.md`에 세 가지 정직한 도구를 제공하며, 그중 둘은 절대 브라우저를 벗어나지 않습니다.
+`#/cv` 페이지는 이력서를 *작성하는* 곳이고, **CV 스튜디오**(사이드바의 **Setup → CV Studio 🎨**에서 열기)는 이력서를 *다듬는* 곳입니다. `cv.md`에 세 가지 정직한 도구를 제공하며, 그중 둘은 절대 브라우저를 벗어나지 않습니다.
 
 **채용공고에 맞춤(v1.101).** 채용공고를 붙여넣으면 CV Studio가 맞춤 이력서와 어울리는 커버레터를 만들고, 리크루터 체크리스트 게이트를 통과시킵니다(오류는 차단, 경고는 권고). 오직 당신의 자료에만 근거합니다.
 

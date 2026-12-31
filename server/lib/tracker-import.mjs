@@ -56,8 +56,8 @@ export const OTHER_TRACKER_STAGES = {
   negotiating: 'Offer',
   'offer received': 'Offer',
   'not selected': 'Rejected',
-  'no response': 'Discarded',
-  ghosted: 'Discarded',
+  'no response': 'Timeout',
+  ghosted: 'Timeout',
   withdrawn: 'Discarded',
   archived: 'Discarded',
 };

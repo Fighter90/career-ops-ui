@@ -3,13 +3,13 @@
  *
  * joinup is a board-wide feed of Swiss startup jobs, auto-detected from a
  * `careers_url` whose host is joinup.ch. The endpoint is the fixed, host-pinned
- * browse
- * page (BROWSE_URL); the source fetches that constant regardless, so the
- * adapter simply gates on the host match.
+ * /jobs page (BROWSE_URL) — the old /browse/jobs page answers 404 (parent
+ * #8273); the source fetches that constant regardless, so the adapter simply
+ * gates on the host match.
  *
  *   tracked_companies:
  *     - name: JOINUP
- *       careers_url: https://joinup.ch/browse/jobs   # auto-detected
+ *       careers_url: https://joinup.ch/jobs   # auto-detected
  *       enabled: true
  */
 import { fetchJoinup, BROWSE_URL, JOINUP_HOST_RE } from '../../sources/joinup.mjs';

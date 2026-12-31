@@ -16,8 +16,6 @@
     'claude-sonnet-5-5',
     'claude-opus-5-5',
     'claude-haiku-4-5',
-    'claude-3-7-sonnet-latest',
-    'claude-3-5-haiku-latest',
   ];
   const GEMINI_MODELS = [
     'gemini-3.6-flash',
@@ -415,6 +413,36 @@
       labelKey: 'config.arkcnBaseUrl', label: 'ARK_CN_BASE_URL',
       hintKey: 'config.arkcnBaseUrlHint',
       hintFallback: 'Default: https://ark.cn-beijing.volces.com/api/v3 (Volcengine, China).',
+    },
+    // Issue #728 — evaluation token budgets + Anthropic thinking/effort.
+    // The server owns the select domains (config-field-domains.mjs) and
+    // validates the numeric caps (env-config.mjs); the options order here
+    // is mirrored by the drift gate.
+    {
+      key: 'EVAL_SCORING_MAX_TOKENS', secret: false,
+      labelKey: 'config.scoringMaxTokens', label: 'EVAL_SCORING_MAX_TOKENS',
+      hintKey: 'config.scoringMaxTokensHint',
+      hintFallback: 'Max output tokens for the scoring step: 256–32768. Empty = 2000 (8192 when thinking is on or the model always thinks, e.g. claude-opus-5-5).',
+    },
+    {
+      key: 'EVAL_RENDER_MAX_TOKENS', secret: false,
+      labelKey: 'config.renderMaxTokens', label: 'EVAL_RENDER_MAX_TOKENS',
+      hintKey: 'config.renderMaxTokensHint',
+      hintFallback: 'Max output tokens for the report render step: 256–32768. Empty = the language-aware default (up to 32768 for token-dense languages).',
+    },
+    {
+      key: 'ANTHROPIC_THINKING', secret: false, kind: 'select',
+      options: ['auto', 'on', 'off'], defaultValue: 'auto',
+      labelKey: 'config.anthropicThinking', label: 'ANTHROPIC_THINKING',
+      hintKey: 'config.anthropicThinkingHint',
+      hintFallback: 'auto = off for scoring, provider default for the report; on = ask for up-front thinking with a larger cap; off = disable where supported (claude-sonnet-5-5 uses between_tools; claude-opus-5-5 cannot disable it and keeps low effort).',
+    },
+    {
+      key: 'ANTHROPIC_EFFORT', secret: false, kind: 'select',
+      options: ['low', 'medium', 'high', 'xhigh', 'max'],
+      labelKey: 'config.anthropicEffort', label: 'ANTHROPIC_EFFORT',
+      hintKey: 'config.anthropicEffortHint',
+      hintFallback: 'output_config.effort for claude-sonnet-5-5 and claude-opus-5-5. Empty = provider default; with thinking off, xhigh/max are clamped to high on sonnet-5-5.',
     },
     // v1.19.0 — HH_USER_AGENT removed from the UI per user direction.
     // The server still honors the env var if a power user sets it via

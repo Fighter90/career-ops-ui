@@ -12,6 +12,7 @@
  */
 import { fetchJson } from '../http-json.mjs';
 import { requireArray } from './_shape.mjs';
+import { compensationCurrency, compensationPeriod, parseAnnualCompensation } from './_salary-text.mjs';
 
 export const BREEZY_HOST_RE = /^[a-z0-9][a-z0-9-]*\.breezy\.hr$/;
 
@@ -49,12 +50,46 @@ function withCountry(name, country) {
 }
 
 /**
+ * The display salary string for a Breezy posting's free-text `salary` field
+ * (parent #10520). The same field carries annual, monthly and hourly pay, so
+ * only an explicitly annual amount is kept; the annual-bonus wording is
+ * neutralized first (in "Monthly salary: USD 10,000 (plus annual bonus)" only
+ * the bonus is annual) and a trailing non-numeric note is dropped before
+ * parsing (the parent's parseAmount rule). '' when the period is not annual or
+ * no amount reads; a bare "$" never becomes a guessed currency.
+ * @param {unknown} raw
+ * @returns {string}
+ */
+function salaryText(raw) {
+  const text = typeof raw === 'string'
+    ? raw.replace(/\b(?:annual|yearly)\s+(?:performance\s+)?bonus(?:es)?\b/gi, 'bonus')
+    : '';
+  if (!text || compensationPeriod(text) !== 'annual') return '';
+  const cleaned = text.replace(/\s*\([^()\d]*\)\s*$/, '').trim();
+  const amount = parseAnnualCompensation(cleaned);
+  if (!amount || !(amount.max > 0)) return '';
+  const lo = amount.min > 0 ? amount.min : amount.max;
+  const range = lo === amount.max ? String(amount.max) : `${lo}–${amount.max}`;
+  const currency = compensationCurrency(cleaned);
+  return currency ? `${range} ${currency}` : range;
+}
+
+/**
  * Parse a Breezy `<tenant>.breezy.hr/json` response. Exported for unit tests.
  *
  * Breezy returns a top-level array: `[{ name, url, published_date?,
- *   location: { name?, city?, state?, country?: { name }, is_remote? } }]`. The
+ *   location: { name?, city?, state?, country?: { name }, is_remote?,
+ *               remote_details?: { value, label } } }]`. The
  * per-offer `url` is the dedup key — display-only, never server-fetched, so it is
  * not host-locked, only required to be a well-formed https URL (else dropped).
+ *
+ * The work model is `location.remote_details.value` (parent #7838): live
+ * boards set `is_remote` on a HYBRID position too, and give the model in
+ * `value` — "hybrid", "remote" or "remote-location" — with a free-text
+ * `label` in the position's language. "Hybrid" is appended to the place
+ * unless it already says it, and `workplaceType` follows the model, so a
+ * hybrid position reads Hybrid instead of passing every `allow: [Remote]`
+ * list.
  *
  * @param {any} json
  * @param {string} companyName
@@ -79,25 +114,28 @@ export function parseBreezyResponse(json, companyName) {
     if (!url) continue;
 
     const loc = j.location || {};
-    const remote = loc.is_remote ? 'Remote' : '';
+    // The work model comes from `remote_details.value`, not its free-text
+    // label (parent #7838): "hybrid" → Hybrid, else the `is_remote` flag →
+    // Remote. Live boards set `is_remote` on a hybrid position too.
+    const workModel = loc.remote_details?.value === 'hybrid' ? 'Hybrid' : loc.is_remote ? 'Remote' : '';
     const assembled = [loc.city, loc.state, loc.country?.name].filter(Boolean).join(', ');
     const base = (typeof loc.name === 'string' && loc.name.trim())
       ? withCountry(loc.name.trim(), loc.country?.name)
       : assembled;
-    const location = remote && !/remote/i.test(base)
-      ? [base, remote].filter(Boolean).join(', ')
+    const location = workModel && !base.toLowerCase().includes(workModel.toLowerCase())
+      ? [base, workModel].filter(Boolean).join(', ')
       : base;
-    const isRemote = !!loc.is_remote || /remote/i.test(location);
+    const isRemote = workModel === 'Remote' || (workModel !== 'Hybrid' && /remote/i.test(location));
 
     const job = {
       id: `breezy-${url}`,
       title: String(j.name),
       company: companyName,
       url,
-      salary: '',
+      salary: salaryText(j.salary),
       location,
       isRemote,
-      workplaceType: isRemote ? 'Remote' : 'Onsite',
+      workplaceType: workModel === 'Hybrid' ? 'Hybrid' : isRemote ? 'Remote' : 'Onsite',
       relocates: false,
       date: '',
       snippet: '',

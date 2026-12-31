@@ -49,8 +49,11 @@ export const meta = {
   region: 'en',
 };
 
+// Linear tag strip (parent #7384): a match is replaced only when it closed, so
+// a run of `<` with no `>` is consumed once and handed back instead of being
+// rescanned to the end of the page from every `<`.
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /** Defence-in-depth host check on the endpoint built by the adapter. */

@@ -109,7 +109,17 @@ window.LlmPageKit = (function () {
       let msg = data.error || res.statusText || ('HTTP ' + res.status);
       if (Array.isArray(data.details) && data.details.length) msg += ' — ' + data.details.join(' · ');
       msg += ` (POST ${path} · HTTP ${res.status})`;
-      throw new Error(msg);
+      const err = new Error(msg);
+      // CAR-376 — keep the structured payload so views can localize a
+      // rejected-key failure instead of showing the raw English detail.
+      err.status = res.status;
+      err.data = data;
+      err.details = Array.isArray(data.details) ? data.details : [];
+      if (data && data.code === 'provider_auth' && typeof CustomEvent === 'function'
+        && typeof document !== 'undefined' && typeof document.dispatchEvent === 'function') {
+        document.dispatchEvent(new CustomEvent('providers-changed'));
+      }
+      throw err;
     }
     return data;
   }
@@ -280,7 +290,11 @@ window.LlmPageKit = (function () {
 
     function fail(err, paint, failText) {
       if (!active) return;
-      const message = (err && err.message) || String(err || t('common.error', 'Error'));
+      // CAR-376 — a rejected provider key gets localized copy + guidance; the
+      // raw provider detail stays behind a Details disclosure.
+      const explain = (window.ProviderStatus && typeof window.ProviderStatus.explainError === 'function')
+        ? window.ProviderStatus.explainError(err, t) : null;
+      const message = explain ? explain.message : ((err && err.message) || String(err || t('common.error', 'Error')));
       const lead = (typeof failText === 'string' && failText.trim()) || t('common.error', 'Error');
       // CAR-119 review #12 — the condition collapses to one question: did
       // the USER cancel? An aborted signal is always the cancel path here
@@ -298,9 +312,16 @@ window.LlmPageKit = (function () {
       // role=alert.
       if (paint === false) return;
       if (host) {
-        host.appendChild(el('div', { className: 'llm2run llm2run--fail', role: 'alert' }, [
-          el('span', null, lead + ': ' + message),
-        ]));
+        const body = explain
+          ? [
+              el('span', null, lead + ': ' + explain.message + ' ' + explain.hint),
+              el('details', null, [
+                el('summary', null, t('toast.details', 'Details')),
+                el('code', null, explain.detail),
+              ]),
+            ]
+          : [el('span', null, lead + ': ' + message)];
+        host.appendChild(el('div', { className: 'llm2run llm2run--fail', role: 'alert' }, body));
       }
     }
 

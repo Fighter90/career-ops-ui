@@ -15,6 +15,7 @@
 import { requireArray, requireContainer } from './_shape.mjs';
 
 import { fetchJson, labeledHttpError } from '../http-json.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 const UA = 'career-ops-web-ui/1.0';
 const TRUSTED_HOST = 'himalayas.app';
@@ -88,6 +89,10 @@ export async function fetchHimalayas(feedUrl = FEED_URL, opts = {}) {
 
   const all = [];
   const seen = new Set();
+  // Why part of the board went unread, first cause first; null while it is
+  // whole. A full page at the cap leaves the feed's tail unexplored.
+  let partialReason = null;
+  let lastPageFull = false;
   for (let offset = 0, page = 1; page <= maxPages; offset += PAGE_SIZE, page += 1) {
     const pageUrl = new URL(base.href);
     pageUrl.searchParams.set('limit', String(PAGE_SIZE));
@@ -101,10 +106,12 @@ export async function fetchHimalayas(feedUrl = FEED_URL, opts = {}) {
     } catch (err) {
       if (page === 1) throw err;
       console.warn(`himalayas: page ${page} failed — ${err.message} (keeping ${all.length} jobs fetched so far)`);
+      partialReason = 'fetch-error';
       break;
     }
 
     const raw = json.jobs;
+    lastPageFull = raw.length >= PAGE_SIZE;
     for (const j of raw) {
       if (!j || typeof j !== 'object') continue;
       const job = normalize(j);
@@ -115,6 +122,10 @@ export async function fetchHimalayas(feedUrl = FEED_URL, opts = {}) {
     }
     if (raw.length < PAGE_SIZE) break; // short page — end of the feed
   }
+  // The walk ran out of allowed pages on a full page: the feed has more (the
+  // offset-walk equivalent of the parent's leftover cursor, parent #7132).
+  if (partialReason === null && lastPageFull) partialReason = 'page-cap';
+  if (partialReason) markTruncated(all, partialReason, { fetched: all.length });
   return all;
 }
 

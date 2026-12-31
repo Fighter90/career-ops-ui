@@ -61,12 +61,14 @@ import { registerScanRoutes } from './lib/routes/scan.mjs';
 import { registerStatsRoutes } from './lib/routes/stats.mjs';
 import { registerMarketRoutes } from './lib/routes/market.mjs';
 import { registerTrackerRoutes } from './lib/routes/tracker.mjs';
+import { registerTrackerInterestingRoutes } from './lib/routes/tracker-interesting.mjs';
 import { registerCvSyncRoutes } from './lib/routes/cv-sync.mjs';
 import { registerGeocodeRoutes } from './lib/routes/geocode.mjs';
 import { registerMapRoutes, tileConfig } from './lib/routes/map.mjs';
 import { listen } from './lib/http-timeouts.mjs';
 import { requestGuard } from './lib/request-guard.mjs';
 import { installAsyncRouteSafety } from './lib/async-safety.mjs';
+import { responseCompressionMiddleware } from './lib/response-compression.mjs';
 import { createRequire } from 'node:module';
 
 // A missing Leaflet must only break the map view, never the server boot.
@@ -471,6 +473,9 @@ export function createApp() {
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
     next();
   });
+  // CAR-380 — gzip/br for JSON and text responses above 1 KB (node:zlib, no
+  // new dependency). Static bundle compression stays in its own middleware.
+  app.use(responseCompressionMiddleware());
 
   // Activity log — records every state-changing request so the UI can show
   // a history page. Must come BEFORE express.static so the same middleware
@@ -537,6 +542,7 @@ export function createApp() {
   registerActivityRoutes(app);
   registerHealthRoutes(app);          // includes /api/dashboard
   registerTrackerRoutes(app);
+  registerTrackerInterestingRoutes(app); // ★ shortlist marks on tracker rows
   registerPipelineRoutes(app);        // includes /api/pipeline/preview
   registerReportsRoutes(app);
   registerJdsRoutes(app);
@@ -570,7 +576,7 @@ export function createApp() {
   registerOutcomeRoutes(app);         // POST /api/outcome (dryRun preview + explicit write) — record an application outcome via outcome.mjs (archives artifacts + syncs tracker)
   registerFundedRoutes(app);          // v1.133.0 — GET /api/company-funded (funded-company discovery relay; read-only, --dry-run)
   registerLivenessRoutes(app);        // GET /api/liveness?url= (ATS "still live?" check; zero-token/zero-browser, SSRF-safe)
-  registerGeocodeRoutes(app);         // GET /api/geocode?q= (Nominatim, rate-limited + cached) for #/map
+  registerGeocodeRoutes(app);         // GET /api/geocode?q= + POST /api/geocode/batch (Nominatim, cached) for #/map
   registerMapRoutes(app);             // GET /api/map/jobs (pipeline + tracker rows with resolved locations) for #/map
   // ───────────────────────────── Catch-all → SPA ─────────────────────────────
 

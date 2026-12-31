@@ -31,6 +31,7 @@
  * Used by the meituan adapter (server/lib/portals/adapters/meituan.mjs).
  */
 import { fetchJson, delay } from '../http-json.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import { requireArray } from './_shape.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 
@@ -97,7 +98,7 @@ function buildBody(keywords, pageNo) {
  * Exported for unit tests.
  * @param {any} json
  * @param {string} companyName
- * @returns {{ jobs: object[], total: number }}
+ * @returns {{ jobs: object[], total: number, rawCount?: number }}
  */
 export function parseMeituanResponse(json, companyName) {
   const list = json?.data?.list;
@@ -138,7 +139,7 @@ export function parseMeituanResponse(json, companyName) {
       source: 'meituan',
     });
   }
-  return { jobs, total };
+  return { jobs, total, rawCount: list.length };
 }
 
 /**
@@ -161,12 +162,17 @@ export async function fetchMeituan(apiUrl = DEFAULT_API, opts = {}) {
   const seen = new Map();
   let firstRequest = true;
   let succeededOnce = false;
+  // Why part of the board went unread, first cause first; null while it is
+  // whole. Set beside each warning below, so the two never disagree.
+  /** @type {'source-reports-more' | 'page-cap' | null} */
+  let partialReason = null;
 
   for (const keyword of keywords) {
     let total = 0;
 
     for (let pageNo = 1; pageNo <= maxPages; pageNo++) {
       let jobs = null;
+      let rawCount = 0;
 
       for (let attempt = 0; attempt <= EMPTY_RETRIES; attempt++) {
         if (firstRequest) firstRequest = false;
@@ -187,7 +193,9 @@ export async function fetchMeituan(apiUrl = DEFAULT_API, opts = {}) {
           // can legitimately match 0 jobs, so seen.size is not the signal.
           if (!succeededOnce) throw err;
           console.error(`  ⚠ meituan: keyword "${keyword}" page ${pageNo} failed (${err.message}) — keeping the ${seen.size} jobs collected so far`);
-          return [...seen.values()];
+          // The rest of the board was never read: the result says so, so the
+          // scanner logs it partial instead of reachable (board-truncation.mjs).
+          return markTruncated([...seen.values()], partialReason ?? 'fetch-error', { fetched: seen.size });
         }
         // Page-1 shape guard (FULL-M3): a 200 without a data.list array is a
         // dead API reading as "0 postings", not an empty keyword — it throws
@@ -197,13 +205,17 @@ export async function fetchMeituan(apiUrl = DEFAULT_API, opts = {}) {
         const parsed = parseMeituanResponse(json, companyName);
         succeededOnce = true;
         if (parsed.total) total = parsed.total;
-        if (parsed.jobs.length > 0) { jobs = parsed.jobs; break; }
+        if (parsed.jobs.length > 0) { jobs = parsed.jobs; rawCount = parsed.rawCount ?? 0; break; }
         if (total && (pageNo - 1) * PAGE_SIZE >= total) break; // legitimately past the end
       }
 
       if (!jobs) {
         if (total && (pageNo - 1) * PAGE_SIZE < total) {
           console.error(`  ⚠ meituan: keyword "${keyword}" page ${pageNo} still empty after ${EMPTY_RETRIES} retries — keeping the ${seen.size} jobs collected so far`);
+          // The source keeps reporting more while the page stays empty, so the
+          // rest of the board was never read — a different cause than a
+          // failed request.
+          partialReason ??= 'source-reports-more';
         }
         break;
       }
@@ -213,8 +225,17 @@ export async function fetchMeituan(apiUrl = DEFAULT_API, opts = {}) {
       }
 
       if (total && pageNo * PAGE_SIZE >= total) break;
+      // The page cap, not the board, ended this keyword. A SHORT page is the
+      // board's natural end, even at the cap and with no totalCount: the cut
+      // needs a full page by the source's own row count.
+      if (pageNo === maxPages && rawCount >= PAGE_SIZE) {
+        console.error(`  ⚠ meituan: keyword "${keyword}" truncated at ${pageNo * PAGE_SIZE}${total ? ` of ${total}` : ''} postings — raise max_pages on this entry for complete coverage`);
+        partialReason ??= 'page-cap';
+      }
     }
   }
 
-  return [...seen.values()];
+  const result = [...seen.values()];
+  if (partialReason) markTruncated(result, partialReason, { fetched: result.length });
+  return result;
 }

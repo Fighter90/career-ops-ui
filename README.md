@@ -3,36 +3,40 @@
 > A clean, docs-style web interface for the [career-ops](https://github.com/Fighter90/career-ops) AI job-search pipeline.
 > Search, evaluate, deep-dive, apply, and track every offer from a single browser tab — instead of bouncing between Claude Code, terminals, and markdown files.
 
-**🇬🇧 English** | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇺🇦 Українська](README.uk.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
+**🇬🇧 English** | [🇪🇸 Español](README.es.md) | [🇧🇷 Português (Brasil)](README.pt-BR.md) | [🇰🇷 한국어](README.ko-KR.md) | [🇯🇵 日本語](README.ja.md) | [🇷🇺 Русский](README.ru.md) | [🇨🇳 简体中文](README.zh-CN.md) | [🇹🇼 繁體中文](README.zh-TW.md) | [🇫🇷 Français](README.fr.md) | [🇵🇱 Polski](README.pl.md) | [🇩🇰 Dansk](README.da.md) | [🇸🇦 العربية](README.ar.md) | [🇩🇪 Deutsch](README.de.md) | [🇮🇹 Italiano](README.it.md) | [🇹🇷 Türkçe](README.tr.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇱🇰 தமிழ்](README.ta.md) | [🇻🇳 Tiếng Việt](README.vi.md)
 
-_Unofficial UI — not affiliated with or endorsed by career-ops / santifer._
+_Unofficial UI — not affiliated with or endorsed by career-ops / santifer. **career-ops-ui** (and its planned brand **CVStart**, if adopted) is an independent project, not an official product of the parent project; the parent project is [career-ops](https://github.com/Fighter90/career-ops)._
 
 🌐 **Website: [cvstart.org](https://cvstart.org)** — multilingual landing + user guide (source in [`site/`](site/)).
 
-[![tests](https://img.shields.io/badge/tests-8644%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.19-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.19)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Latest release — v1.271.19** — the **parent-sync wave**, shipped by a 6-agent swarm: a NEW **rexx-systems** scan source (employer-branded career sites on a rexx CNAME — explicit `provider: rexx` pin, registry **141 = 136 EN + 5 RU · 136 adapters**); **Lever salary** read from `salaryRange` with Ashby-basis annualization (hourly ×2080, weekly ×52, monthly ×12); **workable** and **bamboohr** postings carry the ATS-native listingIdentity (shortcode/tenant + id, opaque-id rules, URL-dedup fallback); **avature** drops `javascript:`/`data:`/`mailto:` links and no longer ends its walk on a page whose links were all dropped; **gupy** also drops confidential career pages by their placeholder logo and `confidencia` tenant subdomain. Tests 8644.
+> **🆕 Latest release — v1.271.91** — the **community pack**: three contributions by [@codeser](https://github.com/codeser) — **Save only** on Evaluate (store a job description without spending a model call; closes #751), a configurable **`EVAL_SCORE_MAX_TOKENS`** scoring budget for the two-step evaluation (default 2000, clamped 256–32768; closes #728), and a NEW **The Jobs API** (`thejobsapi`) scan source with its adapter (optional US feed, no credentials, registry **159 = 154 EN + 5 RU · 154 adapters**); plus **Indian salary notation** (lakh grouping, “a year”/“p.a.” suffixes, an ISO-4217 whitelist that refuses LPA/CTC), `js-yaml` 4.3.3, and patched `domutils`/`css-what` site overrides. Tests 10167.
 
 >
-> **Previous — v1.271.18** — **CAR-269 closed: the coverage debt paid down**. Every previously exempted file now measures above the floor for real — jd-parse 78.77→98.62 % branches, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — and the exempt list carries no product source (+39 tests; three `node:coverage ignore` markers on dead defensive branches). The swarm's salvage path now requires a PR-squash marker before calling work Done (CAR-269 had been closed as Done twice by infra commits that merely mentioned the identifier).
+> **Previous — v1.271.90** — the **parent-sync wave**, shipped by a 6-agent swarm: a NEW **rexx-systems** scan source (employer-branded career sites on a rexx CNAME — explicit `provider: rexx` pin, registry **141 = 136 EN + 5 RU · 136 adapters**); **Lever salary** read from `salaryRange` with Ashby-basis annualization (hourly ×2080, weekly ×52, monthly ×12); **workable** and **bamboohr** postings carry the ATS-native listingIdentity (shortcode/tenant + id, opaque-id rules, URL-dedup fallback); **avature** drops `javascript:`/`data:`/`mailto:` links and no longer ends its walk on a page whose links were all dropped; **gupy** also drops confidential career pages by their placeholder logo and `confidencia` tenant subdomain. Tests 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
 >
 > 📜 Full release history: **[CHANGELOG.md](CHANGELOG.md)**.
 
-<!-- DO NOT REVERT: this is the EN README; localized clones MUST switch to their own ./images/dashboard-<locale>.png (es / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / fr / pl / uk / da / ar / de / it / tr / hi / ta / vi). Generated by scripts/capture-dashboard-screenshots.mjs. -->
-[![career-ops-ui — Command Center](./images/dashboard-en.png)](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)
+<!-- DO NOT REVERT: this is the EN README; localized clones MUST switch to their own ./images/dashboard-<locale>.png (es / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / fr / pl / da / ar / de / it / tr / hi / ta / vi). Generated by scripts/capture-dashboard-screenshots.mjs. -->
+[![career-ops-ui — Command Center](./images/dashboard-en.png)](https://youtu.be/beenLmUsVZg)
 
-**[▶ Watch the preview](https://youtu.be/LcVPUg9IsDk?si=mrx3oOmOpSAwabOz)**
+### 🎬 Video overview (4 min)
+
+[![career-ops-ui — video overview](./images/video-preview-en.jpg)](https://youtu.be/beenLmUsVZg)
+
+**[▶ Watch the overview on YouTube](https://youtu.be/beenLmUsVZg)**
 
 ### 🗺️ New: every posting on a map
 
@@ -319,7 +323,7 @@ Open http://127.0.0.1:4317. Pipeline counter should now read `0 pending`. The Ma
 | **Ask the docs** | `#/docs-assistant` + a floating chat launcher — how-to answers grounded ONLY in the in-app help guide.              |
 | **App settings** | In-UI editor for parent `.env` keys: `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, model overrides, port / host. Secrets masked on read. |
 | **Health**       | All setup checks in OK / OPTIONAL / FAIL badges + buttons to run `doctor.mjs` and `verify-pipeline.mjs`.           |
-| **Help**         | In-app Markdown user guide (`/#/help`), localized for all 19 supported languages (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / uk / da / ar / de / it / tr / hi / ta / vi). |
+| **Help**         | In-app Markdown user guide (`/#/help`), localized for all 18 supported languages (en / es / fr / pt-BR / ko-KR / ja / ru / zh-CN / zh-TW / pl / da / ar / de / it / tr / hi / ta / vi). |
 | **Activity log** | Audit trail of every state-changing request (writes, runs, scans). Secrets redacted. |
 | **Notifications** 🔔 *(v1.58.34 / v1.58.35)* | Top-bar bell with red unread badge. Click to slide-in a drawer listing the last 50 toasts (per tab, per session) — Success / Error / Info-progress, each with a localized timestamp, the human message, and any `(METHOD /path · HTTP NNN)` postfix tucked into a `<details>`. Help **§18** documents every category. Drawer opens **only** on bell click (or keyboard Enter / Space); closes via ×, Esc, or re-clicking the bell. |
 
@@ -456,7 +460,7 @@ career-ops-ui/
    ├─ url-validation.test.mjs    # SSRF reject sweep (FIX-M3 + M6 + M7)
    ├─ cv-xss.test.mjs        # stripDangerousMarkdown round-trip
    ├─ jd-sanitize.test.mjs   # sanitizeJobDescription
-   ├─ help.test.mjs / help-ui.test.mjs    # i18n parity across all 19 locales
+   ├─ help.test.mjs / help-ui.test.mjs    # i18n parity across all 18 locales
    ├─ playwright-smoke.mjs   # 22 browser flows (CV save, tracker, pipeline, evaluate, config, etc.)
    └─ e2e{,-comprehensive}.mjs   # full Playwright walkthrough
 ```
@@ -581,7 +585,7 @@ When `run: true` is set on `/api/deep` or `/api/mode/:slug`, the server prefers 
 npm test                       # 7243 unit/integration tests
 npm run test:e2e               # 21 smoke e2e (boots own server)
 npm run test:e2e:full          # 23 comprehensive e2e
-npm run test:e2e:browser       # 176 Playwright browser (smoke + full-cycle + forms + locale-sweep ×19 + theme)
+npm run test:e2e:browser       # 176 Playwright browser (smoke + full-cycle + forms + locale-sweep ×18 + theme)
 npm run test:coverage          # same as `npm test` plus V8 coverage
 ```
 
@@ -651,8 +655,18 @@ You can also extend any company entry with an explicit `api:` URL. See [`docs/po
 
 ---
 
-## Limitations
+## Privacy: what stays on your computer, what goes to an AI provider
 
+- **Local storage.** Your CV (`cv.md`), profile (`config/`), tracker (`data/applications.md`), pipeline, reports, saved JDs, interview prep, networking plans and the `.env` keys live on your machine in the parent career-ops folder. By default the server binds to `127.0.0.1` (`HOST` can change that), the app itself sends no telemetry, and its activity log records action metadata (not request bodies).
+- **Local storage + your cloud provider key.** When you run a live AI action (`#/evaluate`, deep research, a mode, CV Studio), the prompt — including `cv.md`, `config/profile.yml`, the two-pager and the memory note — is sent to the AI provider endpoint whose key you configured (Anthropic, Gemini, OpenRouter, OpenAI, …), with your key. That provider's retention and training rules apply to it.
+- **Local storage + Ollama.** Set `OLLAMA_BASE_URL` to your local Ollama endpoint (e.g. `http://localhost:11434/v1`) and pin `LLM_PROVIDER=ollama`; then the same prompt goes only to that endpoint — no cloud AI provider receives your CV. In auto mode Ollama is tried only after the providers listed before it (Anthropic … Fireworks); Ark and ArkCN come after it. Pin `LLM_PROVIDER=ollama` if any other provider key is set, and note that a non-local `OLLAMA_BASE_URL` sends the prompt to that host.
+- **Other outbound requests.** Job scans fetch public job boards — queries come from `portals.yml`, and sources such as gupy, jobbankca, mycareersfuture and platsbanken fall back to `target_roles` from `config/profile.yml` when an entry has no keywords of its own (only those role titles are sent, not `cv.md` or your keys); the `#/map` geocoder sends the posting's location and company name — never your CV or profile — to OpenStreetMap Nominatim (self-host with `NOMINATIM_URL`); `#/map` tiles and the UI font load from their public hosts. The separate cvstart.org landing site is not the app: if it uses visit analytics (Yandex Metrika), that is the website only — the installed app never loads it.
+
+AI egress is pinned by `tests/privacy-ollama-egress.test.mjs`; the full data-flow report is `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limitations
 The fully LLM-driven modes (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) need an LLM to actually run. The web UI resolves a provider from the `auto` order **Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes → DeepSeek → GLM (Z.ai) → Kimi (Moonshot) → MiniMax → Mistral → Grok (xAI) → Together → Fireworks → Ollama → BytePlus Ark → Volcengine Ark** (or whatever `LLM_PROVIDER` pins):
 
 1. **Anthropic (preferred)** — set `ANTHROPIC_API_KEY` in the parent project's `.env`. Routes through `runAnthropic` with `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode template inlined automatically (REVIEW-A1). Verified live in v1.8.0+ with `claude-sonnet-4-6` returning 26 KB of grounded markdown for a deep-research call.
@@ -670,7 +684,7 @@ For the production-readiness assessment (deployment gates, risk register, deferr
 
 career-ops is best **always-on** — scanning while you sleep, reachable from any browser. To put the whole stack on a small server — the parent **career-ops** pipeline, this **career-ops-ui** viewer, and the **engine** that runs the AI (your **Claude subscription** via the Claude Code CLI, a local **Hermes** gateway, or provider API keys) — provision a VPS (Node ≥ 18), install the parent + this repo, pick your engine, and expose the viewer behind an **HTTPS reverse proxy with authentication** while the security invariants (CSP, SSRF guard, XSS boundary, no-secrets-in-logs) stay intact.
 
-📖 In-app **Help §31** ("Running the whole stack in the cloud") walks it step by step in all 19 languages; the operator checklist is [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), and the [Cloud-Deployment wiki page](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) has the reference tables.
+📖 In-app **Help §31** ("Running the whole stack in the cloud") walks it step by step in all 18 languages; the operator checklist is [`docs/integrations/HERMES.md`](docs/integrations/HERMES.md), and the [Cloud-Deployment wiki page](https://github.com/Fighter90/career-ops-ui/wiki/Cloud-Deployment) has the reference tables.
 
 ---
 
@@ -686,14 +700,14 @@ career-ops is best **always-on** — scanning while you sleep, reachable from an
 
 ## Localization
 
-The UI ships **19 locales** — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `uk`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Since **v1.60.0 (I18N-SPLIT)** translations live **one file per locale** under [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, each a flat `key → string` table — plus a shared `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) assembles them into `window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) resolves `t('key', 'fallback')`. No build step, no runtime fetch — a translator edits a single language file in isolation.
+The UI ships **18 locales** — `en`, `es`, `pt-BR`, `ko`, `ja`, `ru`, `zh-CN`, `zh-TW`, `fr`, `pl`, `da`, `ar`, `de`, `it`, `tr`, `hi`, `ta`, `vi`. Since **v1.60.0 (I18N-SPLIT)** translations live **one file per locale** under [`public/js/lib/locales/`](public/js/lib/locales/) — `i18n-dict.<lang>.js`, each a flat `key → string` table — plus a shared `i18n-dict.aliases.js`. [`i18n-dict.js`](public/js/lib/i18n-dict.js) assembles them into `window.__I18N_DICT`; [`i18n.js`](public/js/lib/i18n.js) resolves `t('key', 'fallback')`. No build step, no runtime fetch — a translator edits a single language file in isolation.
 
 **Add or change a string:**
 
 ```js
 // public/js/lib/locales/i18n-dict.en.js   →   'scan.newButton': 'Run scan',
 // public/js/lib/locales/i18n-dict.es.js   →   'scan.newButton': 'Ejecutar búsqueda',
-// …add the same key to all 19 locale files (parity is gated)
+// …add the same key to all 18 locale files (parity is gated)
 ```
 
 Then use it via `data-i18n="scan.newButton"` in markup or `t('scan.newButton')` in JS, and run `npm test`. To add a brand-new language, register it in `i18n.js` (`LANGS` + `detect()`), the assembler, `index.html`, and the locale-enumerating tooling.
@@ -714,10 +728,11 @@ re-deriving, re-deciding and re-breaking the same things.
 
 | File | What it is | Read it when |
 |---|---|---|
-| **[`CONTEXT.md`](CONTEXT.md)** | Domain dictionary: one accepted name per concept, with the rejected variants marked *do not use*. | **First.** It settles the confusions this repo actually pays for — `source` vs `adapter` (123 vs 118, and why both are right), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`docs/DOMAIN.md`](docs/DOMAIN.md)** | Domain dictionary: one accepted name per concept, the synonyms marked *avoid*, a short definition and the file that defines each term. | **First.** It settles the confusions this repo actually pays for — `source` vs `adapter` (and why both counts are right), `mirror` vs `relay`, `telegram` vs `telegram-channel`. |
+| **[`CONTEXT.md`](CONTEXT.md)** | The canonical text for the two registries — `source` vs `adapter` and their counts — and the notes behind some rows of the dictionary in `docs/DOMAIN.md`. | When a count is in question, or the reasoning behind a term. |
 | **[`PROGRESS.md`](PROGRESS.md)** | Working state: what is done, the next step, known issues, and **abandoned approaches**. | At the start of any session. Git shows what changed; this says where the work stands and what was already tried and rejected. |
 | **[`docs/adr/`](docs/adr/)** | Numbered decision records — context, decision, consequences, and what would make us revisit. | Before changing anything a record covers. The record decides, not the current release. |
-| **[`CLAUDE.md`](CLAUDE.md)** | A one-screen index pointing at the three above. | Automatically, by the agent. Deliberately *not* a knowledge base — a long one gets skimmed and then ignored. |
+| **[`CLAUDE.md`](CLAUDE.md)** | A one-screen index pointing at the four above. | Automatically, by the agent. Deliberately *not* a knowledge base — a long one gets skimmed and then ignored. |
 | **[`evals/workflow/`](evals/workflow/)** | A fixed task set with graders that check the *pipeline's* behaviour, not the product's. | Before and after changing a skill, a prompt or a tool. |
 | **[`.claude/skills/`](.claude/skills/)** | Packaged workflows. `parent-sync` runs a whole parity release in nine gated phases. | Instead of improvising a release. |
 | **[`.githooks/pre-commit`](.githooks/pre-commit)** | Executable guardrails — a deterministic floor that fails hard, plus an advisory AI layer that never blocks. | It runs itself. |
@@ -746,9 +761,9 @@ never read as green.
 
 A stale dictionary is worse than none, so the work of writing these is part of the
 release itself — `parent-sync` Phase 0 loads them and Phase 8 routes what was learned
-back into them. Add a term to `CONTEXT.md` in the same commit that introduces the
-concept; open an ADR when a choice would look arbitrary in six months; record a rejected
-approach in `PROGRESS.md` the moment it is rejected.
+back into them. Add a term to `docs/DOMAIN.md` in the same commit that introduces
+the concept; open an ADR when a choice would look arbitrary in six months; record a
+rejected approach in `PROGRESS.md` the moment it is rejected.
 
 Which patterns from the book are actually implemented here — and which are not — is
 audited on the [Agentic Practices](https://github.com/Fighter90/career-ops-ui/wiki/Agentic-Practices)
@@ -854,7 +869,7 @@ Refresh the Health page — every required check should be green. Then:
    live deep-research in `interview-prep/`. All visible in the UI.
 
 > Translations of this guide live in each language-specific README:
-> [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇺🇦 Українська](README.uk.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
+> [🇪🇸 Español](README.es.md) · [🇧🇷 Português (Brasil)](README.pt-BR.md) · [🇰🇷 한국어](README.ko-KR.md) · [🇯🇵 日本語](README.ja.md) · [🇷🇺 Русский](README.ru.md) · [🇨🇳 简体中文](README.zh-CN.md) · [🇹🇼 繁體中文](README.zh-TW.md) · [🇫🇷 Français](README.fr.md) · [🇵🇱 Polski](README.pl.md) · [🇩🇰 Dansk](README.da.md) · [🇸🇦 العربية](README.ar.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇹🇷 Türkçe](README.tr.md) · [🇮🇳 हिन्दी](README.hi.md) · [🇱🇰 தமிழ்](README.ta.md) · [🇻🇳 Tiếng Việt](README.vi.md)
 
 ---
 
@@ -875,6 +890,7 @@ Thanks to everyone who helps build career-ops-ui. The project is maintained by [
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[All contributors →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**
