@@ -126,7 +126,7 @@ I18n.onChange(() => {
         'No LLM key set — “⚡ Run live” is in manual-prompt mode.');
       const cta = document.createElement('a');
       cta.href = '#/config?tab=api-keys';
-      cta.className = 'btn btn-sm btn-dark';
+      cta.className = 'btn btn-sm btn-ghost';
       cta.textContent = I18n.t('onboarding.noKey.cta', 'Set up a key →');
       host.append(msg, ' ', cta);
       host.hidden = false;
@@ -149,11 +149,11 @@ I18n.onChange(() => {
       hint.textContent = I18n.t('provider.authHint', 'Check the key in Settings → API keys or on the Health page.');
       const cta = document.createElement('a');
       cta.href = '#/config?tab=api-keys';
-      cta.className = 'btn btn-sm btn-dark';
+      cta.className = 'btn btn-sm btn-ghost';
       cta.textContent = I18n.t('provider.authCta', 'Open Settings →');
       const health = document.createElement('a');
       health.href = '#/health';
-      health.className = 'btn btn-sm btn-dark';
+      health.className = 'btn btn-sm btn-ghost';
       health.textContent = I18n.t('provider.healthCta', 'Open Health');
       host.append(msg, ' ', hint, ' ', cta, ' ', health);
       if (problem.message) {
