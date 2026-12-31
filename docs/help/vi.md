@@ -811,6 +811,7 @@ vùng `/id/`, nên liên kết dựng cho thị trường khác kèm tiền tố
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Trỏ scanner vào bất kỳ bảng việc làm nào phát feed RSS/Atom (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …) bằng cách thêm một mục với `provider: rss` cộng một khóa `rss:` (hay `feed_url:`) — **không đổi code**. Adapter RSS đọc từng `<item>` (CDATA + HTML entities, tiêu đề/công ty đã strip-thẻ), chuẩn hóa thành một việc làm, và chạy cùng luồng `title_filter` / `location_filter` + khử-trùng-lặp + nối-pipeline như các nguồn ATS. **RSS** khi đó xuất hiện như một nguồn chọn-được trong dropdown lọc `#/scan`. (web-ui v1.62.x)

@@ -723,6 +723,7 @@ tracked_companies:
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Нацельте сканер на любой джоб-борд с RSS/Atom-фидом (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …), добавив запись с `provider: rss` и ключом `rss:` (или `feed_url:`) — **без правок кода**. RSS-адаптер парсит каждый `<item>` (CDATA + HTML-сущности, заголовки/компании очищаются от тегов), нормализует в вакансию и прогоняет тот же `title_filter` / `location_filter` + дедуп + добавление в pipeline, что и ATS-источники. После этого **RSS** появляется как выбираемый источник в выпадающем фильтре на `#/scan`. (web-ui v1.62.x)

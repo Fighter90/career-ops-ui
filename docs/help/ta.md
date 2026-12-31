@@ -695,6 +695,7 @@ tracked_companies:
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 RSS/Atom feed வெளியிடும் எந்த வேலைப் பலகையையும் (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …) ஸ்கேனரைச் சுட்டிக்காட்டுங்கள் — `provider: rss` கொண்ட உள்ளீடு மற்றும் `rss:` (அல்லது `feed_url:`) கீ சேருங்கள் — **குறியீட்டு மாற்ரங்கள் இல்லை**. RSS அடாப்டர் ஒவ்வொரு `<item>`-ஐயும் parse செய்யும் (CDATA + HTML entities; தலைப்புகள்/நிறுவனங்கள் tag-stripped), ஒரு வேலையாக இயல்பாக்கி, ATS ஆதாரங்கள் போலவே அதே `title_filter` / `location_filter` + dedup + pipeline-append ஓட்டத்தை இயக்கும். **RSS** பிறகு `#/scan` வடிப்பான் dropdown-இல் தேர்வு செய்யக்கூடிய ஆதாரமாகத் தோன்றும். (web-ui v1.62.x)

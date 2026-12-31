@@ -879,6 +879,7 @@ damit gebauter Link 404 zurückliefert (behoben in v1.237.0).
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Richten Sie den Scanner auf jedes Job-Board, das einen RSS-/Atom-Feed veröffentlicht (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …), indem Sie einen Eintrag mit `provider: rss` plus einem `rss:`- (oder `feed_url:`-)Schlüssel hinzufügen — **keine Code-Änderungen**. Der RSS-Adapter parst jedes `<item>` (CDATA + HTML-Entities, Titel/Unternehmen tag-bereinigt), normalisiert es zu einer Stelle und durchläuft denselben `title_filter` / `location_filter` + Dedup + Pipeline-Anhängen-Ablauf wie ATS-Quellen. **RSS** erscheint dann als auswählbare Quelle im `#/scan`-Filter-Dropdown. (web-ui v1.62.x)
