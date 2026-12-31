@@ -203,6 +203,11 @@ window.API = (function () {
       err.status = res.status;
       err.data = data;
       err.details = details;
+      // CAR-376 - a rejected provider key must refresh the header badge too.
+      if (data && data.code === 'provider_auth' && typeof CustomEvent === 'function'
+        && typeof document !== 'undefined' && typeof document.dispatchEvent === 'function') {
+        document.dispatchEvent(new CustomEvent('providers-changed'));
+      }
       throw err;
     }
     return data;
@@ -903,6 +908,7 @@ window.UI = (function () {
       get page() { return page; },
       get pageSize() { return pageSize; },
       reset() { page = 0; },
+      setPage(n) { page = Math.max(0, Math.floor(Number(n) || 0)); },
       slice(arr) {
         const total = arr.length;
         clamp(total);

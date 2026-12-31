@@ -103,10 +103,10 @@ Aggregates application counts, status histogram, average score, recent applicati
 Read-only LLM-provider readiness for the SPA onboarding banner / chip and the `⚡ Run live` cost hint. No secrets — only provider names + the active model id.
 
 ```json
-{ "activeProvider": "openai", "activeModel": "gpt-5-codex", "keysConfigured": ["anthropic", "openai"] }
+{ "activeProvider": "openai", "activeModel": "gpt-5-codex", "keysConfigured": ["anthropic", "openai"], "providerProblem": null }
 ```
 
-`keysConfigured` uses the same effective-env view as the `llm.mjs` gate sites (`process.env` ∨ parent `.env`). `activeProvider` is what the OR-router would actually pick (`selectActiveProvider()` walks `providerOrder()`, honoring an `LLM_PROVIDER` pin); `null` when no key is set anywhere.
+`keysConfigured` uses the same effective-env view as the `llm.mjs` gate sites (`process.env` ∨ parent `.env`). `activeProvider` is what the OR-router would actually pick (`selectActiveProvider()` walks `providerOrder()`, honoring an `LLM_PROVIDER` pin); `null` when no key is set anywhere. `providerProblem` (CAR-376) is `null` until a real provider call rejects the active key (HTTP 401/403 or an auth-shaped error); then it carries `{ provider, kind: "auth", status, message, at }` so the header badge and chat errors show a problem state, and it clears on a successful call or a key save via `POST /api/config`.
 
 ---
 
@@ -312,6 +312,38 @@ Canonical source registry, served from `server/lib/sources/registry.mjs`. Return
 Effective `russian_portals:` config from `portals.yml`. (Legacy alias `/api/scan-ru/config` retired in v1.20.0.)
 
 ### `GET /api/scan-results` → contents of `data/last-scan.json` + `workdayFallback` (v1.17+)
+
+Modes (CAR-380):
+
+- **no params** — full snapshot `{ en, ru, workdayFallback }`, rows' `description`
+  capped at 4000 chars. Kept for backwards compatibility / API consumers.
+- **`?view=lite` (alias `?view=map`)** — lightweight snapshot for `#/map` and
+  `#/stats`: same `en` / `ru` keys with `filtered` rows projected to the fields
+  those views read (`title, company, location, url, salary, source, date,
+  workplaceType, isRemote, relocates, fit`) — no description/snippet bodies.
+- **`?page=&size=`** (alias `pageSize`; `page` is 1-based, default 1, matching `/api/tracker`) — server-side paged/filtered/sorted mode used by `#/scan`:
+  `{ mode: 'page', page, size, pages, total, returned, hasMore, scope, rows,
+  aggregates, summary, workdayFallback }`; `rows` is the current page (with
+  `region` and capped descriptions). Filters: `scope=all|fresh`, `q` (comma OR
+  include; `-term` excludes), `ex`, `type=remote|hybrid|onsite|reloc`, `src`,
+  `cc`, `sen`, `age`, `smin`, `smax`, `nsal=1`, `tech`, `lvl`, `kw`, `fav=1`
+  with repeated `favUrl`, `sort=title|seniority|salary|date`, `dir=asc|desc`,
+  `lang`, optional `region=en|ru`. `size` is clamped to 1..500 (default 50).
+  `aggregates` carries the filter-chip inputs (`countries`, `seniority`,
+  `facets`, `keywords`, `sources`, scope `total`) and `summary` the per-region
+  `when` / `fresh` / `filtered` counts.
+- **`?q=&region=&set=&limit=&offset=`** — legacy agent lookup paged mode
+  (`{ total, returned, offset, limit, set, region, query, rows }`), unchanged.
+
+JSON/text responses ≥ 1 KB are negotiated with `gzip` / `br` when the client
+sends `Accept-Encoding` (`Vary: Accept-Encoding`).
+
+### `GET /api/scan-results/aggregates?scope=all|fresh&lang=` → aggregates + summary (CAR-380)
+
+Light filter-chip aggregates without any rows: `{ mode: 'aggregates', scope,
+lang, aggregates: { total, countries, seniority, facets, keywords, sources },
+summary, workdayFallback }`. Used by clients that need only the facet counts
+(a fraction of a KB instead of the multi-MB snapshot).
 
 ---
 

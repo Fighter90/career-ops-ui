@@ -18,8 +18,8 @@ hjælpe-sidebjælken.
 > enhver side hvorfra som helst. Hver side viser sin titel med det
 > samme og udfylder grå shimmer-rækker, mens dataene indlæses, så
 > navigationen aldrig føles tom. Og ingen side byder dig velkommen med
-> en bar tomhed: de fire, der starter tomme — **Auto-pipeline**,
-> **Ansøgningstjekliste**, **Batch** og **Funded companies** — viser et
+> en bar tomhed: de fire, der starter tomme — **Auto-tragt**,
+> **Ansøgningstjekliste**, **Batch** og **Finansierede virksomheder** — viser et
 > gennemarbejdet eksempel plus den ene handling, der fylder dem
 > (`v2empty.exampleTag`).
 
@@ -91,11 +91,11 @@ lokalt på din maskine.
 |---|---|
 | **Mode** | En promptskabelon under `modes/<slug>.md`. Indbygget: `oferta`, `deep`, `apply`, `pipeline`, `batch`, `contacto`, `followup`, `interview-prep`, `patterns`, `project`, `training`, `ofertas`, `auto-pipeline`, `pdf`, `latex`, `scan`, `tracker`. |
 | **Archetype** | En målrolle-profil i `config/profile.yml`. Rubrikken vægter færdighedsmatch mod den aktive arketype — **det enkeltvis vigtigste felt**. |
-| **Pipeline** | `data/pipeline.md` — indbakke af JD-URL'er, der venter på at blive evalueret. |
+| **Tragt** | `data/pipeline.md` — indbakke af JD-URL'er, der venter på at blive evalueret. |
 | **Tracker** | `data/applications.md` — historisk GFM-tabel over hver evaluering + ansøgningsstatus. |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — fuld A–G-evaluering per JD, med score + legitimitet i headeren. |
+| **Rapport** | `reports/<NNN>-<company>-<DATE>.md` — fuld A–G-evaluering per JD, med score + legitimitet i headeren. |
 | **Scan history** | `data/scan-history.tsv` — append-only log; forhindrer dubletter på tværs af scanninger. |
-| **Proof points** | STAR+R-evidensblokke udtrukket fra `cv.md`, genbrugt på tværs af evaluering, ansøgningssvar og samtaleforberedelse. |
+| **Beviser på resultater** | STAR+R-evidensblokke udtrukket fra `cv.md`, genbrugt på tværs af evaluering, ansøgningssvar og samtaleforberedelse. |
 | **JD store** | `jds/jd-<date>-<ts>.txt` — ordrette jobopslag gemt under evaluering til revisionssporet. |
 | **Interview-prep** | `interview-prep/<company>-<role>.md` — dybe research-briefs og runde-onepagers. |
 | **Batch additions** | `batch/tracker-additions/*.tsv` — afventende rækker sat i kø af `batch-runner.sh` til fletning ind i trackeren. |
@@ -408,7 +408,7 @@ Tre faner:
    opstart). Grupperet: API-nøgler / Runtime / Regionale kilder. Fanen
    eksponerer også per-udbyder-modelvælgere — `OPENAI_MODEL`
    (OpenAI/Codex) sammen med `ANTHROPIC_MODEL` og `GEMINI_MODEL`.
-2. **Profile** — **felt-for-felt-formular** over `config/profile.yml`
+2. **Profil** — **felt-for-felt-formular** over `config/profile.yml`
    (web-ui 1.32.0). Gem **fletter** ind i filen — dine arketyper,
    proof points og eventuelle brugerdefinerede nøgler bevares urørte.
 3. **Modes** — **struktureret feltformular** for `modes/_profile.md`
@@ -445,15 +445,15 @@ Før v1.32.0 var denne fane et enkelt rå-YAML-tekstfelt, hvor hver
 indstilling levede i én udifferentieret klump. Det er nu en struktureret
 formular, felter grupperet i tre sammenfoldelige sektioner:
 
-- **Candidate** — Fulde navn (påkrævet), E-mail, Telefon, Lokation,
+- **Kandidat** — Fulde navn (påkrævet), E-mail, Telefon, Lokation,
   LinkedIn, GitHub, Portfolio-URL, X / Twitter.
-- **Narrative** — Headline, Exit-historie.
-- **Compensation** — Målinterval, Valuta, Walk-away-minimum,
+- **Narrativ** — Headline, Exit-historie.
+- **Løn** — Målinterval, Valuta, Walk-away-minimum,
   Lokationsfleksibilitet.
 - **Strukturerede array-editorer** (web-ui 1.35.0) — tilføj/fjern-række-
   editorer til de liste-formede felter, så selv disse ikke længere behøver
-  den rå YAML: **Target roles** + **Superpowers** (strenglister);
-  **Archetypes** (name / level / fit-rækker); **Proof points** (name /
+  den rå YAML: **Mål-roller** + **Superkræfter** (strenglister);
+  **Arketyper** (name / level / fit-rækker); **Beviser på resultater** (name /
   url / hero-metric-rækker). Tomme rækker droppes; en tømt liste
   fjerner nøglen rent. Samme flet-ikke-erstat-garanti — hvert
   array, du ikke rører, overlever urørt.
@@ -601,9 +601,9 @@ Maks. body-størrelse: 1 MB. Alt større returnerer 413.
 - Ét punkt = én bedrift med en metrik.
   *"Reducerede p99-latens med 38%"* slår *"forbedrede performance"* for
   hver evalueringsrubrik.
-- Sektioner i denne rækkefølge: **Summary** (3–5 linjer), **Experience**
-  (omvendt kronologisk), **Projects** (maks. 5), **Education**,
-  **Skills** (dedupliceret, ingen buzzword-suppe).
+- Sektioner i denne rækkefølge: **Profil** (3–5 linjer), **Erfaring**
+  (omvendt kronologisk), **Projects** (maks. 5), **Uddannelse**,
+  **Kompetencer** (dedupliceret, ingen buzzword-suppe).
 - Hold det under 1500 ord. Scoring-rubrikken bruger tæt info; et
   vidtløftigt CV bliver straffet for støj.
 
@@ -617,7 +617,7 @@ career-ops.org-skema fra
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals)
 1:1.
 
-> **Genvej:** `#/portals`-URL'en resolver nu direkte til **App settings**
+> **Genvej:** `#/portals`-URL'en resolver nu direkte til **App-indstillinger**
 > og (når en regional kilde er konfigureret) springer til
 > **Regionale kilder**-gruppen — så et bogmærket eller indtastet `#/portals`-
 > link ikke længere giver 404 (v1.42.0).
@@ -1017,7 +1017,7 @@ svaret, så en nysgerrig nabo ikke kan fingerprint'e din installation.
 ### Kør-knapper
 
 - **Kør doctor** kører `node doctor.mjs` og viser outputtet i en modal.
-- **▶ Verify pipeline** kører `node verify-pipeline.mjs`.
+- **▶ Verificér tragten** kører `node verify-pipeline.mjs`.
 
 ---
 
@@ -1029,7 +1029,7 @@ historik og skriver hits ind i `data/last-scan.json` og
 
 ### Scan med ét klik (SPA)
 
-**🌐 Scan** kører hver aktiveret kilde i ét enkelt sweep:
+**🌐 Scanning** kører hver aktiveret kilde i ét enkelt sweep:
 
 - Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday (ATS-sweepet) for hver virksomhed i
   `tracked_companies` med en genkendelig ATS-URL.
@@ -1088,7 +1088,7 @@ alder / løn.
 
 > **v1.78.1 — live auto-opdatering.** Resultattabellen opdateres nu automatisk, mens en scanning kører, og endnu en gang lige efter den er færdig — ingen manuel genindlæsning eller sideskift nødvendigt.
 
-> **v1.80.0 — Max per source & kildekarantæne.** Feltet **Max per source**
+> **v1.80.0 — Max per source & kildekarantæne.** Feltet **Maks. pr. kilde**
 > ved siden af Scan-knappen sætter loft over, hvor mange jobs hvert board bidrager med
 > (tomt/0 = ubegrænset, standarden) — praktisk, når ét kæmpe board ellers ville
 > dominere. Separat skrives enhver kilde, der returnerer en permanent **404 / 410**, til
@@ -1101,13 +1101,13 @@ ligger bag **Avancerede filtre**, `scan.advancedFilters` — hele panelet
 er grupperet under **Resultatfiltre**, `scan.filtersGroup`):
 
 - **Fritekst** — delstreng-match mod titel / virksomhed.
-- **Source**-dropdown — alle kilder, som registreringen kender (123 i
+- **Kilde**-dropdown — alle kilder, som registreringen kender (123 i
   øjeblikket: 118 EN + 5 RU, **All sources** som standard). Den fyldes
   live fra `GET /api/scan/sources`, så en nydroppet adapter dukker op
   her uden nogen app-ændring — listen er aldrig hårdkodet.
 - **Remote / Hybrid / Onsite**-dropdown.
-- **Country**-dropdown — et geografifilter, der udfyldes fra de lande, der er registreret på tværs af de aktuelle resultater, hvert vist med sit flag-emoji og et antal (f.eks. `🇩🇪 Germany (12)`). Vælg ét for kun at beholde roller knyttet til det land. Registreringen mapper et opslags fritekst-lokation (landenavne/aliasser + ~100 store jobmarkedsbyer) til et land; den er konservativ og gætter aldrig, så et opslag, hvis lokation ikke kan opløses — eller et rent "Remote"-opslag — forbliver under **All countries**. Kombinér det med arbejdstype-dropdownen for at finde både landebundne *og* fjernroller.
-- **Posted within**-dropdown — et aldersfilter på klientsiden (Sidste 24 timer / 7 dage / 30 dage). Rækker, hvis `pubDate` er ældre, skjules; rækker med **ingen angivet dato består** (manglende data straffes ikke).
+- **Land**-dropdown — et geografifilter, der udfyldes fra de lande, der er registreret på tværs af de aktuelle resultater, hvert vist med sit flag-emoji og et antal (f.eks. `🇩🇪 Germany (12)`). Vælg ét for kun at beholde roller knyttet til det land. Registreringen mapper et opslags fritekst-lokation (landenavne/aliasser + ~100 store jobmarkedsbyer) til et land; den er konservativ og gætter aldrig, så et opslag, hvis lokation ikke kan opløses — eller et rent "Remote"-opslag — forbliver under **Alle lande**. Kombinér det med arbejdstype-dropdownen for at finde både landebundne *og* fjernroller.
+- **Slået op inden for**-dropdown — et aldersfilter på klientsiden (Sidste 24 timer / 7 dage / 30 dage). Rækker, hvis `pubDate` er ældre, skjules; rækker med **ingen angivet dato består** (manglende data straffes ikke).
 - **Løn fra / Løn til** (`scan.salaryFrom` / `scan.salaryTo`) — rene talgrænser sammenlignet med beløb, der er parset fra opslagsteksten (valuta ignoreres, `scan.v2.salaryHint`); sæt flueben i **Medtag job uden løn** (`scan.v2.includeNoSalary`), så lønfilteret ikke dropper rækker, der slet ikke nævner et tal.
 - **Niveau**-dropdown (`scan.lblSeniority`) — Lead / Staff / Senior /
   Mid / Junior / Intern, detekteret fra titlen.
@@ -1216,7 +1216,7 @@ Indbakke af URL'er, der venter på at blive evalueret. Lever i `data/pipeline.md
 Tre måder:
 
 - Skriv / indsæt en URL i inputtet + klik på **Tilføj URL** (`pipe.add`).
-- Brug **kommandomenuen**: **Cmd/Ctrl+K** (eller sidebjælkens **Kommandomenu**-knap, `nav.v2.palette`), indsæt et hvilket som helst `http(s)://…`-link, og menuen tilbyder **Auto-pipeline: {url}** (`nav.v2.evalUrl`) — Enter kører hele kæden på det. Taster du vilkårlig anden tekst og trykker Enter, springes der til `#/scan` med det udtryk forudfyldt.
+- Brug **kommandomenuen**: **Cmd/Ctrl+K** (eller sidebjælkens **Kommandomenu**-knap, `nav.v2.palette`), indsæt et hvilket som helst `http(s)://…`-link, og menuen tilbyder **Auto-tragt: {url}** (`nav.v2.evalUrl`) — Enter kører hele kæden på det. Taster du vilkårlig anden tekst og trykker Enter, springes der til `#/scan` med det udtryk forudfyldt.
 - Kør en Scan (se ovenfor) — friske hits går til pipeline
   automatisk.
 
@@ -1325,13 +1325,13 @@ H. **Draft Application Answers**
 Klik på **💾 Gem rapport** (eller brug gem-toggle i API-kaldet) for at
 persistere markdownen til `reports/<date>-<company>-<role>.md`. 
 Rapportens parsede header (Score / Legitimacy / URL) vises på
-**Reports**-siden og **Dashboardet**.
+**Rapporter**-siden og **Dashboardet**.
 
 ### Batch-evaluér når du har 10+ JD'er
 
 For en enkelt JD er denne `#/evaluate`-side det rigtige værktøj. For 10+
 URL'er køsat i pipeline er den per-JD click-through upraktisk
-— spring til §14's **Batch evaluate**-underafsnit (kørsel af
+— spring til §14's **Batch-vurdering**-underafsnit (kørsel af
 `./batch/batch-runner.sh` fra den overordnede), lad den arbejde sig igennem
 natten over, og kom så tilbage til `#/reports` / `#/tracker` for
 resultaterne. Fuldt flow:
@@ -1392,7 +1392,7 @@ nogen steder: gennemgå PDF'en, før du vedhæfter den til en ansøgning.
 ### Posting guard — JD-integritetstjek (v1.262.0)
 
 På en rapportside, hvis slug bærer et rapportnummer, har handlingsrækken i
-sidehovedet en **Posting guard**-knap. Den kører forældre-projektets
+sidehovedet en **Opslagskontrol**-knap. Den kører forældre-projektets
 deterministiske zero-LLM integritetsgate over rapportens arkiverede JD
 (`jds/`-optagelsen) og viser fundene inline — dom, tjek og årsager. Gaten er
 lokal: ingen model, ingen skrivninger. Indtil forældre-checkout'en leverer
@@ -1458,9 +1458,9 @@ Hvert filter nulstiller paginatoren til side 1. 25 rækker per side.
 
 ### Vedligeholdelsesknapper
 
-- **▶ Normalize** kører `normalize-statuses.mjs` — re-kanoniserer
+- **▶ Normalisér** kører `normalize-statuses.mjs` — re-kanoniserer
   status-stavemåder (`applied` → `Applied`, `interview` → `Interview`).
-- **▶ Dedup** kører `dedup-tracker.mjs` — fjerner case-insensitive
+- **▶ Dedupliker** kører `dedup-tracker.mjs` — fjerner case-insensitive
   dubletter efter `(company, role)`.
 - **▶ Merge** kører `merge-tracker.mjs` — trækker afventende poster ind fra
   `batch/tracker-additions/*.tsv` (hvor den overordnedes batch-flow dropper
@@ -1547,9 +1547,9 @@ Samme fallback-kæde som Evaluate:
 
 **Kadencetavle (v1.117.0).** Opfølgningssiden åbner nu med en deterministisk **kadencetavle** drevet af forælderens `followup-cadence.mjs`: hastighed pr. ansøgning (🔴 akut / 🟠 forsinket / 🟡 venter / 🔵 kold) med dage til næste skridt, plus en **Så opfølgningsdatoer**-knap, der fastgør en første dato for hver Applied-række (`followup-seed.mjs --backfill`). Uden forælderens scripts viser tavlen ærligt "ikke tilgængelig".
 
-Syv prompt-byggere: **Project**-idéer, **Training**-planer,
-**Follow-up**-e-mails, **Batch**-evalueringer, **Outreach** til
-rekrutterere, **Interview prep**-onepagers og **Patterns**-
+Syv prompt-byggere: **Projekt**-idéer, **Uddannelse**-planer,
+**Opfølgning**-e-mails, **Batch**-evalueringer, **Outreach** til
+rekrutterere, **Interviewforberedelse**-onepagers og **Mønstre**-
 retrospektiver. Hver enkelt indkapsler en specifik `modes/<slug>.md`-skabelon:
 
 | Side | Slug | Formål |
@@ -1738,7 +1738,7 @@ Eksempelrække:
   forrige kørsel (netværksfejl, rate limits).
 - `--max-retries N` — Forsøg fejlede tilbud op til N gange (standard: 2).
 - `--model NAME` — Claude-model sendt til `claude -p --model` (parent career-ops 1.8.0, #504). Usat = din Claude Max-abonnementsstandard. Brug en billigere model til store batches, f.eks. `claude-sonnet-4-6`. Vist i `#/batch` som **Model**-inputtet (web-ui 1.31.0).
-- `--start-from N` — Spring tilbuds-ID'er under N over (genoptag en delvist behandlet batch). Vist i `#/batch` som **Start from #**-inputtet (web-ui 1.31.0).
+- `--start-from N` — Spring tilbuds-ID'er under N over (genoptag en delvist behandlet batch). Vist i `#/batch` som **Start fra #**-inputtet (web-ui 1.31.0).
 
 **Standardsekvens:**
 
@@ -1848,7 +1848,7 @@ Dette er post-research, præ-samtale-fasen. Tre artefakter i
 denne app konvergerer:
 
 1. **Gemte deep-research-filer** under `interview-prep/`, en per
-   virksomhed-rolle-par du kørte. Gennemse fra **Deep research**-siden
+   virksomhed-rolle-par du kørte. Gennemse fra **Dybdegående research**-siden
    eller direkte via `/api/interview-prep`.
 2. **Patterns-tilstand** (`#/patterns`) — genererer en selvreflekterende
    prompt: "på tværs af mine sidste N samtaler / tilbud / afslag, hvilke
@@ -2182,7 +2182,7 @@ rydder badget.
 | Kategori | Hvornår den udløses | Visuelt signal |
 |---|---|---|
 | **Success** | `Gemt`, `Kopieret`, `Genopfrisket`, scan færdig, CV importeret, apply-tjekliste-handlinger ("Kopieret ukrydset", "Nulstil"), profil gemt, pipeline-URL tilføjet | grøn venstre kant i skuffen; grøn toast-baggrund |
-| **Error** | URL-valideringsfejl (skal starte med `http://` / `https://`, ingen script-/template-tegn), API-fejl med `(METHOD /path · HTTP NNN)`-postfikset, netværksfejl (server nede), pipeline-400-dubletter, doctor / verify-pipeline ikke-nul exit | rød venstre kant; rød toast-baggrund; teknisk postfiks tucket ind i `Details`-`<details>`-blokken (U-4 / v1.58.24) |
+| **Fejl** | URL-valideringsfejl (skal starte med `http://` / `https://`, ingen script-/template-tegn), API-fejl med `(METHOD /path · HTTP NNN)`-postfikset, netværksfejl (server nede), pipeline-400-dubletter, doctor / verify-pipeline ikke-nul exit | rød venstre kant; rød toast-baggrund; teknisk postfiks tucket ind i `Details`-`<details>`-blokken (U-4 / v1.58.24) |
 | **Info / progress** | `Running doctor.mjs…`, `Running verify-pipeline.mjs…`, `Refreshing…`, `Loading…`, `Generating prompt…`, scan-progress-linjer | grå venstre kant; standard toast-baggrund |
 
 
@@ -2190,7 +2190,7 @@ Hver skuffe-post viser:
 
 - **Tidsstempel** (`HH:MM:SS` lokaliseret til det aktive SPA-sprog).
 - **Besked** (den menneskelige sætning, med det tekniske postfiks strippet fra overskriften per U-4).
-- **Details** (når til stede — API-kaldets `(METHOD /path · HTTP NNN)`-postfiks eller enhver anden teknisk bemærkning, monospace).
+- **Detaljer** (når til stede — API-kaldets `(METHOD /path · HTTP NNN)`-postfiks eller enhver anden teknisk bemærkning, monospace).
 
 ### Hvad der IKKE er en notifikation
 
@@ -2277,7 +2277,7 @@ At læse interviewforberedelse er én ting; at *sige svarene højt* er noget hel
 
 - Indtast en **målrolle** (og eventuelt en **virksomhed**). Indsæt også **jobbeskrivelsen**, hvis du har den — spørgsmålene bliver mærkbart skarpere.
 - Klik **Start interview**. Intervieweren åbner med ét fokuseret spørgsmål tilpasset rollen og din baggrund.
-- Skriv dit svar og klik **Send answer**. Gentag så længe du vil — det er en samtale, ikke en fast quiz.
+- Skriv dit svar og klik **Send svar**. Gentag så længe du vil — det er en samtale, ikke en fast quiz.
 
 ### Hvad hver tur giver dig
 
@@ -2291,11 +2291,11 @@ Alt er forankret i dine rigtige materialer: `cv.md`, `config/profile.yml`, `conf
 
 ### At gemme og vende tilbage til sessioner
 
-Klik **Save transcript** for at beholde en færdig øvelse. Den skrives til dit overordnede projekts brugerlag i `interview-prep/mock-{company}-{role}-{date}.md`, så den ligger sammen med dine øvrige interviewforberedelsesnoter og bliver aldrig overskrevet af systemopdateringer. Listen **Saved sessions** nederst på siden lader dig genåbne enhver udskrift eller slette den. Brug **New interview** for at starte forfra med en anden rolle.
+Klik **Gem udskrift** for at beholde en færdig øvelse. Den skrives til dit overordnede projekts brugerlag i `interview-prep/mock-{company}-{role}-{date}.md`, så den ligger sammen med dine øvrige interviewforberedelsesnoter og bliver aldrig overskrevet af systemopdateringer. Listen **Gemte sessioner** nederst på siden lader dig genåbne enhver udskrift eller slette den. Brug **Nyt interview** for at starte forfra med en anden rolle.
 
 ## 23. Networking & dybdegående virksomhedsresearch (`#/networking`)
 
-At ansøge ad fordøren er kun halvdelen af spillet — den anden halvdel handler om at *kende nogen*, eller i det mindste at vide, hvem man skal kontakte, og hvad man skal sige. Siden **Networking** (åbn den fra **Dybdegående research → Networking 🤝** i sidepanelet) forvandler en virksomhed til en konkret plan for at få en samtale, forankret i dit eget CV, din profil og din two-pager.
+At ansøge ad fordøren er kun halvdelen af spillet — den anden halvdel handler om at *kende nogen*, eller i det mindste at vide, hvem man skal kontakte, og hvad man skal sige. Siden **Netværk** (åbn den fra **Dybdegående research → Networking 🤝** i sidepanelet) forvandler en virksomhed til en konkret plan for at få en samtale, forankret i dit eget CV, din profil og din two-pager.
 
 ### At bygge en plan
 
@@ -2330,7 +2330,7 @@ I det øjeblik du åbner siden, giver den dit CV en score op til 100 og lister f
 - **Længde** — ligger CV'et i et sundt spænd på en til to sider?
 - **Kvantificeret effekt** — hvor stor en andel af dine punkter indeholder et rigtigt tal eller en metrik? Rekrutterere skimmer efter dem.
 - **Stærke handlingsverber** — markerer svage formuleringer som "ansvarlig for" eller "hjalp med".
-- **Buzzwords** — markerer tomme klichéer ("resultatorienteret", "holdspiller").
+- **Klichéer** — markerer tomme klichéer ("resultatorienteret", "holdspiller").
 - **Kerneafsnit** — tjekker for Resumé, Erfaring, Uddannelse og Kompetencer.
 - **Kontaktoplysninger** — sikrer, at der er en e-mail.
 

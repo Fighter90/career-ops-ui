@@ -121,8 +121,31 @@
       }
     } catch (e) {
       pending.remove();
-      log.appendChild(bubble('bot', el('span', { style: { color: 'var(--foggy)' } },
-        (t('docs.err', 'Something went wrong. Try again.') + ' (' + ((e && e.message) || e) + ')'))));
+      var explain = (window.ProviderStatus && typeof window.ProviderStatus.explainError === 'function')
+        ? window.ProviderStatus.explainError(e, t) : null;
+      if (explain) {
+        log.appendChild(bubble('bot', el('div', null, [
+          el('div', { style: { fontWeight: '600', marginBottom: '4px' } }, explain.message),
+          el('div', { style: { marginBottom: '8px' } }, explain.hint),
+          el('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' } }, [
+            el('a', { href: '#/config?tab=api-keys' }, t('provider.authCta', 'Open Settings →')),
+            el('a', { href: '#/health' }, t('provider.healthCta', 'Open Health')),
+          ]),
+          explain.detail ? el('details', null, [
+            el('summary', { style: { cursor: 'pointer', fontSize: '12px', color: 'var(--foggy)' } }, t('toast.details', 'Details')),
+            el('code', { style: { display: 'block', marginTop: '4px', fontSize: '12px', overflowWrap: 'anywhere' } }, explain.detail),
+          ]) : null,
+        ])));
+      } else {
+        var detail = (e && e.message) ? String(e.message) : '';
+        log.appendChild(bubble('bot', el('div', null, [
+          el('span', { style: { color: 'var(--foggy)' } }, t('docs.err', 'Something went wrong. Try again.')),
+          detail ? el('details', { style: { marginTop: '4px' } }, [
+            el('summary', { style: { cursor: 'pointer', fontSize: '12px', color: 'var(--foggy)' } }, t('toast.details', 'Details')),
+            el('code', { style: { display: 'block', marginTop: '4px', fontSize: '12px', overflowWrap: 'anywhere' } }, detail),
+          ]) : null,
+        ])));
+      }
     } finally {
       sendBtn.disabled = false;
       log.scrollTop = log.scrollHeight;

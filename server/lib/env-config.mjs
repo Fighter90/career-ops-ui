@@ -10,6 +10,7 @@
 import { readFileSync, existsSync, openSync, fstatSync, fchmodSync, writeSync, closeSync } from 'node:fs';
 import { parseEnvLine, UNSAFE_ENV_KEY } from './dotenv.mjs';
 import { isPrivateOrLoopbackHost } from './security.mjs';
+import { EVAL_THINKING_VALUES, EVAL_EFFORT_VALUES } from './config-field-domains.mjs';
 
 /**
  * Keys we expose via /api/config. Order matters — it's how they appear
@@ -48,6 +49,11 @@ export const KNOWN_KEYS = [
   'OLLAMA_BASE_URL', 'OLLAMA_MODEL', 'OLLAMA_API_KEY',       // fully local; OLLAMA_BASE_URL is the opt-in signal (no key)
   'ARK_API_KEY', 'ARK_MODEL', 'ARK_BASE_URL',                // v1.217.0 — BytePlus Ark (intl)
   'ARK_CN_API_KEY', 'ARK_CN_MODEL', 'ARK_CN_BASE_URL',       // v1.217.0 — Volcengine Ark (China)
+  // ── Issue #728 — evaluation budgets + Anthropic up-front thinking ──
+  'EVAL_SCORING_MAX_TOKENS', // scoring step cap (256..32768; default 2000, or 8192 when thinking is on / cannot be disabled)
+  'EVAL_RENDER_MAX_TOKENS',  // report render cap (256..32768; unset = locale-aware evalMaxTokens)
+  'ANTHROPIC_THINKING',      // auto | on | off — model-aware thinking controls for Anthropic calls
+  'ANTHROPIC_EFFORT',        // low | medium | high | xhigh | max — output_config.effort for effort-capable models
   // ── Server runtime ──
   'PORT',
   'HOST',
@@ -145,7 +151,13 @@ export function selectActiveProvider(keysConfigured, env = process.env) {
  * A wrong model also fails loudly at call time; a wrong provider fails
  * silently, because the resolver just falls back.
  */
-const CLOSED_DOMAINS = { LLM_PROVIDER: LLM_PROVIDERS };
+const CLOSED_DOMAINS = {
+  LLM_PROVIDER: LLM_PROVIDERS,
+  // Issue #728 — thinking/effort enums: validated so a typo can't be saved
+  // and silently ignored by the eval path (the UI also offers these lists).
+  ANTHROPIC_THINKING: EVAL_THINKING_VALUES,
+  ANTHROPIC_EFFORT: EVAL_EFFORT_VALUES,
+};
 
 export const KEY_GROUPS = {
   LLM_PROVIDER: 'core',
@@ -166,6 +178,10 @@ export const KEY_GROUPS = {
   HERMES_MODEL: 'core',
   PORT: 'runtime',
   HOST: 'runtime',
+  EVAL_SCORING_MAX_TOKENS: 'runtime',
+  EVAL_RENDER_MAX_TOKENS: 'runtime',
+  ANTHROPIC_THINKING: 'runtime',
+  ANTHROPIC_EFFORT: 'runtime',
 };
 // v1.216.0 — every provider key added above is a `core` (LLM) key. Assign them
 // here so the roster stays maintainable (PORT/HOST keep their explicit
@@ -476,6 +492,14 @@ export function validateConfig(body, current = {}) {
     }
     if (k === 'HOST' && !/^[a-zA-Z0-9.:_-]+$/.test(v)) {
       errors.push(`HOST: invalid hostname/ip — only letters, digits and the characters . : - _ are allowed (e.g. 127.0.0.1 for loopback, or 0.0.0.0 to expose on your LAN); ${showVal(k, v)}.`);
+    }
+    // Issue #728 — evaluation token caps accept a whole number inside the
+    // same 256..32768 range the runtime clamps to, so a typo is refused at
+    // Save time instead of being silently clamped later.
+    if (k === 'EVAL_SCORING_MAX_TOKENS' || k === 'EVAL_RENDER_MAX_TOKENS') {
+      if (!/^\d+$/.test(v) || Number(v) < 256 || Number(v) > 32768) {
+        errors.push(`${k}: must be a whole number between 256 and 32768 — ${showVal(k, v)} is not in the allowed range. Leave it empty to use the default.`);
+      }
     }
   }
   return { ok: errors.length === 0, errors };

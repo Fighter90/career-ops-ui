@@ -110,7 +110,7 @@ export async function runOpenAICompatible(prompt, opts = {}) {
     try { json = JSON.parse(text); } catch { json = { raw: text }; }
     if (!res.ok) {
       const detail = json?.error?.message || json?.error?.type || `HTTP ${res.status}`;
-      return { markdown: '', usage: null, error: `${label} API: ${detail}` };
+      return { markdown: '', usage: null, error: `${label} API: ${detail}`, status: res.status };
     }
     // OpenAI-compatible: choices[].message.content (string or block[]).
     const choice = (json.choices || [])[0] || {};

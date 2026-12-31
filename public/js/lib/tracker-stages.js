@@ -50,6 +50,17 @@ window.TrackerStages = (function () {
     return raw == null ? '' : String(raw);
   }
 
+  // CAR-377 — the ONE canonical-status → i18n-key function for display
+  // surfaces (dashboard, pipeline, stats, tracker). The canonical value stays
+  // untouched in data/comparisons; only the visible label passes through the
+  // track.status.* keys, falling back to the raw value for unknown stages.
+  function statusLabel(raw, translate, aliases) {
+    const folded = aliases ? foldStatus(raw, aliases) : (raw == null ? '' : String(raw));
+    if (!folded) return '';
+    const key = 'track.status.' + folded.toLowerCase();
+    return typeof translate === 'function' ? translate(key, folded) : folded;
+  }
+
   // { <stageLabel>: n } for EVERY stage the server sent — including zero-count
   // stages, which is what gives the board its full-funnel CRM look. Unknown
   // statuses are ignored here (they surface only in the ALL count the caller
@@ -810,6 +821,7 @@ window.TrackerStages = (function () {
   return {
     norm: norm,
     foldStatus: foldStatus,
+    statusLabel: statusLabel,
     stageCounts: stageCounts,
     MOVES: MOVES,
     isWritableState: isWritableState,

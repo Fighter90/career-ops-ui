@@ -17,7 +17,7 @@
 import { bundleProjectContext, resolveLocale, buildLocaleDirective } from '../prompts.mjs';
 import { cleanLlmMarkdown } from '../llm-output.mjs';
 import { llmRateLimit } from '../rate-limit.mjs';
-import { runActiveProvider, providerAvailable } from '../llm-dispatch.mjs';
+import { runActiveProvider, providerAvailable, providerErrorFields } from '../llm-dispatch.mjs';
 
 const INSTRUCTIONS = [
   'You are a career-orientation analyst. Using ONLY the candidate materials',
@@ -84,7 +84,7 @@ export function registerOrientationRoutes(app) {
       return res.status(413).json({ error: 'prompt too large', details: [`assembled prompt is ${r.size} bytes; soft cap is ${r.cap}.`] });
     }
     if (r.mode === 'manual') return res.json({ mode: 'manual', prompt, message: 'No provider available — copy this prompt into any LLM.' });
-    if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error });
+    if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error, ...providerErrorFields(r) });
     return res.json({ mode: r.mode, prompt, markdown: cleanLlmMarkdown(r.markdown), usage: r.usage });
   });
 }

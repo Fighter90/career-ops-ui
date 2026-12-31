@@ -171,12 +171,12 @@ if ('IntersectionObserver' in window && !reduced) {
   const banner = document.getElementById('lang-banner');
   if (!banner) return;
   let stored = null;
+  let storageOk = true;
   try {
     stored = localStorage.getItem('cvstart-lang');
   } catch {
-    return;
+    storageOk = false;
   }
-  if (stored) return; // choice already made (switch or dismiss) — never nag again
   const current = document.documentElement.dataset.locale;
   const locales = JSON.parse(banner.dataset.locales || '[]');
   const norm = (s) => s.toLowerCase();
@@ -191,6 +191,30 @@ if ('IntersectionObserver' in window && !reduced) {
     hit = locales.find((l) => norm(l.code).split('-')[0] === primary);
     return hit;
   };
+  const remember = (code) => {
+    if (!storageOk) return;
+    try {
+      localStorage.setItem('cvstart-lang', code);
+    } catch {
+      /* ignore */
+    }
+  };
+  const ua = String(navigator.userAgent || '');
+  const isCrawler =
+    navigator.webdriver === true ||
+    /bot|crawler|spider|crawling|slurp|bingpreview|mediapartners|facebookexternalhit|embedly/i.test(ua);
+  const atRoot = window.location.pathname === '/';
+  const storedLocale = stored ? findLocale(stored) : null;
+  if (storedLocale) {
+    // The user already chose a language (or dismissed the banner). On the
+    // default-English root honour a non-English saved choice; an explicit
+    // English choice stays on `/` and is never overridden by auto-detection.
+    if (atRoot && current === 'en' && storedLocale.code !== 'en' && !isCrawler) {
+      window.location.replace(storedLocale.path);
+      return;
+    }
+    return; // choice already made (switch or dismiss) — never nag again
+  }
   let target = null;
   for (const tag of navigator.languages || [navigator.language]) {
     const found = findLocale(tag);
@@ -200,24 +224,24 @@ if ('IntersectionObserver' in window && !reduced) {
     }
   }
   if (!target || target.code === current) return;
+  // First visit on the root: redirect to the browser's supported locale
+  // rather than nagging with a banner. Crawlers keep the canonical English
+  // URL (SEO), and non-root pages keep the suggestion banner below.
+  if (atRoot && current === 'en' && !isCrawler) {
+    remember(target.code);
+    window.location.replace(target.path);
+    return;
+  }
   const text = (banner.dataset.text || '')
     .replace('{lang}', `${target.flag ? target.flag + ' ' : ''}${target.endonym}`);
   banner.querySelector('#lang-banner-text').textContent = text;
   const link = banner.querySelector('#lang-banner-link');
   link.href = target.path;
   link.addEventListener('click', () => {
-    try {
-      localStorage.setItem('cvstart-lang', target.code);
-    } catch {
-      /* ignore */
-    }
+    remember(target.code);
   });
   banner.querySelector('#lang-banner-dismiss').addEventListener('click', () => {
-    try {
-      localStorage.setItem('cvstart-lang', current);
-    } catch {
-      /* ignore */
-    }
+    remember(current);
     banner.hidden = true;
   });
   banner.hidden = false;

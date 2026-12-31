@@ -61,6 +61,38 @@ Router.register('evaluate', async () => {
     }
   }
 
+  // CAR-431 — a rejected provider key gets localized copy + guidance; the
+  // raw provider detail stays behind a Details disclosure. Kept outside run()
+  // so the template-guard contract in run() stays easy to scan.
+  function renderEvalError(e) {
+    out.innerHTML = '';
+    const explain = (window.ProviderStatus && typeof window.ProviderStatus.explainError === 'function')
+      ? window.ProviderStatus.explainError(e, t) : null;
+    const authProblem = (explain && explain.kind === 'provider_auth')
+      || (e && (e.code === 'provider_auth' || (e.data && e.data.code === 'provider_auth')));
+    if (authProblem && typeof CustomEvent === 'function'
+      && typeof document !== 'undefined' && typeof document.dispatchEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('providers-changed'));
+    }
+    if (explain) {
+      out.appendChild(c('div', { className: 'empty' }, [
+        c('div', { style: { fontWeight: '600', marginBottom: '4px' } }, explain.message),
+        c('div', { style: { marginBottom: '8px' } }, explain.hint),
+        c('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' } }, [
+          c('a', { href: '#/config?tab=api-keys' }, t('provider.authCta', 'Open Settings →')),
+          c('a', { href: '#/health' }, t('provider.healthCta', 'Open Health')),
+        ]),
+        explain.detail ? c('details', null, [
+          c('summary', { style: { cursor: 'pointer', fontSize: '12px', color: 'var(--foggy)' } }, t('toast.details', 'Details')),
+          c('code', { style: { display: 'block', marginTop: '4px', fontSize: '12px', overflowWrap: 'anywhere' } }, explain.detail),
+        ]) : null,
+      ]));
+    } else {
+      // CAR-137 — the bare 'failed' fallback became a specific, actionable message.
+      out.appendChild(c('div', { className: 'empty' }, t('common.error') + ': ' + ((e && e.message) || t('err.evaluate.failed', 'Evaluation failed — check a provider key on #/config, or run again.'))));
+    }
+  }
+
   async function run() {
     const jd = jdInput.value.trim();
     // UX-D-F (v1.58.43) — empty submit used to fall through the
@@ -127,7 +159,15 @@ Router.register('evaluate', async () => {
             if (settled) return;
             if (ev === 'done') { settled = true; resolve(data); }
             else if (ev === 'stage') setStage(data.name, data.detail);
-            else if (ev === 'error') { settled = true; reject(new Error(data.message || 'stream error')); }
+            else if (ev === 'error') {
+              settled = true;
+              const err = new Error(data.message || 'stream error');
+              err.data = data;
+              if (data && data.status != null) err.status = data.status;
+              if (data && data.code) err.code = data.code;
+              if (data && data.provider) err.provider = data.provider;
+              reject(err);
+            }
           }, ctrl.signal);
         } catch { /* postStream resolves on every path; a throw must not hang either */ }
         if (!settled) {
@@ -147,9 +187,7 @@ Router.register('evaluate', async () => {
       }
       renderResult(r);
     } catch (e) {
-      out.innerHTML = '';
-      // CAR-137 — the bare 'failed' fallback became a specific, actionable message.
-      out.appendChild(c('div', { className: 'empty' }, t('common.error') + ': ' + ((e && e.message) || t('err.evaluate.failed', 'Evaluation failed — check a provider key on #/config, or run again.'))));
+      renderEvalError(e);
     } finally {
       // The run settled: disarm the slot unless a newer run re-armed it.
       if (abortRun === stop) abortRun = null;

@@ -59,8 +59,16 @@ before(async () => {
   await new Promise((r) => { server = app.listen(0, '127.0.0.1', () => { baseUrl = `http://127.0.0.1:${server.address().port}`; r(); }); });
   browser = await playwright.chromium.launch({ headless: process.env.PWDEBUG !== '1' });
   context = await browser.newContext();
-  await context.route('**/api/geocode?**', (route) =>
+  await context.route('**/api/geocode?q=**', (route) =>
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ lat: 50, lon: 0, exact: false }) }));
+  await context.route('**/api/geocode/batch', (route) => {
+    let items = [];
+    try { items = route.request().postDataJSON()?.items || []; } catch { /* malformed body */ }
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ results: items.map(() => ({ lat: 50, lon: 0, exact: false })) }),
+    });
+  });
   await context.route('https://tile.openstreetmap.org/**', (route) => route.abort());
 });
 
@@ -82,6 +90,49 @@ test('map renders on a cold load of #/map', { skip: SKIP }, async () => {
     await page.goto(baseUrl + '/#/map');
     await placesLocated(page);
   } finally { await page.close(); }
+});
+
+// CAR-381 — the map must geocode through one batched POST, never a GET per
+// place, and a deferred batch item must be retried when its retryAfter elapses.
+test('map: geocoding uses one POST /api/geocode/batch and no per-place GETs', { skip: SKIP }, async () => {
+  const page = await context.newPage();
+  const calls = [];
+  page.on('request', (req) => { if (req.url().includes('/api/geocode')) calls.push(req.method()); });
+  try {
+    await page.goto(baseUrl + '/#/map');
+    await placesLocated(page);
+    assert.equal(calls.filter((m) => m === 'GET').length, 0, 'no per-place GET /api/geocode');
+    assert.ok(calls.filter((m) => m === 'POST').length >= 1, 'the map posted the batch');
+    assert.ok(calls.filter((m) => m === 'POST').length <= 2, 'one batch request for the whole map');
+  } finally { await page.close(); }
+});
+
+test('map: a deferred batch item is retried after retryAfter and fills in', { skip: SKIP }, async () => {
+  const ctx = await browser.newContext();
+  let batchCalls = 0;
+  await ctx.route('https://tile.openstreetmap.org/**', (route) => route.abort());
+  await ctx.route('**/api/geocode/batch', (route) => {
+    batchCalls++;
+    let items = [];
+    try { items = route.request().postDataJSON()?.items || []; } catch { /* malformed body */ }
+    const results = items.map(() => (batchCalls === 1
+      ? { lat: null, lon: null, exact: false, pending: true, retryAfter: 1 }
+      : { lat: 50, lon: 0, exact: false }));
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(batchCalls === 1 ? { results, retryAfter: 1 } : { results }),
+    });
+  });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(baseUrl + '/#/map');
+    await placesLocated(page);
+    assert.ok(batchCalls >= 2, 'the pending item triggered a second batch');
+    assert.ok(batchCalls <= 3, 'only the pending item was retried');
+  } finally {
+    await page.close();
+    await ctx.close();
+  }
 });
 
 test('map renders when reached via the nav (hashchange), and again on return', { skip: SKIP }, async () => {
@@ -124,8 +175,16 @@ test('map commute/unknown filters persist and Reset restores inclusive defaults'
 
 test('mobile marker tap opens a peek before navigation and keeps the map usable', { skip: SKIP }, async () => {
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await mobile.route('**/api/geocode?**', (route) =>
+  await mobile.route('**/api/geocode?q=**', (route) =>
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ lat: 50, lon: 0, exact: false }) }));
+  await mobile.route('**/api/geocode/batch', (route) => {
+    let items = [];
+    try { items = route.request().postDataJSON()?.items || []; } catch { /* malformed body */ }
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ results: items.map(() => ({ lat: 50, lon: 0, exact: false })) }),
+    });
+  });
   await mobile.route('https://tile.openstreetmap.org/**', (route) => route.abort());
   const page = await mobile.newPage();
   try {
@@ -157,8 +216,16 @@ test('mobile marker tap opens a peek before navigation and keeps the map usable'
 // CAR-125 — on phones the side list is a bottom sheet over the full-screen map.
 test('map: the mobile list toggle opens the bottom-sheet list', { skip: SKIP }, async () => {
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await mobile.route('**/api/geocode?**', (route) =>
+  await mobile.route('**/api/geocode?q=**', (route) =>
     route.fulfill({ contentType: 'application/json', body: JSON.stringify({ lat: 50, lon: 0, exact: false }) }));
+  await mobile.route('**/api/geocode/batch', (route) => {
+    let items = [];
+    try { items = route.request().postDataJSON()?.items || []; } catch { /* malformed body */ }
+    return route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ results: items.map(() => ({ lat: 50, lon: 0, exact: false })) }),
+    });
+  });
   await mobile.route('https://tile.openstreetmap.org/**', (route) => route.abort());
   const page = await mobile.newPage();
   try {

@@ -13,7 +13,7 @@
 > **命令選單** 按鈕,`nav.v2.palette`)即可從任何地方模糊跳轉到任意
 > 頁面。每個頁面都會立即顯示標題,資料載入期間以灰色閃爍列填補畫面,
 > 導覽永遠不會顯得空白。而且沒有頁面會以一片空白迎接你:四個初始為
-> 空的頁面 —— **Auto-pipeline**、**申請清單**、**批次** 與
+> 空的頁面 —— **自動流程**、**申請清單**、**批次** 與
 > **受資公司** —— 會展示一個完整範例,以及填滿它們的那一個動作
 > (`v2empty.exampleTag`)。
 
@@ -77,11 +77,11 @@
 |---|---|
 | **Mode** | `modes/<slug>.md` 下的提示模板。內建項目:`oferta`、`deep`、`apply`、`pipeline`、`batch`、`contacto`、`followup`、`interview-prep`、`patterns`、`project`、`training`、`ofertas`、`auto-pipeline`、`pdf`、`latex`、`scan`、`tracker`。 |
 | **Archetype** | `config/profile.yml` 中的目標角色畫像。評分量表會依目前作用中的 archetype 對技能匹配加權 — **整份設定中最重要的單一欄位**。 |
-| **Pipeline** | `data/pipeline.md` — 等待評估的 JD URL 收件匣。 |
-| **Tracker** | `data/applications.md` — 所有評估與申請狀態的歷史 GFM 表格。 |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — 每個 JD 的完整 A–G 評估,標頭內含 score 與合法性。 |
+| **流水線** | `data/pipeline.md` — 等待評估的 JD URL 收件匣。 |
+| **追蹤器** | `data/applications.md` — 所有評估與申請狀態的歷史 GFM 表格。 |
+| **報告** | `reports/<NNN>-<company>-<DATE>.md` — 每個 JD 的完整 A–G 評估,標頭內含 score 與合法性。 |
 | **Scan history** | `data/scan-history.tsv` — 僅追加日誌;防止跨次掃描重複。 |
-| **Proof points** | 由 `cv.md` 抽出的 STAR+R 證據區塊,重複用於評估、申請答覆、面試準備。 |
+| **證明點** | 由 `cv.md` 抽出的 STAR+R 證據區塊,重複用於評估、申請答覆、面試準備。 |
 | **JD store** | `jds/jd-<date>-<ts>.txt` — 評估期間原樣保存的職缺描述,供稽核軌跡使用。 |
 | **Interview-prep** | `interview-prep/<company>-<role>.md` — 深度研究摘要與面試輪次一頁式重點。 |
 | **Batch additions** | `batch/tracker-additions/*.tsv` — `batch-runner.sh` 排隊待合併進追蹤表的列。 |
@@ -185,7 +185,7 @@ Health 全綠之前不要繼續往下做。
 - 貼上 `ANTHROPIC_API_KEY`(首選 — 對長文評分品質更好)以及/或
   `GEMINI_API_KEY`。可在 <https://console.anthropic.com/settings/keys>
   或 <https://aistudio.google.com/apikey> 取得金鑰。
-- 點 **💾 Save**。接著點 **▶ Test Anthropic**(或 Gemini)— 一次
+- 點 **💾 儲存**。接著點 **▶ Test Anthropic**(或 Gemini)— 一次
   極小的往返請求,可以幾乎零成本地確認金鑰已生效。
 
 **第 4 步 — 切換到同一頁的 `Profile` 分頁。** 這是
@@ -198,7 +198,7 @@ Health 全綠之前不要繼續往下做。
   每份評估的 D 段被標記
 - `target.archetypes` — 你接受的職涯模式(影響力最大的單一欄位)
 
-點 **💾 Save**。伺服器會驗證 YAML 並蓋上正式的
+點 **💾 儲存**。伺服器會驗證 YAML 並蓋上正式的
 `# Career-Ops Profile Configuration` 標頭。
 
 ### B. CV(只做一次,約 10 分鐘)
@@ -207,7 +207,7 @@ Health 全綠之前不要繼續往下做。
 是即時預覽。
 
 **第 6 步 — 選一種方式填入編輯器:**
-- **上傳既有履歷** — 點 **📁 Upload CV**,挑選任一個
+- **上傳既有履歷** — 點 **📁 上傳履歷**,挑選任一個
   `.docx / .odt / .rtf / .pdf / .html / .txt / .md` 檔案。
   伺服器會透過 pandoc 或 pdftotext 轉成 markdown,做 XSS 淨化,
   並將結果放進編輯器。**請檢查轉換結果** — 尤其是 PDF,版面常會
@@ -276,7 +276,7 @@ JD。輔助器會生成逐步的投遞檢查清單:
 **第 16 步 — 在新分頁打開職涯頁面。** 把申請檢查清單當作你的待辦
 清單。透過公司實際的表單投遞。附上你在第 8 步產生的 PDF。
 
-**第 17 步 — 主動聯絡真人。** 開啟 **Outreach** 模式
+**第 17 步 — 主動聯絡真人。** 開啟 **外聯** 模式
 (側邊欄的 `#/contacto`)。模型會根據第 14 步的公司簡報草擬一則
 簡短的 LinkedIn / 電子郵件訊息。請個人化開場白(從你的深度研究
 摘要中挑一個具體細節)。發出去。
@@ -339,7 +339,7 @@ JD。輔助器會生成逐步的投遞檢查清單:
    career-ops 的 Node 腳本啟動時讀取的同一份檔案)。此分頁也提供
    按供應方的模型選擇器 —— 在 `ANTHROPIC_MODEL`、`GEMINI_MODEL`
    旁新增 `OPENAI_MODEL`(OpenAI/Codex)。
-2. **Profile** — `config/profile.yml` 的直接 YAML 編輯器。儲存
+2. **個人資料** — `config/profile.yml` 的直接 YAML 編輯器。儲存
    時會蓋上正式的 `# Career-Ops Profile Configuration` 標頭。
 
 任一分頁儲存後皆立即生效 — 無需重啟伺服器。
@@ -361,7 +361,7 @@ JD。輔助器會生成逐步的投遞檢查清單:
 ### Profile 分頁
 
 > **v1.32.0 —— 逐欄位表單。** Profile 分頁不再是原始 YAML 文字框,而是帶 **候選人 / 敘述 / 薪酬** 可折疊分區的表單。儲存時僅送出建模的 14 個純量路徑;伺服端**合併**進 `config/profile.yml`,因此 `archetypes`、`proof_points` 與自訂鍵**原樣保留**。權衡:逐欄位儲存會重新序列化 YAML 並**遺失 `#` 註解** —— 如需保留或編輯巢狀陣列,請用分頁底部的 **Advanced: edit raw YAML** 折疊區。
-> **v1.35.0 —— 陣列編輯器。** 為 **Target roles**、**Superpowers**(字串清單)、**Archetypes**(name/level/fit)、**Proof points**(name/url/hero-metric)新增增刪列編輯器。相同的 merge-not-replace 保證;清空清單會乾淨地移除該鍵。
+> **v1.35.0 —— 陣列編輯器。** 為 **目標角色**、**超能力**(字串清單)、**原型**(name/level/fit)、**證明點**(name/url/hero-metric)新增增刪列編輯器。相同的 merge-not-replace 保證;清空清單會乾淨地移除該鍵。
 > **v1.54.3 —— Modes 分頁結構化表單。** `modes/_profile.md` 不再是按區塊的原始 markdown 編輯器,而是從已文件化的 schema 衍生的欄位表單。清單型區塊 —— **Target Roles / Adaptive Framing / Comp Targets** —— 渲染為可重複的逐列輸入(增刪列);散文區塊 —— **Exit Narrative / Location Policy** —— 渲染為帶標籤的 textarea;任何未知或非清單區塊回退為帶標籤的逐字 textarea。儲存**仍按區塊合併** —— 前言、未更動區塊與自訂區塊按位元組保留。*Advanced: raw markdown* 折疊區保留,用於整檔編輯:增刪區塊或編輯前言。
 > **供應方(v1.39.0)。** API-keys 分頁新增 `LLM_PROVIDER` 選擇(`auto`=Anthropic→Gemini · `claude` · `gemini`)與 `OPENAI_API_KEY` 欄位(Codex/OpenCode CLI 端)。`career-ops-ui init` 為互動精靈。
 >
@@ -372,7 +372,7 @@ JD。輔助器會生成逐步的投遞檢查清單:
 
 
 - 文字區會原樣顯示目前的 `config/profile.yml`。
-- 編輯完點 **💾 Save**。伺服器會驗證 YAML(必須是 mapping、必須
+- 編輯完點 **💾 儲存**。伺服器會驗證 YAML(必須是 mapping、必須
   包含 `candidate`)後寫入檔案。
 - 若缺少 `# Career-Ops Profile Configuration` 標頭,會自動補上。
 - `#/profile` 的唯讀摘要是它的視覺輔助頁。
@@ -450,7 +450,7 @@ Health 頁面有一項 **Profile customized** 檢查,只要
 
 - **直接貼上** — 左邊的文字區是 markdown 編輯器。右側面板會鏡射
   LLM(以及未來的招募人員)會看到的樣子。
-- **📁 Upload CV** — 挑選任一以下格式的本機檔案,伺服器會替你
+- **📁 上傳履歷** — 挑選任一以下格式的本機檔案,伺服器會替你
   轉成 markdown:
   - **純文字格式** — `.md`、`.markdown`、`.txt`、`.html`、`.htm`
     直接傳遞(HTML 經 pandoc → GFM markdown)。
@@ -459,7 +459,7 @@ Health 頁面有一項 **Profile customized** 檢查,只要
     `apt install pandoc`)。
   - **PDF** — `.pdf` 透過 Poppler 的 **pdftotext** 抽取
     (`brew install poppler` / `apt install poppler-utils`)。
-  - 轉換後的 markdown 會落到編輯器;點 **💾 Save** 即可持久化。
+  - 轉換後的 markdown 會落到編輯器;點 **💾 儲存** 即可持久化。
     結果經過淨化(與貼上時相同的 XSS 剝除)。
   - 硬上限:每次上傳 **10 MB**。超過會回 413。
 - **從 LinkedIn** — 最簡單的方式:在父專案開啟 Claude Code,
@@ -494,9 +494,9 @@ Health 頁面有一項 **Profile customized** 檢查,只要
 
 - 一個項目符號 = 一個有量化指標的成就。對任何評估量表來說,
   *「將 p99 延遲降低 38%」* 都優於 *「改善了效能」*。
-- 章節順序如下:**Summary**(3–5 行)、**Experience**(倒敘
-  時間順序)、**Projects**(最多 5 個)、**Education**、
-  **Skills**(去重,不要塞滿時髦詞)。
+- 章節順序如下:**摘要**(3–5 行)、**經歷**(倒敘
+  時間順序)、**Projects**(最多 5 個)、**教育**、
+  **技能**(去重,不要塞滿時髦詞)。
 - 控制在 1500 字以內。評分量表使用的是高密度資訊;冗長雜亂的
   CV 會因為雜訊被扣分。
 
@@ -509,8 +509,8 @@ SPA 的三個區塊(下方)與
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals)
 中 career-ops.org 的正式 schema 一一對應。
 
-> **捷徑:** `#/portals` URL 現在會直接解析到 **App settings**,
-> 並且(在已設定區域來源時)跳轉到 **Regional sources** 群組 —
+> **捷徑:** `#/portals` URL 現在會直接解析到 **應用設定**,
+> 並且(在已設定區域來源時)跳轉到 **區域來源** 群組 —
 > 因此書籤或手動輸入的 `#/portals` 連結不再回傳 404(v1.42.0)。
 
 ### `title_filter`
@@ -853,7 +853,7 @@ $EDITOR portals.yml
 ### 執行按鈕
 
 - **執行 doctor** 執行 `node doctor.mjs` 並在 modal 中顯示輸出。
-- **▶ Verify pipeline** 執行 `node verify-pipeline.mjs`。
+- **▶ 驗證流水線** 執行 `node verify-pipeline.mjs`。
 
 ---
 
@@ -895,7 +895,7 @@ HTTPS 請求。
 > **v1.78.1 — 即時自動重新整理。** 現在結果表格會在掃描執行期間自動
 > 更新,並在掃描結束後再更新一次 —— 無須手動重新載入或切換頁面。
 
-> **v1.80.0 — Max per source 與來源隔離。** 掃描按鈕旁的 **Max per source**
+> **v1.80.0 — Max per source 與來源隔離。** 掃描按鈕旁的 **每來源上限**
 > 欄位會限制每個看板貢獻的職缺數量(空白/0 = 無上限,即預設值)—— 當某個
 > 龐大看板原本會主導結果時很有用。另外,任何回傳永久性 **404 / 410** 的來源
 > 都會被寫入 `data/scan-quarantine.json` 並在後續掃描中略過(自我修復:14 天後
@@ -929,13 +929,13 @@ v2 結果介面讓所有控制項都找得到:
 **結果篩選** 組之下,`scan.filtersGroup`):
 
 - **自由文字** — 對職稱 / 公司做子字串比對。
-- **Source** 下拉 — 註冊表已知的全部來源(目前 **140**:**135 EN + 5 RU**,預設 **所有來源**)。它從 `GET /api/scan/sources` 即時自動填入,所以剛放入的新 adapter 不需任何應用程式變更就會出現在這裡 —— 清單絕不寫死。
+- **來源** 下拉 — 註冊表已知的全部來源(目前 **140**:**135 EN + 5 RU**,預設 **所有來源**)。它從 `GET /api/scan/sources` 即時自動填入,所以剛放入的新 adapter 不需任何應用程式變更就會出現在這裡 —— 清單絕不寫死。
 - **Remote / Hybrid / Onsite** 下拉。
-- **Country** 下拉 — 一個地理篩選，根據目前結果中偵測到的國家填入，每個國家都帶有其國旗 emoji 和計數(例如 `🇩🇪 Germany (12)`)。選擇一個即可只保留與該國家相關的職缺。偵測會將職缺的自由文字地點(國家名稱/別名 + 約 100 個主要就業市場城市)對應到某個國家；它很保守，絕不臆測，因此地點無法解析的職缺 —— 或純粹的 "Remote" 列表 —— 仍歸在 **All countries** 之下。將其與工作型態下拉框結合，即可同時找到與國家綁定的職缺*和*遠端職缺。
-- **Posted within** 下拉 — 一個用戶端的時效篩選(Last 24 hours / 7 days / 30 days)。`pubDate` 較舊的列會被隱藏;**沒有列出日期的列會通過**(缺少資料不會被懲罰)。
+- **國家** 下拉 — 一個地理篩選，根據目前結果中偵測到的國家填入，每個國家都帶有其國旗 emoji 和計數(例如 `🇩🇪 Germany (12)`)。選擇一個即可只保留與該國家相關的職缺。偵測會將職缺的自由文字地點(國家名稱/別名 + 約 100 個主要就業市場城市)對應到某個國家；它很保守，絕不臆測，因此地點無法解析的職缺 —— 或純粹的 "Remote" 列表 —— 仍歸在 **所有國家** 之下。將其與工作型態下拉框結合，即可同時找到與國家綁定的職缺*和*遠端職缺。
+- **發佈時間** 下拉 — 一個用戶端的時效篩選(Last 24 hours / 7 days / 30 days)。`pubDate` 較舊的列會被隱藏;**沒有列出日期的列會通過**(缺少資料不會被懲罰)。
 - **薪資下限 / 薪資上限**(`scan.salaryFrom` / `scan.salaryTo`)—— 純數字邊界,與從職缺文字解析出的金額比較(忽略貨幣,`scan.v2.salaryHint`);勾選 **包含無薪職缺**(`scan.v2.includeNoSalary`),薪資篩選就不會丟掉完全沒有報價的列。
 - **級別** 下拉(`scan.lblSeniority`)—— Lead / Staff / Senior / Mid / Junior / Intern,從職稱偵測。
-- **★ Favorites** — 點擊任一列中的 ☆ 即可將職缺加星(依 URL 儲存於 `localStorage`);在篩選面板中勾選 **★ Favorites**(`scan.favOnly`)即可只顯示已加星的列。星標可在掃描與重新載入後保留。
+- **★ 收藏** — 點擊任一列中的 ☆ 即可將職缺加星(依 URL 儲存於 `localStorage`);在篩選面板中勾選 **★ 收藏**(`scan.favOnly`)即可只顯示已加星的列。星標可在掃描與重新載入後保留。
 - **已儲存搜尋**(`scan.savedSearches`)—— 為目前的篩選組合命名並點 **儲存搜尋**(`scan.saveSearch`);已儲存的搜尋一鍵即可載入(`scan.v2.loadSearch`),刪除時會先詢問(`scan.v2.deleteSearchConfirm`)。儲存於 `localStorage`;損毀/被編輯過的值會乾淨地重設為空。
 - **Stack chips**(PHP / Go / Backend / Senior / …)— 由
   `Skills.detectTech` 與 `Skills.detectLevel` 自動偵測每一列。
@@ -1132,16 +1132,16 @@ H. **Draft Application Answers**
 
 ### 儲存報告
 
-點 **💾 Save report**(或在 API 呼叫中使用 save 切換)把 markdown
+點 **💾 儲存報告**(或在 API 呼叫中使用 save 切換)把 markdown
 持久化到 `reports/<date>-<company>-<role>.md`。報告解析出的標頭
-(Score / Legitimacy / URL)會出現在 **Reports** 頁面和
-**Dashboard**。
+(Score / Legitimacy / URL)會出現在 **報告** 頁面和
+**儀表板**。
 
 ### 有 10 個以上 JD 時用批次評估
 
 對單一 JD,`#/evaluate` 頁面是正確的工具。當 pipeline 排隊有 10
 個以上 URL 時,逐一點擊就不切實際 — 請跳到第 14 節的
-**Batch evaluate** 子節(在父專案執行 `./batch/batch-runner.sh`),讓它
+**批次評估** 子節(在父專案執行 `./batch/batch-runner.sh`),讓它
 整夜跑,然後回到 `#/reports` / `#/tracker` 看結果。完整流程:
 [batch-evaluate-offers](https://career-ops.org/docs/introduction/guides/batch-evaluate-offers)。
 
@@ -1178,7 +1178,7 @@ H. **Draft Application Answers**
 
 單份報告檢視也有:
 
-- **← All reports** — 回到網格。
+- **← 所有報告** — 回到網格。
 - **🔗 Open JD** — 在新分頁開啟原始職缺貼文。
 
 ### 將報告匯出為 PDF
@@ -1215,7 +1215,7 @@ toast。狀態被手工改過或無法識別的列,以及編號為 `N/A` 的回�
 
 `Hired`(v1.118.0)是圓滿的最終狀態 — offer 已被接受。追蹤器用慶祝徽章標記它,並以「拿到工作」橫幅相迎。
 
-**階段分頁看板(v1.131.0)。** 表格上方新增一條**階段分頁列**,讓你逐步走過整個漏斗:一個 **All** 分頁,外加每個規範狀態各一個分頁,每個都顯示即時的全歷史計數 — **包含零計數的階段**,讓完整流水線隨時一目了然。點擊某個階段即可將表格篩選至該階段;再次點擊則回到 **All**。分頁(以及計數對在地化/舊版狀態別名的摺疊)皆來自 `GET /api/tracker/stages`,它讀取伺服器所用的同一份 `templates/states.yml` — 因此分頁集合會自動與父專案的狀態詞彙保持同步,頁面上不存在任何硬編碼清單。搜尋、分數篩選器、可排序欄位,以及每列的報告 / PDF / 合法性功能皆維持不變;啟用標誌後,每列的公司欄會顯示品牌標誌。
+**階段分頁看板(v1.131.0)。** 表格上方新增一條**階段分頁列**,讓你逐步走過整個漏斗:一個 **全部** 分頁,外加每個規範狀態各一個分頁,每個都顯示即時的全歷史計數 — **包含零計數的階段**,讓完整流水線隨時一目了然。點擊某個階段即可將表格篩選至該階段;再次點擊則回到 **全部**。分頁(以及計數對在地化/舊版狀態別名的摺疊)皆來自 `GET /api/tracker/stages`,它讀取伺服器所用的同一份 `templates/states.yml` — 因此分頁集合會自動與父專案的狀態詞彙保持同步,頁面上不存在任何硬編碼清單。搜尋、分數篩選器、可排序欄位,以及每列的報告 / PDF / 合法性功能皆維持不變;啟用標誌後,每列的公司欄會顯示品牌標誌。
 
 **看板檢視（v1.269.0 重建）。** 拖放看板已成為單一的漏斗檢視 —— 見下文 **看板漏斗板**。舊版帶預覽的看板（看板以 *{{t:track.kanbanBoardAria}}* 播報、移動先預覽後寫入、管線欄唯讀）不再掛載。
 
@@ -1252,17 +1252,17 @@ toast。狀態被手工改過或無法識別的列,以及編號為 `N/A` 的回�
 
 ### 篩選器
 
-- **Status** 下拉。
-- **Score** 下拉 — `≥ 4.0`(高)、`≥ 3.0`(中)、`< 3.0`(低)。
-- **Search** — 跨公司 + 角色的子字串比對。
+- **狀態** 下拉。
+- **評分** 下拉 — `≥ 4.0`(高)、`≥ 3.0`(中)、`< 3.0`(低)。
+- **搜尋** — 跨公司 + 角色的子字串比對。
 
 每個篩選器都會把分頁器重設到第 1 頁。每頁 25 列。
 
 ### 維護按鈕
 
-- **▶ Normalize** 執行 `normalize-statuses.mjs` — 重新正規化
+- **▶ 正規化** 執行 `normalize-statuses.mjs` — 重新正規化
   狀態拼寫(`applied` → `Applied`、`interview` → `Interview`)。
-- **▶ Dedup** 執行 `dedup-tracker.mjs` — 以
+- **▶ 去除重複** 執行 `dedup-tracker.mjs` — 以
   `(company, role)` 大小寫不敏感地移除重複。
 - **▶ Merge** 執行 `merge-tracker.mjs` — 從
   `batch/tracker-additions/*.tsv` 拉入待處理條目(父專案的批次
@@ -1280,7 +1280,7 @@ tracker」按鈕。
 
 ### 匯入其他追蹤器的 CSV（v1.262.0）
 
-工具列的 **Import CSV** 按鈕可接收其他追蹤器的 CSV 匯出檔
+工具列的 **匯入 CSV** 按鈕可接收其他追蹤器的 CSV 匯出檔
 （company/role/status/date/url —— 會辨識欄位別名，支援 RFC-4180 引號），
 逐列預覽其處置結果（匯入、依職缺 URL 判為重複、略過），並在你確認後才寫入。
 未知階段會落為 Evaluated 並附註記；日期接受 ISO、日在前與月份名稱等寫法。
@@ -1345,9 +1345,9 @@ tracker」按鈕。
 
 **跟進節奏板 (v1.117.0)。** 跟進頁面現在以由父專案 `followup-cadence.mjs` 驅動的確定性**節奏板**開場:每個申請的緊急度(🔴 緊急 / 🟠 逾期 / 🟡 等待 / 🔵 冷卻)及距下一步的天數,外加一個**播種跟進日期**按鈕,為每個 Applied 列固定首次跟進日期(`followup-seed.mjs --backfill`)。沒有父腳本時,節奏板會誠實提示「不可用」。
 
-七個提示產生器:**Project** 想法、**Training** 計畫、
-**Follow-up** 郵件、**Batch** 評估、**Outreach** 給招募人員、
-**Interview prep** 一頁式重點、**Patterns** 回顧。每個都包裝一個
+七個提示產生器:**專案** 想法、**培訓** 計畫、
+**跟進** 郵件、**批次處理** 評估、**外聯** 給招募人員、
+**面試準備** 一頁式重點、**模式** 回顧。每個都包裝一個
 特定的 `modes/<slug>.md` 模板:
 
 | 頁面 | Slug | 用途 |
@@ -1626,7 +1626,7 @@ npm run doctor
 這是研究之後、面試之前的階段。本應用中三項產物會在此匯流:
 
 1. **儲存的深度研究檔案** 位於 `interview-prep/`,你跑過的每對
-   公司-角色一份。可從 **Deep research** 頁面瀏覽,或直接透過
+   公司-角色一份。可從 **深度研究** 頁面瀏覽,或直接透過
    `/api/interview-prep` 取得。
 2. **Patterns 模式**(`#/patterns`)— 產生自我反思的提示:
    「綜觀我最近 N 次面試 / offer / 拒信,哪些模式成立?」累積
@@ -2004,7 +2004,7 @@ career-ops-ui 的大部分功能都在問「這份工作和我的 CV 匹配嗎�
   - **絕對不可接受(Deal-breakers)** — 完全不行的事(僅限現場辦公、不提供簽證擔保、低於某個數字…)。
   - **不可妥協項(Non-negotiables)** — 底線(工作地點、遠端、薪酬底線…)。
 
-點擊 **Save two-pager** 儲存。它會寫入上層 **career-ops 專案的使用者層**,位於 `config/two-pager.yml`,因此——和你的 CV 及個人資料一樣——在你更新系統時**絕不會**被覆蓋。
+點擊 **儲存兩頁簡介** 儲存。它會寫入上層 **career-ops 專案的使用者層**,位於 `config/two-pager.yml`,因此——和你的 CV 及個人資料一樣——在你更新系統時**絕不會**被覆蓋。
 
 ### AI 填寫助手
 
@@ -2023,8 +2023,8 @@ career-ops-ui 的大部分功能都在問「這份工作和我的 CV 匹配嗎�
 ### 開始一場會話
 
 - 輸入一個**目標角色**(並可選填一家**公司**)。如果手邊有,也把**職位描述**貼進來——問題會明顯更加犀利。
-- 點擊 **Start interview**。面試官會以一個針對該角色和你背景量身打造的聚焦問題開場。
-- 輸入你的回答並點擊 **Send answer**。想進行多久就進行多久——這是一場對話,而非固定的問答測驗。
+- 點擊 **開始面試**。面試官會以一個針對該角色和你背景量身打造的聚焦問題開場。
+- 輸入你的回答並點擊 **傳送回答**。想進行多久就進行多久——這是一場對話,而非固定的問答測驗。
 
 ### 每一輪會給你什麼
 
@@ -2038,11 +2038,11 @@ career-ops-ui 的大部分功能都在問「這份工作和我的 CV 匹配嗎�
 
 ### 儲存與重溫會話
 
-點擊 **Save transcript** 以保留一場已完成的演練。它會寫入你上層專案的使用者層,位於 `interview-prep/mock-{company}-{role}-{date}.md`,因此會與你其他的面試準備筆記放在一起,並且不會被系統更新覆蓋。頁面底部的 **Saved sessions** 清單讓你可以重新開啟任意一份記錄或將其刪除。使用 **New interview** 即可換一個角色從頭開始。
+點擊 **儲存記錄** 以保留一場已完成的演練。它會寫入你上層專案的使用者層,位於 `interview-prep/mock-{company}-{role}-{date}.md`,因此會與你其他的面試準備筆記放在一起,並且不會被系統更新覆蓋。頁面底部的 **已儲存的工作階段** 清單讓你可以重新開啟任意一份記錄或將其刪除。使用 **新面試** 即可換一個角色從頭開始。
 
 ## 23. 人脈拓展與公司深度調研 (`#/networking`)
 
-從正門投遞只是這場賽局的一半——另一半在於*認識某個人*，或者至少知道該聯絡誰、該說什麼。**Networking** 頁面（在側邊欄透過 **深度調研 → Networking 🤝** 開啟）會把一家公司變成一份取得面試的具體計畫，其依據是你自己的 CV、簡介與 two-pager。
+從正門投遞只是這場賽局的一半——另一半在於*認識某個人*，或者至少知道該聯絡誰、該說什麼。**人脈拓展** 頁面（在側邊欄透過 **深度調研 → Networking 🤝** 開啟）會把一家公司變成一份取得面試的具體計畫，其依據是你自己的 CV、簡介與 two-pager。
 
 ### 建立計畫
 
@@ -2066,7 +2066,7 @@ career-ops-ui 的大部分功能都在問「這份工作和我的 CV 匹配嗎�
 
 **新增到 CV (v1.117.0)。** 新卡片把專案、論文或作品集頁面(URL 或貼上文字)變成僅基於該來源的 ATS 要點——來源中沒有的指標、雇主或日期一律省略,絕不虛構。你審閱建議並自己貼進 CV 編輯器;不會自動寫入,URL 走與流水線相同的 SSRF 安全驗證器。
 
-`#/cv` 頁面是你*撰寫*履歷的地方；**CV Studio**（從側邊欄的 **Setup → CV Studio 🎨** 開啟）則是你*打磨*履歷的地方。它為你的 `cv.md` 提供三件誠實的工具，其中兩件永遠不會離開你的瀏覽器。
+`#/cv` 頁面是你*撰寫*履歷的地方；**CV 工作室**（從側邊欄的 **Setup → CV Studio 🎨** 開啟）則是你*打磨*履歷的地方。它為你的 `cv.md` 提供三件誠實的工具，其中兩件永遠不會離開你的瀏覽器。
 
 **針對職缺客製(v1.101)。** 貼上職缺描述,CV Studio 即產生客製履歷與相符的求職信,並通過招募人員檢查清單關卡(錯誤攔截,警告提示),僅根據你自己的材料。
 

@@ -119,6 +119,27 @@ Router.register('health', async () => {
         .replace('{provider}', () => providers.activeProvider);
   }
 
+  const problem = providers && providers.providerProblem;
+  const providerProblemBox = problem
+    ? c('div', { className: 'callout callout--warn', role: 'alert', style: { padding: '12px 16px', marginTop: '12px' } }, [
+      c('div', { style: { fontWeight: 600, marginBottom: '4px' } },
+        problem.provider
+          ? t('provider.authRejected', '{provider} rejected the API key.')
+            .replace('{provider}', () => ((window.ProviderStatus && window.ProviderStatus.label)
+              ? window.ProviderStatus.label(problem.provider) : problem.provider))
+          : t('provider.authRejectedGeneric', 'The LLM provider rejected the API key.')),
+      c('div', null, t('provider.authHint', 'Check the key in Settings → API keys or on the Health page.')),
+      c('div', { style: { marginTop: '8px' } },
+        c('a', { className: 'btn btn-ghost btn-sm', href: '#/config?tab=api-keys' }, t('provider.authCta', 'Open Settings →'))),
+      problem.message
+        ? c('details', { style: { marginTop: '6px' } }, [
+            c('summary', { style: { cursor: 'pointer', fontSize: '12px' } }, t('toast.details', 'Details')),
+            c('code', { style: { display: 'block', marginTop: '4px', fontSize: '12px', overflowWrap: 'anywhere' } }, String(problem.message)),
+          ])
+        : null,
+    ])
+    : null;
+
   const optionalListStyle = { listStyle: 'none', margin: '10px 0 0', padding: 0 };
 
   const body = [];
@@ -131,6 +152,7 @@ Router.register('health', async () => {
       '✓ ' + t('health.allOk', 'All required checks pass'),
       providerSummary ? c('span', { style: { fontWeight: '400', color: 'var(--foggy)' } }, '· ' + providerSummary) : null,
     ]) : null);
+    if (providerProblemBox) body.push(providerProblemBox);
 
     // Required checks — prominent, uncollapsed.
     body.push(c('ul', { className: 'card-row', role: 'list', style: { listStyle: 'none', margin: 0, padding: 0 } },

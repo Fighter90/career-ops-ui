@@ -22,7 +22,7 @@ import { bundleProjectContext, resolveLocale, buildLocaleDirective } from '../pr
 import { cleanLlmMarkdown } from '../llm-output.mjs';
 import { llmRateLimit, writeRateLimit } from '../rate-limit.mjs';
 import { stripDangerousMarkdown } from '../security.mjs';
-import { runActiveProvider, providerAvailable } from '../llm-dispatch.mjs';
+import { runActiveProvider, providerAvailable, providerErrorFields } from '../llm-dispatch.mjs';
 
 const MAX_PLAN = 128 * 1024;    // a document, but bounded
 const MAX_FOCUS = 400;
@@ -137,7 +137,7 @@ export function registerCareerPlanRoutes(app) {
       return res.status(413).json({ error: 'prompt too large', details: [`assembled prompt is ${r.size} bytes; soft cap is ${r.cap}.`] });
     }
     if (r.mode === 'manual') return res.json({ mode: 'manual', prompt, message: 'No provider available — copy this prompt into any LLM.' });
-    if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error });
+    if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error, ...providerErrorFields(r) });
     // Truncated context files and a cut-off answer are named, not hidden.
     const warnings = [...ctxWarnings, ...(r.truncated ? ['plan cut off at the output-token limit'] : [])];
     return res.json({ mode: r.mode, prompt, markdown: cleanLlmMarkdown(r.markdown), usage: r.usage, ...(warnings.length ? { warnings } : {}) });

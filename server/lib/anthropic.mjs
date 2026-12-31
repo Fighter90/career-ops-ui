@@ -26,6 +26,7 @@
 import { effectiveEnv, isUsableKey } from './env-config.mjs';
 import { PATHS } from './paths.mjs';
 import { cleanLlmMarkdown } from './llm-output.mjs';
+import { EVAL_EFFORT_VALUES } from './config-field-domains.mjs';
 
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
 
@@ -38,13 +39,89 @@ export const ANTHROPIC_TEMPERATURE_MODELS = Object.freeze([
   'claude-haiku-4-5',
 ]);
 
-export function modelAcceptsTemperature(model) {
+// Issue #728 — extended-thinking capability allowlists (exact id or dated
+// `-` suffix, like temperature). Only these models receive a thinking field
+// or output_config.effort; unknown/newer models are left untouched.
+export const ANTHROPIC_BETWEEN_TOOLS_MODELS = Object.freeze(['claude-sonnet-5-5']);
+export const ANTHROPIC_ALWAYS_THINKING_MODELS = Object.freeze(['claude-opus-5-5']);
+export const ANTHROPIC_OPT_IN_THINKING_MODELS = Object.freeze(['claude-sonnet-4-6']);
+export const ANTHROPIC_EFFORT_MODELS = Object.freeze(['claude-sonnet-5-5', 'claude-opus-5-5']);
+export const ANTHROPIC_EFFORTS = EVAL_EFFORT_VALUES;
+
+function modelInAllowlist(model, list) {
   const id = String(model || '').trim();
-  return ANTHROPIC_TEMPERATURE_MODELS.some((m) => id === m || id.startsWith(`${m}-`));
+  return list.some((m) => id === m || id.startsWith(`${m}-`));
+}
+
+export function modelAcceptsTemperature(model) {
+  return modelInAllowlist(model, ANTHROPIC_TEMPERATURE_MODELS);
+}
+
+export function modelAcceptsBetweenTools(model) {
+  return modelInAllowlist(model, ANTHROPIC_BETWEEN_TOOLS_MODELS);
+}
+
+export function modelCannotDisableThinking(model) {
+  return modelInAllowlist(model, ANTHROPIC_ALWAYS_THINKING_MODELS);
+}
+
+export function modelNeedsExplicitThinking(model) {
+  return modelInAllowlist(model, ANTHROPIC_OPT_IN_THINKING_MODELS);
+}
+
+export function modelSupportsEffort(model) {
+  return modelInAllowlist(model, ANTHROPIC_EFFORT_MODELS);
 }
 
 /** Effective value of an LLM env key: live process.env, else parent .env. */
 const envKey = (k) => effectiveEnv(k, PATHS.envFile);
+
+/** Effective Anthropic model for a request (opts → ANTHROPIC_MODEL → default). */
+export function effectiveAnthropicModel(opts = {}) {
+  return opts.model || envKey('ANTHROPIC_MODEL') || 'claude-sonnet-5-5';
+}
+
+/**
+ * Issue #728 — request fields for up-front thinking. The Messages API counts
+ * thinking tokens against max_tokens, so a model that thinks by default
+ * (claude-sonnet-5-5) can spend the whole scoring budget before answering.
+ * Only models known to accept a field get it:
+ *   - off  → sonnet-5-5: thinking.type "between_tools" ("disabled" is a 400;
+ *            effort must be ≤ high); opus-5-5: cannot disable thinking, so
+ *            lower effort (default low); sonnet-4-6 does not think anyway.
+ *   - on   → sonnet-4-6: explicit enabled block with a budget < maxTokens;
+ *            always-thinking models need no field; unknown models untouched.
+ *   - auto → no thinking field; an explicit effort still rides output_config
+ *            for effort-capable models.
+ */
+export function anthropicThinkingBody(model, { thinking, effort, maxTokens } = {}) {
+  const modeRaw = String(thinking ?? '').trim().toLowerCase();
+  const mode = modeRaw === 'on' || modeRaw === 'off' ? modeRaw : 'auto';
+  const effortRaw = String(effort ?? '').trim().toLowerCase();
+  let chosenEffort = ANTHROPIC_EFFORTS.includes(effortRaw) ? effortRaw : null;
+  const fields = {};
+
+  if (mode === 'off') {
+    if (modelAcceptsBetweenTools(model)) {
+      fields.thinking = { type: 'between_tools' };
+      // The API rejects effort above high while thinking is off.
+      if (chosenEffort === 'xhigh' || chosenEffort === 'max') chosenEffort = 'high';
+    } else if (modelCannotDisableThinking(model)) {
+      chosenEffort = chosenEffort || 'low';
+    }
+  } else if (mode === 'on' && modelNeedsExplicitThinking(model)) {
+    const cap = Number.isFinite(maxTokens) ? Math.floor(maxTokens) : 8192;
+    if (cap > 1024) {
+      const budget = Math.max(1024, Math.min(4096, cap - 1024));
+      fields.thinking = { type: 'enabled', budget_tokens: budget };
+    }
+  }
+
+  if (chosenEffort && modelSupportsEffort(model)) {
+    fields.output_config = { effort: chosenEffort };
+  }
+  return fields;
+}
 
 /**
  * @returns {{ markdown: string, usage: object|null, error: string|null }}
@@ -54,7 +131,7 @@ export async function runAnthropic(prompt, opts = {}) {
   if (!apiKey) {
     return { markdown: '', usage: null, error: 'ANTHROPIC_API_KEY not set' };
   }
-  const model = opts.model || envKey('ANTHROPIC_MODEL') || 'claude-sonnet-5-5';
+  const model = effectiveAnthropicModel(opts);
   // The clamp is a sanity ceiling, not an API limit; 32768 so the token-dense
   // locales' evaluate budget (evalMaxTokens, CAR-174) survives the forwarding.
   const maxTokens = Math.min(Math.max(opts.maxTokens || 8192, 256), 32768);
@@ -91,6 +168,7 @@ export async function runAnthropic(prompt, opts = {}) {
           ]
         : [{ type: 'text', text: prompt, cache_control: { type: 'ephemeral' } }];
     }
+    const thinkingFields = anthropicThinkingBody(model, { thinking: opts.thinking, effort: opts.effort, maxTokens });
     const res = await fetchImpl(ANTHROPIC_URL, {
       method: 'POST',
       signal: ctrl.signal,
@@ -103,8 +181,11 @@ export async function runAnthropic(prompt, opts = {}) {
         model,
         max_tokens: maxTokens,
         // CAR-229 — scoring-step temperature pinning; CAR-429 — models that
-        // reject the field must not receive it.
-        ...(opts.temperature !== undefined && modelAcceptsTemperature(model) ? { temperature: opts.temperature } : {}),
+        // reject the field must not receive it. An explicitly enabled
+        // thinking budget (#728) requires the default temperature too.
+        ...(opts.temperature !== undefined && modelAcceptsTemperature(model) && thinkingFields.thinking?.type !== 'enabled' ? { temperature: opts.temperature } : {}),
+        // Issue #728 — thinking/effort controls (model allowlists inside).
+        ...thinkingFields,
         messages: [{ role: 'user', content }],
       }),
     });
@@ -113,7 +194,7 @@ export async function runAnthropic(prompt, opts = {}) {
     try { json = JSON.parse(text); } catch { json = { raw: text }; }
     if (!res.ok) {
       const detail = json?.error?.message || json?.error?.type || `HTTP ${res.status}`;
-      return { markdown: '', usage: null, error: `Anthropic API: ${detail}` };
+      return { markdown: '', usage: null, error: `Anthropic API: ${detail}`, status: res.status };
     }
     // Concatenate all `text` blocks. Anthropic returns content[] of typed
     // blocks (text, tool_use, etc.); we only render the text ones.

@@ -37,7 +37,7 @@ All filesystem access goes through `PATHS.<thing>` — never literal `..`.
 | `output/*.pdf` | `/api/output/pdfs[/:name]` | Generated-PDF list/download. |
 | `config/two-pager.yml`, `config/memory.md`, `config/career-plan.md` | `/api/two-pager`, `/api/memory`, `/api/career-plan` | Two-pager fit badge + AI context; memory note (every AI request); career plan. |
 | `networking/*.md`, `voice-dna.md`, `writing-samples/` | `/api/networking/*`, `/api/cv-studio/*` | Networking plans; CV Studio voice matching. |
-| `.cache/geocode.json` (inside web-ui) | `/api/geocode`, `#/map` | Geocode cache (web-ui's own file, not the parent's). |
+| `.cache/geocode.json` (inside web-ui) | `/api/geocode`, `/api/geocode/batch`, `#/map` | Geocode cache (web-ui's own file, not the parent's). |
 | `package.json`, `VERSION` | `/api/health` | Footer / Health. |
 | `.env` | `loadEnvFile`, `/api/config` | Boot, App Settings. |
 | `node_modules/playwright`, `node_modules/js-yaml` | `/api/health` | Health setup hints. |
@@ -78,7 +78,7 @@ Every row below corresponds to a documented HTTP action initiated by a UI contro
 | `config/memory.md` | "Save" on `#/memory` | `PUT /api/memory` (v1.93.0) | About-me note; inlined into every AI request via `bundleProjectContext`. |
 | `config/career-plan.md` | "Save" on `#/career-plan` | `PUT /api/career-plan` (v1.95.0) | AI or manual development plan (horizon + focus). |
 | `data/llm-usage.jsonl` | Any user-initiated live LLM call | `recordUsage` via `runActiveProvider` + `routes/llm.mjs` (v1.105.0) | Append-only token/cost log; read back by `GET /api/usage`. An append side-effect of a live eval, not a background job. |
-| `.cache/geocode.json` (inside web-ui) | `#/map` lookups | `GET /api/geocode` (CAR-105) | Web-ui's own cache dir — the one write target outside the parent tree; lat/lon results (including known misses) persist across restarts. |
+| `.cache/geocode.json` (inside web-ui) | `#/map` lookups | `GET /api/geocode` / `POST /api/geocode/batch` (CAR-105, CAR-381) | Web-ui's own cache dir — the one write target outside the parent tree; lat/lon results (including known misses) persist across restarts. |
 | `output/web-jd-*.txt`, `web-deep-*.txt`, `gemini-smoke-*.txt` | Live runs (Gemini path) | `POST /api/evaluate`, `POST /api/deep`, `POST /api/evaluate/test-gemini` | Tmp files for `gemini-eval.mjs --file`. Not user-facing; never cleaned up automatically (acceptable — small text files). |
 | `portals.yml` | First boot only | `ensureRussianPortalsDefaults()` at startup | Append `russian_portals:` block if missing. Idempotent — second boot is a no-op. **The only automatic write the UI performs** (every other portals.yml write is an explicit user action). |
 | `.env` (parent root) | "Save" in App Settings | `POST /api/config` | Only `KNOWN_KEYS`. Empty string deletes. Updates `process.env` in-place — no restart needed. |

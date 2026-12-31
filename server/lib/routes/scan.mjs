@@ -25,6 +25,7 @@ import { PATHS } from '../paths.mjs';
 import { statSync } from 'node:fs';
 import { detectRepostsFromFile, DEFAULT_WINDOW_DAYS } from '../detect-reposts.mjs';
 import { annotateSnapshotFit, loadProfileTargetRoles } from '../title-fit.mjs';
+import { buildPagedScanResults, buildScanAggregatesResult, buildLiteScanResults } from '../scan-query.mjs';
 
 // CAR-375 — a scan runs in-process across many slow adapters; the SSE stream
 // can stay silent for tens of seconds between results. An idle reverse proxy
@@ -298,6 +299,14 @@ export function registerScanRoutes(app) {
   //
   // `total` is the count BEFORE paging, so an agent can answer "how many are
   // there?" honestly from one request even when it only renders `limit` rows.
+  // CAR-380 — filter-chip aggregates without any result rows. The #/scan
+  // filter bar used to compute these client-side over the whole 2.8–3.4 MB
+  // snapshot; the same detectors now run server-side (scan-query.mjs).
+  app.get('/api/scan-results/aggregates', (req, res) => {
+    const snapshot = servedSnapshot();
+    res.json({ ...buildScanAggregatesResult(snapshot, req.query), workdayFallback: getLastWorkdayFallback() });
+  });
+
   app.get('/api/scan-results', (req, res) => {
     // v1.17.0 — surface lastWorkdayFallback so the SPA's Active
     // Companies card can render 🔒 chips for CAPTCHA-gated tenants.
@@ -308,6 +317,19 @@ export function registerScanRoutes(app) {
     // roles. Never filters, orders or changes a count; missing/invalid profile
     // → rows served untouched (no chips).
     const snapshot = servedSnapshot();
+    // CAR-380 — lightweight snapshot for #/map and #/stats: same region keys,
+    // no descriptions/snippets (the payload was 3.4 MB for rows the map only
+    // places as pins and the stats only aggregate).
+    if (req.query.view === 'lite' || req.query.view === 'map') {
+      res.json({ ...buildLiteScanResults(snapshot), workdayFallback: getLastWorkdayFallback() });
+      return;
+    }
+    // CAR-380 — server-side page/filter/sort mode (triggered by page/size).
+    // The #/scan SPA reads one page + aggregates instead of the full snapshot.
+    if (req.query.page !== undefined || req.query.size !== undefined || req.query.pageSize !== undefined) {
+      res.json({ ...buildPagedScanResults(snapshot, req.query), workdayFallback: getLastWorkdayFallback() });
+      return;
+    }
     const q = String(req.query.q || '').trim();
     const region = String(req.query.region || '').trim().toLowerCase();
     const setName = String(req.query.set || 'filtered').trim().toLowerCase();
