@@ -1,0 +1,68 @@
+/**
+ * CAR-394 — the cvstart.org footer is a real sitemap, not a pile of mixed
+ * widgets: four semantic columns (Product, Help, Community, Company with the
+ * founder), languages collapsed into one switcher, and at most one compact
+ * Product Hunt badge.
+ *
+ * CI-isolated: reads the footer component and site dictionaries from disk.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(__dirname, '..');
+const SITE = resolve(ROOT, 'site');
+const FOOTER_PATH = resolve(SITE, 'src', 'components', 'Footer.astro');
+const footer = () => readFileSync(FOOTER_PATH, 'utf8');
+
+const SITE_LOCALES = ['en', 'es', 'fr', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
+
+test('footer has four semantic columns: Product, Help, Community, Company', () => {
+  const src = footer();
+  for (const key of ['footer.product', 'nav.help', 'footer.community', 'footer.company']) {
+    assert.ok(src.includes(key), `Footer.astro missing ${key} column heading`);
+  }
+  for (const id of ['product', 'help', 'community', 'company']) {
+    assert.ok(src.includes(`id: '${id}'`), `Footer.astro missing the ${id} column entry`);
+  }
+  assert.doesNotMatch(src, /footer\.resources/, 'the old catch-all Resources column should be gone');
+});
+
+test('footer languages collapse into one switcher instead of 19 flags', () => {
+  const src = footer();
+  assert.match(src, /import LangSwitcher from '\.\/LangSwitcher\.astro'/, 'Footer must reuse the LangSwitcher component');
+  assert.match(src, /<LangSwitcher\b/, 'Footer must render the single language switcher');
+  assert.doesNotMatch(src, /LOCALES\.map\(/, 'Footer must not render the full LOCALES flag list');
+  assert.doesNotMatch(src, /footer\.languages/, 'Footer must not render a Languages wall of links');
+});
+
+test('footer keeps one compact Product Hunt badge and no post-embed card', () => {
+  const src = footer();
+  assert.doesNotMatch(src, /phCard/, 'the Product Hunt embed card must be removed');
+  assert.doesNotMatch(src, /set:html/, 'no injected Product Hunt card HTML');
+  assert.doesNotMatch(src, /Check it out on Product Hunt/, 'the embedded promo card copy must be gone');
+  const phAnchors = src.match(/<a[^>]*href="https:\/\/www\.producthunt\.com\/products\/career-ops-ui[^"]*"/g) || [];
+  assert.equal(phAnchors.length, 1, 'expected exactly one Product Hunt promo anchor');
+  assert.match(src, /api\.producthunt\.com\/widgets\/embed-image\/v1\/featured\.svg/, 'the compact Product Hunt badge image must remain');
+});
+
+test('Company column carries the founder', () => {
+  const src = footer();
+  assert.ok(src.includes('https://sergey-cv.com/'), 'founder link missing');
+  assert.ok(src.includes('footer.createdBy'), 'founder label must be localized');
+  assert.ok(src.includes('LinkedIn'), 'founder LinkedIn link missing');
+});
+
+test('every site locale dictionary carries footer.company', () => {
+  const i18nDir = resolve(SITE, 'src', 'i18n');
+  const files = readdirSync(i18nDir).filter((f) => f.endsWith('.json'));
+  assert.deepEqual(files.map((f) => f.replace('.json', '')).sort(), [...SITE_LOCALES].sort());
+  for (const code of SITE_LOCALES) {
+    const dict = JSON.parse(readFileSync(resolve(i18nDir, `${code}.json`), 'utf8'));
+    assert.equal(typeof dict['footer.company'], 'string', `${code}.json missing footer.company`);
+    assert.ok(dict['footer.company'].trim().length > 0, `${code}.json empty footer.company`);
+  }
+});
