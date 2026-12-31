@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.90 (2026-12-31 — 10011 → 10010 tests: **v1.271.90** — Add Cloud waitlist design doc and HTML mockup, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.91 (2026-12-31 — 10010 → 10167 tests: **v1.271.91** — external-contributor pack (@codeser): Evaluate Save only, EVAL_SCORE_MAX_TOKENS, The Jobs API source; Indian salary notation; site security overrides; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2026-12-31 — 10011 → 10010 tests: **v1.271.90** — Add Cloud waitlist design doc and HTML mockup, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.89** — Design landing first screen around seeker outcome, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.88** — Design the three main screens and page cross-links, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2026-12-30 — 10011 → 10011 tests: **v1.271.87** — Design the Connect AI API key wizard, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (

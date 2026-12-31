@@ -3,6 +3,30 @@
 > **说明** — 本文件已完整翻译为出版级简体中文(中国大陆用语规范),包含全部历史版本条目。代码块、提交信息、文件路径、URL、环境变量、命令行片段以及 CSP / SSRF / TOCTOU / WCAG / ATS / JD / SSE / REST / API 等通用英文缩写按原文保留。
 > _自 [1.271.3] 起的条目待翻译——英文原文见下方。_
 
+## [1.271.91] — 2026-12-31
+
+### 新增
+
+- **Evaluate：仅保存**（#762，由 [@codeser](https://github.com/codeser) 贡献）——Evaluate 页面可以把职位描述保存到 `jds/`，而不运行评估。新增的**仅保存**按钮配合可选的文件名输入框，向 `/api/jds` 发送请求；若文件已存在会先询问是否替换。18 个 UI 语言新增 `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` 文案。关闭 #751。
+- **可配置的评分预算**（#761，由 [@codeser](https://github.com/codeser) 贡献）——`EVAL_SCORE_MAX_TOKENS` 设置两步评估中评分步骤的输出预算（默认 2000，钳制在各提供商的 256–32768 范围内）。关闭 #728。
+- **The Jobs API（`thejobsapi`）——全新扫描源**（#763，由 [@codeser](https://github.com/codeser) 贡献）——可选的美国共享职位源，最多五页 × 100 个职位，无需凭据。主机固定为 `https://api.thejobsapi.com/v1/demo/jobs`（`redirect: 'error'`），丢弃过期职位和不安全链接，并携带办公类型、薪资标签与摘要。注册表 **159 = 154 EN + 5 RU · 154 adapters**。
+- **IT-jobbank（`itjobbank`）——全新扫描源**（#772）——丹麦 IT-jobbank（it-jobbank.dk）招聘站点，通过搜索 URL 的 RSS 孪生源（`/jobsoegning.rss`，`page=N` 翻页，`max_pages` 默认 20 / 最大 250）读取；固定主机上的 `careers_url` 自动识别，`provider: itjobbank` 可显式选择。
+- **Telegram 招聘频道文档**（#769）——`docs/telegram-channels.md`：一份经过验证的 Telegram 招聘频道清单（公开 `t.me/s/` 预览），仅为配置新增——扫描器代码未变。
+- **跟踪器 Timeout 与 Offline 状态**（#770）——来自父项目的两个新规范状态：**Timeout**（投递后超过 6 个月无回复；别名 `timed_out`、`no_response`、`no reply` 及多语言写法）与 **Offline**（投递后职位下线或关闭；别名 `closed`、`expired`、`posting_closed` 及多语言写法），均属于 `rejected` 组，可在行内状态下拉框设置（不是看板拖放目标）；覆盖全部 18 种界面语言的标签。
+
+### 修复
+
+- **印度薪资记法及年度后缀**（#733）——`_salary-text.mjs` 读取 3-2-2 印度分组（`12,00,000`），接受“a year”/“p.a.”作为年度后缀，对 ISO-4217 货币代码做白名单校验，从而拒绝 `12 LPA` / `8-12 CTC` 而不是将其读成虚假的货币金额，并支持周/日周期（`zoho-recruit` 同样适用）。
+- **thejobsapi 后续页失败**（#767）——第一页之后的页面失败时，保留已抓取的部分结果，而不是丢弃整个看板；`CONTEXT.md` 中的计数已同步为 159 / 154。
+- **Liveness 波次（与父项目对齐）**（#771）——`liveness-core.mjs` / `liveness-api.mjs` 引入父项目的关闭提示加固：关闭主体与关闭守卫规则、截止日期延长识别（“closed from 1 January”）、“filled with”短语处理、“no longer”措辞、法语关闭动词、英国政府关闭通知、关闭通知 i18n、Workday 故障处理、GitHub `?jid=` 关闭 / 其他看板重定向处理，以及 Telegram 帖子 URL 读取器（`telegram-url.mjs`）。
+- **依赖**——`js-yaml` 从 4.3.2 升级到 4.3.3（#765）；cvstart.org 站点将 `domutils`（^4.1.2）与 `css-what`（^8.1.0）覆盖为已修补版本（#766）。
+- **#761 之后的测试守卫**（#768）——CAR-229 源码静态守卫接受新的 `scoringMaxTokens()` 辅助函数以及 `: 2000;` 默认值。
+
+### 备注
+
+- 刻意未做改动：未设置 `EVAL_SCORE_MAX_TOKENS` 时默认评分预算仍为 2000 token；`LPA`/`CTC` 标签一律拒绝而不做猜测；`thejobsapi` 为显式可选启用（`provider: thejobsapi`，不自动认领公司看板）。
+
+
 ## [1.271.90] — 2026-12-31
 
 ### 修复

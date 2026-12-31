@@ -7,19 +7,19 @@
 
 _UI não oficial — sem afiliação ou endosso de career-ops / santifer._
 
-[![tests](https://img.shields.io/badge/tests-10010%20passed-brightgreen)](#testes)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#testes)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#testes)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requisitos)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.90-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.90)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Última versão — v1.271.90** — a **onda de parent-sync**, entregue por um enxame de 6 agentes: uma NOVA fonte de scan **rexx-systems** (sites de carreira na marca do empregador rodando num CNAME do rexx — pin explícito `provider: rexx`, registro **141 = 136 EN + 5 RU · 136 adapters**); **salário da Lever** lido de `salaryRange` com anualização na base da Ashby (por hora ×2080, por semana ×52, por mês ×12); as vagas do **workable** e do **bamboohr** carregam a listingIdentity nativa do ATS (shortcode/tenant + id, regras de id opaco, fallback para dedup por URL); o **avature** descarta links `javascript:`/`data:`/`mailto:` e não encerra mais a caminhada numa página cujos links foram todos descartados; o **gupy** também descarta páginas de carreira confidenciais pelo logo de placeholder e pelo subdomínio de tenant `confidencia`. Testes 10010.
+> **🆕 Última versão — v1.271.91** — o **pacote da comunidade**: três contribuições de [@codeser](https://github.com/codeser) — **Save only** na página Evaluate (guarda uma descrição de vaga sem gastar uma chamada de modelo; fecha #751), um orçamento de scoring configurável via **`EVAL_SCORE_MAX_TOKENS`** para a avaliação em duas etapas (padrão 2000, limitado a 256–32768; fecha #728), e uma NOVA fonte de scan **The Jobs API** (`thejobsapi`) com seu adapter (feed opcional dos EUA, sem credenciais, registro **159 = 154 EN + 5 RU · 154 adapters**); além de **notação salarial indiana** (agrupamento lakh, sufixos "a year"/"p.a.", uma lista branca ISO-4217 que recusa LPA/CTC), `js-yaml` 4.3.3 e overrides corrigidos de `domutils`/`css-what` no site. Testes 10167.
 >
-> **Anterior — v1.271.89** — **CAR-269 encerrado: a dívida de cobertura quitada**. Todo arquivo antes isento agora mede de verdade acima do piso — jd-parse 78,77→98,62 % de ramificações, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — e a lista de isentos não carrega nenhuma fonte de produto (+39 testes; três marcadores `node:coverage ignore` em ramificações defensivas mortas). O caminho de resgate do enxame agora exige um marcador de squash de PR antes de declarar o trabalho Done (o CAR-269 chegou a ser encerrado como Done duas vezes por commits de infraestrutura que apenas mencionavam o identificador).
+> **Anterior — v1.271.90** — a **onda de parent-sync**, entregue por um enxame de 6 agentes: uma NOVA fonte de scan **rexx-systems** (sites de carreira na marca do empregador rodando num CNAME do rexx — pin explícito `provider: rexx`, registro **141 = 136 EN + 5 RU · 136 adapters**); **salário da Lever** lido de `salaryRange` com anualização na base da Ashby (por hora ×2080, por semana ×52, por mês ×12); as vagas do **workable** e do **bamboohr** carregam a listingIdentity nativa do ATS (shortcode/tenant + id, regras de id opaco, fallback para dedup por URL); o **avature** descarta links `javascript:`/`data:`/`mailto:` e não encerra mais a caminhada numa página cujos links foram todos descartados; o **gupy** também descarta páginas de carreira confidenciais pelo logo de placeholder e pelo subdomínio de tenant `confidencia`. Testes 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -821,6 +821,7 @@ Obrigado a todas as pessoas que ajudam a construir o career-ops-ui. O projeto é
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[Todos os contribuidores →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

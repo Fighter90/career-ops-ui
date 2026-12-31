@@ -7,19 +7,19 @@
 
 _Uofficiel grænseflade — ikke tilknyttet eller godkendt af career-ops / santifer._
 
-[![tests](https://img.shields.io/badge/tests-10010%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#krav)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.90-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.90)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Seneste udgivelse — v1.271.90** — **parent-sync-bølgen**, skibet af en sværm på 6 agenter: en NY **rexx-systems**-scan-kilde (arbejdsgiver-brandede karrieresider på et rexx-CNAME — eksplicit `provider: rexx`-pin, registret **141 = 136 EN + 5 RU · 136 adapters**); **Lever-løn** læses fra `salaryRange` med annualisering efter Ashby-grundlaget (time ×2080, uge ×52, måned ×12); **workable**- og **bamboohr**-opslag bærer den ATS-native listingIdentity (shortcode/tenant + id, opaque-id-regler, URL-dedup-fallback); **avature** dropper `javascript:`/`data:`/`mailto:`-links og ender ikke længere sin walk på en side, hvis links alle er droppet; **gupy** dropper desuden fortrolige karrieresider via deres pladsholder-logo og `confidencia`-tenant-subdomænet. Test: 10010.
+> **🆕 Seneste udgivelse — v1.271.91** — **fællesskabspakken**: tre bidrag fra [@codeser](https://github.com/codeser) — **Gem kun** på Evaluate (gem en jobbeskrivelse uden at bruge et modelkald; lukker #751), et konfigurerbart **`EVAL_SCORE_MAX_TOKENS`**-scoringsbudget til den to-trins evaluering (standard 2000, klemt 256–32768; lukker #728) og en NY **The Jobs API** (`thejobsapi`)-scan-kilde med sin adapter (tilvalgt amerikansk feed, ingen loginoplysninger, registret **159 = 154 EN + 5 RU · 154 adapters**); plus **indisk lønnotation** (lakh-gruppering, »a year«/»p.a.«-suffikser, en ISO-4217-hvidliste, der afviser LPA/CTC), `js-yaml` 4.3.3 og patchede `domutils`/`css-what`-site-overrides. Test: 10167.
 >
-> **Tidligere — v1.271.89** — **CAR-269 lukket: coverage-gælden er indfriet**. Hver tidligere fritaget fil måler nu reelt over grænsen — jd-parse 78,77→98,62 % forgreninger, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — og fritagelseslisten bærer ikke længere nogen produkt-kildefil (+39 test; tre `node:coverage ignore`-markører på døde defensive forgreninger). Sværmens salvage-sti kræver nu en PR-squash-markør, før arbejde kaldes Done (CAR-269 var blevet lukket som Done to gange af infra-commits, der blot nævnte identifikatoren). Test: 8411.
+> **Tidligere — v1.271.90** — **parent-sync-bølgen**, skibet af en sværm på 6 agenter: en NY **rexx-systems**-scan-kilde (arbejdsgiver-brandede karrieresider på et rexx-CNAME — eksplicit `provider: rexx`-pin, registret **141 = 136 EN + 5 RU · 136 adapters**); **Lever-løn** læses fra `salaryRange` med annualisering efter Ashby-grundlaget (time ×2080, uge ×52, måned ×12); **workable**- og **bamboohr**-opslag bærer den ATS-native listingIdentity (shortcode/tenant + id, opaque-id-regler, URL-dedup-fallback); **avature** dropper `javascript:`/`data:`/`mailto:`-links og ender ikke længere sin walk på en side, hvis links alle er droppet; **gupy** dropper desuden fortrolige karrieresider via deres pladsholder-logo og `confidencia`-tenant-subdomænet. Test: 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -862,6 +862,7 @@ Tak til alle, der hjælper med at bygge career-ops-ui. Projektet vedligeholdes a
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[Alle bidragydere →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**
