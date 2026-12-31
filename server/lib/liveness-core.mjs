@@ -997,6 +997,24 @@ function clauseTail(before) {
   return before.slice(start);
 }
 
+// The condition regexes look at most a dozen tokens back from the match
+// (a multi-word opener plus nine tokens), so a bounded tail is all the clause
+// test needs. Slicing the whole text before every match copied the page once
+// per match, which made a long body quadratic (#9738 follow-up).
+const CLAUSE_LOOKBACK_TOKENS = 24;
+
+function clauseLookback(text, index) {
+  let i = index;
+  let tokens = 0;
+  while (i > 0 && tokens < CLAUSE_LOOKBACK_TOKENS) {
+    while (i > 0 && /\s/.test(text[i - 1])) i -= 1;
+    if (i === 0) break;
+    while (i > 0 && !/\s/.test(text[i - 1])) i -= 1;
+    tokens += 1;
+  }
+  return text.slice(i, index);
+}
+
 function opensTimeOrConditionClause(lines, match) {
   const end = match.index + match[0].length;
   // The closure patterns accept one break: the one between "closed on" and its
@@ -1005,7 +1023,7 @@ function opensTimeOrConditionClause(lines, match) {
   // banner on its own line a closure even when the match starts in the line above
   // it: the filled-role pattern begins at the "job" of "Sign in if you want this
   // job" and runs into "This position has been filled." (CodeRabbit on #8339).
-  const before = lines.slice(0, match.index);
+  const before = clauseLookback(lines, match.index);
   const raw = lines.slice(match.index, end);
   const within = CLOSED_ON_BREAK.test(raw) ? raw.replace(/\n/g, ' ') : raw;
   const clauseText = before + within;
