@@ -134,14 +134,26 @@ test('a dash that opens a new clause ends the phrase', () => {
   }
 });
 
+// Best of three in CPU time: a superlinear scan burns CPU on every run, while
+// wall-clock time also counts scheduler stalls from the parallel suite. CPU
+// time keeps the ratio linear on a loaded runner.
+function fastest(run) {
+  let best = Infinity;
+  for (let i = 0; i < 3; i += 1) {
+    const started = process.cpuUsage();
+    run();
+    const used = process.cpuUsage(started);
+    best = Math.min(best, (used.user + used.system) / 1000);
+  }
+  return best;
+}
+
 test('a token that ends in a long punctuation run is trimmed in linear time', () => {
   // Review on #9738: the suffix regex retried the run from every position inside
   // it, so the work grew with the square of the token.
   const time = (run) => {
     const body = `The role is filled with x${'-'.repeat(run)}x.`;
-    const started = performance.now();
-    classify(body);
-    return performance.now() - started;
+    return fastest(() => classify(body));
   };
   const small = Math.max(time(4000), 1);
   const large = time(16000);
@@ -152,9 +164,7 @@ test('a page full of descriptions is read in linear time', () => {
   // Review on #9738: every skipped description tokenized the rest of the page.
   const time = (repeats) => {
     const body = 'The role is filled with opportunities, and candidates will learn from mentors. '.repeat(repeats);
-    const started = performance.now();
-    classify(body);
-    return performance.now() - started;
+    return fastest(() => classify(body));
   };
   const small = Math.max(time(400), 1);
   const large = time(1600);
