@@ -89,14 +89,16 @@ const columns: {
         © {year} career-ops-ui ·
         <a href={`${home}license/`} class="underline underline-offset-2">{t(locale, 'footer.license')}</a>
       </p>
-      <div class="flex items-center gap-4">
+      <div class="flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center">
         <LangSwitcher locale={locale} page={page} placement="top" />
         <a
+          class="inline-block max-w-full"
           href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui"
           target="_blank"
           rel="noopener noreferrer"
         >
           <img
+            class="h-auto max-w-full"
             alt="career-ops-ui - The open-source job search command center | Product Hunt"
             width="250"
             height="54"

@@ -68,6 +68,21 @@ test('every site locale dictionary carries footer.company', () => {
   }
 });
 
+test('footer bottom row wraps on narrow screens so the 250px badge cannot overflow the viewport', () => {
+  const src = footer();
+  const rowMatch = src.match(/<div class="([^"]*)">\s*<LangSwitcher/);
+  assert.ok(rowMatch, 'language switcher and Product Hunt badge should share a bottom-row wrapper');
+  assert.match(
+    rowMatch[1],
+    /\bflex-wrap\b|\bflex-col\b/,
+    'bottom-row wrapper must wrap or stack instead of forcing one non-wrapping row',
+  );
+  const badge = src.match(/<img\s+[^>]*api\.producthunt\.com[^>]*>/s);
+  assert.ok(badge, 'Product Hunt badge image missing');
+  assert.match(badge[0], /\bmax-w-full\b/, 'Product Hunt badge must be constrained to the container width');
+  assert.match(badge[0], /\bh-auto\b/, 'Product Hunt badge height must scale with its width');
+});
+
 test('footer language switcher opens upward so the menu stays in view', () => {
   const footerSrc = footer();
   assert.match(footerSrc, /<LangSwitcher[^>]*placement="top"/, 'footer switcher must use placement="top"');
