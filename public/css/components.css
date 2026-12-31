@@ -674,8 +674,8 @@ a.scan-posting-title:hover, a.scan-posting-title:focus-visible { text-decoration
 .scan-pagebar .select { width: auto; min-height: 32px; padding: 4px 8px; }
 @media (max-width: 900px) {
   #scan-results .scan-col-aux, #scan-results .scan-cell-aux { display: none; }
+  #scan-results table.scan-tbl { table-layout: auto; } /* CAR-430: auto layout keeps the mobile posting title wide; desktop stays fixed. */
 }
-
 /* ───────────────────── #/scan page chrome (v1.244.2) ─────────────────────
  * Blocks AROUND the results table, unified: small-caps 11px labels above
  * 40px controls, one baseline per row, tokens only, RTL via logical props. */

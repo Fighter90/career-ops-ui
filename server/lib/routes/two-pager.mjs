@@ -23,7 +23,7 @@ import { PATHS } from '../paths.mjs';
 import { withFileLock, atomicWrite } from '../file-lock.mjs';
 import { bundleProjectContext, resolveLocale, buildLocaleDirective } from '../prompts.mjs';
 import { llmRateLimit, writeRateLimit } from '../rate-limit.mjs';
-import { runActiveProvider, providerAvailable } from '../llm-dispatch.mjs';
+import { runActiveProvider, providerAvailable, providerErrorFields } from '../llm-dispatch.mjs';
 
 const EMPTY = () => ({
   who_i_am: '', loves: [], must_haves: [], hates: [],
@@ -132,7 +132,7 @@ export function registerTwoPagerRoutes(app) {
       return res.status(413).json({ error: 'prompt too large', details: [`assembled prompt is ${r.size} bytes; soft cap is ${r.cap}.`] });
     }
     if (r.mode === 'manual') return res.json({ mode: 'manual', prompt, message: 'No provider available — copy this prompt into any LLM.' });
-    if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error });
+    if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error, ...providerErrorFields(r) });
     const fields = parseYamlFields(r.markdown);
     if (!fields) return res.status(502).json({ mode: r.mode, prompt, error: 'could not parse the two-pager YAML the model returned' });
     return res.json({ mode: r.mode, prompt, fields, usage: r.usage });

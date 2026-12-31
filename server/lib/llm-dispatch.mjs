@@ -25,6 +25,8 @@ import {
 } from './openai.mjs';
 import { providerOrder, AUTO_ORDER } from './env-config.mjs';
 import { recordUsage } from './llm-usage.mjs';
+import { recordProviderFailure, recordProviderSuccess, PROVIDER_AUTH_CODE } from './provider-health.mjs';
+export { providerErrorFields } from './provider-health.mjs';
 
 // Mirror llm.mjs BF-3 soft cap: 256 KB ≈ ~64K tokens.
 export const PROMPT_SIZE_SOFT_CAP = 256 * 1024;
@@ -95,7 +97,7 @@ export function resolveProvider() {
 /**
  * Run `fullPrompt` through the active provider cascade.
  *
- * @param {{ sizeCap?: number, maxTokens?: number, timeoutMs?: number, signal?: AbortSignal, cachePrefix?: string, temperature?: number, seed?: number }} [opts]
+ * @param {{ sizeCap?: number, maxTokens?: number, timeoutMs?: number, signal?: AbortSignal, cachePrefix?: string, temperature?: number, seed?: number, thinking?: 'auto'|'on'|'off', effort?: 'low'|'medium'|'high'|'xhigh'|'max' }} [opts]
  *   `maxTokens` / `timeoutMs` / `signal` are forwarded to the provider runner.
  *   `cachePrefix` (CAR-111) is forwarded ONLY to Anthropic — prompt caching is
  *   an Anthropic Messages-path feature; the OpenAI-compatible tail providers
@@ -103,6 +105,9 @@ export function resolveProvider() {
  *   `temperature` / `seed` (CAR-229/CAR-239) ride the scoring step; seed is
  *   honoured by the OpenAI-compatible family and silently ignored by
  *   Anthropic/Gemini.
+ *   `thinking` / `effort` (issue #728) are forwarded ONLY to Anthropic — its
+ *   Messages API accepts `thinking` and `output_config.effort`; the other
+ *   providers reject unknown body fields.
  * @returns one of:
  *   { mode, markdown, usage, truncated }   — success (`truncated`: the answer
  *                                            was cut off at the token limit)
@@ -122,7 +127,7 @@ export function providerAcceptsSeed(mode) {
   return mode !== 'anthropic' && mode !== 'gemini' && mode !== 'manual' && mode != null;
 }
 
-export async function runActiveProvider(fullPrompt, { sizeCap = PROMPT_SIZE_SOFT_CAP, maxTokens, timeoutMs, signal, cachePrefix, temperature, seed } = {}) {
+export async function runActiveProvider(fullPrompt, { sizeCap = PROMPT_SIZE_SOFT_CAP, maxTokens, timeoutMs, signal, cachePrefix, temperature, seed, thinking, effort } = {}) {
   if (typeof fullPrompt !== 'string' || !fullPrompt) return { mode: 'manual' };
   if (fullPrompt.length > sizeCap) return { mode: 'too-large', size: fullPrompt.length, cap: sizeCap };
 
@@ -143,13 +148,23 @@ export async function runActiveProvider(fullPrompt, { sizeCap = PROMPT_SIZE_SOFT
   if (signal) runOpts.signal = signal;
   // CAR-111 — see the opts doc: the cache breakpoint is Anthropic-only.
   if (cachePrefix && chosen.mode === 'anthropic') runOpts.cachePrefix = cachePrefix;
+  // Issue #728 — thinking controls are Anthropic-only; no other runner
+  // understands them (and sending them could be rejected as unknown fields).
+  if (chosen.mode === 'anthropic') {
+    if (thinking !== undefined) runOpts.thinking = thinking;
+    if (effort !== undefined) runOpts.effort = effort;
+  }
   // CAR-230 — wall-clock duration rides the usage record: the evaluate ETA
   // reads p50/p90 from real call statistics instead of stale copy.
   const t0 = Date.now();
   const r = await chosen.run(fullPrompt, runOpts);
   const elapsed = Date.now() - t0;
   if (r && r.usage && typeof r.usage === 'object' && !r.usage.durationMs) r.usage.durationMs = elapsed;
-  if (r.error) return { mode: chosen.mode, error: r.error };
+  if (r.error) {
+    const problem = recordProviderFailure(chosen.mode, { error: r.error, status: r.status });
+    return { mode: chosen.mode, error: r.error, ...(problem ? { code: PROVIDER_AUTH_CODE } : {}) };
+  }
+  recordProviderSuccess(chosen.mode);
   recordUsage(chosen.mode, r.usage);
   return { mode: chosen.mode, markdown: r.markdown, usage: r.usage, truncated: !!r.truncated };
 }

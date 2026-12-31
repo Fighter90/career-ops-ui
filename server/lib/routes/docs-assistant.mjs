@@ -21,7 +21,7 @@ import { resolveLocale } from '../prompts.mjs';
 import { cleanLlmMarkdown } from '../llm-output.mjs';
 import { localeLabel } from '../i18n-server.mjs';
 import { llmRateLimit } from '../rate-limit.mjs';
-import { runActiveProvider, providerAvailable } from '../llm-dispatch.mjs';
+import { runActiveProvider, providerAvailable, providerErrorFields } from '../llm-dispatch.mjs';
 
 const MAX_Q = 500;              // question length cap
 const TOP_SECTIONS = 5;         // how many help sections to ground on
@@ -254,7 +254,7 @@ export function registerDocsAssistantRoutes(app) {
       return res.status(413).json({ error: 'prompt too large', details: [`assembled prompt is ${r.size} bytes; soft cap is ${r.cap}.`] });
     }
     if (r.mode === 'manual') return res.json({ mode: 'manual', prompt, sections, message: 'No provider available — copy this prompt into any LLM.' });
-    if (r.error) return res.status(502).json({ mode: r.mode, prompt, sections, error: r.error });
+    if (r.error) return res.status(502).json({ mode: r.mode, prompt, sections, error: r.error, ...providerErrorFields(r) });
     // P2.2 — deep-link labels localized to the request locale AFTER the LLM
     // boundary (belt = the prompt line above; suspenders = this rewrite).
     return res.json({ mode: r.mode, answer: localizeDeepLinks(cleanLlmMarkdown(r.markdown), lang), sections, usage: r.usage });

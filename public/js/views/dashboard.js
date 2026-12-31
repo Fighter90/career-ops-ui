@@ -252,6 +252,10 @@ Router.register('dashboard', async () => {
   ]);
   const c = UI.el;
   const t = (k, f) => I18n.t(k, f);
+  const stageAliases = (stagesInfo && stagesInfo.aliases) || {};
+  const statusLabel = (s) => (window.TrackerStages && typeof window.TrackerStages.statusLabel === 'function'
+    ? window.TrackerStages.statusLabel(s, t, stageAliases)
+    : (s || ''));
 
   function scoreClass(n) {
     if (n == null) return '';
@@ -405,15 +409,7 @@ Router.register('dashboard', async () => {
   // canonical funnel stays visible.
   function funnelSection() {
     const stages = (stagesInfo && Array.isArray(stagesInfo.stages)) ? stagesInfo.stages : [];
-    const aliases = (stagesInfo && stagesInfo.aliases) || {};
-    const fc = funnelCompute(data.byStatus, stages, aliases);
-
-    // Localized display label — same composition as #/tracker (the canonical
-    // value stays canonical everywhere it is DATA).
-    const statusLabel = (s) => {
-      const key = 'track.status.' + String(s || '').toLowerCase();
-      return t(key, s || '');
-    };
+    const fc = funnelCompute(data.byStatus, stages, stageAliases);
 
     // The inbox ("Pipeline") is its own universe, not funnel step 0
     // (finding 3) — it carries NO conversion chip.
@@ -684,7 +680,7 @@ Router.register('dashboard', async () => {
     c('div', { className: 'grid-2 section' }, [
       c('div', null, [
         c('h2', { className: 'section-title' }, t('dash.recent')),
-        recentTable(data.recent, scoreClass),
+        recentTable(data.recent, scoreClass, statusLabel),
       ]),
       c('div', null, [
         c('h2', { className: 'section-title' }, t('dash.pipeline')),
@@ -721,7 +717,7 @@ Router.register('dashboard', async () => {
   return root;
 });
 
-function recentTable(rows, scoreClass) {
+function recentTable(rows, scoreClass, statusLabel) {
   const c = UI.el;
   const t = (k, f) => window.I18n.t(k, f);
   if (!rows.length) {
@@ -753,7 +749,8 @@ function recentTable(rows, scoreClass) {
       c('td', null,
         c('span', { className: 'score-pill ' + scoreClass(r.scoreNum) }, r.score || '—')
       ),
-      c('td', null, c('span', { className: 'badge ' + StatusClass.of(r.status) }, r.status || '')),
+      c('td', null, c('span', { className: 'badge ' + StatusClass.of(r.status) },
+        statusLabel ? statusLabel(r.status) : (r.status || ''))),
       c('td', null, r.date || ''),
     ]))
   );

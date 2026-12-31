@@ -175,7 +175,7 @@ test('CAR-93 F3: a saved preset restored before the corpus loads keeps country +
   await page.waitForTimeout(80);
   // Restore it on a visit where /api/scan-results is still in flight —
   // the country/seniority options do not exist yet at setFilterState time.
-  await page.route('**/api/scan-results', async (route) => {
+  await page.route('**/api/scan-results*', async (route) => {
     await new Promise((r) => setTimeout(r, 600));
     await route.continue();
   });
@@ -190,7 +190,7 @@ test('CAR-93 F3: a saved preset restored before the corpus loads keeps country +
   assert.equal(seniority, 'senior', `seniority filter must survive the restore (got ${seniority || "''"})`);
   const rows = await page.locator('#scan-results table tbody tr').count();
   assert.equal(rows, 1, 'the restored filters actually filter (Acme senior backend only)');
-  await page.unroute('**/api/scan-results');
+  await page.unroute('**/api/scan-results*');
   await page.close();
 });
 
@@ -268,19 +268,28 @@ const LISTENER_PROBE = `
   };
 `;
 
-test('CAR-93 F6: three config Saves leave exactly one live providers-changed listener', { skip: SKIP }, async () => {
+test('CAR-93 F6: three config Saves keep one mounted config listener plus the app header listener', { skip: SKIP }, async () => {
   const page = await newPage();
   await page.addInitScript(LISTENER_PROBE);
   await page.goto(baseUrl + '/#/config');
   await page.waitForSelector('#cfg-tabpanel', { timeout: 10000 });
+  // CAR-376 added one permanent app-level providers-changed listener (the
+  // header banner), so assert the invariant that matters: three Saves must
+  // not grow the live count beyond the first mounted config view.
+  const [baseAdded, baseRemoved] = await page.evaluate(() => [window.__pc, window.__pcRm]);
   const save = page.locator('button:has-text("Save")').first();
   for (let i = 0; i < 3; i++) {
     await save.click();
     await page.waitForTimeout(350);
   }
   const [added, removed] = await page.evaluate(() => [window.__pc, window.__pcRm]);
-  assert.equal(added - removed, 1,
-    `live providers-changed listeners after 3 saves: ${added - removed} (added ${added}, removed ${removed})`);
+  const liveBefore = baseAdded - baseRemoved;
+  const liveAfter = added - removed;
+  // Exactly two today: the permanent app header listener (CAR-376) + one
+  // mounted config view listener. A third would mean a leaked mount.
+  assert.equal(liveBefore, 2, `expected app header + mounted config listeners, got ${liveBefore}`);
+  assert.equal(liveAfter, liveBefore,
+    `live providers-changed listeners drifted across 3 saves: ${liveBefore} → ${liveAfter} (added ${added}, removed ${removed})`);
   await page.close();
 });
 
@@ -335,13 +344,13 @@ test('CAR-93 F9: an auto-pipeline stream ending without done/error toasts an err
 
 test('CAR-93 F10: a failed first /api/scan-results renders an error state (not a blank)', { skip: SKIP }, async () => {
   const page = await newPage();
-  await page.route('**/api/scan-results', (route) => route.abort());
+  await page.route('**/api/scan-results*', (route) => route.abort());
   await page.goto(baseUrl + '/#/scan');
   await page.waitForTimeout(900);
   const txt = await page.$eval('#scan-results', (el) => (el.textContent || '').trim());
   assert.ok(txt.length > 0, 'the results area must not be blank on a failed first load');
   assert.match(txt, /error/i, `expected an error state, got: ${txt.slice(0, 120)}`);
-  await page.unroute('**/api/scan-results');
+  await page.unroute('**/api/scan-results*');
   await page.close();
 });
 

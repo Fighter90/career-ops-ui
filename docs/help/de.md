@@ -93,9 +93,9 @@ verfolgt jede Bewerbung lokal auf Ihrem Rechner.
 |---|---|
 | **Mode** | Eine Prompt-Vorlage unter `modes/<slug>.md`. Eingebaut: `oferta`, `deep`, `apply`, `pipeline`, `batch`, `contacto`, `followup`, `interview-prep`, `patterns`, `project`, `training`, `ofertas`, `auto-pipeline`, `pdf`, `latex`, `scan`, `tracker`. |
 | **Archetype** | Ein Zielrollen-Profil in `config/profile.yml`. Das Bewertungsschema gewichtet Skill-Übereinstimmungen gegen den aktiven Archetyp — **das einzelne wichtigste Feld**. |
-| **Pipeline** | `data/pipeline.md` — Posteingang von JD-URLs, die auf ihre Bewertung warten. |
+| **Trichter** | `data/pipeline.md` — Posteingang von JD-URLs, die auf ihre Bewertung warten. |
 | **Tracker** | `data/applications.md` — historische GFM-Tabelle jeder Bewertung + jedes Bewerbungsstatus. |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — vollständige A–G-Bewertung pro JD, mit Score + Legitimität im Header. |
+| **Bericht** | `reports/<NNN>-<company>-<DATE>.md` — vollständige A–G-Bewertung pro JD, mit Score + Legitimität im Header. |
 | **Scan-Historie** | `data/scan-history.tsv` — reines Anhängen-Log; verhindert Duplikate über Scans hinweg. |
 | **Proof Points** | STAR+R-Nachweisblöcke, extrahiert aus `cv.md`, wiederverwendet über Bewertung, Bewerbungsantworten, Interview-Vorbereitung. |
 | **JD-Store** | `jds/jd-<date>-<ts>.txt` — wortgetreue Stellenbeschreibungen, die während der Bewertung für die Prüfspur gespeichert werden. |
@@ -210,7 +210,7 @@ landen auf dem Tab **{{t:config.tabApi}}**.
   Bewertung) und/oder `GEMINI_API_KEY`. Schlüssel erhalten Sie unter
   <https://console.anthropic.com/settings/keys> oder
   <https://aistudio.google.com/apikey>.
-- Klicken Sie auf **💾 Save**. Klicken Sie dann auf **▶ Test Anthropic**
+- Klicken Sie auf **💾 Speichern**. Klicken Sie dann auf **▶ Test Anthropic**
   (oder Gemini) — ein winziger Roundtrip bestätigt, dass der Schlüssel
   funktioniert.
 
@@ -227,7 +227,7 @@ mindestens:
 - `target.archetypes` — die Karrieremuster, die Sie akzeptieren (einzelnes
   wirkungsstärkstes Feld)
 
-Klicken Sie auf **💾 Save**. Der Server validiert das YAML und stempelt
+Klicken Sie auf **💾 Speichern**. Der Server validiert das YAML und stempelt
 den kanonischen Header `# Career-Ops Profile Configuration`.
 
 ### B. CV (einmal ausführen, ~10 Minuten)
@@ -236,7 +236,7 @@ den kanonischen Header `# Career-Ops Profile Configuration`.
 Editor links, Live-Vorschau rechts.
 
 **Schritt 6 — Wählen Sie einen Weg, um den Editor zu füllen:**
-- **Vorhandenen Lebenslauf hochladen** — klicken Sie auf **📁 Upload CV**,
+- **Vorhandenen Lebenslauf hochladen** — klicken Sie auf **📁 CV hochladen**,
   wählen Sie eines der Formate
   `.docx / .odt / .rtf / .pdf / .html / .txt / .md`. Der
   Server konvertiert über pandoc oder pdftotext in Markdown, bereinigt
@@ -322,7 +322,7 @@ Verwenden Sie die Bewerbungscheckliste als Ihre To-do-Liste. Reichen Sie
 an, das Sie in Schritt 8 generiert haben.
 
 **Schritt 17 — Wenden Sie sich an einen echten Menschen.** Öffnen Sie den
-**Outreach**-Modus (`#/contacto` in der Seitenleiste). Das Modell
+**Kontaktaufnahme**-Modus (`#/contacto` in der Seitenleiste). Das Modell
 entwirft eine kurze, auf das Unternehmensbriefing aus Schritt 14
 zugeschnittene LinkedIn-/E-Mail-Nachricht. Personalisieren Sie den
 Einstieg (ein bestimmtes Detail aus Ihrem Deep-Research-Briefing).
@@ -424,7 +424,7 @@ transiente Modal vor 1.34 wurde zu dieser Seite befördert).
 
 ## 2. App-Einstellungen & API-Schlüssel (`#/config`)
 
-> **Neu in v1.55 → v1.56.** Ohne gesetzten LLM-Schlüssel erklärt ein rotes Banner auf jedem Bildschirm, dass ⚡ Run-live im manuellen Prompt-Modus ist, und verlinkt hierher; sobald ein Schlüssel gesetzt ist, wird es zu einem stillen Chip, der den aktiven Anbieter nennt. Vor jeder ⚡ Run-live-Schaltfläche (`#/auto`, `#/evaluate`, `#/deep`, modes) wird eine ehrliche Kostenschätzung angezeigt (z. B. „Estimated cost: OpenAI gpt-5-codex · ~$0.04/eval" oder ein Hinweis zu fehlenden API-Kosten im manuellen Modus). `#/scan` verbirgt sekundäre Filter hinter einer **Advanced filters**-Ausklappung; `#/tracker` fügt anklickbare Trichter-Chips + optionale serverseitige Paginierung hinzu; `#/pipeline` virtualisiert ab 1000 Zeilen.
+> **Neu in v1.55 → v1.56.** Ohne gesetzten LLM-Schlüssel erklärt ein rotes Banner auf jedem Bildschirm, dass ⚡ Run-live im manuellen Prompt-Modus ist, und verlinkt hierher; sobald ein Schlüssel gesetzt ist, wird es zu einem stillen Chip, der den aktiven Anbieter nennt. Vor jeder ⚡ Run-live-Schaltfläche (`#/auto`, `#/evaluate`, `#/deep`, modes) wird eine ehrliche Kostenschätzung angezeigt (z. B. „Estimated cost: OpenAI gpt-5-codex · ~$0.04/eval" oder ein Hinweis zu fehlenden API-Kosten im manuellen Modus). `#/scan` verbirgt sekundäre Filter hinter einer **Erweiterte Filter**-Ausklappung; `#/tracker` fügt anklickbare Trichter-Chips + optionale serverseitige Paginierung hinzu; `#/pipeline` virtualisiert ab 1000 Zeilen.
 
 **KI-CLI-Tools.** Der Tab **KI-CLI-Tools** zeigt, welche Agent-CLIs (Claude Code, Cursor, Codex, Gemini, OpenCode, Copilot, Qwen, Antigravity, Kimi CLI, Grok Build CLI) auf dem Server installiert sind — ein schreibgeschützter PATH-Scan, ohne sie auszuführen. **Darstellung → Firmenlogos anzeigen** (standardmäßig aus) zeigt das Favicon jeder Firma in der Scan-Tabelle, geholt von ihrer eigenen Domain (nie ein Drittanbieterdienst).
 
@@ -435,7 +435,7 @@ Drei Tabs:
    Skripte beim Start lesen). Gruppiert: API keys / Runtime / Regional
    sources. Der Tab stellt auch anbieterspezifische Modellauswahlen bereit
    — `OPENAI_MODEL` (OpenAI/Codex) neben `ANTHROPIC_MODEL` und `GEMINI_MODEL`.
-2. **Profile** — **feldweises Formular** über `config/profile.yml`
+2. **Profil** — **feldweises Formular** über `config/profile.yml`
    (web-ui 1.32.0). Das Speichern **führt** in die Datei **zusammen** —
    Ihre Archetypen, Proof Points und alle benutzerdefinierten Schlüssel
    bleiben unberührt erhalten.
@@ -476,16 +476,16 @@ Vor v1.32.0 war dieser Tab ein einzelner Roh-YAML-Textbereich, in dem
 jede Einstellung in einem undifferenzierten Block lag. Er ist jetzt ein
 strukturiertes Formular, Felder gruppiert in drei ausklappbare Abschnitte:
 
-- **Candidate** — Full name (erforderlich), Email, Phone, Location,
+- **Kandidat/in** — Full name (erforderlich), Email, Phone, Location,
   LinkedIn, GitHub, Portfolio URL, X / Twitter.
-- **Narrative** — Headline, Exit story.
-- **Compensation** — Target range, Currency, Walk-away minimum,
+- **Narrativ** — Headline, Exit story.
+- **Vergütung** — Target range, Currency, Walk-away minimum,
   Location flexibility.
 - **Strukturierte Array-Editoren** (web-ui 1.35.0) — Editoren zum
   Hinzufügen/Entfernen von Zeilen für die listenförmigen Felder, sodass
-  selbst diese kein Roh-YAML mehr benötigen: **Target roles** +
-  **Superpowers** (Zeichenketten-Listen); **Archetypes** (Zeilen name /
-  level / fit); **Proof points** (Zeilen name / url / hero-metric). Leere
+  selbst diese kein Roh-YAML mehr benötigen: **Zielrollen** +
+  **Superkräfte** (Zeichenketten-Listen); **Archetypen** (Zeilen name /
+  level / fit); **Belegpunkte** (Zeilen name / url / hero-metric). Leere
   Zeilen werden verworfen; eine geleerte Liste entfernt den Schlüssel
   sauber. Dieselbe Zusammenführen-nicht-Ersetzen-Garantie — jedes Array,
   das Sie nicht anfassen, überlebt unberührt.
@@ -594,7 +594,7 @@ Projekts.
 - **Direkt einfügen** — der Textbereich links ist ein Markdown-Editor.
   Der rechte Bereich spiegelt, was das LLM (und Ihr zukünftiger
   Recruiter) sieht.
-- **📁 Upload CV** — wählen Sie eine lokale Datei in einem dieser Formate,
+- **📁 CV hochladen** — wählen Sie eine lokale Datei in einem dieser Formate,
   und der Server konvertiert sie für Sie in Markdown:
   - **Textformate** — `.md`, `.markdown`, `.txt`, `.html`, `.htm`
     werden durchgereicht (HTML geht über pandoc → GFM-Markdown).
@@ -604,7 +604,7 @@ Projekts.
   - **PDF** — `.pdf` wird über **pdftotext** aus Poppler extrahiert
     (`brew install poppler` / `apt install poppler-utils`).
   - Das konvertierte Markdown landet im Editor; klicken Sie auf
-    **💾 Save**, um es zu persistieren. Das Ergebnis wird bereinigt
+    **💾 Speichern**, um es zu persistieren. Das Ergebnis wird bereinigt
     (derselbe XSS-Strip wie beim Einfügen).
   - Hartes Limit: **10 MB** pro Upload. Größere Dateien → 413.
 - **Von LinkedIn** — einfachster Weg: öffnen Sie Claude Code im
@@ -628,7 +628,7 @@ Maximale Body-Größe: 1 MB. Alles Größere gibt 413 zurück.
 
 ### Andere Schaltflächen
 
-- **sync-check** — führt `cv-sync-check.mjs` im übergeordneten Projekt
+- **Sync-Check** — führt `cv-sync-check.mjs` im übergeordneten Projekt
   aus. Markiert Inkonsistenzen: ein Projekt, das in Ihrem CV aufgeführt
   ist, aber nicht in den `data/applications.md`-Archetypen usw.
 - **📄 PDF generieren** — streamt `generate-pdf.mjs`. Die Ausgabe landet in
@@ -643,9 +643,9 @@ Maximale Body-Größe: 1 MB. Alles Größere gibt 413 zurück.
 - Ein Aufzählungspunkt = eine Errungenschaft mit einer Kennzahl.
   *„Reduced p99 latency by 38%"* schlägt *„improved performance"* für
   jedes Bewertungsschema.
-- Abschnitte in dieser Reihenfolge: **Summary** (3–5 Zeilen),
-  **Experience** (rückwärtschronologisch), **Projects** (max. 5),
-  **Education**, **Skills** (dedupliziert, kein Buzzword-Brei).
+- Abschnitte in dieser Reihenfolge: **Profil** (3–5 Zeilen),
+  **Erfahrung** (rückwärtschronologisch), **Projects** (max. 5),
+  **Ausbildung**, **Skills** (dedupliziert, kein Buzzword-Brei).
 - Halten Sie es unter 1500 Wörtern. Das Bewertungsschema nutzt dichte
   Informationen; ein weitschweifiges CV wird für Rauschen bestraft.
 
@@ -659,9 +659,9 @@ SPA (unten) entsprechen dem kanonischen career-ops.org-Schema aus
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals)
 1:1.
 
-> **Abkürzung:** die `#/portals`-URL löst jetzt direkt zu **App settings**
+> **Abkürzung:** die `#/portals`-URL löst jetzt direkt zu **App-Einstellungen**
 > auf und (wenn eine regionale Quelle konfiguriert ist)
-> springt zur Gruppe **Regional sources** — sodass ein gemerkter oder
+> springt zur Gruppe **Regionale Quellen** — sodass ein gemerkter oder
 > getippter `#/portals`-Link nicht mehr 404 liefert (v1.42.0).
 
 ### `title_filter`
@@ -1100,7 +1100,7 @@ nicht fingerprinten kann.
 
 - **Doctor ausführen** führt `node doctor.mjs` aus und zeigt die Ausgabe in einem
   Modal an.
-- **▶ Verify pipeline** führt `node verify-pipeline.mjs` aus.
+- **▶ Trichter prüfen** führt `node verify-pipeline.mjs` aus.
 
 ---
 
@@ -1157,11 +1157,11 @@ Stelle, **In die Pipeline** (`scan.v2.toPipeline`) reiht die URL ein
 **Stelle öffnen ↗** (`scan.v2.openPosting`) öffnet die Karriereseite in
 einem neuen Tab, und der ☆-Stern schaltet einen Favoriten um.
 
-**Search + Exclude.** Das **Search**-Feld ist Ihr „Rollen-gefunden“-
+**Search + Exclude.** Das **Suche**-Feld ist Ihr „Rollen-gefunden“-
 Filter — tippen Sie einen oder mehrere Begriffe
 **durch Kommas getrennt**, und eine Zeile erscheint, wenn sie **einen** davon trifft
 (ODER); ein führendes `-wort` **schließt** diesen Begriff aus
-(`scan.v2.moreHint`). Das separate **Exclude**-Feld (`scan.lblExclude`)
+(`scan.v2.moreHint`). Das separate **Ausschließen**-Feld (`scan.lblExclude`)
 tut dasselbe für ganze Begriffe: kommagetrennte Wörter, die jede Zeile
 **ausblenden**, deren Unternehmen / Rolle / Standort sie enthält
 (z. B. `senior, staff, java` ausschließen). Beide werden zusammen mit
@@ -1180,7 +1180,7 @@ gespeicherten Suchen gemerkt.
 > manuelles Neuladen oder Seitenwechsel nötig. Der Cache wird zu Beginn jedes
 > Scans zurückgesetzt und neu gefüllt.
 
-> **v1.80.0 — Max per source & Quellen-Quarantäne.** Das Feld **Max per source**
+> **v1.80.0 — Max per source & Quellen-Quarantäne.** Das Feld **Max. pro Quelle**
 > neben der Scan-Schaltfläche begrenzt, wie viele Stellen jedes Board beisteuert
 > (leer/0 = unbegrenzt, der Standard) — praktisch, wenn ein riesiges Board
 > sonst dominieren würde. Separat wird jede Quelle, die ein permanentes
@@ -1196,13 +1196,13 @@ alles andere liegt hinter **Erweiterte Filter**, `scan.advancedFilters`
 
 - **Freitext** — Teilzeichenketten-Übereinstimmung gegen Titel /
   Unternehmen.
-- **Source**-Dropdown — jede Quelle, die die Registry kennt (aktuell
+- **Quelle**-Dropdown — jede Quelle, die die Registry kennt (aktuell
   123: 118 EN + 5 RU, standardmäßig **All sources**). Sie wird live aus
   `GET /api/scan/sources` befüllt, sodass ein neu abgelegter Adapter
   ohne App-Änderung hier erscheint — die Liste ist nie hartcodiert.
 - **Remote / Hybrid / Onsite**-Dropdown.
-- **Country**-Dropdown — ein Geografie-Filter, befüllt aus den Ländern, die in den aktuellen Ergebnissen erkannt wurden, jeweils mit seinem Flaggen-Emoji und einer Anzahl angezeigt (z. B. `🇩🇪 Germany (12)`). Wählen Sie eines aus, um nur an dieses Land gebundene Rollen zu behalten. Die Erkennung ordnet den Freitext-Standort einer Ausschreibung (Ländernamen/-aliase + ~100 große Job-Markt-Städte) einem Land zu; sie ist konservativ und rät nie, sodass eine Ausschreibung, deren Standort nicht aufgelöst werden kann — oder eine reine „Remote"-Anzeige — unter **All countries** bleibt. Kombinieren Sie es mit dem Arbeitsart-Dropdown, um länderbezogene *und* Remote-Rollen zu finden.
-- **Posted within**-Dropdown — ein clientseitiger Altersfilter (Last 24 hours / 7 days / 30 days). Zeilen, deren `pubDate` älter ist, werden ausgeblendet; Zeilen mit **keinem aufgeführten Datum passen** (fehlende Daten werden nicht bestraft).
+- **Land**-Dropdown — ein Geografie-Filter, befüllt aus den Ländern, die in den aktuellen Ergebnissen erkannt wurden, jeweils mit seinem Flaggen-Emoji und einer Anzahl angezeigt (z. B. `🇩🇪 Germany (12)`). Wählen Sie eines aus, um nur an dieses Land gebundene Rollen zu behalten. Die Erkennung ordnet den Freitext-Standort einer Ausschreibung (Ländernamen/-aliase + ~100 große Job-Markt-Städte) einem Land zu; sie ist konservativ und rät nie, sodass eine Ausschreibung, deren Standort nicht aufgelöst werden kann — oder eine reine „Remote"-Anzeige — unter **Alle Länder** bleibt. Kombinieren Sie es mit dem Arbeitsart-Dropdown, um länderbezogene *und* Remote-Rollen zu finden.
+- **Veröffentlicht innerhalb**-Dropdown — ein clientseitiger Altersfilter (Last 24 hours / 7 days / 30 days). Zeilen, deren `pubDate` älter ist, werden ausgeblendet; Zeilen mit **keinem aufgeführten Datum passen** (fehlende Daten werden nicht bestraft).
 - **Gehalt ab / Gehalt bis** (`scan.salaryFrom` / `scan.salaryTo`) — schlichte Zahlen-Grenzen, verglichen gegen Beträge, die aus dem Stellentext geparst wurden (Währung ignoriert, `scan.v2.salaryHint`); haken Sie **Stellen ohne Gehalt einbeziehen** (`scan.v2.includeNoSalary`) an, damit der Gehaltsfilter Zeilen, die gar keine Zahl nennen, nicht fallen lässt.
 - **Level**-Dropdown (`scan.lblSeniority`) — Lead / Staff / Senior /
   Mid / Junior / Intern, aus dem Titel erkannt.
@@ -1435,17 +1435,17 @@ H. **Draft Application Answers**
 
 ### Den Report speichern
 
-Klicken Sie auf **💾 Save report** (oder verwenden Sie den Speicher-
+Klicken Sie auf **💾 Bericht speichern** (oder verwenden Sie den Speicher-
 Umschalter im API-Aufruf), um das Markdown in
 `reports/<date>-<company>-<role>.md` zu persistieren. Der geparste Header
-des Reports (Score / Legitimität / URL) erscheint auf der **Reports**-Seite
+des Reports (Score / Legitimität / URL) erscheint auf der **Berichte**-Seite
 und im **Dashboard**.
 
 ### Batch-Bewertung, wenn Sie 10+ JDs haben
 
 Für eine einzelne JD ist diese `#/evaluate`-Seite das richtige Werkzeug.
 Für 10+ in der Pipeline eingereihte URLs ist das Durchklicken pro JD
-unpraktisch — springen Sie zum Unterabschnitt **Batch evaluate** in §14
+unpraktisch — springen Sie zum Unterabschnitt **Batch-Bewertung** in §14
 (Ausführen von `./batch/batch-runner.sh` vom übergeordneten Projekt),
 lassen Sie es über Nacht durcharbeiten und kommen Sie dann für die
 Ergebnisse zu `#/reports` / `#/tracker` zurück. Vollständiger Ablauf:
@@ -1482,7 +1482,7 @@ Liste, und alles kombiniert sich:
 - **Score-Bereich** (`rep2.bandLabel`) — **Hoch (4.5+)** / **Gut (4.0+)** / **Mittel (3.5+)** / **Unter 3,5** (`rep2.bandHigh` … `rep2.bandLow`), plus ein Kübel für Berichte ohne parsebaren Score.
 - **Von Datum / Bis Datum** (`rep2.dateFrom` / `rep2.dateTo`) —
   grenzen die Liste auf einen Zeitraum ein.
-- **Sortieren nach** (`rep2.sortLabel`) — **Datum** / **Score** / **Unternehmen** (`rep2.sortDate` …), aufsteigend oder absteigend (`rep2.sortDirAsc` / `rep2.sortDirDesc`).
+- **Sortieren nach** (`rep2.sortLabel`) — **Datum** / **Bewertung** / **Unternehmen** (`rep2.sortDate` …), aufsteigend oder absteigend (`rep2.sortDirAsc` / `rep2.sortDirDesc`).
 - Ein **Score-Verteilungs-Histogramm** (`rep2.histogramLabel`) —
   klicken Sie auf eine Spalte, um auf diese Bande zu filtern und die
   Form Ihrer Pipeline auf einen Blick zu sehen.
@@ -1494,7 +1494,7 @@ unteren Rand; jede Filteränderung bringt Sie zurück auf Seite 1.
 
 Die Einzelreport-Ansicht hat auch:
 
-- **← All reports** — zurück zum Raster.
+- **← Alle Berichte** — zurück zum Raster.
 - **🔗 Open JD** — öffnet die ursprüngliche Stellenausschreibung in einem
   neuen Tab.
 
@@ -1524,7 +1524,7 @@ ehrlichen „Skript nicht gefunden“-Hinweis statt eines Fehlers.
 Das CRM. Eine Zeile pro Bewerbung; lebt in `data/applications.md` als
 GitHub-Flavored-Markdown-Tabelle.
 
-Das Status-Badge jeder Zeile ist auch ein **Select** — eine Stufe auswählen, und sie wird sofort gespeichert: der Server reicht an das kanonische `set-status.mjs` weiter, und die Zeile aktualisiert sich an Ort und Stelle; ein fehlgeschlagenes Speichern macht den Wert rückgängig und zeigt einen Toast. Zeilen mit einem handeditierten oder unbekannten Status sowie Backfill-Zeilen mit der Nummer `N/A` zeigen stattdessen ein schreibgeschütztes Badge.
+Das Status-Badge jeder Zeile ist auch ein **Auswählen** — eine Stufe auswählen, und sie wird sofort gespeichert: der Server reicht an das kanonische `set-status.mjs` weiter, und die Zeile aktualisiert sich an Ort und Stelle; ein fehlgeschlagenes Speichern macht den Wert rückgängig und zeigt einen Toast. Zeilen mit einem handeditierten oder unbekannten Status sowie Backfill-Zeilen mit der Nummer `N/A` zeigen stattdessen ein schreibgeschütztes Badge.
 
 ### Status-Ablauf
 
@@ -1571,17 +1571,17 @@ Die Board-Ansicht des Trackers wurde zu einem einzigen **Kanban-Funnel** umgebau
 ### Filter
 
 - **Status**-Dropdown.
-- **Score**-Dropdown — `≥ 4.0` (hoch), `≥ 3.0` (mittel), `< 3.0` (niedrig).
-- **Search** — Teilzeichenketten-Übereinstimmung über Unternehmen + Rolle.
+- **Bewertung**-Dropdown — `≥ 4.0` (hoch), `≥ 3.0` (mittel), `< 3.0` (niedrig).
+- **Suche** — Teilzeichenketten-Übereinstimmung über Unternehmen + Rolle.
 
 Jeder Filter setzt den Paginator auf Seite 1 zurück. 25 Zeilen pro Seite.
 
 ### Wartungs-Schaltflächen
 
-- **▶ Normalize** führt `normalize-statuses.mjs` aus —
+- **▶ Normalisieren** führt `normalize-statuses.mjs` aus —
   re-kanonisiert Status-Schreibweisen (`applied` → `Applied`,
   `interview` → `Interview`).
-- **▶ Dedup** führt `dedup-tracker.mjs` aus — entfernt
+- **▶ Duplikate entfernen** führt `dedup-tracker.mjs` aus — entfernt
   Groß-/Kleinschreibungs-unabhängige Duplikate nach `(company, role)`.
 - **▶ Merge** führt `merge-tracker.mjs` aus — zieht ausstehende Einträge
   aus `batch/tracker-additions/*.tsv` ein (wo der Batch-Ablauf des
@@ -1673,9 +1673,9 @@ Dieselbe Fallback-Kette wie bei Evaluate:
 
 **Kadenz-Board (v1.117.0).** Die Follow-up-Seite öffnet jetzt mit einem deterministischen **Kadenz-Board**, gespeist vom `followup-cadence.mjs` des Elternprojekts: Dringlichkeit je Bewerbung (🔴 dringend / 🟠 überfällig / 🟡 wartend / 🔵 kalt) mit Tagen bis zum nächsten Schritt, plus einem Button **Follow-up-Termine setzen**, der jeder Applied-Zeile ein erstes Datum anheftet (`followup-seed.mjs --backfill`). Ohne die Eltern-Skripte zeigt das Board ehrlich „nicht verfügbar".
 
-Sieben Prompt-Builder: **Project**-Ideen, **Training**-Pläne,
-**Follow-up**-E-Mails, **Batch**-Bewertungen, **Outreach** an
-Recruiter, **Interview prep**-One-Pager und **Patterns**-
+Sieben Prompt-Builder: **Projekt**-Ideen, **Weiterbildung**-Pläne,
+**Nachfassen**-E-Mails, **Batch**-Bewertungen, **Kontaktaufnahme** an
+Recruiter, **Interview-Vorbereitung**-One-Pager und **Muster**-
 Retrospektiven. Jeder umschließt eine bestimmte
 `modes/<slug>.md`-Vorlage:
 
@@ -1867,8 +1867,8 @@ Beispielzeile:
   vorherigen Lauf fehlgeschlagen sind (Netzwerkfehler, Rate-Limits).
 - `--max-retries N` — Fehlgeschlagene Angebote bis zu N Mal versuchen
   (Standard: 2).
-- `--model NAME` — Claude-Modell, das an `claude -p --model` übergeben wird (parent career-ops 1.8.0, #504). Nicht gesetzt = Ihr Claude-Max-Abonnement-Standard. Verwenden Sie ein günstigeres Modell für große Batches, z. B. `claude-sonnet-4-6`. In `#/batch` als **Model**-Eingabe angezeigt (web-ui 1.31.0).
-- `--start-from N` — Angebots-IDs unter N überspringen (einen teilweise verarbeiteten Batch fortsetzen). In `#/batch` als **Start from #**-Eingabe angezeigt (web-ui 1.31.0).
+- `--model NAME` — Claude-Modell, das an `claude -p --model` übergeben wird (parent career-ops 1.8.0, #504). Nicht gesetzt = Ihr Claude-Max-Abonnement-Standard. Verwenden Sie ein günstigeres Modell für große Batches, z. B. `claude-sonnet-4-6`. In `#/batch` als **Modell**-Eingabe angezeigt (web-ui 1.31.0).
+- `--start-from N` — Angebots-IDs unter N überspringen (einen teilweise verarbeiteten Batch fortsetzen). In `#/batch` als **Ab #**-Eingabe angezeigt (web-ui 1.31.0).
 
 **Standard-Sequenz:**
 
@@ -1895,7 +1895,7 @@ Beispielzeile:
    ./batch/batch-runner.sh --retry-failed --max-retries 3
    ```
 
-5. **Reports** landen in `reports/` als
+5. **Berichte** landen in `reports/` als
    `{id}-{company}-{YYYY-MM-DD}.md`. Zusammenfassungszeilen werden an
    `batch/tracker-additions/` angehängt.
 
@@ -1981,7 +1981,7 @@ App laufen zusammen:
 
 1. **Gespeicherte Deep-Research-Dateien** unter `interview-prep/`, eine
    pro Unternehmen-Rolle-Paar, das Sie ausgeführt haben. Durchsuchen Sie
-   von der **Deep research**-Seite oder direkt über
+   von der **Tiefenrecherche**-Seite oder direkt über
    `/api/interview-prep`.
 2. **Patterns-Modus** (`#/patterns`) — generiert einen selbstreflektiven
    Prompt: „über meine letzten N Interviews / Angebote / Absagen hinweg,
@@ -2314,7 +2314,7 @@ Durchlauf ein.
 > v1.58.34 — jeder Toast, der in der unteren rechten Ecke erscheint, wird auch
 > in einem In-Memory-Journal erfasst (Obergrenze 50, ältester verworfen). Klicken
 > Sie auf die 🔔-Glocke in der oberen Leiste, um die von rechts einfahrende
-> **Notifications**-Schublade zu öffnen und alles erneut zu lesen, was Sie
+> **Benachrichtigungen**-Schublade zu öffnen und alles erneut zu lesen, was Sie
 > verpasst haben. Das Journal ist pro Tab, pro Sitzung — das Schließen des Tabs
 > leert es.
 
@@ -2328,7 +2328,7 @@ selbst. Das rote Abzeichen auf der Glocke zählt Einträge, die Sie seit dem let
 | Kategorie | Wann sie ausgelöst wird | Visueller Hinweis |
 |---|---|---|
 | **Success** | `Saved`, `Copied`, `Refreshed`, Scan abgeschlossen, CV importiert, Apply-Checklisten-Aktionen („Copied unchecked", „Reset"), Profil gespeichert, Pipeline-URL hinzugefügt | grüner linker Rand in der Schublade; grüner Toast-Hintergrund |
-| **Error** | URL-Validierungsfehler (muss mit `http://` / `https://` beginnen, keine Skript-/Vorlagen-Zeichen), API-Fehler mit dem `(METHOD /path · HTTP NNN)`-Postfix, Netzwerkfehler (Server ausgefallen), Pipeline-400-Duplikate, doctor / verify-pipeline Nicht-Null-Exit | roter linker Rand; roter Toast-Hintergrund; technisches Postfix in den `Details`-`<details>`-Block gesteckt (U-4 / v1.58.24) |
+| **Fehler** | URL-Validierungsfehler (muss mit `http://` / `https://` beginnen, keine Skript-/Vorlagen-Zeichen), API-Fehler mit dem `(METHOD /path · HTTP NNN)`-Postfix, Netzwerkfehler (Server ausgefallen), Pipeline-400-Duplikate, doctor / verify-pipeline Nicht-Null-Exit | roter linker Rand; roter Toast-Hintergrund; technisches Postfix in den `Details`-`<details>`-Block gesteckt (U-4 / v1.58.24) |
 | **Info / progress** | `Running doctor.mjs…`, `Running verify-pipeline.mjs…`, `Refreshing…`, `Loading…`, `Generating prompt…`, Scan-Fortschrittszeilen | grauer linker Rand; Standard-Toast-Hintergrund |
 
 
@@ -2476,7 +2476,7 @@ Sobald du die Seite öffnest, bewertet sie deinen Lebenslauf auf einer Skala bis
 - **Länge** — liegt der Lebenslauf in einem gesunden Bereich von ein bis zwei Seiten?
 - **Quantifizierte Wirkung** — welcher Anteil deiner Stichpunkte enthält eine echte Zahl oder Kennzahl? Recruiter überfliegen genau danach.
 - **Starke Aktionsverben** — markiert schwache Formulierungen wie „verantwortlich für" oder „geholfen".
-- **Buzzwords** — markiert leere Floskeln („ergebnisorientiert", „Teamplayer").
+- **Floskeln** — markiert leere Floskeln („ergebnisorientiert", „Teamplayer").
 - **Kernabschnitte** — prüft auf Zusammenfassung, Erfahrung, Ausbildung und Fähigkeiten.
 - **Kontaktdaten** — stellt sicher, dass eine E-Mail vorhanden ist.
 
@@ -2539,7 +2539,7 @@ Die Seite **Statistiken** bringt drei Ansichten unter einer Sektion zusammen: ei
 
 ### Marktbericht
 
-Der Reiter **Marktbericht** bittet das Modell um eine Gehalts- und Arbeitsmarktanalyse *deiner* Zielrollen — es liest deinen CV und dein Profil, um zu wissen, welche Rollen und welche Seniorität abzudecken sind. Gib eine **Region / Markt** ein (zum Beispiel `Russia`, `EU-remote`, `US` oder `Germany`), wähle eine **Währung** und klicke auf **Marktbericht generieren**. Du erhältst einen strukturierten Bericht mit einer Zusammenfassung, Gehalt nach Stufe (Median plus P10/P25/P75/P92), Top-Arbeitgebern, einer Tabelle gefragter Fähigkeiten, der Häufigkeit von Zusatzleistungen, der Aufteilung Büro/Hybrid/Remote, Trends über 12-24 Monate inklusive KI-Einfluss und einer Verhandlungsanleitung. Jede Zahl ist eine **richtungsweisende Schätzung aus dem Trainingswissen des Modells** — keine gescrapten oder Live-Daten — und der Bericht sagt das auch; behandle die Zahlen als Bereiche, nicht als Zitate. Ohne gesetzten API-Schlüssel bekommst du statt eines erfundenen Berichts einen Prompt zum Kopieren und Einfügen. Nutze **Download .md**, **Als PDF speichern** oder **Kopieren**, um den Bericht aus der App herauszuholen.
+Der Reiter **Marktbericht** bittet das Modell um eine Gehalts- und Arbeitsmarktanalyse *deiner* Zielrollen — es liest deinen CV und dein Profil, um zu wissen, welche Rollen und welche Seniorität abzudecken sind. Gib eine **Region / Markt** ein (zum Beispiel `Russia`, `EU-remote`, `US` oder `Germany`), wähle eine **Währung** und klicke auf **Marktbericht generieren**. Du erhältst einen strukturierten Bericht mit einer Zusammenfassung, Gehalt nach Stufe (Median plus P10/P25/P75/P92), Top-Arbeitgebern, einer Tabelle gefragter Fähigkeiten, der Häufigkeit von Zusatzleistungen, der Aufteilung Büro/Hybrid/Remote, Trends über 12-24 Monate inklusive KI-Einfluss und einer Verhandlungsanleitung. Jede Zahl ist eine **richtungsweisende Schätzung aus dem Trainingswissen des Modells** — keine gescrapten oder Live-Daten — und der Bericht sagt das auch; behandle die Zahlen als Bereiche, nicht als Zitate. Ohne gesetzten API-Schlüssel bekommst du statt eines erfundenen Berichts einen Prompt zum Kopieren und Einfügen. Nutze **.md herunterladen**, **Als PDF speichern** oder **Kopieren**, um den Bericht aus der App herauszuholen.
 
 ### Meine Pipeline
 
@@ -2571,7 +2571,7 @@ Der **Gesamt**-Tab (v1.118.0) reicht zwei Zero-Token-Skripte des Parents read-on
 
 ### Skill-Selbsteinschätzungs-Log (`#/assessments`)
 
-`#/assessments` ist ein einfaches Log für die Skill-Assessments, die du ablegst — ein Coding-Test auf der Plattform eines Unternehmens, eine Hausaufgabe, ein Zertifizierungsquiz. Erfasse ein Ereignis — das **Unternehmen**, die **Plattform**, den **Skill**, einen optionalen Bestehens-**Schwellenwert %** und deine **Punktzahl %**, dazu eine Freitext-Notiz — und es wird, eine Zeile pro Ereignis, an `data/assessments.tsv` im Elternprojekt angehängt. Die Seite listet außerdem alles Erfasste auf und aggregiert es nach Plattform, damit du deine Entwicklung über die Zeit siehst. Es ist ein expliziter Schreibvorgang, den du auslöst; wenn das Elternprojekt fehlt, zeigt die Seite eine gedämpfte Zeile „nicht verfügbar“.
+`#/assessments` ist ein einfaches Log für die Skill-Assessments, die du ablegst — ein Coding-Test auf der Plattform eines Unternehmens, eine Hausaufgabe, ein Zertifizierungsquiz. Erfasse ein Ereignis — das **Unternehmen**, die **Plattform**, den **Fähigkeit**, einen optionalen Bestehens-**Schwellenwert %** und deine **Punktzahl %**, dazu eine Freitext-Notiz — und es wird, eine Zeile pro Ereignis, an `data/assessments.tsv` im Elternprojekt angehängt. Die Seite listet außerdem alles Erfasste auf und aggregiert es nach Plattform, damit du deine Entwicklung über die Zeit siehst. Es ist ein expliziter Schreibvorgang, den du auslöst; wenn das Elternprojekt fehlt, zeigt die Seite eine gedämpfte Zeile „nicht verfügbar“.
 
 ## 27. Karriereplan (`#/career-plan`)
 

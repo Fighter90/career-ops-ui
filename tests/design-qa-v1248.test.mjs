@@ -112,8 +112,8 @@ test('tracker: labels render through t(); comparisons and tab values stay canoni
   // The lookup key is built from the canonical label into a variable first;
   // t() falls back to the raw label for an unknown status, so the server
   // whitelist stays the only source of truth.
-  assert.match(TRACKER, /const key = 'track\.status\.' \+ String\(s \|\| ''\)\.toLowerCase\(\);/);
-  assert.match(TRACKER, /return t\(key, s \|\| ''\);/);
+  // CAR-377 — the shared TrackerStages.statusLabel helper builds the key.
+  assert.match(TRACKER, /TS\.statusLabel\(s, t, ALIASES\)/);
   // Tab: TRANSLATED caption, CANONICAL filter value (the second `s`).
   assert.match(TRACKER, /for \(const s of STAGES\) tabBar\.appendChild\(tab\(statusLabel\(s\), s, counts\[s\] \|\| 0\)\);/);
   // Badge: the caption is the folded+translated label; the class still reads

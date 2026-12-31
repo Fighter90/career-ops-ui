@@ -8,17 +8,17 @@ trên thanh bên hoặc một giai đoạn của quy trình. Đọc từ trên x
 lần chạy đầu; sau đó nhảy tới mục cụ thể qua mục lục ở thanh bên trợ giúp.
 
 > **Di chuyển quanh ứng dụng (vỏ v2).** Thanh bên được tổ chức thành
-> các nhóm thu gọn được — **Sourcing**, **Decision**, **Application**,
-> **Networking**, **Analytics**, **Setup** (`nav.group.*`) — mở ra khi
+> các nhóm thu gọn được — **Tìm nguồn**, **Quyết định**, **Ứng tuyển**,
+> **Kết nối**, **Phân tích**, **Thiết lập** (`nav.group.*`) — mở ra khi
 > bạn ghé một mục và giữ nguyên vị trí bạn để lại. Gắn sao bất kỳ trang
-> nào để ghim nó dưới **Favorites**, và bấm **Cmd/Ctrl+K** (hoặc nút
-> **Command menu** ở đỉnh thanh bên, `nav.v2.palette`) để nhảy mờ tới
+> nào để ghim nó dưới **Yêu thích**, và bấm **Cmd/Ctrl+K** (hoặc nút
+> **Menu lệnh** ở đỉnh thanh bên, `nav.v2.palette`) để nhảy mờ tới
 > bất kỳ trang nào từ bất cứ đâu. Mọi trang hiện tiêu đề ngay lập tức
 > và lấp đầy các hàng lấp lánh xám trong lúc dữ liệu tải, nên việc
 > điều hướng không bao giờ trông trống rỗng. Và không trang nào chào
 > bạn bằng một khoảng trống trơ trọi: bốn trang khởi đầu rỗng —
-> **Auto-pipeline**, **Apply checklist**, **Batch**, và
-> **Funded companies** — hiện một ví dụ mẫu cộng đúng một hành động làm đầy
+> **Phễu tự động**, **Danh mục kiểm tra ứng tuyển**, **Đánh giá hàng loạt**, và
+> **Công ty mới gọi vốn** — hiện một ví dụ mẫu cộng đúng một hành động làm đầy
 > chúng (`v2empty.exampleTag`).
 
 > **Đối tượng:** bất kỳ ai vừa thả UI này vào một bản `career-ops`
@@ -88,8 +88,8 @@ ngay trên máy của bạn.
 |---|---|
 | **Mode** | Một mẫu prompt trong `modes/<slug>.md`. Có sẵn: `oferta`, `deep`, `apply`, `pipeline`, `batch`, `contacto`, `followup`, `interview-prep`, `patterns`, `project`, `training`, `ofertas`, `auto-pipeline`, `pdf`, `latex`, `scan`, `tracker`. |
 | **Archetype** | Hồ sơ vị-trí-mục-têu trong `config/profile.yml`. Thang điểm lấy khớp kỹ năng so với archetype đang hoạt động — **trường quan trọng nhất**. |
-| **Pipeline** | `data/pipeline.md` — hộp vào chứa các URL JD chờ đánh giá. |
-| **Tracker** | `data/applications.md` — bảng GFM lịch sử của mọi lần đánh giá + trạng thái ứng tuyển. |
+| **Phễu** | `data/pipeline.md` — hộp vào chứa các URL JD chờ đánh giá. |
+| **Trình theo dõi** | `data/applications.md` — bảng GFM lịch sử của mọi lần đánh giá + trạng thái ứng tuyển. |
 | **Báo cáo** | `reports/<NNN>-<company>-<DATE>.md` — đánh giá A–G đầy đủ cho từng JD, kèm điểm + độ chính đáng ở phần đầu. |
 | **Lịch sử quét** | `data/scan-history.tsv` — nhật ký chỉ-ghi-thêm; chống trùng lặp qua các lần quét. |
 | **Điểm chứng minh** | Các khối bằng chứng STAR+R rút ra từ `cv.md`, dùng lại trong đánh giá, câu trả lời ứng tuyển, chuẩn bị phỏng vấn. |
@@ -201,7 +201,7 @@ sửa. Đừng đi tiếp cho tới khi Health xanh.
   và/hoặc `GEMINI_API_KEY`. Lấy khóa từ
   <https://console.anthropic.com/settings/keys> hoặc
   <https://aistudio.google.com/apikey>.
-- Bấm **💾 Save**. Rồi bấm **▶ Test Anthropic** (hoặc Gemini) — một
+- Bấm **💾 Lưu**. Rồi bấm **▶ Test Anthropic** (hoặc Gemini) — một
   lượt đi-về nhỏ xác nhận khóa hoạt động.
 
 **Bước 4 — Chuyển sang tab `Profile` trên cùng trang.** Đây là
@@ -215,7 +215,7 @@ trình soạn YAML trực tiếp cho `config/profile.yml`. Sửa ít nhất:
 - `target.archetypes` — các mẫu sự nghiệp bạn chấp nhận (trường
   có-ảnh-hưởng-nhất)
 
-Bấm **💾 Save**. Máy chủ kiểm tra YAML và đóng dấu phần đầu
+Bấm **💾 Lưu**. Máy chủ kiểm tra YAML và đóng dấu phần đầu
 chuẩn `# Career-Ops Profile Configuration`.
 
 ### B. CV (làm một lần, ~10 phút)
@@ -224,7 +224,7 @@ chuẩn `# Career-Ops Profile Configuration`.
 trái, xem-trước trực tiếp bên phải.
 
 **Bước 6 — Chọn một đường để làm đầy trình soạn:**
-- **Tải lên CV có sẵn** — bấm **📁 Upload CV**, chọn tùy ý
+- **Tải lên CV có sẵn** — bấm **📁 Tải CV lên**, chọn tùy ý
   `.docx / .odt / .rtf / .pdf / .html / .txt / .md`. Máy chủ
   chuyển sang markdown qua pandoc hay pdftotext, làm sạch XSS,
   và thả kết quả vào trình soạn. **Xem lại bản chuyển đổi** —
@@ -297,7 +297,7 @@ URL tin + JD. Trợ lý tạo một danh mục kiểm tra nộp từng bước:
 kiểm tra làm todo-list của bạn. Nộp qua form thật của công ty.
 Đính kèm PDF bạn đã tạo ở bước 8.
 
-**Bước 17 — Chủ động liên hệ một con người thật.** Mở mode **Outreach**
+**Bước 17 — Chủ động liên hệ một con người thật.** Mở mode **Tiếp cận**
 (`#/contacto` trên thanh bên). Mô hình soạn một tin LinkedIn /
 email ngắn được điều chỉnh theo bản tóm tắt công ty từ bước 14. Cá nhân hóa
 câu mở đầu (một chi tiết cụ thể từ bản tóm tắt nghiên cứu sâu của bạn).
@@ -328,9 +328,9 @@ tối thiểu của bạn nằm ngay đó.
 → Reports → Deep research → Apply checklist → Outreach → Tracker
 → Follow-up → Interview prep → Activity log`
 
-Thanh bên nhóm các trang này theo giai đoạn (**Sourcing** →
-**Decision** → **Application** → …), nên thứ tự quy trình và thứ tự
-menu luôn khớp nhau; **Cmd/Ctrl+K** mở **Command menu**
+Thanh bên nhóm các trang này theo giai đoạn (**Tìm nguồn** →
+**Quyết định** → **Ứng tuyển** → …), nên thứ tự quy trình và thứ tự
+menu luôn khớp nhau; **Cmd/Ctrl+K** mở **Menu lệnh**
 (`nav.v2.palette`) nếu bạn thích gõ ba chữ cái hơn là dò mắt qua
 danh sách. Vậy thôi. 21 bước, theo từng nút, từ số không tới có offer.
 
@@ -339,7 +339,7 @@ danh sách. Vậy thôi. 21 bước, theo từng nút, từ số không tới c�
 Nếu bạn chỉ muốn chấm nhanh một tin cụ thể, bỏ qua walkthrough
 thủ công. **Thanh bên → ✨ Auto-pipeline** (hoặc nút ✨ trên
 Dashboard) mở một màn hình riêng: dán URL việc làm, bấm **Enter**
-hay bấm **Run auto-pipeline** (`auto.run`), và máy chủ chạy toàn chuỗi
+hay bấm **Chạy phễu tự động** (`auto.run`), và máy chủ chạy toàn chuỗi
 trong một lượt quan sát được:
 
 1. **Đang xác thực URL** (`auto.step.validate`) — kiểm tra
@@ -359,7 +359,7 @@ Phản hồi trực tiếp là một **stepper** dọc (từng bước sáng lê
 running → done / failed; `aria-current` đánh dấu bước đang chạy và
 một live-region lịch sự cho trình đọc màn hình thông báo mọi chuyển
 tiếp). Thành công thì thẻ kết quả dẫn thẳng tới báo cáo đã lưu
-(**View report**, `auto.viewReport`) và **tracker**
+(**Xem báo cáo**, `auto.viewReport`) và **tracker**
 (`auto.viewTracker`). Bước thất bại được đánh dấu đỏ kèm thông điệp
 và nút được bật lại để bạn sửa URL và thử lại mà không cần tải lại
 trang. Khởi chạy một lượt mới trong khi lượt cũ vẫn đang chạy là an
@@ -368,7 +368,7 @@ toàn: lượt cũ tự đánh dấu **{{t:auto.superseded}}**
 quá hạn.
 
 Trang rỗng thành thật với trường duy nhất của nó: một thẻ
-**Example** và nút **Try an example URL** (`v2empty.auto.tryExample`)
+**Ví dụ** và nút **Thử một URL mẫu** (`v2empty.auto.tryExample`)
 điền vào ô nhập một tin tuyển dụng mẫu —
 **không gì chạy cho tới khi bạn bấm Run** (`v2empty.auto.hint`), nên việc khám phá không tốn gì.
 
@@ -389,7 +389,7 @@ trang này).
 
 ## 2. Cài đặt ứng dụng & khóa API (`#/config`)
 
-> **Mới từ v1.55 → v1.56.** Khi **chưa** đặt khóa LLM nào, một banner đỏ trên mọi màn hình giải thích rằng ⚡ Run-live đang ở chế độ prompt-thủ-công và dẫn về đây; khi đã đặt khóa nó trở thành một chip im lặng nêu tên nhà cung cấp đang hoạt động. Trước mọi nút ⚡ Run-live (`#/auto`, `#/evaluate`, `#/deep`, các mode) hiện một khoảng chi phí trung thực (vd "Chi phí ước tính: OpenAI gpt-5-codex · ~$0.04/eval", hoặc ghi chú không-tốn-phí-API ở chế độ thủ công). `#/scan` giấu các bộ lọc phụ sau một mục mở-rộng **Advanced filters**; `#/tracker` thêm chip phễu bấm-được + phân trang phía-máy-chủ tùy chọn; `#/pipeline` ảo-hóa khi quá 1000 dòng.
+> **Mới từ v1.55 → v1.56.** Khi **chưa** đặt khóa LLM nào, một banner đỏ trên mọi màn hình giải thích rằng ⚡ Run-live đang ở chế độ prompt-thủ-công và dẫn về đây; khi đã đặt khóa nó trở thành một chip im lặng nêu tên nhà cung cấp đang hoạt động. Trước mọi nút ⚡ Run-live (`#/auto`, `#/evaluate`, `#/deep`, các mode) hiện một khoảng chi phí trung thực (vd "Chi phí ước tính: OpenAI gpt-5-codex · ~$0.04/eval", hoặc ghi chú không-tốn-phí-API ở chế độ thủ công). `#/scan` giấu các bộ lọc phụ sau một mục mở-rộng **Bộ lọc nâng cao**; `#/tracker` thêm chip phễu bấm-được + phân trang phía-máy-chủ tùy chọn; `#/pipeline` ảo-hóa khi quá 1000 dòng.
 
 Ba tab:
 
@@ -398,7 +398,7 @@ Ba tab:
    khởi động). Nhóm theo: Khóa API / Runtime / Nguồn khu vực. Tab
    cũng có các select mô-hình theo từng nhà cung cấp — `OPENAI_MODEL`
    (OpenAI/Codex) cạnh `ANTHROPIC_MODEL` và `GEMINI_MODEL`.
-2. **Profile** — **biểu mẫu theo từng trường** cho `config/profile.yml`
+2. **Hồ sơ** — **biểu mẫu theo từng trường** cho `config/profile.yml`
    (web-ui 1.32.0). Lưu **hợp nhất** vào tệp — archetype,
    điểm chứng minh và mọi khóa tùy chỉnh của bạn được giữ nguyên.
 3. **Modes** — **biểu mẫu trường có cấu trúc** cho `modes/_profile.md`
@@ -433,14 +433,14 @@ Secret được che sau khi lưu và không bao giờ được ghi log. Các tr�
 Trước v1.32.0 tab này là một textarea YAML-thô duy nhất nơi mọi
 cài đặt nằm trong một khối không-phân-biệt. Giờ nó là một biểu mẫu có cấu trúc, các trường nhóm vào ba mục thu-gọn-được:
 
-- **Candidate** — Họ tên (bắt buộc), Email, Điện thoại, Địa điểm,
+- **Ứng viên** — Họ tên (bắt buộc), Email, Điện thoại, Địa điểm,
   LinkedIn, GitHub, URL Portfolio, X / Twitter.
-- **Narrative** — Tiêu đề, Câu chuyện ra đi.
-- **Compensation** — Dải mục tiêu, Đơn vị tiền, Mức tối thiểu thoái-thúc,
+- **Câu chuyện** — Tiêu đề, Câu chuyện ra đi.
+- **Lương thưởng** — Dải mục tiêu, Đơn vị tiền, Mức tối thiểu thoái-thúc,
   Linh hoạt địa điểm.
 - **Trình soạn mảng có cấu trúc** (web-ui 1.35.0) — trình soạn
-  thêm/xóa-dòng cho các trường dạng danh sách, nên đến những trường này cũng không cần YAML thô: **Target roles** + **Superpowers** (danh sách chuỗi);
-  **Archetypes** (dòng name / level / fit); **Proof points** (dòng name /
+  thêm/xóa-dòng cho các trường dạng danh sách, nên đến những trường này cũng không cần YAML thô: **Vị trí mục tiêu** + **Siêu năng lực** (danh sách chuỗi);
+  **Archetype** (dòng name / level / fit); **Điểm chứng minh** (dòng name /
   url / hero-metric). Dòng trống bị bỏ; danh sách rút sạch sẽ gỡ khóa
   một cách sạch sẽ. Cùng cam kết hợp-nhất-không-phải-thay-thế — mọi
   mảng bạn không đụng tới sống sót nguyên vẹn.
@@ -496,13 +496,13 @@ bắn một prompt nhỏ (≤256 token đầu-ra) để bạn gần như không
 tốn gì trong lúc xác nhận khóa được nối đúng. Trả về một mẫu
 ~200 ký tự khi thành công.
 
-**Tab AI CLI tools.** career-ops được vận hành bằng Claude Code nhưng hoạt động với mọi agent CLI theo chuẩn skill mở. Tab **AI CLI tools** liệt kê những cái nó biết — Claude Code, Cursor, Codex, Gemini CLI, OpenCode, GitHub Copilot CLI, Qwen, Antigravity, Kimi CLI, Grok Build CLI — và cho biết cái nào **đã cài trên máy đang chạy máy chủ** và ở đâu. Đó là quét chỉ-đọc `PATH` của máy chủ: nó chỉ kiểm tra binary có tồn tại không, **không bao giờ chạy nó** (không `--version`, không thực thi), và không ghi gì. Nếu không cái nào hiện lên, hãy cài một cái (vd Claude Code) để điều khiển pipeline từ terminal.
+**Tab AI CLI tools.** career-ops được vận hành bằng Claude Code nhưng hoạt động với mọi agent CLI theo chuẩn skill mở. Tab **Công cụ AI CLI** liệt kê những cái nó biết — Claude Code, Cursor, Codex, Gemini CLI, OpenCode, GitHub Copilot CLI, Qwen, Antigravity, Kimi CLI, Grok Build CLI — và cho biết cái nào **đã cài trên máy đang chạy máy chủ** và ở đâu. Đó là quét chỉ-đọc `PATH` của máy chủ: nó chỉ kiểm tra binary có tồn tại không, **không bao giờ chạy nó** (không `--version`, không thực thi), và không ghi gì. Nếu không cái nào hiện lên, hãy cài một cái (vd Claude Code) để điều khiển pipeline từ terminal.
 
-**Diện mạo — logo công ty.** Thẻ **Appearance** có một công tắc: **Hiện logo công ty trong bảng kết quả quét**. Mặc định tắt. Khi bật, mỗi dòng quét hiện logo công ty — **favicon lấy từ tên miền của chính nó** và proxy qua máy chủ (`/api/logo`), nên không dịch vụ logo bên thứ ba nào biết bạn đang xem những nhà tuyển dụng nào. Tin đăng trên một bảng việc làm dùng chung (Greenhouse, Lever, Ashby, …) hiện **huy hiệu chữ cái** có màu thay cho biểu tượng của bảng, và logo nào tải lỗi cũng quay về huy hiệu đó. Thuần mỹ thuật — không ghi gì và không có dữ liệu CV/hồ sơ nào liên quan.
+**Diện mạo — logo công ty.** Thẻ **Diện mạo** có một công tắc: **Hiện logo công ty trong bảng kết quả quét**. Mặc định tắt. Khi bật, mỗi dòng quét hiện logo công ty — **favicon lấy từ tên miền của chính nó** và proxy qua máy chủ (`/api/logo`), nên không dịch vụ logo bên thứ ba nào biết bạn đang xem những nhà tuyển dụng nào. Tin đăng trên một bảng việc làm dùng chung (Greenhouse, Lever, Ashby, …) hiện **huy hiệu chữ cái** có màu thay cho biểu tượng của bảng, và logo nào tải lỗi cũng quay về huy hiệu đó. Thuần mỹ thuật — không ghi gì và không có dữ liệu CV/hồ sơ nào liên quan.
 
 ### Setup doctor — phát hiện CV hay hồ sơ chưa hoàn chỉnh
 
-Tab **Setup doctor** trên `#/config` chạy kiểm tra chỉ-đọc xem `cv.md` và `config/profile.yml` của bạn có thật sự được điền không — và cảnh báo khi dữ liệu mẫu hay placeholder còn sót, hay số liệu cứng trong các tệp prompt (`modes/_shared.md`, `modes/_writing.md`, `batch/batch-prompt.md`) lọt qua. Nó tách **lỗi** (thứ pipeline cần nhưng thiếu, chẳng hạn chưa có `cv.md`) khỏi **cảnh báo** (dữ liệu mẫu còn đó, CV trông quá ngắn, một chỉ số đáng ngờ). Không ghi gì và không gửi đi đâu — nó chỉ đọc và báo cáo. Bấm **Re-run check** sau khi sửa các tệp ấy. Trên bản cài standalone không có dự án gốc, tab hiện một dòng "không khả dụng" trầm thay thế.
+Tab **Bác sĩ cấu hình** trên `#/config` chạy kiểm tra chỉ-đọc xem `cv.md` và `config/profile.yml` của bạn có thật sự được điền không — và cảnh báo khi dữ liệu mẫu hay placeholder còn sót, hay số liệu cứng trong các tệp prompt (`modes/_shared.md`, `modes/_writing.md`, `batch/batch-prompt.md`) lọt qua. Nó tách **lỗi** (thứ pipeline cần nhưng thiếu, chẳng hạn chưa có `cv.md`) khỏi **cảnh báo** (dữ liệu mẫu còn đó, CV trông quá ngắn, một chỉ số đáng ngờ). Không ghi gì và không gửi đi đâu — nó chỉ đọc và báo cáo. Bấm **Chạy kiểm tra lại** sau khi sửa các tệp ấy. Trên bản cài standalone không có dự án gốc, tab hiện một dòng "không khả dụng" trầm thay thế.
 
 ---
 
@@ -545,7 +545,7 @@ xin việc. Nằm trong `cv.md` tại thư mục gốc dự án.
 - **Dán trực tiếp** — textarea bên trái là một trình soạn
   markdown. Khung phải phản chiếu những gì LLM (và recruiter
   tương lai của bạn) thấy.
-- **📁 Upload CV** — chọn tệp cục bộ ở bất kỳ định dạng nào sau đây và
+- **📁 Tải CV lên** — chọn tệp cục bộ ở bất kỳ định dạng nào sau đây và
   máy chủ chuyển nó sang markdown giúp bạn:
   - **Định dạng văn bản** — `.md`, `.markdown`, `.txt`, `.html`, `.htm`
     được đưa thẳng qua (HTML đi qua pandoc → markdown GFM).
@@ -554,7 +554,7 @@ xin việc. Nằm trong `cv.md` tại thư mục gốc dự án.
     `apt install pandoc` trên Linux).
   - **PDF** — `.pdf` được trích qua **pdftotext** từ Poppler
     (`brew install poppler` / `apt install poppler-utils`).
-  - Markdown chuyển đổi đổ vào trình soạn; bấm **💾 Save**
+  - Markdown chuyển đổi đổ vào trình soạn; bấm **💾 Lưu**
     để giữ lại. Kết quả được làm sạch (cùng lượt strip XSS như dán).
   - Giới hạn cứng: **10 MB** mỗi lần tải lên. Tệp lớn hơn → 413.
 - **Từ LinkedIn** — đường dễ nhất: mở Claude Code trong dự án
@@ -577,7 +577,7 @@ Giới hạn kích thước body: 1 MB. Lớn hơn trả về 413.
 
 ### Các nút khác
 
-- **sync-check** — chạy `cv-sync-check.mjs` trong dự án gốc.
+- **kiểm tra đồng bộ** — chạy `cv-sync-check.mjs` trong dự án gốc.
   Gắn cờ mâu thuẫn: một dự án có trong CV nhưng không có archetype
   `data/applications.md`, v.v.
 - **📄 Tạo PDF** — streaming `generate-pdf.mjs`. Kết quả đổ vào
@@ -606,9 +606,9 @@ phần quan trọng. Ba phần của SPA (bên dưới) khớp 1:1 với schema
 chính thức career-ops.org từ
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals).
 
-> **Đường tắt:** URL `#/portals` giờ trỏ thẳng tới **App settings**
+> **Đường tắt:** URL `#/portals` giờ trỏ thẳng tới **Cài đặt ứng dụng**
 > và (khi một nguồn khu vực được cấu hình) nhảy tới nhóm
-> **Regional sources** — nên liên kết `#/portals` đã lưu-đánh-dấu hay gõ-tay
+> **Nguồn khu vực** — nên liên kết `#/portals` đã lưu-đánh-dấu hay gõ-tay
 > không còn 404 (v1.42.0).
 
 ### `title_filter`
@@ -984,7 +984,7 @@ URL-trần hiện có vẫn hoạt động không đổi.
 
 ### Khám phá bảng ATS của một công ty
 
-Ở đầu `#/portals` có một ô **Discover ATS board**. Gõ tên công ty (ví dụ "Stripe") và ứng dụng dò Greenhouse, Ashby, và Lever tìm một bảng việc làm công khai dưới tên đó — chỉ-đọc, không AI, không trình duyệt. Với mỗi nhà cung cấp có bảng *và* đang liệt kê ít nhất một vị trí mở, bạn nhận một kết quả khớp cho biết nhà cung cấp, URL tuyển dụng và số vị trí mở. Bấm **Add to tracked** và bảng ấy được nối vào `tracked_companies:` trong `portals.yml` của bạn, nên scanner bắt đầu theo dõi nó từ lần quét kế tiếp. Trùng lặp được phát hiện (bạn sẽ thấy "Already tracked") và chỉ các host ATS đã biết mới thêm được — URL tùy ý bị từ chối. Chỉ Greenhouse, Ashby, và Lever được dò; một công ty trên cổng khác, hay không đăng việc nào lúc này, sẽ không hiện kết quả khớp.
+Ở đầu `#/portals` có một ô **Khám phá bảng ATS**. Gõ tên công ty (ví dụ "Stripe") và ứng dụng dò Greenhouse, Ashby, và Lever tìm một bảng việc làm công khai dưới tên đó — chỉ-đọc, không AI, không trình duyệt. Với mỗi nhà cung cấp có bảng *và* đang liệt kê ít nhất một vị trí mở, bạn nhận một kết quả khớp cho biết nhà cung cấp, URL tuyển dụng và số vị trí mở. Bấm **Thêm vào theo dõi** và bảng ấy được nối vào `tracked_companies:` trong `portals.yml` của bạn, nên scanner bắt đầu theo dõi nó từ lần quét kế tiếp. Trùng lặp được phát hiện (bạn sẽ thấy "Already tracked") và chỉ các host ATS đã biết mới thêm được — URL tùy ý bị từ chối. Chỉ Greenhouse, Ashby, và Lever được dò; một công ty trên cổng khác, hay không đăng việc nào lúc này, sẽ không hiện kết quả khớp.
 
 ---
 
@@ -993,7 +993,7 @@ URL-trần hiện có vẫn hoạt động không đổi.
 Mọi cổng thiết lập, dưới dạng huy hiệu OK / OPTIONAL / FAIL. Đọc trang này trước
 khi nộp bất kỳ issue "không chạy" nào.
 
-**Mức dùng & chi phí AI (`#/usage`).** Cạnh Health trên thanh bên, trang **AI usage** cho biết bạn đã chi bao nhiêu token cho các lần tạo AI **trực tiếp** — đánh giá, báo cáo, chat — tách theo từng nhà cung cấp qua 24 giờ, 7 ngày, 30 ngày qua và toàn-thời-gian, với chi phí **USD ước tính**. Mọi lời gọi nhà cung cấp trực tiếp nối một bản-ghi nhỏ `{provider, in, out}` vào `data/llm-usage.jsonl`; không gửi đi đâu cả. Con số đô-la chỉ là ước tính từ một bảng giá có thể sửa (`server/lib/llm-pricing.mjs`) — số token là chính xác, nhưng giá là giá niêm yết gần đúng bạn có thể sửa cho khớp gói của mình. Các lần chạy không-khóa-API (chế độ thủ công) không tốn gì và không được ghi. Một đồng hồ đo **USAGE** gọn cũng được ghim ở dưới thanh bên trái trên mọi trang — cùng tổng token 24h / 7d / 30d và chi phí 24 giờ ước tính, làm mới trực tiếp; menu luôn thoáng phía trên nó, và bấm vào phần đầu sẽ thu nó lại.
+**Mức dùng & chi phí AI (`#/usage`).** Cạnh Health trên thanh bên, trang **Mức dùng AI** cho biết bạn đã chi bao nhiêu token cho các lần tạo AI **trực tiếp** — đánh giá, báo cáo, chat — tách theo từng nhà cung cấp qua 24 giờ, 7 ngày, 30 ngày qua và toàn-thời-gian, với chi phí **USD ước tính**. Mọi lời gọi nhà cung cấp trực tiếp nối một bản-ghi nhỏ `{provider, in, out}` vào `data/llm-usage.jsonl`; không gửi đi đâu cả. Con số đô-la chỉ là ước tính từ một bảng giá có thể sửa (`server/lib/llm-pricing.mjs`) — số token là chính xác, nhưng giá là giá niêm yết gần đúng bạn có thể sửa cho khớp gói của mình. Các lần chạy không-khóa-API (chế độ thủ công) không tốn gì và không được ghi. Một đồng hồ đo **USAGE** gọn cũng được ghim ở dưới thanh bên trái trên mọi trang — cùng tổng token 24h / 7d / 30d và chi phí 24 giờ ước tính, làm mới trực tiếp; menu luôn thoáng phía trên nó, và bấm vào phần đầu sẽ thu nó lại.
 
 ### Các mục kiểm tra bắt buộc (hệ thống không chạy được nếu thiếu)
 
@@ -1024,7 +1024,7 @@ trong phản hồi để hàng-xóm tò-mò không fingerprint được bản c�
 ### Các nút chạy
 
 - **Chạy doctor** chạy `node doctor.mjs` và hiện kết quả trong một modal.
-- **▶ Verify pipeline** chạy `node verify-pipeline.mjs`.
+- **▶ Kiểm chứng phễu** chạy `node verify-pipeline.mjs`.
 
 ---
 
@@ -1063,21 +1063,21 @@ tiên — một lượt quét chậm không bao giờ đọc như một trang ch
 
 Chrome kết quả v2 giữ mọi nút điều khiển luôn dễ tìm thấy:
 
-- **Active filters** (`scan.v2.activeFilters`) — mọi bộ lọc bạn đặt hiện dưới dạng một chip gỡ-được phía trên bảng; bấm **✕** trên một chip (**Remove filter**, `scan.v2.removeFilter`) để bỏ đúng cái đó, hoặc **Reset all** (`scan.v2.resetAll`) để xóa sạch cả loạt.
-- **Sort by** (`scan.v2.sortBy`) — bấm một tiêu đề cột (công ty,
+- **Bộ lọc đang bật** (`scan.v2.activeFilters`) — mọi bộ lọc bạn đặt hiện dưới dạng một chip gỡ-được phía trên bảng; bấm **✕** trên một chip (**Xóa bộ lọc**, `scan.v2.removeFilter`) để bỏ đúng cái đó, hoặc **Đặt lại tất cả** (`scan.v2.resetAll`) để xóa sạch cả loạt.
+- **Sắp xếp theo** (`scan.v2.sortBy`) — bấm một tiêu đề cột (công ty,
   vị trí, lương, tuổi) để sắp theo nó; bấm lần nữa để đảo chiều.
-- **Quick view** (`scan.v2.quickView`) — bấm một dòng để mở rộng mô tả tin tuyển dụng ngay tại chỗ (**Description**, `scan.v2.description`) mà không rời trang; các tin không có nội dung đã thu ghi điều đó (`scan.v2.noDescription`) thay vì hiện một thẻ trống.
-- **Log** (`scan.v2.log`) — thu gọn/mở rộng nhật ký quét streaming để
+- **Xem nhanh** (`scan.v2.quickView`) — bấm một dòng để mở rộng mô tả tin tuyển dụng ngay tại chỗ (**Mô tả**, `scan.v2.description`) mà không rời trang; các tin không có nội dung đã thu ghi điều đó (`scan.v2.noDescription`) thay vì hiện một thẻ trống.
+- **Nhật ký** (`scan.v2.log`) — thu gọn/mở rộng nhật ký quét streaming để
   nhường bảng toàn bộ bề rộng.
 
-Mỗi dòng mang theo các hành động riêng: **Evaluate**
+Mỗi dòng mang theo các hành động riêng: **Đánh giá**
 (`scan.v2.evaluate`) nhảy thẳng vào một lượt đánh giá có điểm cho tin
-đó, **To pipeline** (`scan.v2.toPipeline`) xếp hàng URL (kèm toast
-đã-xếp-hàng, `scan.v2.pipelineDup`), **Open posting ↗**
+đó, **Vào phễu** (`scan.v2.toPipeline`) xếp hàng URL (kèm toast
+đã-xếp-hàng, `scan.v2.pipelineDup`), **Mở công việc ↗**
 (`scan.v2.openPosting`) mở trang tuyển dụng trong tab mới, và ☆ gắn
 một mục yêu thích.
 
-**Search + Exclude.** Ô **Search** là bộ lọc "vị trí cần tìm" của bạn — gõ một hay nhiều thuật từ **phân tách bằng phẩy** và một dòng hiện ra nếu khớp **bất kỳ** cái nào (HOẶC); một tiền tố `-word` **loại trừ** thuật từ đó (`scan.v2.moreHint`). Ô **Exclude** riêng biệt (`scan.lblExclude`) làm điều tương tự cho cả thuật từ: các từ phân tách bằng phẩy **ẩn** mọi dòng mà công ty / vị trí / địa điểm của nó chứa chúng (vd exclude `senior, staff, java`). Cả hai được các truy vấn đã lưu của bạn ghi nhớ cùng với các bộ lọc remote / nguồn / quốc gia / đăng trong / lương.
+**Search + Exclude.** Ô **Tìm kiếm** là bộ lọc "vị trí cần tìm" của bạn — gõ một hay nhiều thuật từ **phân tách bằng phẩy** và một dòng hiện ra nếu khớp **bất kỳ** cái nào (HOẶC); một tiền tố `-word` **loại trừ** thuật từ đó (`scan.v2.moreHint`). Ô **Loại trừ** riêng biệt (`scan.lblExclude`) làm điều tương tự cho cả thuật từ: các từ phân tách bằng phẩy **ẩn** mọi dòng mà công ty / vị trí / địa điểm của nó chứa chúng (vd exclude `senior, staff, java`). Cả hai được các truy vấn đã lưu của bạn ghi nhớ cùng với các bộ lọc remote / nguồn / quốc gia / đăng trong / lương.
 
 > **v1.76.0 — bỏ cap kết quả.** Các bản trước lưu tối đa 2000 dòng khớp
 > mỗi vùng (`MAX_STORED_RESULTS`), âm thầm giấu phần đuôi của một lượt quét lớn.
@@ -1089,7 +1089,7 @@ một mục yêu thích.
 > trong lúc quét chạy và thêm một lần nữa ngay khi nó xong — không cần
 > tải lại hay chuyển trang thủ công. Bộ đệm được đặt lại ở đầu mỗi lần quét và làm đầy lại.
 
-> **v1.80.0 — Max per source & cách ly nguồn.** Trường **Max per source**
+> **v1.80.0 — Max per source & cách ly nguồn.** Trường **Tối đa mỗi nguồn**
 > cạnh nút Scan giới hạn số việc làm mỗi bảng đóng góp (trống/0 =
 > không giới hạn, mặc định) — tiện khi một bảng khổng lồ lấn át các bảng khác.
 > Riêng, bất kỳ nguồn nào trả về **404 / 410** vĩnh viễn sẽ được ghi vào
@@ -1098,8 +1098,8 @@ một mục yêu thích.
 > `scan_quarantine: false` trong `portals.yml`.
 
 Các bộ lọc (luôn hiển thị: search, exclude, loại hình, nguồn, quốc
-gia; phần còn lại nằm sau **Advanced filters**, `scan.advancedFilters`
-— toàn khung được nhóm dưới **Result filters**, `scan.filtersGroup`):
+gia; phần còn lại nằm sau **Bộ lọc nâng cao**, `scan.advancedFilters`
+— toàn khung được nhóm dưới **Bộ lọc kết quả**, `scan.filtersGroup`):
 
 - **Văn bản tự do** — so khớp chuỗi con với tiêu đề / công ty.
 - **Nguồn** dropdown — mọi nguồn registry biết (123 vào lúc này:
@@ -1108,13 +1108,13 @@ gia; phần còn lại nằm sau **Advanced filters**, `scan.advancedFilters`
   hiện ở đây mà không cần thay đổi ứng dụng nào — danh sách không bao
   giờ bị hardcode.
 - **Remote / Hybrid / Onsite** dropdown.
-- **Quốc gia** dropdown — một bộ lọc địa lý làm đầy từ các quốc gia được phát hiện trong kết quả hiện tại, mỗi quốc gia kèm emoji cờ và số đếm (vd `🇩🇪 Germany (12)`). Chọn một quốc gia để chỉ giữ các vị trí gắn với quốc gia đó. Việc nhận diện ánh xạ địa điểm văn bản tự do của một tin (tên quốc gia/bí danh + ~100 thành phố thị trường việc làm lớn) về một quốc gia; nó thận trọng và không bao giờ đoán, nên một tin có địa điểm không phân giải được — hay tin thuần "Remote" — ở lại dưới **All countries**. Kết hợp với dropdown loại hình làm việc để tìm các vị trí gắn quốc gia *và* remote.
-- **Posted within** dropdown — bộ lọc tuổi phía client (24 giờ qua / 7 ngày / 30 ngày). Dòng có `pubDate` cũ hơn bị ẩn; dòng **không có ngày vẫn đi qua** (thiếu dữ liệu không bị phạt).
-- **Lương từ / Lương tới** (`scan.salaryFrom` / `scan.salaryTo`) — giới hạn số thuần so với các khoản tiền được phân tích từ văn bản tin tuyển dụng (bỏ qua đơn vị tiền, `scan.v2.salaryHint`); tích **Include jobs without salary** (`scan.v2.includeNoSalary`) để bộ lọc lương không bỏ đi các dòng không trích bất kỳ con số nào.
-- **Seniority** dropdown (`scan.lblSeniority`) — Lead / Staff / Senior
+- **Quốc gia** dropdown — một bộ lọc địa lý làm đầy từ các quốc gia được phát hiện trong kết quả hiện tại, mỗi quốc gia kèm emoji cờ và số đếm (vd `🇩🇪 Germany (12)`). Chọn một quốc gia để chỉ giữ các vị trí gắn với quốc gia đó. Việc nhận diện ánh xạ địa điểm văn bản tự do của một tin (tên quốc gia/bí danh + ~100 thành phố thị trường việc làm lớn) về một quốc gia; nó thận trọng và không bao giờ đoán, nên một tin có địa điểm không phân giải được — hay tin thuần "Remote" — ở lại dưới **Mọi quốc gia**. Kết hợp với dropdown loại hình làm việc để tìm các vị trí gắn quốc gia *và* remote.
+- **Đăng trong** dropdown — bộ lọc tuổi phía client (24 giờ qua / 7 ngày / 30 ngày). Dòng có `pubDate` cũ hơn bị ẩn; dòng **không có ngày vẫn đi qua** (thiếu dữ liệu không bị phạt).
+- **Lương từ / Lương tới** (`scan.salaryFrom` / `scan.salaryTo`) — giới hạn số thuần so với các khoản tiền được phân tích từ văn bản tin tuyển dụng (bỏ qua đơn vị tiền, `scan.v2.salaryHint`); tích **Bao gồm việc không có lương** (`scan.v2.includeNoSalary`) để bộ lọc lương không bỏ đi các dòng không trích bất kỳ con số nào.
+- **Cấp bậc** dropdown (`scan.lblSeniority`) — Lead / Staff / Senior
   / Mid / Junior / Intern, nhận diện từ tiêu đề.
 - **★ Yêu thích** — bấm ☆ ở bất kỳ dòng nào để gắn sao một việc (lưu trong `localStorage` theo URL); tích **★ Yêu thích** (`scan.favOnly`) trong khung lọc để chỉ hiện dòng đã gắn sao. Sao sống sót qua các lần quét và tải lại.
-- **Truy vấn đã lưu** (`scan.savedSearches`) — đặt tên cho bộ lọc hiện tại và **Save search** (`scan.saveSearch`), rồi áp dụng lại từ danh sách; truy vấn đã lưu được nạp lại chỉ với một cú bấm (`scan.v2.loadSearch`) và việc xóa một cái hỏi trước (`scan.v2.deleteSearchConfirm`). Lưu trong `localStorage`; giá trị hỏng/bị sửa đặt lại sạch về rỗng.
+- **Truy vấn đã lưu** (`scan.savedSearches`) — đặt tên cho bộ lọc hiện tại và **Lưu truy vấn** (`scan.saveSearch`), rồi áp dụng lại từ danh sách; truy vấn đã lưu được nạp lại chỉ với một cú bấm (`scan.v2.loadSearch`) và việc xóa một cái hỏi trước (`scan.v2.deleteSearchConfirm`). Lưu trong `localStorage`; giá trị hỏng/bị sửa đặt lại sạch về rỗng.
 - **Chip công nghệ** (PHP / Go / Backend / Senior / …) — tự phát hiện
   theo từng dòng bởi `Skills.detectTech` và `Skills.detectLevel`. Chọn nhiều
   dạng giao — chọn `PHP + Senior` hiện các dòng có CẢ HAI.
@@ -1126,18 +1126,18 @@ gia; phần còn lại nằm sau **Advanced filters**, `scan.advancedFilters`
 ### Thẻ Active Companies
 
 Một thẻ thu gọn tóm lược mọi công ty trong `portals.yml`, mở đầu bằng
-**Active companies** (`scan.activeCo`) với bộ đếm trực tiếp `N/M` —
+**Công ty đang hoạt động** (`scan.activeCo`) với bộ đếm trực tiếp `N/M` —
 *N* là số công ty thực sự trả về kết quả trong lần quét gần nhất, *M*
 là số công ty có-hỗ-trợ-API đang bật, nên cả hai con số luôn mô tả
 cùng một tập hợp (một lượt chỉ-quét-bảng-Nga không thể đẩy tử số vượt
 qua mẫu số ATS). Tooltip nói điều tương tự bằng lời thường
 (`scan.activeCo.help`). Danh sách được chia thành hai nhóm:
 
-- ✓ **Direct API** (`scan.apiBacked`) — bảng được lấy trực tiếp từ API
+- ✓ **API trực tiếp** (`scan.apiBacked`) — bảng được lấy trực tiếp từ API
   ATS công khai của nó (một trong 118 adapter EN, từ Greenhouse /
   Ashby / Lever / Workable / SmartRecruiters / Workday xuống phần đuôi
   dài).
-- ○ **Web-search only** (`scan.websearchBacked`) — không adapter nào
+- ○ **Chỉ tìm kiếm web** (`scan.websearchBacked`) — không adapter nào
   khớp URL, nên lượt quét AI của CLI lo phần đó thay thế.
 
 **Bấm tên công ty** → điền bộ lọc kết quả phía trên bằng tên đó. **Bấm biểu tượng ↗** → mở `careers_url`
@@ -1216,8 +1216,8 @@ Hộp vào các URL chờ đánh giá. Nằm trong `data/pipeline.md`.
 
 Ba cách:
 
-- Gõ / dán một URL vào ô nhập + bấm **Add URL** (`pipe.add`).
-- Dùng **command palette**: **Cmd/Ctrl+K** (hoặc nút **Command menu** trên thanh bên, `nav.v2.palette`), dán bất kỳ liên kết `http(s)://…`, và palette đưa ra **Auto-pipeline: {url}** (`nav.v2.evalUrl`) — Enter chạy toàn chuỗi trên liên kết đó. Gõ văn bản khác và bấm Enter nhảy tới `#/scan` với thuật từ đó điền sẵn.
+- Gõ / dán một URL vào ô nhập + bấm **Thêm URL** (`pipe.add`).
+- Dùng **command palette**: **Cmd/Ctrl+K** (hoặc nút **Menu lệnh** trên thanh bên, `nav.v2.palette`), dán bất kỳ liên kết `http(s)://…`, và palette đưa ra **Phễu tự động: {url}** (`nav.v2.evalUrl`) — Enter chạy toàn chuỗi trên liên kết đó. Gõ văn bản khác và bấm Enter nhảy tới `#/scan` với thuật từ đó điền sẵn.
 - Chạy một lượt Scan (xem trên) — các kết quả mới tự đổ vào
   pipeline.
 
@@ -1245,7 +1245,7 @@ thêm một lần, nên một bảng ác ý không thể ném bạn về loopbac
 **Xem nhóm, loại hàng loạt, hoàn tác không-mất-dữ-liệu.** Dọn dẹp một
 hộp vào lớn sau một lượt quét là tâm điểm v2 của trang này:
 
-- **Grouped** (`pipe.viewGrouped`) / **Compact list** (`pipe.viewFlat`)
+- **Nhóm** (`pipe.viewGrouped`) / **Danh sách gọn** (`pipe.viewFlat`)
   — thanh công cụ chuyển qua lại giữa danh sách phẳng và một bảng
   nhóm-theo-công-ty: các tin từ cùng một nhà tuyển dụng thu vào dưới
   một mục mở-rộng (nhóm lớn nhất trước), nên một bảng ồn ào không còn
@@ -1255,16 +1255,16 @@ hộp vào lớn sau một lượt quét là tâm điểm v2 của trang này:
 - **{{t:pipe.hideTracked}}** (`pipe.hideTracked`) — bật theo mặc định;
   các mục mà tin của nó đã có dòng tracker rơi khỏi khung xem (và khỏi
   vùng chọn hàng loạt) nên bạn chỉ bao giờ thao tác trên việc còn mới.
-- **Select** (`pipe.selectOne`) bất kỳ dòng nào, hay **{{t:pipe.selectAllShown}}** (`pipe.selectAllShown`) — vùng chọn luôn bám theo các bộ lọc hiện tại, không bao giờ các dòng vô hình. Thanh vùng chọn hiện số đếm (`pipe.selectedCount`) và đưa ra **✕ Remove selected (N)** (`pipe.bulkRemove`) cộng với **Evaluate first selected** (`pipe.evaluateSelected`) — xóa hàng loạt xác nhận một lần cho cả bộ, không phải từng dòng.
+- **Chọn** (`pipe.selectOne`) bất kỳ dòng nào, hay **{{t:pipe.selectAllShown}}** (`pipe.selectAllShown`) — vùng chọn luôn bám theo các bộ lọc hiện tại, không bao giờ các dòng vô hình. Thanh vùng chọn hiện số đếm (`pipe.selectedCount`) và đưa ra **✕ Remove selected (N)** (`pipe.bulkRemove`) cộng với **Đánh giá mục đầu tiên đã chọn** (`pipe.evaluateSelected`) — xóa hàng loạt xác nhận một lần cho cả bộ, không phải từng dòng.
 
 Không gì bị mất do sơ suất: mỗi lần xóa — đơn hay hàng loạt — trả về
 một token hoàn tác mờ-đục, và một thanh ở đáy trang (**Deleted: N**, `pipe.deleted`) đưa ra
-**Undo** (`pipe.undo`) / **Dismiss** (`pipe.undoDismiss`).
+**Hoàn tác** (`pipe.undo`) / **Bỏ qua** (`pipe.undoDismiss`).
 Các lần xóa xếp chồng tới năm lô (lô cũ nhất bị
-bỏ); **Undo** hoàn tác lô gần nhất bằng cách gửi các token của nó tới
+bỏ); **Hoàn tác** hoàn tác lô gần nhất bằng cách gửi các token của nó tới
 `POST /api/pipeline/restore`, vốn chèn lại đúng các dòng gốc nguyên
 vẹn (bao gồm metadata checklist — không gì được suy-dự-lại hay
-thêm-lại) và xác nhận bằng **Restored to the pipeline**
+thêm-lại) và xác nhận bằng **Đã khôi phục vào phễu**
 (`pipe.undone`). Thanh được gắn bên ngoài markup riêng của trang, nên
 một lần re-render (điều hướng, luồng thêm-nhanh) không thể nuốt mất
 một lệnh hoàn tác đang chờ; nếu máy chủ không còn
@@ -1323,16 +1323,16 @@ H. **Draft Application Answers**
 
 ### Lưu báo cáo
 
-Bấm **💾 Save report** (hay dùng công tắc lưu trong lời gọi API) để
+Bấm **💾 Lưu báo cáo** (hay dùng công tắc lưu trong lời gọi API) để
 giữ markdown vào `reports/<date>-<company>-<role>.md`. Phần đầu
 đã phân tách của báo cáo (Score / Legitimacy / URL) xuất hiện trên trang
-**Reports** và **Dashboard**.
+**Báo cáo** và **Bảng điều khiển**.
 
 ### Đánh giá hàng loạt khi bạn có 10+ JD
 
 Cho một JD đơn lẻ, trang `#/evaluate` này là đúng công cụ. Với 10+
 URL trong hàng đợi pipeline, việc bấm qua từng JD là bất khả thi
-— hãy nhảy tới mục con **Batch evaluate** của §14 (chạy
+— hãy nhảy tới mục con **Đánh giá hàng loạt** của §14 (chạy
 `./batch/batch runner.sh` từ thư mục gốc), để nó gặm qua
 đêm, rồi quay lại `#/reports` / `#/tracker` xem
 kết quả. Toàn bộ luồng:
@@ -1342,35 +1342,35 @@ kết quả. Toàn bộ luồng:
 
 ## 10. Báo cáo (`#/reports`)
 
-Duyệt mọi đánh giá đã lưu. Trang mở trên khung xem **Cards**
+Duyệt mọi đánh giá đã lưu. Trang mở trên khung xem **Thẻ**
 (`rep2.viewCards`) — mỗi báo cáo một thẻ: tiêu đề hiển thị, ngày,
 huy hiệu độ chính đáng và một pill điểm màu-mã-hóa (xanh ≥ 4.0, vàng
 ≥ 3.0, đỏ dưới mức, kèm một pill mờ "Score not detected" khi phần đầu
-không mang điểm phân-tích-được) — và có thể lật sang khung xem **Table**
+không mang điểm phân-tích-được) — và có thể lật sang khung xem **Bảng**
 trù mật (`rep2.viewTable`) khi bạn muốn dò theo dòng thay vì thẻ. Mỗi
 thẻ và mỗi dòng bảng còn nêu **bước tiếp theo đề xuất** cho dải điểm
-của nó: **Apply now — top fit** (`rep2.actApply`),
-**Apply, or find a warm contact first** (`rep2.actContact`),
-**Research the company first** (`rep2.actResearch`), hay
-**Skip unless there is a personal reason** (`rep2.actLow`) — mỗi cái là một liên kết thẳng tới đúng trang
-cần đến. Một thẻ không có điểm hiện pill mờ **Score not detected**
+của nó: **Ứng tuyển ngay — khớp cao** (`rep2.actApply`),
+**Ứng tuyển, hoặc tìm người giới thiệu trước** (`rep2.actContact`),
+**Tìm hiểu công ty trước** (`rep2.actResearch`), hay
+**Bỏ qua trừ khi có lý do cá nhân** (`rep2.actLow`) — mỗi cái là một liên kết thẳng tới đúng trang
+cần đến. Một thẻ không có điểm hiện pill mờ **Không đọc được điểm**
 (`rep.scoreUnparsed`) với tooltip trỏ về chính báo cáo.
 
 **Tìm đúng báo cáo.** Một hàng bộ lọc nằm phía trên danh sách, và mọi
 thứ kết hợp với nhau:
 
-- **Search reports** (`rep2.searchLabel`) — văn bản tự do so khớp với
+- **Tìm kiếm báo cáo** (`rep2.searchLabel`) — văn bản tự do so khớp với
   công ty, vị trí và tiêu đề hiển thị của từng báo cáo.
-- **Company** (`rep2.companyLabel`) — chọn một nhà tuyển dụng từ
+- **Công ty** (`rep2.companyLabel`) — chọn một nhà tuyển dụng từ
   dropdown.
-- **Score band** (`rep2.bandLabel`) — **High (4.5+)** / **Good (4.0+)** / **Mid (3.5+)** / **Below 3.5** (`rep2.bandHigh` … `rep2.bandLow`), cộng thêm một ô cho các báo cáo có phần đầu không mang điểm phân-tích-được.
+- **Khoảng điểm** (`rep2.bandLabel`) — **Cao (4.5+)** / **Tốt (4.0+)** / **Trung bình (3.5+)** / **Dưới 3,5** (`rep2.bandHigh` … `rep2.bandLow`), cộng thêm một ô cho các báo cáo có phần đầu không mang điểm phân-tích-được.
 - **From date / To date** (`rep2.dateFrom` / `rep2.dateTo`) — giới
   hạn danh sách trong một khoảng thời gian.
-- **Sort by** (`rep2.sortLabel`) — **Date** / **Score** / **Company** (`rep2.sortDate` …), tăng dần hay giảm dần (`rep2.sortDirAsc` / `rep2.sortDirDesc`).
+- **Sắp xếp theo** (`rep2.sortLabel`) — **Ngày** / **Điểm** / **Công ty** (`rep2.sortDate` …), tăng dần hay giảm dần (`rep2.sortDirAsc` / `rep2.sortDirDesc`).
 - Một **biểu đồ phân bố điểm** (`rep2.histogramLabel`) — bấm một cột
   để lọc về dải đó và nhìn rõ hình dáng pipeline của bạn trong một
   cái nhìn.
-- **Reset filters** (`rep2.reset`) xóa sạch mọi thứ; khi không có gì khớp, trang nói điều đó (`rep2.noMatches`) thay vì hiện một lưới trống.
+- **Đặt lại bộ lọc** (`rep2.reset`) xóa sạch mọi thứ; khi không có gì khớp, trang nói điều đó (`rep2.noMatches`) thay vì hiện một lưới trống.
 
 Bấm một thẻ (hay dòng bảng) để đọc toàn bộ markdown. Phân trang:
 20 mỗi trang, nút điều khiển ở dưới; mọi thay đổi bộ lọc kéo bạn
@@ -1378,7 +1378,7 @@ về trang 1.
 
 Chế độ xem báo cáo đơn còn có:
 
-- **← All reports** — quay về lưới.
+- **← Mọi báo cáo** — quay về lưới.
 - **🔗 Open JD** — mở tin tuyển dụng gốc trong tab mới.
 
 ### Xuất báo cáo ra PDF
@@ -1419,7 +1419,7 @@ backfill được đánh số `N/A`, hiển thị huy hiệu chỉ-đọc thay v
 
 `Hired` (v1.118.0) là trạng thái hạnh phúc cuối cùng — offer đã được chấp nhận. Tracker đánh dấu nó bằng một huy hiệu ăn mừng và chào đón bằng một banner đã có việc.
 
-**Bảng tab giai đoạn (v1.131.0).** Phía trên bảng, một **dải tab giai đoạn** cho bạn đi bộ phễu: một tab **All** cộng một tab cho mỗi trạng thái chính thức, mỗi tab hiện số đếm toàn lịch sử trực tiếp — **bao gồm cả giai đoạn số đếm bằng-0**, nên toàn bộ pipeline luôn hiện rõ trong một cái nhìn. Bấm một giai đoạn để lọc bảng về nó; bấm lần nữa để quay về **All**. Các tab (và cách số đếm gộp các bí danh trạng thái đã bản địa hóa/legacy) đến từ `GET /api/tracker/stages`, vốn đọc cùng `templates/states.yml` máy chủ dùng — nên bộ tab luôn đồng bộ với từ vựng trạng thái của dự án gốc một cách tự động, không có danh sách hardcode nào trên trang. Search, bộ lọc điểm, các cột sắp xếp được và report/PDF/legitimacy từng dòng không đổi; khi bật logo, công ty của mỗi dòng hiện một dấu thương hiệu.
+**Bảng tab giai đoạn (v1.131.0).** Phía trên bảng, một **dải tab giai đoạn** cho bạn đi bộ phễu: một tab **Tất cả** cộng một tab cho mỗi trạng thái chính thức, mỗi tab hiện số đếm toàn lịch sử trực tiếp — **bao gồm cả giai đoạn số đếm bằng-0**, nên toàn bộ pipeline luôn hiện rõ trong một cái nhìn. Bấm một giai đoạn để lọc bảng về nó; bấm lần nữa để quay về **Tất cả**. Các tab (và cách số đếm gộp các bí danh trạng thái đã bản địa hóa/legacy) đến từ `GET /api/tracker/stages`, vốn đọc cùng `templates/states.yml` máy chủ dùng — nên bộ tab luôn đồng bộ với từ vựng trạng thái của dự án gốc một cách tự động, không có danh sách hardcode nào trên trang. Search, bộ lọc điểm, các cột sắp xếp được và report/PDF/legitimacy từng dòng không đổi; khi bật logo, công ty của mỗi dòng hiện một dấu thương hiệu.
 
 **Khung xem kanban (dựng lại trong v1.269.0).** Bảng kéo-thả đã trở thành một khung xem phễu duy nhất — xem **Bảng kanban phễu** bên dưới. Kanban trước đây có xem trước (bảng được công bố là *{{t:track.kanbanBoardAria}}*, thao tác chuyển được xem trước trước khi ghi, các cột pipeline chỉ đọc) không còn được gắn nữa.
 
@@ -1458,15 +1458,15 @@ Khung xem bảng của tracker được dựng lại thành một **phễu kanba
 
 - **Trạng thái** dropdown.
 - **Điểm** dropdown — `≥ 4.0` (cao), `≥ 3.0` (trung), `< 3.0` (thấp).
-- **Search** — so khớp chuỗi con trên công ty + vị trí.
+- **Tìm kiếm** — so khớp chuỗi con trên công ty + vị trí.
 
 Mọi bộ lọc đặt lại paginator về trang 1. 25 dòng mỗi trang.
 
 ### Các nút bảo trì
 
-- **▶ Normalize** chạy `normalize statuses.mjs` — tái chuẩn hóa cách viết
+- **▶ Chuẩn hóa** chạy `normalize statuses.mjs` — tái chuẩn hóa cách viết
   trạng thái (`applied` → `Applied`, `interview` → `Interview`).
-- **▶ Dedup** chạy `dedup tracker.mjs` — loại trùng lặp không phân biệt hoa thường
+- **▶ Khử trùng lặp** chạy `dedup tracker.mjs` — loại trùng lặp không phân biệt hoa thường
   theo `(company, role)`.
 - **▶ Merge** chạy `merge tracker.mjs` — kéo các mục đang chờ từ
   `batch/tracker additions/*.tsv` (nơi luồng batch của dự án gốc thả
@@ -1492,7 +1492,7 @@ và tên-tháng.
 
 ### "Still live?" — kiểm tra tin ATS còn mở không
 
-Mỗi dòng đang theo dõi liên kết tới một tin trên host ATS (Greenhouse, Lever, Ashby, Workday, hay SmartRecruiters) nhận một nút nhỏ **Still live?**. Bấm nó và ứng dụng hỏi chính endpoint JSON công khai của ATS đó xem tin còn treo không — không trình duyệt, không token AI, không lưu gì. Bạn nhận một trong ba huy hiệu:
+Mỗi dòng đang theo dõi liên kết tới một tin trên host ATS (Greenhouse, Lever, Ashby, Workday, hay SmartRecruiters) nhận một nút nhỏ **Còn sống không?**. Bấm nó và ứng dụng hỏi chính endpoint JSON công khai của ATS đó xem tin còn treo không — không trình duyệt, không token AI, không lưu gì. Bạn nhận một trong ba huy hiệu:
 
 - **Còn sống** — tin vẫn được liệt kê.
 - **Hết hạn** — ATS trả về một "đã biến mất" dứt khoát (HTTP 404/410), tức vị trí đã bị rút.
@@ -1502,14 +1502,14 @@ Lần kiểm tra được cố tình thận trọng: nó chỉ nói **Hết hạ
 
 ### Ghi nhận một kết quả
 
-Khi một đơn ứng tuyển đi tới điểm cuối — bạn nhận offer, nhận việc, bị từ chối, hay đơn giản không bao giờ nghe lại — bấm nút **Outcome** trên dòng tracker ấy để ghi lại. Một modal nhỏ xem trước rồi xác nhận mở ra:
+Khi một đơn ứng tuyển đi tới điểm cuối — bạn nhận offer, nhận việc, bị từ chối, hay đơn giản không bao giờ nghe lại — bấm nút **Kết quả** trên dòng tracker ấy để ghi lại. Một modal nhỏ xem trước rồi xác nhận mở ra:
 
 - **Chọn chuyện gì xảy ra** — Rejected, Offer received, Hired / accepted, Offer declined, {{t:track.outcome.ghosted}}, hay {{t:track.outcome.interview}}.
 - **Ghi chú (tùy chọn)** — một dòng ngắn cho chính bạn.
 - **Xem trước** — ứng dụng cho thấy chính xác nó sẽ làm gì (vd *"Will set #12 Acme → Rejected"*) và chưa ghi gì cả.
-- **Record outcome** — xác nhận nó.
+- **Ghi nhận kết quả** — xác nhận nó.
 
-Ghi nhận làm ba việc cùng lúc: nối kết quả vào một nhật ký kết quả chỉ ghi thêm, lưu trữ CV và thư xin việc bạn đã nộp vào thư mục kết quả của đơn ấy, và đồng bộ **Trạng thái** chính thức của dòng — nên một **Hired** hay **Rejected** xuất hiện trong tracker và thống kê mà bạn không phải sửa bảng tay. Như các công cụ tracker khác, nó chỉ đọc cho tới khi bạn bấm **Record outcome**, và nó cần dự án career-ops gốc nằm cạnh ứng dụng (nút bị ẩn khi dự án ấy không có).
+Ghi nhận làm ba việc cùng lúc: nối kết quả vào một nhật ký kết quả chỉ ghi thêm, lưu trữ CV và thư xin việc bạn đã nộp vào thư mục kết quả của đơn ấy, và đồng bộ **Trạng thái** chính thức của dòng — nên một **Được nhận** hay **Bị từ chối** xuất hiện trong tracker và thống kê mà bạn không phải sửa bảng tay. Như các công cụ tracker khác, nó chỉ đọc cho tới khi bạn bấm **Ghi nhận kết quả**, và nó cần dự án career-ops gốc nằm cạnh ứng dụng (nút bị ẩn khi dự án ấy không có).
 
 ---
 
@@ -1549,11 +1549,11 @@ Cùng chuỗi dự phòng với Evaluate:
 
 ## 13. Các mode prompt (bảy trang `/#/<mode>`)
 
-**Bảng nhịp độ (v1.117.0).** Trang Follow-up giờ mở đầu bằng một **bảng nhịp độ** tất định nuôi bởi `followup-cadence.mjs` của dự án gốc: mức khẩn theo từng đơn (🔴 urgent / 🟠 overdue / 🟡 waiting / 🔵 cold) với số ngày đến hạn tiếp, cộng một nút **Seed follow-up dates** ghim ngày nhắc đầu tiên cho mọi dòng Applied (`followup-seed.mjs --backfill`). Không có script dự án gốc thì bảng hiện một ghi chú trung thực "không khả dụng".
+**Bảng nhịp độ (v1.117.0).** Trang Follow-up giờ mở đầu bằng một **bảng nhịp độ** tất định nuôi bởi `followup-cadence.mjs` của dự án gốc: mức khẩn theo từng đơn (🔴 urgent / 🟠 overdue / 🟡 waiting / 🔵 cold) với số ngày đến hạn tiếp, cộng một nút **Gieo ngày nhắc lại** ghim ngày nhắc đầu tiên cho mọi dòng Applied (`followup-seed.mjs --backfill`). Không có script dự án gốc thì bảng hiện một ghi chú trung thực "không khả dụng".
 
-Bảy trình tạo prompt: ý tưởng **Project**, kế hoạch **Training**,
-email **Follow up**, đánh giá **Batch**, tiếp cận **Outreach**
-recruiter, one pager **Interview prep**, và hồi đáo **Patterns**
+Bảy trình tạo prompt: ý tưởng **Dự án**, kế hoạch **Học tập**,
+email **Follow up**, đánh giá **Đánh giá hàng loạt**, tiếp cận **Tiếp cận**
+recruiter, one pager **Chuẩn bị phỏng vấn**, và hồi đáo **Mẫu từ chối**
 . Mỗi cái bọc một mẫu `modes/<slug>.md` cụ thể:
 
 | Trang | Slug | Mục đích |
@@ -1601,10 +1601,10 @@ vốn dùng Playwright trong dự án gốc.
 
 Danh mục của SPA dành cho những ai thích tự điền form
 mà không gọi Playwright. Một trang rỗng không để bạn phải đoán mò:
-nó hiện **Generate an application checklist** với một ví dụ mẫu
+nó hiện **Tạo danh sách kiểm tra ứng tuyển** với một ví dụ mẫu
 (`v2empty.apply.emptyTitle` / `v2empty.apply.emptyBody`) và, nếu bạn
 đã đánh giá tin này rồi, một lối tắt tới việc
-**pick an evaluated report** (`v2empty.apply.pickReport`) để danh mục khởi đầu từ dữ liệu
+**chọn một báo cáo đã đánh giá** (`v2empty.apply.pickReport`) để danh mục khởi đầu từ dữ liệu
 của chính báo cáo đó. Nó bao gồm:
 
 0. Chạy `/career-ops apply <url>` trong Claude Code để đọc form qua
@@ -1705,8 +1705,8 @@ Theo dõi trạng thái toàn bộ pipeline của bạn, bất kể điểm vị
 Khi bạn có 10+ JD cần chấm cùng lúc (việc dùng `#/evaluate` của SPA
 từng cái một là bất khả thi với lượng đó), dùng batch runner
 từ CLI. Trang `#/batch` đón bạn với cùng sự thành thật: trạng thái
-rỗng của nó hiện **Start with a list of postings**
-(`v2empty.batch.emptyTitle`) và một trợ lý **Paste URL list**
+rỗng của nó hiện **Bắt đầu bằng danh sách tin tuyển dụng**
+(`v2empty.batch.emptyTitle`) và một trợ lý **Dán danh sách URL**
 (`v2empty.batch.pasteList`) nhấc các URL http(s) trần từ clipboard
 của bạn thẳng vào ô nhập (`v2empty.batch.pasteAdded`), nên việc dựng
 các dòng tương-đương `batch input.tsv` chỉ tốn vài giây trước khi bạn
@@ -1737,14 +1737,14 @@ Dòng ví dụ:
   giữ báo cáo cho các vị trí khớp cao.
 - `--retry failed` — Chỉ xử lý lại các offer lỗi ở lần chạy trước (lỗi mạng, giới hạn tốc).
 - `--max retries N` — Thử lại các offer lỗi tới N lần (mặc định: 2).
-- `--model NAME` — Mô hình Claude truyền cho `claude -p --model` (parent career-ops 1.8.0, #504). Bỏ đặt = mặc định gói đăng ký Claude Max của bạn. Dùng một mô hình rẻ hơn cho batch lớn, ví dụ `claude sonnet-4-6`. Được hiển thị trong `#/batch` ở ô nhập **Model** (web ui 1.31.0).
-- `--start from N` — Bỏ các ID offer nhỏ hơn N (tiếp tục một batch xử lý dở). Được hiển thị trong `#/batch` ở ô nhập **Start from #** (web ui 1.31.0).
+- `--model NAME` — Mô hình Claude truyền cho `claude -p --model` (parent career-ops 1.8.0, #504). Bỏ đặt = mặc định gói đăng ký Claude Max của bạn. Dùng một mô hình rẻ hơn cho batch lớn, ví dụ `claude sonnet-4-6`. Được hiển thị trong `#/batch` ở ô nhập **Mô hình** (web ui 1.31.0).
+- `--start from N` — Bỏ các ID offer nhỏ hơn N (tiếp tục một batch xử lý dở). Được hiển thị trong `#/batch` ở ô nhập **Bắt đầu từ #** (web ui 1.31.0).
 
 **Trình tự chuẩn:**
 
 1. **Sửa** `batch/batch input.tsv` — mỗi JD một dòng.
 
-2. **Dry run** (khuyến nghị chạy trước):
+2. **Chạy thử** (khuyến nghị chạy trước):
 
    ```bash
    ./batch/batch runner.sh --dry run
@@ -1847,7 +1847,7 @@ npm run doctor
 ứng dụng này hội tụ:
 
 1. **Các tệp nghiên cứu sâu đã lưu** dưới `interview-prep/`, mỗi cặp
-   công ty vị trí bạn đã chạy một tệp. Duyệt từ trang **Deep research**
+   công ty vị trí bạn đã chạy một tệp. Duyệt từ trang **Nghiên cứu sâu**
    hay trực tiếp qua `/api/interview-prep`.
 2. **Mode Patterns** (`#/patterns`) — tạo một prompt tự hồi đáo:
    "qua N buổi phỏng vấn / offer / lần bị từ chối gần đây của tôi,
@@ -2176,7 +2176,7 @@ mục mới (một nguồn chân lý duy nhất qua
 
 > v1.58.34 — mọi toast xuất hiện ở góc dưới phải cũng được ghi vào
 > một nhật ký trong bộ nhớ (cap 50, cái cũ bị bỏ). Bấm chiếc chuông 🔔 trên
-> thanh trên để mở ngăn kéo **Notifications** trượt từ phải và đọc lại mọi thứ
+> thanh trên để mở ngăn kéo **Thông báo** trượt từ phải và đọc lại mọi thứ
 > bạn lỡ. Nhật ký là theo tab, theo phiên — đóng tab là xóa nó.
 
 Ngăn kéo **chỉ mở khi bạn bấm chiếc chuông** (hay kích hoạt nó bằng Enter /
@@ -2238,13 +2238,13 @@ Trang **Analytics → Target role stats** biến dữ liệu thưa mà các lư�
 
 ### Đọc các biểu đồ
 
-- **Việc làm theo quốc gia** — bao nhiêu tin khớp nằm trong mỗi quốc gia. Dùng các bộ lọc **Role** và **Country** ở đầu để thu hẹp về một vị trí mục tiêu hay một quốc gia.
+- **Việc làm theo quốc gia** — bao nhiêu tin khớp nằm trong mỗi quốc gia. Dùng các bộ lọc **Vị trí** và **Quốc gia** ở đầu để thu hẹp về một vị trí mục tiêu hay một quốc gia.
 - **Lương trung vị theo quốc gia (USD)** — mức lương đã phân tách ở giữa cho mỗi quốc gia. Chỉ các tin có lương đọc được được đếm; cỡ mẫu hiện cạnh biểu đồ, và số tiền được quy đổi theo tỷ giá thô, nên hãy đọc nó như *tham khảo*, không phải chính xác. Một dấu `¥` trần (mơ hồ giữa yên Nhật và nhân dân tệ Trung) bị bỏ thay vì đoán, để tránh một méo mỡ tỷ giá lớn.
 - Khi lượt quét hiện tại không có lương đọc được, biểu đồ lương nói vậy thay vì bịa số.
 
 ### Lưu ảnh chụp & theo dõi xu hướng
 
-- Bấm **Save snapshot** để nối tổng hợp hiện tại vào `data/role-stats.jsonl`. Mỗi ảnh chụp được đóng dấu thời gian trên máy chủ; ảnh chụp là thứ duy nhất trang này ghi và chúng không bao giờ đụng vào CV hay hồ sơ của bạn.
+- Bấm **Lưu ảnh chụp** để nối tổng hợp hiện tại vào `data/role-stats.jsonl`. Mỗi ảnh chụp được đóng dấu thời gian trên máy chủ; ảnh chụp là thứ duy nhất trang này ghi và chúng không bao giờ đụng vào CV hay hồ sơ của bạn.
 - Biểu đồ **xu hướng** vẽ số đếm việc làm qua các ảnh chụp đã lưu của bạn — lưu một cái định kỳ (ví dụ sau mỗi lượt quét tuần) để xem thị trường cho các vị trí mục tiêu của bạn di chuyển ra sao theo thời gian.
 
 ## 21. Hai trang của bạn — độ phù thị trường ứng viên (`#/two-pager`)
@@ -2262,13 +2262,13 @@ Trang **Analytics → Target role stats** biến dữ liệu thưa mà các lư�
   - **Điều phá vỡ thỏa thuận** — thứ tuyệt đối không (chỉ văn phòng, không bảo lãnh, dưới một con số…).
   - **Điều không thoái thúc** — ranh gới (địa điểm, remote, sàn lương…).
 
-Bấm **Save two-pager** để giữ nó. Nó được ghi vào **tầng người dùng của dự án career-ops-gốc** tại `config/two-pager.yml`, nên — như CV và hồ sơ của bạn — nó **không bao giờ** bị ghi đè khi bạn cập nhật hệ thống.
+Bấm **Lưu hai-trang** để giữ nó. Nó được ghi vào **tầng người dùng của dự án career-ops-gốc** tại `config/two-pager.yml`, nên — như CV và hồ sơ của bạn — nó **không bao giờ** bị ghi đè khi bạn cập nhật hệ thống.
 
 ### Trợ lý điền AI
 
 Chưa biết diễn đạt ra sao? Bấm **{{t:twoPager.aiFill}}** và nó soạn toàn bộ hai trang giúp bạn. Khi bạn đã **cấu hình một nhà cung cấp LLM** (xem §3), nó chạy trực tiếp: nó đọc **chỉ** CV và hồ sơ của chính bạn, soạn mọi trường — bạn là ai, điều bạn thích, điều bắt buộc, điều bạn ghét, điều phá vỡ thỏa thuận, điều không thoái thúc, và môi trường mục tiêu — và điền form ngay tại chỗ. Không gì được nộp tự động: bạn **xem lại, sửa, và bấm Lưu** như một hai trang gõ tay bất kỳ. Nó không bao giờ bịa sự kiện về bạn; nó chỉ định hình lại những gì CV và hồ sơ của bạn đã nói. **Chưa có khóa API**, nó quay về hành vi cũ — hiện prompt Mnookin chạy ngay trong một hộp thoại để bạn chạy nó trong bất kỳ LLM nào và dán YAML trở lại.
 
-**Xem trước & xuất (PDF / DOCX / Markdown).** Bấm **{{t:twoPager.preview}}** để thấy hai trang của bạn được render thành một tài liệu sạch, có định dạng. Từ bản xem trước bạn có thể **Download .md**, **Save as PDF**, **Save as DOCX** (một tệp Word thật — tiện khi chia sẻ với một coach hay recruiter), hay **Copy** nó vào clipboard. Cùng thanh xuất này giờ cũng xuất hiện trên các trang **báo cáo thị trường**, **kế hoạch sự nghiệp**, và **định hướng sự nghiệp**. Tệp `.docx` được dựng hoàn toàn trong ứng dụng — không dịch vụ bên ngoài nào từng thấy hai trang của bạn.
+**Xem trước & xuất (PDF / DOCX / Markdown).** Bấm **{{t:twoPager.preview}}** để thấy hai trang của bạn được render thành một tài liệu sạch, có định dạng. Từ bản xem trước bạn có thể **Tải .md**, **Lưu thành PDF**, **Lưu thành DOCX** (một tệp Word thật — tiện khi chia sẻ với một coach hay recruiter), hay **Sao chép** nó vào clipboard. Cùng thanh xuất này giờ cũng xuất hiện trên các trang **báo cáo thị trường**, **kế hoạch sự nghiệp**, và **định hướng sự nghiệp**. Tệp `.docx` được dựng hoàn toàn trong ứng dụng — không dịch vụ bên ngoài nào từng thấy hai trang của bạn.
 
 ### Điểm khớp theo điều bạn muốn
 
@@ -2283,8 +2283,8 @@ Nó được cố tình trung thực: khi một tin không đưa ra **tín hiệ
 ### Bắt đầu một buổi
 
 - Nhập một **vị trí mục tiêu** (và tùy chọn một **công ty**). Dán thêm **mô tả công việc** nếu bạn có — các câu hỏi sắc bén hơn hẳn.
-- Bấm **Start interview**. Người phỏng vấn mở bằng một câu hỏi tập trung, được điều chỉnh theo vị trí và nền bản thân bạn.
-- Gõ câu trả lời của bạn và bấm **Send answer**. Lặp lại bao lâu tùy bạn — đây là một cuộc trò chuyện, không phải một bài trắc nghiệm cố định.
+- Bấm **Bắt đầu phỏng vấn**. Người phỏng vấn mở bằng một câu hỏi tập trung, được điều chỉnh theo vị trí và nền bản thân bạn.
+- Gõ câu trả lời của bạn và bấm **Gửi câu trả lời**. Lặp lại bao lâu tùy bạn — đây là một cuộc trò chuyện, không phải một bài trắc nghiệm cố định.
 
 ### Mỗi lượt cho bạn gì
 
@@ -2298,16 +2298,16 @@ Mọi thứ dựa trên tài liệu thật của bạn: `cv.md`, `config/profile
 
 ### Lưu và xem lại các buổi
 
-Bấm **Save transcript** để giữ một buổi luyện tập hoàn tất. Nó được ghi vào tầng người dùng của dự án gốc của bạn tại `interview-prep/mock-{company}-{role}-{date}.md`, nên nó nằm cạnh các ghi chú chuẩn bị phỏng vấn khác của bạn và không bao giờ bị ghi đè bởi các bản cập nhật hệ thống. Danh sách **Saved sessions** ở dưới trang cho bạn mở lại bất kỳ bản ghi nào hay xóa nó. Dùng **New interview** để bắt đầu lại với một vị trí khác.
+Bấm **Lưu bản ghi** để giữ một buổi luyện tập hoàn tất. Nó được ghi vào tầng người dùng của dự án gốc của bạn tại `interview-prep/mock-{company}-{role}-{date}.md`, nên nó nằm cạnh các ghi chú chuẩn bị phỏng vấn khác của bạn và không bao giờ bị ghi đè bởi các bản cập nhật hệ thống. Danh sách **Buổi đã lưu** ở dưới trang cho bạn mở lại bất kỳ bản ghi nào hay xóa nó. Dùng **Phỏng vấn mới** để bắt đầu lại với một vị trí khác.
 
 ## 23. Kết nối & nghiên cứu sâu công ty (`#/networking`)
 
-Ứng tuyển qua cửa chính chỉ mới được một nửa ván — nửa còn lại là *biết một người nào đó*, hay ít nhất biết liên hệ ai và nói gì. Trang **Networking** (mở nó từ **Deep research → Networking 🤝** trên thanh bên) biến một công ty thành một kế hoạch cụ thể để có được một buổi phỏng vấn, dựa trên chính CV, hồ sơ, và hai trang của bạn.
+Ứng tuyển qua cửa chính chỉ mới được một nửa ván — nửa còn lại là *biết một người nào đó*, hay ít nhất biết liên hệ ai và nói gì. Trang **Kết nối** (mở nó từ **Deep research → Networking 🤝** trên thanh bên) biến một công ty thành một kế hoạch cụ thể để có được một buổi phỏng vấn, dựa trên chính CV, hồ sơ, và hai trang của bạn.
 
 ### Dựng một kế hoạch
 
 - Nhập một **công ty** (bắt buộc) và tùy chọn một **vị trí** cùng **mô tả công việc**. JD làm sắc các móc "tại sao tôi phù hợp".
-- Bấm **Build plan**. Có khóa LLM nó chạy trực tiếp và render kế hoạch ngay tại chỗ; không có khóa nó đưa bạn một prompt chạy ngay để dán vào bất kỳ trợ lý nào (cùng dự phòng trung thực được dùng khắp ứng dụng — không gì bị bịa).
+- Bấm **Dựng kế hoạch**. Có khóa LLM nó chạy trực tiếp và render kế hoạch ngay tại chỗ; không có khóa nó đưa bạn một prompt chạy ngay để dán vào bất kỳ trợ lý nào (cùng dự phòng trung thực được dùng khắp ứng dụng — không gì bị bịa).
 
 ### Kế hoạch chứa gì
 
@@ -2320,7 +2320,7 @@ Kế hoạch quay lại trong bốn phần:
 
 ### Lưu và xem lại các kế hoạch
 
-Bấm **Save plan** để giữ một kế hoạch. Nó được ghi vào tầng người dùng của dự án gốc của bạn tại `networking/net-{company}-{role}-{date}.md` — tệp của chính bạn, không bao giờ bị ghi đè bởi các bản cập nhật hệ thống. Danh sách **Saved plans** ở dưới trang cho bạn mở lại hay xóa bất kỳ kế hoạch nào. Vì các bản nháp và persona chỉ dựa trên tài liệu thật của bạn, hãy coi chúng như một bản nháp đầu tiên mạnh để cá nhân hóa — không phải một kịch bản để gửi mù quáng.
+Bấm **Lưu kế hoạch** để giữ một kế hoạch. Nó được ghi vào tầng người dùng của dự án gốc của bạn tại `networking/net-{company}-{role}-{date}.md` — tệp của chính bạn, không bao giờ bị ghi đè bởi các bản cập nhật hệ thống. Danh sách **Kế hoạch đã lưu** ở dưới trang cho bạn mở lại hay xóa bất kỳ kế hoạch nào. Vì các bản nháp và persona chỉ dựa trên tài liệu thật của bạn, hãy coi chúng như một bản nháp đầu tiên mạnh để cá nhân hóa — không phải một kịch bản để gửi mù quáng.
 
 ## 24. CV Studio (`#/cv-studio`)
 
@@ -2349,7 +2349,7 @@ Trước khi bạn chia sẻ CV như một mẫu bài viết hay một ảnh ch�
 
 Dán một câu hay đoạn cứng nhắc — kiểu cách diễn đạt AI chung chung đọc như hàng khuôn — và **Làm nó tự nhiên** viết lại nó bằng *giọng*-của bạn. Bản viết lại được đặt gốc phía máy chủ trong `voice-dna.md` của bạn (cách bài viết của bạn đọc ra sao) và `writing-samples/` của bạn (văn bản thật của bạn). Quy tắc cứng: nó có thể sắp lại, thu gọn, và đổi giọng, nhưng nó **không bao giờ** đưa vào một sự kiện, chỉ số, hay thành tựu không đã có trong văn bản bạn vừa dán. Có khóa LLM nó viết lại trực tiếp; không khóa nó đưa bạn một prompt chạy ngay để dán vào bất kỳ trợ lý nào. Rồi sửa CV trên trang-`#/cv` như thường lệ — CV Studio gợi ý, bạn quyết định.
 
-**Điều chỉnh theo một công việc.** Dán một mô tả công việc vào thẻ **Tailor to a job** và CV Studio tạo ra một **CV được điều chỉnh cho tin đăng ấy cộng một thư xin việc khớp**, rồi đưa cả hai qua một **cổng danh mục kiểm tra độ recruiter** trước khi trao chúng. Cơ chế này được chưng cất từ thực hành coaching sự nghiệp thành các quy tắc chung — một recruiter đọc trong vài giây, nên kinh nghiệm liên quan lên đầu, tiêu đề khớp vị trí của tin, kết quả mang con số cụ thể, và thư xin việc giữ dạng teaser ngắn với một cầu nối "yêu cầu ↔ sự kiện khớp của bạn". Danh mục báo cáo mỗi mục dưới dạng PASS/FAIL: **lỗi chặn** (chúng được sửa trước khi bạn thấy kết quả), **cảnh báo khuyên**. Mọi thứ được đặt gốc chỉ trong CV, hồ sơ, và hai trang của chính bạn — nó sắp lại và định hình lại những gì bạn đã có nhưng **không bao giờ bịa** một nhà tuyển dụng, chỉ số, hay tuyên bố. Có khóa LLM nó chạy trực tiếp; không khóa bạn nhận prompt chạy ngay. Tùy chọn gõ một vị trí/tiêu đề mục tiêu để lái nó. Xuất kết quả thành Markdown, PDF, hay DOCX bằng các nút trên thẻ kết quả.
+**Điều chỉnh theo một công việc.** Dán một mô tả công việc vào thẻ **Điều chỉnh theo công việc** và CV Studio tạo ra một **CV được điều chỉnh cho tin đăng ấy cộng một thư xin việc khớp**, rồi đưa cả hai qua một **cổng danh mục kiểm tra độ recruiter** trước khi trao chúng. Cơ chế này được chưng cất từ thực hành coaching sự nghiệp thành các quy tắc chung — một recruiter đọc trong vài giây, nên kinh nghiệm liên quan lên đầu, tiêu đề khớp vị trí của tin, kết quả mang con số cụ thể, và thư xin việc giữ dạng teaser ngắn với một cầu nối "yêu cầu ↔ sự kiện khớp của bạn". Danh mục báo cáo mỗi mục dưới dạng PASS/FAIL: **lỗi chặn** (chúng được sửa trước khi bạn thấy kết quả), **cảnh báo khuyên**. Mọi thứ được đặt gốc chỉ trong CV, hồ sơ, và hai trang của chính bạn — nó sắp lại và định hình lại những gì bạn đã có nhưng **không bao giờ bịa** một nhà tuyển dụng, chỉ số, hay tuyên bố. Có khóa LLM nó chạy trực tiếp; không khóa bạn nhận prompt chạy ngay. Tùy chọn gõ một vị trí/tiêu đề mục tiêu để lái nó. Xuất kết quả thành Markdown, PDF, hay DOCX bằng các nút trên thẻ kết quả.
 
 ### Kiểm tra cụm từ khuôn mẫu (v1.262.0)
 
@@ -2385,11 +2385,11 @@ Giữ nó trong phạm vi sở thích và lái hướng. Nó **không phải** n
 
 ### Nó lan tới mọi thứ như thế nào
 
-Khi bạn bấm **Save memory**, ghi chú được ghi vào tầng người dùng của dự án gốc của bạn tại `config/memory.md` và nhúng vào ngữ cảnh dự án chung. Điều đó nghĩa là nó tự động đi cùng **mọi** yêu cầu AI — các đánh giá, phỏng vấn thử, kế hoạch kết nối, các bản viết lại CV Studio — và trên **mọi** nhà cung cấp bạn đã cấu hình. Viết một lần; bạn không phải lặp lại trên mỗi trang. Như các tệp tầng người dùng khác của bạn, nó không bao giờ bị ghi đè khi bạn cập nhật hệ thống, và nó chỉ rời máy của bạn bên trong các prompt LLM bạn chọn chạy.
+Khi bạn bấm **Lưu bộ nhớ**, ghi chú được ghi vào tầng người dùng của dự án gốc của bạn tại `config/memory.md` và nhúng vào ngữ cảnh dự án chung. Điều đó nghĩa là nó tự động đi cùng **mọi** yêu cầu AI — các đánh giá, phỏng vấn thử, kế hoạch kết nối, các bản viết lại CV Studio — và trên **mọi** nhà cung cấp bạn đã cấu hình. Viết một lần; bạn không phải lặp lại trên mỗi trang. Như các tệp tầng người dùng khác của bạn, nó không bao giờ bị ghi đè khi bạn cập nhật hệ thống, và nó chỉ rời máy của bạn bên trong các prompt LLM bạn chọn chạy.
 
 ### Gợi ý từ dữ liệu của bạn
 
-Chưa biết viết gì? **✨ Suggest from my data** đọc tracker ứng tuyển của bạn và soạn một bộ gạch đầu dòng hành vi — các mẫu trong những gì bạn theo đuổi, chấp nhận, và từ chối. Chạy prompt nó đưa bạn trong bất kỳ LLM nào, xem lại các gợi ý, và dán một bản đã sửa vào ghi chú. Nó khai thác chỉ tracker của chính bạn và không bao giờ bịa sự kiện; bạn luôn xem lại trước khi bất cứ gì được lưu.
+Chưa biết viết gì? **✨ Gợi ý từ dữ liệu của tôi** đọc tracker ứng tuyển của bạn và soạn một bộ gạch đầu dòng hành vi — các mẫu trong những gì bạn theo đuổi, chấp nhận, và từ chối. Chạy prompt nó đưa bạn trong bất kỳ LLM nào, xem lại các gợi ý, và dán một bản đã sửa vào ghi chú. Nó khai thác chỉ tracker của chính bạn và không bao giờ bịa sự kiện; bạn luôn xem lại trước khi bất cứ gì được lưu.
 
 ## 26. Thống kê (`#/stats`)
 
@@ -2399,15 +2399,15 @@ Trang **Thống kê** gộp ba chế độ xem dưới một mục: một báo c
 
 ### Báo cáo thị trường
 
-Tab **Market report** nhờ mô hình một phân tích lương và thị trường lao động cho *các*-vị trí mục tiêu của bạn — nó đọc CV và hồ sơ của bạn để biết cần bao phủ những vị trí và cấp bậc nào. Gõ một **Region / market** (ví dụ `Russia`, `EU-remote`, `US`, hay `Germany`), chọn một **Currency**, và bấm **Generate market report**. Bạn nhận một báo cáo có cấu trúc với tóm tắt điều hành, lương theo cấp (trung vị cộng P10/P25/P75/P92), các nhà tuyển dụng hàng đầu, một bảng kỹ năng đang cần, tần suất phúc lợi, tỷ lệ văn phòng/hybrid/remote, các xu hướng-12–24-tháng kể cả tác động AI, và hướng dẫn đàm phán. Mọi con số là một **ước tính định hướng từ kiến thức huấn luyện của mô hình** — không phải dữ liệu thu thập hay trực tiếp — và báo cáo nói vậy; hãy coi các con số như khoảng, không phải báo giá. Chưa có khóa API bạn nhận một prompt sao chép dán thay vì một báo cáo bịa. Dùng **Download .md**, **Save as PDF**, hay **Copy** để mang báo cáo khỏi ứng dụng.
+Tab **Báo cáo thị trường** nhờ mô hình một phân tích lương và thị trường lao động cho *các*-vị trí mục tiêu của bạn — nó đọc CV và hồ sơ của bạn để biết cần bao phủ những vị trí và cấp bậc nào. Gõ một **Khu vực / thị trường** (ví dụ `Russia`, `EU-remote`, `US`, hay `Germany`), chọn một **Đơn vị tiền**, và bấm **Tạo báo cáo thị trường**. Bạn nhận một báo cáo có cấu trúc với tóm tắt điều hành, lương theo cấp (trung vị cộng P10/P25/P75/P92), các nhà tuyển dụng hàng đầu, một bảng kỹ năng đang cần, tần suất phúc lợi, tỷ lệ văn phòng/hybrid/remote, các xu hướng-12–24-tháng kể cả tác động AI, và hướng dẫn đàm phán. Mọi con số là một **ước tính định hướng từ kiến thức huấn luyện của mô hình** — không phải dữ liệu thu thập hay trực tiếp — và báo cáo nói vậy; hãy coi các con số như khoảng, không phải báo giá. Chưa có khóa API bạn nhận một prompt sao chép dán thay vì một báo cáo bịa. Dùng **Tải .md**, **Lưu thành PDF**, hay **Sao chép** để mang báo cáo khỏi ứng dụng.
 
 ### Pipeline của tôi
 
-Tab **My pipeline** vẽ tracker ứng tuyển của chính bạn — không gì bên ngoài. Nó hiển thị bạn đã theo dõi bao nhiêu vị trí, phân bố điểm của bạn, phễu trạng thái, các công ty và vị trí hàng đầu của bạn, các đơn ứng tuyển theo thời gian, và các tỷ lệ chuyển đổi (bao nhiêu phần trăm đơn đạt tới Applied, Responded, Interview, và Offer). Đó là tấm gương trung thực của cuộc tìm kiếm của bạn: nó chỉ phản ánh những gì đã có trong `data/applications.md`.
+Tab **Phễu của tôi** vẽ tracker ứng tuyển của chính bạn — không gì bên ngoài. Nó hiển thị bạn đã theo dõi bao nhiêu vị trí, phân bố điểm của bạn, phễu trạng thái, các công ty và vị trí hàng đầu của bạn, các đơn ứng tuyển theo thời gian, và các tỷ lệ chuyển đổi (bao nhiêu phần trăm đơn đạt tới Applied, Responded, Interview, và Offer). Đó là tấm gương trung thực của cuộc tìm kiếm của bạn: nó chỉ phản ánh những gì đã có trong `data/applications.md`.
 
 ### Xu hướng vị trí mục tiêu
 
-Tab **Target role trend** là chế độ xem ban đầu: số đếm việc làm và lương trung vị theo quốc gia cho các vị trí mục tiêu của bạn, tổng hợp từ lượt quét gần nhất của bạn, với một bộ chọn tiền tệ và một tổng quan **Postings by target role**. **Save snapshot** ghi lại tổng hợp hiện tại để bạn xem số đếm việc làm di chuyển ra sao theo thời gian, và đường xu hướng đọc lại những ảnh chụp ấy. Dữ liệu thưa là mong đợi và được gán nhãn tham khảo — nó không bao giờ được làm đầy bằng số bịa.
+Tab **Target role trend** là chế độ xem ban đầu: số đếm việc làm và lương trung vị theo quốc gia cho các vị trí mục tiêu của bạn, tổng hợp từ lượt quét gần nhất của bạn, với một bộ chọn tiền tệ và một tổng quan **Số tin theo vị trí mục tiêu**. **Lưu ảnh chụp** ghi lại tổng hợp hiện tại để bạn xem số đếm việc làm di chuyển ra sao theo thời gian, và đường xu hướng đọc lại những ảnh chụp ấy. Dữ liệu thưa là mong đợi và được gán nhãn tham khảo — nó không bao giờ được làm đầy bằng số bịa.
 
 ### Thống kê chi tiết (v1.269.0)
 
@@ -2427,7 +2427,7 @@ Thẻ **{{t:statsd.tab}}** biến mỗi đơn ứng tuyển và mỗi bài đăn
 
 ### Toàn thời gian & lương thưởng
 
-Tab **Lifetime** (v1.118.0) chuyển tiếp hai script dự án gốc không tốn token, chỉ đọc: `stats.mjs` — bản gộp tracker toàn thời gian của bạn, các tỷ lệ phễu lũy kế (phản hồi / phỏng vấn / offer), tổng số scanner, và độ phủ cổng — và `salary-gap.mjs` — lương mong muốn so với đăng tuyển so với thực tế cho từng đơn, gộp từ các Machine Summary của báo cáo và `data/salary-observations.tsv`. Mẫu nhỏ được gán nhãn tham khảo; không có dự án gốc thì tab hiện một ghi chú trung thực.
+Tab **Toàn thời gian** (v1.118.0) chuyển tiếp hai script dự án gốc không tốn token, chỉ đọc: `stats.mjs` — bản gộp tracker toàn thời gian của bạn, các tỷ lệ phễu lũy kế (phản hồi / phỏng vấn / offer), tổng số scanner, và độ phủ cổng — và `salary-gap.mjs` — lương mong muốn so với đăng tuyển so với thực tế cho từng đơn, gộp từ các Machine Summary của báo cáo và `data/salary-observations.tsv`. Mẫu nhỏ được gán nhãn tham khảo; không có dự án gốc thì tab hiện một ghi chú trung thực.
 
 ### Nhật ký tự đánh giá kỹ năng (`#/assessments`)
 
@@ -2435,23 +2435,23 @@ Tab **Lifetime** (v1.118.0) chuyển tiếp hai script dự án gốc không t�
 
 ## 27. Kế hoạch sự nghiệp (`#/career-plan`)
 
-Trang **Career plan** biến CV và hồ sơ của bạn thành một kế hoạch phát triển cụ thể, được cá nhân hóa — kiểu kế hoạch bạn sẽ dựng cùng một coach sự nghiệp, nhưng được tạo từ chính tài liệu của bạn và thuộc về bạn để sửa.
+Trang **Kế hoạch sự nghiệp** biến CV và hồ sơ của bạn thành một kế hoạch phát triển cụ thể, được cá nhân hóa — kiểu kế hoạch bạn sẽ dựng cùng một coach sự nghiệp, nhưng được tạo từ chính tài liệu của bạn và thuộc về bạn để sửa.
 
 ### Tạo một kế hoạch
 
-Chọn một **Horizon** (6, 12, hay 24 tháng), tùy chọn gõ một **Focus** (ví dụ "chuyển sang quản lý", "đi remote", hay "đổi sang Go"), và bấm **Generate plan**. Mô hình đọc CV, hồ sơ, hai-trang, và ghi chú bộ nhớ của bạn (qua ngữ cảnh dự án chung) và viết một kế hoạch có cấu trúc: một ảnh chụp điểm khởi đầu trung thực, một SWOT thế mạnh và tăng trưởng, các mục tiêu diễn đạt dưới dạng SMART / OKR / WOOP, các quỹ đạo sự nghiệp thay thế kèm đánh đổi, một kế hoạch kỹ năng cứng/mềm, một lộ trình theo tháng cho chặng bạn chọn, cách theo dõi tiến độ, các bẫy dễ dính, và các nước đi hỗ trợ. Mọi khuyến nghị được đặt gốc vào những gì tài liệu của bạn thực sự thể hiện — nó lập kế hình tiến lên, không bao giờ bịa sự kiện về lịch sử của bạn. Chưa có khóa API bạn nhận một prompt sao chép dán thay thế.
+Chọn một **Chặng** (6, 12, hay 24 tháng), tùy chọn gõ một **Focus** (ví dụ "chuyển sang quản lý", "đi remote", hay "đổi sang Go"), và bấm **Tạo kế hoạch**. Mô hình đọc CV, hồ sơ, hai-trang, và ghi chú bộ nhớ của bạn (qua ngữ cảnh dự án chung) và viết một kế hoạch có cấu trúc: một ảnh chụp điểm khởi đầu trung thực, một SWOT thế mạnh và tăng trưởng, các mục tiêu diễn đạt dưới dạng SMART / OKR / WOOP, các quỹ đạo sự nghiệp thay thế kèm đánh đổi, một kế hoạch kỹ năng cứng/mềm, một lộ trình theo tháng cho chặng bạn chọn, cách theo dõi tiến độ, các bẫy dễ dính, và các nước đi hỗ trợ. Mọi khuyến nghị được đặt gốc vào những gì tài liệu của bạn thực sự thể hiện — nó lập kế hình tiến lên, không bao giờ bịa sự kiện về lịch sử của bạn. Chưa có khóa API bạn nhận một prompt sao chép dán thay thế.
 
 ### Sửa và lưu
 
-Kế hoạch đổ vào một vùng văn bản có thể sửa — sửa bất cứ gì, rồi bấm **Save plan**. Nó được ghi vào tầng người dùng của dự án gốc của bạn tại `config/career-plan.md`, nên nó sống sót qua các bản cập nhật hệ thống và chỉ rời máy của bạn bên trong các prompt LLM bạn chọn chạy. **Preview** render Markdown của bạn để bạn đọc nó có định dạng trước khi lưu.
+Kế hoạch đổ vào một vùng văn bản có thể sửa — sửa bất cứ gì, rồi bấm **Lưu kế hoạch**. Nó được ghi vào tầng người dùng của dự án gốc của bạn tại `config/career-plan.md`, nên nó sống sót qua các bản cập nhật hệ thống và chỉ rời máy của bạn bên trong các prompt LLM bạn chọn chạy. **Xem trước** render Markdown của bạn để bạn đọc nó có định dạng trước khi lưu.
 
 ### Xuất
 
-Dùng **Download .md**, **Save as PDF**, hay **Copy** để mang kế hoạch khỏi ứng dụng — cùng các nút xuất được dùng khắp các báo cáo AI của ứng dụng. PDF đi qua bộ tạo PDF nội dòng hiện có; Markdown là tải trực tiếp.
+Dùng **Tải .md**, **Lưu thành PDF**, hay **Sao chép** để mang kế hoạch khỏi ứng dụng — cùng các nút xuất được dùng khắp các báo cáo AI của ứng dụng. PDF đi qua bộ tạo PDF nội dòng hiện có; Markdown là tải trực tiếp.
 
 ### Bảng nhiệm vụ sự nghiệp
 
-**{{t:nav.tasks}}** (`#/tasks`, trong nhóm điều hướng **Growth**) là một kanban cá nhân cho công việc sự nghiệp của chính bạn — chuẩn bị phỏng vấn, kế hoạch học tập, follow-up kết nối — tách khỏi trình theo dõi ứng tuyển, vốn tiếp tục theo dõi tin tuyển dụng. Bảng có ba cột — **{{t:tasks.col.backlog}}**, **{{t:tasks.col.inProgress}}** và **{{t:tasks.col.done}}**, mỗi cột một bộ đếm trực tiếp — và kéo một thẻ giữa chúng chính là thay đổi trạng thái: nước đi được lưu ngay qua một lần gọi API chuẩn duy nhất, nếu lưu thất bại thẻ quay về cột của nó cùng một thông báo trung thực. Đường bàn phím làm điều tương tự — **←** / **→** di chuyển thẻ đang-focus, **Enter** mở hộp chi tiết — và dưới 900 px một ô chọn trạng thái trên từng thẻ làm y như vậy không cần kéo.
+**{{t:nav.tasks}}** (`#/tasks`, trong nhóm điều hướng **Phát triển**) là một kanban cá nhân cho công việc sự nghiệp của chính bạn — chuẩn bị phỏng vấn, kế hoạch học tập, follow-up kết nối — tách khỏi trình theo dõi ứng tuyển, vốn tiếp tục theo dõi tin tuyển dụng. Bảng có ba cột — **{{t:tasks.col.backlog}}**, **{{t:tasks.col.inProgress}}** và **{{t:tasks.col.done}}**, mỗi cột một bộ đếm trực tiếp — và kéo một thẻ giữa chúng chính là thay đổi trạng thái: nước đi được lưu ngay qua một lần gọi API chuẩn duy nhất, nếu lưu thất bại thẻ quay về cột của nó cùng một thông báo trung thực. Đường bàn phím làm điều tương tự — **←** / **→** di chuyển thẻ đang-focus, **Enter** mở hộp chi tiết — và dưới 900 px một ô chọn trạng thái trên từng thẻ làm y như vậy không cần kéo.
 
 Tạo một nhiệm vụ bằng nút **{{t:tasks.add}}** ở cột nó thuộc về. Hộp chi tiết chứa **{{t:tasks.field.title}}**, **{{t:tasks.field.notes}}** văn bản tự do, **{{t:tasks.field.priority}}** ba mức (cao / thường / thấp) và tối đa tám **{{t:tasks.field.tags}}** phân tách bằng dấu phẩy; lưu bằng **{{t:tasks.save}}** hoặc xóa sau xác nhận bằng **{{t:tasks.delete}}**. Mọi thứ lưu bền trong `data/career-tasks.json` ở thư mục dữ liệu dự án gốc của bạn — cục bộ trước, không đám mây.
 
@@ -2462,11 +2462,11 @@ Tạo một nhiệm vụ bằng nút **{{t:tasks.add}}** ở cột nó thuộc v
 
 ## 28. Định hướng sự nghiệp (`#/orientation`)
 
-Trang **Career orientation** trả lời "những hướng nào thực sự phù hợp với tôi?" — kiểu đọc bạn sẽ nhận từ một bài test hướng nghiệp, nhưng suy ra từ chính CV và hồ sơ của bạn chứ không phải từ một bảng câu hỏi.
+Trang **Định hướng sự nghiệp** trả lời "những hướng nào thực sự phù hợp với tôi?" — kiểu đọc bạn sẽ nhận từ một bài test hướng nghiệp, nhưng suy ra từ chính CV và hồ sơ của bạn chứ không phải từ một bảng câu hỏi.
 
 ### Nó tạo ra gì
 
-Bấm **Generate profile** và mô hình đọc CV, hồ sơ, hai-trang, và ghi chú bộ nhớ của bạn rồi viết một hồ sơ định hướng sự nghiệp: các **vectơ sự nghiệp khớp nhất** của bạn (trong tám archetype — Functionalist, Administrator, Communicator, Specialist, Analyst, Innovator, Manager, Entrepreneur — cái nào khớp tốt nhất, kèm bằng chứng từ CV của bạn), một xu hướng loại hình sự nghiệp, một bộ **vị trí đề xuất**, các **thế mạnh chuyên môn** gắn với những gì CV thể hiện, các **xu hướng phong cách làm việc** ("CV của bạn đọc ra sao" trên vài trục), và các **khuyến nghị phát triển** để mở rộng độ phù hợp của bạn.
+Bấm **Tạo hồ sơ** và mô hình đọc CV, hồ sơ, hai-trang, và ghi chú bộ nhớ của bạn rồi viết một hồ sơ định hướng sự nghiệp: các **vectơ sự nghiệp khớp nhất** của bạn (trong tám archetype — Functionalist, Administrator, Communicator, Specialist, Analyst, Innovator, Manager, Entrepreneur — cái nào khớp tốt nhất, kèm bằng chứng từ CV của bạn), một xu hướng loại hình sự nghiệp, một bộ **vị trí đề xuất**, các **thế mạnh chuyên môn** gắn với những gì CV thể hiện, các **xu hướng phong cách làm việc** ("CV của bạn đọc ra sao" trên vài trục), và các **khuyến nghị phát triển** để mở rộng độ phù hợp của bạn.
 
 ### Nó được tạo ra như thế nào
 
@@ -2474,7 +2474,7 @@ Bấm **Generate profile** và mô hình đọc CV, hồ sơ, hai-trang, và ghi
 
 ### Xuất
 
-Dùng **Download .md**, **Save as PDF**, hay **Copy** để giữ hồ sơ — cùng các nút xuất được dùng khắp các báo cáo AI của ứng dụng. PDF đi qua bộ tạo PDF nội dòng hiện có; Markdown là tải trực tiếp.
+Dùng **Tải .md**, **Lưu thành PDF**, hay **Sao chép** để giữ hồ sơ — cùng các nút xuất được dùng khắp các báo cáo AI của ứng dụng. PDF đi qua bộ tạo PDF nội dòng hiện có; Markdown là tải trực tiếp.
 
 ## 29. Tuyên ngôn CareerOps
 
@@ -2495,7 +2495,7 @@ ADR, nhật ký tiến độ và các eval quy trình. Những gì thực sự �
 
 ## 30. Hermes & Telegram
 
-**Hermes của Nous Research** là một agent tự chủ mở — gọi công cụ, skill, và hơn-20-kênh nhắn tin, trong đó có Telegram. **Từ v1.151.0, Hermes là một nhà cung cấp LLM được nối hẳn:** chạy OpenAI compatible API Server của nó (`hermes gateway`), đặt `HERMES_API_KEY` trong **App settings**, và career-ops-ui chạy các lượt đánh giá trực tiếp qua Hermes cục bộ của bạn. Mục này cũng bao gồm chạy ứng dụng trên một máy chủ đám mây và cầu nối các sự kiện của nó sang Telegram qua Hermes — hai việc đó là hướng dẫn vận hành, không phải tính năng ứng dụng. Hướng dẫn đầy đủ là `docs/integrations/HERMES.md`, và skill `hermes-bridge` đi từng bước.
+**Hermes của Nous Research** là một agent tự chủ mở — gọi công cụ, skill, và hơn-20-kênh nhắn tin, trong đó có Telegram. **Từ v1.151.0, Hermes là một nhà cung cấp LLM được nối hẳn:** chạy OpenAI compatible API Server của nó (`hermes gateway`), đặt `HERMES_API_KEY` trong **Cài đặt ứng dụng**, và career-ops-ui chạy các lượt đánh giá trực tiếp qua Hermes cục bộ của bạn. Mục này cũng bao gồm chạy ứng dụng trên một máy chủ đám mây và cầu nối các sự kiện của nó sang Telegram qua Hermes — hai việc đó là hướng dẫn vận hành, không phải tính năng ứng dụng. Hướng dẫn đầy đủ là `docs/integrations/HERMES.md`, và skill `hermes-bridge` đi từng bước.
 
 ### Hermes là gì
 
@@ -2523,7 +2523,7 @@ Thuê một VPS nhỏ (1 vCPU / 1 GB RAM là dư dả cho trình xem) chạy m�
 
 ### Chọn engine của bạn
 
-career-ops không ràng buộc CLI, nên bạn có ba lựa chọn trung thực cho AI. **Gói đăng ký Claude của bạn** — cài CLI-**Claude Code** trên cái hộp và `claude login` với gói Pro/Max; các lần chạy agent của dự án gốc khi đó dùng gói đăng ký của bạn, không có hóa đơn API theo token. **Hermes** — chạy `hermes gateway` trên cùng cái hộp (nó cung cấp một API tương thích OpenAI tại `http://127.0.0.1:8642/v1`) và đặt `HERMES_API_KEY` trong **App settings**; các lượt đánh giá trực tiếp của career-ops-ui điều hướng qua nó (cuối trong thứ tự nhà cung cấp tự động). **Các khóa API** — đặt `ANTHROPIC_API_KEY` (hay bất kỳ nhà cung cấp nào: Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes → DeepSeek → GLM (Z.ai) → Kimi (Moonshot) → MiniMax → Mistral → Grok (xAI) → Together → Fireworks → Ollama → BytePlus Ark → Volcengine Ark) vào `.env` của dự án gốc, và các hành động-⚡-trực tiếp chạy headless. Bạn có thể trộn: một gói đăng ký Claude cho công việc agent nặng của dự án gốc, và một nhà cung cấp rẻ hay cục bộ cho các lượt đánh giá nhanh của trình xem.
+career-ops không ràng buộc CLI, nên bạn có ba lựa chọn trung thực cho AI. **Gói đăng ký Claude của bạn** — cài CLI-**Claude Code** trên cái hộp và `claude login` với gói Pro/Max; các lần chạy agent của dự án gốc khi đó dùng gói đăng ký của bạn, không có hóa đơn API theo token. **Hermes** — chạy `hermes gateway` trên cùng cái hộp (nó cung cấp một API tương thích OpenAI tại `http://127.0.0.1:8642/v1`) và đặt `HERMES_API_KEY` trong **Cài đặt ứng dụng**; các lượt đánh giá trực tiếp của career-ops-ui điều hướng qua nó (cuối trong thứ tự nhà cung cấp tự động). **Các khóa API** — đặt `ANTHROPIC_API_KEY` (hay bất kỳ nhà cung cấp nào: Anthropic → Gemini → OpenAI → Qwen → OpenRouter → GitHub Models → Hermes → DeepSeek → GLM (Z.ai) → Kimi (Moonshot) → MiniMax → Mistral → Grok (xAI) → Together → Fireworks → Ollama → BytePlus Ark → Volcengine Ark) vào `.env` của dự án gốc, và các hành động-⚡-trực tiếp chạy headless. Bạn có thể trộn: một gói đăng ký Claude cho công việc agent nặng của dự án gốc, và một nhà cung cấp rẻ hay cục bộ cho các lượt đánh giá nhanh của trình xem.
 
 ### Lộ nó ra ngoài một cách an toàn
 
@@ -2551,7 +2551,7 @@ Rồi thêm coworker trong panel-**Install a coworker** của OpenWorker — b�
 
 Bản đồ hiển thị kết quả quét, pipeline đang chờ và tracker của bạn trên một bản đồ OpenStreetMap. Một **chấm đặc** là một điểm đánh giá (tracker); một **vòng tròn** là một gợi ý khớp tiêu đề cho một tin bạn chưa đánh giá (pipeline, quét). Một **con số** gộp các tin gần nhau và hiển thị điểm/khớp tốt nhất đang thấy; phóng to để tách chúng. Thang xanh ngọc sang xám tuyến tính làm các việc mạnh nhất lớn nhất và nổi bật nhất trong khi các việc yếu lùi xa. 📍 đánh dấu một địa chỉ nhà tuyển dụng tìm thấy trong OpenStreetMap, nếu không chấm nằm tại trung tâm của địa điểm.
 
-Thanh công cụ lọc các lớp, điểm đánh giá (**All / 3.0+ / 3.8+ / 4.2+**) và, khi dữ liệu-`career-ops-plugin-commute`-v0.2.0-có mặt, thời gian lái xe tối đa. Các việc chưa đánh giá và các lượt đi làm không rõ có các công tắc độc lập, mặc định bao hàm. Các lựa chọn được giữ trong trình duyệt này; **Reset** khôi phục mặc định và **Fit results** là hành động lọc duy nhất định hình lại bản đồ. Một ngôi nhà đã cấu hình được hiển thị như một mốc tham chiếu trung tính và không bao giờ được đếm hay gộm cụm. Trên điện thoại bản đồ lấp đầy khung hình hữu dụng: **Filters** mở một bottom sheet, và lần chạm mốc đầu tiền nhìn peek công ty + tiêu đề, điểm/khớp và lượt đi làm; chạm thẻ để mở việc làm.
+Thanh công cụ lọc các lớp, điểm đánh giá (**All / 3.0+ / 3.8+ / 4.2+**) và, khi dữ liệu-`career-ops-plugin-commute`-v0.2.0-có mặt, thời gian lái xe tối đa. Các việc chưa đánh giá và các lượt đi làm không rõ có các công tắc độc lập, mặc định bao hàm. Các lựa chọn được giữ trong trình duyệt này; **Đặt lại** khôi phục mặc định và **Lọc theo độ khớp** là hành động lọc duy nhất định hình lại bản đồ. Một ngôi nhà đã cấu hình được hiển thị như một mốc tham chiếu trung tính và không bao giờ được đếm hay gộm cụm. Trên điện thoại bản đồ lấp đầy khung hình hữu dụng: **Bộ lọc** mở một bottom sheet, và lần chạm mốc đầu tiền nhìn peek công ty + tiêu đề, điểm/khớp và lượt đi làm; chạm thẻ để mở việc làm.
 
 UI đọc hợp đồng ổn định `config/plugins.yml` + `data/commute.tsv` của plugin qua một endpoint no-store. Các URL router, email geocoder và các cài đặt plugin riêng khác không bao giờ tới trình duyệt. Cùng sở thích đi làm ấy điều khiển các cột Location/Drive tùy chọn, bộ lọc và sắp xếp của Tracker.
 

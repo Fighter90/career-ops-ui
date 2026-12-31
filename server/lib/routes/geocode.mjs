@@ -1,7 +1,19 @@
 /**
  * Location geocoder for the #/map view.
  *
- *   GET /api/geocode?q=<location>[&company=<name>] → { lat, lon, exact }
+ *   GET  /api/geocode?q=<location>[&company=<name>] → { lat, lon, exact }
+ *   POST /api/geocode/batch { items: [{ q, company? }, …] }
+ *        → { results: [{ lat, lon, exact, pending?, error?, retryAfter? }, …], retryAfter? }
+ *
+ * The batch route is what #/map uses (CAR-381): one request resolves every
+ * distinct place+employer group from the cache, and only uncached groups
+ * spend the server-side Nominatim budget. Work inside one batch request is
+ * bounded by GEOCODE_BATCH_WAIT_MS (default 2 s) so a cold map never blocks
+ * the response for tens of seconds; items still waiting carry
+ * `pending: true` + `retryAfter` and the client retries only those. A batch
+ * whose every item is blocked by the shared budget/backoff answers 503 +
+ * Retry-After exactly like the single GET (partial batches answer 200 and
+ * name the retry window on the pending entries).
  *
  * The location must resolve to at least county/city precision (Nominatim
  * place_rank ≥ 12): "Baden-Württemberg, Germany" is a state centroid, not a
@@ -23,6 +35,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { WEB_UI_ROOT } from '../paths.mjs';
 import { withFileLock, atomicWrite } from '../file-lock.mjs';
+import { writeRateLimit } from '../rate-limit.mjs';
 
 const NOMINATIM_BASE = (process.env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org').replace(/\/+$/, '');
 const NOMINATIM = NOMINATIM_BASE + '/search';
@@ -53,6 +66,11 @@ const numEnv = (k, d) => {
 // instance from a burst too. Cached keys never consume the budget.
 const BUDGET_DEFAULT = 50;
 const BUDGET_WINDOW_DEFAULT = 60 * 1000;
+// CAR-381 — max items accepted by one POST /api/geocode/batch request.
+export const MAX_BATCH_ITEMS = 500;
+// Wall-clock budget one batch spends starting uncached Nominatim lookups;
+// cached hits after the deadline still answer (peek) without starting work.
+const BATCH_WAIT_DEFAULT = 2000;
 let budgetUsed = 0;
 let budgetSince = 0;
 
@@ -404,6 +422,108 @@ function cached(key, compute) {
   return run;
 }
 
+/**
+ * CAR-381 — cached-only lookup mirroring geocode()'s cache/stale rules.
+ * Returns the final answer when both the place and (when requested) the
+ * cleaned employer key are already cached, else null (needs work).
+ */
+function peekGeocode(q, company = '') {
+  const key = normalizeLocation(q);
+  if (!key) return { ...MISS, exact: false };
+  const c = loadCache();
+  const place = c.get(key);
+  if (!place) return null;
+  const stale = (place.lat != null && place.rank == null)
+    || (place.lat == null && place.rank != null && place.at == null);
+  if (stale) return null;
+  if (place.lat == null) return { ...MISS, exact: false };
+  const name = cleanCompany(company);
+  if (name) {
+    const firmKey = `co:${name.toLowerCase()}|${key}`;
+    if (!c.has(firmKey)) return null;
+    const firm = c.get(firmKey);
+    if (firm && firm.lat != null) return { lat: firm.lat, lon: firm.lon, exact: true };
+  }
+  return { lat: place.lat, lon: place.lon, exact: false };
+}
+
+// CAR-433 — sentinel for a geocode call that lost the batch deadline race.
+const BATCH_TIMEOUT = Symbol('geocode-batch-timeout');
+
+/**
+ * Race `promise` against a timer without leaving the timer behind. The
+ * timer is deliberately ref'd while the batch waits (it is what bounds the
+ * HTTP response); clearing it on settlement keeps fast batches timer-free.
+ */
+function waitAtMost(promise, ms) {
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(BATCH_TIMEOUT), Math.max(0, ms));
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * CAR-381 — resolve a list of `{ q, company? }` items through the same
+ * geocode() path (normalized-location cache, serialized Nominatim queue,
+ * budget + backoff). Cached hits resolve immediately; a slow/uncached run is
+ * bounded by `waitMs` (default GEOCODE_BATCH_WAIT_MS) and returns pending
+ * entries with `retryAfter` instead of holding the HTTP request open.
+ * CAR-433: every item — including the first — races the deadline, so a slow
+ * provider call or a wait behind the serialized queue cannot exceed `waitMs`.
+ */
+export async function geocodeBatch(items, deps = {}) {
+  const waitMs = Number.isFinite(deps.waitMs)
+    ? Math.max(0, deps.waitMs)
+    : numEnv('GEOCODE_BATCH_WAIT_MS', BATCH_WAIT_DEFAULT);
+  const started = Date.now();
+  const results = [];
+  let retryAfter = null;
+  const pushPending = () => {
+    results.push({ ...MISS, exact: false, pending: true, retryAfter: 1 });
+    retryAfter = retryAfter == null ? 1 : Math.min(retryAfter, 1);
+  };
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i] || {};
+    const q = typeof it.q === 'string' ? it.q : '';
+    const company = typeof it.company === 'string' ? it.company.slice(0, MAX_LEN) : '';
+    if (i > 0 && Date.now() - started >= waitMs) {
+      const hit = peekGeocode(q, company);
+      if (hit) { results.push(hit); continue; }
+      pushPending();
+      continue;
+    }
+    const remaining = waitMs - (Date.now() - started);
+    try {
+      const answer = await waitAtMost(geocode(q, deps, company), remaining);
+      if (answer === BATCH_TIMEOUT) {
+        // The lookup keeps running in the background (results land in the
+        // cache), but the response goes back now: a cached hit that completed
+        // just in time still answers, otherwise the item is retried later.
+        const hit = peekGeocode(q, company);
+        if (hit) { results.push(hit); continue; }
+        pushPending();
+        continue;
+      }
+      results.push(answer);
+    } catch (err) {
+      if (err && (err.code === 'GEOCODE_BUDGET' || err.code === 'GEOCODE_BACKOFF')) {
+        const ra = Number.isInteger(err.retryAfter) && err.retryAfter >= 1 ? err.retryAfter : 1;
+        const error = err.code === 'GEOCODE_BUDGET' ? 'geocode budget exhausted' : 'nominatim backoff';
+        results.push({ ...MISS, exact: false, pending: true, error, retryAfter: ra });
+        retryAfter = retryAfter == null ? ra : Math.min(retryAfter, ra);
+      } else {
+        // A provider failure is a definitive miss for this item (never cached
+        // as a place miss by geocode); other items in the batch still answer.
+        results.push({ ...MISS, exact: false, error: 'geocoder unavailable' });
+      }
+    }
+  }
+  const out = { results };
+  if (retryAfter != null) out.retryAfter = retryAfter;
+  return out;
+}
+
 /** Geocode one location (+ optional employer); cached, rate-limited. */
 export async function geocode(q, deps = {}, company = '') {
   const key = normalizeLocation(q);
@@ -478,6 +598,40 @@ export function registerGeocodeRoutes(app) {
           retryAfter,
         });
       }
+      res.status(502).json({ error: 'geocoder unavailable' });
+    }
+  });
+
+  // CAR-381 — one batched request for the whole map instead of a GET per
+  // distinct place+employer. Same cache/queue/budget as the single route, plus
+  // writeRateLimit (a POST triggers outbound Nominatim calls) and the regular
+  // request-guard same-origin check (non-safe method).
+  app.post('/api/geocode/batch', writeRateLimit(), async (req, res) => {
+    const items = req.body && req.body.items;
+    if (!Array.isArray(items)) return res.status(400).json({ error: 'items must be an array' });
+    if (items.length > MAX_BATCH_ITEMS) {
+      return res.status(400).json({ error: 'too many items', max: MAX_BATCH_ITEMS });
+    }
+    for (const it of items) {
+      if (!it || typeof it !== 'object' || Array.isArray(it) || typeof it.q !== 'string') {
+        return res.status(400).json({ error: 'each item needs a string q' });
+      }
+      if (it.q.length > MAX_QUERY) return res.status(400).json({ error: 'q too long' });
+      if (it.company !== undefined && typeof it.company !== 'string') {
+        return res.status(400).json({ error: 'company must be a string' });
+      }
+    }
+    try {
+      const { results, retryAfter } = await geocodeBatch(items);
+      const blocked = results.filter((r) => r && r.pending && r.error);
+      const answered = results.some((r) => r && !r.pending);
+      if (results.length > 0 && !answered && blocked.length === results.length) {
+        const retry = retryAfter || blocked[0].retryAfter || 1;
+        res.set('Retry-After', String(retry));
+        return res.status(503).json({ error: blocked[0].error, retryAfter: retry, results });
+      }
+      res.json(retryAfter != null ? { results, retryAfter } : { results });
+    } catch {
       res.status(502).json({ error: 'geocoder unavailable' });
     }
   });
