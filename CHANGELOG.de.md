@@ -3,6 +3,27 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.91] — 2026-12-31
+
+### Neu
+- **Bewerten: Nur speichern** (#762, beigesteuert von [@codeser](https://github.com/codeser)) — die Bewerten-Seite kann eine Stellenbeschreibung in `jds/` ablegen, ohne eine Bewertung auszuführen. Eine neue Schaltfläche **Nur speichern** mit einem optionalen Feld für den Dateinamen sendet an `/api/jds`; ist die Datei bereits vorhanden, wird vor dem Ersetzen nachgefragt. Neue Strings `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` in allen 18 UI-Sprachen. Schließt #751.
+- **Konfigurierbares Bewertungsbudget** (#761, beigesteuert von [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` legt das Ausgabebudget des Scoring-Schritts der zweistufigen Bewertung fest (Standard 2000, begrenzt auf den Bereich 256–32768 der Provider). Schließt #728.
+- **The Jobs API (`thejobsapi`) — eine NEUE Scan-Quelle** (#763, beigesteuert von [@codeser](https://github.com/codeser)) — ein optionaler geteilter US-Feed mit bis zu fünf Seiten × 100 Stellen, ohne Zugangsdaten. Host-gebunden an `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), verwirft abgelaufene Anzeigen und unsichere Links und trägt Arbeitsorttyp, Gehaltsangabe und Snippet mit. Registry **159 = 154 EN + 5 RU · 154 Adapter**.
+- **IT-jobbank (`itjobbank`) — eine NEUE Scan-Quelle** (#772) — das dänische IT-Jobboard IT-jobbank (it-jobbank.dk), gelesen über den RSS-Zwilling einer Such-URL (`/jobsoegning.rss`, `page=N`-Durchlauf, `max_pages` Standard 20 / max. 250); `careers_url` wird auf dem festgelegten Host automatisch erkannt, `provider: itjobbank` wählt explizit aus.
+- **Telegram-Jobkanal-Dokument** (#769) — `docs/telegram-channels.md`: eine verifizierte Liste von Telegram-Jobkanälen, die öffentliche `t.me/s/`-Vorschauen veröffentlichen (nur Konfigurationszusatz — kein Scanner-Code geändert).
+- **Tracker-Status Timeout und Offline** (#770) — zwei neue kanonische Tracker-Status vom Parent: **Timeout** (über 6 Monate keine Antwort nach der Bewerbung; Aliase `timed_out`, `no_response`, `no reply` sowie mehrsprachige Schreibweisen) und **Offline** (Stelle ging nach der Bewerbung offline oder schloss; Aliase `closed`, `expired`, `posting_closed` sowie mehrsprachige Schreibweisen), beide in der Gruppe `rejected`, setzbar über die Inline-Statusauswahl (keine Kanban-Drop-Ziele); Labels in allen 18 UI-Sprachen.
+
+### Behoben
+- **Indische Gehaltsschreibweise und Jahres-Suffixe** (#733) — `_salary-text.mjs` liest die indische 3-2-2-Gruppierung (`12,00,000`), akzeptiert „a year“ / „p.a.“ als Jahres-Suffixe, lässt nur ISO-4217-Währungscodes zu, sodass `12 LPA` / `8-12 CTC` abgelehnt statt als erfundener Währungsbetrag gelesen werden, und behandelt wöchentliche/tägliche Zeiträume (auch in `zoho-recruit`).
+- **thejobsapi: Fehler auf späteren Seiten** (#767) — eine fehlgeschlagene Seite nach der ersten behält die bereits geholten Teilergebnisse, statt das Board zu verwerfen; die Zähler in `CONTEXT.md` sind auf 159 / 154 synchronisiert.
+- **Liveness-Welle (Parent-Parität)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` erhalten die Schließungshinweis-Härtung des Parents: Schließungssubjekt- und Schließungs-Guard-Regeln, Erkennung von Fristverlängerungen („closed from 1 January“ → „geschlossen ab 1. Januar“), Behandlung der „filled with“-Phrase, „no longer“-Prosa, französische Schließungsverben, Schließungshinweise der britischen Regierung, i18n der Schließungshinweise, Workday-Ausfallbehandlung, Behandlung von GitHub-`?jid=`-Weiterleitungen (geschlossen / anderes Board) und ein Telegram-Post-URL-Leser (`telegram-url.mjs`).
+- **Abhängigkeiten** — `js-yaml` angehoben von 4.3.2 → 4.3.3 (#765); die cvstart.org-Seite überschreibt `domutils` (^4.1.2) und `css-what` (^8.1.0) auf gepatchte Versionen (#766).
+- **Test-Guard nach #761** (#768) — der quelltextstatische CAR-229-Guard akzeptiert den neuen Helfer `scoringMaxTokens()` und den Standard `: 2000;`.
+
+### Hinweise
+- Bewusst NICHT geändert: das Standard-Bewertungsbudget bleibt bei 2000 Tokens, wenn `EVAL_SCORE_MAX_TOKENS` nicht gesetzt ist; `LPA`/`CTC`-Angaben werden abgelehnt statt geraten; `thejobsapi` ist ein expliziter Opt-in (`provider: thejobsapi`, kein automatisches Beanspruchen von Firmen-Boards).
+
+
 ## [1.271.90] — 2026-12-31
 
 ### Behoben

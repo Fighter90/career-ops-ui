@@ -3,6 +3,27 @@
 > Nhật ký này nay chứa đầy đủ lịch sử các bản phát hành. Các mục phát hành trước khi có bản địa hóa tiếng Việt (v1.254.0) xuất hiện bên dưới bằng bản gốc tiếng Anh — bản dịch còn đang chờ; bản chính thức là [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 > _Các mục từ [1.271.3] đang chờ dịch — bản gốc tiếng Anh bên dưới._
 
+## [1.271.91] — 2026-12-31
+
+### Đã thêm
+- **Evaluate: Chỉ lưu** (#762, đóng góp bởi [@codeser](https://github.com/codeser)) — trang Evaluate nay có thể lưu mô tả công việc vào `jds/` mà không chạy đánh giá. Một nút **Chỉ lưu** mới cùng trường tên tệp tùy chọn gửi POST tới `/api/jds`; tệp đã tồn tại sẽ hỏi trước khi ghi đè. Các chuỗi mới `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` trong cả 18 ngôn ngữ giao diện. Đóng #751.
+- **Ngân sách chấm điểm cấu hình được** (#761, đóng góp bởi [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` đặt ngân sách đầu ra của bước chấm điểm trong đánh giá hai bước (mặc định 2000, kẹp vào khoảng 256–32768 của các nhà cung cấp). Đóng #728.
+- **The Jobs API (`thejobsapi`) — một nguồn quét MỚI** (#763, đóng góp bởi [@codeser](https://github.com/codeser)) — một feed Hoa Kỳ dùng chung tùy chọn, tối đa năm trang × 100 việc làm, không cần thông tin xác thực. Ghim host tại `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), loại bỏ các tin đã hết hạn và liên kết không an toàn, mang theo loại nơi làm việc, nhãn lương và đoạn trích. Đăng ký **159 = 154 EN + 5 RU · 154 adapter**.
+- **IT-jobbank (`itjobbank`) — một nguồn quét MỚI** (#772) — bảng việc làm IT-jobbank (it-jobbank.dk) của Đan Mạch, đọc qua bản song sinh RSS của một URL tìm kiếm (`/jobsoegning.rss`, duyệt `page=N`, `max_pages` mặc định 20 / tối đa 250); `careers_url` tự động nhận diện trên máy chủ đã ghim, `provider: itjobbank` chọn tường minh.
+- **Tài liệu kênh việc làm Telegram** (#769) — `docs/telegram-channels.md`: danh sách đã xác minh các kênh việc làm Telegram đăng bản xem trước công khai `t.me/s/` (chỉ bổ sung cấu hình — không thay đổi mã trình quét).
+- **Trạng thái Timeout và Offline của tracker** (#770) — hai trạng thái chuẩn mới của tracker lấy từ dự án cha: **Timeout** (không phản hồi hơn 6 tháng sau khi ứng tuyển; bí danh `timed_out`, `no_response`, `no reply` cùng các cách viết đa ngôn ngữ) và **Offline** (tin tuyển dụng ngoài tuyến hoặc đã đóng sau khi ứng tuyển; bí danh `closed`, `expired`, `posting_closed` cùng các cách viết đa ngôn ngữ), cả hai thuộc nhóm `rejected`, đặt được qua hộp chọn trạng thái nội tuyến (không phải đích kéo thả trên kanban); nhãn ở cả 18 ngôn ngữ giao diện.
+
+### Đã sửa
+- **Ký hiệu lương Ấn Độ và hậu tố theo năm** (#733) — `_salary-text.mjs` đọc nhóm 3-2-2 kiểu Ấn Độ (`12,00,000`), chấp nhận “a year” / “p.a.” làm hậu tố theo năm, đưa các mã tiền tệ ISO-4217 vào danh sách cho phép để `12 LPA` / `8-12 CTC` bị từ chối thay vì bị đọc thành giá trị tiền tệ giả, và xử lý các kỳ theo tuần/theo ngày (cả trong `zoho-recruit`).
+- **Lỗi ở các trang sau của thejobsapi** (#767) — một trang bị lỗi sau trang đầu tiên sẽ giữ lại các phần đã lấy được thay vì vứt bỏ cả bảng; số đếm trong `CONTEXT.md` được đồng bộ thành 159 / 154.
+- **Đợt sóng liveness (ngang hàng với dự án cha)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` nhận phần gia cố thông báo đóng từ dự án cha: quy tắc chủ thể và bảo vệ đóng, nhận diện gia hạn hạn chót ("closed from 1 January"), xử lý cụm từ "filled with", văn phong "no longer", động từ đóng tiếng Pháp, thông báo đóng của chính phủ Anh, i18n thông báo đóng, xử lý sự cố Workday, xử lý chuyển hướng GitHub `?jid=` (đã đóng / bảng khác) và trình đọc URL bài đăng Telegram (`telegram-url.mjs`).
+- **Phụ thuộc** — `js-yaml` nâng 4.3.2 → 4.3.3 (#765); trang web cvstart.org ghi đè `domutils` (^4.1.2) và `css-what` (^8.1.0) lên các phiên bản đã vá (#766).
+- **Chốt kiểm thử sau #761** (#768) — chốt tĩnh mã nguồn của CAR-229 chấp nhận helper `scoringMaxTokens()` mới và giá trị mặc định `: 2000;`.
+
+### Ghi chú
+- Cố ý KHÔNG thay đổi: ngân sách chấm điểm mặc định vẫn là 2000 token khi `EVAL_SCORE_MAX_TOKENS` không được đặt; các nhãn `LPA`/`CTC` bị từ chối chứ không bị đoán; `thejobsapi` là opt-in rõ ràng (`provider: thejobsapi`, không tự nhận các bảng của công ty).
+
+
 ## [1.271.90] — 2026-12-31
 
 ### Đã sửa

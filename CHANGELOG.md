@@ -1,3 +1,23 @@
+## [1.271.91] — 2026-12-31
+
+### Added
+- **Evaluate: Save only** (#762, contributed by [@codeser](https://github.com/codeser)) — the Evaluate page can save a job description to `jds/` without running an evaluation. A new **Save only** button with an optional file-name field posts to `/api/jds`; an existing file asks before replacing it. New `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` strings in all 18 UI locales. Closes #751.
+- **Configurable scoring budget** (#761, contributed by [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` sets the two-step evaluation's scoring-step output budget (default 2000, clamped to the providers' 256–32768 range). Closes #728.
+- **The Jobs API (`thejobsapi`) — a NEW scan source** (#763, contributed by [@codeser](https://github.com/codeser)) — an optional shared US feed of up to five pages × 100 jobs, no credentials. Host-pinned to `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), drops expired postings and unsafe links, and carries workplace type, salary label and snippet.
+- **IT-jobbank (`itjobbank`) — a NEW scan source** (#772) — Denmark's IT-jobbank (it-jobbank.dk) career board, read through the RSS twin of a search URL (`/jobsoegning.rss`, `page=N` walk, `max_pages` default 20 / max 250); `careers_url` auto-detects on the pinned host, `provider: itjobbank` selects explicitly. Registry **159 = 154 EN + 5 RU · 154 adapters**.
+- **Telegram job channels doc** (#769) — `docs/telegram-channels.md`: a verified list of Telegram job channels that publish public `t.me/s/` previews (config-only addition — no scanner code changed).
+- **Tracker Timeout and Offline states** (#770) — two new canonical tracker states from the parent: **Timeout** (no response for over 6 months after applying; aliases `timed_out`, `no_response`, `no reply`, plus multilingual spellings) and **Offline** (posting went offline or closed after applying; aliases `closed`, `expired`, `posting_closed`, plus multilingual spellings), both in the `rejected` group, settable through the inline status select (not kanban drop targets); labels in all 18 UI locales.
+
+### Fixed
+- **Indian salary notation and annual suffixes** (#733) — `_salary-text.mjs` reads the 3-2-2 Indian grouping (`12,00,000`), accepts “a year” / “p.a.” as annual suffixes, whitelists ISO-4217 currency codes so `12 LPA` / `8-12 CTC` are refused instead of read as a fake currency amount, and handles weekly/daily periods (also in `zoho-recruit`).
+- **thejobsapi later-page failures** (#767) — a failed page after the first keeps the partials already fetched instead of discarding the board; `CONTEXT.md` counts synced to the registry.
+- **Liveness wave (parent parity)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` gain the parent's closure-notice hardening: closure-subject and closure-guard rules, deadline-extension detection ("closed from 1 January"), "filled with" phrase handling, "no longer" prose, French closure verbs, UK government closure notices, closed-notice i18n, Workday outage handling, GitHub `?jid=` closed / other-board redirect handling, and a Telegram post URL reader (`telegram-url.mjs`).
+- **Dependencies** — `js-yaml` bumped 4.3.2 → 4.3.3 (#765); the cvstart.org site overrides `domutils` (^4.1.2) and `css-what` (^8.1.0) to patched versions (#766).
+- **Test guard after #761** (#768) — the CAR-229 source-static guard accepts the new `scoringMaxTokens()` helper and the `: 2000;` default.
+
+### Notes
+- Deliberately NOT changed: the default scoring budget stays 2000 tokens when `EVAL_SCORE_MAX_TOKENS` is unset; `LPA`/`CTC` labels are refused rather than guessed; `thejobsapi` is explicit opt-in (`provider: thejobsapi`, no auto-claiming of company boards).
+
 ## [1.271.90] — 2026-12-31
 
 ### Fixed

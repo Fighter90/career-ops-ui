@@ -3,6 +3,27 @@
 > **Nota** — este arquivo está integralmente traduzido para o português brasileiro. Cada entrada de versão foi reescrita em PT-BR técnico de qualidade editorial, preservando blocos de código, mensagens de commit, caminhos de arquivo, URLs, variáveis de ambiente, comandos e rótulos de link em sua forma original.
 > _As entradas a partir de [1.271.3] aguardam tradução — o original em inglês abaixo._
 
+## [1.271.91] — 2026-12-31
+
+### Adicionado
+- **Evaluate: Save only** (#762, contribuição de [@codeser](https://github.com/codeser)) — a página Evaluate agora salva uma descrição de vaga em `jds/` sem rodar uma avaliação. Um novo botão **Save only**, com um campo opcional de nome de arquivo, faz POST em `/api/jds`; se o arquivo já existir, ele pergunta antes de substituí-lo. Novas strings `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` nas 18 localidades de UI. Fecha #751.
+- **Orçamento de scoring configurável** (#761, contribuição de [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` define o orçamento de saída da etapa de scoring da avaliação em duas etapas (padrão 2000, limitado à faixa 256–32768 dos provedores). Fecha #728.
+- **The Jobs API (`thejobsapi`) — uma NOVA fonte de scan** (#763, contribuição de [@codeser](https://github.com/codeser)) — um feed compartilhado opcional dos EUA, de até cinco páginas × 100 vagas, sem credenciais. Pin de host em `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), descarta vagas expiradas e links inseguros, e traz o modelo de trabalho, o rótulo de salário e um trecho. Registro **159 = 154 EN + 5 RU · 154 adapters**.
+- **IT-jobbank (`itjobbank`) — uma NOVA fonte de scan** (#772) — o portal de carreiras dinamarquês IT-jobbank (it-jobbank.dk), lido pelo gêmeo RSS de uma URL de busca (`/jobsoegning.rss`, caminhada `page=N`, `max_pages` padrão 20 / máximo 250); `careers_url` autodetecta no host fixado, `provider: itjobbank` seleciona explicitamente.
+- **Documento de canais de vagas do Telegram** (#769) — `docs/telegram-channels.md`: uma lista verificada de canais de vagas do Telegram que publicam prévias públicas `t.me/s/` (adição só de configuração — nenhum código do scanner mudou).
+- **Estados Timeout e Offline do tracker** (#770) — dois novos estados canônicos do tracker vindos do pai: **Timeout** (sem resposta por mais de 6 meses após aplicar; aliases `timed_out`, `no_response`, `no reply`, além de grafias multilíngues) e **Offline** (a vaga ficou offline ou foi fechada após aplicar; aliases `closed`, `expired`, `posting_closed`, além de grafias multilíngues), ambos no grupo `rejected`, definíveis pelo seletor inline de status (não são alvos de arrastar no kanban); rótulos nos 18 idiomas da interface.
+
+### Corrigido
+- **Notação salarial indiana e sufixos anuais** (#733) — `_salary-text.mjs` lê o agrupamento indiano 3-2-2 (`12,00,000`), aceita "a year" / "p.a." como sufixos anuais, mantém uma lista branca de códigos ISO-4217 para que `12 LPA` / `8-12 CTC` sejam recusados em vez de lidos como um valor de moeda falso, e trata períodos semanais/diários (também no `zoho-recruit`).
+- **Falhas nas páginas seguintes do thejobsapi** (#767) — uma página que falha depois da primeira mantém as parciais já buscadas em vez de descartar o board; as contagens do `CONTEXT.md` sincronizadas em 159 / 154.
+- **Onda de liveness (paridade com o pai)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` ganham o endurecimento de avisos de fechamento do pai: regras de sujeito e guardas de fechamento, detecção de prorrogação de prazo («closed from 1 January» → «fechado a partir de 1º de janeiro»), tratamento da frase «filled with», prosa «no longer», verbos de fechamento em francês, avisos de fechamento do governo do Reino Unido, i18n de avisos de fechamento, tratamento de indisponibilidade do Workday, tratamento de redirecionamentos do GitHub `?jid=` (fechado / outro quadro) e um leitor de URL de posts do Telegram (`telegram-url.mjs`).
+- **Dependências** — `js-yaml` subiu 4.3.2 → 4.3.3 (#765); o site cvstart.org sobrescreve `domutils` (^4.1.2) e `css-what` (^8.1.0) com versões corrigidas (#766).
+- **Guarda de teste após o #761** (#768) — a guarda estática de fonte do CAR-229 aceita o novo helper `scoringMaxTokens()` e o padrão `: 2000;`.
+
+### Notas
+- Deliberadamente NÃO alterado: o orçamento de scoring padrão continua em 2000 tokens quando `EVAL_SCORE_MAX_TOKENS` não está definido; rótulos `LPA`/`CTC` são recusados em vez de adivinhados; o `thejobsapi` é opt-in explícito (`provider: thejobsapi`, sem reivindicar automaticamente boards de empresas).
+
+
 ## [1.271.90] — 2026-12-31
 
 ### Corrigido

@@ -7,19 +7,19 @@
 
 _Resmi olmayan arayüz — career-ops / santifer ile bağlantılı değildir ve onlar tarafından onaylanmamıştır._
 
-[![tests](https://img.shields.io/badge/tests-10010%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.90-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.90)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Son sürüm — v1.271.90 — v1.271.16** — **6 ajanlı sürü tarafından gönderilen parent-sync dalgası**: YENİ tarama kaynağı **rexx-systems** (rexx CNAME'i üzerinden işverenin markalı barındırıcısında kariyer siteleri — açık `provider: rexx` pini, kayıt **141 = 136 EN + 5 RU · 136 adaptör**); **Lever maaşı**, `salaryRange`'den Ashby temeliyle yıllandırılarak okunur (saatlik ×2080, haftalık ×52, aylık ×12); **workable** ve **bamboohr** ilanları ATS'nin yerleşik listingIdentity'sini taşır (shortcode/kiracı + id, opak-id kuralları, URL tekilleştirmesine geri dönüş); **avature**, `javascript:`/`data:`/`mailto:` bağlantılarını düşürür ve tüm bağlantıları düşürülmüş bir sayfada gezinmeyi artık sonlandırmaz; **gupy**, yer tutucu logosu ve `confidencia` kiracı alt alan adıyla gizli kariyer sayfalarını da düşürür. Test: 10010.
+> **🆕 Son sürüm — v1.271.91** — **topluluk paketi**: [@codeser](https://github.com/codeser) tarafından üç katkı — Değerlendirme'de **Yalnızca kaydet** (bir model çağrısı harcamadan iş tanımını saklar; #751'i kapatır), iki adımlı değerlendirme için yapılandırılabilir **`EVAL_SCORE_MAX_TOKENS`** puanlama bütçesi (varsayılan 2000, 256–32768 aralığına kırpılır; #728'i kapatır) ve adaptörüyle birlikte YENİ **The Jobs API** (`thejobsapi`) tarama kaynağı (isteğe bağlı ABD akışı, kimlik bilgisi gerekmez, kayıt defteri **159 = 154 EN + 5 RU · 154 adaptör**); ayrıca **Hindistan maaş gösterimi** (lakh gruplaması, “a year”/“p.a.” son ekleri, LPA/CTC'yi reddeden bir ISO-4217 beyaz listesi), `js-yaml` 4.3.3 ve yamalı `domutils`/`css-what` site geçersiz kılmaları. Testler 10167.
 >
-> **Önceki — v1.271.89 — v1.271.15** — **CAR-269 kapandı: kapsam borcu ödendi**. Daha önce muaf tutulan her dosya artık gerçekten eşikmanın üzerinde ölçülüyor — jd-parse %78,77→%98,62 dallar, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → %100 — ve muafiyet listesi ürün kaynağı içermiyor (+39 test; ölü savunma dallarında üç `node:coverage ignore` işareti). Sürünün kurtarma yolu artık işi Done olarak adlandırmadan önce bir PR-squash işareti istiyor (CAR-269, yalnızca tanımlayıcıdan bahseden altyapı commit'leri tarafından iki kez Done olarak kapatılmıştı).
+> **Önceki — v1.271.90** — **6 ajanlı sürü tarafından gönderilen parent-sync dalgası**: YENİ tarama kaynağı **rexx-systems** (rexx CNAME'i üzerinden işverenin markalı barındırıcısında kariyer siteleri — açık `provider: rexx` pini, kayıt **141 = 136 EN + 5 RU · 136 adaptör**); **Lever maaşı**, `salaryRange`'den Ashby temeliyle yıllandırılarak okunur (saatlik ×2080, haftalık ×52, aylık ×12); **workable** ve **bamboohr** ilanları ATS'nin yerleşik listingIdentity'sini taşır (shortcode/kiracı + id, opak-id kuralları, URL tekilleştirmesine geri dönüş); **avature**, `javascript:`/`data:`/`mailto:` bağlantılarını düşürür ve tüm bağlantıları düşürülmüş bir sayfada gezinmeyi artık sonlandırmaz; **gupy**, yer tutucu logosu ve `confidencia` kiracı alt alan adıyla gizli kariyer sayfalarını da düşürür. Test: 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -865,6 +865,7 @@ career-ops-ui'yi inşa etmeye yardım eden herkese teşekkürler. Proje [Fighter
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[Tüm katkıda bulunanlar →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

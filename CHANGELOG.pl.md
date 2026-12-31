@@ -4,6 +4,26 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.91] — 2026-12-31
+
+### Dodano
+- **Evaluate: tylko zapis** (#762, wkład [@codeser](https://github.com/codeser)) — strona Evaluate może zapisać opis stanowiska do `jds/` bez uruchamiania oceny. Nowy przycisk **Tylko zapisz** z opcjonalnym polem nazwy pliku wysyła żądanie do `/api/jds`; istniejący plik pyta przed nadpisaniem. Nowe teksty `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` we wszystkich 18 językach interfejsu. Zamyka #751.
+- **Konfigurowalny budżet oceniania** (#761, wkład [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` ustawia budżet wyjścia kroku oceniania w dwuetapowej ewaluacji (domyślnie 2000, przycinany do zakresu 256–32768 oferowanego przez dostawców). Zamyka #728.
+- **The Jobs API (`thejobsapi`) — NOWE źródło skanowania** (#763, wkład [@codeser](https://github.com/codeser)) — opcjonalny współdzielony feed USA do pięciu stron × 100 ofert, bez poświadczeń. Przypięty do hosta `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), odrzuca wygasłe ogłoszenia i niebezpieczne linki oraz niesie typ miejsca pracy, etykietę wynagrodzenia i snippet. Rejestr **159 = 154 EN + 5 RU · 154 adapters**.
+- **IT-jobbank (`itjobbank`) — NOWE źródło skanowania** (#772) — duńskie ogłoszenia IT-jobbank (it-jobbank.dk), czytane przez RSS-owego bliźniaka adresu wyszukiwania (`/jobsoegning.rss`, przejście `page=N`, `max_pages` domyślnie 20 / maks. 250); `careers_url` jest automatycznie rozpoznawany na przypiętym hoście, `provider: itjobbank` wybiera go jawnie.
+- **Dokument kanałów Telegram z ofertami** (#769) — `docs/telegram-channels.md`: zweryfikowana lista kanałów Telegram z ofertami publikujących publiczne podglądy `t.me/s/` (dodanie tylko konfiguracji — kod skanera bez zmian).
+- **Stany tracker Timeout i Offline** (#770) — dwa nowe kanoniczne stany trackera z projektu nadrzędnego: **Timeout** (brak odpowiedzi przez ponad 6 miesięcy od aplikowania; aliasy `timed_out`, `no_response`, `no reply` oraz wersje wielojęzyczne) i **Offline** (oferta zniknęła lub została zamknięta po aplikowaniu; aliasy `closed`, `expired`, `posting_closed` oraz wersje wielojęzyczne), oba w grupie `rejected`, ustawiane przez wbudowany selektor statusu (nie są celami przeciągania na kanbanie); etykiety we wszystkich 18 językach interfejsu.
+
+### Naprawiono
+- **Indyjska notacja wynagrodzeń i roczne sufiksy** (#733) — `_salary-text.mjs` czyta indyjskie grupowanie 3-2-2 (`12,00,000`), akceptuje „a year” / „p.a.” jako sufiksy roczne, stosuje whitelistę kodów walut ISO-4217, dzięki czemu `12 LPA` / `8-12 CTC` są odrzucane, a nie czytane jako fałszywa kwota walutowa, i obsługuje okresy tygodniowe/dzienne (także w `zoho-recruit`).
+- **Błędy dalszych stron w thejobsapi** (#767) — nieudana strona po pierwszej zachowuje już pobrane wyniki częściowe, zamiast odrzucać cały board; liczby w `CONTEXT.md` zsynchronizowane do 159 / 154.
+- **Fala liveness (parytet z projektem nadrzędnym)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` zyskują wzmocnienie komunikatów zamknięcia z projektu nadrzędnego: reguły podmiotu i zabezpieczenia zamknięcia, wykrywanie przedłużenia terminu („closed from 1 January” → „zamknięte od 1 stycznia”), obsługa frazy „filled with”, sformułowania „no longer”, francuskie czasowniki zamknięcia, komunikaty zamknięcia rządu brytyjskiego, i18n komunikatów zamknięcia, obsługa awarii Workday, obsługa przekierowań GitHub `?jid=` (zamknięte / inna tablica) oraz czytnik adresów postów Telegram (`telegram-url.mjs`).
+- **Zależności** — `js-yaml` podniesiony z 4.3.2 → 4.3.3 (#765); strona cvstart.org nadpisuje `domutils` (^4.1.2) i `css-what` (^8.1.0) poprawionymi wersjami (#766).
+- **Strażnik testów po #761** (#768) — statyczny strażnik źródła CAR-229 akceptuje nowy helper `scoringMaxTokens()` oraz domyślną wartość `: 2000;`.
+
+### Uwagi
+- Świadomie NIE zmieniono: domyślny budżet oceniania pozostaje 2000 tokenów, gdy `EVAL_SCORE_MAX_TOKENS` nie jest ustawione; etykiety `LPA`/`CTC` są odrzucane, a nie zgadywane; `thejobsapi` to jawny opt-in (`provider: thejobsapi`, bez automatycznego przypisywania boardów firm).
+
 ## [1.271.90] — 2026-12-31
 
 ### Naprawiono

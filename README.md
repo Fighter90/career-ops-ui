@@ -9,20 +9,20 @@ _Unofficial UI — not affiliated with or endorsed by career-ops / santifer. **c
 
 🌐 **Website: [cvstart.org](https://cvstart.org)** — multilingual landing + user guide (source in [`site/`](site/)).
 
-[![tests](https://img.shields.io/badge/tests-10010%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.90-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.90)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Latest release — v1.271.90** — the **parent-sync wave**, shipped by a 6-agent swarm: a NEW **rexx-systems** scan source (employer-branded career sites on a rexx CNAME — explicit `provider: rexx` pin, registry **141 = 136 EN + 5 RU · 136 adapters**); **Lever salary** read from `salaryRange` with Ashby-basis annualization (hourly ×2080, weekly ×52, monthly ×12); **workable** and **bamboohr** postings carry the ATS-native listingIdentity (shortcode/tenant + id, opaque-id rules, URL-dedup fallback); **avature** drops `javascript:`/`data:`/`mailto:` links and no longer ends its walk on a page whose links were all dropped; **gupy** also drops confidential career pages by their placeholder logo and `confidencia` tenant subdomain. Tests 10010.
+> **🆕 Latest release — v1.271.91** — the **community pack**: three contributions by [@codeser](https://github.com/codeser) — **Save only** on Evaluate (store a job description without spending a model call; closes #751), a configurable **`EVAL_SCORE_MAX_TOKENS`** scoring budget for the two-step evaluation (default 2000, clamped 256–32768; closes #728), and a NEW **The Jobs API** (`thejobsapi`) scan source with its adapter (optional US feed, no credentials, registry **159 = 154 EN + 5 RU · 154 adapters**); plus **Indian salary notation** (lakh grouping, “a year”/“p.a.” suffixes, an ISO-4217 whitelist that refuses LPA/CTC), `js-yaml` 4.3.3, and patched `domutils`/`css-what` site overrides. Tests 10167.
 
 >
-> **Previous — v1.271.89** — **CAR-269 closed: the coverage debt paid down**. Every previously exempted file now measures above the floor for real — jd-parse 78.77→98.62 % branches, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — and the exempt list carries no product source (+39 tests; three `node:coverage ignore` markers on dead defensive branches). The swarm's salvage path now requires a PR-squash marker before calling work Done (CAR-269 had been closed as Done twice by infra commits that merely mentioned the identifier).
+> **Previous — v1.271.90** — the **parent-sync wave**, shipped by a 6-agent swarm: a NEW **rexx-systems** scan source (employer-branded career sites on a rexx CNAME — explicit `provider: rexx` pin, registry **141 = 136 EN + 5 RU · 136 adapters**); **Lever salary** read from `salaryRange` with Ashby-basis annualization (hourly ×2080, weekly ×52, monthly ×12); **workable** and **bamboohr** postings carry the ATS-native listingIdentity (shortcode/tenant + id, opaque-id rules, URL-dedup fallback); **avature** drops `javascript:`/`data:`/`mailto:` links and no longer ends its walk on a page whose links were all dropped; **gupy** also drops confidential career pages by their placeholder logo and `confidencia` tenant subdomain. Tests 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -890,6 +890,7 @@ Thanks to everyone who helps build career-ops-ui. The project is maintained by [
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[All contributors →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

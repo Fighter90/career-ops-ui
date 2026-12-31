@@ -3,6 +3,27 @@
 
 > **Oversættelsesnote.** Filen er oversat til dansk: de seneste poster (fra v1.77.0 og bagud, inkl. v1.76.0 / v1.75.2 / v1.75.1 / v1.75.0) er fuldt oversat til teknisk dansk. Ældre poster bevares på engelsk; versionsoverskrifter og datoer er identiske med den engelske kildefil.
 
+## [1.271.91] — 2026-12-31
+
+### Tilføjet
+- **Evaluate: Gem kun** (#762, bidrag fra [@codeser](https://github.com/codeser)) — Evaluate-siden kan gemme en jobbeskrivelse i `jds/` uden at køre en evaluering. En ny **Gem kun**-knap med et valgfrit filnavnfelt sender til `/api/jds`; en eksisterende fil spørger, før den erstattes. Nye strenge `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` i alle 18 lokaler. Lukker #751.
+- **Konfigurerbart scoringsbudget** (#761, bidrag fra [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` fastsætter outputbudgettet for scoringstrinnet i den to-trins evaluering (standard 2000, klemt til leverandørernes interval 256–32768). Lukker #728.
+- **The Jobs API (`thejobsapi`) — en NY scan-kilde** (#763, bidrag fra [@codeser](https://github.com/codeser)) — et tilvalgt fælles amerikansk feed på op til fem sider × 100 job, uden loginoplysninger. Værts-pinnet til `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), dropper udløbne opslag og usikre links og bærer arbejdsstedstype, lønmærkat og uddrag. Registret **159 = 154 EN + 5 RU · 154 adapters**.
+- **IT-jobbank (`itjobbank`) — en NY scan-kilde** (#772) — den danske jobportal IT-jobbank (it-jobbank.dk), læst via RSS-tvillingen til en søge-URL (`/jobsoegning.rss`, `page=N`-gennemløb, `max_pages` standard 20 / maks. 250); `careers_url` auto-detekteres på det fastlåste vært, `provider: itjobbank` vælger eksplicit.
+- **Telegram jobkanal-dokument** (#769) — `docs/telegram-channels.md`: en verificeret liste over Telegram-jobkanaler, der publicerer offentlige `t.me/s/`-forhåndsvisninger (kun konfigurationstilføjelse — ingen scanner-kode ændret).
+- **Tracker Timeout- og Offline-status** (#770) — to nye kanoniske tracker-status fra forælderen: **Timeout** (intet svar i over 6 måneder efter ansøgning; aliaser `timed_out`, `no_response`, `no reply` samt flersprogede stavemåder) og **Offline** (jobopslaget gik offline eller lukkede efter ansøgning; aliaser `closed`, `expired`, `posting_closed` samt flersprogede stavemåder), begge i `rejected`-gruppen, kan sættes via inline-statusvælgeren (ikke kanban-dropmål); labels i alle 18 UI-sprog.
+
+### Rettet
+- **Indisk lønnotation og årssuffikser** (#733) — `_salary-text.mjs` læser den indiske 3-2-2-gruppering (`12,00,000`), accepterer »a year« / »p.a.« som årssuffikser, hvidlister kun ISO-4217-valutakoder, så `12 LPA` / `8-12 CTC` afvises i stedet for at blive læst som et falsk valutabeløb, og håndterer ugentlige/daglige perioder (også i `zoho-recruit`).
+- **thejobsapi: fejl på senere sider** (#767) — en side, der fejler efter den første, beholder de allerede hentede partials i stedet for at kassere boardet; `CONTEXT.md`-tallene synkroniseret til 159 / 154.
+- **Liveness-bølge (paritet med forælderen)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` får forælderens hærdning af lukningsbeskeder: lukningssubjekt- og lukningsguard-regler, registrering af fristforlængelse ("closed from 1 January"), håndtering af "filled with"-frasen, "no longer"-prosa, franske lukningsverber, britiske regerings-lukningsbeskeder, i18n for lukningsbeskeder, Workday-nedbrudshåndtering, håndtering af GitHub `?jid=`-omdirigeringer (lukket / anden tavle) og en Telegram-post-URL-læser (`telegram-url.mjs`).
+- **Afhængigheder** — `js-yaml` opgraderet 4.3.2 → 4.3.3 (#765); cvstart.org-sitet overrider `domutils` (^4.1.2) og `css-what` (^8.1.0) til patchede versioner (#766).
+- **Testvagt efter #761** (#768) — CAR-229s kildestatiske vagt accepterer den nye `scoringMaxTokens()`-helper og `: 2000;`-standarden.
+
+### Noter
+- Bevidst IKKE ændret: standard-scoringsbudgettet forbliver 2000 tokens, når `EVAL_SCORE_MAX_TOKENS` ikke er sat; `LPA`/`CTC`-mærkater afvises frem for at blive gættet; `thejobsapi` er eksplicit tilvalg (`provider: thejobsapi`, ingen automatisk overtagelse af virksomhedsboards).
+
+
 ## [1.271.90] — 2026-12-31
 
 ### Rettet

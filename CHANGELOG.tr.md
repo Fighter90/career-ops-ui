@@ -3,6 +3,26 @@
 > Bu changelog artık tüm sürüm geçmişini içerir. Türkçe yerelleştirmenin eklenmesinden (v1.85.0) önce yayınlanan girdiler aşağıda İngilizce özgün hâliyle yer alır — çeviri bekliyor; asıl kaynak [🇬🇧 CHANGELOG.md](CHANGELOG.md)'dir.
 > _[1.271.3]'ten itibaren girdiler çeviri bekliyor — İngilizce orijinal aşağıda._
 
+## [1.271.91] — 2026-12-31
+
+### Eklendi
+- **Değerlendirme: Yalnızca kaydet** (#762, katkı: [@codeser](https://github.com/codeser)) — Değerlendirme sayfası, değerlendirme çalıştırmadan bir iş tanımını `jds/` klasörüne kaydedebilir. İsteğe bağlı bir dosya adı alanıyla birlikte yeni bir **Yalnızca kaydet** düğmesi `/api/jds` adresine POST gönderir; var olan bir dosya için değiştirmeden önce sorar. 18 UI dilinin tamamında yeni `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` dizeleri. #751'i kapatır.
+- **Yapılandırılabilir puanlama bütçesi** (#761, katkı: [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS`, iki adımlı değerlendirmenin puanlama adımının çıktı bütçesini belirler (varsayılan 2000, sağlayıcıların 256–32768 aralığına kırpılır). #728'i kapatır.
+- **The Jobs API (`thejobsapi`) — YENİ bir tarama kaynağı** (#763, katkı: [@codeser](https://github.com/codeser)) — isteğe bağlı, en fazla beş sayfa × 100 ilan sunan, kimlik bilgisi gerektirmeyen ortak ABD akışı. `https://api.thejobsapi.com/v1/demo/jobs` adresine host-pinlidir (`redirect: 'error'`), süresi dolmuş ilanları ve güvenli olmayan bağlantıları düşürür; çalışma yeri türü, maaş etiketi ve snippet taşır. Kayıt defteri **159 = 154 EN + 5 RU · 154 adaptör**.
+- **IT-jobbank (`itjobbank`) — YENİ bir tarama kaynağı** (#772) — Danimarka'nın IT-jobbank (it-jobbank.dk) iş panosu, bir arama URL'sinin RSS eşi üzerinden okunur (`/jobsoegning.rss`, `page=N` yürüyüşü, `max_pages` varsayılan 20 / en fazla 250); `careers_url` sabitlenmiş ana bilgisayarda otomatik algılanır, `provider: itjobbank` açıkça seçer.
+- **Telegram iş kanalları belgesi** (#769) — `docs/telegram-channels.md`: herkese açık `t.me/s/` önizlemeleri yayınlayan doğrulanmış Telegram iş kanalları listesi (yalnızca yapılandırma eklemesi — tarayıcı kodu değişmedi).
+- **Takipçi Timeout ve Offline durumları** (#770) — üst projeden iki yeni kanonik takipçi durumu: **Timeout** (başvurudan sonra 6 aydan uzun yanıt yok; takma adlar `timed_out`, `no_response`, `no reply` ve çok dilli yazımlar) ve **Offline** (ilan başvurudan sonra çevrimdışı oldu veya kapandı; takma adlar `closed`, `expired`, `posting_closed` ve çok dilli yazımlar), ikisi de `rejected` grubunda, satır içi durum seçicisinden ayarlanabilir (kanban sürükleme hedefi değil); 18 arayüz dilinde etiketler.
+
+### Düzeltildi
+- **Hindistan maaş gösterimi ve yıllık son ekler** (#733) — `_salary-text.mjs` 3-2-2 Hint gruplamasını (`12,00,000`) okur, “a year” / “p.a.” ifadelerini yıllık son ek olarak kabul eder, ISO-4217 para birimi kodlarını beyaz listeye alır; böylece `12 LPA` / `8-12 CTC` sahte bir para birimi tutarı olarak okunmak yerine reddedilir; haftalık/günlük dönemleri de işler (`zoho-recruit` içinde de).
+- **thejobsapi sonraki sayfa hataları** (#767) — ilk sayfadan sonra başarısız olan bir sayfa, panoyu atıp silmek yerine halihazırda alınmış kısmi sonuçları korur; `CONTEXT.md` sayıları 159 / 154 ile eşitlendi.
+- **Liveness dalgası (üst projeyle eşitlik)** (#771) — `liveness-core.mjs` / `liveness-api.mjs`, üst projenin kapanış bildirimi sertleştirmesini alır: kapanış öznesi ve kapanış koruma kuralları, son tarih uzatma algılama ("closed from 1 January"), "filled with" ifadesi işleme, "no longer" anlatımı, Fransızca kapanış fiilleri, Birleşik Krallık hükümeti kapanış bildirimleri, kapanış bildirimi i18n, Workday kesintisi işleme, GitHub `?jid=` kapanış / başka pano yönlendirme işleme ve bir Telegram gönderi URL'si okuyucusu (`telegram-url.mjs`).
+- **Bağımlılıklar** — `js-yaml` 4.3.2 → 4.3.3 yükseltildi (#765); cvstart.org sitesi `domutils` (^4.1.2) ve `css-what` (^8.1.0) paketlerini yamalı sürümlere sabitler (#766).
+- **#761 sonrası test koruması** (#768) — CAR-229 kaynak-statik koruması yeni `scoringMaxTokens()` yardımcısını ve `: 2000;` varsayılanını kabul eder.
+
+### Notlar
+- Bilinçli olarak DEĞİŞTİRİLMEDİ: `EVAL_SCORE_MAX_TOKENS` ayarlanmadığında varsayılan puanlama bütçesi 2000 token olarak kalır; `LPA`/`CTC` etiketleri tahmin edilmek yerine reddedilir; `thejobsapi` açıkça isteğe bağlıdır (`provider: thejobsapi`, şirket panoları otomatik sahiplenilmez).
+
 ## [1.271.90] — 2026-12-31
 
 ### Düzeltildi
