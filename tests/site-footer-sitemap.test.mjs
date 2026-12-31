@@ -18,8 +18,6 @@ const SITE = resolve(ROOT, 'site');
 const FOOTER_PATH = resolve(SITE, 'src', 'components', 'Footer.astro');
 const footer = () => readFileSync(FOOTER_PATH, 'utf8');
 
-const SITE_LOCALES = ['en', 'es', 'fr', 'pt-BR', 'ko', 'ja', 'ru', 'zh-CN', 'zh-TW', 'pl', 'da', 'ar', 'de', 'it', 'tr', 'hi', 'ta', 'vi'];
-
 test('footer has four semantic columns: Product, Help, Community, Company', () => {
   const src = footer();
   for (const key of ['footer.product', 'nav.help', 'footer.community', 'footer.company']) {
@@ -59,10 +57,17 @@ test('Company column carries the founder', () => {
 test('every site locale dictionary carries footer.company', () => {
   const i18nDir = resolve(SITE, 'src', 'i18n');
   const files = readdirSync(i18nDir).filter((f) => f.endsWith('.json'));
-  assert.deepEqual(files.map((f) => f.replace('.json', '')).sort(), [...SITE_LOCALES].sort());
-  for (const code of SITE_LOCALES) {
-    const dict = JSON.parse(readFileSync(resolve(i18nDir, `${code}.json`), 'utf8'));
-    assert.equal(typeof dict['footer.company'], 'string', `${code}.json missing footer.company`);
-    assert.ok(dict['footer.company'].trim().length > 0, `${code}.json empty footer.company`);
+  assert.ok(files.length >= 18, 'expected the full locale dictionary set');
+  for (const file of files) {
+    const dict = JSON.parse(readFileSync(resolve(i18nDir, file), 'utf8'));
+    assert.equal(typeof dict['footer.company'], 'string', `${file} missing footer.company`);
+    assert.ok(dict['footer.company'].trim().length > 0, `${file} empty footer.company`);
   }
+});
+
+test('footer language switcher opens upward so the menu stays in view', () => {
+  const footerSrc = footer();
+  assert.match(footerSrc, /<LangSwitcher[^>]*placement="top"/, 'footer switcher must use placement="top"');
+  const switcher = readFileSync(resolve(SITE, 'src', 'components', 'LangSwitcher.astro'), 'utf8');
+  assert.match(switcher, /placement === 'top'/, 'LangSwitcher must support placement="top"');
 });

@@ -25,6 +25,8 @@ const help = [
   { label: t(locale, 'footer.releases'), href: `${facts.repoUrl}/releases` },
   // v1.147.0 — deep-link to the Hermes + Telegram integration guide.
   { label: t(locale, 'footer.hermes'), href: `${facts.repoUrl}/blob/main/docs/integrations/HERMES.md` },
+  { label: t(locale, 'footer.parentDocs'), href: `${facts.parentUrl}/docs` },
+  { label: t(locale, 'footer.parentMethodology'), href: `${facts.parentUrl}/methodology` },
   { label: t(locale, 'footer.license'), href: `${home}license/` },
 ];
 const community = [
@@ -45,8 +47,6 @@ const community = [
 const company = [
   { label: `${t(locale, 'footer.createdBy')} Sergei Emelianov`, href: 'https://sergey-cv.com/', rel: 'noopener author' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/sergey-emelyanov-in-job/', rel: 'noopener' },
-  { label: t(locale, 'footer.parentDocs'), href: `${facts.parentUrl}/docs` },
-  { label: t(locale, 'footer.parentMethodology'), href: `${facts.parentUrl}/methodology` },
 ];
 
 const columns: {
@@ -90,7 +90,7 @@ const columns: {
         <a href={`${home}license/`} class="underline underline-offset-2">{t(locale, 'footer.license')}</a>
       </p>
       <div class="flex items-center gap-4">
-        <LangSwitcher locale={locale} page={page} />
+        <LangSwitcher locale={locale} page={page} placement="top" />
         <a
           href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui"
           target="_blank"
