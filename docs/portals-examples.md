@@ -235,6 +235,14 @@ redirect can't bounce the fetch off-domain (SSRF-safe).
   - name: Hansgrohe
     careers_url: https://hansgrohe.dvinci-hr.com/de/jobs
     enabled: true
+
+  # PeopleAdmin — https://<tenant>.peopleadmin.com or .ca (public
+  # /postings/all_jobs.atom feed, whole board in one request). Branded career
+  # sites need `provider: peopleadmin`; optional `default_location: "City, ST"`.
+  - name: Example University
+    careers_url: https://exampleu.peopleadmin.com/postings/search
+    default_location: Exampleville, NC
+    enabled: true
 ```
 
 ## Scan options (v1.80.0)

@@ -113,6 +113,7 @@ window.ScanResults = (function () {
     { value: 'pageup', label: 'PageUp' },
     { value: 'paycom', label: 'Paycom' },
     { value: 'paylocity', label: 'Paylocity' },
+    { value: 'peopleadmin', label: 'PeopleAdmin' },
     { value: 'peoplesoft', label: 'PeopleSoft Candidate Gateway' },
     { value: 'personio', label: 'Personio' },
     { value: 'phenom', label: 'Phenom' },
