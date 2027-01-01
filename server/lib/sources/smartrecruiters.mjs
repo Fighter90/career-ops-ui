@@ -235,9 +235,20 @@ export function buildPublicUrl(j, companySlug) {
 
 function normalize(j, companySlug) {
   const locParts = [j.location?.city, j.location?.region, j.location?.country].filter(Boolean);
-  const loc = locParts.join(', ');
-  const isRemote = !!j.location?.remote || /remote|anywhere/i.test(loc) || /\bremote\b/i.test(j.name || '');
-  const hybrid = /hybrid/i.test(loc);
+  const baseLoc = locParts.join(', ');
+  // Parent #7894 — read the work model from the location flags: a hybrid
+  // posting has remote:false, so reading `remote` alone showed it as onsite.
+  // Both flags must be booleans; one-sided data stays unknown to workplace_filter.
+  const hybridFlag = j.location?.hybrid === true;
+  const remoteFlag = j.location?.remote === true;
+  const workModel = hybridFlag ? 'Hybrid' : remoteFlag ? 'Remote' : '';
+  const loc = [baseLoc, workModel].filter(Boolean).join(', ');
+  const isRemote = remoteFlag || /remote|anywhere/i.test(loc) || /\bremote\b/i.test(j.name || '');
+  const flagsKnown = typeof j.location?.remote === 'boolean' && typeof j.location?.hybrid === 'boolean';
+  const workplaceType = !flagsKnown ? undefined
+    : hybridFlag ? 'Hybrid'
+    : remoteFlag ? 'Remote'
+    : 'Onsite';
   // Parent #6936 — the id exactly as the payload typed it is the posting half
   // of the ATS-native identity, next to the configured board slug. A numeric
   // payload id is stringified for the URL and the row id below, but identity
@@ -251,7 +262,7 @@ function normalize(j, companySlug) {
     salary: '',
     location: loc,
     isRemote,
-    workplaceType: isRemote ? 'Remote' : (hybrid ? 'Hybrid' : 'Onsite'),
+    ...(workplaceType ? { workplaceType } : {}),
     relocates: /\b(visa|relocation|sponsorship)\b/i.test((j.name || '') + ' ' + (j.industry?.label || '')),
     date: j.releasedDate || j.createdOn || '',
     snippet: '',
