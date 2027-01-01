@@ -263,6 +263,40 @@ test('fetchTheHub: keeps already-collected jobs when a later page fails', async 
   const jobs = await fetchTheHub(FEED_BASE, { fetchImpl, maxPages: 3 });
   assert.equal(requested.length, 2, 'page 2 was attempted');
   assert.equal(jobs.length, 15, 'page-1 jobs are retained despite the page-2 failure');
+  // The rest of the board was never read: the result says so, so the scan logs
+  // the board partial instead of reachable (parent #7043).
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 15);
+});
+
+test('fetchTheHub: marks fetch-error when a later page answers the wrong shape', async () => {
+  // A later page whose envelope is gone is just as unread as a failed one
+  // (parent #7043).
+  let call = 0;
+  const fetchImpl = async () => {
+    call += 1;
+    if (call === 1) {
+      const docs = Array.from({ length: 15 }, (_, i) => makeJob({ id: `ws-${i}` }));
+      return { ok: true, json: async () => ({ jobs: { docs, pages: 3, page: 1, limit: 15 } }) };
+    }
+    return { ok: true, json: async () => ({ unexpected: true }) };
+  };
+  const jobs = await fetchTheHub(FEED_BASE, { fetchImpl, maxPages: 3 });
+  assert.equal(jobs.length, 15, 'page-1 jobs are retained');
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 15);
+});
+
+test('fetchTheHub: a completely read board stays unmarked', async () => {
+  let call = 0;
+  const fetchImpl = async () => {
+    call += 1;
+    const docs = Array.from({ length: call === 1 ? 15 : 4 }, (_, i) => makeJob({ id: `ok-${call}-${i}` }));
+    return { ok: true, json: async () => ({ jobs: { docs, pages: 9, page: call, limit: 15 } }) };
+  };
+  const jobs = await fetchTheHub(FEED_BASE, { fetchImpl, maxPages: 5 });
+  assert.equal(jobs.length, 19);
+  assert.equal(jobs.truncated, undefined, JSON.stringify(jobs.truncated));
 });
 
 // ---------------------------------------------------------------------------
