@@ -29,6 +29,7 @@
 import { fetchJson, fetchText } from '../http-json.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { requireContainer, requireArray } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 // Host-pinned endpoints (SSRF guard: every request is asserted against
 // TRUSTED_HOST over HTTPS before it goes out — see assertVdabUrl).
@@ -334,5 +335,10 @@ export async function fetchVdab(apiUrl = API_URL, opts = {}) {
     throw new Error(`vdab: all ${keywords.length} keyword request(s) failed — ${errors[0]}`);
   }
 
-  return [...byId.values()].map(({ vdabId, ...job }) => job);
+  const jobs = [...byId.values()].map(({ vdabId, ...job }) => job);
+  // A keyword that failed was never read, so the board is only partly read.
+  // The scanner takes a board's health from the returned array: unmarked, it
+  // logs the board reachable as if every keyword had answered (parent #6986).
+  if (errors.length) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  return jobs;
 }

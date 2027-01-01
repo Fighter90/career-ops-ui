@@ -720,3 +720,75 @@ test('google adapter: provider- or `google:`-selected; endpoint is the first que
   assert.equal(googleAdapter.id, 'google');
   assert.ok(ALLOWED_HOST === 'www.google.com');
 });
+
+// ── Parent #7789: posting date from the inline AF_initDataCallback block ──
+
+test('google: parsePostedDates reads epoch seconds from the data block and drops impossible values', async () => {
+  const { parsePostedDates } = await import('../server/lib/sources/google.mjs');
+  const NOV_20_S = Date.parse('2026-11-20T12:00:00Z') / 1000;
+  const dataRow = (id, epochS) => {
+    const row = Array(13).fill(null);
+    row[0] = id; row[1] = `Role ${id}`;
+    row[12] = epochS === undefined ? null : [epochS, 116000000];
+    return row;
+  };
+  const dataBlock = (rows, key = 'ds:1') =>
+    `<script>AF_initDataCallback({key: '${key}', hash: '2', data:${JSON.stringify([rows, null, rows.length, 20])}, sideChannel: {}});</script>`;
+  const tricky = dataRow('111', NOV_20_S);
+  tricky[3] = 'Own the build, sideChannel: attacks and AF_initDataCallback({key: \'ds:9\' in docs';
+  const other = `<script>AF_initDataCallback({key: 'ds:0', hash: '1', data:["config", 1], sideChannel: {}});</script>`;
+  const future = dataRow('222', NOV_20_S + 30 * 86_400);
+  const msScale = dataRow('333', NOV_20_S * 1000);
+  const digitString = dataRow('444');
+  digitString[12] = [String(NOV_20_S), 0];
+  const dates = parsePostedDates(
+    `${other}${dataBlock([dataRow('111', NOV_20_S), tricky, dataRow('222', 5), dataRow('abc', NOV_20_S)], 'ds:7')}`,
+    Date.parse('2026-11-23T12:00:00Z')
+  );
+  assert.equal(dates.get('111'), NOV_20_S * 1000);
+  assert.equal(dates.size, 1);
+  const bounded = parsePostedDates(
+    dataBlock([future, msScale, digitString, dataRow('555')], 'ds:8'),
+    Date.parse('2026-11-23T12:00:00Z')
+  );
+  assert.equal(bounded.get('444'), NOV_20_S * 1000, 'digit-string epoch is read');
+  assert.ok(!bounded.has('222'), 'future epoch skipped');
+  assert.ok(!bounded.has('333'), 'milliseconds read as seconds skipped');
+  assert.ok(!bounded.has('555'), 'row without date skipped');
+});
+
+test('google: fetchGoogle attaches date from the data block, fills later, and warns when none match', async () => {
+  const NOV_20_S = Date.parse('2026-11-20T12:00:00Z') / 1000;
+  const expectedDate = new Date(NOV_20_S * 1000).toISOString().slice(0, 10);
+  const dataRow = (id, epochS) => {
+    const row = Array(13).fill(null);
+    row[0] = id; row[1] = `Role ${id}`;
+    row[12] = epochS === undefined ? null : [epochS, 0];
+    return row;
+  };
+  const dataBlock = (rows) =>
+    `<script>AF_initDataCallback({key: 'ds:1', hash: '2', data:${JSON.stringify([rows, null, rows.length, 20])}, sideChannel: {}});</script>`;
+  const serve = (html, queries = ['strategy']) => {
+    const fetchImpl = async () => ({ ok: true, status: 200, text: async () => html });
+    return fetchGoogle(BASE, { fetchImpl, sleep: noSleep, company: { name: 'Google', google: { queries } } });
+  };
+  const jobs = await serve(`${dataBlock([dataRow('111', NOV_20_S), dataRow('222')])}${linkPage(['111', '222'])}`);
+  assert.equal(jobs.find((j) => j.id === 'google-111').date, expectedDate);
+  assert.equal(jobs.find((j) => j.id === 'google-222').date, '');
+  const [jobsNoBlock, logged] = await captureErrors(() => serve(linkPage(['111'])));
+  assert.equal(jobsNoBlock[0].date, '');
+  assert.equal(logged.filter((l) => /no posting dates/.test(l)).length, 1, 'one warning when dates are missing');
+  // A job seen undated in an earlier query takes a date from a later query.
+  let n = 0;
+  const later = async () => {
+    n += 1;
+    const html = n === 1 ? linkPage(['111']) : `${dataBlock([dataRow('111', NOV_20_S)])}${linkPage(['111'])}`;
+    return { ok: true, status: 200, text: async () => html };
+  };
+  const merged = await fetchGoogle(BASE, {
+    fetchImpl: later, sleep: noSleep,
+    company: { name: 'Google', google: { queries: ['alpha', 'beta'] } },
+  });
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].date, expectedDate);
+});

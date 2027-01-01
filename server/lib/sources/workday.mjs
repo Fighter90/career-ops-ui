@@ -578,6 +578,9 @@ function normalize(j, base, boardSlug) {
   const loc = withFullyRemote(j.locationsText || j.bulletFields?.[0] || '', j.remoteType);
   const isRemote = /remote|anywhere/i.test(loc) || /\bremote\b/i.test(j.title || '');
   const hybrid = /hybrid/i.test(loc);
+  // Parent #7528 — "Posted 30+ Days Ago" has no date, but it does give a
+  // lower bound on the posting's age (`minAgeDays`).
+  const minAgeDays = dateFromPostedOnLabel(j.postedOn);
   return {
     id: `wd-${j.bulletFields?.[1] || j.title}`,
     title: j.title || '',
@@ -593,6 +596,7 @@ function normalize(j, base, boardSlug) {
     // contract is YYYY-MM-DD-or-empty). The detail enrichment overwrites this
     // with jobPostingInfo.startDate when a detail GET was already paid.
     date: toIsoDate(j.postedOn),
+    ...(minAgeDays !== undefined ? { minAgeDays } : {}),
     snippet: '',
     source: 'workday',
     // Parent #7347: the site read from and the posting's id on it; the scan
@@ -611,4 +615,14 @@ function toIsoDate(value) {
   if (typeof value !== 'string') return '';
   const s = value.trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
+/**
+ * "Posted 30+ Days Ago" gives no date, but it does give a floor on the age.
+ * @param {unknown} label
+ * @returns {number|undefined}
+ */
+function dateFromPostedOnLabel(label) {
+  const m = String(label || '').match(/posted\s+(\d+)\+\s*day/i);
+  return m ? Number(m[1]) : undefined;
 }

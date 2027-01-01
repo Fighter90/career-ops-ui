@@ -218,6 +218,17 @@ test('relative prose postedOn emits date:"" (an absolute date comes from the det
   assert.equal(jobs[0].date, '');
 });
 
+test('a "Posted 30+ Days Ago" posting carries minAgeDays: 30 and still no synthetic date', async () => {
+  const stale = { ...row(2), postedOn: 'Posted 30+ Days Ago' };
+  const { impl } = pagedTransport([[stale]]);
+  const jobs = await fetchWorkday(API, { fetchImpl: impl, resolveMultiLocation: false });
+  assert.equal(jobs[0].date, '');
+  assert.equal(jobs[0].minAgeDays, 30);
+  const { impl: impl2 } = pagedTransport([[row(1)]]);
+  const fresh = await fetchWorkday(API, { fetchImpl: impl2, resolveMultiLocation: false });
+  assert.ok(!('minAgeDays' in fresh[0]), 'an exactly-dated prose row carries no lower bound');
+});
+
 // ── Parent #7347: a posting's ATS-native listingIdentity ────────────────────
 // The site the posting was read from (`<tenant>/<instance>/<site>`) and its id
 // on that site: the requisition token WITH its "-N" suffix, then the place

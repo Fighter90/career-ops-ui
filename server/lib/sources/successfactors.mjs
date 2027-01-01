@@ -24,6 +24,7 @@
  */
 import { fetchText } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 // Hosts detect() auto-claims (the trusted SF/jobs2web hosts). Branded
 // RMK portals (jobs.zf.com …) are NOT auto-claimed — they carry an explicit
@@ -348,6 +349,9 @@ export async function fetchSuccessfactors(endpoint, opts = {}) {
   // delivering new postings — i.e. the board very likely has more. The RMK
   // fragment carries no total, so the warning can only say "at least".
   let capped = false;
+  // Set when a mid-pagination failure ended the walk: the tiles already
+  // scraped are kept, but the board was only partly read (parent #7062).
+  let failed = false;
   let pageSize = 0;
   for (let page = 0; page < maxPages; page += 1) {
     const pageUrl = new URL(base.href);
@@ -366,6 +370,7 @@ export async function fetchSuccessfactors(endpoint, opts = {}) {
       // the partials already scraped (a transient page-N 5xx/404 must not
       // discard them, nor get a live tenant quarantined as permanently dead).
       if (!succeededOnce) throw err;
+      failed = true;
       break;
     }
     succeededOnce = true;
@@ -409,5 +414,10 @@ export async function fetchSuccessfactors(endpoint, opts = {}) {
     warnTruncated(company, `stopped at ${Math.min(out.length, maxJobs)} jobs, more were still being returned`, maxPages, maxJobs);
   }
   // The cap is checked between pages, so the last page can overshoot it.
-  return out.slice(0, maxJobs);
+  const jobs = out.slice(0, maxJobs);
+  // A walk that stopped on a mid-pagination failure leaves the board only
+  // partly read: the result says so, so the scan logs it partial instead of
+  // reachable (parent #7062 — lib/board-truncation.mjs).
+  if (failed) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  return jobs;
 }
