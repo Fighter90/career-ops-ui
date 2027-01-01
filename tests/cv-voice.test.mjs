@@ -167,16 +167,25 @@ test('the same phrase on several lines reports once per line', () => {
 // walks openers with indexOf and stops at the first missing close.
 test('unclosed <head> openers are handled in linear time', () => {
   // ~52k unclosed openers in a 256 KB document — the unfixed lazy rescan
-  // costs ~800 ms locally (quadratic); the fixed walk is a single scan.
+  // costs ~4.8–8.3 s locally (quadratic); the fixed walk is ~15–60 ms idle.
   let html = '<head>'.repeat(52400).slice(0, 256 * 1024);
   html += ' passionate about growth';
   assert.ok(html.length >= 256 * 1024);
 
-  const t0 = performance.now();
-  const hits = detectStockPhrases(html);
-  const elapsed = performance.now() - t0;
+  // A loaded parallel runner stalls one run at random — check the fastest of
+  // up to three against the bound (the sibling tag-sweep test does the same).
+  // 1500 ms keeps a ~3× margin below the quadratic cost while absorbing
+  // scheduler noise.
+  const LINEAR_BOUND_MS = 1500;
+  let elapsed = Infinity;
+  let hits;
+  for (let i = 0; i < 3 && elapsed >= LINEAR_BOUND_MS; i++) {
+    const t0 = performance.now();
+    hits = detectStockPhrases(html);
+    elapsed = Math.min(elapsed, performance.now() - t0);
+  }
   assert.equal(hits.length, 1, 'the banned phrase after the broken head is still found');
-  assert.ok(elapsed < 200, `head strip must be linear: took ${Math.round(elapsed)} ms`);
+  assert.ok(elapsed < LINEAR_BOUND_MS, `head strip must be linear: took ${Math.round(elapsed)} ms`);
 });
 
 test('head strip keeps its semantics (closed / unclosed / mixed case)', () => {

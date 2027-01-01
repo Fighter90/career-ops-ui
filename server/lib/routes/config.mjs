@@ -27,6 +27,7 @@ import {
   normalizeConfigValue,
   updateEnvFile,
 } from '../env-config.mjs';
+import { clearProviderProblems } from '../provider-health.mjs';
 
 /**
  * F-013 — Is at least one regional source configured in portals.yml?
@@ -178,6 +179,11 @@ export function registerConfigRoutes(app) {
       .filter(([k, val]) => (val === '' || val == null)
         && currentValues[k] !== undefined && currentValues[k] !== '')
       .map(([k]) => k);
+    // CAR-376 — a saved provider credential (or base URL) invalidates any
+    // remembered key-rejection problem so the header can re-check cleanly.
+    const credentialChanged = Object.keys(safe).some((k) =>
+      (SECRET_KEYS.has(k) || /_BASE_URL$/.test(k)) && safe[k] !== (currentValues[k] ?? ''));
+    if (credentialChanged) clearProviderProblems();
     res.json({ ok: true, written, removed });
   });
 }

@@ -97,6 +97,28 @@ test('parseBreezyResponse: is_remote without a place still reads Remote (baselin
   assert.equal(jobs[0].workplaceType, 'Remote');
 });
 
+// Parent #10520: the public board's free-text salary mixes annual pay with
+// hourly/monthly rates. Only an explicitly annual amount becomes the display
+// salary string the salary filter parses; an unclear one is left off rather
+// than guessed, and "$" never becomes a currency.
+test('parseBreezyResponse: keeps annual salary text, leaves non-annual and unclear pay off', () => {
+  const position = { name: 'Coordinator', url: 'https://acme.breezy.hr/p/1-coordinator' };
+  const unclear = [
+    '$25 / hour', '$3,500 / month', '$50,000', 'N/A', null,
+    'Monthly salary: USD 10,000 (plus annual bonus)',
+    'Hourly rate: USD 60 (plus annual bonus)',
+  ];
+  const [range, fixed, ...unknown] = parseBreezyResponse(
+    ['$48,000 – $50,000 / year', '€75,000 per year (plus annual bonus)', ...unclear]
+      .map((salary) => ({ ...position, salary })),
+    'Acme',
+  );
+  assert.equal(range.salary, '48000–50000', 'annual range without guessing a currency for bare $');
+  assert.equal(fixed.salary, '75000 EUR', 'single annual amount keeps its currency');
+  assert.equal(unknown.length, unclear.length);
+  unknown.forEach((job, i) => assert.equal(job.salary, '', `unclear salary ${JSON.stringify(unclear[i])}`));
+});
+
 test('parseBreezyResponse: a non-array body throws instead of reading as an empty board (already in place)', () => {
   assert.throws(() => parseBreezyResponse({ positions: [] }, 'Acme'), /Breezy/);
   assert.throws(() => parseBreezyResponse(null, 'Acme'), /Breezy/);

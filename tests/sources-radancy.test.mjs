@@ -116,8 +116,12 @@ test('radancy parseLegacyResults: UHG rows (save-job button not double-counted)'
   assert.equal(rows[0].url, 'https://careers.unitedhealthgroup.com/job/acton/patient-service-representative/34088/98479156752');
   // Entities decoded in legacy titles.
   assert.equal(rows[1].title, 'Principal Architect, Interoperability & Integration');
+  // Parent #7684 — requisitionId from span.job-id preserves distinct roles
+  // with matching titles.
+  assert.equal(rows[0].requisitionId, '1062355');
+  assert.equal(rows[1].requisitionId, '1062360');
   // Emitted job SHAPE is identical to the modern path.
-  assert.deepEqual(Object.keys(rows[0]).sort(), ['company', 'date', 'id', 'isRemote', 'location', 'relocates', 'salary', 'snippet', 'source', 'title', 'url', 'workplaceType'].sort());
+  assert.deepEqual(Object.keys(rows[0]).sort(), ['company', 'date', 'id', 'isRemote', 'location', 'relocates', 'requisitionId', 'salary', 'snippet', 'source', 'title', 'url', 'workplaceType'].sort());
   assert.equal(rows[0].id, 'radancy-98479156752');
   assert.equal(rows[0].company, 'Optum');
   assert.equal(rows[0].date, '');
@@ -129,6 +133,25 @@ test('radancy parseLegacyResults: Kaiser variant (no div / class / req span)', (
   assert.equal(rows.length, 1);
   assert.equal(rows[0].title, 'Sales Representative II - Large Group');
   assert.equal(rows[0].location, 'Denver, CO, Flexible, Full-time, Day');
+  assert.ok(!('requisitionId' in rows[0]), 'no requisitionId when the markup has no job-id span');
+});
+
+test('radancy parseModernResults: requisitionId read from a span.job-id (parent #7684)', () => {
+  const withReq = `<li class="search-results-list__item"><div class="search-results-list__content">
+    <h5 class="search-results-list__job-title"><a class="search-results-list__job-link" href="/en/job/city/1-slug/3193/1" data-job-id="1">Role One</a></h5>
+    <span class="job-id job-info">REQ-100</span>
+    <ul><li class="search-results-list__job-info job-list-01__job-info--location"><i></i> <span>Berlin</span></li></ul>
+  </div></li>`;
+  const withoutReq = modernCard('2', 'Role Two', 'London');
+  const rows = parseModernResults(withReq + withoutReq, 'https://careers.example.com', 'X');
+  assert.equal(rows.length, 2);
+  assert.equal(rows.find((r) => r.id === 'radancy-1')?.requisitionId, 'REQ-100');
+  assert.ok(!('requisitionId' in rows.find((r) => r.id === 'radancy-2')));
+  // The class token must match whole: job-id-label is not the requisition field.
+  const wrongClass = withReq.replace('class="job-id job-info"', 'class="job-id-label"');
+  const none = parseModernResults(wrongClass, 'https://careers.example.com', 'X');
+  assert.ok(!('requisitionId' in none[0]));
+  assert.ok(!('requisitionId' in parseLegacyResults(LEGACY_KP, 'https://x').at(0)));
 });
 
 // search.jobs.barclays — card layout: title in <strong> inside the anchor,
@@ -378,6 +401,29 @@ test('radancy: job URLs stay on https on the tenant origin (both parsers)', () =
     parseLegacyResults(legacyWrap('http://careers.munichre.com/job/city/1-slug/3/1'), origin, 'X')[0]?.url,
     'https://careers.munichre.com/job/city/1-slug/3/1',
   );
+});
+
+test('radancy fetch carries requisitionId on both transports (parent #7684)', async () => {
+  const frag = await muteErrors(() => fetchRadancy('https://careers.unitedhealthgroup.com/en/search-jobs', {
+    fetchJson: async () => ({ results: LEGACY_UHG, hasJobs: true }),
+    fetchImpl: async () => { throw new Error('unused'); },
+    company: { name: 'Optum' },
+  }));
+  assert.deepEqual(frag.map((j) => j.requisitionId), ['1062355', '1062360']);
+  let htmlCalls = 0;
+  const html = await fetchRadancy('https://careers.unitedhealthgroup.com/en/search-jobs', {
+    fetchJson: async () => { throw new Error('no fragment endpoint'); },
+    fetchImpl: async () => textResponse(htmlCalls++ === 0 ? LEGACY_UHG : '<html></html>'),
+    company: { name: 'Optum' },
+  });
+  assert.deepEqual(html.map((j) => j.requisitionId), ['1062355', '1062360']);
+  // Modern markup without a job-id span omits the field.
+  const modern = await fetchRadancy('https://careers.munichre.com/en/search-jobs', {
+    fetchJson: async () => ({ results: MODERN_HTML, hasJobs: true }),
+    fetchImpl: async () => { throw new Error('unused'); },
+    company: { name: 'Munich Re' },
+  });
+  assert.ok(modern.every((j) => !('requisitionId' in j)));
 });
 
 test('radancy fetch falls back to ?p=N when the fragment endpoint throws', async () => {

@@ -212,8 +212,11 @@ export function assertRadancyUrl(url) {
  * regardless of which markup generation a tenant serves.
  * @param {string} id @param {string} title @param {string} url
  * @param {string} location @param {string} companyName
+ * @param {string} [requisitionId] Parent #7684 — the employer's requisition
+ *   number, present on some tenants' `span.job-id`; omitted when absent so
+ *   rows on tenants without the markup keep their exact shape.
  */
-function makeJob(id, title, url, location, companyName) {
+function makeJob(id, title, url, location, companyName, requisitionId = '') {
   const isRemote = REMOTE_RE.test(title) || REMOTE_RE.test(location);
   return {
     id: `radancy-${id}`,
@@ -227,8 +230,19 @@ function makeJob(id, title, url, location, companyName) {
     relocates: false,
     date: '', // the SSR list carries no posting date
     snippet: '',
+    ...(requisitionId ? { requisitionId } : {}),
     source: 'radancy',
   };
+}
+
+// Parent #7684 — a tenant may print the requisition number in a whole-token
+// `job-id` span inside the result card (UHG: `<span class="job-id job-info">`),
+// distinct from the data-job-id used for the posting link. Whole class token
+// only: `job-id-label` is not it.
+const REQUISITION_SPAN_RE = /<span\b[^>]*class="(?:[^"]*\s)?job-id(?:\s[^"]*)?"[^>]*>([\s\S]*?)<\/span>/i;
+function readRequisitionId(scope) {
+  const m = scope.match(REQUISITION_SPAN_RE);
+  return m ? clean(m[1]) : '';
 }
 
 /**
@@ -294,7 +308,7 @@ export function parseModernResults(html, origin, companyName = '') {
     const locM = block.match(/__job-info--location[\s\S]*?<span>([\s\S]*?)<\/span>/)
       || block.match(LEGACY_LOCATION_RE);
     seen.add(id);
-    out.push(makeJob(id, title, url, locM ? clean(locM[1]) : '', companyName));
+    out.push(makeJob(id, title, url, locM ? clean(locM[1]) : '', companyName, readRequisitionId(block)));
   }
   return out;
 }
@@ -302,6 +316,31 @@ export function parseModernResults(html, origin, companyName = '') {
 // The element carrying the location varies per tenant (span on UHG/KP, div on
 // Barclays); the class is the stable part.
 const LEGACY_LOCATION_RE = /class="[^"]*\bjob-location\b[^"]*"[^>]*>([\s\S]*?)<\/(?:span|p|div)>/i;
+
+/**
+ * Remove `<span>…</span>` blocks in linear time — the linear form of
+ * `/<span[\s\S]*?<\/span>/gi` (parent #7384). The lazy regex rescanned the
+ * rest of the anchor from every opener that had no closer, so an anchor full
+ * of unclosed `<span` stalled the event loop. Each opener pairs with the
+ * first closer after it; no closer after an opener means none after any later
+ * one either.
+ * @param {string} html
+ */
+function stripSpanBlocks(html) {
+  const opener = /<span/gi;
+  const closer = /<\/span>/gi;
+  let out = '';
+  let from = 0;
+  for (let m = opener.exec(html); m; m = opener.exec(html)) {
+    closer.lastIndex = m.index + m[0].length;
+    const close = closer.exec(html);
+    if (!close) break;
+    out += html.slice(from, m.index) + ' ';
+    from = close.index + close[0].length;
+    opener.lastIndex = from;
+  }
+  return from === 0 ? html : out + html.slice(from);
+}
 
 /**
  * Parse the LEGACY markup, seen live on careers.unitedhealthgroup.com,
@@ -341,7 +380,7 @@ export function parseLegacyResults(html, origin, companyName = '') {
     // text would swallow the req-number and location spans (UHG renders both
     // inside the anchor), so strip element content first and only then accept
     // bare text.
-    const title = titleElementText(inner) ?? clean(inner.replace(/<span[\s\S]*?<\/span>/gi, ' '));
+    const title = titleElementText(inner) ?? clean(stripSpanBlocks(inner));
     if (!title) continue;
 
     const url = resolveJobUrl(href, origin);
@@ -353,7 +392,7 @@ export function parseLegacyResults(html, origin, companyName = '') {
       || html.slice(a.index + a[0].length, anchors[n + 1]?.index ?? html.length).match(LEGACY_LOCATION_RE);
     const location = locM ? clean(locM[1]) : '';
     seen.add(id);
-    out.push(makeJob(id, title, url, location, companyName));
+    out.push(makeJob(id, title, url, location, companyName, readRequisitionId(inner)));
   }
   return out;
 }

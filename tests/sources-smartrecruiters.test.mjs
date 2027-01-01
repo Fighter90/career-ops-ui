@@ -313,3 +313,29 @@ test('a string payload id becomes the listingIdentity; raw ids never leak', asyn
   assert.equal(smartRecruitersListingIdentity('acme', ''), undefined);
   assert.equal(smartRecruitersListingIdentity('acme', 'ok')?.posting_id, 'ok');
 });
+
+// ── Parent #7894: work model from location.hybrid / location.remote ───────
+
+test('smartrecruiters: hybrid and remote flags set workplaceType and suffix the location', async () => {
+  const content = [
+    { id: 'h1', name: 'Hybrid Role', location: { city: 'Chennai', country: 'in', remote: false, hybrid: true, fullLocation: 'Chennai, India' } },
+    { id: 'r1', name: 'Remote Role', location: { city: 'Lisbon', country: 'pt', remote: true, hybrid: false } },
+    { id: 'o1', name: 'Onsite Role', location: { city: 'Berlin', country: 'de', remote: false, hybrid: false } },
+    { id: 'u1', name: 'Old Shape Role', location: { city: 'Geneva', country: 'ch', remote: false } },
+    { id: 'u2', name: 'Remote Only Flag', location: { city: 'Oslo', country: 'no', remote: true } },
+    { id: 'u3', name: 'Hybrid Only Flag', location: { city: 'Lyon', country: 'fr', hybrid: true } },
+  ];
+  const t = jsonTransport([{ offset: 0, totalFound: content.length, content }]);
+  const rows = await fetchSmartRecruiters(API, { fetchImpl: t.impl });
+  const byId = Object.fromEntries(rows.map((j) => [j.id, j]));
+  assert.equal(byId['sr-h1'].workplaceType, 'Hybrid');
+  assert.equal(byId['sr-h1'].location, 'Chennai, in, Hybrid');
+  assert.equal(byId['sr-r1'].workplaceType, 'Remote');
+  assert.equal(byId['sr-r1'].location, 'Lisbon, pt, Remote');
+  assert.equal(byId['sr-o1'].workplaceType, 'Onsite');
+  assert.equal(byId['sr-o1'].location, 'Berlin, de');
+  // Either flag missing → unknown, never read as one type.
+  assert.ok(!('workplaceType' in byId['sr-u1']));
+  assert.ok(!('workplaceType' in byId['sr-u2']));
+  assert.ok(!('workplaceType' in byId['sr-u3']));
+});

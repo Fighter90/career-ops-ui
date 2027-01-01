@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAR-413 — список ожидания «Cloud» на cvstart.org (статический макет)</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f5f6f8; --paper:#fff; --ink:#1b1d21; --muted:#5d6470; --line:#d9dde3; --accent:#b4232f; --accent-ink:#fff; --soft:#eef1f6; --ok:#1c6b3c; --ok-bg:#e7f6ec; --err:#a11a22; --err-bg:#fdecee; --warn-bg:#fff4d6; --warn:#8a5a00; --term:#16181c; --term-ink:#e8e8e8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15171a; --paper:#1f2226; --ink:#eef0f3; --muted:#a8b0bb; --line:#363b42; --accent:#e05a66; --accent-ink:#15171a; --soft:#262a30; --ok:#7fd49b; --ok-bg:#1b3826; --err:#ff8a93; --err-bg:#3d1d21; --warn-bg:#3a2f16; --warn:#f0c060; --term:#0e1013; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .lede { color:var(--muted); margin:0 0 20px; max-width: 920px; }
+  .screen { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:18px; margin:0 0 20px; max-width: 1040px; }
+  .screen h2 { font-size:15px; margin:0 0 12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; padding:1px 7px; border-radius:999px; background:var(--line); color:var(--ink); }
+  .badge-ok { background:var(--ok-bg); color:var(--ok); }
+  .badge-err { background:var(--err-bg); color:var(--err); }
+  .badge-warn { background:var(--warn-bg); color:var(--warn); }
+  .center { text-align:center; }
+  .muted { color:var(--muted); }
+  .small { font-size:12px; }
+  .h2 { font-size:22px; font-weight:800; margin:0 0 8px; }
+  .sub { color:var(--muted); margin:0 auto 14px; max-width:560px; }
+  .term { background:var(--term); color:var(--term-ink); border-radius:10px; overflow:hidden; text-align:start; max-width:680px; margin:0 auto; }
+  .term-bar { display:flex; gap:6px; align-items:center; padding:8px 12px; border-bottom:1px solid rgba(255,255,255,.1); }
+  .dot { width:10px; height:10px; border-radius:50%; }
+  .r { background:#ff5f57; } .y { background:#febc2e; } .g { background:#28c840; }
+  .term-tab { font:11px ui-monospace, SFMono-Regular, Menlo, monospace; color:rgba(255,255,255,.6); padding:6px 10px; border-bottom:2px solid transparent; }
+  .term-tab.on { border-color:#fff; color:#fff; }
+  .term pre { margin:0; padding:14px; font:12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x:auto; }
+  .term-note { padding:0 14px 12px; font:11px ui-monospace, SFMono-Regular, Menlo, monospace; color:rgba(255,255,255,.5); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin-top:16px; }
+  .btn { display:inline-block; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:600; border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:default; }
+  .btn-primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .btn-ghost { border-color:transparent; background:transparent; color:var(--muted); }
+  .cloud-card { max-width:680px; margin:22px auto 0; border-top:1px solid var(--line); padding-top:18px; text-align:start; }
+  .cloud-title { font-size:17px; font-weight:700; margin:0 0 6px; }
+  .cloud-body { margin:0 0 12px; color:var(--muted); }
+  details { border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:var(--paper); }
+  details summary { cursor:pointer; list-style:none; display:inline-block; border:1px solid var(--line); border-radius:8px; padding:8px 14px; font-weight:600; }
+  details summary::-webkit-details-marker { display:none; }
+  details[open] summary { margin-bottom:12px; }
+  form { display:grid; gap:12px; max-width:560px; }
+  label { font-size:13px; font-weight:600; display:block; margin-bottom:4px; }
+  .input { width:100%; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:13px inherit; background:var(--bg); color:var(--ink); }
+  fieldset { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:0; }
+  legend { font-size:13px; font-weight:600; padding:0 4px; }
+  .opt { display:flex; gap:8px; align-items:flex-start; font-weight:400; font-size:13px; margin:6px 0; }
+  .consent { display:flex; gap:8px; align-items:flex-start; font-weight:400; font-size:12.5px; color:var(--muted); }
+  .link { color:var(--accent); text-decoration:underline; }
+  .error { color:var(--err); font-size:12px; margin-top:4px; }
+  .input-err { border-color:var(--err); }
+  .status { border:1px solid var(--line); border-left:3px solid var(--ok); border-radius:8px; padding:12px 14px; background:var(--ok-bg); max-width:560px; }
+  .status-err { border-left-color:var(--err); background:var(--err-bg); }
+  .status h3 { margin:0 0 4px; font-size:14px; }
+  .status p { margin:0; font-size:13px; }
+  .mock { border:1px dashed var(--line); border-radius:8px; padding:12px; margin:12px 0; background:var(--soft); }
+  .mock p { margin:0 0 6px; font-size:12px; color:var(--muted); }
+  .phone { width:360px; max-width:100%; border:2px solid var(--line); border-radius:22px; padding:14px; background:var(--paper); margin:0 auto; }
+  .phone .bar { width:70px; height:4px; border-radius:99px; background:var(--line); margin:0 auto 10px; }
+  .privacy-list { margin:8px 0 0 18px; padding:0; font-size:13px; color:var(--muted); }
+  .privacy-list li { margin:3px 0; }
+  .email { border:1px solid var(--line); border-radius:8px; padding:14px; max-width:640px; background:var(--bg); font-size:13px; }
+  .email .subj { font-weight:700; margin-bottom:8px; }
+  .email p { margin:8px 0; }
+  .email .sig { color:var(--muted); font-size:12px; }
+  .note { font-size:11px; color:var(--muted); margin-top:8px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns:1fr; } }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; }
+</style>
+</head>
+<body>
+  <h1>CAR-413 — список ожидания «Cloud» на cvstart.org</h1>
+  <p class="lede">Статический макет без скриптов и внешних ресурсов. Только дизайн-артефакт: в приложение и сайт не встроен. Тексты — черновик на согласование (RU; EN-эталон — в спеке <code>docs/sdd/specs/2026-12-30-car-413-cloud-waitlist-design.md</code> §2.4).</p>
+
+  <section class="screen">
+    <h2>1. Финальный CTA (<code>FinalCta</code>, <code>#get-started</code>) — форма закрыта <span class="badge">по умолчанию</span></h2>
+    <div class="center">
+      <p class="h2">Ваш поиск работы — на ваших условиях</p>
+      <p class="sub">Установите одной командой. Читайте код. Данные — у вас.</p>
+      <div class="term">
+        <div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="term-tab on">curl</span><span class="term-tab">npx</span><span class="term-tab">git clone</span></div>
+        <pre>$ curl -fsSL https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/bin/setup.sh | bash</pre>
+        <div class="term-note">ⓘ Windows: используйте WSL</div>
+      </div>
+      <div class="row">
+        <span class="btn btn-primary">Начать</span>
+        <span class="btn">Смотреть на GitHub</span>
+        <span class="btn">Смотреть превью</span>
+      </div>
+      <div class="cloud-card">
+        <p class="cloud-title">Облачная версия — в планах</p>
+        <p class="cloud-body">Мы ещё не начали её разработку и не называем дат. Оставьте почту — напишем один раз: когда появится закрытая бета или если решим её не запускать. Список нужен только чтобы понять, есть ли спрос.</p>
+        <details>
+          <summary>Хочу облако</summary>
+          <p class="muted small">↓ раскрывается форма (экран 2)</p>
+        </details>
+      </div>
+    </div>
+    <p class="note">В hero — только тихая ссылка-якорь «Облачная версия? Оставить почту →» на <code>#cloud-waitlist</code>; второй формы на странице нет.</p>
+  </section>
+
+  <section class="screen">
+    <h2>2. Форма раскрыта <span class="badge badge-ok">focus на почте</span></h2>
+    <div class="cloud-card" style="margin-top:0">
+      <p class="cloud-title">Облачная версия — в планах</p>
+      <p class="cloud-body">Мы ещё не начали её разработку и не называем дат. Оставьте почту — напишем один раз: когда появится закрытая бета или если решим её не запускать. Список нужен только чтобы понять, есть ли спрос.</p>
+      <details open>
+        <summary>Хочу облако</summary>
+        <form>
+          <div>
+            <label for="m-email">Почта</label>
+            <input class="input" id="m-email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email" />
+          </div>
+          <fieldset>
+            <legend>Что для Вас важнее всего? (необязательно)</legend>
+            <label class="opt"><input type="radio" name="answer" /> Обойтись без установки — открыть в браузере</label>
+            <label class="opt"><input type="radio" name="answer" /> Пользоваться с телефона или планшета</label>
+            <label class="opt"><input type="radio" name="answer" /> Не настраивать API-ключ и терминал</label>
+            <label class="opt"><input type="radio" name="answer" /> Понятная цена за месяц поиска</label>
+          </fieldset>
+          <label class="consent"><input type="checkbox" /> <span>Согласен, что мою почту сохранят в списке ожидания облачной версии: пришлют письмо для подтверждения, а после него — не больше одного письма (приглашение в закрытую бету или уведомление, что мы её не запускаем). Согласие можно отозвать и попросить удалить почту в любой момент.</span></label>
+          <div><a class="link" href="/privacy/">Как мы обращаемся с данными</a></div>
+          <div><span class="btn btn-primary">Оставить почту</span></div>
+        </form>
+      </details>
+    </div>
+    <div class="mock">
+      <p>Поведение: <code>&lt;details&gt;</code> работает без JS; POST-форма уходит на endpoint (вариант A — публичный endpoint сервиса рассылки, вариант B — своя serverless-функция); honeypot скрыт (aria-hidden + tabindex=-1); галочка согласия не предзаполнена; без согласия — ошибка; постоянный регион статуса <code>role="status"</code>.</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <h2>3. Ошибки валидации <span class="badge badge-err">role="alert"</span></h2>
+    <div class="grid2">
+      <div>
+        <div><label for="m-email2">Почта</label>
+          <input class="input input-err" id="m-email2" type="email" value="anna@" aria-describedby="m-email2-err" />
+          <p class="error" id="m-email2-err">Проверьте адрес почты — кажется, в нём опечатка.</p>
+        </div>
+        <label class="consent"><input type="checkbox" /> <span>Согласен, что мою почту сохранят в списке ожидания облачной версии…</span></label>
+      </div>
+      <div>
+        <div><label for="m-email3">Почта</label>
+          <input class="input" id="m-email3" type="email" value="anna@example.com" />
+        </div>
+        <label class="consent"><input type="checkbox" /> <span>Согласен, что мою почту сохранят в списке ожидания облачной версии…</span></label>
+        <p class="error">Без согласия мы не можем сохранить почту.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <h2>4. Успех <span class="badge badge-ok">role="status"</span> · 5. Уже в списке <span class="badge">идемпотентно</span></h2>
+    <div class="grid2">
+      <div class="status">
+        <h3>Проверьте почту</h3>
+        <p>Мы отправили письмо для подтверждения. После подтверждения ничего не произойдёт, пока не появится бета или мы не решим её не запускать — дату мы не обещаем.</p>
+      </div>
+      <div class="status">
+        <h3>Вы уже в списке</h3>
+        <p>Этот адрес уже подтверждён — повторное письмо мы не отправляем.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="status status-err">
+        <h3>Не получилось отправить</h3>
+        <p>Не получилось отправить — попробуйте ещё раз чуть позже. <a class="link" href="#">Повторить</a></p>
+      </div>
+      <div class="status">
+        <h3>Отправляем…</h3>
+        <p class="muted">Кнопка недоступна, <code>aria-busy="true"</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen">
+    <h2>6. Мобильный вид (360 px) <span class="badge">RTL — логические свойства</span></h2>
+    <div class="phone">
+      <div class="bar"></div>
+      <p class="cloud-title">Облачная версия — в планах</p>
+      <p class="cloud-body small">Мы ещё не начали её разработку и не называем дат. Оставьте почту — напишем один раз: когда появится закрытая бета или если решим её не запускать.</p>
+      <details open>
+        <summary>Хочу облако</summary>
+        <form>
+          <div>
+            <label for="m-email4">Почта</label>
+            <input class="input" id="m-email4" type="email" placeholder="you@example.com" />
+          </div>
+          <fieldset>
+            <legend>Что для Вас важнее всего? (необязательно)</legend>
+            <label class="opt"><input type="radio" name="a2" /> Обойтись без установки — открыть в браузере</label>
+            <label class="opt"><input type="radio" name="a2" /> Пользоваться с телефона или планшета</label>
+            <label class="opt"><input type="radio" name="a2" /> Не настраивать API-ключ и терминал</label>
+            <label class="opt"><input type="radio" name="a2" /> Понятная цена за месяц поиска</label>
+          </fieldset>
+          <label class="consent"><input type="checkbox" /> <span>Согласен… (ссылка на политику)</span></label>
+          <div><span class="btn btn-primary" style="width:100%;text-align:center">Оставить почту</span></div>
+        </form>
+      </details>
+    </div>
+    <p class="note">Целевые элементы ≥ 44 px; горизонтального скролла нет; арабская (<code>dir="rtl"</code>) — зеркально через <code>ms-*/me-*</code>, <code>text-start</code>.</p>
+  </section>
+
+  <section class="screen">
+    <h2>7. Политика приватности <span class="badge badge-warn">новая страница /privacy/ ×18</span></h2>
+    <p class="muted small">Сейчас страницы политики на сайте нет (есть только <code>hero.privacy</code> и <code>faq.a3</code>). До запуска формы нужна отдельная страница.</p>
+    <ul class="privacy-list">
+      <li>Кто оператор и контакт для удаления/приватности (реальный адрес — Q5).</li>
+      <li>Какие данные: e-mail, необязательный ответ, дата/язык/подтверждение; больше ничего.</li>
+      <li>Зачем: письмо подтверждения и не больше одного следующего (приглашение в бету или уведомление о закрытии); измерение спроса обезличенно.</li>
+      <li>Основание: согласие (галочка не предзаполнена, отзыв в любой момент).</li>
+      <li>Где хранится и кто обработчик (сервис/страна, DPA); не продаём и не передаём третьим лицам.</li>
+      <li>Срок: до решения по порогу + не более 12 месяцев; удаление по запросу ≤ 30 дней.</li>
+      <li>Права: отписка в каждом письме, удаление/копия/исправление по запросу, жалоба в надзорный орган.</li>
+      <li>Метрика (CAR-410) на сайте; Вебвизор на форме отключён; e-mail в Метрику не попадает.</li>
+      <li>Дата версии политики; ссылка из формы согласия, подвала и писем.</li>
+    </ul>
+    <div class="mock">
+      <p>Ссылки: в форме — «Как мы обращаемся с данными»; в <code>Footer.astro</code> — колонка Resources; в каждом письме внизу; по желанию — короткий вопрос в FAQ.</p>
+    </div>
+  </section>
+
+  <section class="screen">
+    <h2>8. Письмо подтверждения (double opt-in) <span class="badge">без трекинга</span></h2>
+    <div class="email">
+      <div class="subj">Подтвердите подписку на список ожидания облачной версии</div>
+      <p>Здравствуйте!</p>
+      <p>Вы (или кто-то с этим адресом) оставили почту в списке ожидания облачной версии cvstart.org. Облачная версия пока <strong>только в планах</strong>: мы ещё не начали её разработку и не называем дат.</p>
+      <p>Чтобы подтвердить подписку, нажмите кнопку ниже:</p>
+      <p><span class="btn btn-primary">Подтвердить почту</span></p>
+      <p>После подтверждения мы напишем ещё один раз: пригласим в закрытую бету, когда (и если) она появится, или сообщим, если решим её не запускать. Писем будет не больше одного; дат мы не обещаем. Отписаться или попросить удалить почту можно в любой момент.</p>
+      <p>Если вы не оставляли почту — просто проигнорируйте это письмо: без перехода по ссылке мы не добавим адрес в список и удалим неподтверждённую запись.</p>
+      <p class="sig">Как мы обращаемся с данными · Отписаться · — cvstart.org</p>
+    </div>
+    <p class="note">Также в спеке §9: письмо «вы в списке» (9.2), приглашение в закрытую бету (9.3, шаблон на будущее) и обязательное письмо закрытия списка без запуска (9.4: «облако не запускаем, почту удалили»).</p>
+  </section>
+
+  <section class="screen">
+    <h2>9. Метрика и порог (записано до запуска)</h2>
+    <div class="grid2">
+      <div>
+        <p class="small"><strong>Цели (CAR-410, JavaScript-событие):</strong></p>
+        <ul class="privacy-list">
+          <li><code>cloud_waitlist_open</code> — раскрытие блока «Хочу облако» (<code>locale</code>)</li>
+          <li><code>cloud_waitlist_submit</code> — успешная отправка (<code>answer</code>, <code>locale</code>; <strong>без e-mail</strong>)</li>
+          <li><code>cloud_waitlist_error</code> — ошибка отправки (<code>reason</code>, <code>locale</code>) — опционально</li>
+        </ul>
+        <p class="note">Счётчика Метрики в дереве сейчас нет: форма запускается после CAR-410 (или в одном релизе с ним); до этого <code>trackCloud()</code> — no-op.</p>
+      </div>
+      <div>
+        <p class="small"><strong>Порог решения (рекомендация, цифры — владелец):</strong></p>
+        <ul class="privacy-list">
+          <li>≥ 150 подтверждённых за 60 дней → закрытая бета</li>
+          <li>50–149 → продлить сбор на 30 дней (один раз)</li>
+          <li>&lt; 50 → облако не строим, список удаляем, письмо 9.4</li>
+          <li>Качественный сигнал (вместе с порогом): ≥ 20 % ответов «без установки» / «с телефона» или ≥ 10 писем-ответов</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="note">Макет: 0 &lt;script&gt;, 0 inline-обработчиков, 0 внешних ресурсов. Продуктовый код в этом раунде не менялся.</p>
+</body>
+</html>

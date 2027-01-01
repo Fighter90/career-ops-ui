@@ -52,11 +52,11 @@ test('SANITY: PATHS.statesYml resolves under our temp root (isolation guard)', a
   assert.ok(PATHS.statesYml.startsWith(ROOT), 'statesYml must live under the temp CAREER_OPS_ROOT');
 });
 
-test('falls back to the built-in 10 states when states.yml is absent', () => {
+test('falls back to the built-in 12 states when states.yml is absent', () => {
   useFallback();
   assert.deepEqual(
     states.canonicalLabels(),
-    ['Evaluated', 'Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Rejected', 'Discarded', 'SKIP', 'Hired'],
+    ['Evaluated', 'Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP', 'Hired'],
   );
 });
 
@@ -84,6 +84,18 @@ test('FALLBACK folds the parent Turkish aliases (v1.178.0 / parent #2615 parity)
   assert.equal(states.canonicalizeStatus('işe alındı'), 'Hired');
 });
 
+test('FALLBACK folds the Timeout and Offline aliases (parent #9470 / #10072, #10027 parity)', () => {
+  useFallback();
+  for (const alias of ['timeout', 'timed_out', 'timed out', 'no_response', 'no response', 'no_reply', 'no reply', 'sin respuesta', '已超时', '已超時', '超时', '超時', 'sans réponse', 'sans_reponse', 'yanıt yok', 'yanit_yok', 'yanit yok']) {
+    assert.equal(states.canonicalizeStatus(alias), 'Timeout', `alias "${alias}" -> Timeout`);
+  }
+  for (const alias of ['offline', 'closed', 'expired', 'position closed', 'posting_closed', 'posting closed', '已下线', '已下線', '下线', '下線', 'offre fermée', 'offre_fermee']) {
+    assert.equal(states.canonicalizeStatus(alias), 'Offline', `alias "${alias}" -> Offline`);
+  }
+  assert.equal(states.canonicalizeStatus('**Timeout**'), 'Timeout');
+  assert.equal(states.canonicalizeStatus('OFFLINE'), 'Offline');
+});
+
 test('reads templates/states.yml live (a label/alias only in the file)', () => {
   useFile(
     'states:\n' +
@@ -99,7 +111,7 @@ test('reads templates/states.yml live (a label/alias only in the file)', () => {
 test('malformed states.yml (no states array) falls back', () => {
   useFile('garbage: true\n');
   assert.ok(states.canonicalLabels().includes('Evaluated'), 'fallback used on malformed file');
-  assert.equal(states.canonicalLabels().length, 10);
+  assert.equal(states.canonicalLabels().length, 12);
 });
 
 test('the FALLBACK is NOT cached — a file appearing later is picked up without a reset', () => {
@@ -128,7 +140,7 @@ test('a read error other than ENOENT (states.yml is a directory) warns and falls
   const orig = console.warn;
   console.warn = (...a) => warns.push(a.join(' '));
   try {
-    assert.equal(states.canonicalLabels().length, 10, 'the built-in fallback serves the read');
+    assert.equal(states.canonicalLabels().length, 12, 'the built-in fallback serves the read');
   } finally {
     console.warn = orig;
     rmSync(STATES_YML, { recursive: true, force: true });
@@ -142,7 +154,7 @@ test('states.yml with an EMPTY states array falls back (present but unusable)', 
   console.warn = (...a) => warns.push(a.join(' '));
   try {
     useFile('states: []\n');
-    assert.equal(states.canonicalLabels().length, 10, 'an empty states list is not a usable read');
+    assert.equal(states.canonicalLabels().length, 12, 'an empty states list is not a usable read');
   } finally {
     console.warn = orig;
   }
@@ -155,7 +167,7 @@ test('every entry unusable (null or label-less) skips the rows and falls back', 
   console.warn = (...a) => warns.push(a.join(' '));
   try {
     useFile('states:\n  - null\n  - 42\n  - description: no label here\n');
-    assert.equal(states.canonicalLabels().length, 10, 'a parse with zero usable rows is a fallback, not an empty board');
+    assert.equal(states.canonicalLabels().length, 12, 'a parse with zero usable rows is a fallback, not an empty board');
   } finally {
     console.warn = orig;
   }
@@ -178,7 +190,7 @@ test('invalid YAML (unterminated flow sequence) fails to parse and falls back', 
   console.warn = (...a) => warns.push(a.join(' '));
   try {
     useFile('states: [unclosed\n');
-    assert.equal(states.canonicalLabels().length, 10, 'a parse error falls back instead of throwing');
+    assert.equal(states.canonicalLabels().length, 12, 'a parse error falls back instead of throwing');
   } finally {
     console.warn = orig;
   }

@@ -91,3 +91,24 @@ test('buildTierFilter: an empty / missing / non-array list is a pass-all no-op',
     assert.equal(keep('Senior Engineer'), true);
   }
 });
+
+test('classifyTier: New Grad labels are entry level (parent #7705)', () => {
+  assert.equal(classifyTier('New Grad Software Engineer'), 'entry');
+  assert.equal(classifyTier('Software Engineer, New Grad 2027'), 'entry');
+  assert.equal(classifyTier('New College Grad - Industrial Engineer'), 'entry');
+  assert.equal(classifyTier('Process Engineer (New Graduate)'), 'entry');
+  assert.equal(classifyTier('University Graduate - Process Engineer'), 'entry');
+  assert.equal(classifyTier('Recent Graduates - Manufacturing Engineer'), 'entry');
+  assert.equal(classifyTier('Test Engineer - New College Graduate (Rotational Development Program)'), 'entry');
+  assert.equal(classifyTier('Senior Engineer, New Grad Hiring'), 'senior');
+  assert.equal(classifyTier('Summer Intern, New Grad Recruiting Team'), 'intern');
+  assert.equal(classifyTier('Graduate Engineer'), 'mid');
+  // A new-grad programme's director runs the programme; not an entry role.
+  assert.equal(classifyTier('New Grad Program Director'), 'senior');
+  assert.equal(classifyTier('New College Grad Program Director'), 'senior');
+  assert.equal(classifyTier('New Grad Program Lead'), 'senior');
+  assert.equal(classifyTier('Recent Graduate Program Lead'), 'senior');
+  assert.equal(classifyTier('University Graduates Program Lead'), 'senior');
+  assert.equal(classifyTier('New Grad Research Assistant, Associate Professor Research Group'), 'entry');
+  assert.equal(classifyTier('Associate Professor, New Graduate Mentoring'), 'senior');
+});

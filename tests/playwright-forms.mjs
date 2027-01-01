@@ -178,3 +178,38 @@ for (const route of FORM_ROUTES) {
     await closePage(page);
   });
 }
+
+test('Evaluate saves a JD without scoring and confirms before replacing it', { skip: SKIP }, async () => {
+  const page = await context.newPage();
+  const posts = [];
+  page.on('request', req => {
+    if (req.method() === 'POST') posts.push(new URL(req.url()).pathname);
+  });
+  try {
+    await page.goto(baseUrl + '/#/evaluate');
+    const text = 'Senior platform engineer at Acme. Build and maintain distributed services.';
+    await page.fill('#eval-jd', text);
+    await page.fill('#eval-save-name', 'Acme Platform', { timeout: 4000 });
+    const save = page.locator('#eval-save-only');
+    const saved = () => page.waitForResponse(r => r.url().endsWith('/api/jds') && r.status() === 200);
+    await Promise.all([saved(), save.click()]);
+    const read = () => fetch(baseUrl + '/api/jds/acme-platform.txt').then(r => r.text());
+    assert.equal((await read()).trim(), text);
+
+    await page.fill('#eval-jd', text + ' Updated.');
+    await save.click();
+    await page.locator('.modal-msg').waitFor();
+    assert.match(await page.locator('.modal-msg').textContent(), /acme-platform\.txt/);
+    await page.keyboard.press('Escape');
+    assert.equal((await read()).trim(), text);
+    await save.click();
+    await Promise.all([saved(), page.locator('.modal-msg + div .btn-danger').click()]);
+    assert.equal((await read()).trim(), text + ' Updated.');
+    assert.equal(posts.filter(path => path === '/api/jds').length, 4);
+    assert.ok(!posts.some(path => path.startsWith('/api/evaluate')));
+    await page.goto(baseUrl + '/#/cv-studio');
+    await page.locator('select option[value="acme-platform.txt"]').first().waitFor({ state: 'attached' });
+  } finally {
+    await closePage(page);
+  }
+});

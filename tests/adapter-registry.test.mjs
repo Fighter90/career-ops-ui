@@ -99,7 +99,7 @@ test('registry: Workday defaults site=External when careers_url omits site', () 
 
 test('registry: ALL_ADAPTERS has the expected entries', async () => {
   const { ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
-  assert.equal(ALL_ADAPTERS.length, 148);
+  assert.equal(ALL_ADAPTERS.length, 155);
   const ids = ALL_ADAPTERS.map((a) => a.id).sort();
   assert.deepEqual(ids, [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs',
@@ -107,21 +107,21 @@ test('registry: ALL_ADAPTERS has the expected entries', async () => {
     'arbeitsagentur', 'ashby', 'atlassian', 'avature', 'bamboohr', 'beesite', 'bizneo', 'bolt',
     'breezy', 'builtin', 'bulldogjob', 'bwi', 'careerpuck', 'careerviet', 'collage', 'comeet',
     'computrabajo', 'consider', 'cryptocurrencyjobs', 'csod', 'darwinbox', 'dassault', 'deel',
-    'deutschebahn', 'dover', 'eightfold', 'eploy', 'factorial', 'feishu-jobs', 'flowxtra',
+    'deutschebahn', 'dover', 'dvinci', 'eightfold', 'eploy', 'factorial', 'feishu-jobs', 'flowxtra',
     'garena', 'gem', 'generalist-world', 'germantechjobs', 'getonbrd', 'getro', 'glints',
     'goldman', 'google', 'greenhouse', 'gupy', 'hackernews', 'hecklerkoch', 'hibob',
-    'higheredjobs', 'himalayas', 'hirehive', 'hiringroom', 'ibm', 'icims', 'inhire', 'itjobs',
-    'itviec', 'jazzhr', 'jibeapply', 'jobbankca', 'jobicy', 'jobindex', 'jobspresso',
-    'jobstreet', 'jobvite', 'join', 'joinup', 'justjoin', 'kalibrr', 'keka', 'kula', 'landingjobs',
+    'higheredjobs', 'himalayas', 'hirehive', 'hiringroom', 'ibm', 'icims', 'inhire', 'itjobbank',
+    'itjobs', 'itviec', 'jazzhr', 'jibeapply', 'jobbankca', 'jobicy', 'jobindex', 'jobspresso',
+    'jobstreet', 'jobvite', 'join', 'joinup', 'justjoin', 'kalibrr', 'kariyer', 'keka', 'kula', 'landingjobs',
     'larajobs', 'lever', 'magneto', 'manfred', 'meituan', 'mokahr', 'mycareersfuture', 'neogov',
     'nodesk', 'nofluffjobs', 'occ', 'oraclecloud', 'pageup', 'paycom', 'paylocity',
     'peoplesoft', 'personio', 'phenom', 'pinpoint', 'platsbanken', 'polymer', 'prevueaps',
     'pythonorg', 'radancy', 'recruitee', 'redrover', 'remote-com', 'remoteok', 'remotive',
     'remotli', 'rexx', 'rheinmetall', 'rippling', 'rss', 'schoolspring', 'senjob', 'sitemap',
     'smartrecruiters', 'softgarden', 'solidjobs', 'startup-jobs', 'successfactors',
-    'successfactors-classic', 'taleez', 'talentlink', 'taleo', 'teamtailor', 'techinasia',
-    'telegram', 'telegram-channel', 'tencent', 'tes', 'thehub', 'themuse', 'tkms', 'torre',
-    'trakstar', 'turbohire', 'ultipro', 'vdab', 'viterbit', 'weworkremotely', 'workable',
+    'successfactors-classic', 'taleez', 'talentlink', 'talents-connect', 'taleo', 'teamtailor', 'techinasia',
+    'telegram', 'telegram-channel', 'tencent', 'tes', 'thehub', 'thejobsapi', 'themuse', 'tkms', 'torre',
+    'trakstar', 'turbohire', 'ultipro', 'vdab', 'velorahr', 'viterbit', 'wellfound', 'weworkremotely', 'workable',
     'workday', 'workingnomads', 'wttj', 'yourator', 'zoho-recruit'
   ]);
 });

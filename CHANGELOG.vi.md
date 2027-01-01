@@ -3,6 +3,261 @@
 > Nhật ký này nay chứa đầy đủ lịch sử các bản phát hành. Các mục phát hành trước khi có bản địa hóa tiếng Việt (v1.254.0) xuất hiện bên dưới bằng bản gốc tiếng Anh — bản dịch còn đang chờ; bản chính thức là [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 > _Các mục từ [1.271.3] đang chờ dịch — bản gốc tiếng Anh bên dưới._
 
+## [1.271.91] — 2026-12-31
+
+### Đã thêm
+- **Evaluate: Chỉ lưu** (#762, đóng góp bởi [@codeser](https://github.com/codeser)) — trang Evaluate nay có thể lưu mô tả công việc vào `jds/` mà không chạy đánh giá. Một nút **Chỉ lưu** mới cùng trường tên tệp tùy chọn gửi POST tới `/api/jds`; tệp đã tồn tại sẽ hỏi trước khi ghi đè. Các chuỗi mới `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` trong cả 18 ngôn ngữ giao diện. Đóng #751.
+- **Ngân sách chấm điểm cấu hình được** (#761, đóng góp bởi [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` đặt ngân sách đầu ra của bước chấm điểm trong đánh giá hai bước (mặc định 2000, kẹp vào khoảng 256–32768 của các nhà cung cấp). Đóng #728.
+- **The Jobs API (`thejobsapi`) — một nguồn quét MỚI** (#763, đóng góp bởi [@codeser](https://github.com/codeser)) — một feed Hoa Kỳ dùng chung tùy chọn, tối đa năm trang × 100 việc làm, không cần thông tin xác thực. Ghim host tại `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), loại bỏ các tin đã hết hạn và liên kết không an toàn, mang theo loại nơi làm việc, nhãn lương và đoạn trích. Đăng ký **159 = 154 EN + 5 RU · 154 adapter**.
+- **IT-jobbank (`itjobbank`) — một nguồn quét MỚI** (#772) — bảng việc làm IT-jobbank (it-jobbank.dk) của Đan Mạch, đọc qua bản song sinh RSS của một URL tìm kiếm (`/jobsoegning.rss`, duyệt `page=N`, `max_pages` mặc định 20 / tối đa 250); `careers_url` tự động nhận diện trên máy chủ đã ghim, `provider: itjobbank` chọn tường minh.
+- **Tài liệu kênh việc làm Telegram** (#769) — `docs/telegram-channels.md`: danh sách đã xác minh các kênh việc làm Telegram đăng bản xem trước công khai `t.me/s/` (chỉ bổ sung cấu hình — không thay đổi mã trình quét).
+- **Trạng thái Timeout và Offline của tracker** (#770) — hai trạng thái chuẩn mới của tracker lấy từ dự án cha: **Timeout** (không phản hồi hơn 6 tháng sau khi ứng tuyển; bí danh `timed_out`, `no_response`, `no reply` cùng các cách viết đa ngôn ngữ) và **Offline** (tin tuyển dụng ngoài tuyến hoặc đã đóng sau khi ứng tuyển; bí danh `closed`, `expired`, `posting_closed` cùng các cách viết đa ngôn ngữ), cả hai thuộc nhóm `rejected`, đặt được qua hộp chọn trạng thái nội tuyến (không phải đích kéo thả trên kanban); nhãn ở cả 18 ngôn ngữ giao diện.
+
+### Đã sửa
+- **Ký hiệu lương Ấn Độ và hậu tố theo năm** (#733) — `_salary-text.mjs` đọc nhóm 3-2-2 kiểu Ấn Độ (`12,00,000`), chấp nhận “a year” / “p.a.” làm hậu tố theo năm, đưa các mã tiền tệ ISO-4217 vào danh sách cho phép để `12 LPA` / `8-12 CTC` bị từ chối thay vì bị đọc thành giá trị tiền tệ giả, và xử lý các kỳ theo tuần/theo ngày (cả trong `zoho-recruit`).
+- **Lỗi ở các trang sau của thejobsapi** (#767) — một trang bị lỗi sau trang đầu tiên sẽ giữ lại các phần đã lấy được thay vì vứt bỏ cả bảng; số đếm trong `CONTEXT.md` được đồng bộ thành 159 / 154.
+- **Đợt sóng liveness (ngang hàng với dự án cha)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` nhận phần gia cố thông báo đóng từ dự án cha: quy tắc chủ thể và bảo vệ đóng, nhận diện gia hạn hạn chót ("closed from 1 January"), xử lý cụm từ "filled with", văn phong "no longer", động từ đóng tiếng Pháp, thông báo đóng của chính phủ Anh, i18n thông báo đóng, xử lý sự cố Workday, xử lý chuyển hướng GitHub `?jid=` (đã đóng / bảng khác) và trình đọc URL bài đăng Telegram (`telegram-url.mjs`).
+- **Phụ thuộc** — `js-yaml` nâng 4.3.2 → 4.3.3 (#765); trang web cvstart.org ghi đè `domutils` (^4.1.2) và `css-what` (^8.1.0) lên các phiên bản đã vá (#766).
+- **Chốt kiểm thử sau #761** (#768) — chốt tĩnh mã nguồn của CAR-229 chấp nhận helper `scoringMaxTokens()` mới và giá trị mặc định `: 2000;`.
+
+### Ghi chú
+- Cố ý KHÔNG thay đổi: ngân sách chấm điểm mặc định vẫn là 2000 token khi `EVAL_SCORE_MAX_TOKENS` không được đặt; các nhãn `LPA`/`CTC` bị từ chối chứ không bị đoán; `thejobsapi` là opt-in rõ ràng (`provider: thejobsapi`, không tự nhận các bảng của công ty).
+
+
+## [1.271.90] — 2026-12-31
+
+### Đã sửa
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### Ghi chú
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
+## [1.271.89] — 2026-12-30
+
+### Đã sửa
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### Ghi chú
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
+## [1.271.88] — 2026-12-30
+
+### Đã sửa
+- **Added** a design and HTML mockup for the three main screens — onboarding profile → vacancies → applications — plus cross-linking for the remaining 40 pages, and refined the connect-AI wizard design.
+
+### Ghi chú
+- Deliberately NOT changed: no production UI, routes, or onboarding flow were implemented — this change is design documentation and a mockup only.
+
+
+## [1.271.87] — 2026-12-30
+
+### Đã sửa
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### Ghi chú
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
+## [1.271.86] — 2026-12-30
+
+### Đã sửa
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### Ghi chú
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
+## [1.271.85] — 2026-12-30
+
+### Đã sửa
+- **Added** a design for a «live vacancy» badge and ghost-job risk signal in the job card and list, so stale postings can be flagged before a candidate applies.
+
+### Ghi chú
+- Deliberately NOT changed: no card or list UI, scanner check, filter or API was touched — this release ships only the design document, with implementation left to a follow-up.
+
+
+## [1.271.84] — 2026-12-30
+
+### Đã sửa
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### Ghi chú
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
+## [1.271.83] — 2026-12-29
+
+### Đã sửa
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### Ghi chú
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### Đã sửa
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### Ghi chú
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### Đã sửa
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### Ghi chú
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
+## [1.271.80] — 2026-12-24
+
+### Đã sửa
+- **Added** Wellfound as a new scan source, with source module, adapter, registry entry, updated source counts, localized help docs, and tests so users can scan Wellfound listings alongside existing boards.
+
+### Ghi chú
+- Deliberately NOT changed: existing scan sources, their adapters and configurations were not modified.
+
+
+## [1.271.79] — 2026-12-24
+
+### Đã sửa
+- **Fix** partial page reads in the listed scan sources (gupy, himalayas, hirehive, ibm, jobbankca, kalibrr, magneto, meituan, mokahr, mycareersfuture) so later-page failures keep already-fetched jobs instead of dropping the board.
+
+### Ghi chú
+- Deliberately NOT changed: the other scan sources and shared scanner infrastructure; this wave only fixes partial-read handling in the listed sources.
+
+
+## [1.271.78] — 2026-12-24
+
+### Đã sửa
+- **Added** Kariyer.net as a new scan source with its adapter, registry wiring, and localized docs, so Turkish job seekers can scan that board alongside existing sources.
+
+### Ghi chú
+- Deliberately NOT changed: existing scan sources, adapters, and scan filters remain untouched.
+
+
+## [1.271.77] — 2026-12-24
+
+### Đã sửa
+- **Fix** — Strip Linear issue tags from titles in the agenticjobs, applitrack, beesite, builtin, careerviet, csod, dassault, deutschebahn, factorial, gem and hackernews sources, keeping titles clean and filters accurate.
+
+### Ghi chú
+- Deliberately NOT changed: source registries, adapter routing and parent career-ops files — only the eleven sources and their tests were touched.
+
+
+## [1.271.76] — 2026-12-24
+
+### Đã sửa
+- **Fix** linear-time text stripping applied to the h–p source batch (habr, hh, hecklerkoch, itviec, jobbankca, neogov, occ, oraclecloud, peoplesoft, personio, phenom) and jd-years, avoiding quadratic regex cost on long descriptions.
+
+### Ghi chú
+- Deliberately NOT changed: the a–g and q–z source batches, which keep their current stripping until their own wave.
+
+
+## [1.271.75] — 2026-12-24
+
+### Đã sửa
+- **Fix** quadratic HTML-to-text stripping in the shared helpers and route sanitizers, and guard the r–z scan sources (remotli, rheinmetall, rss, senjob, successfactors, telegram, rexx, tkms) plus CV-studio routes against the same DoS class.
+
+### Ghi chú
+- Deliberately NOT changed: scanner transport policy and adapter endpoints — this wave only hardens HTML-strip helpers and per-source parsing, not fetch behavior.
+
+
+## [1.271.74] — 2026-12-24
+
+### Đã sửa
+- **Added** listingIdentity to the Recruitee, Rippling and Workday scan sources, matching the parent, so multi-location postings fold by their listing identity instead of surfacing as separate rows.
+
+### Ghi chú
+- Deliberately NOT changed: the other scan sources, the source registry and the shared count-gate files — listing identity was wired only into these three adapters.
+
+
+## [1.271.73] — 2026-12-24
+
+### Đã sửa
+- **Fixed** liveness classification so the itjobs closed-ad banner is no longer reported as expired, preventing live postings from being wrongly marked expired during checks.
+
+### Ghi chú
+- Deliberately NOT changed: itjobs scanning, source parsing, and liveness rules for other job boards.
+
+
+## [1.271.72] — 2026-12-24
+
+### Đã sửa
+- **Fix** Greenhouse board-list scans now retry on rate limits instead of aborting, so transient 429 responses no longer drop whole employer boards; consistent backoff is handled in the shared http-json layer.
+
+### Ghi chú
+- Deliberately NOT changed: retry policy for other scan sources and the Greenhouse detail-fetch path stay as they are.
+
+
+## [1.271.71] — 2026-12-24
+
+### Đã sửa
+- **Fix**: the dedup key now collapses apply-form, iframe and click-id spellings of the same posting into one canonical URL key, server and client alike, so duplicates no longer slip through.
+
+### Ghi chú
+- Deliberately NOT changed: distinct roles or separate postings that legitimately share a board path are still kept as different keys; only same-posting URL spellings are folded.
+
+
+## [1.271.70] — 2026-12-24
+
+### Đã sửa
+- **Added** the Talents Connect JobShop scan source with its portal adapter, registry and count-gate updates, dropdown fallback entry, localized help notices, and a dedicated test suite.
+
+### Ghi chú
+- Deliberately NOT changed: existing source adapters, scan scheduling, filters, or runtime dependencies — the new board plugs into the current registry as its own source.
+
+
+## [1.271.69] — 2026-12-24
+
+### Đã sửa
+- **Fix** — appending a URL to a `pipeline.md` that already uses CRLF line endings now writes the new entry with CRLF too, so the file stays consistent instead of getting mixed endings or a malformed line.
+
+### Ghi chú
+- Deliberately NOT changed: the existing line endings of the rest of `pipeline.md` are left untouched — only newly appended entries adopt the file's CRLF convention, and files that use LF keep writing LF.
+
+
+## [1.271.68] — 2026-12-23
+
+### Đã sửa
+- **Fix** SolidJobs scanning now walks every page of the offers API instead of stopping at the first 500 results, so older and lower-ranked listings are no longer silently dropped.
+
+### Ghi chú
+- Deliberately NOT changed: the SolidJobs API endpoint, request shape and result filtering; only pagination past the first 500 results was added.
+
+
+## [1.271.67] — 2026-12-23
+
+### Đã sửa
+- **Fix** landingjobs scanning now walks every page of the feed instead of stopping at the first 50 postings, so users see the full set of open roles.
+
+### Ghi chú
+- Deliberately NOT changed: the adapter's host pinning, filtering, and job-row schema; only the pagination walk was reworked.
+
+
+## [1.271.66] — 2026-12-23
+
+### Đã sửa
+- **Fix** joinup now reads the working `/browse/jobs` listing instead of the dead `/jobs` endpoint, so its board listings resolve again instead of returning 404 and empty results.
+
+### Ghi chú
+- Deliberately NOT changed: other scan sources, the adapter registry, and the scan-result filtering pipeline — only the joinup request path and its parser were touched.
+
+
+## [1.271.65] — 2026-12-23
+
+### Đã sửa
+- **Added** VeloraHR as a new scan source with its portal adapter, registry and fallback wiring, localized help/docs, trust-validator integration, and tests, so users can scan and discover VeloraHR jobs alongside existing boards.
+
+### Ghi chú
+- Deliberately NOT changed: existing scan sources and unrelated adapter contracts; this change adds only VeloraHR plus its shared registry, documentation, trust, and test wiring.
+
+
 ## [1.271.64] — 2026-12-23
 
 ### Đã sửa

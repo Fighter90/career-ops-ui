@@ -295,3 +295,31 @@ test('fetch propagates a non-Output.asp 200 body as an error', async () => {
   const { impl } = router(() => res('<html>login</html>'));
   await assert.rejects(fetchApplitrack(OUT, { fetchImpl: impl, ...noSleep }), /not an AppliTrack/);
 });
+
+// CAR-324 (parent #7384): the tag strip in text() is linear. Each unclosed `<`
+// used to send /<[^>]+>/g rescanning to the end of the title — 40,000 of them
+// took about 4 s on text a posting supplies, with the event loop blocked. The
+// linear form hands an unclosed run back unchanged, so the output is the same.
+test('parser: a "<" inside an attribute is part of the tag (as before)', () => {
+  const jobs = parseApplitrackOutput(
+    PRELUDE + posting(201, '<b title="a<b">Math</b> &amp; <i>Science</i> Teacher', 'Certificated', '9/8/2026', 'District'),
+    'Acme', BASE,
+  );
+  assert.equal(jobs[0].title, 'Math & Science Teacher');
+});
+
+test('parser: 40,000 unclosed "<" in a title are stripped within budget (linear, parent #7384)', () => {
+  const hostile = '<'.repeat(40_000);
+  const body = PRELUDE + posting(201, hostile, 'Certificated', '9/8/2026', 'District');
+  assert.equal(parseApplitrackOutput(body, 'Acme', BASE)[0].title, hostile);
+  // The quadratic strip takes seconds on every run; the linear one well under
+  // a millisecond, which a loaded runner can still stall — the fastest of
+  // three runs is what the bound is checked against.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i += 1) {
+    const started = performance.now();
+    parseApplitrackOutput(body, 'Acme', BASE);
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `a 40,000-character run of "<" took ${best.toFixed(0)} ms — the quadratic strip is back`);
+});

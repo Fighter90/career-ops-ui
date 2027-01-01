@@ -19,7 +19,7 @@ do konkretnej sekcji za pomocą spisu treści w pasku bocznym pomocy.
 > strony. Każda strona natychmiast pokazuje swój tytuł, a w trakcie
 > ładowania danych wypełnia się szarymi migoczącymi wierszami, więc
 > nawigacja nigdy nie wydaje się pusta. Żadna strona nie wita też
-> gołą pustką: cztery, które zaczynają od zera — **Auto-pipeline**,
+> gołą pustką: cztery, które zaczynają od zera — **Auto-lejek**,
 > **Lista kontrolna aplikowania**, **Partia** i
 > **Finansowane firmy** — pokazują przykładowe wypełnienie oraz jedno działanie,
 > które je uruchamia (`v2empty.exampleTag`).
@@ -88,11 +88,11 @@ działający jako polecenia slash w dowolnym CLI do kodowania AI (Claude Code, C
 |---|---|
 | **Mode** | Szablon prompta w `modes/<slug>.md`. Wbudowane: `oferta`, `deep`, `apply`, `pipeline`, `batch`, `contacto`, `followup`, `interview-prep`, `patterns`, `project`, `training`, `ofertas`, `auto-pipeline`, `pdf`, `latex`, `scan`, `tracker`. |
 | **Archetype** | Profil docelowej roli w `config/profile.yml`. Skala ocen waży dopasowanie umiejętności do aktywnego archetypu — **najważniejsze pole**. |
-| **Pipeline** | `data/pipeline.md` — skrzynka odbiorcza adresów URL JD oczekujących na ocenę. |
+| **Lejek** | `data/pipeline.md` — skrzynka odbiorcza adresów URL JD oczekujących na ocenę. |
 | **Tracker** | `data/applications.md` — historyczna tabela GFM każdej oceny i statusu aplikacji. |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — pełna ocena A–G dla każdego JD, z wynikiem i wiarygodnością w nagłówku. |
+| **Raport** | `reports/<NNN>-<company>-<DATE>.md` — pełna ocena A–G dla każdego JD, z wynikiem i wiarygodnością w nagłówku. |
 | **Scan history** | `data/scan-history.tsv` — dziennik tylko do dopisywania; zapobiega duplikatom między skanowaniami. |
-| **Proof points** | Bloki dowodów STAR+R wyekstrahowane z `cv.md`, ponownie używane przy ocenianiu, odpowiedziach przy aplikowaniu i przygotowaniu do rozmów. |
+| **Dowody osiągnięć** | Bloki dowodów STAR+R wyekstrahowane z `cv.md`, ponownie używane przy ocenianiu, odpowiedziach przy aplikowaniu i przygotowaniu do rozmów. |
 | **JD store** | `jds/jd-<date>-<ts>.txt` — dosłowne opisy stanowisk zapisywane podczas oceniania dla celów audytu. |
 | **Interview-prep** | `interview-prep/<company>-<role>.md` — obszerne briefy badawcze i jednostronicowe materiały na każdą rundę. |
 | **Batch additions** | `batch/tracker-additions/*.tsv` — oczekujące wiersze kolejkowane przez `batch-runner.sh` do scalenia z trackerem. |
@@ -201,7 +201,7 @@ naprawienia. Nie kontynuuj, dopóki Health nie jest zielone.
   i/lub `GEMINI_API_KEY`. Uzyskaj klucze z
   <https://console.anthropic.com/settings/keys> lub
   <https://aistudio.google.com/apikey>.
-- Kliknij **💾 Save**. Następnie kliknij **▶ Test Anthropic** (lub Gemini) —
+- Kliknij **💾 Zapisz**. Następnie kliknij **▶ Test Anthropic** (lub Gemini) —
   mały round-trip potwierdza, że klucz działa.
 
 **Krok 4 — Przejdź do zakładki `Profile` na tej samej stronie.** To jest
@@ -215,7 +215,7 @@ bezpośredni edytor YAML dla `config/profile.yml`. Edytuj co najmniej:
 - `target.archetypes` — wzorce kariery, które akceptujesz (pojedyncze
   najważniejsze pole)
 
-Kliknij **💾 Save**. Serwer waliduje YAML i dodaje kanoniczny
+Kliknij **💾 Zapisz**. Serwer waliduje YAML i dodaje kanoniczny
 nagłówek `# Career-Ops Profile Configuration`.
 
 ### B. CV (jednorazowo, ~10 minut)
@@ -224,7 +224,7 @@ nagłówek `# Career-Ops Profile Configuration`.
 lewej, podgląd na żywo po prawej.
 
 **Krok 6 — Wybierz jedną ścieżkę do wypełnienia edytora:**
-- **Prześlij istniejące CV** — kliknij **📁 Upload CV**, wybierz dowolny z
+- **Prześlij istniejące CV** — kliknij **📁 Wgraj CV**, wybierz dowolny z
   formatów `.docx / .odt / .rtf / .pdf / .html / .txt / .md`. Serwer
   konwertuje do Markdown przez pandoc lub pdftotext, usuwa XSS
   i umieszcza wynik w edytorze. **Sprawdź konwersję** —
@@ -299,7 +299,7 @@ URL oferty i JD. Pomocnik generuje krokową listę kontrolną zgłoszenia:
 jako listy todo. Złóż aplikację przez rzeczywisty formularz firmy. Dołącz PDF
 wygenerowany w kroku 8.
 
-**Krok 17 — Skontaktuj się z prawdziwym człowiekiem.** Otwórz tryb **Outreach**
+**Krok 17 — Skontaktuj się z prawdziwym człowiekiem.** Otwórz tryb **Kontakt**
 (`#/contacto` w pasku bocznym). Model przygotowuje krótką wiadomość na LinkedIn /
 email dostosowaną do briefu firmy z kroku 14. Spersonalizuj
 wstęp (jeden konkretny szczegół z briefu z pogłębionego researchu).
@@ -392,7 +392,7 @@ do tej strony).
 
 ## 2. Ustawienia aplikacji i klucze API (`#/config`)
 
-> **Nowość w v1.55 → v1.56.** Przy **braku** ustawionego klucza LLM, czerwony baner na każdym ekranie wyjaśnia, że ⚡ Run-live jest w trybie ręcznego promptu i zawiera link tutaj; gdy klucz jest ustawiony, staje się spokojnym chipem z nazwą aktywnego dostawcy. Przed każdym przyciskiem ⚡ Run-live (`#/auto`, `#/evaluate`, `#/deep`, tryby) wyświetlane jest uczciwe przybliżenie kosztów (np. „Szacowany koszt: OpenAI gpt-5-codex · ~$0.04/eval", lub notatka bez kosztów API w trybie ręcznym). `#/scan` chowa filtry drugorzędne za ujawnieniem **Advanced filters**; `#/tracker` dodaje klikalne chipy lejka + opcjonalne stronicowanie po stronie serwera; `#/pipeline` wirtualizuje powyżej 1000 wierszy.
+> **Nowość w v1.55 → v1.56.** Przy **braku** ustawionego klucza LLM, czerwony baner na każdym ekranie wyjaśnia, że ⚡ Run-live jest w trybie ręcznego promptu i zawiera link tutaj; gdy klucz jest ustawiony, staje się spokojnym chipem z nazwą aktywnego dostawcy. Przed każdym przyciskiem ⚡ Run-live (`#/auto`, `#/evaluate`, `#/deep`, tryby) wyświetlane jest uczciwe przybliżenie kosztów (np. „Szacowany koszt: OpenAI gpt-5-codex · ~$0.04/eval", lub notatka bez kosztów API w trybie ręcznym). `#/scan` chowa filtry drugorzędne za ujawnieniem **Filtry zaawansowane**; `#/tracker` dodaje klikalne chipy lejka + opcjonalne stronicowanie po stronie serwera; `#/pipeline` wirtualizuje powyżej 1000 wierszy.
 
 **Narzędzia CLI AI.** Karta **Narzędzia CLI AI** pokazuje, które agentowe CLI (Claude Code, Cursor, Codex, Gemini, OpenCode, Copilot, Qwen, Antigravity, Kimi CLI, Grok Build CLI) są zainstalowane na serwerze — skan PATH tylko do odczytu, bez uruchamiania. **Wygląd → Pokazuj logo firm** (domyślnie wyłączone) pokazuje favicon każdej firmy w tabeli skanowania, pobrany z jej własnej domeny (nigdy z usługi zewnętrznej).
 
@@ -403,10 +403,10 @@ Trzy zakładki:
    starcie). Zgrupowane: API keys / Runtime / Regional sources. Zakładka
    udostępnia również selektory modeli na dostawcę — `OPENAI_MODEL`
    (OpenAI/Codex) obok `ANTHROPIC_MODEL` i `GEMINI_MODEL`.
-2. **Profile** — **formularz pole po polu** nad `config/profile.yml`
+2. **Profil** — **formularz pole po polu** nad `config/profile.yml`
    (web-ui 1.32.0). Zapis **scala** z plikiem — Twoje archetypy,
    proof points i wszelkie niestandardowe klucze są zachowywane bez zmian.
-3. **Modes** — **formularz pól strukturalnych** dla `modes/_profile.md`
+3. **Tryby** — **formularz pól strukturalnych** dla `modes/_profile.md`
    (web-ui 1.54.3), oparty na udokumentowanym schemacie. Sekcje listowe —
    **Target Roles / Adaptive Framing / Comp Targets** —
    renderowane jako powtarzalne wejścia liniowe (dodaj/usuń wiersze); sekcje prozą
@@ -440,15 +440,15 @@ Przed v1.32.0 ta zakładka była pojedynczą surową textarea YAML, gdzie każde
 ustawienie żyło w jednym niezróżnicowanym bloku. Jest teraz formularzem strukturalnym,
 z polami zgrupowanymi w trzy składane sekcje:
 
-- **Candidate** — Pełne imię i nazwisko (wymagane), Email, Telefon, Lokalizacja,
+- **Kandydat** — Pełne imię i nazwisko (wymagane), Email, Telefon, Lokalizacja,
   LinkedIn, GitHub, URL portfolio, X / Twitter.
-- **Narrative** — Nagłówek, Historia wyjścia.
-- **Compensation** — Docelowy zakres, Waluta, Minimum do zaakceptowania,
+- **Narracja** — Nagłówek, Historia wyjścia.
+- **Wynagrodzenie** — Docelowy zakres, Waluta, Minimum do zaakceptowania,
   Elastyczność lokalizacji.
 - **Edytory tablic strukturalnych** (web-ui 1.35.0) — edytory dodaj/usuń wiersz
   dla pól w formie listy, więc nawet te nie wymagają już
-  surowego YAML: **Target roles** + **Superpowers** (listy ciągów);
-  **Archetypes** (wiersze nazwa / poziom / dopasowanie); **Proof points** (wiersze nazwa /
+  surowego YAML: **Docelowe role** + **Supermocne strony** (listy ciągów);
+  **Archetypy** (wiersze nazwa / poziom / dopasowanie); **Dowody osiągnięć** (wiersze nazwa /
   url / hero-metric). Puste wiersze są pomijane; opróżniona lista
   czyści klucz. Ta sama gwarancja scalania-nie-zastępowania — każda
   tablica, której nie dotkniesz, przeżywa nietkniętą.
@@ -545,7 +545,7 @@ motywacyjnego. Przechowywane w `cv.md` w katalogu głównym projektu nadrzędneg
 
 - **Wklej bezpośrednio** — textarea po lewej stronie to edytor Markdown.
   Prawy panel odzwierciedla to, co zobaczy LLM (i Twój przyszły rekruter).
-- **📁 Upload CV** — wybierz lokalny plik w dowolnym z tych formatów, a
+- **📁 Wgraj CV** — wybierz lokalny plik w dowolnym z tych formatów, a
   serwer konwertuje go do Markdown:
   - **Formaty tekstowe** — `.md`, `.markdown`, `.txt`, `.html`, `.htm`
     są przepuszczane (HTML przechodzi przez pandoc → GFM Markdown).
@@ -554,7 +554,7 @@ motywacyjnego. Przechowywane w `cv.md` w katalogu głównym projektu nadrzędneg
     `apt install pandoc` na Linux).
   - **PDF** — `.pdf` jest ekstrahowany przez **pdftotext** z Poppler
     (`brew install poppler` / `apt install poppler-utils`).
-  - Skonwertowany Markdown trafia do edytora; kliknij **💾 Save**
+  - Skonwertowany Markdown trafia do edytora; kliknij **💾 Zapisz**
     aby zapisać. Wynik jest sanityzowany (to samo usuwanie XSS co przy wklejaniu).
   - Twarde ograniczenie: **10 MB** na przesłanie. Większe pliki → 413.
 - **Z LinkedIn** — najłatwiejsza ścieżka: otwórz Claude Code w projekcie
@@ -591,9 +591,9 @@ Maksymalny rozmiar treści: 1 MB. Większe zwraca 413.
 - Jeden punktor = jedno osiągnięcie z metryką.
   *„Reduced p99 latency by 38%"* bije *„improved performance"* w
   każdej skali ocen.
-- Sekcje w tej kolejności: **Summary** (3–5 linii), **Experience**
-  (odwrotna chronologia), **Projects** (maks. 5), **Education**,
-  **Skills** (bez duplikatów, bez zupy z buzzwordów).
+- Sekcje w tej kolejności: **Podsumowanie** (3–5 linii), **Doświadczenie**
+  (odwrotna chronologia), **Projects** (maks. 5), **Wykształcenie**,
+  **Umiejętności** (bez duplikatów, bez zupy z buzzwordów).
 - Nie przekraczaj 1500 słów. Skala ocen używa gęstej informacji;
   rozbudowane CV jest karane za szum.
 
@@ -607,9 +607,9 @@ schematowi career-ops.org z
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals)
 1:1.
 
-> **Skrót:** URL `#/portals` teraz rozwiązuje się bezpośrednio do **App settings**
+> **Skrót:** URL `#/portals` teraz rozwiązuje się bezpośrednio do **Ustawienia aplikacji**
 > i (gdy skonfigurowane jest regionalne źródło) skacze do
-> grupy **Regional sources** — więc zakładkowy lub wpisany link `#/portals`
+> grupy **Źródła regionalne** — więc zakładkowy lub wpisany link `#/portals`
 > nie daje już 404 (v1.42.0).
 
 ### `title_filter`
@@ -778,6 +778,7 @@ prefiksem zwraca 404 (naprawione w v1.237.0).
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Skieruj skaner na dowolny portal pracy publikujący kanał RSS/Atom (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …) dodając wpis z `provider: rss` plus kluczem `rss:` (lub `feed_url:`) — **bez zmian kodu**. Adapter RSS parsuje każdy `<item>` (CDATA + encje HTML, tytuły/firmy z usuniętymi tagami), normalizuje go do oferty pracy i uruchamia ten sam przepływ `title_filter` / `location_filter` + dedup + pipeline-append co źródła ATS. **RSS** pojawia się wtedy jako wybieralne źródło w menu rozwijanym filtrów `#/scan`. (web-ui v1.62.x)
@@ -972,7 +973,7 @@ odpowiedzi, żeby ciekawski sąsiad nie mógł sfingerprintować Twojej instalac
 ### Przyciski uruchamiania
 
 - **Uruchom doctor** uruchamia `node doctor.mjs` i pokazuje wyniki w modalu.
-- **▶ Verify pipeline** uruchamia `node verify-pipeline.mjs`.
+- **▶ Zweryfikuj lejek** uruchamia `node verify-pipeline.mjs`.
 
 ---
 
@@ -1032,7 +1033,7 @@ ulubione.
 
 > **v1.78.1 — odświeżanie na żywo.** Tabela wyników aktualizuje się teraz automatycznie podczas trwania skanowania i jeszcze raz tuż po jego zakończeniu — bez ręcznego przeładowania ani przełączania strony.
 
-> **v1.80.0 — Max per source i kwarantanna źródeł.** Pole **Max per source** obok przycisku Skanuj ogranicza, ile ofert wnosi każdy portal (puste/0 = bez limitu, wartość domyślna) — przydatne, gdy jeden ogromny portal w przeciwnym razie zdominowałby wyniki. Osobno każde źródło zwracające trwały **404 / 410** jest zapisywane do `data/scan-quarantine.json` i pomijane w kolejnych skanach (samonaprawa: ponawiane po 14 dniach), więc martwe slugi przestają zaśmiecać log. Wyłącz to przez `scan_quarantine: false` w `portals.yml`.
+> **v1.80.0 — Max per source i kwarantanna źródeł.** Pole **Maks. na źródło** obok przycisku Skanuj ogranicza, ile ofert wnosi każdy portal (puste/0 = bez limitu, wartość domyślna) — przydatne, gdy jeden ogromny portal w przeciwnym razie zdominowałby wyniki. Osobno każde źródło zwracające trwały **404 / 410** jest zapisywane do `data/scan-quarantine.json` i pomijane w kolejnych skanach (samonaprawa: ponawiane po 14 dniach), więc martwe slugi przestają zaśmiecać log. Wyłącz to przez `scan_quarantine: false` w `portals.yml`.
 
 Filtry (zawsze widoczne: szukaj, wyklucz, typ, źródło, kraj; cała
 reszta mieszka za **Filtrami zaawansowanymi**, `scan.advancedFilters` —
@@ -1040,14 +1041,14 @@ cały panel jest pogrupowany pod **Filtry wyników**,
 `scan.filtersGroup`):
 
 - **Tekst wolny** — dopasowanie podciągu względem tytułu / firmy.
-- Menu rozwijane **Source** — wszystkie źródła, które zna rejestr
+- Menu rozwijane **Źródło** — wszystkie źródła, które zna rejestr
   (obecnie 123 źródeł: 118 EN + 5 RU, domyślnie **All sources**).
   Wypełnia się na żywo z `GET /api/scan/sources`, więc świeżo
   dodany adapter pojawia się tu bez zmiany w aplikacji — lista
   nigdy nie jest zaszyta na sztywno.
 - Menu rozwijane **Remote / Hybrid / Onsite**.
-- Menu rozwijane **Country** — filtr geograficzny zasilany krajami wykrytymi w bieżących wynikach, każdy pokazany z emoji flagi i licznikiem (np. `🇩🇪 Germany (12)`). Wybierz jeden, aby zachować tylko role powiązane z tym krajem. Wykrywanie mapuje swobodny tekst lokalizacji oferty (nazwy krajów/aliasy + ~100 dużych miast rynku pracy) na kraj; jest zachowawcze i nigdy nie zgaduje, więc oferta, której lokalizacji nie da się rozwiązać — lub czysto „Remote” — pozostaje pod **All countries**. Połącz go z menu rozwijanym typu pracy, aby znaleźć role powiązane z krajem *oraz* zdalne.
-- Menu rozwijane **Posted within** — filtr wieku po stronie klienta (Last 24 hours / 7 days / 30 days). Wiersze, których `pubDate` jest starszy, są ukrywane; wiersze **bez podanej daty przechodzą** (brak danych nie jest karany).
+- Menu rozwijane **Kraj** — filtr geograficzny zasilany krajami wykrytymi w bieżących wynikach, każdy pokazany z emoji flagi i licznikiem (np. `🇩🇪 Germany (12)`). Wybierz jeden, aby zachować tylko role powiązane z tym krajem. Wykrywanie mapuje swobodny tekst lokalizacji oferty (nazwy krajów/aliasy + ~100 dużych miast rynku pracy) na kraj; jest zachowawcze i nigdy nie zgaduje, więc oferta, której lokalizacji nie da się rozwiązać — lub czysto „Remote” — pozostaje pod **Wszystkie kraje**. Połącz go z menu rozwijanym typu pracy, aby znaleźć role powiązane z krajem *oraz* zdalne.
+- Menu rozwijane **Opublikowano w** — filtr wieku po stronie klienta (Last 24 hours / 7 days / 30 days). Wiersze, których `pubDate` jest starszy, są ukrywane; wiersze **bez podanej daty przechodzą** (brak danych nie jest karany).
 - **Wynagrodzenie od / Wynagrodzenie do** (`scan.salaryFrom` / `scan.salaryTo`) — proste granice liczbowe porównywane z kwotami sparsowanymi z treści oferty (waluta ignorowana, `scan.v2.salaryHint`); zaznacz **Uwzględnij oferty bez pensji** (`scan.v2.includeNoSalary`), aby filtr wynagrodzenia nie gubił wierszy, które w ogóle nie podają żadnej liczby.
 - Menu rozwijane **Poziom** (`scan.lblSeniority`) — Lead / Staff /
   Senior / Mid / Junior / Intern, wykrywane z tytułu.
@@ -1161,7 +1162,7 @@ licznika skrzynki, gdy trackera nie da się odczytać.
 Trzy sposoby:
 
 - Wpisz / wklej URL do inputu + kliknij **Dodaj URL** (`pipe.add`).
-- Użyj **menu poleceń**: **Cmd/Ctrl+K** (lub przycisk **Menu poleceń** na pasku bocznym, `nav.v2.palette`), wklej dowolny link `http(s)://…`, a menu zaproponuje **Auto-pipeline: {url}** (`nav.v2.evalUrl`) — Enter uruchamia na nim cały łańcuch. Dowolny inny tekst + Enter przenosi do `#/scan` ze wstępnie wypełnionym tym hasłem.
+- Użyj **menu poleceń**: **Cmd/Ctrl+K** (lub przycisk **Menu poleceń** na pasku bocznym, `nav.v2.palette`), wklej dowolny link `http(s)://…`, a menu zaproponuje **Auto-lejek: {url}** (`nav.v2.evalUrl`) — Enter uruchamia na nim cały łańcuch. Dowolny inny tekst + Enter przenosi do `#/scan` ze wstępnie wypełnionym tym hasłem.
 - Uruchom Scan (patrz wyżej) — nowe trafienia trafiają do pipeline
   automatycznie.
 
@@ -1263,16 +1264,16 @@ H. **Draft Application Answers**
 
 ### Zapisywanie raportu
 
-Kliknij **💾 Save report** (lub użyj przełącznika zapisu w wywołaniu API), aby
+Kliknij **💾 Zapis raportu** (lub użyj przełącznika zapisu w wywołaniu API), aby
 zapisać Markdown do `reports/<date>-<company>-<role>.md`. Sparsowany
 nagłówek raportu (Wynik / Wiarygodność / URL) pojawia się na stronie
-**Reports** i **Dashboard**.
+**Raporty** i **Panel**.
 
 ### Ocena wsadowa przy 10+ JD
 
 Dla jednego JD ta strona `#/evaluate` to odpowiednie narzędzie. Dla 10+
 URL-i kolejkowanych w pipeline klikanie przez jeden JD jest niepraktyczne
-— przeskocz do sekcji §14 **Batch evaluate** (uruchomienie
+— przeskocz do sekcji §14 **Ocena partiami** (uruchomienie
 `./batch/batch-runner.sh` z projektu nadrzędnego), zostaw to na noc, a
 potem wróć do `#/reports` / `#/tracker` po wyniki. Pełny przepływ:
 [batch-evaluate-offers](https://career-ops.org/docs/introduction/guides/batch-evaluate-offers).
@@ -1319,7 +1320,7 @@ przywraca cię na stronę 1.
 
 Widok jednego raportu zawiera też:
 
-- **← All reports** — powrót do siatki.
+- **← Wszystkie raporty** — powrót do siatki.
 - **🔗 Open JD** — otwiera oryginalne ogłoszenie o pracę w nowej zakładce.
 
 ### Eksport raportu do PDF
@@ -1334,7 +1335,7 @@ nie jest wysyłane: sprawdź PDF, zanim dołączysz go do aplikacji.
 ### Posting guard — kontrola integralności JD (v1.262.0)
 
 Na stronie raportu, której slug zawiera numer raportu, w rzędzie akcji nagłówka
-jest przycisk **Posting guard**. Uruchamia on deterministyczną, działającą bez
+jest przycisk **Kontrola ogłoszenia**. Uruchamia on deterministyczną, działającą bez
 LLM bramkę integralności projektu nadrzędnego na zarchiwizowanym JD raportu
 (przechwycie z `jds/`) i wyświetla wyniki w miejscu — werdykt, sprawdzenia
 i przyczyny. Bramka działa lokalnie: bez modelu, bez zapisów. Dopóki checkout
@@ -1393,16 +1394,16 @@ Widok tablicy w trackerze przebudowano w jeden **kanban-lejek**: przełączaj pr
 ### Filtry
 
 - Menu rozwijane **Status**.
-- Menu rozwijane **Score** — `≥ 4.0` (wysoki), `≥ 3.0` (średni), `< 3.0` (niski).
-- **Search** — dopasowanie podciągu po firmie + roli.
+- Menu rozwijane **Wynik** — `≥ 4.0` (wysoki), `≥ 3.0` (średni), `< 3.0` (niski).
+- **Szukaj** — dopasowanie podciągu po firmie + roli.
 
 Każdy filtr resetuje paginator do strony 1. 25 wierszy na stronę.
 
 ### Przyciski konserwacyjne
 
-- **▶ Normalize** uruchamia `normalize-statuses.mjs` — ponownie kanonizuje
+- **▶ Normalizuj** uruchamia `normalize-statuses.mjs` — ponownie kanonizuje
   pisownię statusów (`applied` → `Applied`, `interview` → `Interview`).
-- **▶ Dedup** uruchamia `dedup-tracker.mjs` — usuwa duplikaty bez rozróżnienia
+- **▶ Deduplikuj** uruchamia `dedup-tracker.mjs` — usuwa duplikaty bez rozróżnienia
   wielkości liter według `(company, role)`.
 - **▶ Merge** uruchamia `merge-tracker.mjs` — pobiera oczekujące wpisy z
   `batch/tracker-additions/*.tsv` (gdzie przepływ wsadowy projektu nadrzędnego odkłada
@@ -1489,10 +1490,10 @@ Ten sam łańcuch awaryjny co Evaluate:
 
 **Tablica kadencji (v1.117.0).** Strona follow-upów otwiera się teraz deterministyczną **tablicą kadencji** zasilaną przez `followup-cadence.mjs` rodzica: pilność każdej aplikacji (🔴 pilne / 🟠 zaległe / 🟡 oczekuje / 🔵 zimne) z dniami do następnego kroku, plus przycisk **Zasiej daty follow-upów**, który przypina pierwszą datę każdemu wierszowi Applied (`followup-seed.mjs --backfill`). Bez skryptów rodzica tablica uczciwie pokazuje „niedostępne".
 
-Siedem kreatorów promptów: idee **Project**, plany **Training**,
-e-maile **Follow-up**, oceny **Batch**, **Outreach** do
-rekruterów, jednostronicowe materiały **Interview prep** i
-retrospekcje **Patterns**. Każdy opakowuje konkretny szablon `modes/<slug>.md`:
+Siedem kreatorów promptów: idee **Projekt**, plany **Szkolenie**,
+e-maile **Przypomnienia**, oceny **Partia**, **Kontakt** do
+rekruterów, jednostronicowe materiały **Przygotowanie do rozmowy** i
+retrospekcje **Wzorce**. Każdy opakowuje konkretny szablon `modes/<slug>.md`:
 
 | Strona | Slug | Cel |
 |---|---|---|
@@ -1667,7 +1668,7 @@ Przykładowy wiersz:
   poprzednim uruchomieniu (błędy sieci, limity prędkości).
 - `--max-retries N` — Próbuj nieudane oferty do N razy (domyślnie: 2).
 - `--model NAME` — Model Claude przekazany do `claude -p --model` (parent career-ops 1.8.0, #504). Nieustawione = Twój domyślny model subskrypcji Claude Max. Użyj tańszego modelu do dużych partii, np. `claude-sonnet-4-6`. Widoczny w `#/batch` jako input **Model** (web-ui 1.31.0).
-- `--start-from N` — Pomiń ID ofert poniżej N (wznów częściowo przetworzone partie). Widoczny w `#/batch` jako input **Start from #** (web-ui 1.31.0).
+- `--start-from N` — Pomiń ID ofert poniżej N (wznów częściowo przetworzone partie). Widoczny w `#/batch` jako input **Zacznij od #** (web-ui 1.31.0).
 
 **Standardowa sekwencja:**
 
@@ -1776,7 +1777,7 @@ To jest faza po researchu, przed rozmową. Trzy artefakty w
 tej aplikacji się zbiegają:
 
 1. **Zapisane pliki z pogłębionego researchu** w `interview-prep/`, po jednym na
-   parę firma-rola, którą uruchomiłeś. Przeglądaj ze strony **Deep research**
+   parę firma-rola, którą uruchomiłeś. Przeglądaj ze strony **Dogłębny research**
    lub bezpośrednio przez `/api/interview-prep`.
 2. **Tryb Patterns** (`#/patterns`) — generuje samorefleksyjny
    prompt: „w moich ostatnich N rozmowach / ofertach / odrzuceniach, jakie
@@ -1854,7 +1855,7 @@ wynik i przeszukaj tracker problemów na
 
 ## 17. Jak dodać nowe źródło ofert pracy
 
-career-ops-ui traktuje każdy portal pracy jako **adapter** — pojedynczy plik w [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/), który wie jak pobrać i znormalizować wyniki jednego portalu. Obecnie rejestr `server/lib/sources/` dostarcza **153** adapterów — **148 angielskich + 5 rosyjskich** portali. Zestaw angielski obejmuje główne ATS-y (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), agregatory ogólnoportalowe wybierane przez jawny `provider:` (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …) oraz ATS-y na tenant automatycznie wykrywane z hosta `careers_url` lub jawnego adresu `api:` (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …). Panele na platformie **Deel** (`jobs.deel.com/<slug>` — board multi-tenant, na którym publikują Klarna i inni) są wykrywane automatycznie z adresu URL — dodanie panelu to dwa wiersze w portals.yml. **Pełnej listy nigdy nie trzeba liczyć tu ręcznie — jest automatycznie wykrywana z `server/lib/sources/` i pokazywana na żywo w rozwijanym menu Source na `#/scan`.** Patrz §5 po YAML oraz `docs/portals-examples.md` po gotowe wpisy do skopiowania.
+career-ops-ui traktuje każdy portal pracy jako **adapter** — pojedynczy plik w [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/), który wie jak pobrać i znormalizować wyniki jednego portalu. Obecnie rejestr `server/lib/sources/` dostarcza **160** adapterów — **155 angielskich + 5 rosyjskich** portali. Zestaw angielski obejmuje główne ATS-y (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), agregatory ogólnoportalowe wybierane przez jawny `provider:` (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …) oraz ATS-y na tenant automatycznie wykrywane z hosta `careers_url` lub jawnego adresu `api:` (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …). Panele na platformie **Deel** (`jobs.deel.com/<slug>` — board multi-tenant, na którym publikują Klarna i inni) są wykrywane automatycznie z adresu URL — dodanie panelu to dwa wiersze w portals.yml. **Pełnej listy nigdy nie trzeba liczyć tu ręcznie — jest automatycznie wykrywana z `server/lib/sources/` i pokazywana na żywo w rozwijanym menu Source na `#/scan`.** Patrz §5 po YAML oraz `docs/portals-examples.md` po gotowe wpisy do skopiowania.
 
 > **v1.69.0 (P-14) — plug-in z auto-odkrywaniem.** Dodanie 12. źródła to teraz
 > **czyste wrzucenie pliku**. Rejestr
@@ -2179,7 +2180,7 @@ Strona **Analytics → Statystyki ról docelowych** zamienia skąpe dane, które
 
 ## 21. Twój two-pager — dopasowanie kandydata do rynku (`#/two-pager`)
 
-Większość career-ops-ui odpowiada na pytanie „czy ta oferta pasuje do mojego CV?". **Two-pager** odpowiada na drugą połowę: „czy ta oferta pasuje do tego, czego *naprawdę chcę*?". Jest wzorowany na **„two-pagerze Mnookina"** z książki *Never Search Alone* — krótkiej, pisanej w pierwszej osobie deklaracji tego, co cię napędza, czego wymagasz i czego nie zaakceptujesz. Otwórz go przez **Setup → Two-pager 🎯**.
+Większość career-ops-ui odpowiada na pytanie „czy ta oferta pasuje do mojego CV?". **Dwie strony** odpowiada na drugą połowę: „czy ta oferta pasuje do tego, czego *naprawdę chcę*?". Jest wzorowany na **„two-pagerze Mnookina"** z książki *Never Search Alone* — krótkiej, pisanej w pierwszej osobie deklaracji tego, co cię napędza, czego wymagasz i czego nie zaakceptujesz. Otwórz go przez **Setup → Two-pager 🎯**.
 
 **Wypełnianie AI + eksport (v1.100).** „✨ asystent wypełniania AI" teraz wypełnia wszystkie pola na żywo z Twojego CV (sprawdź i zapisz); **👁 Podgląd i eksport** renderuje two-pager i eksportuje go do Markdown, PDF lub DOCX.
 
@@ -2191,10 +2192,10 @@ Większość career-ops-ui odpowiada na pytanie „czy ta oferta pasuje do mojeg
   - **Co kocham** — to, co dodaje energii (praca zdalna, samodzielność, greenfield, mentoring…).
   - **Wymagania obowiązkowe** — twarde warunki (dolny próg wynagrodzenia, kraj, stos technologiczny…).
   - **Czego nienawidzę** — to, co wyczerpuje (dyżury, niekończące się spotkania, wyłącznie legacy…).
-  - **Deal-breakers** — bezwzględne „nie" (tylko biuro, brak sponsoringu, poniżej pewnej kwoty…).
+  - **Warunki wykluczające** — bezwzględne „nie" (tylko biuro, brak sponsoringu, poniżej pewnej kwoty…).
   - **Kwestie nienegocjowalne** — granice (lokalizacja, praca zdalna, dolny próg wynagrodzenia…).
 
-Kliknij **Save two-pager**, aby zapisać. Plik jest zapisywany do **warstwy użytkownika twojego nadrzędnego projektu career-ops** pod ścieżką `config/two-pager.yml`, więc — tak jak twoje CV i profil — **nigdy** nie jest nadpisywany podczas aktualizacji systemu.
+Kliknij **Zapisz dwie strony**, aby zapisać. Plik jest zapisywany do **warstwy użytkownika twojego nadrzędnego projektu career-ops** pod ścieżką `config/two-pager.yml`, więc — tak jak twoje CV i profil — **nigdy** nie jest nadpisywany podczas aktualizacji systemu.
 
 ### Asystent wypełniania AI
 
@@ -2213,8 +2214,8 @@ Czytanie materiałów do rozmowy to jedno; *wypowiadanie odpowiedzi na głos* to
 ### Rozpoczynanie sesji
 
 - Podaj **docelową rolę** (i opcjonalnie **firmę**). Wklej też **opis stanowiska**, jeśli go masz — pytania staną się zauważalnie trafniejsze.
-- Kliknij **Start interview**. Rozmówca otwiera rozmowę jednym skupionym pytaniem dopasowanym do roli i twojego doświadczenia.
-- Wpisz odpowiedź i kliknij **Send answer**. Powtarzaj tak długo, jak chcesz — to rozmowa, a nie sztywny quiz.
+- Kliknij **Rozpocznij rozmowę**. Rozmówca otwiera rozmowę jednym skupionym pytaniem dopasowanym do roli i twojego doświadczenia.
+- Wpisz odpowiedź i kliknij **Wyślij odpowiedź**. Powtarzaj tak długo, jak chcesz — to rozmowa, a nie sztywny quiz.
 
 ### Co daje każda tura
 
@@ -2228,7 +2229,7 @@ Wszystko jest oparte na twoich prawdziwych materiałach: `cv.md`, `config/profil
 
 ### Zapisywanie i wracanie do sesji
 
-Kliknij **Save transcript**, aby zachować ukończoną próbę. Jest ona zapisywana do warstwy użytkownika twojego nadrzędnego projektu pod ścieżką `interview-prep/mock-{company}-{role}-{date}.md`, więc leży obok twoich pozostałych notatek do rozmów i nigdy nie jest nadpisywana przez aktualizacje systemu. Lista **Saved sessions** na dole strony pozwala ponownie otworzyć dowolny zapis lub go usunąć. Użyj **New interview**, aby zacząć od nowa z inną rolą.
+Kliknij **Zapisz transkrypcję**, aby zachować ukończoną próbę. Jest ona zapisywana do warstwy użytkownika twojego nadrzędnego projektu pod ścieżką `interview-prep/mock-{company}-{role}-{date}.md`, więc leży obok twoich pozostałych notatek do rozmów i nigdy nie jest nadpisywana przez aktualizacje systemu. Lista **Zapisane sesje** na dole strony pozwala ponownie otworzyć dowolny zapis lub go usunąć. Użyj **Nowa rozmowa**, aby zacząć od nowa z inną rolą.
 
 ## 23. Networking i pogłębione badanie firm (`#/networking`)
 
@@ -2256,7 +2257,7 @@ Kliknij **Zapisz plan**, aby zachować jeden. Jest zapisywany w warstwie użytko
 
 **Dodaj do CV (v1.117.0).** Nowa karta zamienia projekt, publikację lub stronę portfolio (URL albo wklejony tekst) w punkty gotowe pod ATS oparte WYŁĄCZNIE na tym źródle — metryki, pracodawcy czy daty nieobecne w źródle są pomijane, nigdy wymyślane. Przeglądasz propozycje i sam wklejasz zaakceptowane do edytora CV; nic nie zapisuje się automatycznie, a URL-e przechodzą przez ten sam walidator anty-SSRF co pipeline.
 
-Strona `#/cv` to miejsce, w którym *piszesz* swoje CV; **CV Studio** (otwórz je z **Setup → CV Studio 🎨** na pasku bocznym) to miejsce, w którym je *dopracowujesz*. Daje twojemu `cv.md` trzy uczciwe narzędzia, z których dwa nigdy nie opuszczają twojej przeglądarki.
+Strona `#/cv` to miejsce, w którym *piszesz* swoje CV; **Studio CV** (otwórz je z **Setup → CV Studio 🎨** na pasku bocznym) to miejsce, w którym je *dopracowujesz*. Daje twojemu `cv.md` trzy uczciwe narzędzia, z których dwa nigdy nie opuszczają twojej przeglądarki.
 
 **Dopasuj do oferty (v1.101).** Wklej opis oferty, a CV Studio tworzy dopasowane CV oraz pasujący list motywacyjny, przepuszczone przez rekruterską bramkę kontrolną (błędy blokują, ostrzeżenia doradzają), oparte wyłącznie na Twoich materiałach.
 

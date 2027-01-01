@@ -7,19 +7,19 @@
 
 _UI não oficial — sem afiliação ou endosso de career-ops / santifer._
 
-[![tests](https://img.shields.io/badge/tests-9704%20passed-brightgreen)](#testes)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#testes)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#testes)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requisitos)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.64-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.64)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Última versão — v1.271.64** — a **onda de parent-sync**, entregue por um enxame de 6 agentes: uma NOVA fonte de scan **rexx-systems** (sites de carreira na marca do empregador rodando num CNAME do rexx — pin explícito `provider: rexx`, registro **141 = 136 EN + 5 RU · 136 adapters**); **salário da Lever** lido de `salaryRange` com anualização na base da Ashby (por hora ×2080, por semana ×52, por mês ×12); as vagas do **workable** e do **bamboohr** carregam a listingIdentity nativa do ATS (shortcode/tenant + id, regras de id opaco, fallback para dedup por URL); o **avature** descarta links `javascript:`/`data:`/`mailto:` e não encerra mais a caminhada numa página cujos links foram todos descartados; o **gupy** também descarta páginas de carreira confidenciais pelo logo de placeholder e pelo subdomínio de tenant `confidencia`. Testes 9704.
+> **🆕 Última versão — v1.271.91** — o **pacote da comunidade**: três contribuições de [@codeser](https://github.com/codeser) — **Save only** na página Evaluate (guarda uma descrição de vaga sem gastar uma chamada de modelo; fecha #751), um orçamento de scoring configurável via **`EVAL_SCORE_MAX_TOKENS`** para a avaliação em duas etapas (padrão 2000, limitado a 256–32768; fecha #728), e uma NOVA fonte de scan **The Jobs API** (`thejobsapi`) com seu adapter (feed opcional dos EUA, sem credenciais, registro **159 = 154 EN + 5 RU · 154 adapters**); além de **notação salarial indiana** (agrupamento lakh, sufixos "a year"/"p.a.", uma lista branca ISO-4217 que recusa LPA/CTC), `js-yaml` 4.3.3 e overrides corrigidos de `domutils`/`css-what` no site. Testes 10167.
 >
-> **Anterior — v1.271.63** — **CAR-269 encerrado: a dívida de cobertura quitada**. Todo arquivo antes isento agora mede de verdade acima do piso — jd-parse 78,77→98,62 % de ramificações, talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 % — e a lista de isentos não carrega nenhuma fonte de produto (+39 testes; três marcadores `node:coverage ignore` em ramificações defensivas mortas). O caminho de resgate do enxame agora exige um marcador de squash de PR antes de declarar o trabalho Done (o CAR-269 chegou a ser encerrado como Done duas vezes por commits de infraestrutura que apenas mencionavam o identificador).
+> **Anterior — v1.271.90** — a **onda de parent-sync**, entregue por um enxame de 6 agentes: uma NOVA fonte de scan **rexx-systems** (sites de carreira na marca do empregador rodando num CNAME do rexx — pin explícito `provider: rexx`, registro **141 = 136 EN + 5 RU · 136 adapters**); **salário da Lever** lido de `salaryRange` com anualização na base da Ashby (por hora ×2080, por semana ×52, por mês ×12); as vagas do **workable** e do **bamboohr** carregam a listingIdentity nativa do ATS (shortcode/tenant + id, regras de id opaco, fallback para dedup por URL); o **avature** descarta links `javascript:`/`data:`/`mailto:` e não encerra mais a caminhada numa página cujos links foram todos descartados; o **gupy** também descarta páginas de carreira confidenciais pelo logo de placeholder e pelo subdomínio de tenant `confidencia`. Testes 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -604,8 +604,18 @@ Você também pode estender qualquer entrada de empresa com uma URL `api:` expl�
 
 ---
 
-## Limitações
+## Privacidade: o que fica no seu computador e o que vai ao provedor de IA
 
+- **Armazenamento local.** Seu CV (`cv.md`), perfil (`config/`), acompanhamento (`data/applications.md`), pipeline, relatórios, JDs salvas, preparação de entrevista, planos de networking e as chaves do `.env` ficam na sua máquina, na pasta pai do career-ops. Por padrão o servidor escuta em `127.0.0.1` (`HOST` pode mudar isso), o próprio app não envia telemetria e seu log de atividades registra metadados da ação (não corpos de requisição).
+- **Armazenamento local + sua chave de provedor na nuvem.** Ao rodar uma ação de IA ao vivo (`#/evaluate`, pesquisa profunda, um modo, CV Studio), o prompt — incluindo `cv.md`, `config/profile.yml`, o two-pager e a nota de memória — é enviado por HTTPS ao provedor cuja chave você configurou (Anthropic, Gemini, OpenRouter, OpenAI…), junto com sua chave. Valem as regras de retenção e treinamento desse provedor.
+- **Armazenamento local + Ollama.** Defina `OLLAMA_BASE_URL` com seu endpoint local do Ollama (por exemplo `http://localhost:11434/v1`) e fixe `LLM_PROVIDER=ollama`; aí o mesmo prompt vai só para esse endpoint — nenhum provedor de IA na nuvem recebe seu CV. No modo auto o Ollama só é tentado depois dos provedores que o precedem (Anthropic … Fireworks); Ark e ArkCN vêm depois. Fixe `LLM_PROVIDER=ollama` se houver qualquer outra chave de provedor, e note que um `OLLAMA_BASE_URL` não local envia o prompt para esse host.
+- **Outras requisições de saída.** As buscas consultam portais públicos — as consultas vêm de `portals.yml`, e fontes como gupy, jobbankca, mycareersfuture e platsbanken recorrem a `target_roles` de `config/profile.yml` quando uma entrada não tem palavras-chave próprias (só esses nomes de cargo são enviados, não `cv.md` nem suas chaves); o geocodificador do `#/map` envia o local e o nome da empresa da vaga — nunca seu CV ou perfil — ao OpenStreetMap Nominatim (hospede você mesmo via `NOMINATIM_URL`); os tiles do `#/map` e a fonte da interface vêm de seus hosts públicos. O site cvstart.org é separado do app: se usar analytics de visitas (Yandex Metrika), é só do site — o app instalado nunca o carrega.
+
+O tráfego de saída da IA está fixado por `tests/privacy-ollama-egress.test.mjs`; o relatório completo de fluxos de dados está em `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`.
+
+---
+
+## Limitações
 Os modos totalmente LLM-driven (`oferta`, `deep`, `contacto`, `apply`, `batch`, `patterns`, `followup`) precisam de um LLM para de fato rodar. A web UI oferece três opções:
 
 1. **Anthropic (preferida)** — defina `ANTHROPIC_API_KEY` no `.env` do projeto pai. O fluxo passa por `runAnthropic` com `cv.md` / `config/profile.yml` / `modes/_shared.md` / template de modo embutidos automaticamente (REVIEW-A1). Verificado ao vivo em v1.8.0+ com `claude-sonnet-4-6` devolvendo 26 KB de markdown fundamentado para uma chamada de deep-research.
@@ -811,6 +821,7 @@ Obrigado a todas as pessoas que ajudam a construir o career-ops-ui. O projeto é
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[Todos os contribuidores →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

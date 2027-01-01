@@ -14,8 +14,8 @@
 > 即可从任何位置模糊跳转到任意页面。每个页面都会立即显示标题,并在
 > 数据加载期间填入灰色的加载占位行,导航永远不会是一片空白。没有
 > 哪个页面会以光秃秃的空状态迎接你:四个初始为空的页面 —
-> **Auto-pipeline**、**Apply checklist**、**Batch** 和
-> **Funded companies** — 会展示一个示例,外加填满它的那一个操作
+> **自动流水线**、**申请清单**、**批处理** 和
+> **被投资公司** — 会展示一个示例,外加填满它的那一个操作
 > (`v2empty.exampleTag`)。
 
 > **适用对象:** 任何刚把这套 UI 放进 `career-ops` checkout 目录、运
@@ -78,11 +78,11 @@
 |---|---|
 | **Mode** | `modes/<slug>.md` 下的提示模板。内置: `oferta`、`deep`、`apply`、`pipeline`、`batch`、`contacto`、`followup`、`interview-prep`、`patterns`、`project`、`training`、`ofertas`、`auto-pipeline`、`pdf`、`latex`、`scan`、`tracker`。 |
 | **Archetype** | `config/profile.yml` 中的目标角色画像。评分体系按当前 archetype 加权技能匹配 — **最重要的单一字段**。 |
-| **Pipeline** | `data/pipeline.md` — 等待评估的 JD URL 收件箱。 |
-| **Tracker** | `data/applications.md` — 历史 GFM 表格,记录每次评估与申请状态。 |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — 每个 JD 的完整 A–G 评估,头部含 score 与合法性。 |
+| **流水线** | `data/pipeline.md` — 等待评估的 JD URL 收件箱。 |
+| **跟踪器** | `data/applications.md` — 历史 GFM 表格,记录每次评估与申请状态。 |
+| **报告** | `reports/<NNN>-<company>-<DATE>.md` — 每个 JD 的完整 A–G 评估,头部含 score 与合法性。 |
 | **Scan history** | `data/scan-history.tsv` — 仅追加日志,跨扫描去重。 |
-| **Proof points** | 从 `cv.md` 提取的 STAR+R 证据块,在评估、apply 答题、面试准备之间复用。 |
+| **证明点** | 从 `cv.md` 提取的 STAR+R 证据块,在评估、apply 答题、面试准备之间复用。 |
 | **JD store** | `jds/jd-<date>-<ts>.txt` — 评估期间保存的原始职位描述,用于审计跟踪。 |
 | **Interview-prep** | `interview-prep/<company>-<role>.md` — 深度调研简报与轮次单页。 |
 | **Batch additions** | `batch/tracker-additions/*.tsv` — `batch-runner.sh` 排队等待并入 tracker 的行。 |
@@ -187,7 +187,7 @@ career-ops-ui 的 `#/dashboard` 与 `#/tracker` 会高亮每一条 ≥ 4.0 的
   和/或 `GEMINI_API_KEY`。从
   <https://console.anthropic.com/settings/keys> 或
   <https://aistudio.google.com/apikey> 获取 key。
-- 点击 **💾 Save**。然后点击 **▶ Test Anthropic**(或 Gemini)— 一次
+- 点击 **💾 保存**。然后点击 **▶ Test Anthropic**(或 Gemini)— 一次
   小往返调用确认 key 配置正确。
 
 **第 4 步 — 切换到同一页的 `Profile` 选项卡。** 这是
@@ -200,7 +200,7 @@ career-ops-ui 的 `#/dashboard` 与 `#/tracker` 会高亮每一条 ≥ 4.0 的
   评估的 D 节被标红
 - `target.archetypes` — 你接受的职业模式(影响最大的单一字段)
 
-点击 **💾 Save**。服务器验证 YAML 并写入权威头部
+点击 **💾 保存**。服务器验证 YAML 并写入权威头部
 `# Career-Ops Profile Configuration`。
 
 ### B. CV(只需做一次,约 10 分钟)
@@ -209,7 +209,7 @@ career-ops-ui 的 `#/dashboard` 与 `#/tracker` 会高亮每一条 ≥ 4.0 的
 预览。
 
 **第 6 步 — 选择一条路径填充编辑器:**
-- **上传已有简历** — 点击 **📁 Upload CV**,选择任一格式:
+- **上传已有简历** — 点击 **📁 上传简历**,选择任一格式:
   `.docx / .odt / .rtf / .pdf / .html / .txt / .md`。服务器
   会通过 pandoc 或 pdftotext 转换为 markdown,净化 XSS 内容,并将结
   果放入编辑器。**请检查转换结果** — 尤其是 PDF,可能丢失版面信息。
@@ -275,7 +275,7 @@ URL。点击任一条目可在右侧预览 JD。
 **第 16 步 — 在新标签页打开招聘页面。** 把 Apply 清单当作待办列表。
 通过公司的真实表单提交。附上你在第 8 步生成的 PDF。
 
-**第 17 步 — 联系真实的人类。** 打开 **Outreach** 模式
+**第 17 步 — 联系真实的人类。** 打开 **外联** 模式
 (侧边栏的 `#/contacto`)。模型基于第 14 步的公司简报起草一条简短的
 LinkedIn / 邮件消息。把开场白个性化(嵌入一条来自深度调研的具体细节)。
 发送出去。
@@ -354,7 +354,7 @@ URL** 按钮(`v2empty.auto.tryExample`)会用一条示例职位填入输入框
    Node 脚本启动时读取的同一文件)。该选项卡还提供按供应方的模型
    选择器 —— 在 `ANTHROPIC_MODEL`、`GEMINI_MODEL` 旁新增
    `OPENAI_MODEL`(OpenAI/Codex)。
-2. **Profile** — `config/profile.yml` 的直接 YAML 编辑器。保存时会
+2. **个人资料** — `config/profile.yml` 的直接 YAML 编辑器。保存时会
    写入权威头部 `# Career-Ops Profile Configuration`。
 
 两个选项卡的任意保存都会立即生效 — 无需重启服务器。
@@ -376,7 +376,7 @@ URL** 按钮(`v2empty.auto.tryExample`)会用一条示例职位填入输入框
 ### Profile 选项卡
 
 > **v1.32.0 —— 逐字段表单。** Profile 选项卡不再是原始 YAML 文本框,而是带 **候选人 / 叙述 / 薪酬** 可折叠分区的表单。保存时仅发送建模的 14 个标量路径;服务端**合并**进 `config/profile.yml`,因此 `archetypes`、`proof_points` 与自定义键**原样保留**。权衡:逐字段保存会重新序列化 YAML 并**丢失 `#` 注释** —— 如需保留或编辑嵌套数组,请用选项卡底部的 **Advanced: edit raw YAML** 折叠区。
-> **v1.35.0 —— 数组编辑器。** 为 **Target roles**、**Superpowers**(字符串列表)、**Archetypes**(name/level/fit)、**Proof points**(name/url/hero-metric)新增增删行编辑器。同样的 merge-not-replace 保证;清空列表会干净地移除该键。
+> **v1.35.0 —— 数组编辑器。** 为 **目标角色**、**超能力**(字符串列表)、**原型**(name/level/fit)、**证明点**(name/url/hero-metric)新增增删行编辑器。同样的 merge-not-replace 保证;清空列表会干净地移除该键。
 > **v1.54.3 —— Modes 选项卡结构化表单。** `modes/_profile.md` 不再是按区块的原始 markdown 编辑器,而是从已文档化的 schema 派生的字段表单。列表型区块 —— **Target Roles / Adaptive Framing / Comp Targets** —— 渲染为可重复的逐行输入(增删行);散文区块 —— **Exit Narrative / Location Policy** —— 渲染为带标签的 textarea;任何未知或非列表区块回退为带标签的逐字 textarea。保存**仍按区块合并** —— 前言、未改动区块与自定义区块按字节保留。*Advanced: raw markdown* 折叠区保留,用于整文件编辑:增删区块或编辑前言。
 > **提供方(v1.39.0)。** API-keys 选项卡新增 `LLM_PROVIDER` 选择(`auto`=Anthropic→Gemini · `claude` · `gemini`)与 `OPENAI_API_KEY` 字段(Codex/OpenCode CLI 端)。`career-ops-ui init` 为交互向导。
 >
@@ -387,7 +387,7 @@ URL** 按钮(`v2empty.auto.tryExample`)会用一条示例职位填入输入框
 
 
 - 文本框原样显示当前的 `config/profile.yml`。
-- 编辑后点击 **💾 Save**。服务器验证 YAML(必须是 mapping,必须包含
+- 编辑后点击 **💾 保存**。服务器验证 YAML(必须是 mapping,必须包含
   `candidate`)并写入文件。
 - 若缺失,会自动添加 `# Career-Ops Profile Configuration` 头部。
 - `#/profile` 上的只读摘要是其可视化对照视图。
@@ -463,7 +463,7 @@ Health 页面会暴露一项 **Profile customized** 检查,只要
 
 - **直接粘贴** — 左侧文本框就是 markdown 编辑器。右侧面板镜像 LLM
   (以及你未来的招聘者)看到的内容。
-- **📁 Upload CV** — 选择任一以下格式的本地文件,服务器会为你转换
+- **📁 上传简历** — 选择任一以下格式的本地文件,服务器会为你转换
   成 markdown:
   - **文本格式** — `.md`、`.markdown`、`.txt`、`.html`、`.htm` 直
     通(HTML 经 pandoc → GFM markdown)。
@@ -472,7 +472,7 @@ Health 页面会暴露一项 **Profile customized** 检查,只要
     `apt install pandoc`)。
   - **PDF** — `.pdf` 经 Poppler 的 **pdftotext** 提取
     (`brew install poppler` / `apt install poppler-utils`)。
-  - 转换后的 markdown 落入编辑器;点击 **💾 Save** 持久化。结果会被
+  - 转换后的 markdown 落入编辑器;点击 **💾 保存** 持久化。结果会被
     净化(与粘贴同样的 XSS 剥离)。
   - 硬上限: 每次上传 **10 MB**。更大的文件返回 413。
 - **从 LinkedIn 导入** — 最简路径: 在父项目打开 Claude Code,运行
@@ -508,8 +508,8 @@ Health 页面会暴露一项 **Profile customized** 检查,只要
 - 一个 bullet = 一项带量化指标的成绩。每条评估体系下,
   *"Reduced p99 latency by 38%"* 都比 *"improved performance"* 得分
   更高。
-- 章节顺序: **Summary**(3–5 行)、**Experience**(倒序时间线)、
-  **Projects**(最多 5 项)、**Education**、**Skills**(去重,不要
+- 章节顺序: **总结**(3–5 行)、**经历**(倒序时间线)、
+  **Projects**(最多 5 项)、**教育**、**技能**(去重,不要
   关键词堆砌)。
 - 控制在 1500 字以内。评分体系使用密度高的信息;CV 越冗长越容易因
   噪声被扣分。
@@ -523,8 +523,8 @@ SPA 的三个章节与
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals)
 中 career-ops.org 的权威 schema 一一对应。
 
-> **快捷方式:** `#/portals` URL 现在会直接解析到 **App settings**,
-> 并且(在配置了地区来源时)跳转到 **Regional sources** 分组 —
+> **快捷方式:** `#/portals` URL 现在会直接解析到 **应用设置**,
+> 并且(在配置了地区来源时)跳转到 **区域源** 分组 —
 > 因此收藏或手动输入的 `#/portals` 链接不再返回 404(v1.42.0)。
 
 ### `title_filter`
@@ -673,6 +673,7 @@ tracked_companies:
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 只需在 `portals.yml` 中添加一条带 `provider: rss` 与 `rss:`(或 `feed_url:`)键的条目,即可让扫描器对接任何发布 RSS/Atom 订阅源的招聘板(LaraJobs、WeWorkRemotely、RemoteOK、golangprojects 等)—— **无需改动代码**。RSS 适配器解析每个 `<item>`(CDATA + HTML 实体,标题/公司名去除标签),将其规范化为职位,并执行与 ATS 来源相同的 `title_filter` / `location_filter` + 去重 + 追加到 pipeline 的流程。随后 **RSS** 会作为可选来源出现在 `#/scan` 的筛选下拉框中。(web-ui v1.62.x)
@@ -862,7 +863,7 @@ $EDITOR portals.yml
 ### 运行按钮
 
 - **运行 doctor** 运行 `node doctor.mjs` 并在模态框里显示输出。
-- **▶ Verify pipeline** 运行 `node verify-pipeline.mjs`。
+- **▶ 验证流水线** 运行 `node verify-pipeline.mjs`。
 
 ---
 
@@ -923,7 +924,7 @@ v2 结果区让所有控件都看得见:
 > **v1.78.1 — 实时自动刷新。** 现在结果表会在扫描运行期间自动更新,
 > 并在扫描结束后再更新一次 —— 无需手动重新加载或切换页面。
 
-> **v1.80.0 — Max per source 与来源隔离。** 扫描按钮旁的 **Max per source**
+> **v1.80.0 — Max per source 与来源隔离。** 扫描按钮旁的 **每来源上限**
 > 字段用于限制每个站点贡献多少职位(空/0 = 无上限,即默认值)—— 当某个庞大的站点
 > 本会占据主导时很有用。另外,任何返回永久性 **404 / 410** 的来源都会被写入
 > `data/scan-quarantine.json` 并在后续扫描中跳过(自愈:14 天后重试),从而让失效的
@@ -934,12 +935,12 @@ v2 结果区让所有控件都看得见:
 `scan.filtersGroup`):
 
 - **自由文本** — 对 title / company 做子串匹配。
-- **Source** 下拉 — 注册表已知的全部来源(当前 123:118 EN + 5 RU,
+- **来源** 下拉 — 注册表已知的全部来源(当前 123:118 EN + 5 RU,
   默认为**全部来源**)。它从 `GET /api/scan/sources` 实时自动填充,
   因此新放入的 adapter 无需改动应用就会出现在这里 — 列表从不硬编码。
 - **Remote / Hybrid / Onsite** 下拉。
-- **Country** 下拉 — 一个地理筛选,根据当前结果中检测到的国家填充,每个国家都带有其国旗 emoji 和计数(例如 `🇩🇪 Germany (12)`)。选择一个即可只保留与该国家相关的职位。检测会将职位的自由文本地点(国家名称/别名 + 约 100 个主要就业市场城市)映射到某个国家;它很保守,绝不臆测,因此地点无法解析的职位 —— 或纯粹的 "Remote" 列表 —— 仍归在 **All countries** 下。将其与工作方式下拉框结合,即可同时找到与国家绑定的职位*和*远程职位。
-- **Posted within** 下拉 — 一个客户端时效筛选(最近 24 小时 / 7 天 / 30 天)。`pubDate` 更早的行会被隐藏;**没有列出日期的行会通过**(缺失数据不受惩罚)。
+- **国家** 下拉 — 一个地理筛选,根据当前结果中检测到的国家填充,每个国家都带有其国旗 emoji 和计数(例如 `🇩🇪 Germany (12)`)。选择一个即可只保留与该国家相关的职位。检测会将职位的自由文本地点(国家名称/别名 + 约 100 个主要就业市场城市)映射到某个国家;它很保守,绝不臆测,因此地点无法解析的职位 —— 或纯粹的 "Remote" 列表 —— 仍归在 **所有国家** 下。将其与工作方式下拉框结合,即可同时找到与国家绑定的职位*和*远程职位。
+- **发布时间** 下拉 — 一个客户端时效筛选(最近 24 小时 / 7 天 / 30 天)。`pubDate` 更早的行会被隐藏;**没有列出日期的行会通过**(缺失数据不受惩罚)。
 - **薪资下限 / 薪资上限**(`scan.salaryFrom` / `scan.salaryTo`)— 与从职位文本解析出的金额比较的纯数字界限(忽略货币,`scan.v2.salaryHint`);勾选**包含无薪职位**(`scan.v2.includeNoSalary`)可避免薪资过滤器丢弃完全没有报价数字的行。
 - **级别** 下拉(`scan.lblSeniority`)— Lead / Staff / Senior / Mid / Junior / Intern,从标题中检测。
 - **★ 收藏** — 点击任意行中的 ☆ 即可收藏一个职位(按 URL 存入 `localStorage`);在筛选面板中勾选 **★ 收藏**(`scan.favOnly`)即可只显示已收藏的行。收藏会在扫描和重新加载后保留。
@@ -1142,15 +1143,15 @@ H. **Draft Application Answers**
 
 ### 保存报告
 
-点击 **💾 Save report**(或在 API 调用里使用 save 开关)将 markdown
+点击 **💾 保存报告**(或在 API 调用里使用 save 开关)将 markdown
 持久化到 `reports/<date>-<company>-<role>.md`。报告解析后的头部
-(Score / Legitimacy / URL)会出现在 **Reports** 页与 **Dashboard**
+(Score / Legitimacy / URL)会出现在 **报告** 页与 **仪表盘**
 上。
 
 ### 当你有 10 个以上 JD 时:批量评估
 
 单个 JD 用本 `#/evaluate` 页是正确选择。当 pipeline 里排着 10 个以上
-URL 时,逐条点击就不现实了 — 跳转到第 14 节的 **Batch evaluate** 小
+URL 时,逐条点击就不现实了 — 跳转到第 14 节的 **批量评估** 小
 节(在父项目运行 `./batch/batch-runner.sh`),让它过夜跑完,然后回
 到 `#/reports` / `#/tracker` 查看结果。完整流程:
 [batch-evaluate-offers](https://career-ops.org/docs/introduction/guides/batch-evaluate-offers)。
@@ -1188,7 +1189,7 @@ URL 时,逐条点击就不现实了 — 跳转到第 14 节的 **Batch evaluate*
 
 单报告视图还提供:
 
-- **← All reports** — 返回网格。
+- **← 所有报告** — 返回网格。
 - **🔗 Open JD** — 在新标签页打开原始职位发布页。
 
 ### 将报告导出为 PDF
@@ -1217,7 +1218,7 @@ CRM。每次申请一行;以 GitHub-Flavored Markdown 表的形式存于
 
 `Hired`(v1.118.0)是圆满的最终状态 — offer 已被接受。跟踪器用庆祝徽章标记它,并以「拿到工作」横幅相迎。
 
-**阶段标签看板(v1.131.0)。** 表格上方的**阶段标签条**可以让你逐步走查漏斗:一个 **All** 标签加上每个规范状态各一个标签,每个都显示实时的全历史计数 — **包括零计数阶段**,以便整个流水线始终一览无余。点击某个阶段可将表格过滤到该阶段;再次点击则回到 **All**。这些标签(以及计数对本地化/旧版状态别名的折叠)来自 `GET /api/tracker/stages`,该接口读取服务器所使用的同一份 `templates/states.yml` — 因此标签集合会自动与父项目的状态词汇保持同步,页面上没有任何硬编码列表。搜索、分数过滤器、可排序列以及逐行的报告/PDF/合规性功能均保持不变;启用徽标后,每行的公司会显示品牌标识。
+**阶段标签看板(v1.131.0)。** 表格上方的**阶段标签条**可以让你逐步走查漏斗:一个 **全部** 标签加上每个规范状态各一个标签,每个都显示实时的全历史计数 — **包括零计数阶段**,以便整个流水线始终一览无余。点击某个阶段可将表格过滤到该阶段;再次点击则回到 **全部**。这些标签(以及计数对本地化/旧版状态别名的折叠)来自 `GET /api/tracker/stages`,该接口读取服务器所使用的同一份 `templates/states.yml` — 因此标签集合会自动与父项目的状态词汇保持同步,页面上没有任何硬编码列表。搜索、分数过滤器、可排序列以及逐行的报告/PDF/合规性功能均保持不变;启用徽标后,每行的公司会显示品牌标识。
 
 **看板视图（v1.269.0 重建）。** 拖放看板已成为单一的漏斗视图 — 见下文 **看板漏斗板**。旧版带预览的看板（看板以 *{{t:track.kanbanBoardAria}}* 播报、移动先预览后写入、管道列只读）不再挂载。
 
@@ -1253,17 +1254,17 @@ CRM。每次申请一行;以 GitHub-Flavored Markdown 表的形式存于
 
 ### 过滤器
 
-- **Status** 下拉。
-- **Score** 下拉 — `≥ 4.0`(高)、`≥ 3.0`(中)、`< 3.0`(低)。
-- **Search** — 跨 company + role 的子串匹配。
+- **状态** 下拉。
+- **评分** 下拉 — `≥ 4.0`(高)、`≥ 3.0`(中)、`< 3.0`(低)。
+- **搜索** — 跨 company + role 的子串匹配。
 
 每个过滤器会把分页器重置到第 1 页。每页 25 行。
 
 ### 维护按钮
 
-- **▶ Normalize** 运行 `normalize-statuses.mjs` — 重新规范化状态拼
+- **▶ 规范化** 运行 `normalize-statuses.mjs` — 重新规范化状态拼
   写(`applied` → `Applied`、`interview` → `Interview`)。
-- **▶ Dedup** 运行 `dedup-tracker.mjs` — 按 `(company, role)` 大小
+- **▶ 去重** 运行 `dedup-tracker.mjs` — 按 `(company, role)` 大小
   写不敏感地删除重复行。
 - **▶ Merge** 运行 `merge-tracker.mjs` — 从 `batch/tracker-additions/*.tsv`
   拉入待并入的记录(父项目批处理流程会把通过 Apply 助手提交的申请
@@ -1341,9 +1342,9 @@ reportSlug?, notes?, date? }`。按 `(company, role)` 大小写不敏感地
 
 **跟进节奏板 (v1.117.0)。** 跟进页面现在以由父项目 `followup-cadence.mjs` 驱动的确定性**节奏板**开场:每个申请的紧急度(🔴 紧急 / 🟠 逾期 / 🟡 等待 / 🔵 冷却)及距下一步的天数,外加一个**播种跟进日期**按钮,为每个 Applied 行固定首次跟进日期(`followup-seed.mjs --backfill`)。没有父脚本时,节奏板会诚实提示"不可用"。
 
-七个提示构建器: **Project** 想法、**Training** 计划、**Follow-up**
-邮件、**Batch** 评估、**Outreach** 给招聘者、**Interview prep** 单
-页、以及 **Patterns** 回顾。每个都包裹了一个具体的
+七个提示构建器: **项目** 想法、**培训** 计划、**跟进**
+邮件、**批处理** 评估、**外联** 给招聘者、**面试准备** 单
+页、以及 **模式** 回顾。每个都包裹了一个具体的
 `modes/<slug>.md` 模板:
 
 | 页面 | Slug | 用途 |
@@ -1621,7 +1622,7 @@ npm run doctor
 这是调研之后、面试之前的阶段。本应用中有三类产物在这里交汇:
 
 1. **已保存的深度调研文件** 位于 `interview-prep/`,每对
-   company-role 一份。可从 **Deep research** 页面浏览,也可经由
+   company-role 一份。可从 **深度研究** 页面浏览,也可经由
    `/api/interview-prep` 直接访问。
 2. **Patterns 模式**(`#/patterns`)— 生成一个自省式提示: "在我最
    近 N 次面试 / offer / 拒信中,存在哪些规律?" 在累积 5 条以上
@@ -1696,7 +1697,7 @@ tracker 写入、CV 保存、JD 保存、evaluate 运行、deep-research 运
 
 ## 17. 如何添加新的招聘门户来源
 
-career-ops-ui 将每个招聘站点视为一个 **adapter** — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 下的单一文件,知道如何获取并规范化某个站点的结果。目前,`server/lib/sources/` 注册表自带 **153** 个来源 —— **148 个英文 + 5 个俄文**板块。英文集合涵盖主流 ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday)、由显式 `provider:` 选择的全板块聚合器(RemoteOK、Remotive、We Work Remotely、NoDesk、Get on Board、Amazon、…),以及从 `careers_url` 主机或显式 `api:` URL 自动检测的按租户 ATS(BambooHR、Personio、Recruitee、Teamtailor、Avature、SAP SuccessFactors、…)。**Deel** 招聘平台上的板块（`jobs.deel.com/<slug>` —— Klarna 等公司发布职位的租户制板块）会从 URL 自动识别，添加一个板块只需 portals.yml 中的两行。**完整列表永远无需在此手工统计 —— 它会从 `server/lib/sources/` 自动发现,并在 `#/scan` 的 Source 下拉框中实时显示。** YAML 见 §5,可复制粘贴的条目见 `docs/portals-examples.md`。
+career-ops-ui 将每个招聘站点视为一个 **adapter** — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) 下的单一文件,知道如何获取并规范化某个站点的结果。目前,`server/lib/sources/` 注册表自带 **160** 个来源 —— **155 个英文 + 5 个俄文**板块。英文集合涵盖主流 ATS(Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday)、由显式 `provider:` 选择的全板块聚合器(RemoteOK、Remotive、We Work Remotely、NoDesk、Get on Board、Amazon、…),以及从 `careers_url` 主机或显式 `api:` URL 自动检测的按租户 ATS(BambooHR、Personio、Recruitee、Teamtailor、Avature、SAP SuccessFactors、…)。**Deel** 招聘平台上的板块（`jobs.deel.com/<slug>` —— Klarna 等公司发布职位的租户制板块）会从 URL 自动识别，添加一个板块只需 portals.yml 中的两行。**完整列表永远无需在此手工统计 —— 它会从 `server/lib/sources/` 自动发现,并在 `#/scan` 的 Source 下拉框中实时显示。** YAML 见 §5,可复制粘贴的条目见 `docs/portals-examples.md`。
 
 > **v1.69.0 (P-14) — 即插即用自动发现。** 添加第 12 个来源现在是**纯粹的文件投放**。注册表
 > ([`server/lib/sources/registry.mjs`](../../server/lib/sources/registry.mjs))
@@ -1997,7 +1998,7 @@ career-ops-ui 的大部分功能都在问“这份工作和我的 CV 匹配吗�
   - **绝对不可接受(Deal-breakers)** — 完全不行的事(仅限现场办公、不提供签证担保、低于某个数字…)。
   - **不可妥协项(Non-negotiables)** — 底线(工作地点、远程、薪酬底线…)。
 
-点击 **Save two-pager** 保存。它会写入上级 **career-ops 项目的用户层**，位于 `config/two-pager.yml`，因此——和你的 CV 及个人资料一样——在你更新系统时**绝不会**被覆盖。
+点击 **保存两页简介** 保存。它会写入上级 **career-ops 项目的用户层**，位于 `config/two-pager.yml`，因此——和你的 CV 及个人资料一样——在你更新系统时**绝不会**被覆盖。
 
 ### AI 填写助手
 
@@ -2016,8 +2017,8 @@ career-ops-ui 的大部分功能都在问“这份工作和我的 CV 匹配吗�
 ### 开始一场会话
 
 - 输入一个**目标角色**(并可选填一家**公司**)。如果手头有,也把**职位描述**粘贴进来——问题会明显更加犀利。
-- 点击 **Start interview**。面试官会以一个针对该角色和你背景量身定制的聚焦问题开场。
-- 输入你的回答并点击 **Send answer**。想进行多久就进行多久——这是一场对话,而非固定的问答测验。
+- 点击 **开始面试**。面试官会以一个针对该角色和你背景量身定制的聚焦问题开场。
+- 输入你的回答并点击 **发送回答**。想进行多久就进行多久——这是一场对话,而非固定的问答测验。
 
 ### 每一轮会给你什么
 
@@ -2031,11 +2032,11 @@ career-ops-ui 的大部分功能都在问“这份工作和我的 CV 匹配吗�
 
 ### 保存与重温会话
 
-点击 **Save transcript** 以保留一场已完成的演练。它会写入你上级项目的用户层,位于 `interview-prep/mock-{company}-{role}-{date}.md`,因此会与你其他的面试准备笔记放在一起,并且不会被系统更新覆盖。页面底部的 **Saved sessions** 列表让你可以重新打开任意一份记录或将其删除。使用 **New interview** 即可换一个角色从头开始。
+点击 **保存记录** 以保留一场已完成的演练。它会写入你上级项目的用户层,位于 `interview-prep/mock-{company}-{role}-{date}.md`,因此会与你其他的面试准备笔记放在一起,并且不会被系统更新覆盖。页面底部的 **已保存的会话** 列表让你可以重新打开任意一份记录或将其删除。使用 **新面试** 即可换一个角色从头开始。
 
 ## 23. 人脉拓展与公司深度调研 (`#/networking`)
 
-从正门投递只是这场博弈的一半——另一半在于*认识某个人*，或者至少知道该联系谁、该说什么。**Networking** 页面（在侧边栏通过 **深度调研 → Networking 🤝** 打开）会把一家公司变成一份获得面试的具体计划，其依据是你自己的 CV、简介和 two-pager。
+从正门投递只是这场博弈的一半——另一半在于*认识某个人*，或者至少知道该联系谁、该说什么。**人脉拓展** 页面（在侧边栏通过 **深度调研 → Networking 🤝** 打开）会把一家公司变成一份获得面试的具体计划，其依据是你自己的 CV、简介和 two-pager。
 
 ### 构建计划
 
@@ -2059,7 +2060,7 @@ career-ops-ui 的大部分功能都在问“这份工作和我的 CV 匹配吗�
 
 **添加到 CV (v1.117.0)。** 新卡片把项目、论文或作品集页面(URL 或粘贴文本)变成仅基于该来源的 ATS 要点——来源中没有的指标、雇主或日期一律省略,绝不虚构。你审阅建议并自己粘贴进 CV 编辑器;不会自动写入,URL 走与流水线相同的 SSRF 安全校验器。
 
-`#/cv` 页面是你*撰写*简历的地方；**CV Studio**（从侧边栏的 **Setup → CV Studio 🎨** 打开）则是你*打磨*简历的地方。它为你的 `cv.md` 提供三件诚实的工具，其中两件永远不会离开你的浏览器。
+`#/cv` 页面是你*撰写*简历的地方；**CV 工作室**（从侧边栏的 **Setup → CV Studio 🎨** 打开）则是你*打磨*简历的地方。它为你的 `cv.md` 提供三件诚实的工具，其中两件永远不会离开你的浏览器。
 
 **针对职位定制(v1.101)。** 粘贴职位描述,CV Studio 即生成定制简历与匹配的求职信,并通过招聘官检查清单门禁(错误拦截,警告提示),仅基于你自己的材料。
 

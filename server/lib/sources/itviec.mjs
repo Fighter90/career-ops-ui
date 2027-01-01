@@ -45,6 +45,7 @@ import {
   BROWSER_LIKE_USER_AGENT,
 } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { visibleText } from '../html-to-text.mjs';
 
 export const LIST_URL = 'https://itviec.com/it-jobs';
 const TRUSTED_HOST = 'itviec.com';
@@ -113,15 +114,7 @@ export function assertItviecUrl(url) {
  * @param {string} fragment
  * @returns {string}
  */
-export function visibleText(fragment) {
-  return decodeEntities(
-    String(fragment ?? '')
-      .replace(/<!--[\s\S]*?-->/g, ' ')
-      .replace(/<[^>]+>/g, ' '),
-  )
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export { visibleText };
 
 const CITY_SLUGS = /** @type {const} */ ({
   hcm: 'ho-chi-minh-hcm',

@@ -3,6 +3,260 @@
 > **i18n 註記** — 本檔案已完整翻譯為繁體中文(臺灣慣用語)。規範英文正文仍以 [🇬🇧 CHANGELOG.md](CHANGELOG.md) 為準。
 > _自 [1.271.3] 起的條目待翻譯——英文原文見下方。_
 
+## [1.271.91] — 2026-12-31
+
+### 新增
+- **評估：僅儲存**（#762，由 [@codeser](https://github.com/codeser) 貢獻）——評估頁面現在可以將職缺描述儲存到 `jds/`，而不必執行評估。新的**僅儲存**按鈕附帶一個選用的檔名欄位，會 POST 到 `/api/jds`；若檔案已存在，會先詢問是否取代。全部 18 種 UI 語系新增 `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` 字串。關閉 #751。
+- **可設定的評分預算**（#761，由 [@codeser](https://github.com/codeser) 貢獻）——`EVAL_SCORE_MAX_TOKENS` 設定兩階段評估中評分階段的輸出預算（預設 2000，夾在供應商的 256–32768 範圍內）。關閉 #728。
+- **The Jobs API（`thejobsapi`）——全新的掃描來源**（#763，由 [@codeser](https://github.com/codeser) 貢獻）——選用的美國共享 feed，最多五頁 × 100 筆職缺，無需憑證。主機鎖定為 `https://api.thejobsapi.com/v1/demo/jobs`（`redirect: 'error'`），捨棄已過期的刊登與不安全的連結，並帶有工作型態、薪資標籤與摘要。註冊表 **159 = 154 EN + 5 RU · 154 adapters**。
+- **IT-jobbank（`itjobbank`）——全新掃描來源**（#772）——丹麥 IT-jobbank（it-jobbank.dk）招募看板，透過搜尋 URL 的 RSS 孿生來源讀取（`/jobsoegning.rss`、`page=N` 翻頁、`max_pages` 預設 20 / 最大 250）；固定主機上的 `careers_url` 會自動辨識，也可用 `provider: itjobbank` 明確指定。
+- **Telegram 職缺頻道文件**（#769）——`docs/telegram-channels.md`：一份經過驗證的 Telegram 職缺頻道清單，這些頻道會發布公開的 `t.me/s/` 預覽（僅為設定新增——掃描器程式碼未變）。
+- **追蹤器 Timeout 與 Offline 狀態**（#770）——來自父專案的兩個新正規狀態：**Timeout**（投遞後超過 6 個月無回覆；別名 `timed_out`、`no_response`、`no reply` 及多語言寫法）與 **Offline**（投遞後職缺下線或關閉；別名 `closed`、`expired`、`posting_closed` 及多語言寫法），皆屬 `rejected` 群組，可透過列內狀態下拉選單設定（不是看板拖放目標）；涵蓋全部 18 種介面語言的標籤。
+
+### 修復
+- **印度薪資寫法與年度後綴**（#733）——`_salary-text.mjs` 會讀取 3-2-2 的印度分組（`12,00,000`）、接受「a year」/「p.a.」作為年度後綴、以 ISO-4217 貨幣代碼白名單審核，讓 `12 LPA` / `8-12 CTC` 被拒絕，而不再被讀成虛假的貨幣金額，並處理週薪／日薪週期（`zoho-recruit` 亦同）。
+- **thejobsapi 後續頁面失敗**（#767）——第一頁之後的頁面失敗時，會保留已抓取的部分結果，而不再捨棄整個看板；`CONTEXT.md` 的計數同步為 159 / 154。
+- **Liveness 波次（與父專案對齊）**（#771）——`liveness-core.mjs` / `liveness-api.mjs` 引入父專案的關閉提示強化：關閉主體與關閉防護規則、截止日期延長偵測（「closed from 1 January」）、「filled with」片語處理、「no longer」措辭、法語關閉動詞、英國政府關閉通知、關閉通知 i18n、Workday 中斷處理、GitHub `?jid=` 關閉／其他看板重新導向處理，以及 Telegram 貼文 URL 讀取器（`telegram-url.mjs`）。
+- **相依套件**——`js-yaml` 由 4.3.2 升到 4.3.3（#765）；cvstart.org 網站以覆寫方式將 `domutils`（^4.1.2）與 `css-what`（^8.1.0）指向已修補版本（#766）。
+- **#761 之後的測試守門**（#768）——CAR-229 的原始碼靜態守門接受新的 `scoringMaxTokens()` 輔助函式與 `: 2000;` 預設值。
+
+### 備註
+- 刻意未變更：未設定 `EVAL_SCORE_MAX_TOKENS` 時，評分預算仍維持 2000 token；`LPA`/`CTC` 標籤會被拒絕而非猜測；`thejobsapi` 採明確選擇（`provider: thejobsapi`，不會自動認領公司看板）。
+
+## [1.271.90] — 2026-12-31
+
+### 修復
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### 備註
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
+## [1.271.89] — 2026-12-30
+
+### 修復
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### 備註
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
+## [1.271.88] — 2026-12-30
+
+### 修復
+- **Added** a design and HTML mockup for the three main screens — onboarding profile → vacancies → applications — plus cross-linking for the remaining 40 pages, and refined the connect-AI wizard design.
+
+### 備註
+- Deliberately NOT changed: no production UI, routes, or onboarding flow were implemented — this change is design documentation and a mockup only.
+
+
+## [1.271.87] — 2026-12-30
+
+### 修復
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### 備註
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
+## [1.271.86] — 2026-12-30
+
+### 修復
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### 備註
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
+## [1.271.85] — 2026-12-30
+
+### 修復
+- **Added** a design for a «live vacancy» badge and ghost-job risk signal in the job card and list, so stale postings can be flagged before a candidate applies.
+
+### 備註
+- Deliberately NOT changed: no card or list UI, scanner check, filter or API was touched — this release ships only the design document, with implementation left to a follow-up.
+
+
+## [1.271.84] — 2026-12-30
+
+### 修復
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### 備註
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
+## [1.271.83] — 2026-12-29
+
+### 修復
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### 備註
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### 修復
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### 備註
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### 修復
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### 備註
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
+## [1.271.80] — 2026-12-24
+
+### 修復
+- **Added** Wellfound as a new scan source, with source module, adapter, registry entry, updated source counts, localized help docs, and tests so users can scan Wellfound listings alongside existing boards.
+
+### 備註
+- Deliberately NOT changed: existing scan sources, their adapters and configurations were not modified.
+
+
+## [1.271.79] — 2026-12-24
+
+### 修復
+- **Fix** partial page reads in the listed scan sources (gupy, himalayas, hirehive, ibm, jobbankca, kalibrr, magneto, meituan, mokahr, mycareersfuture) so later-page failures keep already-fetched jobs instead of dropping the board.
+
+### 備註
+- Deliberately NOT changed: the other scan sources and shared scanner infrastructure; this wave only fixes partial-read handling in the listed sources.
+
+
+## [1.271.78] — 2026-12-24
+
+### 修復
+- **Added** Kariyer.net as a new scan source with its adapter, registry wiring, and localized docs, so Turkish job seekers can scan that board alongside existing sources.
+
+### 備註
+- Deliberately NOT changed: existing scan sources, adapters, and scan filters remain untouched.
+
+
+## [1.271.77] — 2026-12-24
+
+### 修復
+- **Fix** — Strip Linear issue tags from titles in the agenticjobs, applitrack, beesite, builtin, careerviet, csod, dassault, deutschebahn, factorial, gem and hackernews sources, keeping titles clean and filters accurate.
+
+### 備註
+- Deliberately NOT changed: source registries, adapter routing and parent career-ops files — only the eleven sources and their tests were touched.
+
+
+## [1.271.76] — 2026-12-24
+
+### 修復
+- **Fix** linear-time text stripping applied to the h–p source batch (habr, hh, hecklerkoch, itviec, jobbankca, neogov, occ, oraclecloud, peoplesoft, personio, phenom) and jd-years, avoiding quadratic regex cost on long descriptions.
+
+### 備註
+- Deliberately NOT changed: the a–g and q–z source batches, which keep their current stripping until their own wave.
+
+
+## [1.271.75] — 2026-12-24
+
+### 修復
+- **Fix** quadratic HTML-to-text stripping in the shared helpers and route sanitizers, and guard the r–z scan sources (remotli, rheinmetall, rss, senjob, successfactors, telegram, rexx, tkms) plus CV-studio routes against the same DoS class.
+
+### 備註
+- Deliberately NOT changed: scanner transport policy and adapter endpoints — this wave only hardens HTML-strip helpers and per-source parsing, not fetch behavior.
+
+
+## [1.271.74] — 2026-12-24
+
+### 修復
+- **Added** listingIdentity to the Recruitee, Rippling and Workday scan sources, matching the parent, so multi-location postings fold by their listing identity instead of surfacing as separate rows.
+
+### 備註
+- Deliberately NOT changed: the other scan sources, the source registry and the shared count-gate files — listing identity was wired only into these three adapters.
+
+
+## [1.271.73] — 2026-12-24
+
+### 修復
+- **Fixed** liveness classification so the itjobs closed-ad banner is no longer reported as expired, preventing live postings from being wrongly marked expired during checks.
+
+### 備註
+- Deliberately NOT changed: itjobs scanning, source parsing, and liveness rules for other job boards.
+
+
+## [1.271.72] — 2026-12-24
+
+### 修復
+- **Fix** Greenhouse board-list scans now retry on rate limits instead of aborting, so transient 429 responses no longer drop whole employer boards; consistent backoff is handled in the shared http-json layer.
+
+### 備註
+- Deliberately NOT changed: retry policy for other scan sources and the Greenhouse detail-fetch path stay as they are.
+
+
+## [1.271.71] — 2026-12-24
+
+### 修復
+- **Fix**: the dedup key now collapses apply-form, iframe and click-id spellings of the same posting into one canonical URL key, server and client alike, so duplicates no longer slip through.
+
+### 備註
+- Deliberately NOT changed: distinct roles or separate postings that legitimately share a board path are still kept as different keys; only same-posting URL spellings are folded.
+
+
+## [1.271.70] — 2026-12-24
+
+### 修復
+- **Added** the Talents Connect JobShop scan source with its portal adapter, registry and count-gate updates, dropdown fallback entry, localized help notices, and a dedicated test suite.
+
+### 備註
+- Deliberately NOT changed: existing source adapters, scan scheduling, filters, or runtime dependencies — the new board plugs into the current registry as its own source.
+
+
+## [1.271.69] — 2026-12-24
+
+### 修復
+- **Fix** — appending a URL to a `pipeline.md` that already uses CRLF line endings now writes the new entry with CRLF too, so the file stays consistent instead of getting mixed endings or a malformed line.
+
+### 備註
+- Deliberately NOT changed: the existing line endings of the rest of `pipeline.md` are left untouched — only newly appended entries adopt the file's CRLF convention, and files that use LF keep writing LF.
+
+
+## [1.271.68] — 2026-12-23
+
+### 修復
+- **Fix** SolidJobs scanning now walks every page of the offers API instead of stopping at the first 500 results, so older and lower-ranked listings are no longer silently dropped.
+
+### 備註
+- Deliberately NOT changed: the SolidJobs API endpoint, request shape and result filtering; only pagination past the first 500 results was added.
+
+
+## [1.271.67] — 2026-12-23
+
+### 修復
+- **Fix** landingjobs scanning now walks every page of the feed instead of stopping at the first 50 postings, so users see the full set of open roles.
+
+### 備註
+- Deliberately NOT changed: the adapter's host pinning, filtering, and job-row schema; only the pagination walk was reworked.
+
+
+## [1.271.66] — 2026-12-23
+
+### 修復
+- **Fix** joinup now reads the working `/browse/jobs` listing instead of the dead `/jobs` endpoint, so its board listings resolve again instead of returning 404 and empty results.
+
+### 備註
+- Deliberately NOT changed: other scan sources, the adapter registry, and the scan-result filtering pipeline — only the joinup request path and its parser were touched.
+
+
+## [1.271.65] — 2026-12-23
+
+### 修復
+- **Added** VeloraHR as a new scan source with its portal adapter, registry and fallback wiring, localized help/docs, trust-validator integration, and tests, so users can scan and discover VeloraHR jobs alongside existing boards.
+
+### 備註
+- Deliberately NOT changed: existing scan sources and unrelated adapter contracts; this change adds only VeloraHR plus its shared registry, documentation, trust, and test wiring.
+
+
 ## [1.271.64] — 2026-12-23
 
 ### 修復

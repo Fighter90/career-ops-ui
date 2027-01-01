@@ -92,6 +92,18 @@ for (const widget of document.querySelectorAll('[data-install]')) {
   select(tabs[0] && tabs[0].dataset.tab);
 }
 
+/* ----------------------------------------------------- CAR-385: compare */
+for (const btn of document.querySelectorAll('[data-compare-toggle]')) {
+  const body = document.getElementById(btn.getAttribute('aria-controls') || '');
+  const label = btn.querySelector('[data-compare-toggle-label]');
+  btn.addEventListener('click', () => {
+    const next = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(next));
+    if (body) body.classList.toggle('compare-expanded', next);
+    if (label) label.textContent = next ? btn.dataset.hideLabel || '' : btn.dataset.showLabel || '';
+  });
+}
+
 /* ------------------------------------------------------------ copy buttons */
 /* CAR-141: the async Clipboard API is refused in headless browsers,
  * permission-denied contexts and insecure origins — the old early-return
@@ -166,17 +178,44 @@ if ('IntersectionObserver' in window && !reduced) {
   for (const el of document.querySelectorAll('.terminal')) el.classList.add('played');
 }
 
+/* ---------------------------------------- CAR-397: step clips (lazy, muted) */
+(() => {
+  const clips = document.querySelectorAll('video[data-clip-src]');
+  if (!clips.length) return;
+  // Poster-first: no autoplay for reduced motion, data saver or slow links,
+  // and no IntersectionObserver means the static poster stays in place.
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const slow = Boolean(conn && /(^|-)2g$/.test(conn.effectiveType || ''));
+  if (reduced || (conn && conn.saveData) || slow || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        const video = en.target;
+        if (en.isIntersecting) {
+          if (!video.src) video.src = video.dataset.clipSrc;
+          const p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else if (!video.paused) {
+          video.pause();
+        }
+      }
+    },
+    { threshold: 0.25 }
+  );
+  for (const video of clips) io.observe(video);
+})();
+
 /* --------------------------------------------------------- language banner */
 (() => {
   const banner = document.getElementById('lang-banner');
   if (!banner) return;
   let stored = null;
+  let storageOk = true;
   try {
     stored = localStorage.getItem('cvstart-lang');
   } catch {
-    return;
+    storageOk = false;
   }
-  if (stored) return; // choice already made (switch or dismiss) — never nag again
   const current = document.documentElement.dataset.locale;
   const locales = JSON.parse(banner.dataset.locales || '[]');
   const norm = (s) => s.toLowerCase();
@@ -191,6 +230,30 @@ if ('IntersectionObserver' in window && !reduced) {
     hit = locales.find((l) => norm(l.code).split('-')[0] === primary);
     return hit;
   };
+  const remember = (code) => {
+    if (!storageOk) return;
+    try {
+      localStorage.setItem('cvstart-lang', code);
+    } catch {
+      /* ignore */
+    }
+  };
+  const ua = String(navigator.userAgent || '');
+  const isCrawler =
+    navigator.webdriver === true ||
+    /bot|crawler|spider|crawling|slurp|bingpreview|mediapartners|facebookexternalhit|embedly/i.test(ua);
+  const atRoot = window.location.pathname === '/';
+  const storedLocale = stored ? findLocale(stored) : null;
+  if (storedLocale) {
+    // The user already chose a language (or dismissed the banner). On the
+    // default-English root honour a non-English saved choice; an explicit
+    // English choice stays on `/` and is never overridden by auto-detection.
+    if (atRoot && current === 'en' && storedLocale.code !== 'en' && !isCrawler) {
+      window.location.replace(storedLocale.path);
+      return;
+    }
+    return; // choice already made (switch or dismiss) — never nag again
+  }
   let target = null;
   for (const tag of navigator.languages || [navigator.language]) {
     const found = findLocale(tag);
@@ -200,24 +263,24 @@ if ('IntersectionObserver' in window && !reduced) {
     }
   }
   if (!target || target.code === current) return;
+  // First visit on the root: redirect to the browser's supported locale
+  // rather than nagging with a banner. Crawlers keep the canonical English
+  // URL (SEO), and non-root pages keep the suggestion banner below.
+  if (atRoot && current === 'en' && !isCrawler) {
+    remember(target.code);
+    window.location.replace(target.path);
+    return;
+  }
   const text = (banner.dataset.text || '')
     .replace('{lang}', `${target.flag ? target.flag + ' ' : ''}${target.endonym}`);
   banner.querySelector('#lang-banner-text').textContent = text;
   const link = banner.querySelector('#lang-banner-link');
   link.href = target.path;
   link.addEventListener('click', () => {
-    try {
-      localStorage.setItem('cvstart-lang', target.code);
-    } catch {
-      /* ignore */
-    }
+    remember(target.code);
   });
   banner.querySelector('#lang-banner-dismiss').addEventListener('click', () => {
-    try {
-      localStorage.setItem('cvstart-lang', current);
-    } catch {
-      /* ignore */
-    }
+    remember(current);
     banner.hidden = true;
   });
   banner.hidden = false;

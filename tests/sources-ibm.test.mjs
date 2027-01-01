@@ -227,6 +227,8 @@ test('fetchIbm: a full board stops at max_pages and warns to raise it (#6273)', 
     assert.equal(calls.n, 3);
     assert.equal(jobs.length, 90);
     assert.ok(lines.some((l) => l.includes('raise max_pages')), lines.join('\n'));
+    // The warned cut is also marked, so the scanner logs the board partial.
+    assert.deepEqual(jobs.truncated, { fetched: 90, reason: 'page-cap' });
   } finally { console.error = orig; }
 });
 
@@ -245,6 +247,7 @@ test('fetchIbm: a short page at the cap is a complete board, not a truncation (#
     assert.equal(call, 2);
     assert.equal(jobs.length, 31);
     assert.equal(lines.length, 0);
+    assert.equal(jobs.truncated, undefined, 'a board ending on a short page at the cap is left unmarked');
   } finally { console.error = orig; }
 });
 
@@ -275,6 +278,8 @@ test('fetchIbm: a failed later page keeps earlier pages and warns without blamin
     assert.equal(jobs.length, 30);
     assert.ok(lines.some((l) => l.includes('truncated at page 2')), lines.join('\n'));
     assert.ok(!lines.some((l) => l.includes('raise max_pages')));
+    // A later page that failed was never read: the board is only partly read.
+    assert.deepEqual(jobs.truncated, { fetched: 30, reason: 'fetch-error' });
   } finally { console.error = orig; }
 });
 

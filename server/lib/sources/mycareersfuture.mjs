@@ -35,6 +35,7 @@
  * (server/lib/portals/adapters/mycareersfuture.mjs).
  */
 import { fetchJsonWithRetry } from '../http-json.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import { PATHS } from '../paths.mjs';
 import { requireArray } from './_shape.mjs';
 import { existsSync, readFileSync } from 'node:fs';
@@ -294,7 +295,7 @@ export async function fetchMyCareersFuture(endpoint = API_URL, opts = {}) {
   // becomes the row id (`mycareersfuture-<jobPostId>`), postedAt becomes
   // `date`, and isRemote/workplaceType derive from the location string (an
   // empty location passes location_filter, so nothing is guessed here).
-  return [...byId.values()].map((r) => {
+  const jobs = [...byId.values()].map((r) => {
     const isRemote = /remote/i.test(r.location);
     return {
       id: `mycareersfuture-${r.id}`,
@@ -311,4 +312,10 @@ export async function fetchMyCareersFuture(endpoint = API_URL, opts = {}) {
       source: 'mycareersfuture',
     };
   });
+  // A keyword that failed was never read, so the board is only partly read.
+  // The scanner takes a board's health from the returned array: unmarked, it
+  // logs the board reachable as if every keyword had answered
+  // (board-truncation.mjs).
+  if (errors.length) markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  return jobs;
 }

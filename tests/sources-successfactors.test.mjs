@@ -186,6 +186,24 @@ test('fetchSuccessfactors: a mid-scan failure keeps partials (does NOT discard p
   assert.equal(calls, 2);
   assert.equal(jobs.length, 2, 'page-1 partials preserved despite the page-2 failure');
   assert.ok(jobs.every((j) => j.source === 'successfactors'));
+  // ...and the result says the board was only partly read, so the scan logs it
+  // partial instead of reachable (parent #7062 — lib/board-truncation.mjs).
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 2);
+});
+
+test('fetchSuccessfactors: a completely read board stays unmarked', async () => {
+  // Two tiles on page 0, none on the next offset → the walk ends on its own.
+  let calls = 0;
+  const fetchImpl = (url) => {
+    calls += 1;
+    if (calls === 1) return Promise.resolve({ ok: true, status: 200, text: async () => HTML });
+    return Promise.resolve({ ok: true, status: 200, text: async () => '<ul></ul>' });
+  };
+  const jobs = await fetchSuccessfactors(ENDPOINT, { fetchImpl, company: { name: 'ZF' } });
+  assert.equal(calls, 2);
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined, JSON.stringify(jobs.truncated));
 });
 
 test('fetchSuccessfactors: host guard rejects an off-host endpoint before fetch', async () => {

@@ -228,6 +228,13 @@ redirect can't bounce the fetch off-domain (SSRF-safe).
   - name: Acme
     careers_url: https://acme.teamtailor.com
     enabled: true
+
+  # d.vinci — https://<tenant>.dvinci-hr.com (public /jobPublication/list.json
+  # feed, whole board in one response). A tenant on its own domain needs
+  # `provider: dvinci`, e.g. careers_url: https://dein-weg-zu.dvinci.de/de/jobs
+  - name: Hansgrohe
+    careers_url: https://hansgrohe.dvinci-hr.com/de/jobs
+    enabled: true
 ```
 
 ## Scan options (v1.80.0)
@@ -433,6 +440,33 @@ plenty:
   - { name: Remotive,          provider: remotive,       enabled: true }
   - { name: Working Nomads,    provider: workingnomads,  enabled: true }
   - { name: We Work Remotely,  provider: weworkremotely, enabled: true }   # v1.79.0 — board-wide RSS feed
+```
+
+### [FreshRemoteRoles](https://freshremoteroles.com/developers/rss) — board-wide remote engineering RSS feed
+
+FreshRemoteRoles publishes daily, fully-remote engineering jobs from company
+career pages as an RSS 2.0 feed (stable GUIDs, one item per listing). It works
+through the generic `provider: rss` adapter with no code changes and keeps your
+company list untouched — enable just this entry:
+
+```yaml
+  - { name: FreshRemoteRoles — Engineering, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml, enabled: true }
+```
+
+The items carry `frr:` namespace metadata (`frr:company`, `frr:location`,
+`frr:remote`/`frr:workplace`, `frr:salary`) that the RSS source reads when
+present. Use the main feed `https://freshremoteroles.com/feeds/jobs.xml` or
+another direction / region / country feed from the
+[RSS directory](https://freshremoteroles.com/developers/rss) by swapping the URL.
+
+### The [Jobs API](https://thejobsapi.com/) daily US feed
+
+Add this entry to scan a rotating set of 500 US postings without an API key.
+It includes on-site, hybrid and remote jobs. Your filters run locally after
+the scanner retrieves the feed. Open the employer link to check availability.
+
+```yaml
+  - { name: The Jobs API, provider: thejobsapi, enabled: true }
 ```
 
 ### IBM careers (config-driven — global, language-agnostic)

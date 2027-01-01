@@ -36,6 +36,26 @@ test('browser and server keys agree on the hashbang fragment and Microsoft shape
   for (const url of urls) assert.equal(clientKey(url), serverKey(url), url);
 });
 
+// Parent #8337 (CAR-332): the apply-form / iframe / click-id folds are
+// identity-bearing on BOTH copies — one spelling must never key apart because
+// it was seen on the other side of the wire.
+test('browser and server keys agree on the #8337 apply-form, iframe and click-id folds', () => {
+  const urls = [
+    'https://acme.wd5.myworkdayjobs.com/en-US/External/job/Remote-USA/Data-Engineer_R123/apply/applyManually',
+    'https://wd5.myworkdaysite.com/en-US/recruiting/guidewire/external/job/India---Bangalore/Eng_JR_15441/apply',
+    'https://jobs.jobvite.com/acme/job/oAbC1xyz/apply',
+    'https://acme.teamtailor.com/de/jobs/5512345-data-engineer/applications/new',
+    'https://acme.recruitee.com/o/data-engineer/c/new',
+    'https://google.com/about/careers/applications/jobs/results/123456789-software-engineer?location=Remote',
+    'https://careers-acme.icims.com/jobs/4412/data-engineer/job?mobile=false&width=1140&height=500&bga=true',
+    'https://careers.example.com/jobs/77?msclkid=a1&gbraid=b2&yclid=d4&mkt_tok=h8',
+  ];
+  for (const url of urls) assert.equal(clientKey(url), serverKey(url), url);
+  // and each of them folds onto its bare posting, never onto another posting
+  for (const url of urls) assert.notEqual(clientKey(url), '', url);
+});
+
+
 test('browser hashbang fragment jobs stay distinct, and one Microsoft requisition folds to one key', () => {
   assert.notEqual(
     clientKey('https://jobs.example.com/careers#!/job/111'),

@@ -115,7 +115,9 @@ I18n.onChange(() => {
       return;
     }
     host.textContent = '';
-    host.classList.remove('onboarding-warn', 'onboarding-ok');
+    host.style.flexWrap = '';
+    host.classList.remove('onboarding-warn', 'onboarding-ok', 'onboarding-problem');
+    host.setAttribute('role', 'status');
     if (!st || !Array.isArray(st.keysConfigured) || st.keysConfigured.length === 0) {
       host.classList.add('onboarding-warn');
       const msg = document.createElement('span');
@@ -124,9 +126,45 @@ I18n.onChange(() => {
         'No LLM key set — “⚡ Run live” is in manual-prompt mode.');
       const cta = document.createElement('a');
       cta.href = '#/config?tab=api-keys';
-      cta.className = 'btn btn-sm btn-dark';
+      cta.className = 'btn btn-sm btn-ghost';
       cta.textContent = I18n.t('onboarding.noKey.cta', 'Set up a key →');
       host.append(msg, ' ', cta);
+      host.hidden = false;
+    } else if (st.providerProblem) {
+      // CAR-376 — a configured key can still be rejected by the provider
+      // (401/403). Show a problem state instead of claiming a healthy live
+      // eval; keep the provider detail behind a Details disclosure.
+      host.classList.add('onboarding-warn', 'onboarding-problem');
+      host.style.flexWrap = 'wrap';
+      host.setAttribute('role', 'alert');
+      const problem = st.providerProblem;
+      const problemProvider = (problem.provider && window.ProviderStatus && window.ProviderStatus.label)
+        ? window.ProviderStatus.label(problem.provider) : (problem.provider || '');
+      const msg = document.createElement('span');
+      msg.textContent = problemProvider
+        ? I18n.t('provider.authRejected', '{provider} rejected the API key.').replace('{provider}', () => problemProvider)
+        : I18n.t('provider.authRejectedGeneric', 'The LLM provider rejected the API key.');
+      const hint = document.createElement('span');
+      hint.style.opacity = '0.9';
+      hint.textContent = I18n.t('provider.authHint', 'Check the key in Settings → API keys or on the Health page.');
+      const cta = document.createElement('a');
+      cta.href = '#/config?tab=api-keys';
+      cta.className = 'btn btn-sm btn-ghost';
+      cta.textContent = I18n.t('provider.authCta', 'Open Settings →');
+      const health = document.createElement('a');
+      health.href = '#/health';
+      health.className = 'btn btn-sm btn-ghost';
+      health.textContent = I18n.t('provider.healthCta', 'Open Health');
+      host.append(msg, ' ', hint, ' ', cta, ' ', health);
+      if (problem.message) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = I18n.t('toast.details', 'Details');
+        const code = document.createElement('code');
+        code.textContent = String(problem.message);
+        details.append(summary, ' ', code);
+        host.append(' ', details);
+      }
       host.hidden = false;
     } else {
       host.classList.add('onboarding-ok');
@@ -154,6 +192,9 @@ I18n.onChange(() => {
   window.addEventListener('hashchange', () => {
     if (!String(window.location.hash || '').includes('/config')) renderOnboardingBanner();
   });
+  // CAR-376 — an AI call that hits a rejected key dispatches providers-changed
+  // (config save does too), so the header flips to the problem state at once.
+  document.addEventListener('providers-changed', renderOnboardingBanner);
   I18n.onChange(renderOnboardingBanner);
 
   // initial route

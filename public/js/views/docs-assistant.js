@@ -165,7 +165,33 @@ Router.register('docs-assistant', async () => {
         log.appendChild(bubble('bot', c('span', { style: { color: 'var(--foggy)' } }, t('docs.manualBubble', 'No API key set — I opened a ready-to-run prompt you can paste into any assistant.'))));
       }
     } catch (err) {
-      log.appendChild(bubble('bot', c('span', { style: { color: 'var(--danger, #d9534f)' } }, (err && err.message) || t('docs.failed', 'Could not answer that'))));
+      // CAR-376 — a rejected provider key is explained in the user's language
+      // with next steps; the raw provider text stays behind a Details toggle.
+      const explain = (window.ProviderStatus && typeof window.ProviderStatus.explainError === 'function')
+        ? window.ProviderStatus.explainError(err, t) : null;
+      if (explain) {
+        log.appendChild(bubble('bot', c('div', null, [
+          c('div', { style: { fontWeight: '600', marginBottom: '4px' } }, explain.message),
+          c('div', { style: { marginBottom: '8px' } }, explain.hint),
+          c('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' } }, [
+            c('a', { href: '#/config?tab=api-keys' }, t('provider.authCta', 'Open Settings →')),
+            c('a', { href: '#/health' }, t('provider.healthCta', 'Open Health')),
+          ]),
+          explain.detail ? c('details', null, [
+            c('summary', { style: { cursor: 'pointer', fontSize: '12px', color: 'var(--foggy)' } }, t('toast.details', 'Details')),
+            c('code', { style: { display: 'block', marginTop: '4px', fontSize: '12px', overflowWrap: 'anywhere' } }, explain.detail),
+          ]) : null,
+        ])));
+      } else {
+        const detail = (err && err.message) || '';
+        log.appendChild(bubble('bot', c('div', null, [
+          c('span', { style: { color: 'var(--danger, #d9534f)' } }, t('docs.failed', 'Could not answer that')),
+          detail ? c('details', { style: { marginTop: '4px' } }, [
+            c('summary', { style: { cursor: 'pointer', fontSize: '12px', color: 'var(--foggy)' } }, t('toast.details', 'Details')),
+            c('code', { style: { display: 'block', marginTop: '4px', fontSize: '12px', overflowWrap: 'anywhere' } }, String(detail)),
+          ]) : null,
+        ])));
+      }
     } finally {
       askBtn.disabled = false;
       log.lastChild && log.lastChild.scrollIntoView({ block: 'end' });

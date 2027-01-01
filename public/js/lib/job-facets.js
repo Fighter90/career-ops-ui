@@ -9,7 +9,7 @@
  *
  * CSP-safe: no DOM, no eval, no inline handlers. Null/empty-safe throughout.
  */
-(function () {
+(function (root) {
   // Which ATS/source a posting lives on, from its URL host. Anchored at a dot
   // boundary (host === base OR host ends with ".base") so "notgreenhouse.com"
   // or "greenhouse.io.evil.com" can't be misread as that source. Source names
@@ -89,10 +89,10 @@
     return Math.floor((ref - t) / 86400000);
   }
 
-  window.JobFacets = {
+  root.JobFacets = {
     seniorityFromTitle: seniorityFromTitle,
     sourceFromUrl: sourceFromUrl,
     daysSince: daysSince,
     SENIORITY_ORDER: SENIORITY_ORDER,
   };
-})();
+})(typeof window !== 'undefined' ? window : globalThis);

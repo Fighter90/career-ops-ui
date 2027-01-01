@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {
   fetchJson, fetchText, fetchJsonWithRetry, fetchTextWithRetry, delay, BROWSER_LIKE_USER_AGENT,
   parseRetryAfterMs, computeRetryDelayMs, JITTER_MS, ERROR_BODY_CAP,
+  isRetryableError, isCloudflareChallenge,
 } from '../server/lib/http-json.mjs';
 
 test('BROWSER_LIKE_USER_AGENT is a current Chrome build (parent-parity, v1.178.0)', () => {
@@ -397,4 +398,31 @@ test('fetchJsonWithRetry: the rethrown error carries the real attempt count (#64
     (e) => e.attempts === 1,
   );
   assert.equal(calls2, 1, 'a permanent 4xx is not retried');
+});
+
+test('fetchJsonWithRetry: default 403 stays permanent; an explicit retry policy can opt in', async () => {
+  let calls = 0;
+  const permanent = async () => { calls += 1; return new Response('no', { status: 403 }); };
+  await assert.rejects(
+    () => fetchJsonWithRetry(permanent, 'https://x/api', { retries: 2, retryDelayMs: 0, sleep: async () => {} }),
+    (err) => err.status === 403 && err.attempts === 1,
+  );
+  assert.equal(calls, 1);
+  assert.equal(isRetryableError(Object.assign(new Error('HTTP 403'), { status: 403 })), false);
+
+  let calls2 = 0;
+  const throttled = async () => {
+    calls2 += 1;
+    return calls2 === 1
+      ? new Response('slow', { status: 403 })
+      : new Response(JSON.stringify({ ok: 1 }), { status: 200 });
+  };
+  const data = await fetchJsonWithRetry(
+    throttled,
+    'https://x/api',
+    { retries: 2, retryDelayMs: 0, sleep: async () => {} },
+    { isRetryable: (err) => isRetryableError(err) || (err?.status === 403 && !isCloudflareChallenge(err)) },
+  );
+  assert.deepEqual(data, { ok: 1 });
+  assert.equal(calls2, 2);
 });

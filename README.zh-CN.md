@@ -7,19 +7,19 @@
 
 _非官方界面 — 与 career-ops / santifer 无关联，亦未获其认可。_
 
-[![tests](https://img.shields.io/badge/tests-9704%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.64-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.64)
+[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 最新版本 — v1.271.64** — **parent-sync 波次**，由 6 个智能体组成的 swarm 发布：全新 **rexx-systems** 扫描源（运行在 rexx CNAME 上的雇主品牌招聘站点——需显式 `provider: rexx` 固定，注册表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪资**改从 `salaryRange` 读取，按 Ashby 基准年化（时薪 ×2080、周薪 ×52、月薪 ×12）；**workable** 与 **bamboohr** 的职位携带 ATS 原生 listingIdentity（shortcode/租户 + 职位 id、不透明 id 规则、URL 去重回退）；**avature** 丢弃 `javascript:`/`data:`/`mailto:` 链接，且不再因页面链接全部被丢弃而终止遍历；**gupy** 还会依据占位 logo 和 `confidencia` 租户子域名丢弃保密招聘页面。测试 9704。
+> **🆕 最新版本 — v1.271.91** — **社区贡献包**：由 [@codeser](https://github.com/codeser) 带来的三项贡献——Evaluate 上的**仅保存**（保存职位描述而不消耗模型调用；关闭 #751）、两步评估的可配置 **`EVAL_SCORE_MAX_TOKENS`** 评分预算（默认 2000，钳制在 256–32768；关闭 #728），以及全新 **The Jobs API**（`thejobsapi`）扫描源及其适配器（可选的美国职位源，无需凭据，注册表 **159 = 154 EN + 5 RU · 154 adapters**）；此外还有**印度薪资记法**（lakh 分组、“a year”/“p.a.”后缀、拒绝 LPA/CTC 的 ISO-4217 白名单）、`js-yaml` 4.3.3，以及已修补的 `domutils`/`css-what` 站点覆盖。测试 10167。
 >
-> **上一版本 — v1.271.63** — **CAR-269 关闭：覆盖率欠账清偿**。此前豁免的每个文件现在实测都高于门槛——jd-parse 分支覆盖率 78.77→98.62 %，talentlink/tkms/tkms-adapter/_salary-text/posting-close/states → 100 %——且豁免列表不含任何产品源码（+39 个测试；三个针对死防御分支的 `node:coverage ignore` 标记）。swarm 的抢救路径现在要求先有 PR-squash 标记才能宣布工作完成（CAR-269 曾两次被仅仅提及该标识符的基础设施提交错误地标记为 Done）。
+> **上一版本 — v1.271.90** — **parent-sync 波次**，由 6 个智能体组成的 swarm 发布：全新 **rexx-systems** 扫描源（运行在 rexx CNAME 上的雇主品牌招聘站点——需显式 `provider: rexx` 固定，注册表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪资**改从 `salaryRange` 读取，按 Ashby 基准年化（时薪 ×2080、周薪 ×52、月薪 ×12）；**workable** 与 **bamboohr** 的职位携带 ATS 原生 listingIdentity（shortcode/租户 + 职位 id、不透明 id 规则、URL 去重回退）；**avature** 丢弃 `javascript:`/`data:`/`mailto:` 链接，且不再因页面链接全部被丢弃而终止遍历；**gupy** 还会依据占位 logo 和 `confidencia` 租户子域名丢弃保密招聘页面。测试 10010。
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
@@ -603,8 +603,18 @@ russian_portals:
 
 ---
 
-## 限制
+## 隐私：什么留在你的电脑上，什么会发给 AI 提供方
 
+- **本地存储。** 你的简历（`cv.md`）、档案（`config/`）、投递跟踪（`data/applications.md`）、流水线、报告、保存的 JD、面试准备、networking 计划以及 `.env` 密钥都保存在你电脑上的父级 career-ops 文件夹中。默认情况下服务器绑定 `127.0.0.1`（`HOST` 可更改），应用本身不发送遥测，活动日志只记录操作元数据（不含请求正文）。
+- **本地存储 + 你的云提供方密钥。** 当你运行实时 AI 操作（`#/evaluate`、深度调研、某个模式、CV Studio）时，提示词——包括 `cv.md`、`config/profile.yml`、two-pager 和 memory 笔记——会通过 HTTPS 连同你的密钥发送给你配置密钥的提供方（Anthropic、Gemini、OpenRouter、OpenAI 等）。该提供方的保留和训练规则适用。
+- **本地存储 + Ollama。** 把 `OLLAMA_BASE_URL` 设为本地 Ollama 端点（例如 `http://localhost:11434/v1`）并固定 `LLM_PROVIDER=ollama`，同样的提示词就只发往该端点——任何云端 AI 提供方都收不到你的简历。在自动模式下，Ollama 只会在排在前面的提供方（Anthropic … Fireworks）之后尝试；Ark 和 ArkCN 排在它之后。只要设置了任何其他提供方密钥，就请固定 `LLM_PROVIDER=ollama`；另外，非本地的 `OLLAMA_BASE_URL` 会把提示词发往该主机。
+- **其他出站请求。** 扫描会请求公开招聘平台 — 查询参数来自 `portals.yml`，gupy、jobbankca、mycareersfuture、platsbanken 等来源在某条目没有自己的关键词时会回退到 `config/profile.yml` 的 `target_roles`（只发送这些职位名称，不含 `cv.md` 或你的密钥）；`#/map` 地理编码器只把职位的地点和公司名发给 OpenStreetMap Nominatim（绝不含简历或档案；可用 `NOMINATIM_URL` 自托管）；`#/map` 瓦片和界面字体会从各自的公共主机加载。cvstart.org 网站与应用相互独立：如果它使用访问分析（Yandex Metrika），那只属于网站——安装的应用绝不会加载它。
+
+AI 出站流量由 `tests/privacy-ollama-egress.test.mjs` 固定；完整数据流报告见 `docs/reviews/2026-12-29-car-426-privacy-data-flows.md`。
+
+---
+
+## 限制
 完全 LLM 驱动的 modes(`oferta`、`deep`、`contacto`、`apply`、`batch`、`patterns`、`followup`)真正运行时需要 LLM。Web UI 提供三档选项:
 
 1. **Anthropic(首选)** —— 在父项目 `.env` 中设置 `ANTHROPIC_API_KEY`。请求经 `runAnthropic` 路由,自动内联 `cv.md` / `config/profile.yml` / `modes/_shared.md` / mode 模板(REVIEW-A1)。自 v1.8.0 起已实测,`claude-sonnet-4-6` 对一次深度调研调用返回 26 KB 的有据 markdown。
@@ -782,6 +792,7 @@ MIT。详见 [LICENSE](LICENSE)。
   <a href="https://github.com/bracketouverte" title="bracketouverte"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5484265%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bracketouverte"/></a>
   <a href="https://github.com/bullitt186" title="bullitt186"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/24450990%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="bullitt186"/></a>
   <a href="https://github.com/goldbillka" title="goldbillka"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/5081911%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="goldbillka"/></a>
+  <a href="https://github.com/codeser" title="codeser"><img src="https://wsrv.nl/?url=avatars.githubusercontent.com/u/44587599%3Fv%3D4&w=160&h=160&fit=cover&mask=circle&output=png" width="80" height="80" alt="codeser"/></a>
 </p>
 
 **[全部贡献者 →](https://github.com/Fighter90/career-ops-ui/graphs/contributors)**

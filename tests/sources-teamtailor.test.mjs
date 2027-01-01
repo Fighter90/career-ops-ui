@@ -101,7 +101,7 @@ test('keeps every <tt:location> of a posting, in feed order, joined with " · "'
   ), 'Acme');
   assert.equal(multi.location, 'København, Denmark · Berlin, Germany · Eindhoven, Netherlands');
   assert.equal(multi.isRemote, false, 'hybrid is not remote');
-  assert.equal(multi.workplaceType, 'Onsite');
+  assert.equal(multi.workplaceType, 'Hybrid');
 });
 
 test('appends "Remote" for a fully remote posting that names a place, each place once', () => {
@@ -117,6 +117,32 @@ test('appends "Remote" for a fully remote posting that names a place, each place
 test('appends "Remote" for remoteStatus temporary too', () => {
   const [temporary] = parseTeamtailorFeed(ttFeed(ttItem(3, 'temporary', place('Oslo', 'Norway'))), 'Acme');
   assert.equal(temporary.location, 'Oslo, Norway · Remote');
+});
+
+// parent #10482 / #10517: remoteStatus states the work arrangement for the
+// workplace filter. `none` may only mean the field was left unset and
+// `temporary` does not say what the role becomes afterwards, so neither
+// states a type; an absent status keeps web-ui's remote inference.
+test('maps remoteStatus to workplaceType (hybrid/onsite/fully)', () => {
+  const item = (id, status) => `<item><title>Role ${id}</title><link>https://acme.teamtailor.com/jobs/${id}</link>`
+    + `${status === null ? '' : `<remoteStatus>${status}</remoteStatus>`}</item>`;
+  const cases = [
+    ['hybrid', 'Hybrid'], ['onsite', 'Onsite'], ['fully', 'Remote'], ['Hybrid', 'Hybrid'],
+    ['none', ''], ['temporary', ''], ['constructor', 'Onsite'], ['', 'Onsite'], [null, 'Onsite'],
+  ];
+  const jobs = parseTeamtailorFeed(
+    `<rss><channel>${cases.map(([status], i) => item(i, status)).join('')}</channel></rss>`,
+    'Acme',
+  );
+  assert.equal(jobs.length, cases.length);
+  cases.forEach(([status, expected], i) => {
+    assert.equal(jobs[i].workplaceType, expected, `remoteStatus ${JSON.stringify(status)}`);
+  });
+  const [titleOnly] = parseTeamtailorFeed(
+    feed(item('Remote Backend Engineer', 'https://acme.teamtailor.com/jobs/title')),
+    'Acme',
+  );
+  assert.equal(titleOnly.workplaceType, 'Remote', 'an absent remoteStatus keeps the remote-title inference');
 });
 
 test('pairs each city with the country of its own <tt:location> and skips a place with neither', () => {
@@ -166,7 +192,7 @@ test('parent sample feed: one hybrid posting — its place, its date, a branded 
   assert.equal(job.url, 'https://careers.podimo.com/jobs/7950030-sales-director');
   assert.equal(job.location, 'Oslo, Norway');
   assert.equal(job.isRemote, false);
-  assert.equal(job.workplaceType, 'Onsite');
+  assert.equal(job.workplaceType, 'Hybrid');
   assert.equal(job.date, '2026-06-22');
 });
 

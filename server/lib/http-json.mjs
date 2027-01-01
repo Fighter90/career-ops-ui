@@ -612,6 +612,32 @@ export function spentRequestTimeout(err) {
 }
 
 /**
+ * Whether a failed request is worth retrying: 429, any 5xx, or a transport
+ * error (no status — DNS, connection reset, or an abort that did not spend
+ * this request's own timer). A 4xx other than 429 is permanent; deterministic
+ * failures (refused redirect, SSRF block, Cloudflare challenge, oversize body,
+ * spent timeout) never burn the retry budget.
+ * @param {unknown} err
+ * @returns {boolean}
+ */
+export function isRetryableError(err) {
+  const status = err && typeof err.status === 'number' ? err.status : undefined;
+  // A refused redirect looks like a no-status network error but is deterministic.
+  const redirectRefusal = status === undefined
+    && err instanceof TypeError
+    && err?.cause?.message === REDIRECT_REFUSAL_CAUSE_MESSAGE;
+  const ssrfRefusal = status === undefined && err?.ssrfRefused === true;
+  if (redirectRefusal || ssrfRefusal || spentRequestTimeout(err)) return false;
+  if (err?.code === 'response_too_large') return false;
+  if (isCloudflareChallenge(err)) return false;
+  const blockedAddress = status === undefined
+    && (err?.code === 'ECAREEROPS_BLOCKED_ADDRESS'
+      || err?.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS');
+  if (blockedAddress) return false;
+  return status === undefined || status === 429 || status >= 500;
+}
+
+/**
  * Retrying sibling of {@link fetchJson} for feeds that paginate into the
  * hundreds of pages, where a single transient upstream blip mid-sweep used to
  * abort the whole provider and return nothing. Retries ONLY transient failures —
@@ -636,10 +662,13 @@ export function spentRequestTimeout(err) {
  * @param {{ method?: string, headers?: Record<string,string>, body?: string,
  *           signal?: AbortSignal, redirect?: 'error'|'follow'|'manual',
  *           retries?: number, retryDelayMs?: number, maxDelayMs?: number }} [opts]
+ * @param {{ isRetryable?: (err: unknown) => boolean }} [policy] optional retryability
+ *   predicate (e.g. a host-specific throttle shape); defaults to isRetryableError.
  * @returns {Promise<any>}
  */
-export async function fetchJsonWithRetry(fetchImpl, url, opts = {}) {
+export async function fetchJsonWithRetry(fetchImpl, url, opts = {}, policy = {}) {
   const { retries = 2, retryDelayMs = 500, maxDelayMs = 8000, signal, sleep = delay, ...rest } = opts;
+  const isRetryable = typeof policy.isRetryable === 'function' ? policy.isRetryable : isRetryableError;
   let lastErr;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
@@ -650,43 +679,7 @@ export async function fetchJsonWithRetry(fetchImpl, url, opts = {}) {
       // made for this call — so a caller's diagnostics never invent a count
       // (mirrors the parent's #2506/#6465 semantics).
       if (err !== null && (typeof err === 'object' || typeof err === 'function')) err.attempts = attempt + 1;
-      const status = err && typeof err.status === 'number' ? err.status : undefined;
-      // A refused redirect looks like a no-status network error but is
-      // deterministic — never retry it.
-      const redirectRefusal = status === undefined
-        && err instanceof TypeError
-        && err?.cause?.message === REDIRECT_REFUSAL_CAUSE_MESSAGE;
-      // A guard refusal is deterministic too — the address is blocked and
-      // retrying cannot un-block it (FULL-R2 review finding 9).
-      const ssrfRefusal = status === undefined && err?.ssrfRefused === true;
-      // A request that already spent its whole timeout is not worth the same
-      // budget again (upstream #6132).
-      const spentTimeout = spentRequestTimeout(err);
-      // CAR-264 (parent _http.mjs isRetryable) — a body over the cap is not a
-      // transient failure: the same response would be refused again, so
-      // retrying only downloads the oversize body a second and third time.
-      // The refusal carries no status, so without this it would fall through
-      // to the network-error case below.
-      const tooLarge = err?.code === 'response_too_large';
-      // A Cloudflare challenge (parent #7195) is not a rate limit — the same
-      // request is challenged again, so it is never retried, even as a 429/503.
-      const cfChallenge = isCloudflareChallenge(err);
-      // A blocked address (parent #7368) is a verdict about the host, not a
-      // transient failure: the same lookup resolves to the same private
-      // address next time. The code arrives on the error itself for a literal
-      // address (where it also carries ssrfRefused) and on `cause` when the
-      // blocked lookup is what the request failed on. Scoped to status-less
-      // errors like the ssrfRefusal above: the parent checks 429 / 5xx first,
-      // so a status the server actually sent still outranks the code check.
-      const blockedAddress = status === undefined
-        && (err?.code === 'ECAREEROPS_BLOCKED_ADDRESS'
-          || err?.cause?.code === 'ECAREEROPS_BLOCKED_ADDRESS');
-      // Transient = 429, any 5xx, or a network/timeout error (no HTTP status).
-      // A permanent 4xx is not worth retrying — rethrow now.
-      const transient = !redirectRefusal && !ssrfRefusal && !spentTimeout && !tooLarge
-        && !cfChallenge && !blockedAddress
-        && (status === undefined || status === 429 || status >= 500);
-      if (!transient || attempt === retries || signal?.aborted) throw err;
+      if (attempt === retries || !isRetryable(err) || signal?.aborted) throw err;
       // Exponential backoff + jitter, honouring a (clamped) Retry-After when the
       // 429/503 carried one — instead of a flat delay that keeps re-hammering a
       // rate-limited board at a fixed cadence. `sleep` is injectable so tests
@@ -722,6 +715,10 @@ export function labeledHttpError(err, label) {
   // CAR-286 (#7195) — the Cloudflare-challenge flag rides along with the other
   // preserved fields, so a relabelled error still classifies as a challenge.
   relabelled.cfMitigated = err.cfMitigated;
+  // Retry diagnostics (attempts, rateLimited) survive the label so callers can
+  // still tell an exhausted throttle from a permanent refusal.
+  if (typeof err.attempts === 'number') relabelled.attempts = err.attempts;
+  if (err.rateLimited === true) relabelled.rateLimited = true;
   return relabelled;
 }
 
