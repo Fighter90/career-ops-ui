@@ -410,6 +410,10 @@ test('parseAmount: a full-number bound does not inherit the other bound’s magn
   assertAmount('800.000-1.2M', { min: 800000, max: 1200000 });
   assertAmount('100.000-1.5M', { min: 100000, max: 1500000 });
   assertAmount('2.5万-40.000', { min: 25000, max: 40000 });
+  assertAmount('2.500万-40.000', { min: 25000, max: 40000 });
+  assertAmount('80k-50,000', null);
+  assertAmount('1.2M-800.000', null);
+  assertAmount('1.500-2.000 (in thousands)', null);
   // Comma grouping stays unambiguous next to a bracket scale.
   assertAmount('1,500-2,000 (in thousands)', { min: 1500000, max: 2000000 });
 });

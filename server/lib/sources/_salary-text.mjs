@@ -66,7 +66,8 @@ function canonicalizeSeparators(numStr) {
  * @param {string | undefined} otherUnit - The other bound's unit.
  * @param {boolean} isLow - True when the bare bound is on the left of the dash.
  * @param {(unit: string) => number} unitFactor
- * @returns {string | undefined}
+ * @returns {string | null | undefined} Unit to inherit, null when the two
+ *   readings conflict (fail closed), undefined when the bound is a full number.
  */
 function boundInheritsUnit(bareRaw, otherRaw, otherUnit, isLow, unitFactor) {
   if (!otherUnit) return undefined;
@@ -81,11 +82,25 @@ function boundInheritsUnit(bareRaw, otherRaw, otherUnit, isLow, unitFactor) {
   // overshoot the bound carrying the unit).
   const ordered = isLow ? scaledBare <= otherValue : scaledBare >= otherValue;
   if (!ordered) return undefined;
-  // A high bound of 1000+ that fits the range as a full value and exceeds the
-  // other raw bound 100-fold is already a full number ("80k-120,000",
-  // "2.5万-40000"); the rest inherit.
-  const fullNumber = !isLow && x >= 1000 && x >= otherValue && x > y * 100;
-  return fullNumber ? undefined : otherUnit;
+  // A high bound of 1000+ that exceeds the other raw bound 100-fold reads as
+  // a full number ("80k-120,000", "2.5万-40000"). If that full value is below
+  // the scaled other bound ("80k-50,000") neither reading fits: fail closed.
+  if (!isLow && x >= 1000 && x > y * 100) return x >= otherValue ? undefined : null;
+  return otherUnit;
+}
+
+/**
+ * Whether a bound reads differently as a period-grouped number (1500) and
+ * as a plain decimal (1.5).
+ *
+ * @param {string} raw
+ * @returns {boolean}
+ */
+function ambiguousDecimal(raw) {
+  const plain = Number(raw);
+  if (!Number.isFinite(plain)) return false;
+  const grouped = Number(canonicalizeSeparators(raw));
+  return Number.isFinite(grouped) && grouped !== plain;
 }
 
 /**
@@ -100,6 +115,7 @@ function boundInheritsUnit(bareRaw, otherRaw, otherUnit, isLow, unitFactor) {
  * @returns {boolean}
  */
 function ambiguousBareBound(raw, factor, otherValue) {
+  if (!Number.isFinite(otherValue) || otherValue <= 0) return true;
   const plain = Number(raw);
   if (!Number.isFinite(plain)) return false;
   const grouped = Number(canonicalizeSeparators(raw));
@@ -208,18 +224,21 @@ function parseChineseAmount(raw) {
   // number ("2.5万-40000"), which keeps its own scale.
   const zhUnitFactor = (/** @type {string} */ unit) => ZH_UNIT[unit] ?? 1;
   if (!bounds[2] && bounds[4] && ambiguousBareBound(
-    bounds[1], zhUnitFactor(bounds[4]), Number(canonicalizeSeparators(bounds[3] ?? '')) * zhUnitFactor(bounds[4]),
+    bounds[1], zhUnitFactor(bounds[4]), toNum(bounds[3], bounds[4]),
   )) return null;
   if (!bounds[4] && bounds[2] && bounds[3] !== undefined && ambiguousBareBound(
-    bounds[3], zhUnitFactor(bounds[2]), Number(canonicalizeSeparators(bounds[1])) * zhUnitFactor(bounds[2]),
+    bounds[3], zhUnitFactor(bounds[2]), toNum(bounds[1], bounds[2]),
   )) return null;
   const loUnit = bounds[2] || (bounds[3] === undefined
     ? undefined
     : boundInheritsUnit(bounds[1], bounds[3], bounds[4], true, zhUnitFactor));
+  if (loUnit === null) return null;
   const lo = toNum(bounds[1], loUnit);
-  const hi = bounds[3] === undefined
-    ? lo
-    : toNum(bounds[3], bounds[4] || boundInheritsUnit(bounds[3], bounds[1], bounds[2], false, zhUnitFactor));
+  const hiUnit = bounds[3] === undefined
+    ? undefined
+    : bounds[4] || boundInheritsUnit(bounds[3], bounds[1], bounds[2], false, zhUnitFactor);
+  if (hiUnit === null) return null;
+  const hi = bounds[3] === undefined ? lo : toNum(bounds[3], hiUnit);
   if (lo === null || hi === null) return null;
   const factor = annual ? 1 : months ?? 1;
   const min = Math.min(lo, hi) * factor, max = Math.max(lo, hi) * factor;
@@ -384,12 +403,17 @@ export function parseAmount(raw) {
         const factor = salaryUnitFactor(otherUnit);
         return ambiguousBareBound(raw, factor, Number(canonicalizeSeparators(otherRaw)) * factor);
       }
-      // Bracket scale applies to both bounds equally; compare raw readings.
-      return ambiguousBareBound(raw, 1, Number(canonicalizeSeparators(otherRaw)));
+      // A bracket scale applied to both bounds needs a decimal reading that
+      // is not itself ambiguous ("1.500-2.000 (in thousands)").
+      return ambiguousDecimal(raw) || ambiguousDecimal(otherRaw);
     };
     if (checkBare(range[1], range[2], range[3], range[4]) || checkBare(range[3], range[4], range[1], range[2])) return null;
-    const lo = toNum(range[1], range[2] || boundInheritsUnit(range[1], range[3], range[4], true, salaryUnitFactor));
-    const hi = toNum(range[3], range[4] || boundInheritsUnit(range[3], range[1], range[2], false, salaryUnitFactor));
+    const loUnit = range[2] || boundInheritsUnit(range[1], range[3], range[4], true, salaryUnitFactor);
+    if (loUnit === null) return null;
+    const hiUnit = range[4] || boundInheritsUnit(range[3], range[1], range[2], false, salaryUnitFactor);
+    if (hiUnit === null) return null;
+    const lo = toNum(range[1], loUnit);
+    const hi = toNum(range[3], hiUnit);
     if (lo === null || hi === null) return null;
     const min = Math.min(lo, hi), max = Math.max(lo, hi);
     return { min, max, mid: (min + max) / 2 };
