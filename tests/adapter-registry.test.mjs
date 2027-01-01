@@ -99,7 +99,7 @@ test('registry: Workday defaults site=External when careers_url omits site', () 
 
 test('registry: ALL_ADAPTERS has the expected entries', async () => {
   const { ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
-  assert.equal(ALL_ADAPTERS.length, 155);
+  assert.equal(ALL_ADAPTERS.length, 156);
   const ids = ALL_ADAPTERS.map((a) => a.id).sort();
   assert.deepEqual(ids, [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs',
@@ -115,7 +115,7 @@ test('registry: ALL_ADAPTERS has the expected entries', async () => {
     'jobstreet', 'jobvite', 'join', 'joinup', 'justjoin', 'kalibrr', 'kariyer', 'keka', 'kula', 'landingjobs',
     'larajobs', 'lever', 'magneto', 'manfred', 'meituan', 'mokahr', 'mycareersfuture', 'neogov',
     'nodesk', 'nofluffjobs', 'occ', 'oraclecloud', 'pageup', 'paycom', 'paylocity',
-    'peoplesoft', 'personio', 'phenom', 'pinpoint', 'platsbanken', 'polymer', 'prevueaps',
+    'peopleadmin', 'peoplesoft', 'personio', 'phenom', 'pinpoint', 'platsbanken', 'polymer', 'prevueaps',
     'pythonorg', 'radancy', 'recruitee', 'redrover', 'remote-com', 'remoteok', 'remotive',
     'remotli', 'rexx', 'rheinmetall', 'rippling', 'rss', 'schoolspring', 'senjob', 'sitemap',
     'smartrecruiters', 'softgarden', 'solidjobs', 'startup-jobs', 'successfactors',
