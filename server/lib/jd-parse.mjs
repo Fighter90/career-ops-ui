@@ -225,6 +225,26 @@ function composeJd({ title, company, location, description, employmentType }) {
  * @param {string} html
  * @returns {{text: string, method: 'ld+json'}|null}
  */
+const JOB_POSTING_TYPES = new Set([
+  'JobPosting',
+  'http://schema.org/JobPosting',
+  'https://schema.org/JobPosting',
+  'schema:JobPosting',
+]);
+
+/**
+ * True when a JSON-LD node is a schema.org JobPosting. `@type` may be a single
+ * string or an array of types, including schema.org IRI / CURIE forms
+ * (`https://schema.org/JobPosting`, `schema:JobPosting`) — upstream PR #10943.
+ * @param {any} value
+ * @returns {boolean}
+ */
+export function isJobPosting(value) {
+  const type = value?.['@type'];
+  if (typeof type === 'string') return JOB_POSTING_TYPES.has(type.trim());
+  return Array.isArray(type) && type.some((t) => typeof t === 'string' && JOB_POSTING_TYPES.has(t.trim()));
+}
+
 export function fromLdJson(html) {
   const candidates = new Map();
   for (const block of ldJsonBlocks(html)) {
@@ -240,11 +260,7 @@ export function fromLdJson(html) {
       if (Array.isArray(node)) { for (const child of node) queue.push(child); continue; }
       if (Array.isArray(node['@graph'])) for (const child of node['@graph']) queue.push(child);
 
-      const type = node['@type'];
-      const isJobPosting = Array.isArray(type)
-        ? type.includes('JobPosting')
-        : type === 'JobPosting';
-      if (!isJobPosting || !node.description) continue;
+      if (!isJobPosting(node) || !node.description) continue;
 
       const loc = node.jobLocation;
       const locNode = Array.isArray(loc) ? loc[0] : loc;
@@ -413,8 +429,7 @@ export function jdFromPageHtml(html, now = Date.now(), requestedUrl = '') {
       if (!node || typeof node !== 'object') continue;
       if (Array.isArray(node)) { for (const child of node) queue.push(child); continue; }
       if (Array.isArray(node['@graph'])) for (const child of node['@graph']) queue.push(child);
-      const type = node['@type'];
-      if (Array.isArray(type) ? type.includes('JobPosting') : type === 'JobPosting') postings.push(node);
+      if (isJobPosting(node)) postings.push(node);
     }
   }
   // A page that names more than one posting is a listing, or a page whose other
