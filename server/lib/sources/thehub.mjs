@@ -31,6 +31,7 @@
 
 import { fetchJson, labeledHttpError } from '../http-json.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 const UA = 'career-ops-web-ui/1.0';
 const TRUSTED_HOST = 'thehub.io';
@@ -183,6 +184,9 @@ export async function fetchTheHub(feedUrl = FEED_BASE, opts = {}) {
 
   const headers = { 'User-Agent': UA, Accept: 'application/json' };
   const out = [];
+  // Set when a later page failed to arrive or answered the wrong shape: the
+  // rest of the board was never read (parent #7043).
+  let partial = false;
 
   for (let page = 1; page <= maxPages; page++) {
     const pageUrl = buildPageUrl(feedUrl, page);
@@ -194,8 +198,9 @@ export async function fetchTheHub(feedUrl = FEED_BASE, opts = {}) {
         .catch((e) => { throw labeledHttpError(e, 'TheHub'); });
     } catch (err) {
       // First request fails → dead board, surface it. Later page fails after
-      // ≥1 success → keep the partials already collected.
+      // ≥1 success → keep the partials already collected, and say so.
       if (page === 1) throw err;
+      partial = true;
       break;
     }
 
@@ -206,6 +211,7 @@ export async function fetchTheHub(feedUrl = FEED_BASE, opts = {}) {
           `TheHub: unexpected API response on page ${page} — expected { jobs: { docs: [...] } }, got keys: [${json ? Object.keys(json).join(', ') : 'null'}]`,
         );
       }
+      partial = true;
       break;
     }
 
@@ -220,5 +226,9 @@ export async function fetchTheHub(feedUrl = FEED_BASE, opts = {}) {
     if (jobs.docs.length < PER_PAGE) break;
   }
 
+  // A pass that stopped on a failure leaves the board only partly read; the
+  // result says so, so the scan logs it partial instead of reachable
+  // (parent #7043 — lib/board-truncation.mjs).
+  if (partial) markTruncated(out, 'fetch-error', { fetched: out.length });
   return out;
 }

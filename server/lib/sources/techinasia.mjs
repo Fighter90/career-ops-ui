@@ -72,6 +72,7 @@ import {
   BROWSER_LIKE_USER_AGENT,
 } from '../http-json.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 const UA = BROWSER_LIKE_USER_AGENT;
 
@@ -512,6 +513,9 @@ export async function fetchTechInAsia(endpoint, opts = {}) {
   // reported more pages. Never set by a fetch error, so the advice to raise
   // `max_pages` cannot misfire.
   let truncated = false;
+  // Set when a later page failed (fetch error or unexpected envelope) after
+  // page 0 answered: the rest of the board was never read (parent #7783).
+  let fetchFailed = false;
 
   for (let page = 0; page < maxPages; page++) {
     if (page > 0 && delayMs > 0) await delay(delayMs, signal);
@@ -546,6 +550,7 @@ export async function fetchTechInAsia(endpoint, opts = {}) {
     } catch (err) {
       if (page === 0) throw err;
       console.error(`⚠️  techinasia: ${entry.name || '(unnamed)'} truncated at page ${page} of ${maxPages} (${hits.length} hits): ${err.message}`);
+      fetchFailed = true;
       break;
     }
 
@@ -576,5 +581,8 @@ export async function fetchTechInAsia(endpoint, opts = {}) {
   }
 
   if (truncated) out.techinasiaTruncated = true;
+  // The rest of the board was never read: the result says so, so the scan logs
+  // the board partial instead of reachable (parent #7783).
+  if (fetchFailed) markTruncated(out, 'fetch-error', { fetched: out.length });
   return out;
 }

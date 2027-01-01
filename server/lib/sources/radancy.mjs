@@ -212,8 +212,11 @@ export function assertRadancyUrl(url) {
  * regardless of which markup generation a tenant serves.
  * @param {string} id @param {string} title @param {string} url
  * @param {string} location @param {string} companyName
+ * @param {string} [requisitionId] Parent #7684 — the employer's requisition
+ *   number, present on some tenants' `span.job-id`; omitted when absent so
+ *   rows on tenants without the markup keep their exact shape.
  */
-function makeJob(id, title, url, location, companyName) {
+function makeJob(id, title, url, location, companyName, requisitionId = '') {
   const isRemote = REMOTE_RE.test(title) || REMOTE_RE.test(location);
   return {
     id: `radancy-${id}`,
@@ -227,8 +230,19 @@ function makeJob(id, title, url, location, companyName) {
     relocates: false,
     date: '', // the SSR list carries no posting date
     snippet: '',
+    ...(requisitionId ? { requisitionId } : {}),
     source: 'radancy',
   };
+}
+
+// Parent #7684 — a tenant may print the requisition number in a whole-token
+// `job-id` span inside the result card (UHG: `<span class="job-id job-info">`),
+// distinct from the data-job-id used for the posting link. Whole class token
+// only: `job-id-label` is not it.
+const REQUISITION_SPAN_RE = /<span\b[^>]*class="(?:[^"]*\s)?job-id(?:\s[^"]*)?"[^>]*>([\s\S]*?)<\/span>/i;
+function readRequisitionId(scope) {
+  const m = scope.match(REQUISITION_SPAN_RE);
+  return m ? clean(m[1]) : '';
 }
 
 /**
@@ -294,7 +308,7 @@ export function parseModernResults(html, origin, companyName = '') {
     const locM = block.match(/__job-info--location[\s\S]*?<span>([\s\S]*?)<\/span>/)
       || block.match(LEGACY_LOCATION_RE);
     seen.add(id);
-    out.push(makeJob(id, title, url, locM ? clean(locM[1]) : '', companyName));
+    out.push(makeJob(id, title, url, locM ? clean(locM[1]) : '', companyName, readRequisitionId(block)));
   }
   return out;
 }
@@ -378,7 +392,7 @@ export function parseLegacyResults(html, origin, companyName = '') {
       || html.slice(a.index + a[0].length, anchors[n + 1]?.index ?? html.length).match(LEGACY_LOCATION_RE);
     const location = locM ? clean(locM[1]) : '';
     seen.add(id);
-    out.push(makeJob(id, title, url, location, companyName));
+    out.push(makeJob(id, title, url, location, companyName, readRequisitionId(inner)));
   }
   return out;
 }

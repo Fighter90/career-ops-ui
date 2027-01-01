@@ -1743,7 +1743,7 @@ window.__I18N_DICT_DA = {
   'dash.greeting': "Velkommen tilbage — sådan står det til med din jobsøgning.",
   'dash.firstRun.greeting': "Velkommen! Lad os komme i gang med din jobsøgning.",
   'dash.firstRun.body': "Start med ét skridt: upload dit CV, og kør derefter din første scanning.",
-  'dash.firstRun.uploadCv': "Upload dit CV",
+  'dash.firstRun.uploadCv': "Upload din CV",
   'dash.funnel.rare': "Sjældne statusser",
   'dash.funnel.cta': "vurderede · endnu ikke sendte — se de bedst scorede",
   'dash.funnel.summary': "Statustragt: {n} ansøgninger i tragt-trinene.",

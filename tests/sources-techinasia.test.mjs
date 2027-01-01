@@ -291,15 +291,21 @@ test('techinasia: fetchTechInAsia — a later-page failure keeps the collected h
   assert.equal(calls.length, 2);
   assert.equal(jobs.length, 2, 'page-0 jobs kept');
   assert.equal(jobs.techinasiaTruncated, undefined, 'an error stop is not a cap truncation');
+  // The rest of the board was never read, so the result says so: unmarked, the
+  // scan logs the board reachable as if every page had answered (parent #7783).
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 2);
 });
 
-test('techinasia: fetchTechInAsia — a later-page envelope throw keeps the collected hits', async () => {
+test('techinasia: fetchTechInAsia — a later-page envelope throw keeps the collected hits (marked fetch-error)', async () => {
   const fetchImpl = makeFetch(
     { 0: { hits: [hit(1)], nbPages: 3 }, 1: { body: { unexpected: true } } },
   );
   const jobs = await fetchTechInAsia(SEARCH_PAGE_URL, { fetchImpl, company: OVERRIDE_ENTRY, delayMs: 0, retries: 0 });
   assert.equal(jobs.length, 1, 'page-0 jobs kept');
   assert.equal(jobs.techinasiaTruncated, undefined, 'a shape stop is not a cap truncation');
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 1);
 });
 
 test('techinasia: fetchTechInAsia — nbPages is the honest stop; a cap stop tags techinasiaTruncated', async () => {
@@ -321,6 +327,7 @@ test('techinasia: fetchTechInAsia — an empty page ends the walk without the tr
   const fetchImpl = makeFetch({ 0: { hits: [] } });
   const jobs = await fetchTechInAsia(SEARCH_PAGE_URL, { fetchImpl, company: OVERRIDE_ENTRY, delayMs: 0 });
   assert.deepEqual(jobs, []);
+  assert.equal(jobs.truncated, undefined, 'a healthy empty board is not partial');
 });
 
 test('techinasia: fetchTechInAsia — shared external links collapse to posting pages, rows dedup by url', async () => {
