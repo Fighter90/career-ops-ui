@@ -1,3 +1,12 @@
+## [1.271.94] — 2027-01-01
+
+### Fixed
+- **Fix** NAT64 well-known prefix is now classified by its embedded IPv4 address, like the parent, so private and loopback targets hidden in NAT64 forms are rejected by the SSRF guard.
+
+### Notes
+- Deliberately NOT changed: other IPv6 transition prefixes and the rest of the address-guard logic; only NAT64 well-known prefix handling was aligned.
+
+
 ## [1.271.93] — 2027-01-01
 
 ### Fixed
