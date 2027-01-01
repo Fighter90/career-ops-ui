@@ -4,6 +4,24 @@
 > ⏳ **참고** — 이 파일은 이제 전체 릴리스 이력을 담고 있습니다. v1.12.0 이전의 6개 항목은 영어 원문 그대로 수록되어 있습니다(번역 대기).
 > _[1.271.3]부터의 항목은 번역 대기 중입니다 — 영어 원문은 아래에 있습니다._
 
+## [1.271.93] — 2027-01-01
+
+### 수정
+- **Fixed** scan now retries rate-limited boards with per-host pacing and deferred retry, and reports boards it could not read instead of treating them as empty.
+
+### 참고
+- Deliberately NOT changed: retry stays bounded; a board that keeps failing is still reported as unread rather than retried indefinitely.
+
+
+## [1.271.92] — 2027-01-01
+
+### 수정
+- **Fixed**: salary-text now recognises currencies, units, pay periods and range words, so salary figures in job postings parse reliably instead of being misread.
+
+### 참고
+- Deliberately NOT changed: downstream scanning and filters — only the salary-text parser and its tests were extended.
+
+
 ## [1.271.91] — 2026-12-31
 
 ### 추가

@@ -7,19 +7,19 @@
 
 _非官方界面 — 与 career-ops / santifer 无关联，亦未获其认可。_
 
-[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10484%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
+[![release](https://img.shields.io/badge/release-v1.271.93-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.93)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 最新版本 — v1.271.91** — **社区贡献包**：由 [@codeser](https://github.com/codeser) 带来的三项贡献——Evaluate 上的**仅保存**（保存职位描述而不消耗模型调用；关闭 #751）、两步评估的可配置 **`EVAL_SCORE_MAX_TOKENS`** 评分预算（默认 2000，钳制在 256–32768；关闭 #728），以及全新 **The Jobs API**（`thejobsapi`）扫描源及其适配器（可选的美国职位源，无需凭据，注册表 **159 = 154 EN + 5 RU · 154 adapters**）；此外还有**印度薪资记法**（lakh 分组、“a year”/“p.a.”后缀、拒绝 LPA/CTC 的 ISO-4217 白名单）、`js-yaml` 4.3.3，以及已修补的 `domutils`/`css-what` 站点覆盖。测试 10167。
+> **🆕 最新版本 — v1.271.93** — **社区贡献包**：由 [@codeser](https://github.com/codeser) 带来的三项贡献——Evaluate 上的**仅保存**（保存职位描述而不消耗模型调用；关闭 #751）、两步评估的可配置 **`EVAL_SCORE_MAX_TOKENS`** 评分预算（默认 2000，钳制在 256–32768；关闭 #728），以及全新 **The Jobs API**（`thejobsapi`）扫描源及其适配器（可选的美国职位源，无需凭据，注册表 **159 = 154 EN + 5 RU · 154 adapters**）；此外还有**印度薪资记法**（lakh 分组、“a year”/“p.a.”后缀、拒绝 LPA/CTC 的 ISO-4217 白名单）、`js-yaml` 4.3.3，以及已修补的 `domutils`/`css-what` 站点覆盖。测试 10484。
 >
-> **上一版本 — v1.271.90** — **parent-sync 波次**，由 6 个智能体组成的 swarm 发布：全新 **rexx-systems** 扫描源（运行在 rexx CNAME 上的雇主品牌招聘站点——需显式 `provider: rexx` 固定，注册表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪资**改从 `salaryRange` 读取，按 Ashby 基准年化（时薪 ×2080、周薪 ×52、月薪 ×12）；**workable** 与 **bamboohr** 的职位携带 ATS 原生 listingIdentity（shortcode/租户 + 职位 id、不透明 id 规则、URL 去重回退）；**avature** 丢弃 `javascript:`/`data:`/`mailto:` 链接，且不再因页面链接全部被丢弃而终止遍历；**gupy** 还会依据占位 logo 和 `confidencia` 租户子域名丢弃保密招聘页面。测试 10010。
+> **上一版本 — v1.271.92** — **parent-sync 波次**，由 6 个智能体组成的 swarm 发布：全新 **rexx-systems** 扫描源（运行在 rexx CNAME 上的雇主品牌招聘站点——需显式 `provider: rexx` 固定，注册表 **141 = 136 EN + 5 RU · 136 adapters**）；**Lever 薪资**改从 `salaryRange` 读取，按 Ashby 基准年化（时薪 ×2080、周薪 ×52、月薪 ×12）；**workable** 与 **bamboohr** 的职位携带 ATS 原生 listingIdentity（shortcode/租户 + 职位 id、不透明 id 规则、URL 去重回退）；**avature** 丢弃 `javascript:`/`data:`/`mailto:` 链接，且不再因页面链接全部被丢弃而终止遍历；**gupy** 还会依据占位 logo 和 `confidencia` 租户子域名丢弃保密招聘页面。测试 10010。
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 

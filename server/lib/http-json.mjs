@@ -191,6 +191,17 @@ export const REDIRECT_REFUSAL_CAUSE_MESSAGE = 'unexpected redirect';
 const CF_CHALLENGE_RE = /\bchallenge\b/i;
 
 /**
+ * Whether a raw `cf-mitigated` header value marks a challenge. Separate from
+ * {@link isCloudflareChallenge} so a caller holding the RESPONSE (the scanner
+ * transport) can classify without manufacturing an error first.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export function cfMitigatedChallenge(value) {
+  return typeof value === 'string' && CF_CHALLENGE_RE.test(value);
+}
+
+/**
  * Whether a failed request was a Cloudflare challenge, read from the
  * `cf-mitigated` header the transport keeps on the error (`err.cfMitigated`,
  * set on every non-2xx). A challenge is not a rate limit: the same request is
@@ -199,7 +210,7 @@ const CF_CHALLENGE_RE = /\bchallenge\b/i;
  * @returns {boolean}
  */
 export function isCloudflareChallenge(err) {
-  return typeof err?.cfMitigated === 'string' && CF_CHALLENGE_RE.test(err.cfMitigated);
+  return cfMitigatedChallenge(err?.cfMitigated);
 }
 
 /** The clause a challenge adds to a non-2xx error's message, or ''. */
