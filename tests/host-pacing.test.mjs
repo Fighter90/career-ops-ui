@@ -236,11 +236,12 @@ test('unset pacing config, empty rates, paceHost no-op and default sleep paths',
   assert.equal(await paceHost('boards-api.greenhouse.io'), null);
   assert.equal(hostFamily(''), null);
   // Default sleep really waits once, and an already-aborted signal unblocks it.
-  configureHostPacing({ workday: { requests_per_minute: 60000 } });
+  // One request per minute makes an unhonoured abort hang for 60 s, so the
+  // fast return below proves the abort path instead of a short interval.
+  configureHostPacing({ workday: { requests_per_minute: 1 } });
   try {
     const pacer = await paceHost('visa.wd5.myworkdayjobs.com');
     assert.ok(pacer, 'a paced host returns its family pacer');
-    assert.ok((await pacer.acquire()) >= 0);
     const ctrl = new AbortController();
     ctrl.abort();
     const started = Date.now();
@@ -251,17 +252,20 @@ test('unset pacing config, empty rates, paceHost no-op and default sleep paths',
   }
 });
 
-test('resolveRateLimitRetry rejects non-mapping / null input with a warning', () => {
+test('resolveRateLimitRetry rejects non-mapping / null input with a warning', async () => {
   const warnings = [];
   assert.deepEqual(resolveRateLimitRetry(null, () => {}), RATE_LIMIT_RETRY_DEFAULTS);
   assert.deepEqual(resolveRateLimitRetry('rounds: 2', (m) => warnings.push(m)), RATE_LIMIT_RETRY_DEFAULTS);
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /must be a mapping/);
-  // A negative Retry-After falls back to the default cooldown, not a hold of 0.
+  // A negative Retry-After falls back to the default cooldown (30 s), not a
+  // hold of 0: the next acquire is held for the cooldown.
   const clock = fakeClock();
   const pacer = createPacer({ requestsPerMinute: 60, ...clock });
   pacer.onRateLimited(-5);
   assert.equal(pacer.intervalMs, 2000);
+  await pacer.acquire();
+  assert.deepEqual(clock.slept, [30_000]);
 });
 
 test('isCloudflareChallenge reads the cf-mitigated header the transport keeps on the error', () => {

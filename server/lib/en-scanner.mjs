@@ -1064,6 +1064,18 @@ export async function runEnScan(opts = {}) {
       if (countProgress) onProgress(++progressDone, withApi.length);
     }
   };
+    // Abort-aware sleep shared by both retry passes: a client that
+    // disconnects mid-wait must not hold the route for the gap or backoff.
+    const abortableSleep = (ms) => new Promise((resolve) => {
+      if (signal?.aborted || !(ms > 0)) return resolve();
+      const timer = setTimeout(done, ms);
+      function done() {
+        clearTimeout(timer);
+        signal?.removeEventListener?.('abort', done);
+        resolve();
+      }
+      signal?.addEventListener?.('abort', done, { once: true });
+    });
     // CAR-256 (parent parity, #6675) — the post-sweep retry pass. Failed
     // boards run one at a time (the contention that broke them is gone), the
     // sweep's error for a board that recovers is removed and it leaves the
@@ -1075,7 +1087,7 @@ export async function runEnScan(opts = {}) {
       log('stderr', `scan: retrying ${pending.length} board(s) that failed on a transient error, one at a time: ${pending.map((p) => p.company.name).join(', ')}`);
       for (const { company, idx, errLine } of pending) {
         if (signal?.aborted) break;
-        if (transientRetryGapMs > 0) await new Promise((r) => setTimeout(r, transientRetryGapMs));
+        if (transientRetryGapMs > 0) await abortableSleep(transientRetryGapMs);
         // Aborted while waiting out the gap: the board was never retried, so
         // its failure stays recorded (never counted as recovered).
         if (signal?.aborted) break;
@@ -1098,16 +1110,6 @@ export async function runEnScan(opts = {}) {
     // goes back on the queue through fetchCompany's catch; whatever is left
     // after the last round ended failed. The sleeps are abort-aware: a client
     // that disconnects mid-wait must not hold the route for the backoff.
-    const abortableRoundSleep = (ms) => new Promise((resolve) => {
-      if (signal?.aborted || !(ms > 0)) return resolve();
-      const timer = setTimeout(done, ms);
-      function done() {
-        clearTimeout(timer);
-        signal?.removeEventListener?.('abort', done);
-        resolve();
-      }
-      signal?.addEventListener?.('abort', done, { once: true });
-    });
     const retryRateLimitedFailures = async (rows) => {
       if (rateLimitedFailures.length === 0 || signal?.aborted) return;
       ({ rounds: rateLimitRoundsRun } = await retryRateLimitedBoards({
@@ -1115,7 +1117,7 @@ export async function runEnScan(opts = {}) {
         policy: rateLimitRetry,
         signal,
         log: (line) => log('stderr', line),
-        sleep: abortableRoundSleep,
+        sleep: abortableSleep,
         beforeRetry: ({ company, errLine }) => {
           retriedTargets.add(company);
           forgetFailure(company, errLine);
