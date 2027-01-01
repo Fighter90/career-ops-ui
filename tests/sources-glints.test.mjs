@@ -98,3 +98,67 @@ test('fetchGlints: an out-of-range postedAt yields date "" instead of RangeError
   assert.equal(jobs.find((j) => j.url.endsWith('/2')).date, '');
   assert.equal(jobs.find((j) => j.url.endsWith('/3')).date, '2026-01-15T00:00:00.000Z');
 });
+
+// ---------------------------------------------------------------------------
+// Partial-board marks (parent #7046)
+// ---------------------------------------------------------------------------
+
+const twoRows = () => gqlBody([
+  row({ id: 11, url: 'https://glints.com/j/11' }),
+  row({ id: 12, url: 'https://glints.com/j/12' }),
+], 1000);
+
+test('fetchGlints: keeps page 1 and marks the board partial when page 2 fails', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls === 1) return { ok: true, status: 200, json: async () => twoRows() };
+    throw new Error('HTTP 503');
+  };
+  const jobs = await fetchGlints(DEFAULT_API, {
+    fetchImpl,
+    company: { glints: { searchKeywords: 'ML', pageSize: 2, maxPages: 3 } },
+  });
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(jobs.truncated, { reason: 'fetch-error', fetched: 2 });
+});
+
+test('fetchGlints: keeps page 1 and marks the board partial when page 2 has an unknown shape', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls === 1) return { ok: true, status: 200, json: async () => twoRows() };
+    return { ok: true, status: 200, json: async () => ({ data: {} }) };
+  };
+  const jobs = await fetchGlints(DEFAULT_API, {
+    fetchImpl,
+    company: { glints: { searchKeywords: 'ML', pageSize: 2, maxPages: 3 } },
+  });
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(jobs.truncated, { reason: 'unrecognised-page', fetched: 2 });
+});
+
+test('fetchGlints: a later page whose opportunities container has no data array is unrecognised', async () => {
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls += 1;
+    if (calls === 1) return { ok: true, status: 200, json: async () => twoRows() };
+    return { ok: true, status: 200, json: async () => ({ data: { opportunities: {} } }) };
+  };
+  const jobs = await fetchGlints(DEFAULT_API, {
+    fetchImpl,
+    company: { glints: { searchKeywords: 'ML', pageSize: 2, maxPages: 3 } },
+  });
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(jobs.truncated, { reason: 'unrecognised-page', fetched: 2 });
+});
+
+test('fetchGlints: leaves a board that ended on its own unmarked', async () => {
+  const jobs = await fetchGlints(DEFAULT_API, {
+    fetchImpl: okJson(gqlBody([row({ id: 21, url: 'https://glints.com/j/21' })], 1)),
+    company: { glints: { searchKeywords: 'ML', pageSize: 2 } },
+  });
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs.truncated, undefined);
+});
+

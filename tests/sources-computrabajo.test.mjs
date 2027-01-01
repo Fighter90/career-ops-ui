@@ -254,6 +254,52 @@ test('computrabajo: a walk landing exactly on max_jobs with pages remaining is a
   assert.equal(jobs.computrabajoTruncated, true, 'pages remain unexamined — the board is partial');
 });
 
+test('computrabajo: a full page that reaches max_jobs is a cap stop even when its last cards repeat earlier ids', async () => {
+  // Featured postings recur, so a page can be full while its trailing cards are
+  // ids already seen. The inner loop only sees the cap when another NEW id
+  // follows, so the last allowed page would read as 'complete' without the
+  // upstream guard (parent #7041).
+  const ten = page(...Array.from({ length: 10 }, (_, i) => card(`R1-${i}`)));
+  const repeat = Array.from({ length: 20 }, (_, i) => card(`R1-${i % 10}`));
+  const fullWithRepeats = page(
+    ...Array.from({ length: 5 }, (_, i) => card(`R2-${i}`)),
+    ...repeat,
+  );
+  const { calls, fetchImpl } = makeFetch({ 1: ten, 2: fullWithRepeats, 3: page(card('R3-1')) });
+  const jobs = await fetchComputrabajo(BASE, { fetchImpl, delayMs: 0, company: { max_pages: 2, max_jobs: 15 } });
+  assert.equal(calls.length, 2, 'the last allowed page was read');
+  assert.equal(jobs.length, 15);
+  assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: 15 });
+});
+
+test('computrabajo: every stopped walk carries its reason (page-cap / challenge / fetch-error)', async () => {
+  // page-cap: a full 20-card page brings the walk to the 15-posting cap.
+  const many = (p) => page(...Array.from({ length: 20 }, (_, i) => card(`C${p}-${i}`)));
+  const capped = makeFetch({ 1: many(1), 2: many(2) });
+  const capJobs = await fetchComputrabajo(BASE, { fetchImpl: capped.fetchImpl, delayMs: 0 });
+  assert.equal(capJobs.length, 15);
+  assert.deepEqual(capJobs.truncated, { reason: 'page-cap', fetched: 15 });
+
+  // challenge: a later page answers an anti-bot page.
+  const challenge = '<html><head><title>Attention Required! | Cloudflare</title></head></html>';
+  const chal = makeFetch({ 1: page(card('L1')), 2: challenge });
+  const chalJobs = await fetchComputrabajo(BASE, { fetchImpl: chal.fetchImpl, delayMs: 0 });
+  assert.equal(chalJobs.length, 1);
+  assert.deepEqual(chalJobs.truncated, { reason: 'challenge', fetched: 1 });
+
+  // fetch-error: a later page fails permanently after its retries.
+  const later = makeFetch({ 1: page(card('E1')), 2: { status: 503 } });
+  const errJobs = await fetchComputrabajo(BASE, { fetchImpl: later.fetchImpl, delayMs: 0, retries: 0 });
+  assert.equal(errJobs.length, 1);
+  assert.deepEqual(errJobs.truncated, { reason: 'fetch-error', fetched: 1 });
+
+  // complete: a short page ends the board, unmarked.
+  const short = makeFetch({ 1: page(card('S1'), card('S2')) });
+  const shortJobs = await fetchComputrabajo(BASE, { fetchImpl: short.fetchImpl, delayMs: 0 });
+  assert.equal(shortJobs.length, 2);
+  assert.equal(shortJobs.truncated, undefined);
+});
+
 test('computrabajo: a pre-aborted signal throws on page 1, never returns []', async () => {
   const fetchImpl = async () => { throw new Error('must not be called'); };
   const ac = new AbortController();

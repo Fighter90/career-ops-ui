@@ -98,8 +98,91 @@ test('a non-zero API code on the first page throws', async () => {
   );
 });
 
+const posts = (n, prefix = 'p') => Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}`, title: `${prefix}${i}` }));
+const API = 'https://acme.jobs.feishu.cn/api/v1/search/job/posts';
+const fetchJsonBody = (body) => async () => ({
+  ok: true, status: 200, headers: new Map([['content-type', 'application/json']]), json: async () => body,
+});
+
+test('marks the board fetch-error when a later request fails', async () => {
+  let calls = 0;
+  const fake = async () => {
+    calls += 1;
+    if (calls === 1) return fetchJsonBody(envelope(posts(1, 'a'), 1000))();
+    throw new Error('HTTP 503');
+  };
+  const rows = await fetchFeishuJobs(API, { fetchImpl: fake, company: { name: 'X', careers_url: 'https://acme.jobs.feishu.cn' } });
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows.truncated, { reason: 'fetch-error', fetched: 1 });
+});
+
+test('marks the board fetch-error when a later request answers code!=0', async () => {
+  let calls = 0;
+  const fake = async () => {
+    calls += 1;
+    return fetchJsonBody(calls === 1 ? envelope(posts(1, 'b'), 1000) : { code: 1001, data: {} })();
+  };
+  const rows = await fetchFeishuJobs(API, { fetchImpl: fake, company: { name: 'X', careers_url: 'https://acme.jobs.feishu.cn' } });
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows.truncated, { reason: 'fetch-error', fetched: 1 });
+});
+
+test('leaves the board unmarked when every request answers', async () => {
+  const rows = await fetchFeishuJobs(API, {
+    fetchImpl: fetchJsonBody(envelope(posts(3, 'c'), 3)),
+    company: { name: 'X', careers_url: 'https://acme.jobs.feishu.cn' },
+  });
+  assert.equal(rows.length, 3);
+  assert.equal(rows.truncated, undefined);
+});
+
+test('marks the board page-cap when max_pages truncates a full page', async () => {
+  const rows = await fetchFeishuJobs(API, {
+    fetchImpl: fetchJsonBody(envelope(posts(100, 'd'), 500)),
+    company: { name: 'X', careers_url: 'https://acme.jobs.feishu.cn', max_pages: 1 },
+  });
+  assert.equal(rows.length, 100);
+  assert.deepEqual(rows.truncated, { reason: 'page-cap', fetched: 100 });
+});
+
+test('treats an empty page at max_pages as the end of the board — no mark', async () => {
+  let calls = 0;
+  const fake = async () => {
+    calls += 1;
+    return fetchJsonBody(calls === 1 ? envelope(posts(100, 'e'), 500) : envelope([], 500))();
+  };
+  const rows = await fetchFeishuJobs(API, {
+    fetchImpl: fake, company: { name: 'X', careers_url: 'https://acme.jobs.feishu.cn', max_pages: 2 },
+  });
+  assert.equal(rows.length, 100);
+  assert.equal(rows.truncated, undefined);
+});
+
+test('reads full pages up to max_pages without a count and marks the cut page-cap', async () => {
+  let calls = 0;
+  const fake = async () => {
+    calls += 1;
+    return fetchJsonBody({ code: 0, data: { job_post_list: posts(100, `f${calls}-`) } })();
+  };
+  const rows = await fetchFeishuJobs(API, {
+    fetchImpl: fake, company: { name: 'X', careers_url: 'https://acme.jobs.feishu.cn', max_pages: 2 },
+  });
+  assert.equal(rows.length, 200);
+  assert.deepEqual(rows.truncated, { reason: 'page-cap', fetched: 200 });
+});
+
+test('ends a keyword on a short first page without a count, unmarked', async () => {
+  const rows = await fetchFeishuJobs(API, {
+    fetchImpl: fetchJsonBody({ code: 0, data: { job_post_list: posts(40, 'g') } }),
+    company: { name: 'X', careers_url: 'https://acme.jobs.feishu.cn', max_pages: 1 },
+  });
+  assert.equal(rows.length, 40);
+  assert.equal(rows.truncated, undefined);
+});
+
 test('adapter matches the provider and both host shapes', () => {
   assert.equal(feishuJobsAdapter.matches({ provider: 'feishu-jobs' }), true);
   assert.equal(feishuJobsAdapter.matches({ careers_url: 'https://acme.jobs.feishu.cn' }), true);
   assert.equal(feishuJobsAdapter.matches({ careers_url: 'https://jobs.feishu.cn.evil.test' }), false);
 });
+

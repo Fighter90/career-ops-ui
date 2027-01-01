@@ -41,6 +41,7 @@
 import { fetchJson } from '../http-json.mjs';
 import { safeEncodeURIComponent } from './_safe-url.mjs';
 import { requireContainer, requireArray } from './_shape.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const API_URL = 'https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs';
 const API_HOST = 'rest.arbeitsagentur.de';
@@ -306,5 +307,12 @@ export async function fetchArbeitsagentur(apiUrl = API_URL, opts = {}) {
     throw new Error(`arbeitsagentur: all ${keywords.length} keyword request(s) failed — ${errors[0]}`);
   }
 
-  return [...byRef.values()].map(({ refnr, ...job }) => job);
+  const jobs = [...byRef.values()].map(({ refnr, ...job }) => job);
+  if (errors.length) {
+    // A keyword, offer type or remote pass went unread: the warning reaches
+    // only the terminal, so the result says it too, or the scan logs the board
+    // reachable (board-truncation.mjs).
+    markTruncated(jobs, 'fetch-error', { fetched: jobs.length });
+  }
+  return jobs;
 }

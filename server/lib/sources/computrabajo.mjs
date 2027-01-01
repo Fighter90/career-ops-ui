@@ -42,6 +42,7 @@
  *   - isRemote also reads Spanish "remoto" (the board is Spanish-language).
  */
 import { htmlToText } from '../html-to-text.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import {
   fetchText,
   delay,
@@ -341,6 +342,10 @@ export async function fetchComputrabajo(endpoint, opts = {}) {
       }
       jobs.push(normalize(card, entry));
     }
+    // A full page that brought the walk to max_jobs is a cap stop even when its
+    // last cards repeat ids already seen (featured postings recur): the inner
+    // loop only sees the cap when another new id follows.
+    if (stopReason === 'complete' && cards.length >= OBSERVED_PAGE_SIZE && jobs.length >= maxJobs) stopReason = 'cap';
     if (stopReason === 'cap' || fresh === 0) break;
     // The walk stopped because the posting cap was hit: unless this was the
     // last allowed page, pages remain unexamined — a cap stop, not a natural
@@ -356,6 +361,12 @@ export async function fetchComputrabajo(endpoint, opts = {}) {
   if (stopReason === 'cap') {
     console.error(`⚠️  computrabajo: ${entry.name} truncated at the crawl limit (${maxPages} page(s), ${maxJobs} posting(s), ${jobs.length} jobs) — narrow the search URL to see more`);
     jobs.computrabajoTruncated = true;
+  }
+  // Every walk that stopped short says why, so the scanner logs the board
+  // partial instead of reachable (board-truncation.mjs). The legacy boolean
+  // above remains for backwards compatibility; the canonical mark wins.
+  if (stopReason !== 'complete') {
+    markTruncated(jobs, stopReason === 'cap' ? 'page-cap' : stopReason, { fetched: jobs.length });
   }
   return jobs;
 }

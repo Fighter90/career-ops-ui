@@ -649,7 +649,7 @@ async function capRun(entryExtra, { count, pages, maxPages, lastPageCreatedAt, l
   } finally {
     console.error = origError;
   }
-  return { calls, jobs: jobsOut.length, warnings, capWarnings: warnings.filter((w) => w.includes('getro_max_pages')) };
+  return { calls, jobs: jobsOut.length, truncated: jobsOut.truncated, warnings, capWarnings: warnings.filter((w) => w.includes('getro_max_pages')) };
 }
 
 test('fetchGetro: warns, naming the entry, when getro_max_pages ends the walk with postings left', async () => {
@@ -695,3 +695,28 @@ test('fetchGetro: the last allowed page failing ends the walk on the error, not 
   assert.equal(failed.jobs, 20, 'only page 0 was read');
   assert.ok(failed.warnings.some((w) => w.includes('truncated at page 2 of 2')), 'the failure warning names the failed page');
 });
+
+// ── partial-board marks (parent #7130) ──────────────────────────────────────
+
+test('fetchGetro: marks a failed later page fetch-error', async () => {
+  const failed = await capRun({ getro_max_pages: 5 }, { count: 100, pages: 5, failPage: 1 });
+  assert.equal(failed.jobs, 20);
+  assert.deepEqual(failed.truncated, { reason: 'fetch-error', fetched: 20 });
+});
+
+test('fetchGetro: marks the board page-cap when getro_max_pages ends the walk with postings left', async () => {
+  const hit = await capRun({ getro_max_pages: 2 }, { count: 100, pages: 5 });
+  assert.equal(hit.calls, 2);
+  assert.deepEqual(hit.truncated, { reason: 'page-cap', fetched: 40 });
+});
+
+test('fetchGetro: leaves the board unmarked when it ends at the cap or the age cutoff ends it', async () => {
+  const exact = await capRun({ getro_max_pages: 2 }, { count: 40, pages: 2 });
+  const aged = await capRun(
+    { getro_max_pages: 2, getro_max_age_days: 90 },
+    { count: 100, pages: 2, lastPageCreatedAt: '2020-01-01T00:00:00Z' },
+  );
+  assert.equal(exact.truncated, undefined);
+  assert.equal(aged.truncated, undefined);
+});
+
