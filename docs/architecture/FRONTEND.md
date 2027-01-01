@@ -69,7 +69,7 @@ Navigation chrome beyond the raw router lives in `lib/nav-v2.js` (CAR-122): coll
 | `portals.js` | `#/portals` | Tracked companies + ATS health (v2, CAR-121, `v2-portals.css`). |
 | `docs-assistant.js` | `#/docs-assistant` | Grounded help-guide chat (`lib/docs-fab.js` floats it on other pages). |
 | `help.js` | `#/help` | Renders `docs/help/<lang>.md` from the API. |
-| `map.js` | `#/map` | Leaflet job map (`map.css`, `lib/map-prefs.js`, geocode via `/api/geocode`). |
+| `map.js` | `#/map` | Leaflet job map (`map.css`, `lib/map-prefs.js`, geocode via `POST /api/geocode/batch`). |
 
 Each view file:
 

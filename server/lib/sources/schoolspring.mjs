@@ -43,6 +43,7 @@
  */
 import { fetchJsonWithRetry, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
   value: 'schoolspring',
@@ -308,6 +309,9 @@ export async function fetchSchoolSpring(endpoint, opts = {}) {
   // cap and never when the API just repeated itself.
   if (lastPageFull && !stoppedOnRepeat && pagesFetched >= ceiling && !(probeCap && probeCap < ceiling)) {
     console.warn(`  ⚠ schoolspring: ${name || host}: stopped at ${ceiling} pages (${ceiling * PAGE_SIZE} postings); raise max_pages on this entry`);
+    // The same cut marks the result, so the scan logs the board partial
+    // instead of reachable (parent #7135 — lib/board-truncation.mjs).
+    markTruncated(jobs, 'page-cap', { fetched: jobs.length });
   }
   return jobs;
 }

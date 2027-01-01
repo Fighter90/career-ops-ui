@@ -182,10 +182,9 @@ Router.register('tracker', async () => {
   // (t() returns the fallback), so the server-driven whitelist stays the only
   // source of truth (v1.128.0 doctrine). The key is composed in a variable so
   // the static t('…') coverage scan sees no phantom literal key.
-  const statusLabel = (s) => {
-    const key = 'track.status.' + String(s || '').toLowerCase();
-    return t(key, s || '');
-  };
+  const statusLabel = (s) => (TS && typeof TS.statusLabel === 'function'
+    ? TS.statusLabel(s, t, ALIASES)
+    : (s || ''));
   let activeStage = '';
   const tabBar = c('div', {
     className: 'tracker-tabs',

@@ -18,6 +18,7 @@ import {
   buildPageUrl,
   parseEndpoint,
   parseNeogovPage,
+  countNeogovCards,
   fetchNeogov,
   INTER_PAGE_DELAY_MS,
 } from '../server/lib/sources/neogov.mjs';
@@ -300,6 +301,7 @@ test('fetch stops when a page repeats what it already has (no runaway loop)', as
   const jobs = await fetchNeogov(ENDPOINT, { fetchImpl: impl, company, ...noSleep });
   assert.equal(jobs.length, 10);
   assert.equal(calls.length, 2);
+  assert.equal(jobs.truncated, undefined, 'a board that stopped on a repeated page is whole');
 });
 
 const endless = () => router((url) => res(pageOf(pageNo(url) * 10, 10)));
@@ -310,6 +312,10 @@ test('fetch stops at its own DEFAULT_MAX_PAGES (30) and warns "raise max_pages"'
   assert.equal(calls.length, 30);
   assert.equal(result.length, 300);
   assert.ok(warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+  // The warned cut is marked too, so the scan logs the board partial instead of
+  // reachable (parent #7135 — lib/board-truncation.mjs).
+  assert.equal(result.truncated?.reason, 'page-cap', JSON.stringify(result.truncated));
+  assert.equal(result.truncated.fetched, 300);
 });
 
 test('fetch honours entry.max_pages and caps it at MAX_PAGES_CAP (200)', async () => {
@@ -319,6 +325,43 @@ test('fetch honours entry.max_pages and caps it at MAX_PAGES_CAP (200)', async (
   r = endless();
   await captureWarn(() => fetchNeogov(ENDPOINT, { fetchImpl: r.impl, company: { ...company, max_pages: 1_000_000 }, ...noSleep }));
   assert.equal(r.calls.length, 200);
+});
+
+test('a short page at the ceiling is the board\'s end: no warning, no mark', async () => {
+  // Page 2 is the entry's last page and it is short, so the ceiling did not cut
+  // anything — the board ended on its own (parent #7135).
+  const { impl, calls } = router((url) => res(pageNo(url) === 1 ? pageOf(0, 10) : pageOf(10, 3)));
+  const { result, warnings } = await captureWarn(
+    () => fetchNeogov(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep }),
+  );
+  assert.equal(calls.length, 2);
+  assert.equal(result.length, 13);
+  assert.ok(!warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+  assert.equal(result.truncated, undefined, JSON.stringify(result.truncated));
+});
+
+test('a full page with one malformed card is still a cut: warned and marked', async () => {
+  // Fullness is read from the cards the SOURCE sent, before link-less or
+  // untitled ones are dropped — one bad card must not make a full page look
+  // short and quietly unmark a cut board (parent #7278).
+  const withBadCard = (start) => `<ul class="search-results-listing-container">${Array.from({ length: 9 }, (_, i) => item(start + i, `job-${start + i}`, `Job ${start + i}`, 'Vancouver, WA')).join('')}${item(start + 9, `job-${start + 9}`, '', 'Vancouver, WA')}</ul>`;
+  const { impl, calls } = router((url) => res(pageNo(url) === 1 ? pageOf(0, 10) : withBadCard(10)));
+  const { result, warnings } = await captureWarn(
+    () => fetchNeogov(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep }),
+  );
+  assert.equal(calls.length, 2);
+  assert.equal(result.length, 19);
+  assert.ok(warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+  assert.equal(result.truncated?.reason, 'page-cap', JSON.stringify(result.truncated));
+  assert.equal(result.truncated.fetched, 19);
+});
+
+test('countNeogovCards counts the raw cards, not the parseable ones', () => {
+  assert.equal(countNeogovCards(pageOf(0, 10)), 10);
+  assert.equal(countNeogovCards(`${item(1, 'a', 'A', 'X')}${item(2, 'b', '', 'X')}`), 2);
+  assert.equal(countNeogovCards(NOT_FOUND), 0);
+  assert.equal(countNeogovCards(''), 0);
+  assert.equal(countNeogovCards(null), 0);
 });
 
 test('a bounded probe (maxPages) stops after that many requests and does not blame max_pages', async () => {
@@ -380,4 +423,82 @@ test('an empty board (not-found page on page 1) → []', async () => {
   const { impl, calls } = router(() => res(NOT_FOUND));
   assert.deepEqual(await fetchNeogov(ENDPOINT, { fetchImpl: impl, company, ...noSleep }), []);
   assert.equal(calls.length, 1);
+});
+
+// CAR-325 (parent #7384): text()'s `/<[^>]+>/g` is quadratic on text with
+// many `<` and no closing `>` — each opener scans to the end before it fails,
+// then the next one does the same (40,000 of them took seconds per call).
+
+test('parseNeogovPage: normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  // Markup goes in the anchor BODY only: a `>` inside the aria-label would end
+  // the opening tag early and the link would not match at all.
+  const listItem = (title, loc) => `
+    <li class="list-item">
+      <h3 class="job-item-link-container">
+        <a aria-label="Job 1" class="item-details-link" href="/careers/exampleco/jobs/1/job-1" rel="">${title}</a>
+      </h3>
+      <ul class="list-meta"><li>${loc}</li></ul>
+    </li>`;
+  const listing = (title, loc) => `<ul class="search-results-listing-container">${listItem(title, loc)}</ul>`;
+
+  const [j] = parseNeogovPage(listing('Job <b>1</b> &amp; more', 'Vancouver, <b>WA</b> &amp; remote'), 'Acme', ORIGIN);
+  assert.equal(j.title, 'Job 1 & more');
+  assert.equal(j.location, 'Vancouver, WA & remote');
+  assert.equal(j.isRemote, true);
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 2000; i++) {
+    const started = performance.now();
+    parseNeogovPage(listing('<'.repeat(40_000), '<'.repeat(40_000)), 'Acme', ORIGIN);
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 2000, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});
+
+// ---------------------------------------------------------------------------
+// CAR-325 (parent #7135, #7278) — a board cut by the ceiling is marked
+// ---------------------------------------------------------------------------
+
+test('countNeogovCards counts raw list items, malformed ones included', () => {
+  assert.equal(countNeogovCards(pageOf(1, 3)), 3);
+  assert.equal(countNeogovCards('<ul><li class="list-item"><h3>no link</h3></li></ul>'), 1);
+  assert.equal(countNeogovCards(''), 0);
+});
+
+test('fetch marks the board page-cap when its ceiling truncated it', async () => {
+  const { impl } = router((url) => res(pageOf(pageNo(url) * 10, 10)));
+  const jobs = await fetchNeogov(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep });
+  assert.equal(jobs.length, 20);
+  assert.deepEqual(jobs.truncated, { reason: 'page-cap', fetched: 20 });
+});
+
+test('fetch treats a short page at the ceiling as the end of the board: no warning, no mark', async () => {
+  const { impl } = router((url) => res(pageNo(url) === 1 ? pageOf(1, 10) : pageOf(11, 3)));
+  const { result, warnings } = await captureWarn(
+    () => fetchNeogov(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep }),
+  );
+  assert.equal(result.length, 13);
+  assert.equal(result.truncated, undefined);
+  assert.ok(!warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+});
+
+test('fetch still treats a full page with one malformed card as a cut: warned and marked', async () => {
+  const malformed = '<li class="list-item"><h3>broken card</h3></li>';
+  const { impl } = router((url) => res(pageNo(url) === 1
+    ? pageOf(1, 10)
+    : `<ul class="search-results-listing-container">${Array.from({ length: 9 }, (_, i) => item(11 + i, `job-${11 + i}`, `Job ${11 + i}`, 'Vancouver, WA')).join('')}${malformed}</ul>`));
+  const { result, warnings } = await captureWarn(
+    () => fetchNeogov(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep }),
+  );
+  assert.equal(result.length, 19);
+  assert.equal(result.truncated?.reason, 'page-cap');
+  assert.ok(warnings.some((w) => /raise max_pages/.test(w)), JSON.stringify(warnings));
+});
+
+test('fetch leaves a board that stopped on a repeated page unmarked', async () => {
+  const { impl } = router((url) => res(pageNo(url) === 1 ? pageOf(1, 10) : pageOf(1, 10)));
+  const jobs = await fetchNeogov(ENDPOINT, { fetchImpl: impl, company: { ...company, max_pages: 2 }, ...noSleep });
+  assert.equal(jobs.length, 10);
+  assert.equal(jobs.truncated, undefined);
 });

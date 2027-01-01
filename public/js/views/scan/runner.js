@@ -748,25 +748,48 @@ repostsPanel.addEventListener('toggle', async () => {
         borderRadius: '4px', fontSize: '13px' },
     });
     // Hook into the same refresh dispatch as Active Companies counter.
-    // Reads workdayFallback from /api/scan-results when it lands.
-    function refreshWorkdayChip() {
-      API.get('/api/scan-results').then((d) => {
-        const wf = d && d.workdayFallback;
-        if (!wf || !wf.apiUrl) {
-          wdFallback.style.display = 'none';
-          return;
-        }
-        const tenant = (wf.apiUrl.match(/https?:\/\/([^./]+)\./) || [, 'unknown'])[1];
-        wdFallback.innerHTML = '';
-        wdFallback.appendChild(c('strong', null, '🔒 ' + t('scan.workdayBlocked', 'Workday tenant blocked')));
-        wdFallback.appendChild(c('span', { style: { marginInlineStart: '8px', color: 'var(--foggy)' } },
-          `${tenant} · ${wf.reason} · ` + t('scan.workdayFallbackHint',
-            'fallback: use /career-ops scan (Playwright) for this tenant')));
-        wdFallback.style.display = '';
-      }).catch(() => { /* network blip — chip stays hidden */ });
+    // CAR-432 — the paged /api/scan-results response already carries
+    // workdayFallback (server/lib/routes/scan.mjs), so read it from the
+    // results the view just fetched instead of re-requesting the full
+    // snapshot on every filter/sort/page refresh. Only an older/non-paged
+    // response that truly lacks the field falls back to one full fetch.
+    function applyWorkdayFallback(wf) {
+      if (!wf || !wf.apiUrl) {
+        wdFallback.style.display = 'none';
+        return;
+      }
+      const tenant = (wf.apiUrl.match(/https?:\/\/([^./]+)\./) || [, 'unknown'])[1];
+      wdFallback.innerHTML = '';
+      wdFallback.appendChild(c('strong', null, '🔒 ' + t('scan.workdayBlocked', 'Workday tenant blocked')));
+      wdFallback.appendChild(c('span', { style: { marginInlineStart: '8px', color: 'var(--foggy)' } },
+        `${tenant} · ${wf.reason} · ` + t('scan.workdayFallbackHint',
+          'fallback: use /career-ops scan (Playwright) for this tenant')));
+      wdFallback.style.display = '';
     }
-    // Initial check on page load so users who navigate to /#/scan after
-    // a prior session's blocked Workday see the chip immediately.
+    const hasWorkdayFallback = (d) =>
+      !!d && typeof d === 'object' && Object.prototype.hasOwnProperty.call(d, 'workdayFallback');
+    const isResultsPlaceholder = (d) =>
+      !d || typeof d !== 'object' || (!d.mode && !d.rows && d.en == null && d.ru == null);
+    let fullFallbackTried = false;
+    function refreshWorkdayChip() {
+      const d = typeof fctx.getLastResults === 'function' ? fctx.getLastResults() : null;
+      if (hasWorkdayFallback(d)) {
+        applyWorkdayFallback(d.workdayFallback);
+        return;
+      }
+      // Cold start / reset: nothing loaded yet — the paged refresh's
+      // scan:refresh dispatch will deliver the payload.
+      if (isResultsPlaceholder(d)) return;
+      if (fullFallbackTried) return;
+      fullFallbackTried = true;
+      API.get('/api/scan-results').then((full) => {
+        const latest = typeof fctx.getLastResults === 'function' ? fctx.getLastResults() : null;
+        if (hasWorkdayFallback(latest)) return; // a newer paged response won
+        applyWorkdayFallback(full && full.workdayFallback);
+      }).catch(() => { fullFallbackTried = false; /* network blip — chip stays hidden */ });
+    }
+    // Paint from cached results on revisit / language switch; a cold start is
+    // a no-op until refreshResults() delivers the first paged response.
     refreshWorkdayChip();
 
     return {

@@ -48,14 +48,72 @@ import {
 } from './eval-scoring.mjs';
 import { scoringCacheKey, readScoringCache, writeScoringCache, scoringModelIdentity } from './scoring-cache.mjs';
 import { languageOk } from '../../scripts/remote-qa/lang-check.mjs';
+import { effectiveAnthropicModel, modelCannotDisableThinking } from './anthropic.mjs';
+import { EVAL_THINKING_VALUES, EVAL_EFFORT_VALUES } from './config-field-domains.mjs';
 
 const SCORING_TIMEOUT_MS = 120_000;
 const SCORING_MAX_TOKENS = 2000;
+// EVAL_SCORE_MAX_TOKENS gives reasoning models room for the JSON answer.
+// Keep the existing budget unless explicitly configured. Both Anthropic
+// and OpenAI-compatible clients bound output to 256–32768 tokens.
+function scoringMaxTokens() {
+  const value = Number(process.env.EVAL_SCORE_MAX_TOKENS);
+  return Number.isSafeInteger(value) && value > 0
+    ? Math.min(32768, Math.max(256, value))
+    : 2000;
+}
 const RENDER_TIMEOUT_MS = 300_000;
 // CAR-239 — the scoring step is a measurement: temperature 0 (was 0.1 in
 // v1.268.0; the prod acceptance gate showed the spread that buys).
 const SCORING_TEMPERATURE = 0;
 const RENDER_TEMPERATURE = 0.3;
+
+// Issue #728 — token caps are operator-tunable (clamped 256..32768). When
+// scoring thinking is explicitly on, the 2000-token cap leaves no room for the
+// JSON answer behind the thinking budget, so it defaults to 8192 instead.
+const SCORING_THINKING_MAX_TOKENS = 8192;
+const MAX_TOKENS_FLOOR = 256;
+const MAX_TOKENS_CEILING = 32768;
+const clampEvalTokens = (n) => Math.min(MAX_TOKENS_CEILING, Math.max(MAX_TOKENS_FLOOR, n));
+
+export function evalScoringMaxTokens(env = process.env, thinking = 'off', model = '') {
+  const n = Number.parseInt(env.EVAL_SCORING_MAX_TOKENS, 10);
+  if (Number.isFinite(n)) return clampEvalTokens(n);
+  // PR #761 compatibility alias: EVAL_SCORE_MAX_TOKENS (same clamp; 0/junk falls through).
+  const alias = Number(env.EVAL_SCORE_MAX_TOKENS);
+  if (Number.isSafeInteger(alias) && alias > 0) return clampEvalTokens(alias);
+  // Issue #728 — models that always think (claude-opus-5-5) cannot turn
+  // up-front thinking off, so the 2000-token default would still starve the
+  // JSON answer even with a low effort; give them the thinking-sized cap.
+  if (thinking === 'on' || (model && modelCannotDisableThinking(model))) return SCORING_THINKING_MAX_TOKENS;
+  return SCORING_MAX_TOKENS;
+}
+
+export function evalRenderMaxTokens(base, env = process.env) {
+  const n = Number.parseInt(env.EVAL_RENDER_MAX_TOKENS, 10);
+  if (Number.isFinite(n)) return clampEvalTokens(n);
+  const b = Number.parseInt(base, 10);
+  return Number.isFinite(b) ? b : 16384;
+}
+
+const THINKING_MODES = EVAL_THINKING_VALUES;
+const EFFORT_VALUES = EVAL_EFFORT_VALUES;
+
+// Issue #728 — ANTHROPIC_THINKING (auto|on|off; invalid → auto). In the default
+// auto mode the scoring step turns up-front thinking off (a default-thinking
+// model must not starve the scoring cap) while render keeps provider defaults.
+export function evalStepThinking(step, env = process.env) {
+  const raw = String(env.ANTHROPIC_THINKING || '').trim().toLowerCase();
+  const mode = THINKING_MODES.includes(raw) ? raw : 'auto';
+  if (mode === 'on' || mode === 'off') return mode;
+  return step === 'scoring' ? 'off' : 'auto';
+}
+
+// Issue #728 — ANTHROPIC_EFFORT (low..max; unset/invalid ignored → null).
+export function evalEffort(env = process.env) {
+  const raw = String(env.ANTHROPIC_EFFORT || '').trim().toLowerCase();
+  return EFFORT_VALUES.includes(raw) ? raw : null;
+}
 
 const sleep = (ms, signal) => new Promise((resolve) => {
   if (signal?.aborted) resolve();
@@ -137,6 +195,18 @@ function cacheDisabled() {
 export async function runTwoStepEvaluation(jd, lang, opts = {}) {
   const today = opts.today || serverToday();
   const onStage = typeof opts.onStage === 'function' ? opts.onStage : () => {};
+  // Issue #728 — operator thinking/effort knobs; the per-step mode differs
+  // only in auto (scoring off, render provider default).
+  const scoringThinking = evalStepThinking('scoring');
+  const renderThinking = evalStepThinking('render');
+  const effort = evalEffort();
+  // Only the Anthropic provider can receive thinking/effort fields, so only
+  // its model may raise the scoring cap (an always-thinking Anthropic model
+  // configured while another provider is active must not widen that budget).
+  // The cap is chosen from the primary provider; if a later call falls back
+  // to another provider it keeps this budget, an upper bound that can only
+  // avoid truncation.
+  const anthropicModel = resolveProvider()?.mode === 'anthropic' ? effectiveAnthropicModel() : '';
   const warnings = [];
   let usage = null;
   let steps = 0;
@@ -170,6 +240,10 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
   // scoring stage — 'scoring (cached)' on a hit, 'scoring' on a miss.
   let scoring = null;
   let lastScoringError = '';
+  // CAR-431 — keep the provider result's structured fields ({ error, code,
+  // mode }) so the route can put `code`/`provider` on the SSE error frame and
+  // the client can localize a rejected key (CAR-376 shape).
+  let lastProviderError = null;
   let cacheKey = null;
   if (!cacheDisabled()) {
     try {
@@ -187,6 +261,7 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
     const seed = evalScoreSeed();
     const acceptsSeed = providerAcceptsSeed(resolveProvider()?.mode);
     const samples = evalScoreSamples(acceptsSeed);
+    const scoringTokenCap = evalScoringMaxTokens(process.env, scoringThinking, anthropicModel);
     for (let attempt = 0; attempt < 2 && !scoring; attempt += 1) {
       if (attempt > 0) {
         warnings.push('scoring retry: the first answer was not usable JSON');
@@ -196,19 +271,30 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
       // shared cascade; every sample's usage is absorbed below.
       const answers = await Promise.all(
         Array.from({ length: samples }, () => runActiveProvider(scoringPrompt, {
-          maxTokens: SCORING_MAX_TOKENS,
+          maxTokens: scoringTokenCap,
           timeoutMs: SCORING_TIMEOUT_MS,
           temperature: SCORING_TEMPERATURE,
           seed,
           signal: opts.signal,
           cachePrefix: scoringPrefix,
+          thinking: scoringThinking,
+          ...(effort ? { effort } : {}),
         })),
       );
       const valid = [];
       for (const r of answers) {
         absorb(r.usage);
         if (r.mode === 'too-large') { lastScoringError ||= `prompt too large (${r.size} > ${r.cap})`; continue; }
-        if (r.error) { lastScoringError ||= r.error; continue; }
+        if (r.error) {
+          lastScoringError ||= r.error;
+          // Only a structured provider failure (runActiveProvider's `code`,
+          // e.g. provider_auth) rides the thrown error; an ordinary empty-text
+          // error keeps the established { message, step } frame shape.
+          if (r.code && !lastProviderError) {
+            lastProviderError = { code: r.code, provider: r.mode };
+          }
+          continue;
+        }
         const parsed = extractScoringJson(r.markdown);
         if (!parsed) { lastScoringError ||= 'answer contained no JSON object'; continue; }
         try {
@@ -229,6 +315,13 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
   if (!scoring) {
     const err = new Error(`scoring step failed after retry: ${lastScoringError || 'no usable answer'}`);
     err.step = 'scoring';
+    if (lastProviderError) {
+      err.code = lastProviderError.code;
+      if (lastProviderError.provider) {
+        err.provider = lastProviderError.provider;
+        err.mode = lastProviderError.provider;
+      }
+    }
     throw err;
   }
   if (cacheKey) {
@@ -246,7 +339,7 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
     const extra = renderTried > 0
       ? '\nYour previous answer was missing some of the seven sections. Output ALL SEVEN `## A)` … `## G)` sections, nothing else.\n'
       : '';
-    const r = await runActiveProvider(renderPrompt + extra, {
+    const renderOpts = {
       // CAR-174 — the render budget is locale-aware (ta/hi/it/pl/ja ran past
       // 16384 and came back cut). Callers pass evalMaxTokens(lang); the
       // default keeps the EN ceiling for direct calls.
@@ -255,7 +348,13 @@ export async function runTwoStepEvaluation(jd, lang, opts = {}) {
       temperature: RENDER_TEMPERATURE,
       signal: opts.signal,
       cachePrefix: renderPrefix,
-    });
+      thinking: renderThinking,
+      ...(effort ? { effort } : {}),
+    };
+    // Issue #728 — EVAL_RENDER_MAX_TOKENS pins the render budget when set;
+    // unset keeps the locale-aware caller budget above.
+    renderOpts.maxTokens = evalRenderMaxTokens(renderOpts.maxTokens);
+    const r = await runActiveProvider(renderPrompt + extra, renderOpts);
     absorb(r.usage);
     steps += 1;
     if (r.error) {

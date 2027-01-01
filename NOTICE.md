@@ -29,9 +29,9 @@ In short: **use, copy, modify, merge, publish, distribute, sublicense and/or sel
 ## What is NOT covered
 
 - **Your own data.** CVs, application history, salary data, reports and API keys the app reads/writes at runtime belong to you and never fall under this license (they are also never committed — see [SECURITY.md](SECURITY.md)).
-- **The parent project.** [career-ops](https://github.com/Fighter90/career-ops) is a separate work under its own license; this repository only *reads* its files at runtime.
+- **The parent project.** [career-ops](https://github.com/Fighter90/career-ops) is a separate work under its own MIT license (Copyright © 2026 Santiago Fernández de Valderrama, a.k.a. santifer); this repository only *reads* its files at runtime. That MIT license permits reuse of the parent's code with its copyright and permission notice, but grants **no rights to the "career-ops" name, logo, or endorsement**.
 - **Third-party job-board content.** Postings fetched by the scanner remain the property of the respective boards/employers; the scanner only hits public, unauthenticated endpoints.
-- **Names & logos.** "career-ops-ui", "cvstart.org" and third-party trademarks (Greenhouse, Workday, LinkedIn, …) are used nominatively; the MIT grant covers code, not trademark use.
+- **Names & logos.** "career-ops-ui", "cvstart.org", the planned brand "CVStart" (if adopted) and third-party trademarks (Greenhouse, Workday, LinkedIn, …) are used nominatively; the MIT grant covers code, not trademark use. "CVStart" is an independent project name — not an official product of career-ops / santifer and not endorsed by them; see the trademark/domain check in [docs/brand/CVSTART-CHECK-2026-12-19.md](docs/brand/CVSTART-CHECK-2026-12-19.md).
 
 ## Third-party components
 

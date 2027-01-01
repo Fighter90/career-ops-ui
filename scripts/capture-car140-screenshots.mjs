@@ -280,6 +280,13 @@ function seedFixture(dir) {
   for (const sub of ['data', 'config', 'modes', 'reports', 'jds']) {
     mkdirSync(path.join(dir, sub), { recursive: true });
   }
+  // CAR-398 — clean demo fixture: a usable-looking provider key in the
+  // throwaway .env keeps the no-key warning banner out of every landing shot
+  // (never sent anywhere — the capture never invokes an LLM).
+  writeFileSync(
+    path.join(dir, '.env'),
+    'LLM_PROVIDER=gemini\nGEMINI_API_KEY=AIzaSyPlaceholderDemoKey0123456789abcd\n',
+  );
   writeFileSync(path.join(dir, 'cv.md'), CV_MD);
   writeFileSync(path.join(dir, 'config', 'profile.yml'), profileYaml());
   writeFileSync(path.join(dir, 'portals.yml'), 'tracked_companies: []\n');

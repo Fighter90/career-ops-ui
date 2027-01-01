@@ -80,7 +80,7 @@ window.TrackerKanban = (function () {
   }
 
   // ── The move controller (optimistic + revert, the flow pattern) ──────────
-  // moveRow({ row, to, post, t, onApplied, onReverted }):
+  // moveRow({ row, to, post, t, aliases, statusLabel, onApplied, onReverted }):
   //   row   — the tracker row object (mutated in place; the view re-renders)
   //   to    — the target canonical stage label
   //   post  — injected (opts.post || API.post) so tests drive the failure
@@ -94,6 +94,8 @@ window.TrackerKanban = (function () {
     const to = opts.to;
     const post = opts.post || (window.API && API.post);
     const t = opts.t || ((k, f) => f);
+    const statusLabel = opts.statusLabel || ((s) => (window.TrackerStages && typeof window.TrackerStages.statusLabel === 'function'
+      ? window.TrackerStages.statusLabel(s, t, opts.aliases) : (s || '')));
     const num = String(row && row.num);
     if (!row || !to || !post) return Promise.resolve(false);
     if (!/^\d+$/.test(num)) return Promise.resolve(false); // backfill sentinel — the POST needs a positive integer
@@ -107,7 +109,7 @@ window.TrackerKanban = (function () {
       .then(() => post('/api/tracker/status', { row: Number(num), state: to }))
       .then(() => {
         inFlight.delete(num);
-        UI.toast(t('kanban.moved', 'Moved to {state}').replace('{state}', to), 'success');
+        UI.toast(t('kanban.moved', 'Moved to {state}').replace('{state}', statusLabel(to)), 'success');
         return true;
       })
       .catch(() => {
@@ -249,6 +251,7 @@ window.TrackerKanban = (function () {
         row,
         to,
         t,
+        statusLabel: ctx.statusLabel,
         onApplied: () => { if (ctx.onChanged) ctx.onChanged(); },
         onReverted: () => { if (ctx.onChanged) ctx.onChanged(); },
       });
@@ -365,6 +368,7 @@ window.TrackerKanban = (function () {
       row: r,
       to,
       t,
+      statusLabel: ctx.statusLabel,
       onApplied: () => { if (ctx.onChanged) ctx.onChanged(); },
       onReverted: () => { if (ctx.onChanged) ctx.onChanged(); },
     });

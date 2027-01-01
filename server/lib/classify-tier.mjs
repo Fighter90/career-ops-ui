@@ -49,6 +49,10 @@ export function classifyTier(title) {
     { pattern: /\bjunior\b/i, tier: 'entry', weight: 2 },
     { pattern: /(?<=[\s-])(i)\b/i, tier: 'entry', weight: 2 },
     { pattern: /\b(l1|l2)\b/i, tier: 'entry', weight: 2 },
+    // Parent #7705 — New Grad labels are entry level wherever they sit.
+    { pattern: /\bnew[\s-]+grad(?:uate)?s?\b/i, tier: 'entry', weight: 2 },
+    { pattern: /\bnew\s+college\s+grad(?:uate)?s?\b/i, tier: 'entry', weight: 2 },
+    { pattern: /\b(?:recent|university)\s+grad(?:uate)?s?\b/i, tier: 'entry', weight: 2 },
     // Non-English junior words. \b is ASCII-only (it fails next to ú / Cyrillic),
     // so these use Unicode letter lookarounds; CJK has no word gaps, so plain substring.
     { pattern: /(?<![\p{L}\p{N}])(júnior|младш(?:ий|ая)|молодш(?:ий|а)|młodszy|młodsza|einsteiger(?:in)?|berufseinsteiger(?:in)?)(?![\p{L}\p{N}])/iu, tier: 'entry', weight: 2 },
@@ -88,7 +92,7 @@ export function classifyTier(title) {
   if (associateAt >= 0) {
     // A junior marker that LEADS the title still decides it ("Intern, Associate
     // Dean" is an internship in a dean's office, not a deanship).
-    const juniorAt = cleanTitle.search(/\b(?:intern(?:ship)?|trainee|co-op|graduate|junior|entry(?:-level)?)\b/i);
+    const juniorAt = cleanTitle.search(/\b(?:intern(?:ship)?|trainee|co-op|graduate|junior|entry(?:-level)?|new[\s-]+grad(?:uate)?s?|new\s+college\s+grad(?:uate)?s?|(?:recent|university)\s+grad(?:uate)?s?)\b/i);
     if (juniorAt < 0 || juniorAt > associateAt) {
       const afterAssociate = cleanTitle.slice(associateAt + 'associate'.length);
       // WHITESPACE only, at most two words of gap. A comma/dash after
@@ -105,7 +109,7 @@ export function classifyTier(title) {
   // Guard (b): [intern/entry marker] + [programme bridge noun] + [senior role
   // noun] is senior. "Intern Program Director" manages an intern programme; it
   // is not itself an internship. The bridge-noun set is a closed list.
-  const programBridge = /\b(?:intern(?:ship)?|trainee|co-op|graduate|junior|entry(?:-level)?)\s+(?:program|scheme|talent|cohort)\b/i;
+  const programBridge = /\b(?:intern(?:ship)?|trainee|co-op|graduate|junior|entry(?:-level)?|new[\s-]+grad(?:uate)?s?|new\s+college\s+grad(?:uate)?s?|(?:recent|university)\s+grad(?:uate)?s?)\s+(?:program|scheme|talent|cohort)\b/i;
   if (programBridge.test(cleanTitle)) {
     const afterBridge = cleanTitle.replace(programBridge, ' ').trim();
     if (/\b(chief|vp|vice\s+president|director|principal|staff|lead|senior|sr\.?|head\s+of|partner)\b/i.test(afterBridge)) {

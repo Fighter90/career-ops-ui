@@ -254,8 +254,8 @@ test('velocityItems: stage hops keep from/to/value — labels are localized by t
     { from: 'Applied', to: 'Responded', value: 9 },
     { from: 'Responded', to: 'Interview', value: 14 },
   ], 'raw English stage names must not be baked into the helper');
-  // The view maps them through the existing track.status.* keys.
-  assert.match(STATS, /'track\.status\.' \+ String\(/, 'stage labels go through track.status.*');
+  // The view maps them through the shared TrackerStages.statusLabel helper.
+  assert.match(STATS, /TS\.statusLabel\(s, t, aliases\)/, 'stage labels go through track.status.*');
 });
 
 // ── tab structure ─────────────────────────────────────────────────────────────
@@ -359,7 +359,7 @@ const FIXTURES = {
     ],
   },
   '/api/tracker/stages': { aliases: { aplicado: 'Applied', applied: 'Applied' } },
-  '/api/scan-results': {
+  '/api/scan-results?view=lite': {
     en: { filtered: [
       { title: 'Senior Backend Engineer', company: 'Acme', source: 'greenhouse', date: '2026-10-20T09:00:00Z', location: 'Berlin, Germany', salary: '$120,000', url: 'https://boards.greenhouse.io/acme/jobs/1' },
       { title: 'Senior Platform Engineer', company: 'Beta', source: 'ashby', date: '2026-10-21T09:00:00Z', location: 'Remote', salary: '€90.000', url: 'https://jobs.ashbyhq.com/beta/2' },
@@ -464,7 +464,7 @@ test('BEHAVIORAL: empty fixtures → the honest empty state, zero charts', async
 
 test('BEHAVIORAL: scan-only data renders charts but NO click hint (nothing clickable)', async () => {
   const { root } = await renderOverviewWith({
-    '/api/scan-results': FIXTURES['/api/scan-results'],
+    '/api/scan-results?view=lite': FIXTURES['/api/scan-results?view=lite'],
     '/api/profile': FIXTURES['/api/profile'],
   });
   assert.ok(svgs(root).length >= 3, 'scan charts render');

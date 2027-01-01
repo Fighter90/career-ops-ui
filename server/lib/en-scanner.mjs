@@ -28,6 +28,7 @@ import {
   preferredLanguagePick,
 } from './language-preferences.mjs';
 import { buildLocationFilter, buildContentFilter, buildTitleFilter, cleanStringList } from './location-filter.mjs';
+import { normalizeWorkplaceType } from './workplace-type.mjs';
 // CAR-180 — stated years of experience (upstream #6154): parseYearsRequirement
 // reads job.description, buildYearsMinFilter is the years_min threshold.
 import { parseYearsRequirement, buildYearsMinFilter } from './jd-years.mjs';
@@ -638,20 +639,11 @@ function hostKeyFor(c) {
 //     include_unknown: false
 //
 // web-ui's sources stamp `workplaceType` as Title Case ('Remote' / 'Hybrid' /
-// 'Onsite') or '' — so the normalizer is trim().toLowerCase() with the
-// 'on-site' alias folded in, exactly like the parent's
-// providers/_workplace-type.mjs. The SPA's workplace filter stays as a
-// view-time refinement on top (the parent's opt-in semantics).
-/** @param {unknown} val @returns {'remote'|'hybrid'|'onsite'|undefined} */
-function normalizeWorkplaceType(val) {
-  if (typeof val !== 'string') return undefined;
-  const s = val.trim().toLowerCase();
-  if (s === 'remote') return 'remote';
-  if (s === 'hybrid') return 'hybrid';
-  if (s === 'onsite' || s === 'on-site') return 'onsite';
-  return undefined;
-}
-
+// 'Onsite') or '' — the shared normalizer in workplace-type.mjs trims and
+// lowercases, folds 'on-site', and reads the whole-label German/Spanish/
+// French/Italian/Portuguese/Dutch/Swedish/Polish wording (parent #8880). The
+// SPA's workplace filter stays as a view-time refinement on top (the parent's
+// opt-in semantics).
 /**
  * Build a workplace predicate from `portals.yml::workplace_filter`. A job
  * passes when its `workplaceType` is in `allow` (normalized) — or its type is

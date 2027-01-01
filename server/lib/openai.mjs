@@ -32,6 +32,12 @@ export const OPENROUTER_MODELS_URL = 'https://openrouter.ai/api/v1/models';
 
 const envKey = (k) => effectiveEnv(k, PATHS.envFile);
 
+// Parent #7807 — text derived from the endpoint is untrusted and can quote
+// the request's own key back out; redact it before it enters an error string.
+function redactKey(text, apiKey) {
+  return String(text ?? '').split(apiKey).join('[REDACTED]');
+}
+
 /** True for OpenAI's own API host (the one that wants max_completion_tokens). */
 function isOpenAIHost(url) {
   try { return new URL(String(url)).hostname === 'api.openai.com'; } catch { return false; }
@@ -110,7 +116,7 @@ export async function runOpenAICompatible(prompt, opts = {}) {
     try { json = JSON.parse(text); } catch { json = { raw: text }; }
     if (!res.ok) {
       const detail = json?.error?.message || json?.error?.type || `HTTP ${res.status}`;
-      return { markdown: '', usage: null, error: `${label} API: ${detail}` };
+      return { markdown: '', usage: null, error: `${label} API: ${redactKey(detail, apiKey)}`, status: res.status };
     }
     // OpenAI-compatible: choices[].message.content (string or block[]).
     const choice = (json.choices || [])[0] || {};
@@ -129,7 +135,7 @@ export async function runOpenAICompatible(prompt, opts = {}) {
     }
     return { markdown, usage: withCachedTokens(json.usage) || null, error: null, truncated };
   } catch (e) {
-    return { markdown: '', usage: null, error: e.name === 'AbortError' ? 'timeout' : e.message };
+    return { markdown: '', usage: null, error: e.name === 'AbortError' ? 'timeout' : redactKey(e.message, apiKey) };
   } finally {
     clearTimeout(timer);
     if (extSignal && onExtAbort) extSignal.removeEventListener('abort', onExtAbort);

@@ -342,6 +342,17 @@ test('has{OpenAI,Qwen}Key: process.env wins, else parent .env (v1.54.9 contract)
   clearParentEnv();
 });
 
+test('redacts the API key from a non-2xx error body and a thrown error (parent #7807)', async () => {
+  const key = 'sk-synthetic-secret-value-1234567890';
+  let r = await runOpenAI('hi', { apiKey: key, fetchImpl: async () =>
+    jsonResponse(500, { error: { message: `bad request: key ${key} is not valid` } }) });
+  assert.match(r.error, /\[REDACTED\]/);
+  assert.equal(r.error.includes(key), false);
+  r = await runOpenAI('hi', { apiKey: key, fetchImpl: async () => { throw new Error(`socket closed with ${key}`); } });
+  assert.match(r.error, /\[REDACTED\]/);
+  assert.equal(r.error.includes(key), false);
+});
+
 test('never logs the API key (canary)', async () => {
   const captured = [];
   const orig = {};

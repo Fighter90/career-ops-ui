@@ -72,6 +72,7 @@
  */
 import { fetchTextWithRetry, delay } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
+import { stripHtmlComments } from '../html-to-text.mjs';
 import { markTruncated } from '../board-truncation.mjs';
 
 export const meta = {
@@ -113,14 +114,21 @@ const REMOTE_RE = /remote|homeoffice|home\s*office|ortsunabh|deutschlandweit|bun
  * (providers/_html-to-text.mjs), with the tag strip looped to a fixed point
  * (the personio idiom) so a removal that reveals another tag cannot leave a
  * `<`-fragment behind.
+ *
+ * Both strips are linear (parent #7384). Comments go through
+ * stripHtmlComments: the lazy `<!--[\s\S]*?-->` rescanned the rest of the
+ * card from every `<!--` with no `-->`. A tag is replaced only when it closed,
+ * so a run of `<` with no `>` is consumed once and handed back instead of being
+ * rescanned to the end of the fragment from every `<`; the loop still ends on
+ * the first pass that changes nothing, as before.
  * @param {unknown} fragment
  */
 function visibleText(fragment) {
-  let s = String(fragment ?? '').replace(/<!--[\s\S]*?-->/g, ' ');
+  let s = stripHtmlComments(String(fragment ?? ''));
   let prev;
   do {
     prev = s;
-    s = s.replace(/<[^>]*>/g, ' ');
+    s = s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag));
   } while (s !== prev);
   return decodeEntities(s).replace(/\s+/g, ' ').trim();
 }

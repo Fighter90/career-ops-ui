@@ -37,7 +37,7 @@ import { PATHS, path as projPath } from '../paths.mjs';
 import { isValidJobUrl, sanitizeJobDescription } from '../security.mjs';
 import { runNodeScript } from '../runner.mjs';
 import { buildEvaluationPrompt, resolveLocale } from '../prompts.mjs';
-import { resolveProvider } from '../llm-dispatch.mjs';
+import { resolveProvider, providerErrorFields } from '../llm-dispatch.mjs';
 import { runTwoStepEvaluation } from '../eval-two-step.mjs';
 import { recordUsage, parseSubprocessUsage } from '../llm-usage.mjs';
 import { saveReportExclusive } from '../report-save.mjs';
@@ -978,7 +978,7 @@ export function registerAutoPipelineRoutes(app) {
       step(2, 'done', score != null ? `${evalMode} · score ${score}/5${warnings.some((w) => w.startsWith('report not in')) ? ' · report not in ' + lang : ''}` : evalMode);
     } catch (e) {
       step(2, 'failed', e.message);
-      return fail(2, e.message);
+      return fail(2, e.message, providerErrorFields({ mode: e.provider, code: e.code }));
     }
 
     // v1.248.4 — the role chain: (a) the model writes the role into the

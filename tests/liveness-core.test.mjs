@@ -243,13 +243,17 @@ test('resolveAtsApi: rejects non-ATS, http, and look-alike hostnames (SSRF guard
   }
 });
 
-test('classifyAshbyBoard: listed → active, absent/unlisted → expired, bad shape → null', () => {
+test('classifyAshbyBoard: listed → active, absent/unlisted → uncertain, bad shape → null', () => {
+  // An unlisted posting is live behind its direct link, so absence from the
+  // public board is not closure evidence (#9093).
   const listed = { jobs: [{ id: 'uuid-1', isListed: true }] };
   assert.equal(classifyAshbyBoard(listed, 'uuid-1').result, 'active');
   const unlisted = { jobs: [{ id: 'uuid-1', isListed: false }] };
-  assert.equal(classifyAshbyBoard(unlisted, 'uuid-1').result, 'expired');
+  assert.equal(classifyAshbyBoard(unlisted, 'uuid-1').result, 'uncertain');
+  assert.equal(classifyAshbyBoard(unlisted, 'uuid-1').code, 'ashby_api_unlisted');
   const absent = { jobs: [{ id: 'other', isListed: true }] };
-  assert.equal(classifyAshbyBoard(absent, 'uuid-1').result, 'expired');
+  assert.equal(classifyAshbyBoard(absent, 'uuid-1').result, 'uncertain');
+  assert.equal(classifyAshbyBoard(absent, 'uuid-1').code, 'ashby_api_unlisted');
   assert.equal(classifyAshbyBoard(null, 'uuid-1'), null);
   assert.equal(classifyAshbyBoard({ nope: true }, 'uuid-1'), null);
 });
@@ -344,5 +348,111 @@ test('classifyLiveness: Norwegian deadline-ahead clauses keep a posting active (
     const r = norwegianPage(`${notice}\n${NORWEGIAN_BODY}`, ['Søk her']);
     assert.equal(r.result, 'active', notice);
     assert.equal(r.code, 'apply_control_visible', notice);
+  }
+});
+
+// ── ITJobs.pt closed-ad banner (parent #8314, CAR-330). ITJobs.pt answers a
+// closed ad with HTTP 200, the banner below and a list of related live ads;
+// the apply addresses of a live ad sit behind a sign-in, so neither page has
+// an apply control. Before the pattern both read no_apply_control
+// (uncertain) and a closed ad was never dropped.
+const ITJOBS_URL = 'https://www.itjobs.pt/oferta/517413/devsecops';
+const ITJOBS_RELATED = 'Outros anúncios relacionados poderão ser do seu interesse:\nSenior DevSecOps Engineer\nLisboa\nPlatform Engineer\nPorto\n'.repeat(3);
+const itjobsPage = (bodyText, applyControls) => classifyLiveness({
+  status: 200,
+  requestedUrl: ITJOBS_URL,
+  finalUrl: ITJOBS_URL,
+  bodyText,
+  applyControls,
+});
+
+test('classifyLiveness: the ITJobs.pt closed-ad banner expires a posting (parent #8314)', () => {
+  for (const banner of [
+    'Anúncio inactivo\nO anúncio que procura expirou ou terá já sido removido.',
+    'O ANUNCIO QUE PROCURA EXPIROU OU TERA JA SIDO REMOVIDO',
+  ]) {
+    for (const controls of [[], ['Candidatar']]) {
+      const r = itjobsPage(`${banner}\n${ITJOBS_RELATED}`, controls);
+      assert.equal(r.result, 'expired', banner);
+      assert.equal(r.code, 'expired_body', banner);
+    }
+  }
+});
+
+test('classifyLiveness: an ITJobs.pt live ad that mentions "expirou" elsewhere is not read as closed (parent #8314)', () => {
+  // A live ad whose copy says a certificate or a contract expired stays as it was.
+  const r = itjobsPage(`DevSecOps Engineer\nO certificado do anúncio anterior expirou; procuramos alguém para o renovar.\n${ITJOBS_RELATED}`, []);
+  assert.notEqual(r.result, 'expired', JSON.stringify(r));
+});
+
+// ── Apple "Submit Resume" apply control (parent #8497) ──────────────────────
+// jobs.apple.com labels Apply "Submit Resume". The label counts on that host
+// only, and at the start of a control only, so a link that merely contains the
+// phrase is not an Apply control.
+test('classifyLiveness: Apple "Submit Resume" is an Apply control on jobs.apple.com (parent #8497)', () => {
+  const appleUrl = 'https://jobs.apple.com/en-us/details/200000000/software-engineer';
+  const appleBody = 'Summary\nJoin a team that builds and operates the services behind products used by people around the world.\n'.repeat(4);
+  for (const label of ['Submit Resume', 'Submit Résumé', 'Submit Resume Submit Resume: Software Engineer 200000000']) {
+    const r = classifyLiveness({
+      status: 200,
+      requestedUrl: appleUrl,
+      finalUrl: appleUrl,
+      bodyText: appleBody,
+      applyControls: ['Share', label],
+    });
+    assert.equal(r.result, 'active', label);
+    assert.equal(r.code, 'apply_control_visible', label);
+  }
+
+  const help = classifyLiveness({
+    status: 200,
+    requestedUrl: appleUrl,
+    finalUrl: appleUrl,
+    bodyText: appleBody,
+    applyControls: ['Share', 'How do I submit resume updates?'],
+  });
+  assert.equal(help.result, 'uncertain', 'a help link with the phrase mid-label is not an Apply control');
+  assert.equal(help.code, 'no_apply_control');
+
+  for (const otherUrl of [
+    'https://careers.example.com/job/200000000',
+    'https://jobs.apple.com.example.com/en-us/details/200000000/software-engineer',
+  ]) {
+    const elsewhere = classifyLiveness({
+      status: 200,
+      requestedUrl: otherUrl,
+      finalUrl: otherUrl,
+      bodyText: appleBody,
+      applyControls: ['Share', 'Submit Resume'],
+    });
+    assert.equal(elsewhere.result, 'uncertain', otherUrl);
+    assert.equal(elsewhere.code, 'no_apply_control', otherUrl);
+  }
+});
+
+// ── Swedish apply controls (parent #10203) ──────────────────────────────────
+// Measured on vgregion.varbi.com: Varbi labels Apply "Logga in och sök jobbet"
+// even on the English page. Bare "Sök" is the site search, and the noun
+// "ansökan" / a help link is not Apply.
+test('classifyLiveness: Swedish apply controls → active (parent #10203)', () => {
+  const swedishUrl = 'https://vgregion.varbi.com/en/what:job/jobID:995406/';
+  const swedishBody = 'Driven Testare inom test och testautomation till komplex IT-miljö\nVi söker dig som har erfarenhet av testautomatisering. '.repeat(30);
+  const swedish = (applyControls) => classifyLiveness({
+    status: 200,
+    requestedUrl: swedishUrl,
+    finalUrl: swedishUrl,
+    bodyText: swedishBody,
+    applyControls,
+  });
+
+  for (const label of ['Logga in och sök jobbet', 'Sök jobbet', 'Sök jobbet nu', 'Sök tjänsten', 'Ansök', 'Ansök nu', 'Ansök här']) {
+    const r = swedish([label]);
+    assert.equal(r.result, 'active', label);
+    assert.equal(r.code, 'apply_control_visible', label);
+  }
+  for (const label of ['Sök', 'Sök jobb', 'Sök lediga jobb', 'Ansökan', 'Så här ansöker du', 'Läs om ansökan']) {
+    const r = swedish([label]);
+    assert.equal(r.result, 'uncertain', label);
+    assert.equal(r.code, 'no_apply_control', label);
   }
 });

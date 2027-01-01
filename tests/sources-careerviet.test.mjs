@@ -261,3 +261,33 @@ test('fetchCareerviet(): rejects an off-host endpoint before any request is made
     /untrusted hostname/,
   );
 });
+
+// CAR-324 (parent #7384): visibleText is the shared linear one. The lazy
+// /<!--[\s\S]*?-->/g rescanned the rest of the text from every `<!--` with no
+// `-->` (20,000 took 1.4 s here) and /<[^>]+>/g from every unclosed `<`
+// (40,000 took about 4 s). The linear forms hand an unclosed run back
+// unchanged, so the output is the same.
+test('visibleText(): a "<" inside an attribute is part of the tag, an unclosed "<!--" and "<" are text (as before)', () => {
+  assert.equal(visibleText('<li title="a<b">Hồ &amp; <b>Chí Minh</b>'), 'Hồ & Chí Minh');
+  assert.equal(visibleText('Hà Nội <!-- noted'), 'Hà Nội <!-- noted');
+  assert.equal(visibleText('5 < 10'), '5 < 10');
+  assert.equal(visibleText(null), '');
+});
+
+test('visibleText(): 40,000 unclosed "<" and 20,000 unclosed "<!--" are stripped within budget (linear, parent #7384)', () => {
+  // The quadratic shapes take seconds on every run; the linear ones well under
+  // a millisecond, which a loaded runner can still stall — the fastest of
+  // three runs is what the bound is checked against.
+  const time = (label, input) => {
+    let best = Infinity;
+    for (let i = 0; i < 3 && best >= 200; i += 1) {
+      const started = performance.now();
+      const out = visibleText(input);
+      best = Math.min(best, performance.now() - started);
+      assert.equal(out, input, 'an unclosed run is handed back unchanged');
+    }
+    assert.ok(best < 200, `visibleText on ${label} took ${best.toFixed(0)} ms — the quadratic strip is back`);
+  };
+  time('40,000 unclosed "<"', '<'.repeat(40_000));
+  time('20,000 unclosed "<!--"', '<!--'.repeat(20_000));
+});

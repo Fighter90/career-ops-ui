@@ -18,6 +18,7 @@
  * Used by the ibm adapter (server/lib/portals/adapters/ibm.mjs).
  */
 import { fetchJsonWithRetry } from '../http-json.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import { parseDate } from '../parse-date.mjs';
 
 export const API_URL = 'https://www-api.ibm.com/search/api/v2';
@@ -219,5 +220,9 @@ export async function fetchIbm(apiUrl = API_URL, opts = {}) {
   if (stopReason === 'cap') {
     console.error(`⚠️  ibm: ${company.name || 'IBM'} truncated at max_pages=${maxPages} (${out.length} jobs) — raise max_pages on this entry for more`);
   }
+  // The stop reason that drives the warnings marks the result too, so scan.mjs
+  // logs a partly read board `partial` (lib/board-truncation.mjs). 'cap' is
+  // named page-cap, as in themuse.mjs.
+  if (stopReason !== 'complete') markTruncated(out, stopReason === 'cap' ? 'page-cap' : stopReason, { fetched: out.length });
   return out;
 }

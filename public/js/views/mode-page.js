@@ -491,7 +491,15 @@
       const URG_ICON = { urgent: '🔴', overdue: '🟠', waiting: '🟡', cold: '🔵' };
       async function load() {
         let d = null;
-        try { d = await API.get('/api/followup'); } catch { d = null; }
+        let aliases = {};
+        try {
+          const [followupRes, stagesRes] = await Promise.all([
+            API.get('/api/followup'),
+            API.get('/api/tracker/stages').catch(() => null),
+          ]);
+          d = followupRes;
+          aliases = (stagesRes && stagesRes.aliases) || {};
+        } catch { d = null; }
         body.innerHTML = '';
         if (!d || d.available !== true) {
           // CAR-21 (v1.243.0) — reason-aware: not-found stays muted;
@@ -545,7 +553,9 @@
           c('td', null, String(e.num ?? e.appNum ?? '')),
           c('td', null, String(e.company || '')),
           c('td', null, String(e.role || '')),
-          c('td', null, String(e.status || '')),
+          c('td', null, (window.TrackerStages && typeof window.TrackerStages.statusLabel === 'function'
+            ? window.TrackerStages.statusLabel(e.status, t, aliases)
+            : String(e.status || ''))),
           c('td', null, `${URG_ICON[e.urgency] || ''} ${String(e.urgency || '')}`),
           c('td', { style: { fontVariantNumeric: 'tabular-nums' } }, e.daysUntilNext == null ? '—' : String(e.daysUntilNext)),
         ]));

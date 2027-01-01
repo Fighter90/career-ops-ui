@@ -183,9 +183,14 @@ export function assertHost(url) {
   return url;
 }
 
-/** @param {string} s */
+/**
+ * The strip is linear (parent #7384): a match is replaced only when the tag
+ * closed, so a run of unclosed `<` is handed back once instead of being
+ * rescanned to the end of the fragment from every `<`.
+ * @param {string} s
+ */
 function stripTags(s) {
-  return decodeEntities(String(s).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(String(s).replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**

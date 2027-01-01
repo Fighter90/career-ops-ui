@@ -90,3 +90,21 @@ test('assertHecklerkochUrl: https + heckler-koch.com hosts only', () => {
   assert.throws(() => assertHecklerkochUrl('https://evil.com/x'), /untrusted hostname/);
   assert.throws(() => assertHecklerkochUrl('not-a-url'), /invalid URL/);
 });
+
+// CAR-325 (parent #7384): clean()'s `/<[^>]*>/g` is quadratic on text with
+// many `<` and no closing `>` — each opener scans to the end before it fails,
+// then the next one does the same (40,000 of them took seconds per call).
+
+test('parseListing: normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  const [row] = parseListing(anchor('abc123', 'Softwaresystems <b>Engineer</b> &amp; more'));
+  assert.equal(row.title, 'Softwaresystems Engineer & more');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 2000; i++) {
+    const started = performance.now();
+    parseListing(anchor('abc123', `Engineer ${'<'.repeat(40_000)}`));
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 2000, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});

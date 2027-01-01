@@ -63,6 +63,7 @@
  * Used by the gupy adapter (server/lib/portals/adapters/gupy.mjs).
  */
 import { fetchJsonWithRetry, delay, BROWSER_LIKE_USER_AGENT } from '../http-json.mjs';
+import { markTruncated } from '../board-truncation.mjs';
 import { resolveProfileKeywords } from './jobbankca.mjs';
 
 export const meta = {
@@ -383,6 +384,9 @@ export async function fetchGupy(endpoint = API_BASE, opts = {}) {
   /** @type {any} */
   let firstError = null;
   let succeededOnce = false;
+  // Why part of the board went unread, first cause first; null while it is
+  // whole. Set beside each warning below, so the two never disagree.
+  let partialReason = null;
 
   for (const keyword of keywords) {
     if (pagesAttempted >= pageBudget) break;
@@ -415,6 +419,7 @@ export async function fetchGupy(endpoint = API_BASE, opts = {}) {
         if (probing) throw err;
         if (firstError === null) firstError = err;
         console.error(`gupy: sweep "${keyword}" stopped at page ${page}: ${/** @type {any} */ (err)?.message || String(err)}`);
+        partialReason ??= 'fetch-error';
         break;
       }
       succeededOnce = true;
@@ -443,6 +448,7 @@ export async function fetchGupy(endpoint = API_BASE, opts = {}) {
         console.error(
           `gupy: "${keyword}" truncated at max_pages=${maxPages} (${maxPages * PER_PAGE} postings read, feed has more); ${remedy}`,
         );
+        partialReason ??= 'page-cap';
       }
     }
   }
@@ -450,5 +456,8 @@ export async function fetchGupy(endpoint = API_BASE, opts = {}) {
   // No sweep produced a page: an outage or changed payload must surface, with
   // the ORIGINAL error (status intact), not pass for a quiet zero.
   if (!succeededOnce && firstError !== null) throw firstError;
+  // A partly read board says so in the return value, so scan.mjs logs it
+  // `partial` instead of `reachable` (lib/board-truncation.mjs).
+  if (partialReason) markTruncated(out, partialReason, { fetched: out.length });
   return out;
 }

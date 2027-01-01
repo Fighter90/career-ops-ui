@@ -284,6 +284,7 @@ test('fetchOcc(): dedups by posting id when OCC re-serves page 1, then stops', a
   assert.equal(jobs.length, 2);
   assert.equal(calls.length, 2);
   assert.equal(calls[1].url, 'https://www.occ.com.mx/empleos/de-automatizacion-pagina-2/en-nuevo-leon/');
+  assert.equal(jobs.truncated, undefined, 'a fully read board stays unmarked');
 });
 
 test('fetchOcc(): paces between requests with the injected sleep', async () => {
@@ -309,6 +310,23 @@ test('fetchOcc(): tolerates one failed keyword when another answers', async () =
   const { impl } = router((url) => (url === 'https://www.occ.com.mx/empleos/de-dead/' ? res('gone', 404) : res(FIXTURE)));
   const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['dead', 'alive'], max_pages: 1 }), ...noSleep });
   assert.equal(jobs.length, 2);
+  // The failed keyword was never read, so the result says the board is partial:
+  // the scan logs it partial instead of reachable (parent #6987).
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 2);
+});
+
+test('fetchOcc(): keeps page 1 and marks the board partial when a later page fails', async () => {
+  // The rest of that keyword was never read: unmarked, the scan would log the
+  // board reachable as if every page had answered (parent #6987).
+  const { impl } = router((url) => {
+    if (url.includes('-pagina-2')) return res('boom', 500);
+    return res(FIXTURE);
+  });
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['alive'], max_pages: 3 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 2);
 });
 
 test('fetchOcc(): returns [] for a genuinely empty search without throwing', async () => {
@@ -330,6 +348,9 @@ test('fetchOcc(): tolerates one challenged keyword when another parses', async (
   const { impl } = router((url) => (url === 'https://www.occ.com.mx/empleos/de-roto/' ? res(CHALLENGE_PAGE) : res(FIXTURE)));
   const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['roto', 'bueno'], max_pages: 1 }), ...noSleep });
   assert.equal(jobs.length, 2);
+  // A challenged keyword is an unread keyword — the board is partial (parent #6987).
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 2);
 });
 
 test('fetchOcc(): emits the "?" marker for an unparsed employer, not the board name', async () => {
@@ -407,4 +428,55 @@ test('fetchOcc(): rejects an unsafe endpoint before any request is made', async 
     await assert.rejects(fetchOcc(url, { fetchImpl: impl, company: occ({ queries: ['x'] }), ...noSleep }), /occ:/);
   }
   assert.equal(calls.length, 0);
+});
+
+// CAR-325 (parent #7384): text()'s `/<[^>]+>/g` is quadratic on text with
+// many `<` and no closing `>` — each opener scans to the end before it fails,
+// then the next one does the same (40,000 of them took seconds per call).
+
+test('parseCards(): normal HTML strips as before; 40,000 unclosed "<" within budget', () => {
+  const card = (h2) => `<div class="card-job-offer" data-id='1'>${h2}</div>`;
+  const [j] = parseCards(card('<h2>INGENIERO <b>DE</b> AUTOMATIZACI&#xD3;N &amp; m&#xE1;s</h2>'));
+  assert.equal(j.title, 'INGENIERO DE AUTOMATIZACIÓN & más');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 2000; i++) {
+    const started = performance.now();
+    parseCards(card(`<h2>${'<'.repeat(40_000)}</h2>`));
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 2000, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});
+
+// ---------------------------------------------------------------------------
+// CAR-325 (parent #6987) — a partly read board is marked, never silent
+// ---------------------------------------------------------------------------
+
+test('fetchOcc(): leaves a fully read board unmarked', async () => {
+  const { impl } = router(() => res(FIXTURE));
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['a'], max_pages: 1 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined);
+});
+
+test('fetchOcc(): keeps page 1 and marks the board partial when a later page fails', async () => {
+  const { impl } = router((url) => (/pagina-2/.test(url) ? res('gone', 404) : res(FIXTURE)));
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['a'], max_pages: 2 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(jobs.truncated, { reason: 'fetch-error', fetched: 2 });
+});
+
+test('fetchOcc(): marks the board partial when one keyword fails and another answers', async () => {
+  const { impl } = router((url) => (url === 'https://www.occ.com.mx/empleos/de-dead/' ? res('gone', 404) : res(FIXTURE)));
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['dead', 'alive'], max_pages: 1 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
+});
+
+test('fetchOcc(): marks the board partial when one keyword is challenged and another parses', async () => {
+  const { impl } = router((url) => (url === 'https://www.occ.com.mx/empleos/de-roto/' ? res(CHALLENGE_PAGE) : res(FIXTURE)));
+  const jobs = await fetchOcc(BASE_URL, { fetchImpl: impl, company: occ({ queries: ['roto', 'bueno'], max_pages: 1 }), ...noSleep });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated?.reason, 'fetch-error');
 });

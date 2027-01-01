@@ -39,8 +39,13 @@
           return;
         }
         var csv = await file.text();
-        var plan = await window.API.post('/api/tracker/import-csv', { csv: csv, source: file.name });
-        preview(csv, file.name, plan, t);
+        var results = await Promise.all([
+          window.API.post('/api/tracker/import-csv', { csv: csv, source: file.name }),
+          window.API.get('/api/tracker/stages').catch(function () { return null; }),
+        ]);
+        var plan = results[0];
+        var aliases = (results[1] && results[1].aliases) || {};
+        preview(csv, file.name, plan, t, aliases);
       } catch (e) {
         window.UI.toast((e && e.message) || t('common.error', 'Error'), 'error');
       } finally {
@@ -53,7 +58,7 @@
     input.click();
   }
 
-  function preview(csv, source, plan, t) {
+  function preview(csv, source, plan, t, aliases) {
     var c = window.UI.el;
     var summary = c('p', { className: 'modal-msg' },
       t('import.summary', 'To import: {imported} · Duplicates: {duplicates} · Skipped: {skipped}')
@@ -74,8 +79,11 @@
           c('th', { scope: 'col' }, t('import.colReason', 'Reason')),
         ])),
         c('tbody', null, shown.map(function (r) {
+          var statusText = (window.TrackerStages && typeof window.TrackerStages.statusLabel === 'function')
+            ? window.TrackerStages.statusLabel(r.status, t, aliases)
+            : r.status;
           return c('tr', null, [
-            cell(r.company), cell(r.role), cell(r.status), cell(r.date),
+            cell(r.company), cell(r.role), cell(statusText), cell(r.date),
             cell(r.outcome === 'import' ? '' : (r.reason || r.outcome)),
           ]);
         })),

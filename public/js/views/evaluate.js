@@ -34,6 +34,65 @@ Router.register('evaluate', async () => {
     jdInput.value = `URL: ${prefillUrl}\n\n[paste JD text here]`;
   }
 
+  const saveName = c('input', { type: 'text', className: 'input', id: 'eval-save-name' });
+  async function saveOnly() {
+    const text = jdInput.value.trim();
+    if (!text) {
+      UI.toast(t('eval.emptyJd', 'JD is required — paste the full job description'), 'error');
+      jdInput.focus();
+      return;
+    }
+    const payload = { text, slug: saveName.value.trim() };
+    try {
+      let result;
+      try {
+        result = await API.post('/api/jds', payload);
+      } catch (err) {
+        if (err.status !== 409 || !err.data?.name) throw err;
+        const replace = await UI.confirm(
+          t('eval.replaceJd', 'Replace the saved job description?'), err.data.name,
+          { danger: true, confirmLabel: t('common.save', 'Save') });
+        if (!replace) return;
+        result = await API.post('/api/jds', { ...payload, overwrite: true });
+      }
+      UI.toast(t('eval.savedAs', 'Saved') + ' · ' + result.name, 'success');
+    } catch (err) {
+      UI.toast(err.message, 'error');
+    }
+  }
+
+  // CAR-431 — a rejected provider key gets localized copy + guidance; the
+  // raw provider detail stays behind a Details disclosure. Kept outside run()
+  // so the template-guard contract in run() stays easy to scan.
+  function renderEvalError(e) {
+    out.innerHTML = '';
+    const explain = (window.ProviderStatus && typeof window.ProviderStatus.explainError === 'function')
+      ? window.ProviderStatus.explainError(e, t) : null;
+    const authProblem = (explain && explain.kind === 'provider_auth')
+      || (e && (e.code === 'provider_auth' || (e.data && e.data.code === 'provider_auth')));
+    if (authProblem && typeof CustomEvent === 'function'
+      && typeof document !== 'undefined' && typeof document.dispatchEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('providers-changed'));
+    }
+    if (explain) {
+      out.appendChild(c('div', { className: 'empty' }, [
+        c('div', { style: { fontWeight: '600', marginBottom: '4px' } }, explain.message),
+        c('div', { style: { marginBottom: '8px' } }, explain.hint),
+        c('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' } }, [
+          c('a', { href: '#/config?tab=api-keys' }, t('provider.authCta', 'Open Settings →')),
+          c('a', { href: '#/health' }, t('provider.healthCta', 'Open Health')),
+        ]),
+        explain.detail ? c('details', null, [
+          c('summary', { style: { cursor: 'pointer', fontSize: '12px', color: 'var(--foggy)' } }, t('toast.details', 'Details')),
+          c('code', { style: { display: 'block', marginTop: '4px', fontSize: '12px', overflowWrap: 'anywhere' } }, explain.detail),
+        ]) : null,
+      ]));
+    } else {
+      // CAR-137 — the bare 'failed' fallback became a specific, actionable message.
+      out.appendChild(c('div', { className: 'empty' }, t('common.error') + ': ' + ((e && e.message) || t('err.evaluate.failed', 'Evaluation failed — check a provider key on #/config, or run again.'))));
+    }
+  }
+
   async function run() {
     const jd = jdInput.value.trim();
     // UX-D-F (v1.58.43) — empty submit used to fall through the
@@ -100,7 +159,15 @@ Router.register('evaluate', async () => {
             if (settled) return;
             if (ev === 'done') { settled = true; resolve(data); }
             else if (ev === 'stage') setStage(data.name, data.detail);
-            else if (ev === 'error') { settled = true; reject(new Error(data.message || 'stream error')); }
+            else if (ev === 'error') {
+              settled = true;
+              const err = new Error(data.message || 'stream error');
+              err.data = data;
+              if (data && data.status != null) err.status = data.status;
+              if (data && data.code) err.code = data.code;
+              if (data && data.provider) err.provider = data.provider;
+              reject(err);
+            }
           }, ctrl.signal);
         } catch { /* postStream resolves on every path; a throw must not hang either */ }
         if (!settled) {
@@ -120,9 +187,7 @@ Router.register('evaluate', async () => {
       }
       renderResult(r);
     } catch (e) {
-      out.innerHTML = '';
-      // CAR-137 — the bare 'failed' fallback became a specific, actionable message.
-      out.appendChild(c('div', { className: 'empty' }, t('common.error') + ': ' + ((e && e.message) || t('err.evaluate.failed', 'Evaluation failed — check a provider key on #/config, or run again.'))));
+      renderEvalError(e);
     } finally {
       // The run settled: disarm the slot unless a newer run re-armed it.
       if (abortRun === stop) abortRun = null;
@@ -258,12 +323,17 @@ Router.register('evaluate', async () => {
       c('label', { htmlFor: 'save-jd', className: 'flex', style: { gap: '8px', userSelect: 'none' } }, [
         saveJd, c('span', null, t('eval.saveJd')),
       ]),
-      c('div', { className: 'flex gap-3 mt-3' }, [
+      c('div', { className: 'field mt-3' }, [
+        c('label', { htmlFor: 'eval-save-name' }, t('eval.saveName', 'File name for Save only (optional)')),
+        saveName,
+      ]),
+      c('div', { className: 'flex gap-3 mt-3', style: { flexWrap: 'wrap' } }, [
         // WS2 #20 — spinner-wrap so the button disables + shows a busy
         // state during the long LLM call (was plain `onClick: run`,
         // allowing duplicate submissions).
         c('button', { className: 'btn btn-primary', onClick: (e) => UI.withSpinner(e.currentTarget, run) }, t('eval.btnEval')),
-        c('button', { className: 'btn btn-ghost', onClick: () => { jdInput.value = ''; out.innerHTML = ''; } }, t('eval.btnClear')),
+        c('button', { id: 'eval-save-only', className: 'btn btn-ghost', onClick: (e) => UI.withSpinner(e.currentTarget, saveOnly) }, t('eval.saveOnly', 'Save only')),
+        c('button', { className: 'btn btn-ghost', onClick: () => { saveName.value = ''; jdInput.value = ''; out.innerHTML = ''; } }, t('eval.btnClear')),
       ]),
     ]),
 

@@ -100,13 +100,18 @@ export function toEpochMs(value) {
  * the way out and always answers with real HTML). A second strip after the
  * decode is deliberately NOT added — it re-introduced two HIGH CodeQL alerts
  * (js/double-escaping, js/bad-tag-filter) before the API stopped
- * mixing entity-encoded and raw-HTML descriptions row by row. Exported for tests.
+ * mixing entity-encoded and raw-HTML descriptions row by row.
+ *
+ * The tag strip is linear (parent #7384): a match is replaced only when it
+ * closed, so a run of `<` with no `>` is consumed once and handed back instead
+ * of being rescanned to the end of the description from every `<`. The output
+ * on every input is what `/<[^>]*>/g` produced. Exported for tests.
  * @param {unknown} html
  * @returns {string}
  */
 export function htmlToText(html) {
   if (typeof html !== 'string' || !html) return '';
-  return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(html.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**
