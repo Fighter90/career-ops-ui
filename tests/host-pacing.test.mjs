@@ -10,11 +10,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  configureHostPacing, createPacer, hostFamily, pacerForHost, resetHostPacing, hostPacingStats,
+  configureHostPacing, createPacer, hostFamily, pacerForHost, paceHost, resetHostPacing, hostPacingStats,
 } from '../server/lib/host-pacing.mjs';
 import { fetchJson, isCloudflareChallenge } from '../server/lib/http-json.mjs';
 import {
   isRateLimitedError, rateLimitedItem, resolveRateLimitRetry, retryRateLimitedBoards,
+  RATE_LIMIT_RETRY_DEFAULTS,
 } from '../server/lib/deferred-board-retry.mjs';
 import { makeTimeoutFetch } from '../server/lib/fetch-timeout.mjs';
 
@@ -188,7 +189,7 @@ test('the transport feeds only the parent\'s buckets: a 5xx feeds nothing, a 2xx
   // interval on 500s, and a stray cf-mitigated header on a 200 is a success.
   configureHostPacing({ workday: { requests_per_minute: 6000 } }); // 10 ms base
   const url = 'https://visa.wd5.myworkdayjobs.com/wday/cxs/visa/Visa/jobs';
-  const refused = makeTimeoutFetch(async () => new Response('no', { status: 429 }));
+  const refused = makeTimeoutFetch(async () => new Response('no', { status: 429, headers: { 'retry-after': '0' } }));
   const broken = makeTimeoutFetch(async () => new Response('boom', { status: 500 }));
   const okStray = makeTimeoutFetch(async () => new Response('{"total":0,"jobPostings":[]}', {
     status: 200, headers: { 'content-type': 'application/json', 'cf-mitigated': 'challenge' },
@@ -204,7 +205,7 @@ test('the transport feeds only the parent\'s buckets: a 5xx feeds nothing, a 2xx
     assert.equal(st.intervalMs, 10, 'twenty 2xx successes halved the interval back — a 2xx feeds onSuccess');
     // A 304 is "the answer to If-None-Match, not a failed board" (parent
     // fetchInContext): counted as a success, like the parent.
-    const re429 = makeTimeoutFetch(async () => new Response('no', { status: 429 }));
+    const re429 = makeTimeoutFetch(async () => new Response('no', { status: 429, headers: { 'retry-after': '0' } }));
     await assert.rejects(fetchJson(re429, url));
     assert.equal(hostPacingStats().workday.intervalMs, 20, 'the second 429 doubled it again');
     const notModified = makeTimeoutFetch(async () => new Response(null, { status: 304 }));
@@ -227,6 +228,40 @@ test('pacing is opt-in per family; a bad rate warns and leaves the family unpace
   assert.equal(warnings.length, 1);
   assert.match(warnings[0], /NOT paced/);
   resetHostPacing();
+});
+
+test('unset pacing config, empty rates, paceHost no-op and default sleep paths', async () => {
+  assert.deepEqual(configureHostPacing(undefined), {});
+  assert.deepEqual(configureHostPacing({ workday: { requests_per_minute: '' } }), {});
+  assert.equal(await paceHost('boards-api.greenhouse.io'), null);
+  assert.equal(hostFamily(''), null);
+  // Default sleep really waits once, and an already-aborted signal unblocks it.
+  configureHostPacing({ workday: { requests_per_minute: 60000 } });
+  try {
+    const pacer = await paceHost('visa.wd5.myworkdayjobs.com');
+    assert.ok(pacer, 'a paced host returns its family pacer');
+    assert.ok((await pacer.acquire()) >= 0);
+    const ctrl = new AbortController();
+    ctrl.abort();
+    const started = Date.now();
+    await pacer.acquire(ctrl.signal);
+    assert.ok(Date.now() - started < 500, 'the aborted acquire did not wait the interval');
+  } finally {
+    resetHostPacing();
+  }
+});
+
+test('resolveRateLimitRetry rejects non-mapping / null input with a warning', () => {
+  const warnings = [];
+  assert.deepEqual(resolveRateLimitRetry(null, () => {}), RATE_LIMIT_RETRY_DEFAULTS);
+  assert.deepEqual(resolveRateLimitRetry('rounds: 2', (m) => warnings.push(m)), RATE_LIMIT_RETRY_DEFAULTS);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /must be a mapping/);
+  // A negative Retry-After falls back to the default cooldown, not a hold of 0.
+  const clock = fakeClock();
+  const pacer = createPacer({ requestsPerMinute: 60, ...clock });
+  pacer.onRateLimited(-5);
+  assert.equal(pacer.intervalMs, 2000);
 });
 
 test('isCloudflareChallenge reads the cf-mitigated header the transport keeps on the error', () => {
@@ -364,4 +399,55 @@ test('rounds: 0 never retries', async () => {
   });
   assert.equal(rounds, 0);
   assert.equal(h.attempts.get('Visa'), 1);
+});
+
+test('an aborted signal stops the retry rounds without forgetting the queued board', async () => {
+  const clock = fakeClock();
+  const h = harness({ Visa: () => challengeError() }, clock);
+  await h.runBoard({ name: 'Visa' });
+  const ctrl = new AbortController();
+  let sleeps = 0;
+  const { rounds, retried } = await retryRateLimitedBoards({
+    queue: h.queue,
+    runBoard: (company) => h.runBoard(company),
+    beforeRetry: ({ company }) => h.failed.delete(company.name),
+    signal: ctrl.signal,
+    now: clock.now,
+    sleep: async (ms) => { sleeps++; clock.advance(ms); ctrl.abort(); },
+  });
+  assert.equal(rounds, 0, 'no round was started');
+  assert.equal(sleeps, 1);
+  assert.equal(h.attempts.get('Visa'), 1, 'only the sweep ran');
+  assert.ok(h.failed.has('Visa'), 'the failure was not forgotten');
+  assert.equal(h.queue.length, 1, 'the unretried board stays on the queue');
+  assert.equal(retried.size, 0);
+});
+
+test('an abort mid-round skips the boards not yet started and keeps their failures', async () => {
+  const clock = fakeClock();
+  const h = harness({
+    A: (n) => (n === 1 ? challengeError() : 'ok'),
+    B: () => challengeError(),
+  }, clock);
+  await h.runBoard({ name: 'A' });
+  await h.runBoard({ name: 'B' });
+  const ctrl = new AbortController();
+  const started = [];
+  const { rounds } = await retryRateLimitedBoards({
+    queue: h.queue,
+    runBoard: async (company) => {
+      started.push(company.name);
+      await h.runBoard(company);
+      ctrl.abort(); // client goes away while the first retry is in flight
+    },
+    beforeRetry: ({ company }) => h.failed.delete(company.name),
+    signal: ctrl.signal,
+    now: clock.now,
+    sleep: clock.sleep,
+    policy: { ...RATE_LIMIT_RETRY_DEFAULTS, rounds: 3, base_delay_s: 0, max_delay_s: 1, concurrency: 1 },
+  });
+  assert.equal(rounds, 1);
+  assert.deepEqual(started, ['A'], 'the queued second board was never requested');
+  assert.ok(h.queue.some((item) => item.company.name === 'B'), 'B is still queued/failed');
+  assert.ok(h.failed.has('B'), 'the skipped board\'s failure is kept');
 });

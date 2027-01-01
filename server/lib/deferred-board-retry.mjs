@@ -93,6 +93,7 @@ async function pool(items, limit, fn) {
  *   sleep?: (ms: number) => Promise<void>,
  *   log?: (line: string) => void,
  *   nameOf?: (company: any) => string,
+ *   signal?: AbortSignal|null,
  * }} options
  * @returns {Promise<{ rounds: number, retried: Set<any> }>}
  */
@@ -105,25 +106,39 @@ export async function retryRateLimitedBoards({
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   log = () => {},
   nameOf = (c) => c?.name ?? String(c),
+  signal = null,
 }) {
   const retried = new Set();
   let round = 0;
   const maxMs = policy.max_delay_s * 1000;
   while (queue.length > 0 && round < policy.rounds) {
-    round++;
+    if (signal?.aborted) break;
     const pending = queue.splice(0);
-    const backoffMs = Math.min(policy.base_delay_s * 1000 * 2 ** (round - 1), maxMs);
+    const nextRound = round + 1;
+    const backoffMs = Math.min(policy.base_delay_s * 1000 * 2 ** (nextRound - 1), maxMs);
     // Each board waits at least the backoff since IT failed, and at least what
     // its own Retry-After asked for; the round starts when the latest is due.
     const dueAt = Math.max(...pending.map((p) => p.failedAt + Math.min(Math.max(backoffMs, p.retryAfterMs ?? 0), maxMs)));
     const waitMs = Math.max(0, dueAt - now());
-    log(`scan: ${pending.length} board(s) were rate-limited or challenged; retry round ${round} of ${policy.rounds} in ${Math.round(waitMs / 1000)}s, ${policy.concurrency} at a time: ${pending.map((p) => nameOf(p.company)).join(', ')}`);
+    log(`scan: ${pending.length} board(s) were rate-limited or challenged; retry round ${nextRound} of ${policy.rounds} in ${Math.round(waitMs / 1000)}s, ${policy.concurrency} at a time: ${pending.map((p) => nameOf(p.company)).join(', ')}`);
     if (waitMs > 0) await sleep(waitMs);
+    // Aborted while waiting (or inside sleep): no request went out, so the
+    // boards keep their failures and stay queued; nothing is forgotten.
+    if (signal?.aborted) {
+      queue.push(...pending);
+      break;
+    }
+    round = nextRound;
     await pool(pending, policy.concurrency, async (item) => {
+      if (signal?.aborted) {
+        queue.push(item);
+        return;
+      }
       retried.add(item.company);
       beforeRetry(item);
       await runBoard(item.company, item);
     });
+    if (signal?.aborted) break;
     // A round that read NONE of its boards says the refusal is not wearing
     // off with time (measured 2026-11-20: Workday's challenge keys on the
     // client, not the rate). Further rounds would only repeat it.

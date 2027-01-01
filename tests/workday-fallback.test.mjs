@@ -59,6 +59,20 @@ test('429 rate-limit → throws with status 429 so the scanner retries the board
   });
 });
 
+test('403 Cloudflare challenge → throws too (the scanner retries a challenged board)', async () => {
+  const stubFetch = async () => ({
+    ok: false,
+    status: 403,
+    headers: new Headers({ 'cf-mitigated': 'challenge' }),
+    json: async () => ({}),
+  });
+  await assert.rejects(fetchWorkday(ENDPOINT, { fetchImpl: stubFetch }), (err) => {
+    assert.equal(err.status, 403);
+    assert.equal(err.cfMitigated, 'challenge');
+    return true;
+  });
+});
+
 test('non-JSON HTML body → returns [] + flags non-JSON reason', async () => {
   const stubFetch = async () => ({
     ok: true,

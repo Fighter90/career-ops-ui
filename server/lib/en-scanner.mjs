@@ -41,7 +41,7 @@ import { classifyFetchErrorKind, isTransientFetchError } from './fetch-error-kin
 // shares an upstream rate limit (every Workday tenant sits behind one
 // Cloudflare edge), and the deferred retry for boards that were rate-limited
 // anyway.
-import { configureHostPacing, hostPacingStats } from './host-pacing.mjs';
+import { configureHostPacing, hostPacingStats, resetHostPacing } from './host-pacing.mjs';
 import { isRateLimitedError, rateLimitedItem, resolveRateLimitRetry, retryRateLimitedBoards } from './deferred-board-retry.mjs';
 import { closesAtIso } from './posting-close.mjs';
 import { withFileLock, atomicWrite } from './file-lock.mjs';
@@ -791,6 +791,11 @@ export async function runEnScan(opts = {}) {
   // stderr: the route streams this log to the UI.
   if (process.env.CAREER_OPS_HOST_PACING !== '0') {
     configureHostPacing(portals.host_pacing, { warn: (m) => log('stderr', `⚠️  ${m}`) });
+  } else {
+    // A long-lived server keeps module state: skipping configure alone would
+    // leave an earlier paced run's pacers active. The kill switch turns them
+    // off for this run.
+    resetHostPacing();
   }
   const rateLimitRetry = resolveRateLimitRetry(portals.rate_limit_retry, (m) => log('stderr', `⚠️  ${m}`));
   // R-12 (CAR-91) — entries whose detection or fetch failed this run. Their
@@ -1051,7 +1056,7 @@ export async function runEnScan(opts = {}) {
       // forbids, and the board — not the request — is the unit to retry.
       if (rateLimited && rateLimitRetry.rounds > 0) {
         rateLimitedFailures.push({ ...rateLimitedItem(c, e), idx, errLine });
-      } else if (isTransientFetchError(e)) {
+      } else if (!rateLimited && isTransientFetchError(e)) {
         transientFailures.push({ company: c, idx, errLine });
       }
       return [];
@@ -1070,9 +1075,12 @@ export async function runEnScan(opts = {}) {
       log('stderr', `scan: retrying ${pending.length} board(s) that failed on a transient error, one at a time: ${pending.map((p) => p.company.name).join(', ')}`);
       for (const { company, idx, errLine } of pending) {
         if (signal?.aborted) break;
+        if (transientRetryGapMs > 0) await new Promise((r) => setTimeout(r, transientRetryGapMs));
+        // Aborted while waiting out the gap: the board was never retried, so
+        // its failure stays recorded (never counted as recovered).
+        if (signal?.aborted) break;
         retriedTargets.add(company);
         forgetFailure(company, errLine);
-        if (transientRetryGapMs > 0) await new Promise((r) => setTimeout(r, transientRetryGapMs));
         // The retry's own catch re-records the error (and can quarantine) if
         // it fails again; no third attempt is ever queued.
         rows[idx] = await fetchCompany(company, { countProgress: false, idx });
@@ -1105,9 +1113,13 @@ export async function runEnScan(opts = {}) {
       ({ rounds: rateLimitRoundsRun } = await retryRateLimitedBoards({
         queue: rateLimitedFailures,
         policy: rateLimitRetry,
+        signal,
         log: (line) => log('stderr', line),
         sleep: abortableRoundSleep,
-        beforeRetry: ({ company, errLine }) => { retriedTargets.add(company); forgetFailure(company, errLine); },
+        beforeRetry: ({ company, errLine }) => {
+          retriedTargets.add(company);
+          forgetFailure(company, errLine);
+        },
         runBoard: async (company, item) => {
           // The retry's own catch re-records the error (and re-queues it on
           // the rate-limited path) if it fails again.

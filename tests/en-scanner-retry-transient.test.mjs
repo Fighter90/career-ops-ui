@@ -367,17 +367,19 @@ test('a bad rate_limit_retry value warns and falls back per key', async () => {
   }
 });
 
-test('CAREER_OPS_HOST_PACING=0 keeps the scan from reconfiguring host pacing', async () => {
+test('CAREER_OPS_HOST_PACING=0 turns host pacing off even after a paced run', async () => {
   // The scanner configures pacing from portals.yml at the start of every run
-  // (an unset key resets it). The kill switch must skip that, so an operator
-  // (or a test) can hold pacing off for a run.
+  // (an unset key resets it). The kill switch must turn pacing OFF — a
+  // long-lived server keeps module state, so skipping configure alone would
+  // leave an earlier run's pacer holding requests.
   const { configureHostPacing, pacerForHost, resetHostPacing } = await import('../server/lib/host-pacing.mjs');
   writePortals(['tracked_companies: []']);
   configureHostPacing({ workday: { requests_per_minute: 60 } });
   try {
     process.env.CAREER_OPS_HOST_PACING = '0';
     await runEnScan({ writeFiles: false, onLog: () => {} });
-    assert.ok(pacerForHost('visa.wd5.myworkdayjobs.com'), 'the kill switch kept pacing state alone');
+    assert.equal(pacerForHost('visa.wd5.myworkdayjobs.com'), null,
+      'the kill switch clears the previous run’s pacer');
     delete process.env.CAREER_OPS_HOST_PACING;
     await runEnScan({ writeFiles: false, onLog: () => {} });
     assert.equal(pacerForHost('visa.wd5.myworkdayjobs.com'), null,
@@ -429,5 +431,119 @@ test('a partly-read board gets the run-summary call-out and lands in partialSour
     assert.equal(result.errors.length, 0, 'a partial read is not a failure');
   } finally {
     ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(capped), 1);
+  }
+});
+
+// CAR-337 (parent #7464) — an aborted scan must not forge a recovery: a board
+// that was never re-requested keeps its failure and its error line, and is
+// never listed among the recovered boards. Guards both retry passes.
+test('a scan aborted before a deferred retry round keeps its rate-limited board failed (never recovered)', async () => {
+  let attempts = 0;
+  const refused = makeAdapter('zz-car337-abort', async () => {
+    attempts++;
+    const err = new Error('HTTP 429');
+    err.status = 429;
+    throw err;
+  });
+  ALL_ADAPTERS.unshift(refused);
+  try {
+    writePortals([
+      'rate_limit_retry:',
+      '  rounds: 3',
+      '  base_delay_s: 5',
+      '  max_delay_s: 5',
+      '  concurrency: 1',
+      'tracked_companies:',
+      '  - name: Aborted Co',
+      '    provider: zz-car337-abort',
+    ]);
+    const ctrl = new AbortController();
+    const logs = [];
+    const result = await runEnScan({
+      writeFiles: false,
+      signal: ctrl.signal,
+      onLog: (s, l) => {
+        logs.push(`${s}:${l}`);
+        if (/retry round 1 of 3/.test(l)) ctrl.abort();
+      },
+    });
+    assert.equal(attempts, 1, 'aborted before the retry request');
+    assert.deepEqual(result.failedBoards, [
+      { company: 'Aborted Co', reason: 'HTTP 429', kind: 'rate_limited' },
+    ]);
+    assert.deepEqual(result.recoveredBoards, []);
+    assert.ok(result.errors.some((e) => e.startsWith('Aborted Co:')),
+      `the sweep error is kept: ${JSON.stringify(result.errors)}`);
+    assert.ok(!logs.some((l) => /failed in the sweep and were read on retry/.test(l)),
+      `no false recovered line: ${JSON.stringify(logs)}`);
+    assert.ok(!logs.some((l) => /still refused after/.test(l)),
+      'an aborted scan claims no retry round it did not run');
+  } finally {
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(refused), 1);
+  }
+});
+
+test('a scan aborted during the transient retry gap keeps the board failed (never recovered)', async () => {
+  let attempts = 0;
+  const flaky = makeAdapter('zz-car337-gap-abort', async () => {
+    attempts++;
+    throw new Error('fetch failed');
+  });
+  ALL_ADAPTERS.unshift(flaky);
+  const prevGap = process.env.CAREER_OPS_TRANSIENT_RETRY_GAP_MS;
+  process.env.CAREER_OPS_TRANSIENT_RETRY_GAP_MS = '100';
+  try {
+    writePortals([
+      'tracked_companies:',
+      '  - name: Gap Abort Co',
+      '    provider: zz-car337-gap-abort',
+    ]);
+    const ctrl = new AbortController();
+    const result = await runEnScan({
+      writeFiles: false,
+      signal: ctrl.signal,
+      onLog: (_s, l) => {
+        if (/retrying 1 board\(s\) that failed on a transient error/.test(l)) {
+          setTimeout(() => ctrl.abort(), 10);
+        }
+      },
+    });
+    assert.equal(attempts, 1, 'aborted before the retry request');
+    assert.equal(result.failedBoards.length, 1);
+    assert.equal(result.failedBoards[0].company, 'Gap Abort Co');
+    assert.deepEqual(result.recoveredBoards, []);
+    assert.ok(result.errors.some((e) => e.startsWith('Gap Abort Co:')),
+      `the sweep error is kept: ${JSON.stringify(result.errors)}`);
+  } finally {
+    if (prevGap === undefined) delete process.env.CAREER_OPS_TRANSIENT_RETRY_GAP_MS;
+    else process.env.CAREER_OPS_TRANSIENT_RETRY_GAP_MS = prevGap;
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(flaky), 1);
+  }
+});
+
+test('a 503 challenge is rate_limited even with the deferred pass off — never transient-retried', async () => {
+  let attempts = 0;
+  const challenged503 = makeAdapter('zz-car337-503-challenge', async () => {
+    attempts++;
+    const err = new Error('HTTP 503 (Cloudflare challenge, cf-mitigated: challenge)');
+    err.status = 503;
+    err.cfMitigated = 'challenge';
+    throw err;
+  });
+  ALL_ADAPTERS.unshift(challenged503);
+  try {
+    writePortals([
+      ...rateLimitPolicy(0),
+      'tracked_companies:',
+      '  - name: Challenge 503 Co',
+      '    provider: zz-car337-503-challenge',
+    ]);
+    const result = await runEnScan({ writeFiles: false, onLog: () => {} });
+    assert.equal(attempts, 1, 'a challenge is not a transient retry, even with rounds: 0');
+    assert.deepEqual(result.failedBoards, [
+      { company: 'Challenge 503 Co', reason: 'HTTP 503 (Cloudflare challenge, cf-mitigated: challenge)', kind: 'rate_limited' },
+    ]);
+  } finally {
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(challenged503), 1);
   }
 });

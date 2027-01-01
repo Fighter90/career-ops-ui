@@ -16,20 +16,7 @@ before(async () => {
   sec = await import('../server/lib/security.mjs');
 });
 
-// A quadratic strip is slow on every run; a loaded runner stalls one run at
-// random — so the fastest of up to three is what the bound is checked against
-// (the same convention the CAR-285 gates use: tests/jd-parse.test.mjs,
-// tests/cv-voice.test.mjs). The v1.271.21 release gate caught this gate's
-// single-shot Date.now() measurement reporting a linear 19 ms scan at 3252 ms.
-const timedLinear = (fn, bound) => {
-  let fastest = Infinity;
-  for (let i = 0; i < 3 && fastest >= bound; i++) {
-    const t = performance.now();
-    fn();
-    fastest = Math.min(fastest, performance.now() - t);
-  }
-  return fastest;
-};
+const timed = (fn) => { const t = Date.now(); fn(); return Date.now() - t; };
 
 test('adversarial unclosed-tag runs are sanitized in linear time', () => {
   const N = 40_000; // ~320 KB each; the old regexes needed minutes here
@@ -41,13 +28,13 @@ test('adversarial unclosed-tag runs are sanitized in linear time', () => {
     mixed: '<svg <form <style '.repeat(N / 3),
   };
   for (const [name, s] of Object.entries(inputs)) {
-    const ms = timedLinear(() => sec.stripDangerousMarkdown(s), 1500);
-    assert.ok(ms < 1500, `${name}: ${Math.round(ms)}ms`);
+    const ms = timed(() => sec.stripDangerousMarkdown(s));
+    assert.ok(ms < 1500, `${name}: ${ms}ms`);
     const out = sec.stripDangerousMarkdown(s);
     assert.doesNotMatch(out, /<\s*\/?\s*(script|iframe|svg|form|style)\b/i, name);
   }
-  const ms = timedLinear(() => sec.sanitizeJobDescription('<script '.repeat(N * 4)), 1500);
-  assert.ok(ms < 1500, `sanitizeJobDescription: ${Math.round(ms)}ms`);
+  const ms = timed(() => sec.sanitizeJobDescription('<script '.repeat(N * 4)));
+  assert.ok(ms < 1500, `sanitizeJobDescription: ${ms}ms`);
 });
 
 test('paired removal keeps the old semantics', () => {
