@@ -4,6 +4,15 @@
 > ⏳ **Uwaga o zakresie** — plik zawiera obecnie pełną historię wydań; wpisy sprzed dodania polskiego znajdują się poniżej w angielskim oryginale (tłumaczenie w toku).
 > _Wpisy od [1.271.3] czekają na tłumaczenie — angielski oryginał poniżej._
 
+## [1.271.96] — 2027-01-01
+
+### Naprawiono
+- **Fixed** the site FAQ: its heading is now centered and the answers are shorter across all 18 locale files, making the FAQ quicker to scan.
+
+### Uwagi
+- Deliberately NOT changed: the FAQ questions themselves and the overall FAQ structure stay as they were.
+
+
 ## [1.271.95] — 2027-01-01
 
 ### Naprawiono

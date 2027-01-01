@@ -3,6 +3,15 @@
 > **i18n 註記** — 本檔案已完整翻譯為繁體中文(臺灣慣用語)。規範英文正文仍以 [🇬🇧 CHANGELOG.md](CHANGELOG.md) 為準。
 > _自 [1.271.3] 起的條目待翻譯——英文原文見下方。_
 
+## [1.271.96] — 2027-01-01
+
+### 修復
+- **Fixed** the site FAQ: its heading is now centered and the answers are shorter across all 18 locale files, making the FAQ quicker to scan.
+
+### 備註
+- Deliberately NOT changed: the FAQ questions themselves and the overall FAQ structure stay as they were.
+
+
 ## [1.271.95] — 2027-01-01
 
 ### 修復

@@ -3,6 +3,15 @@
 
 > Dieses Changelog enthält die vollständige Versionsgeschichte. Einträge, die vor der deutschen Lokalisierung (v1.85.0) veröffentlicht wurden, stehen unten im englischen Original — Übersetzung ausstehend; maßgeblich bleibt [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.96] — 2027-01-01
+
+### Behoben
+- **Fixed** the site FAQ: its heading is now centered and the answers are shorter across all 18 locale files, making the FAQ quicker to scan.
+
+### Hinweise
+- Deliberately NOT changed: the FAQ questions themselves and the overall FAQ structure stay as they were.
+
+
 ## [1.271.95] — 2027-01-01
 
 ### Behoben

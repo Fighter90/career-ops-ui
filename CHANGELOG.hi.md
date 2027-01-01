@@ -3,6 +3,15 @@
 
 > यह परिवर्तन-सूची अब संपूर्ण रिलीज़-इतिहास रखती है। हिन्दी स्थानीयकरण (v1.122.0) से पहले प्रकाशित प्रविष्टियाँ नीचे अंग्रेज़ी मूल रूप में हैं — अनुवाद बाकी है; आधिकारिक स्रोत [🇬🇧 CHANGELOG.md](CHANGELOG.md) है।
 
+## [1.271.96] — 2027-01-01
+
+### ठीक किया गया
+- **Fixed** the site FAQ: its heading is now centered and the answers are shorter across all 18 locale files, making the FAQ quicker to scan.
+
+### नोट्स
+- Deliberately NOT changed: the FAQ questions themselves and the overall FAQ structure stay as they were.
+
+
 ## [1.271.95] — 2027-01-01
 
 ### ठीक किया गया

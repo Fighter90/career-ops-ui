@@ -8,7 +8,8 @@
 > **Audience.** Claude Code subagents, Cursor / Codex / Aider sessions,
 > any IDE assistant that doesn't auto-load CLAUDE.md.
 >
-> **Repo state.** v1.271.95 (2027-01-01 — 10485 → 10503 tests: **v1.271.95** — Add before/after job seeker story to cvstart.org landing, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> **Repo state.** v1.271.96 (2027-01-01 — 10503 → 10505 tests: **v1.271.96** — Center the FAQ heading and shorten FAQ answers, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
+> previous state: 2027-01-01 — 10485 → 10503 tests: **v1.271.95** — Add before/after job seeker story to cvstart.org landing, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2027-01-01 — 10484 → 10485 tests: **v1.271.94** — Judge NAT64 well-known prefix by embedded IPv4, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2027-01-01 — 10447 → 10484 tests: **v1.271.93** — Retry rate-limited boards and report unread boards, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
 > previous state: 2027-01-01 — 10167 → 10447 tests: **v1.271.92** — Read currencies, units, periods and ranges in salary text, shipped by the agent swarm; the baseline and chain live in docs/sdd/CONVENTIONS.md) (
