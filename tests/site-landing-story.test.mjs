@@ -115,11 +115,14 @@ test('every site locale carries the story keys, non-empty and digit-free', () =>
   }
 });
 
-test('story copy stays inside the privacy honesty gate', () => {
+test('story copy avoids absolute promises and carries no stray story keys', () => {
+  const ABSOLUTE = /guarant|гарант|garanti|gwarant|garant|保証|保障|保证|保證|보장|ضمان|गारंटी|உத்தரவாதம்|đảm bảo/i;
   for (const code of SITE_LOCALES) {
     const dict = JSON.parse(readFileSync(resolve(SITE, 'src', 'i18n', `${code}.json`), 'utf8'));
     for (const key of STORY_KEYS) {
-      assert.doesNotMatch(dict[key], /100\s*%/, `${code}.${key} must not promise 100%`);
+      assert.doesNotMatch(dict[key], ABSOLUTE, `${code}.${key} must not promise a guaranteed outcome`);
     }
+    const extra = Object.keys(dict).filter((k) => k.startsWith('story.') && !STORY_KEYS.includes(k));
+    assert.deepEqual(extra, [], `${code}.json carries stray story keys`);
   }
 });
