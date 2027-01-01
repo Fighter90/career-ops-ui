@@ -168,7 +168,7 @@
   "faq.q4": "Brauche ich ein KI-Konto?",
   "faq.a4": "Nein. Du kannst einen fertigen Prompt in jeden KI-Chat kopieren, den du schon nutzt, etwa ChatGPT, Claude oder Gemini. Für Ein-Klick-Bewertungen verbindest du eines der {providers} unterstützten KI-Angebote mit deinem eigenen Konto.",
   "faq.q5": "Wie installiere ich es?",
-  "faq.a5": "Du brauchst einen Rechner mit macOS, Linux oder Windows (WSL) und Node.js 18 oder neuer. Ein Copy-and-paste-Befehl richtet alles ein und öffnet das Dashboard im Browser — Programmieren ist nicht nötig.",
+  "faq.a5": "Du brauchst einen Rechner mit macOS, Linux oder Windows (WSL), Node.js 18 oder neuer sowie git. Ein Copy-and-paste-Befehl richtet alles ein und öffnet das Dashboard im Browser — Programmieren ist nicht nötig.",
   "faq.q6": "Verschickt es Bewerbungen automatisch?",
   "faq.a6": "Nein — aus Prinzip. Es bereitet Bewerbungen vor und entwirft sie, aber du prüfst alles und drückst auf Senden. Nichts wird in deinem Namen abgeschickt.",
   "faq.q7": "Welche Jobbörsen kann es scannen?",

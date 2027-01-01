@@ -56,3 +56,12 @@ test('CAR-393 — no FAQ answer is longer than 60 words in any site locale', () 
     }
   }
 });
+
+test('CAR-393 — the install answer keeps git as a prerequisite (bin/setup.sh requires it)', () => {
+  const setup = readFileSync(resolve(ROOT, 'bin', 'setup.sh'), 'utf8');
+  assert.match(setup, /^need git\b/m, 'setup.sh still requires git');
+  for (const loc of SITE_LOCALES) {
+    const answer = dict(loc)['faq.a5'];
+    assert.match(answer, /\bgit\b/i, `${loc}.faq.a5 must name git as a prerequisite: ${answer}`);
+  }
+});

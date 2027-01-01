@@ -165,7 +165,7 @@
   "faq.q4": "Tôi có cần tài khoản AI không?",
   "faq.a4": "Không. Bạn có thể dán một prompt có sẵn vào bất kỳ cuộc trò chuyện AI nào bạn đã dùng, như ChatGPT, Claude hay Gemini. Để chấm điểm bằng một cú nhấp, hãy kết nối một trong {providers} dịch vụ AI được hỗ trợ bằng tài khoản của riêng bạn.",
   "faq.q5": "Cách cài đặt?",
-  "faq.a5": "Bạn cần một máy tính chạy macOS, Linux hoặc Windows (WSL) và Node.js 18 trở lên. Một lệnh sao chép và dán duy nhất thiết lập mọi thứ và mở bảng điều khiển trong trình duyệt — không cần lập trình.",
+  "faq.a5": "Bạn cần một máy tính chạy macOS, Linux hoặc Windows (WSL), Node.js 18 trở lên và git. Một lệnh sao chép và dán duy nhất thiết lập mọi thứ và mở bảng điều khiển trong trình duyệt — không cần lập trình.",
   "faq.q6": "Nó có tự nộp đơn không?",
   "faq.a6": "Không — theo nguyên tắc. Nó soạn và chuẩn bị đơn ứng tuyển, nhưng bạn xem lại và bấm gửi. Không gì được nộp thay bạn.",
   "faq.q7": "Nó quét được những bảng việc làm nào?",

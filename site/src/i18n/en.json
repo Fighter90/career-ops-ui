@@ -166,7 +166,7 @@
   "faq.q4": "Do I need an AI account?",
   "faq.a4": "No. You can paste a ready-made prompt into any AI chat you already use, such as ChatGPT, Claude or Gemini. For one-click scoring, connect one of the {providers} supported AI services with your own account.",
   "faq.q5": "How do I install it?",
-  "faq.a5": "You need a computer with macOS, Linux or Windows (WSL) and Node.js 18 or newer. One copy-and-paste command sets everything up and opens the dashboard in your browser — no coding needed.",
+  "faq.a5": "You need a computer with macOS, Linux or Windows (WSL), Node.js 18 or newer and git. One copy-and-paste command sets everything up and opens the dashboard in your browser — no coding needed.",
   "faq.q6": "Does it auto-submit applications?",
   "faq.a6": "No — by principle. It prepares and drafts applications, but you review everything and press send. Nothing is submitted on your behalf.",
   "faq.q7": "Which job boards can it scan?",

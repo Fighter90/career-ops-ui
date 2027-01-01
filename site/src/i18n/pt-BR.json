@@ -168,7 +168,7 @@
   "faq.q4": "Preciso de uma conta de IA?",
   "faq.a4": "Não. Você pode colar um prompt pronto em qualquer chat de IA que já usa, como ChatGPT, Claude ou Gemini. Para pontuar com um clique, conecte um dos {providers} serviços de IA compatíveis com sua própria conta.",
   "faq.q5": "Como instalo?",
-  "faq.a5": "Você precisa de um computador com macOS, Linux ou Windows (WSL) e Node.js 18 ou mais recente. Um único comando para copiar e colar configura tudo e abre o painel no navegador, sem programar.",
+  "faq.a5": "Você precisa de um computador com macOS, Linux ou Windows (WSL), Node.js 18 ou mais recente e git. Um único comando para copiar e colar configura tudo e abre o painel no navegador, sem programar.",
   "faq.q6": "Ele envia candidaturas automaticamente?",
   "faq.a6": "Não — por princípio. Ele prepara e redige candidaturas, mas você revisa tudo e aperta enviar. Nada é enviado em seu nome.",
   "faq.q7": "Quais portais de vagas ele consegue varrer?",

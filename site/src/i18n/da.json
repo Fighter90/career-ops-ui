@@ -168,7 +168,7 @@
   "faq.q4": "Skal jeg have en AI-konto?",
   "faq.a4": "Nej. Du kan indsætte en færdig prompt i enhver AI-chat, du allerede bruger, som ChatGPT, Claude eller Gemini. Vil du have scores med ét klik, forbinder du en af de {providers} understøttede AI-tjenester med din egen konto.",
   "faq.q5": "Hvordan installerer jeg det?",
-  "faq.a5": "Du skal bruge en computer med macOS, Linux eller Windows (WSL) og Node.js 18 eller nyere. Én kommando til at kopiere og indsætte sætter alt op og åbner dashboardet i din browser — uden kodning.",
+  "faq.a5": "Du skal bruge en computer med macOS, Linux eller Windows (WSL), Node.js 18 eller nyere samt git. Én kommando til at kopiere og indsætte sætter alt op og åbner dashboardet i din browser — uden kodning.",
   "faq.q6": "Sender den ansøgninger automatisk?",
   "faq.a6": "Nej — af princip. Den forbereder og udformer ansøgninger, men du gennemgår alt og trykker send. Intet indsendes på dine vegne.",
   "faq.q7": "Hvilke jobportaler kan den scanne?",

@@ -168,7 +168,7 @@
   "faq.q4": "Czy potrzebuję konta AI?",
   "faq.a4": "Nie. Możesz wkleić gotowy prompt do dowolnego czatu AI, którego już używasz, na przykład ChatGPT, Claude czy Gemini. Aby oceniać jednym kliknięciem, połącz jedną z {providers} obsługiwanych usług AI ze swoim kontem.",
   "faq.q5": "Jak to zainstalować?",
-  "faq.a5": "Potrzebujesz komputera z macOS, Linux lub Windows (WSL) oraz Node.js 18 lub nowszego. Jedno polecenie do skopiowania ustawia wszystko i otwiera panel w przeglądarce — bez programowania.",
+  "faq.a5": "Potrzebujesz komputera z macOS, Linux lub Windows (WSL), Node.js 18 lub nowszego oraz git. Jedno polecenie do skopiowania ustawia wszystko i otwiera panel w przeglądarce — bez programowania.",
   "faq.q6": "Czy wysyła aplikacje automatycznie?",
   "faq.a6": "Nie — z zasady. Przygotowuje i redaguje aplikacje, ale Ty wszystko sprawdzasz i klikasz wyślij. Nic nie jest wysyłane w Twoim imieniu.",
   "faq.q7": "Jakie portale z ofertami potrafi skanować?",

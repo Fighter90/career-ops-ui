@@ -168,7 +168,7 @@
   "faq.q4": "Serve un account IA?",
   "faq.a4": "No. Puoi incollare un prompt pronto in qualsiasi chat IA che già usi, come ChatGPT, Claude o Gemini. Per il punteggio con un clic, collega uno dei {providers} servizi IA supportati con il tuo account.",
   "faq.q5": "Come si installa?",
-  "faq.a5": "Serve un computer con macOS, Linux o Windows (WSL) e Node.js 18 o successivo. Un solo comando da copiare e incollare configura tutto e apre la dashboard nel browser, senza programmare.",
+  "faq.a5": "Serve un computer con macOS, Linux o Windows (WSL), Node.js 18 o successivo e git. Un solo comando da copiare e incollare configura tutto e apre la dashboard nel browser, senza programmare.",
   "faq.q6": "Invia le candidature automaticamente?",
   "faq.a6": "No — per principio. Prepara e redige le candidature, ma sei tu a rivedere tutto e premere invia. Nulla viene inviato a tuo nome.",
   "faq.q7": "Quali job board può scansionare?",
