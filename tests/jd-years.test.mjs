@@ -225,3 +225,25 @@ test('buildYearsMinFilter: fractional thresholds work (18 months = 1.5)', () => 
   assert.strictEqual(ok(1.5), true);
   assert.strictEqual(ok(1), false);
 });
+
+// CAR-325 (parent #7384): htmlToLines() ends with `/<[^>]+>/g`, quadratic on
+// text with many `<` and no closing `>` — each opener scans to the end before
+// it fails, then the next one does the same (40,000 of them took seconds per
+// call). The existing "pathological whitespace and tag-like input" test does
+// not reach it: a bare `<a` run has no closed tag, so toLines() never calls
+// htmlToLines(). One closed tag in front does.
+
+test('an HTML JD ending in 40,000 unclosed "<" parses within budget; normal HTML parses as before', () => {
+  const normal = parseYearsRequirement('<p>Senior Engineer</p><ul><li>5+ years of experience with Java</li></ul><p>Nice to have: Kubernetes</p>');
+  assert.deepEqual(normal.mentions.map((m) => m.quote), ['5+ years of experience with Java']);
+  assert.equal(normal.status, 'none');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 2000; i++) {
+    const started = performance.now();
+    parseYearsRequirement(`<p>Senior Engineer</p><p>5+ years of experience.</p>${'<'.repeat(40_000)}`);
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 2000, `40,000 unclosed "<" took ${Math.round(best)} ms`);
+});

@@ -85,6 +85,13 @@ test('parseMeituanResponse: tolerates a malformed payload', () => {
   assert.deepEqual(parseMeituanResponse({ data: {} }, 'x'), { jobs: [], total: 0 });
 });
 
+test('parseMeituanResponse: reports rawCount — the page\'s own row count, pre-filter', () => {
+  const page = makePage([makePost(), makePost({ name: '' }), makePost({ jobUnionId: null })], 7);
+  const { jobs, rawCount } = parseMeituanResponse(page, '美团');
+  assert.equal(jobs.length, 1, 'two rows were dropped by the normalizer');
+  assert.equal(rawCount, 3, 'the cap check reads the RAW page length, not the normalized one');
+});
+
 test('parseMeituanResponse: caps the snippet length', () => {
   const page = makePage([makePost({ jobDuty: 'A'.repeat(5000) })]);
   const { jobs } = parseMeituanResponse(page, '美团');
@@ -148,6 +155,71 @@ test('fetchMeituan: first-request failure throws; mid-run blip keeps collected j
   };
   const jobs = await fetchMeituan(DEFAULT_API, { fetchImpl: blippy });
   assert.equal(jobs.length, 100);
+  // The rest of the board was never read, so the result says the board is partial.
+  assert.deepEqual(jobs.truncated, { fetched: 100, reason: 'fetch-error' });
+});
+
+test('fetchMeituan: max_pages on a full page marks the board page-cap and warns', async () => {
+  const lines = [];
+  const orig = console.error;
+  console.error = (...a) => { lines.push(a.join(' ')); };
+  try {
+    let calls = 0;
+    const fetchImpl = async () => {
+      calls += 1;
+      return { ok: true, json: async () => makePage(
+        Array.from({ length: 100 }, (_, i) => makePost({ jobUnionId: `cap-${i}` })),
+        500,
+      ) };
+    };
+    const jobs = await fetchMeituan(DEFAULT_API, { fetchImpl, company: { name: '美团', keywords: ['AI'], max_pages: 1 } });
+    assert.equal(calls, 1, 'the entry cap stops the walk on page 1');
+    assert.equal(jobs.length, 100);
+    assert.ok(lines.some((l) => l.includes('truncated at 100 of 500 postings')), lines.join('\n'));
+    assert.deepEqual(jobs.truncated, { fetched: 100, reason: 'page-cap' });
+  } finally { console.error = orig; }
+});
+
+test('fetchMeituan: a short page at max_pages is the natural end — no warning, no mark', async () => {
+  const lines = [];
+  const orig = console.error;
+  console.error = (...a) => { lines.push(a.join(' ')); };
+  try {
+    const fetchImpl = async () => ({ ok: true, json: async () => makePage([makePost({ jobUnionId: 'short-1' })], 1) });
+    const jobs = await fetchMeituan(DEFAULT_API, { fetchImpl, company: { name: '美团', keywords: ['AI'], max_pages: 1 } });
+    assert.equal(jobs.length, 1);
+    assert.deepEqual(lines, []);
+    assert.equal(jobs.truncated, undefined);
+  } finally { console.error = orig; }
+});
+
+test('fetchMeituan: a page that stays empty while the total reports more marks source-reports-more', async () => {
+  let call = 0;
+  const fetchImpl = async () => {
+    call++;
+    // Page 1: a full page of 100 of a reported 120. Page 2 (and every retry)
+    // answers an empty list while the total still says 120.
+    return call === 1
+      ? { ok: true, json: async () => makePage(Array.from({ length: 100 }, (_, i) => makePost({ jobUnionId: `s-${i}` })), 120) }
+      : { ok: true, json: async () => ({ data: { page: { totalCount: 120 }, list: [] } }) };
+  };
+  const lines = [];
+  const orig = console.error;
+  console.error = (...a) => { lines.push(a.join(' ')); };
+  let jobs;
+  try {
+    jobs = await fetchMeituan(DEFAULT_API, { fetchImpl, company: { name: '美团', keywords: ['AI'] } });
+  } finally { console.error = orig; }
+  assert.equal(jobs.length, 100);
+  assert.ok(lines.some((l) => l.includes('still empty after 2 retries')), lines.join('\n'));
+  assert.deepEqual(jobs.truncated, { fetched: 100, reason: 'source-reports-more' });
+});
+
+test('fetchMeituan: a board every request answered is left unmarked', async () => {
+  const fetchImpl = fakeFetch([makePage([makePost({ jobUnionId: 'whole-1' })], 1)]);
+  const jobs = await fetchMeituan(DEFAULT_API, { fetchImpl, company: { name: '美团', keywords: ['AI', '大模型'] } });
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs.truncated, undefined);
 });
 
 // ---------------------------------------------------------------------------

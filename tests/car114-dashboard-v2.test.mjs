@@ -327,7 +327,7 @@ function loadDash(stubs = {}) {
   return sandbox;
 }
 
-const STAGES = ['Evaluated', 'Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Hired', 'Rejected', 'Discarded', 'SKIP'];
+const STAGES = ['Evaluated', 'Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Hired', 'Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP'];
 const ALIASES = Object.fromEntries(STAGES.map((s) => [s.toLowerCase(), s]));
 
 test('CAR-114 finding 3: conversions come from cumulative reached counts, never raw adjacent counts', () => {
@@ -341,7 +341,7 @@ test('CAR-114 finding 3: conversions come from cumulative reached counts, never 
   assert.deepEqual(fc.steps.slice(0, 7).map((s) => s.key),
     ['Evaluated', 'Applied', 'Responded', 'Assessment', 'Interview', 'Offer', 'Hired']);
   assert.deepEqual(fc.steps.slice(7).map((s) => [s.key, s.terminal]),
-    [['Rejected', true], ['Discarded', true], ['SKIP', true]]);
+    [['Rejected', true], ['Timeout', true], ['Offline', true], ['Discarded', true], ['SKIP', true]]);
   // reached(≥Evaluated) = 480+3+0+0+1+0+0 = 484; reached(≥Applied) = 4; ≥Responded = 1…
   assert.equal(byKey.Evaluated.reached, 484);
   assert.equal(byKey.Evaluated.conv, null, 'the first forward step carries no conversion');
@@ -350,7 +350,7 @@ test('CAR-114 finding 3: conversions come from cumulative reached counts, never 
   assert.equal(byKey.Responded.conv, Math.round(1 / 4 * 100) + '%');
   assert.equal(byKey.Offer.conv, '0%', 'a reached predecessor with a zero successor is a REAL 0%');
   assert.equal(byKey.Hired.conv, null, 'a zero predecessor yields no conversion at all');
-  for (const t of ['Rejected', 'Discarded', 'SKIP']) {
+  for (const t of ['Rejected', 'Timeout', 'Offline', 'Discarded', 'SKIP']) {
     assert.equal(byKey[t].conv, null, `${t} is terminal — no conversion chip`);
     assert.equal(byKey[t].reached, null, `${t} is outside the cumulative forward path`);
   }

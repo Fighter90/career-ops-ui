@@ -411,3 +411,26 @@ test('itviecAdapter: matches() + buildEndpoint() contracts', () => {
     'https://itviec.com/it-jobs/mirror',
   );
 });
+
+// CAR-325 (parent #7384): both passes of visibleText() were quadratic on text
+// with many openers and no closer — the lazy `/<!--[\s\S]*?-->/g` on a run of
+// `<!--`, `/<[^>]+>/g` on a run of `<`. Each opener rescanned the rest of the
+// text (40,000 characters of either took seconds per call). It is now the
+// shared linear helper from html-to-text.mjs; the output on normal markup and
+// on an unclosed comment (kept, as the lazy regex kept it) is unchanged.
+
+test('visibleText: normal HTML and an unclosed comment as before; unclosed "<" and "<!--" within budget', () => {
+  assert.equal(visibleText('<b>Senior</b> Dev <!-- ad --> <img src="x.gif"> &amp; more'), 'Senior Dev & more');
+  assert.equal(visibleText('Senior <!-- ad Dev'), 'Senior <!-- ad Dev');
+
+  // Best of three: a quadratic strip is slow on every run, a loaded runner stalls one.
+  for (const [label, hostile] of [['<', '<'.repeat(40_000)], ['<!--', '<!--'.repeat(10_000)]]) {
+    let best = Infinity;
+    for (let i = 0; i < 3 && best >= 2000; i++) {
+      const started = performance.now();
+      visibleText(hostile);
+      best = Math.min(best, performance.now() - started);
+    }
+    assert.ok(best < 2000, `40,000 characters of unclosed "${label}" took ${Math.round(best)} ms`);
+  }
+});

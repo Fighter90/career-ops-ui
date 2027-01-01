@@ -25,6 +25,7 @@ import {
 import { effectiveEnv, selectActiveProvider } from '../env-config.mjs';
 import { hasAnthropicKey, hasGeminiKey } from '../anthropic.mjs';
 import { hasOpenAIKey, hasQwenKey, hasOpenRouterKey, hasGitHubModelsKey, hasHermesKey } from '../openai.mjs';
+import { getProviderProblem } from '../provider-health.mjs';
 // v1.216.0 — the extended OpenAI-compatible roster.
 import { hasDeepSeekKey, hasZaiKey, hasKimiKey, hasMiniMaxKey, hasMistralKey, hasGrokKey, hasTogetherKey, hasFireworksKey, hasOllamaKey } from '../openai.mjs';
 // v1.217.0 — Ark pair.
@@ -223,7 +224,10 @@ export function registerHealthRoutes(app) {
     const activeModel = activeProvider
       ? (effectiveEnv(MODEL_KEY[activeProvider], PATHS.envFile) || null)
       : null;
-    res.json({ activeProvider, activeModel, keysConfigured });
+    // CAR-376 — the provider's own rejection of this key (if any) rides the
+    // status payload so the header badge can stop claiming a healthy live eval.
+    const providerProblem = getProviderProblem(activeProvider);
+    res.json({ activeProvider, activeModel, keysConfigured, providerProblem });
   });
 
   app.get('/api/dashboard', (_req, res) => {

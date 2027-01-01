@@ -19,8 +19,8 @@ concreta vía el índice del sidebar de ayuda.
 > lugar. Cada página muestra su título al instante y rellena filas
 > grises con brillo mientras cargan los datos, así que la navegación
 > nunca se siente vacía. Y ninguna página te recibe con un vacío
-> total: las cuatro que empiezan vacías — **Auto-pipeline**,
-> **Checklist de aplicación**, **Batch** y **Empresas financiadas** —
+> total: las cuatro que empiezan vacías — **Embudo automático**,
+> **Checklist de aplicación**, **Lote** y **Empresas financiadas** —
 > muestran un ejemplo resuelto más la única acción que las llena
 > (`v2empty.exampleTag`).
 
@@ -93,9 +93,9 @@ career-ops toca):
 |---|---|
 | **Mode** | Plantilla de prompt bajo `modes/<slug>.md`. Built-in: `oferta`, `deep`, `apply`, `pipeline`, `batch`, `contacto`, `followup`, `interview-prep`, `patterns`, `project`, `training`, `ofertas`, `auto-pipeline`, `pdf`, `latex`, `scan`, `tracker`. |
 | **Arquetipo** | Un perfil de rol objetivo en `config/profile.yml`. La rúbrica pondera coincidencias de skills contra el arquetipo activo — **el campo más importante**. |
-| **Pipeline** | `data/pipeline.md` — inbox de URLs de JD pendientes de evaluación. |
-| **Tracker** | `data/applications.md` — tabla GFM histórica de cada evaluación + estado de candidatura. |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — evaluación A–G completa por JD, con puntuación + legitimidad en el header. |
+| **Vacantes** | `data/pipeline.md` — inbox de URLs de JD pendientes de evaluación. |
+| **Seguimiento** | `data/applications.md` — tabla GFM histórica de cada evaluación + estado de candidatura. |
+| **Reporte** | `reports/<NNN>-<company>-<DATE>.md` — evaluación A–G completa por JD, con puntuación + legitimidad en el header. |
 | **Scan history** | `data/scan-history.tsv` — log append-only; previene duplicados entre scans. |
 | **Proof points** | Bloques de evidencia STAR+R extraídos de `cv.md`, reutilizados a través de evaluación, respuestas de apply y preparación de entrevistas. |
 | **JD store** | `jds/jd-<date>-<ts>.txt` — descripciones de empleo verbatim guardadas durante la evaluación para el audit trail. |
@@ -209,7 +209,7 @@ la pestaña **{{t:config.tabApi}}**.
   largo) y/o `GEMINI_API_KEY`. Obtén las claves en
   <https://console.anthropic.com/settings/keys> o
   <https://aistudio.google.com/apikey>.
-- Haz clic en **💾 Save**. Después haz clic en **▶ Test Anthropic**
+- Haz clic en **💾 Guardar**. Después haz clic en **▶ Test Anthropic**
   (o Gemini) — un round-trip diminuto confirma que la clave funciona.
 
 **Paso 4 — Cambia a la pestaña `Profile` en la misma página.** Es el
@@ -223,7 +223,7 @@ editor YAML directo para `config/profile.yml`. Edita como mínimo:
 - `target.archetypes` — los patrones de carrera que aceptas (el campo
   individual de mayor impacto)
 
-Haz clic en **💾 Save**. El servidor valida el YAML y estampa el
+Haz clic en **💾 Guardar**. El servidor valida el YAML y estampa el
 encabezado canónico `# Career-Ops Profile Configuration`.
 
 ### B. CV (haz esto una vez, ~10 minutos)
@@ -232,7 +232,7 @@ encabezado canónico `# Career-Ops Profile Configuration`.
 la izquierda, vista previa en vivo a la derecha.
 
 **Paso 6 — Elige una ruta para llenar el editor:**
-- **Sube un currículum existente** — haz clic en **📁 Upload CV**,
+- **Sube un currículum existente** — haz clic en **📁 Cargar CV**,
   elige cualquiera de `.docx / .odt / .rtf / .pdf / .html /
   .txt / .md`. El servidor convierte a markdown vía pandoc o
   pdftotext, sanea XSS, y coloca el resultado en el editor.
@@ -312,7 +312,7 @@ a paso:
 apply checklist como tu lista de tareas. Envía a través del formulario
 real de la empresa. Adjunta el PDF que generaste en el paso 8.
 
-**Paso 17 — Contacta con un humano real.** Abre el modo **Outreach**
+**Paso 17 — Contacta con un humano real.** Abre el modo **Contacto**
 (`#/contacto` en el sidebar). El modelo redacta un mensaje corto de
 LinkedIn / email adaptado al briefing de empresa del paso 14.
 Personaliza el opener (un detalle específico de tu briefing de deep
@@ -361,7 +361,7 @@ Si solo quieres puntuar rápido una vacante concreta, salta el recorrido manual.
 4. **Guardar informe** (`auto.step.report`) — escribe `reports/<slug>.md` con score y legitimidad en la cabecera.
 5. **Añadir al tracker** (`auto.step.tracker`) — añade una fila a `data/applications.md`.
 
-El feedback es un **stepper** vertical (cada paso se ilumina running → done / failed; `aria-current` marca el activo y una región viva para lectores de pantalla anuncia cada transición). Al terminar, la tarjeta enlaza al informe guardado (**Ver informe**, `auto.viewReport`) y al **tracker** (`auto.viewTracker`). Un paso fallido se marca en rojo con su mensaje y el botón se rehabilita para corregir la URL y reintentar sin recargar. Lanzar una nueva pasada mientras otra sigue viva es seguro: la más antigua se marca **Sustituido — se pidió una pasada más nueva** (`auto.superseded`) en vez de gastar el doble en una respuesta caducada.
+El feedback es un **stepper** vertical (cada paso se ilumina running → done / failed; `aria-current` marca el activo y una región viva para lectores de pantalla anuncia cada transición). Al terminar, la tarjeta enlaza al informe guardado (**Ver informe**, `auto.viewReport`) y al **seguimiento** (`auto.viewTracker`). Un paso fallido se marca en rojo con su mensaje y el botón se rehabilita para corregir la URL y reintentar sin recargar. Lanzar una nueva pasada mientras otra sigue viva es seguro: la más antigua se marca **Sustituido — se pidió una pasada más nueva** (`auto.superseded`) en vez de gastar el doble en una respuesta caducada.
 
 La página vacía es honesta con su único campo: la etiqueta **Ejemplo** y el botón **Pegar URL de ejemplo** (`v2empty.auto.tryExample`) rellenan el input con una vacante de muestra — **no se lanza nada hasta que pulses Ejecutar** (`v2empty.auto.hint`), así que mirar no cuesta nada. **¿Sin API key?** Modo manual: pasos 3–5 colapsan y obtienes un prompt para copiar. Enlazable: `#/auto?url=<enc>&go=1` autoarranca.
 > **CLI (v1.38.0).** Un comando hace la cadena: `career-ops-ui setup`. Verbos: `career-ops-ui doctor` (chequeo env/claves/tooling — mismo motor que Health; exit 1 si falla algo requerido), `career-ops-ui run`, `career-ops-ui init` (asistente proveedor+clave, v1.39.0).
@@ -386,7 +386,7 @@ Dos pestañas:
    leen al arrancar). La pestaña también ofrece selectores de modelo
    por proveedor — `OPENAI_MODEL` (OpenAI/Codex) junto a
    `ANTHROPIC_MODEL` y `GEMINI_MODEL`.
-2. **Profile** — editor YAML directo para `config/profile.yml`. El
+2. **Perfil** — editor YAML directo para `config/profile.yml`. El
    guardado estampa el encabezado canónico
    `# Career-Ops Profile Configuration`.
 
@@ -410,14 +410,14 @@ Los secretos se enmascaran tras guardar y nunca se registran. Los campos de id d
 ### Pestaña Profile
 
 > **v1.32.0 — formulario por campos.** La pestaña Profile ya no es un textarea de YAML crudo: ahora es un formulario con secciones plegables **Candidato / Narrativa / Compensación**. Al guardar se envían solo las 14 rutas escalares modeladas; el servidor **fusiona** en `config/profile.yml`, así que tus `archetypes`, `proof_points` y claves propias **se conservan intactos**. Compromiso: el guardado por campos re-serializa el YAML y **pierde los comentarios `#`** — usa el desplegable **Advanced: edit raw YAML** al final de la pestaña para preservarlos o editar arrays anidados.
-> **v1.35.0 — editores de arrays.** Editores add/remove para **Target roles** y **Superpowers** (listas de texto), **Archetypes** (name/level/fit) y **Proof points** (name/url/hero-metric). Misma garantía merge-not-replace; vaciar una lista elimina la clave limpiamente.
+> **v1.35.0 — editores de arrays.** Editores add/remove para **Roles objetivo** y **Superpoderes** (listas de texto), **Arquetipos** (name/level/fit) y **Proof points** (name/url/hero-metric). Misma garantía merge-not-replace; vaciar una lista elimina la clave limpiamente.
 > **v1.54.3 — pestaña Modes como formulario estructurado.** `modes/_profile.md` ya no es un editor de markdown por sección: ahora es un formulario derivado del esquema documentado. Las secciones de lista — **Target Roles / Adaptive Framing / Comp Targets** — son campos de línea repetibles (añadir/quitar filas); las secciones de prosa — **Exit Narrative / Location Policy** — son textareas etiquetadas; cualquier sección desconocida o no-lista cae a un textarea etiquetado verbatim. Guardar **sigue fusionando por sección** — preámbulo, secciones intactas y secciones propias se conservan byte a byte. Persiste el desplegable *Advanced: raw markdown* para editar el archivo completo: añadir/quitar secciones o editar el preámbulo.
 
 
 
 
 - El textarea muestra el `config/profile.yml` actual verbatim.
-- Edita y haz clic en **💾 Save**. El servidor valida el YAML (debe
+- Edita y haz clic en **💾 Guardar**. El servidor valida el YAML (debe
   ser un mapping, debe contener `candidate`) y escribe el archivo.
 - Se añade un encabezado `# Career-Ops Profile Configuration` si no
   está.
@@ -502,7 +502,7 @@ letter. Vive en `cv.md` en la raíz del proyecto padre.
 - **Pégalo directamente** — el textarea de la izquierda es un editor
   markdown. El panel derecho refleja lo que el LLM (y tu futuro
   reclutador) verán.
-- **📁 Upload CV** — elige un archivo local en cualquiera de estos
+- **📁 Cargar CV** — elige un archivo local en cualquiera de estos
   formatos y el servidor te lo convierte a markdown:
   - **Formatos de texto** — `.md`, `.markdown`, `.txt`, `.html`,
     `.htm` se pasan a través (HTML va vía pandoc → GFM markdown).
@@ -511,7 +511,7 @@ letter. Vive en `cv.md` en la raíz del proyecto padre.
     `apt install pandoc` en Linux).
   - **PDF** — `.pdf` se extrae vía **pdftotext** de Poppler
     (`brew install poppler` / `apt install poppler-utils`).
-  - El markdown convertido aterriza en el editor; haz clic en **💾 Save**
+  - El markdown convertido aterriza en el editor; haz clic en **💾 Guardar**
     para persistir. El resultado se sanea (mismo strip XSS
     que el pegado).
   - Tope estricto: **10 MB** por upload. Archivos más grandes → 413.
@@ -553,9 +553,9 @@ Tamaño máximo de body: 1 MB. Cualquier cosa más grande devuelve 413.
 - Un bullet = un logro con métrica.
   *"Reducí la latencia p99 en un 38%"* le gana a *"mejoré el
   rendimiento"* en cada rúbrica de evaluación.
-- Secciones en este orden: **Summary** (3–5 líneas), **Experience**
-  (reverse-chronological), **Projects** (máximo 5), **Education**,
-  **Skills** (deduplicadas, sin sopa de buzzwords).
+- Secciones en este orden: **Resumen** (3–5 líneas), **Experiencia**
+  (reverse-chronological), **Projects** (máximo 5), **Educación**,
+  **Habilidades** (deduplicadas, sin sopa de buzzwords).
 - Mantén bajo 1500 palabras. La rúbrica de scoring usa información
   densa; un CV desbordante se penaliza por ruido.
 
@@ -568,9 +568,9 @@ padre. Tres secciones importan. Las tres secciones del SPA (abajo)
 coinciden 1:1 con el schema canónico de career-ops.org de
 [scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals).
 
-> **Atajo:** la URL `#/portals` ahora resuelve directamente a **App settings**
+> **Atajo:** la URL `#/portals` ahora resuelve directamente a **Configuración de la aplicación**
 > y (cuando hay una fuente regional configurada) salta al
-> grupo **Regional sources** — así un enlace `#/portals` marcado o
+> grupo **Fuentes regionales** — así un enlace `#/portals` marcado o
 > tecleado ya no da 404 (v1.42.0).
 
 ### `title_filter`
@@ -719,6 +719,7 @@ así que un enlace construido para cualquier otro mercado con él devuelve
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Apunta el escáner a cualquier portal de empleo que publique un feed RSS/Atom (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …) añadiendo una entrada con `provider: rss` y una clave `rss:` (o `feed_url:`) — **sin cambios de código**. El adaptador RSS analiza cada `<item>` (CDATA + entidades HTML, títulos/empresas sin etiquetas), lo normaliza a una oferta y aplica el mismo flujo `title_filter` / `location_filter` + dedup + añadir a pipeline que las fuentes ATS. Luego **RSS** aparece como fuente seleccionable en el desplegable de filtro de `#/scan`. (web-ui v1.62.x)
@@ -917,7 +918,7 @@ fingerprinting de tu instalación.
 
 - **Ejecutar doctor** ejecuta `node doctor.mjs` y muestra el output en un
   modal.
-- **▶ Verify pipeline** ejecuta `node verify-pipeline.mjs`.
+- **▶ Verificar embudo** ejecuta `node verify-pipeline.mjs`.
 
 ---
 
@@ -978,7 +979,7 @@ El chrome v2 de resultados mantiene los controles a la vista:
   (empresa, puesto, salario, antigüedad) para ordenar; pulsa otra vez
   para invertir.
 - **Vista rápida** (`scan.v2.quickView`) — pulsa una fila para expandir su descripción inline (**Descripción**, `scan.v2.description`) sin salir de la página; las ofertas sin cuerpo capturado lo dicen (`scan.v2.noDescription`) en vez de enseñar una tarjeta vacía.
-- **Log** (`scan.v2.log`) — colapsa/expande el log de escaneo en vivo
+- **Registro** (`scan.v2.log`) — colapsa/expande el log de escaneo en vivo
   para dar el ancho completo a la tabla.
 
 Cada fila trae sus propias acciones: **Evaluar** (`scan.v2.evaluate`)
@@ -1004,16 +1005,16 @@ el panel completo se agrupa bajo **Filtros de resultados**,
 `scan.filtersGroup`):
 
 - **Texto libre** — match de substring contra título / empresa.
-- Dropdown **Source** — todas las fuentes que el registro conoce (123
+- Dropdown **Fuente** — todas las fuentes que el registro conoce (123
   ahora mismo: 118 EN + 5 RU, **All sources** por defecto). Se
   auto-rellena en vivo desde `GET /api/scan/sources`, así que un
   adaptador recién soltado aparece aquí sin cambiar la app — la lista
   nunca está cableada a mano.
 - Dropdown **Remote / Hybrid / Onsite**.
-- Dropdown **Country** — un filtro de geografía poblado a partir de los países detectados en los resultados actuales, cada uno mostrado con su emoji de bandera y un recuento (p. ej. `🇩🇪 Germany (12)`). Elige uno para quedarte solo con los puestos ligados a ese país. La detección mapea la ubicación en texto libre de una oferta (nombres de países/alias + ~100 grandes ciudades del mercado laboral) a un país; es conservadora y nunca adivina, así que una oferta cuya ubicación no pueda resolverse — o un anuncio puramente "Remote" — se queda bajo **All countries**. Combínalo con el desplegable de tipo de trabajo para encontrar puestos ligados a un país *y* remotos.
+- Dropdown **País** — un filtro de geografía poblado a partir de los países detectados en los resultados actuales, cada uno mostrado con su emoji de bandera y un recuento (p. ej. `🇩🇪 Germany (12)`). Elige uno para quedarte solo con los puestos ligados a ese país. La detección mapea la ubicación en texto libre de una oferta (nombres de países/alias + ~100 grandes ciudades del mercado laboral) a un país; es conservadora y nunca adivina, así que una oferta cuya ubicación no pueda resolverse — o un anuncio puramente "Remote" — se queda bajo **Todos los países**. Combínalo con el desplegable de tipo de trabajo para encontrar puestos ligados a un país *y* remotos.
 - Dropdown **Publicado en los últimos** — un filtro de antigüedad del lado del cliente (Últimas 24 horas / 7 días / 30 días). Las filas cuyo `pubDate` sea más antiguo se ocultan; las filas **sin fecha listada pasan** (no se penalizan los datos faltantes).
 - **Salario desde / Salario hasta** (`scan.salaryFrom` / `scan.salaryTo`) — cotas numéricas simples comparadas con los importes parseados del texto de la oferta (la moneda se ignora, `scan.v2.salaryHint`); marca **Incluir empleos sin salario** (`scan.v2.includeNoSalary`) para que el filtro de salario no suelte filas que no citan cifra alguna.
-- **Seniority** dropdown (`scan.lblSeniority`) — Lead / Staff / Senior / Mid / Junior / Intern, detectado del título.
+- **Nivel** dropdown (`scan.lblSeniority`) — Lead / Staff / Senior / Mid / Junior / Intern, detectado del título.
 - **★ Favoritos** — haz clic en la ☆ de cualquier fila para marcar un empleo (guardado en `localStorage` por URL); marca **★ Favoritos** (`scan.favOnly`) en el panel de filtros para mostrar solo las filas marcadas. Las estrellas sobreviven a los escaneos y a las recargas.
 - **Búsquedas guardadas** (`scan.savedSearches`) — pon nombre al conjunto de filtros actual y **Guardar búsqueda** (`scan.saveSearch`); las guardadas se cargan de un clic (`scan.v2.loadSearch`) y borrar una pregunta primero (`scan.v2.deleteSearchConfirm`). Se guarda en `localStorage`; un valor corrupto/editado se restablece limpiamente a vacío.
 - **Chips de stack** (PHP / Go / Backend / Senior / …) —
@@ -1126,7 +1127,7 @@ Inbox de URLs esperando ser evaluadas. Vive en `data/pipeline.md`.
 Tres formas:
 
 - Tipea / pega una URL en el input + haz clic en **Añadir URL** (`pipe.add`).
-- Usa el **menú de comandos**: **Cmd/Ctrl+K** (o el botón **Menú de comandos** de la barra lateral, `nav.v2.palette`), pega cualquier enlace `http(s)://…` y el menú ofrece **Auto-pipeline: {url}** (`nav.v2.evalUrl`) — Enter corre la cadena completa sobre él. Cualquier otro texto + Enter salta a `#/scan` con ese término pre-rellenado.
+- Usa el **menú de comandos**: **Cmd/Ctrl+K** (o el botón **Menú de comandos** de la barra lateral, `nav.v2.palette`), pega cualquier enlace `http(s)://…` y el menú ofrece **Embudo automático: {url}** (`nav.v2.evalUrl`) — Enter corre la cadena completa sobre él. Cualquier otro texto + Enter salta a `#/scan` con ese término pre-rellenado.
 - Ejecuta un Scan (ver arriba) — los hits frescos van al pipeline
   automáticamente.
 
@@ -1237,17 +1238,17 @@ H. **Draft Application Answers**
 
 ### Guardar el reporte
 
-Haz clic en **💾 Save report** (o usa el toggle de save en la llamada
+Haz clic en **💾 Guardar reporte** (o usa el toggle de save en la llamada
 API) para persistir el markdown a
 `reports/<date>-<company>-<role>.md`. El header parseado del reporte
-(Score / Legitimacy / URL) aparece en la página **Reports** y en el
-**Dashboard**.
+(Score / Legitimacy / URL) aparece en la página **Reportes** y en el
+**Panel**.
 
 ### Evaluación en batch cuando tienes 10+ JDs
 
 Para un solo JD esta página `#/evaluate` es la herramienta correcta.
 Para 10+ URLs encoladas en el pipeline, el click-through por JD es
-impráctico — salta a la subsección **Batch evaluate** del §14
+impráctico — salta a la subsección **Evaluación en lote** del §14
 (ejecutando `./batch/batch-runner.sh` desde el padre), deja que
 trabaje toda la noche, después vuelve a `#/reports` / `#/tracker`
 para los resultados. Flujo completo:
@@ -1281,7 +1282,7 @@ lista y todo compone:
 - **Banda de score** (`rep2.bandLabel`) — **Alta (4.5+)** / **Buena (4.0+)** / **Media (3.5+)** / **Bajo 3.5** (`rep2.bandHigh` … `rep2.bandLow`), más un cubo para informes sin score parseable.
 - **Desde / Hasta** (`rep2.dateFrom` / `rep2.dateTo`) — acota la lista
   a un periodo.
-- **Ordenar por** (`rep2.sortLabel`) — **Fecha** / **Score** / **Empresa** (`rep2.sortDate` …), ascendente o descendente (`rep2.sortDirAsc` / `rep2.sortDirDesc`).
+- **Ordenar por** (`rep2.sortLabel`) — **Fecha** / **Puntuación** / **Empresa** (`rep2.sortDate` …), ascendente o descendente (`rep2.sortDirAsc` / `rep2.sortDirDesc`).
 - Un **histograma de distribución de scores** (`rep2.histogramLabel`)
   — pulsa una columna para filtrar a esa banda y ver la forma de tu
   pipeline de un vistazo.
@@ -1292,7 +1293,7 @@ Haz clic en una tarjeta para leer el markdown completo. Paginación:
 
 La vista de reporte individual también tiene:
 
-- **← All reports** — vuelve al grid.
+- **← Todos los reportes** — vuelve al grid.
 - **🔗 Open JD** — abre el job posting original en una pestaña nueva.
 
 ### Exportar un informe a PDF
@@ -1323,7 +1324,7 @@ El badge de estado de cada fila es también un **select** — elige una etapa y 
 
 `Hired` (v1.118.0) es el estado final feliz: la oferta fue aceptada. El tracker lo marca con una insignia celebratoria y lo recibe con un banner de «trabajo conseguido».
 
-**Tablero de pestañas de etapa (v1.131.0).** Encima de la tabla, una **franja de pestañas de etapa** permite recorrer el embudo: una pestaña **All** más una por cada estado canónico, cada una mostrando un recuento en vivo de todo el historial —**incluidas las etapas con recuento cero**, para que el embudo completo sea siempre visible de un vistazo. Pulsa una etapa para filtrar la tabla a esa etapa; púlsala de nuevo para volver a **All**. Las pestañas (y el plegado de alias de estado localizados/legacy de los recuentos) provienen de `GET /api/tracker/stages`, que lee el mismo `templates/states.yml` que usa el servidor — así el conjunto de pestañas se mantiene sincronizado automáticamente con el vocabulario de estados del padre, sin lista fija en la página. La búsqueda, el filtro de puntuación, las columnas ordenables y el informe/PDF/legitimidad por fila no cambian; con los logos activados, la empresa de cada fila muestra una marca.
+**Tablero de pestañas de etapa (v1.131.0).** Encima de la tabla, una **franja de pestañas de etapa** permite recorrer el embudo: una pestaña **Todas** más una por cada estado canónico, cada una mostrando un recuento en vivo de todo el historial —**incluidas las etapas con recuento cero**, para que el embudo completo sea siempre visible de un vistazo. Pulsa una etapa para filtrar la tabla a esa etapa; púlsala de nuevo para volver a **Todas**. Las pestañas (y el plegado de alias de estado localizados/legacy de los recuentos) provienen de `GET /api/tracker/stages`, que lee el mismo `templates/states.yml` que usa el servidor — así el conjunto de pestañas se mantiene sincronizado automáticamente con el vocabulario de estados del padre, sin lista fija en la página. La búsqueda, el filtro de puntuación, las columnas ordenables y el informe/PDF/legitimidad por fila no cambian; con los logos activados, la empresa de cada fila muestra una marca.
 
 **Vista kanban (reconstruida en v1.269.0).** El tablero de arrastrar y soltar se convirtió en una única vista de embudo — ver **Tablero kanban de embudo** abajo. El kanban anterior con vista previa (tablero anunciado como *{{t:track.kanbanBoardAria}}*, movimientos previsualizados antes de escribirse, columnas del pipeline de solo lectura) ya no se monta.
 
@@ -1361,19 +1362,19 @@ La vista de tablero del tracker se reconstruyó como un único **embudo kanban**
 
 ### Filtros
 
-- Dropdown **Status**.
-- Dropdown **Score** — `≥ 4.0` (alto), `≥ 3.0` (medio), `< 3.0`
+- Dropdown **Estado**.
+- Dropdown **Puntuación** — `≥ 4.0` (alto), `≥ 3.0` (medio), `< 3.0`
   (bajo).
-- **Search** — match de substring a través de empresa + rol.
+- **Buscar** — match de substring a través de empresa + rol.
 
 Cada filtro resetea el paginador a la página 1. 25 filas por página.
 
 ### Botones de mantenimiento
 
-- **▶ Normalize** ejecuta `normalize-statuses.mjs` —
+- **▶ Normalizar** ejecuta `normalize-statuses.mjs` —
   re-canonicaliza la ortografía de estados (`applied` → `Applied`,
   `interview` → `Interview`).
-- **▶ Dedup** ejecuta `dedup-tracker.mjs` — elimina duplicados
+- **▶ Quitar duplicados** ejecuta `dedup-tracker.mjs` — elimina duplicados
   case-insensitive por `(empresa, rol)`.
 - **▶ Merge** ejecuta `merge-tracker.mjs` — trae entradas pendientes
   de `batch/tracker-additions/*.tsv` (donde el flujo batch del padre
@@ -1459,10 +1460,10 @@ Misma cadena de fallback que Evaluate:
 
 **Tablero de cadencia (v1.117.0).** La página de seguimiento ahora abre con un **tablero de cadencia** determinista alimentado por el `followup-cadence.mjs` del padre: urgencia por candidatura (🔴 urgente / 🟠 atrasado / 🟡 en espera / 🔵 frío) con días al siguiente paso, más un botón **Sembrar fechas de seguimiento** que fija una primera fecha para cada fila Applied (`followup-seed.mjs --backfill`). Sin los scripts del padre, el tablero muestra un aviso honesto de "no disponible".
 
-Siete generadores de prompts: ideas de **Project**, planes de
-**Training**, emails de **Follow-up**, evaluaciones **Batch**,
-**Outreach** a reclutadores, one-pagers de **Interview prep**, y
-retrospectivas de **Patterns**. Cada uno envuelve una plantilla
+Siete generadores de prompts: ideas de **Proyecto**, planes de
+**Formación**, emails de **Seguimiento**, evaluaciones **Lote**,
+**Contacto** a reclutadores, one-pagers de **Preparación de entrevistas**, y
+retrospectivas de **Patrones**. Cada uno envuelve una plantilla
 `modes/<slug>.md` específica:
 
 | Página | Slug | Propósito |
@@ -1660,7 +1661,7 @@ Fila de ejemplo:
   la ejecución anterior (fallos de red, rate limits).
 - `--max-retries N` — Reintenta las ofertas fallidas hasta N veces
   (default: 2).
-- `--model NAME` — Modelo Claude pasado a `claude -p --model` (career-ops 1.8.0, #504). Sin valor = el modelo por defecto de tu suscripción Claude Max. Usa uno más barato para lotes grandes, p. ej. `claude-sonnet-4-6`. En `#/config` → no; en `#/batch` aparece como el campo **Model** (web-ui 1.31.0).
+- `--model NAME` — Modelo Claude pasado a `claude -p --model` (career-ops 1.8.0, #504). Sin valor = el modelo por defecto de tu suscripción Claude Max. Usa uno más barato para lotes grandes, p. ej. `claude-sonnet-4-6`. En `#/config` → no; en `#/batch` aparece como el campo **Modelo** (web-ui 1.31.0).
 - `--start-from N` — Omite los IDs de oferta por debajo de N (reanuda un lote parcialmente procesado). En `#/batch` aparece como el campo **Desde #** (web-ui 1.31.0).
 
 **Secuencia estándar:**
@@ -1773,7 +1774,7 @@ esta app convergen:
 
 1. **Archivos de deep-research guardados** bajo `interview-prep/`,
    uno por pareja company-role que ejecutaste. Navégalos desde la
-   página **Deep research** o directamente vía `/api/interview-prep`.
+   página **Investigación** o directamente vía `/api/interview-prep`.
 2. **Modo Patterns** (`#/patterns`) — genera un prompt
    auto-reflexivo: "a través de mis últimas N entrevistas / ofertas
    / rechazos, ¿qué patrones se mantienen?" Útil cuando hayas
@@ -1856,7 +1857,7 @@ Health, copia el output, y busca el issue en el tracker en
 
 ## 17. Cómo añadir una nueva fuente de portal de empleo
 
-career-ops-ui trata cada bolsa de empleo como un **adapter** — un único archivo bajo [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) que sabe cómo obtener y normalizar los resultados de una bolsa concreta. Actualmente el registro `server/lib/sources/` incluye **154** fuentes — **149 en inglés + 5 rusos**. El conjunto en inglés abarca los principales ATS (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), agregadores de todo el board seleccionados por un `provider:` explícito (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …), y ATS por tenant autodetectados desde un host `careers_url` o una URL `api:` explícita (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …). Los paneles de la plataforma **Deel** (`jobs.deel.com/<slug>` — el board multi-tenant donde publican Klarna y otros) se autodetectan desde la URL: añadir uno son dos líneas en portals.yml. **La lista completa nunca hace falta contarla a mano aquí — se autodescubre desde `server/lib/sources/` y se muestra en vivo en el desplegable Source de `#/scan`.** Consulta §5 para el YAML y `docs/portals-examples.md` para entradas listas para copiar y pegar.
+career-ops-ui trata cada bolsa de empleo como un **adapter** — un único archivo bajo [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) que sabe cómo obtener y normalizar los resultados de una bolsa concreta. Actualmente el registro `server/lib/sources/` incluye **160** fuentes — **155 en inglés + 5 rusos**. El conjunto en inglés abarca los principales ATS (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), agregadores de todo el board seleccionados por un `provider:` explícito (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …), y ATS por tenant autodetectados desde un host `careers_url` o una URL `api:` explícita (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …). Los paneles de la plataforma **Deel** (`jobs.deel.com/<slug>` — el board multi-tenant donde publican Klarna y otros) se autodetectan desde la URL: añadir uno son dos líneas en portals.yml. **La lista completa nunca hace falta contarla a mano aquí — se autodescubre desde `server/lib/sources/` y se muestra en vivo en el desplegable Source de `#/scan`.** Consulta §5 para el YAML y `docs/portals-examples.md` para entradas listas para copiar y pegar.
 
 > **v1.69.0 (P-14) — auto-descubrimiento drop-in.** Añadir una 12.ª fuente es ahora
 > una **operación de soltar el archivo**. El registro

@@ -304,6 +304,31 @@ export function parseModernResults(html, origin, companyName = '') {
 const LEGACY_LOCATION_RE = /class="[^"]*\bjob-location\b[^"]*"[^>]*>([\s\S]*?)<\/(?:span|p|div)>/i;
 
 /**
+ * Remove `<span>…</span>` blocks in linear time — the linear form of
+ * `/<span[\s\S]*?<\/span>/gi` (parent #7384). The lazy regex rescanned the
+ * rest of the anchor from every opener that had no closer, so an anchor full
+ * of unclosed `<span` stalled the event loop. Each opener pairs with the
+ * first closer after it; no closer after an opener means none after any later
+ * one either.
+ * @param {string} html
+ */
+function stripSpanBlocks(html) {
+  const opener = /<span/gi;
+  const closer = /<\/span>/gi;
+  let out = '';
+  let from = 0;
+  for (let m = opener.exec(html); m; m = opener.exec(html)) {
+    closer.lastIndex = m.index + m[0].length;
+    const close = closer.exec(html);
+    if (!close) break;
+    out += html.slice(from, m.index) + ' ';
+    from = close.index + close[0].length;
+    opener.lastIndex = from;
+  }
+  return from === 0 ? html : out + html.slice(from);
+}
+
+/**
  * Parse the LEGACY markup, seen live on careers.unitedhealthgroup.com,
  * www.kaiserpermanentejobs.org and search.jobs.barclays: the anchor IS the row,
  * with no list-item class to split on —
@@ -341,7 +366,7 @@ export function parseLegacyResults(html, origin, companyName = '') {
     // text would swallow the req-number and location spans (UHG renders both
     // inside the anchor), so strip element content first and only then accept
     // bare text.
-    const title = titleElementText(inner) ?? clean(inner.replace(/<span[\s\S]*?<\/span>/gi, ' '));
+    const title = titleElementText(inner) ?? clean(stripSpanBlocks(inner));
     if (!title) continue;
 
     const url = resolveJobUrl(href, origin);

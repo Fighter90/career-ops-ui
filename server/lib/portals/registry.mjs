@@ -69,6 +69,7 @@ import { talentlinkAdapter } from './adapters/talentlink.mjs';
 // v1.81.0 — 13 new job-board providers.
 // Board-wide public APIs (provider-selected, fixed endpoint):
 import { thehubAdapter } from './adapters/thehub.mjs';
+import { thejobsapiAdapter } from './adapters/thejobsapi.mjs';
 import { arbeitnowAdapter } from './adapters/arbeitnow.mjs';
 import { himalayasAdapter } from './adapters/himalayas.mjs';
 import { jobicyAdapter } from './adapters/jobicy.mjs';
@@ -254,10 +255,25 @@ import { viterbitAdapter } from './adapters/viterbit.mjs';
 // CAR-315 (parent #7768) — Jobindex (Denmark) board-wide RSS twin of a
 // Jobindex search (explicit `provider: jobindex` or a www.jobindex.dk URL).
 import { jobindexAdapter } from './adapters/jobindex.mjs';
+// Parent #9280 — it-jobbank (Denmark) board-wide RSS twin of an it-jobbank
+// search (explicit `provider: itjobbank` or a www.it-jobbank.dk URL).
+import { itjobbankAdapter } from './adapters/itjobbank.mjs';
+// Parent #8736 — d.vinci per-tenant ATS (<tenant>.dvinci-hr.com auto-detected,
+// or explicit `provider: dvinci` for a tenant on its own domain).
+import { dvinciAdapter } from './adapters/dvinci.mjs';
 // CAR-316 (parent #7291) — Kula per-tenant ATS (careers.kula.ai/<slug>, RSS 2.0 feed).
 import { kulaAdapter } from './adapters/kula.mjs';
+// CAR-319 (parent #7164) — Kariyer.net (Türkiye's largest job board; board-wide
+// JSON gateway, explicit `provider: kariyer` or the /is-ilanlari listing URL).
+import { kariyerAdapter } from './adapters/kariyer.mjs';
+// CAR-320 (parent #7353) — Wellfound (global startup board; company pages by
+// URL or the filtered board via `provider: wellfound` + a `wellfound:` block).
+import { wellfoundAdapter } from './adapters/wellfound.mjs';
 // CAR-317 (parent #7336) — VeloraHR per-company ATS (Spanish, public JSON API).
 import { velorahrAdapter } from './adapters/velorahr.mjs';
+// CAR-318 (parent #7811) — Talents Connect (JobShop) per-company ATS
+// (explicit `provider: talents-connect`, careers_url on the employer's own domain).
+import { talentsConnectAdapter } from './adapters/talents-connect.mjs';
 
 export const ALL_ADAPTERS = [
   builtinAdapter,
@@ -335,6 +351,7 @@ export const ALL_ADAPTERS = [
   // v1.81.0 — 13 new job-board providers.
   // Board-wide public APIs, provider-selected (like RemoteOK / Remotive):
   thehubAdapter,
+  thejobsapiAdapter,
   arbeitnowAdapter,
   himalayasAdapter,
   jobicyAdapter,
@@ -545,6 +562,21 @@ export const ALL_ADAPTERS = [
   // CAR-317 (parent #7336) — VeloraHR (per-company ATS on
   // <tenant>.career.velorahr.com/<slug>-<siteId>, public offers JSON API).
   velorahrAdapter,
+  // CAR-318 (parent #7811) — Talents Connect (JobShop) per-company ATS
+  // (explicit `provider: talents-connect`, own-domain shop page read + Typesense search).
+  talentsConnectAdapter,
+  // CAR-319 (parent #7164) — Kariyer.net (Türkiye board-wide JSON gateway,
+  // explicit `provider: kariyer` or the /is-ilanlari listing URL).
+  kariyerAdapter,
+  // CAR-320 (parent #7353) — Wellfound (company pages or the filtered board
+  // via `provider: wellfound` + a `wellfound:` block).
+  wellfoundAdapter,
+  // Parent #9280 — it-jobbank (Denmark) board-wide RSS twin of an it-jobbank
+  // search (explicit `provider: itjobbank` or a www.it-jobbank.dk URL).
+  itjobbankAdapter,
+  // Parent #8736 — d.vinci per-tenant ATS (one public jobPublication/list.json
+  // feed per tenant; <tenant>.dvinci-hr.com auto-detected or `provider: dvinci`).
+  dvinciAdapter,
 ];
 /**
  * Find the adapter that handles a given company entry. Returns

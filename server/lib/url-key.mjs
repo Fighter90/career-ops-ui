@@ -32,6 +32,7 @@
 const TRACKING_PARAMS = [
   /^utm_/i, /^gh_src$/i, /^fbclid$/i, /^gclid$/i,
   /^mc_cid$/i, /^mc_eid$/i, /^igshid$/i, /^_hsenc$/i, /^_hsmi$/i, /^trk$/i, /^trackingid$/i,
+  /^msclkid$/i, /^gbraid$/i, /^wbraid$/i, /^yclid$/i, /^ttclid$/i, /^twclid$/i, /^li_fat_id$/i, /^mkt_tok$/i,
 ];
 
 // CAR-223 (#4789) — query params naming the language a page renders in
@@ -146,6 +147,52 @@ function canonicalizeKnownPostingUrl(url) {
   url.searchParams.set('domain', 'microsoft.com');
 }
 
+// Parent #8337 — iCIMS renders the same posting inside an iframe with layout
+// chrome in the query; those params never name a different requisition.
+const ICIMS_LAYOUT_PARAMS = /^(?:in_iframe|mobile|width|height|bga|wga|needsRedirect|jan1offset|jun1offset|hashed)$/i;
+
+// Parent #8337 — a Google Careers posting is addressed at
+// `/about/careers/applications/jobs/results/{id}` with an optional cosmetic
+// title slug (`-{slug}`) that the page itself rewrites.
+const GOOGLE_CAREERS_RESULTS_RE = /^\/about\/careers\/applications\/jobs\/results\/(\d+)(?:-[^/]*)?$/i;
+
+/**
+ * Fold vendor apply-form / iframe / id spellings of one posting onto the
+ * posting's own path (parent #8337). Every fold is host-guarded to the vendor
+ * ATS it belongs to, so a generic site whose pages differ by these path
+ * suffixes still keys apart. Runs on the comparison URL only, after the
+ * trailing-slash trim — the parent applies the same folds last, on the trimmed
+ * path. The `/en-US/`-style locale prefixes on the Workday hosts are part of
+ * the posting's spelling, not its identity (parent #7148/#7502): without the
+ * strip an apply form opened under a locale prefix would not fold onto the
+ * bare posting.
+ * @param {URL} url - Hostname already folded, trailing slash already trimmed.
+ */
+function foldVendorPostingShapes(url) {
+  const host = url.hostname;
+  if (host === 'www.google.com' || host === 'google.com') {
+    const match = GOOGLE_CAREERS_RESULTS_RE.exec(url.pathname);
+    if (!match) return;
+    url.hostname = 'www.google.com';
+    url.pathname = `/about/careers/applications/jobs/results/${match[1]}`;
+    url.search = ''; // the id is the posting; result-page filters are not
+    return;
+  }
+  if (/^[\w-]+\.wd[\w-]*\.myworkdayjobs\.com$/.test(host)) {
+    url.pathname = url.pathname.replace(/^\/[a-z]{2}-[a-z]{2}(?=\/[^/]+\/job\/)/i, '');
+    url.pathname = url.pathname.replace(/^(\/[^/]+\/job\/.+?)\/apply(?:\/[^/]+)?$/i, '$1');
+  } else if (/^wd[\w-]*\.myworkdaysite\.com$/.test(host)) {
+    url.pathname = url.pathname.replace(/^\/[a-z]{2}-[a-z]{2}(?=\/recruiting\/[^/]+\/[^/]+\/job\/)/i, '');
+    url.pathname = url.pathname.replace(/^(\/recruiting\/[^/]+\/[^/]+\/job\/.+?)\/apply(?:\/[^/]+)?$/i, '$1');
+  } else if (host === 'jobs.jobvite.com') {
+    url.pathname = url.pathname.replace(/^(\/[^/]+\/job\/[^/]+)\/apply$/i, '$1');
+  } else if (/\.recruitee\.com$/.test(host)) {
+    url.pathname = url.pathname.replace(/^((?:\/[a-z]{2}(?:-[a-z]{2})?)?\/o\/[^/]+)\/c\/new$/i, '$1');
+  } else if (/\.teamtailor\.com$/.test(host)) {
+    url.pathname = url.pathname.replace(/^((?:\/[a-z]{2}(?:-[a-z]{2})?)?\/jobs\/\d+[^/]*)\/applications\/new$/i, '$1');
+  }
+}
+
 /**
  * Reduce a posting URL to a stable comparison key.
  * @param {unknown} raw
@@ -171,8 +218,10 @@ export function normalizeUrl(raw) {
   u.hash = '';                      // an unrecognized fragment does not identify it
 
   const keep = [];
+  const icimsHost = /\.icims\.com$/.test(u.hostname);
   for (const [k, v] of u.searchParams.entries()) {
     if (TRACKING_PARAMS.some((re) => re.test(k))) continue;
+    if (icimsHost && ICIMS_LAYOUT_PARAMS.test(k)) continue;
     if (LANGUAGE_PARAMS.includes(k.toLowerCase())) continue;
     keep.push([k, v]);
   }
@@ -183,6 +232,8 @@ export function normalizeUrl(raw) {
   if (u.pathname.length > 1 && u.pathname.endsWith('/')) {
     u.pathname = u.pathname.slice(0, -1);
   }
+
+  foldVendorPostingShapes(u);
 
   return u.toString();
 }

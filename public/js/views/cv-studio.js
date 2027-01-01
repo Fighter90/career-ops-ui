@@ -447,7 +447,7 @@ Router.register('cv-studio', async () => {
           ? c('p', { style: { color: 'var(--danger, #d9534f)' } },
               (jdListError && jdListError.message) || String(jdListError))
           : c('p', { style: { color: 'var(--foggy)' } },
-            t('cvs.gapNoJds', 'No saved job descriptions yet. Save one from a scan result or the tailor above, then come back.'))),
+            t('cvs.gapNoJds', 'No saved job descriptions yet. Choose “Save only” on the Evaluate page, then come back here.'))),
     reuseHint,
     gapOut,
   ]));

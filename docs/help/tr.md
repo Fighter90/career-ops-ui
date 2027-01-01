@@ -9,17 +9,17 @@ bir girdiye veya iş akışının bir aşamasına karşılık gelir. İlk
 kenar çubuğundaki içindekiler tablosu üzerinden geçin.
 
 > **Gezinme (v2 kabuğu).** Kenar çubuğu katlanabilir gruplar hâlinde
-> düzenlenmiştir — **Sourcing**, **Decision**, **Application**,
-> **Networking**, **Analytics**, **Setup** (`nav.group.*`) — bir bölüme
+> düzenlenmiştir — **Kaynak bulma**, **Karar**, **Başvuru**,
+> **Ağ kurma**, **Analitik**, **Kurulum** (`nav.group.*`) — bir bölüme
 > girdiğinizde açılır ve bıraktığınız yerde kalır. Herhangi bir sayfaya
-> yıldız verip **Favorites** altına sabitleyin ve her yerden herhangi
+> yıldız verip **Sık Kullanılanlar** altına sabitleyin ve her yerden herhangi
 > bir sayfaya bulanık-eşleşmeli atlama için **Cmd/Ctrl+K**'ya basın
-> (veya kenar çubuğunun tepesindeki **Command menu** düğmesi,
+> (veya kenar çubuğunun tepesindeki **Komut menüsü** düğmesi,
 > `nav.v2.palette`). Her sayfa başlığını anında gösterir ve veriler
 > yüklenirken gri parıltı satırlarıyla dolar, böylece gezinme hiçbir
 > zaman boş hissettirmez. Ve hiçbir sayfa sizi çıplak bir boşlukla
-> karşılamaz: başlangıçta boş olan dört sayfa — **Auto-pipeline**,
-> **Apply checklist**, **Batch** ve **Funded companies** — işlenmiş
+> karşılamaz: başlangıçta boş olan dört sayfa — **Otomatik huni**,
+> **Başvuru kontrol listesi**, **Toplu** ve **Yatırım almış şirketler** — işlenmiş
 > bir örnek ve onları dolduran tek eylemi gösterir
 > (`v2empty.exampleTag`).
 
@@ -91,11 +91,11 @@ her başvuruyu makinenizde yerel olarak takip eder.
 |---|---|
 | **Mode** | `modes/<slug>.md` altındaki bir prompt şablonu. Yerleşik olanlar: `oferta`, `deep`, `apply`, `pipeline`, `batch`, `contacto`, `followup`, `interview-prep`, `patterns`, `project`, `training`, `ofertas`, `auto-pipeline`, `pdf`, `latex`, `scan`, `tracker`. |
 | **Archetype** | `config/profile.yml` içindeki bir hedef-rol profili. Rubrik, beceri eşleşmelerini aktif archetype'a göre ağırlıklandırır — **en önemli tek alan**. |
-| **Pipeline** | `data/pipeline.md` — değerlendirilmeyi bekleyen iş tanımı URL'lerinin gelen kutusu. |
-| **Tracker** | `data/applications.md` — her değerlendirmenin + başvuru durumunun geçmişini tutan GFM tablosu. |
-| **Report** | `reports/<NNN>-<company>-<DATE>.md` — her iş tanımı için tam A–G değerlendirmesi, başlıkta puan + meşruiyet ile birlikte. |
+| **Huni** | `data/pipeline.md` — değerlendirilmeyi bekleyen iş tanımı URL'lerinin gelen kutusu. |
+| **Takip** | `data/applications.md` — her değerlendirmenin + başvuru durumunun geçmişini tutan GFM tablosu. |
+| **Rapor** | `reports/<NNN>-<company>-<DATE>.md` — her iş tanımı için tam A–G değerlendirmesi, başlıkta puan + meşruiyet ile birlikte. |
 | **Scan history** | `data/scan-history.tsv` — yalnızca-ekleme günlüğü; taramalar arası çiftlenmeyi önler. |
-| **Proof points** | `cv.md`'den çıkarılan STAR+R kanıt blokları; değerlendirme, başvuru yanıtları ve mülakat hazırlığında yeniden kullanılır. |
+| **Kanıt noktaları** | `cv.md`'den çıkarılan STAR+R kanıt blokları; değerlendirme, başvuru yanıtları ve mülakat hazırlığında yeniden kullanılır. |
 | **JD store** | `jds/jd-<date>-<ts>.txt` — denetim izi için değerlendirme sırasında kaydedilen birebir iş tanımları. |
 | **Interview-prep** | `interview-prep/<company>-<role>.md` — derinlemesine araştırma brifingleri ve tur tek-sayfalıkları. |
 | **Batch additions** | `batch/tracker-additions/*.tsv` — `batch-runner.sh` tarafından tracker'a birleştirilmek üzere kuyruğa alınan bekleyen satırlar. |
@@ -208,7 +208,7 @@ sekmesine gelirsiniz.
   ve/veya `GEMINI_API_KEY` yapıştırın. Anahtarları
   <https://console.anthropic.com/settings/keys> veya
   <https://aistudio.google.com/apikey> adresinden alın.
-- **💾 Save**'e tıklayın. Ardından **▶ Test Anthropic** (veya Gemini)'ye
+- **💾 Kaydet**'e tıklayın. Ardından **▶ Test Anthropic** (veya Gemini)'ye
   tıklayın — küçük bir gidiş-geliş, anahtarın çalıştığını doğrular.
 
 **Adım 4 — Aynı sayfada `Profile` sekmesine geçin.** Bu, `config/profile.yml`
@@ -222,7 +222,7 @@ için doğrudan YAML düzenleyicisidir. En azından şunları düzenleyin:
 - `target.archetypes` — kabul ettiğiniz kariyer örüntüleri (en etkili
   tek alan)
 
-**💾 Save**'e tıklayın. Sunucu YAML'yi doğrular ve kanonik
+**💾 Kaydet**'e tıklayın. Sunucu YAML'yi doğrular ve kanonik
 `# Career-Ops Profile Configuration` başlığını basar.
 
 ### B. CV (bunu bir kez yapın, ~10 dakika)
@@ -231,7 +231,7 @@ için doğrudan YAML düzenleyicisidir. En azından şunları düzenleyin:
 düzenleyici, sağda canlı önizleme.
 
 **Adım 6 — Düzenleyiciyi doldurmak için bir yol seçin:**
-- **Mevcut bir özgeçmişi yükleyin** — **📁 Upload CV**'ye tıklayın,
+- **Mevcut bir özgeçmişi yükleyin** — **📁 CV yükle**'ye tıklayın,
   `.docx / .odt / .rtf / .pdf / .html / .txt / .md`'den herhangi
   birini seçin. Sunucu, pandoc veya pdftotext aracılığıyla markdown'a
   dönüştürür, XSS'yi temizler ve sonucu düzenleyiciye bırakır.
@@ -312,7 +312,7 @@ başvuru kontrol listesi oluşturur:
 listesini yapılacaklar listeniz olarak kullanın. Şirketin gerçek formu
 üzerinden gönderin. Adım 8'de oluşturduğunuz PDF'yi ekleyin.
 
-**Adım 17 — Gerçek bir insana ulaşın.** **Outreach** modunu açın
+**Adım 17 — Gerçek bir insana ulaşın.** **İletişim** modunu açın
 (kenar çubuğunda `#/contacto`). Model, adım 14'teki şirket brifingine
 göre uyarlanmış kısa bir LinkedIn / e-posta mesajı taslağı hazırlar.
 Açılış cümlesini kişiselleştirin (derinlemesine araştırma
@@ -342,10 +342,10 @@ inceleyin — minimum kabul rakamınız tam orada.
 → Reports → Deep research → Apply checklist → Outreach → Tracker
 → Follow-up → Interview prep → Activity log`
 
-Kenar çubuğu aynı sayfaları aşamalara göre gruplar (**Sourcing** →
-**Decision** → **Application** → …), böylece iş akışı sırası ile menü
+Kenar çubuğu aynı sayfaları aşamalara göre gruplar (**Kaynak bulma** →
+**Karar** → **Başvuru** → …), böylece iş akışı sırası ile menü
 sırası aynı kalır; listeyi gözden geçirmek yerine üç harf yazmayı
-tercih ederseniz **Cmd/Ctrl+K** **Command menu**'yü açar
+tercih ederseniz **Cmd/Ctrl+K** **Komut menüsü**'yü açar
 (`nav.v2.palette`). İşte bu kadar. 21 adım, düğme düğme, sıfırdan
 teklife.
 
@@ -411,7 +411,7 @@ terfi ettirildi).
 
 ## 2. Uygulama ayarları ve API anahtarları (`#/config`)
 
-> **v1.55 → v1.56'da yeni.** Hiçbir LLM anahtarı ayarlı **değilken**, her ekranda kırmızı bir afiş ⚡ Run-live'ın elle-prompt modunda olduğunu açıklar ve buraya bağlanır; bir anahtar ayarlandığında, aktif sağlayıcıyı adlandıran sessiz bir çipe dönüşür. Herhangi bir ⚡ Run-live düğmesinden önce (`#/auto`, `#/evaluate`, `#/deep`, modlar) dürüst bir maliyet tahmini gösterilir (ör. "Estimated cost: OpenAI gpt-5-codex · ~$0.04/eval" veya elle modda API-maliyeti-yok notu). `#/scan` ikincil filtreleri bir **Advanced filters** açılırının arkasına gizler; `#/tracker` tıklanabilir huni çipleri + opsiyonel sunucu tarafı sayfalama ekler; `#/pipeline` 1000 satırın ötesinde sanallaştırır.
+> **v1.55 → v1.56'da yeni.** Hiçbir LLM anahtarı ayarlı **değilken**, her ekranda kırmızı bir afiş ⚡ Run-live'ın elle-prompt modunda olduğunu açıklar ve buraya bağlanır; bir anahtar ayarlandığında, aktif sağlayıcıyı adlandıran sessiz bir çipe dönüşür. Herhangi bir ⚡ Run-live düğmesinden önce (`#/auto`, `#/evaluate`, `#/deep`, modlar) dürüst bir maliyet tahmini gösterilir (ör. "Estimated cost: OpenAI gpt-5-codex · ~$0.04/eval" veya elle modda API-maliyeti-yok notu). `#/scan` ikincil filtreleri bir **Gelişmiş filtreler** açılırının arkasına gizler; `#/tracker` tıklanabilir huni çipleri + opsiyonel sunucu tarafı sayfalama ekler; `#/pipeline` 1000 satırın ötesinde sanallaştırır.
 
 **Yapay zeka CLI araçları.** **Yapay zeka CLI araçları** sekmesi, sunucuda hangi ajan CLI'larının (Claude Code, Cursor, Codex, Gemini, OpenCode, Copilot, Qwen, Antigravity, Kimi CLI, Grok Build CLI) kurulu olduğunu gösterir — çalıştırmadan salt okunur bir PATH taraması. **Görünüm → Şirket logolarını göster** (varsayılan kapalı), her şirketin favicon'unu kendi alan adından alıp tarama tablosunda gösterir (asla üçüncü taraf servis değil).
 
@@ -423,10 +423,10 @@ terfi ettirildi).
    sources. Sekme ayrıca sağlayıcı başına model seçicilerini de sunar —
    `OPENAI_MODEL` (OpenAI/Codex), `ANTHROPIC_MODEL` ve `GEMINI_MODEL`
    ile birlikte.
-2. **Profile** — `config/profile.yml` üzerinde **alan-alan form**
+2. **Profil** — `config/profile.yml` üzerinde **alan-alan form**
    (web-ui 1.32.0). Kaydetme, dosyaya **birleştirir** — archetype'larınız,
    proof point'leriniz ve tüm özel anahtarlarınız dokunulmadan korunur.
-3. **Modes** — `modes/_profile.md` için **yapılandırılmış alan-formu**
+3. **Modlar** — `modes/_profile.md` için **yapılandırılmış alan-formu**
    (web-ui 1.54.3), belgelenmiş şemadan türetilmiştir. Liste türündeki
    bölümler — **Target Roles / Adaptive Framing / Comp Targets** —
    tekrarlanabilir satır-öğesi girişleri olarak (satır ekle/kaldır)
@@ -460,16 +460,16 @@ v1.32.0'dan önce bu sekme, her ayarın tek bir farksızlaşmış yığında
 yaşadığı tek bir ham-YAML metin alanıydı. Artık üç daraltılabilir
 bölümde gruplanmış alanlardan oluşan yapılandırılmış bir formdur:
 
-- **Candidate** — Tam ad (zorunlu), E-posta, Telefon, Konum,
+- **Aday** — Tam ad (zorunlu), E-posta, Telefon, Konum,
   LinkedIn, GitHub, Portföy URL'si, X / Twitter.
-- **Narrative** — Başlık, Çıkış hikayesi.
-- **Compensation** — Hedef aralık, Para birimi, Çekilme minimumu,
+- **Anlatı** — Başlık, Çıkış hikayesi.
+- **Ücret** — Hedef aralık, Para birimi, Çekilme minimumu,
   Konum esnekliği.
 - **Yapılandırılmış dizi düzenleyicileri** (web-ui 1.35.0) — liste
   biçimindeki alanlar için satır ekle/kaldır düzenleyicileri, böylece
-  bunlar bile artık ham YAML gerektirmez: **Target roles** +
-  **Superpowers** (string listeleri); **Archetypes** (name / level / fit
-  satırları); **Proof points** (name / url / hero-metric satırları).
+  bunlar bile artık ham YAML gerektirmez: **Hedef roller** +
+  **Süper güçler** (string listeleri); **Arketipler** (name / level / fit
+  satırları); **Kanıt noktaları** (name / url / hero-metric satırları).
   Boş satırlar düşürülür; boşaltılan bir liste anahtarı temizce kaldırır.
   Aynı birleştir-değiştirme garantisi — dokunmadığınız her dizi
   dokunulmadan hayatta kalır.
@@ -572,7 +572,7 @@ kaynağı. Üst proje kökündeki `cv.md`'de bulunur.
 - **Doğrudan yapıştırın** — soldaki metin alanı bir markdown
   düzenleyicisidir. Sağ bölme, LLM'in (ve gelecekteki işe alım
   görevlinizin) gördüğünü yansıtır.
-- **📁 Upload CV** — şu biçimlerden herhangi birinde yerel bir dosya
+- **📁 CV yükle** — şu biçimlerden herhangi birinde yerel bir dosya
   seçin, sunucu sizin için markdown'a dönüştürsün:
   - **Metin biçimleri** — `.md`, `.markdown`, `.txt`, `.html`, `.htm`
     olduğu gibi geçirilir (HTML, pandoc → GFM markdown ile gider).
@@ -582,7 +582,7 @@ kaynağı. Üst proje kökündeki `cv.md`'de bulunur.
   - **PDF** — `.pdf`, Poppler'daki **pdftotext** ile çıkarılır
     (`brew install poppler` / `apt install poppler-utils`).
   - Dönüştürülen markdown düzenleyiciye düşer; kalıcı kılmak için
-    **💾 Save**'e tıklayın. Sonuç temizlenir (yapıştırmadaki aynı XSS
+    **💾 Kaydet**'e tıklayın. Sonuç temizlenir (yapıştırmadaki aynı XSS
     temizliği).
   - Sert sınır: yükleme başına **10 MB**. Daha büyük dosyalar → 413.
 - **LinkedIn'den** — en kolay yol: üst projede Claude Code'u açın,
@@ -621,9 +621,9 @@ Maksimum gövde boyutu: 1 MB. Daha büyük her şey 413 döndürür.
 - Bir madde = bir metrikle bir başarı.
   *"Reduced p99 latency by 38%"*, her değerlendirme rubriği için
   *"improved performance"*'tan üstündür.
-- Bölümler şu sırayla: **Summary** (3–5 satır), **Experience**
-  (tersten kronolojik), **Projects** (en fazla 5), **Education**,
-  **Skills** (çiftlenmemiş, terim çorbası olmadan).
+- Bölümler şu sırayla: **Özet** (3–5 satır), **Deneyim**
+  (tersten kronolojik), **Projects** (en fazla 5), **Eğitim**,
+  **Yetenekler** (çiftlenmemiş, terim çorbası olmadan).
 - 1500 kelimenin altında tutun. Puanlama rubriği yoğun bilgi kullanır;
   dağınık bir CV, gürültü nedeniyle cezalandırılır.
 
@@ -637,9 +637,9 @@ career-ops.org şemasıyla
 ([scan-job-portals](https://career-ops.org/docs/introduction/guides/scan-job-portals))
 1:1 eşleşir.
 
-> **Kısayol:** `#/portals` URL'si artık doğrudan **App settings**'e
+> **Kısayol:** `#/portals` URL'si artık doğrudan **Uygulama ayarları**'e
 > çözümlenir ve (bir bölgesel kaynak yapılandırıldığında)
-> **Regional sources** grubuna atlar — böylece yer imine eklenmiş veya yazılmış bir
+> **Bölgesel kaynaklar** grubuna atlar — böylece yer imine eklenmiş veya yazılmış bir
 > `#/portals` bağlantısı artık 404 vermez (v1.42.0).
 
 ### `title_filter`
@@ -852,6 +852,7 @@ bu önekle oluşturulan bir bağlantı 404 döner (v1.237.0'da düzeltildi).
 tracked_companies:
   - { name: LaraJobs, enabled: true, provider: rss, rss: https://larajobs.com/feed }
   - { name: WeWorkRemotely, enabled: true, provider: rss, rss: https://weworkremotely.com/remote-jobs.rss }
+  - { name: FreshRemoteRoles, enabled: true, provider: rss, rss: https://freshremoteroles.com/feeds/directions/engineering.xml }
 ```
 
 Bir RSS/Atom beslemesi yayınlayan herhangi bir iş kartına (LaraJobs, WeWorkRemotely, RemoteOK, golangprojects, …) tarayıcıyı yöneltmek için `provider: rss` artı bir `rss:` (veya `feed_url:`) anahtarı içeren bir girdi ekleyin — **kod değişikliği yok**. RSS adaptörü her `<item>`'ı ayrıştırır (CDATA + HTML varlıkları, başlıklar/şirketler etiket-arındırılmış), onu bir işe normalleştirir ve ATS kaynaklarıyla aynı `title_filter` / `location_filter` + çiftleme-önleme + pipeline'a-ekleme akışını çalıştırır. **RSS** ardından `#/scan` filtre açılır menüsünde seçilebilir bir kaynak olarak görünür. (web-ui v1.62.x)
@@ -1070,7 +1071,7 @@ Node sürümü yanıtta `"hidden"` ile değiştirilir.
 ### Çalıştırma düğmeleri
 
 - **Doctor çalıştır**, `node doctor.mjs` çalıştırır ve çıktıyı bir modalda gösterir.
-- **▶ Verify pipeline**, `node verify-pipeline.mjs` çalıştırır.
+- **▶ Huniyi doğrula**, `node verify-pipeline.mjs` çalıştırır.
 
 ---
 
@@ -1138,7 +1139,7 @@ sayfasını yeni bir sekmede açar ve ☆ yıldızı favoriye çevirir.
 > başında sıfırlanır ve yeniden doldurulur.
 
 > **v1.85.0 — Kaynak başına maks. ve kaynak karantinası.** Scan düğmesinin
-> yanındaki **Max per source** alanı, her kartın kaç iş katkısını sınırlar
+> yanındaki **Kaynak başına maks.** alanı, her kartın kaç iş katkısını sınırlar
 > (boş/0 = sınırsız, varsayılan) — devasa bir kart aksi halde baskın olacağında
 > kullanışlıdır. Ayrıca, kalıcı bir **404 / 410** döndüren herhangi bir kaynak
 > `data/scan-quarantine.json`'a yazılır ve sonraki taramalarda atlanır
@@ -1152,14 +1153,14 @@ geri kalan her şey **Gelişmiş filtreler** arkasındadır,
 gruplanır, `scan.filtersGroup`):
 
 - **Serbest metin** — başlık / şirkete karşı alt dize eşleşmesi.
-- **Source** açılır menüsü — kaydın bildiği her kaynak (şu anda 123:
+- **Kaynak** açılır menüsü — kaydın bildiği her kaynak (şu anda 123:
   118 EN + 5 RU, varsayılan **All sources**). `GET /api/scan/sources`
   kaynağından canlı olarak otomatik doldurulur, böylece yeni bırakılan
   bir adaptör uygulama değişikliği olmadan burada belirir — liste
   asla sabit kodlanmaz.
 - **Remote / Hybrid / Onsite** açılır menüsü.
-- **Country** açılır menüsü — mevcut sonuçlar boyunca tespit edilen ülkelerden doldurulan bir coğrafya filtresi, her biri bayrak emojisi ve bir sayımla gösterilir (ör. `🇩🇪 Germany (12)`). Yalnızca o ülkeye bağlı rolleri tutmak için birini seçin. Tespit, bir ilanın serbest-metin konumunu (ülke adları/takma adları + ~100 büyük iş piyasası şehri) bir ülkeye eşler; muhafazakârdır ve asla tahmin etmez, böylece konumu çözülemeyen bir ilan — ya da saf bir "Remote" ilanı — **All countries** altında kalır. Ülkeye bağlı *ve* uzaktan roller bulmak için çalışma-türü açılır menüsüyle birleştirin.
-- **Posted within** açılır menüsü — istemci tarafı bir yaş filtresi (Last 24 hours / 7 days / 30 days). `pubDate`'i daha eski olan satırlar gizlenir; **listelenmiş tarihi olmayan satırlar geçer** (eksik veri cezalandırılmaz).
+- **Ülke** açılır menüsü — mevcut sonuçlar boyunca tespit edilen ülkelerden doldurulan bir coğrafya filtresi, her biri bayrak emojisi ve bir sayımla gösterilir (ör. `🇩🇪 Germany (12)`). Yalnızca o ülkeye bağlı rolleri tutmak için birini seçin. Tespit, bir ilanın serbest-metin konumunu (ülke adları/takma adları + ~100 büyük iş piyasası şehri) bir ülkeye eşler; muhafazakârdır ve asla tahmin etmez, böylece konumu çözülemeyen bir ilan — ya da saf bir "Remote" ilanı — **Tüm ülkeler** altında kalır. Ülkeye bağlı *ve* uzaktan roller bulmak için çalışma-türü açılır menüsüyle birleştirin.
+- **Şu süre içinde yayınlanan** açılır menüsü — istemci tarafı bir yaş filtresi (Last 24 hours / 7 days / 30 days). `pubDate`'i daha eski olan satırlar gizlenir; **listelenmiş tarihi olmayan satırlar geçer** (eksik veri cezalandırılmaz).
 - **Maaş (alt sınır) / Maaş (üst sınır)** (`scan.salaryFrom` / `scan.salaryTo`) — iş metninden ayrıştırılan tutarlarla karşılaştırılan düz-sayı sınırlar (para birimi yok sayılır, `scan.v2.salaryHint`); maaş filtresinin hiç sayı belirtmeyen satırları düşürmesini durdurmak için **Maaşsız işleri dahil et**'i işaretleyin (`scan.v2.includeNoSalary`).
 - **Seviye** açılır menüsü (`scan.lblSeniority`) — Lead / Staff / Senior / Mid / Junior / Intern, başlıktan tespit edilir.
 - **★ Favoriler** — bir işi yıldızlamak için herhangi bir satırdaki ☆'a tıklayın (URL'ye göre `localStorage`'da saklanır); yalnızca yıldızlı satırları göstermek için filtre panelinde **★ Favoriler**'i işaretleyin (`scan.favOnly`). Yıldızlar taramalar ve yeniden yüklemeler boyunca korunur.
@@ -1394,15 +1395,15 @@ H. **Draft Application Answers**
 ### Raporu kaydetme
 
 Markdown'ı `reports/<date>-<company>-<role>.md`'ye kalıcı kılmak için
-**💾 Save report**'a tıklayın (veya API çağrısındaki save geçişini
+**💾 Raporu kaydet**'a tıklayın (veya API çağrısındaki save geçişini
 kullanın). Raporun ayrıştırılmış başlığı (Score / Legitimacy / URL)
-**Reports** sayfasında ve **Dashboard**'da görünür.
+**Raporlar** sayfasında ve **Panel**'da görünür.
 
 ### 10+ iş tanımınız olduğunda toplu değerlendirme
 
 Tek bir iş tanımı için bu `#/evaluate` sayfası doğru araçtır.
 Pipeline'da kuyruğa alınmış 10+ URL için, iş tanımı başına
-tıklama-geçişi pratik değildir — §14'ün **Batch evaluate** alt
+tıklama-geçişi pratik değildir — §14'ün **Toplu değerlendir** alt
 bölümüne atlayın (üst projeden `./batch/batch-runner.sh` çalıştırarak),
 gece boyunca işlesin, ardından sonuçlar için `#/reports` / `#/tracker`'a
 geri gelin. Tam akış:
@@ -1447,7 +1448,7 @@ değişikliği sizi 1. sayfaya geri alır.
 
 Tek rapor görünümünde ayrıca şunlar vardır:
 
-- **← All reports** — ızgaraya geri.
+- **← Tüm raporlar** — ızgaraya geri.
 - **🔗 Open JD** — orijinal iş ilanını yeni bir sekmede açar.
 
 ### Bir raporu PDF olarak dışa aktarma
@@ -1520,18 +1521,18 @@ Tracker'ın pano görünümü tek bir **kanban hunisi** olarak yeniden inşa edi
 
 ### Filtreler
 
-- **Status** açılır menüsü.
-- **Score** açılır menüsü — `≥ 4.0` (yüksek), `≥ 3.0` (orta), `< 3.0` (düşük).
-- **Search** — şirket + rol boyunca alt dize eşleşmesi.
+- **Durum** açılır menüsü.
+- **Puan** açılır menüsü — `≥ 4.0` (yüksek), `≥ 3.0` (orta), `< 3.0` (düşük).
+- **Ara** — şirket + rol boyunca alt dize eşleşmesi.
 
 Her filtre sayfalayıcıyı 1. sayfaya sıfırlar. Sayfa başına 25 satır.
 
 ### Bakım düğmeleri
 
-- **▶ Normalize**, `normalize-statuses.mjs` çalıştırır — durum
+- **▶ Normalleştir**, `normalize-statuses.mjs` çalıştırır — durum
   yazımlarını yeniden-kanonikleştirir (`applied` → `Applied`,
   `interview` → `Interview`).
-- **▶ Dedup**, `dedup-tracker.mjs` çalıştırır — `(company, role)`'ye göre
+- **▶ Yinelenenleri temizle**, `dedup-tracker.mjs` çalıştırır — `(company, role)`'ye göre
   büyük/küçük harfe duyarlı olmayan çiftleri kaldırır.
 - **▶ Merge**, `merge-tracker.mjs` çalıştırır —
   `batch/tracker-additions/*.tsv`'den bekleyen girdileri çeker (üstün
@@ -1619,10 +1620,10 @@ Evaluate ile aynı yedek zinciri:
 
 **Kadans panosu (v1.117.0).** Takip sayfası artık üst projenin `followup-cadence.mjs`'inden beslenen deterministik bir **kadans panosuyla** açılır: başvuru başına aciliyet (🔴 acil / 🟠 gecikmiş / 🟡 beklemede / 🔵 soğuk) ve sonraki adıma kalan günler, ayrıca her Applied satırına ilk takip tarihini sabitleyen **Takip tarihlerini ekle** düğmesi (`followup-seed.mjs --backfill`). Üst betikler yoksa pano dürüstçe "kullanılamıyor" der.
 
-Yedi prompt oluşturucu: **Project** fikirleri, **Training** planları,
-**Follow-up** e-postaları, **Batch** değerlendirmeleri, işe alım
-görevlilerine **Outreach**, **Interview prep** tek-sayfalıkları ve
-**Patterns** retrospektifleri. Her biri belirli bir `modes/<slug>.md`
+Yedi prompt oluşturucu: **Proje** fikirleri, **Eğitim** planları,
+**Takip mesajı** e-postaları, **Toplu** değerlendirmeleri, işe alım
+görevlilerine **İletişim**, **Mülakat hazırlığı** tek-sayfalıkları ve
+**Örüntüler** retrospektifleri. Her biri belirli bir `modes/<slug>.md`
 şablonunu sarar:
 
 | Sayfa | Slug | Amaç |
@@ -1806,7 +1807,7 @@ teker-teker `#/evaluate`'i bu hacim için pratik değildir), CLI'den toplu
 - `--max-retries N` — Başarısız teklifleri N kereye kadar deneyin
   (varsayılan: 2).
 - `--model NAME` — `claude -p --model`'e geçirilen Claude modeli (üst career-ops 1.8.0, #504). Ayarsız = Claude Max aboneliği varsayılanınız. Büyük partiler için daha ucuz bir model kullanın, ör. `claude-sonnet-4-6`. `#/batch`'te **Model** girdisi olarak yüzeye çıkar (web-ui 1.31.0).
-- `--start-from N` — N'nin altındaki teklif ID'lerini atlayın (kısmen işlenmiş bir partiye devam edin). `#/batch`'te **Start from #** girdisi olarak yüzeye çıkar (web-ui 1.31.0).
+- `--start-from N` — N'nin altındaki teklif ID'lerini atlayın (kısmen işlenmiş bir partiye devam edin). `#/batch`'te **Şuradan başla #** girdisi olarak yüzeye çıkar (web-ui 1.31.0).
 
 **Standart sıra:**
 
@@ -1915,7 +1916,7 @@ bir araya gelir:
 
 1. `interview-prep/` altındaki **kaydedilmiş derinlemesine-araştırma dosyaları**,
    çalıştırdığınız her şirket-rol çifti için bir tane.
-   **Deep research** sayfasından veya doğrudan `/api/interview-prep`
+   **Derin araştırma** sayfasından veya doğrudan `/api/interview-prep`
    üzerinden göz atın.
 2. **Patterns modu** (`#/patterns`) — yansıtıcı bir prompt oluşturur:
    "son N mülakatım / teklifim / reddim boyunca hangi örüntüler geçerli?"
@@ -1998,7 +1999,7 @@ takipçisinde sorunu arayın.
 
 ## 17. Yeni bir iş-portalı kaynağı nasıl eklenir
 
-career-ops-ui, her iş kartını bir **adaptör** olarak ele alır — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) altında, bir kartın sonuçlarını nasıl getirip normalleştireceğini bilen tek bir dosya. Şu anda `server/lib/sources/` kaydı **154** adaptör gönderir — **149 İngilizce + 5 Rusça** kart. İngilizce set, başlıca ATS'leri (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), açık bir `provider:` ile seçilen kart-geneli toplayıcıları (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …) ve bir `careers_url` sunucusundan veya açık bir `api:` URL'sinden otomatik tespit edilen kiracı-başına ATS'leri (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …) kapsar. **Deel** iş platformundaki panolar (`jobs.deel.com/<slug>` — Klarna ve diğerlerinin yayımladığı çok kiracılı pano) URL’den otomatik algılanır: bir pano eklemek portals.yml’de iki satırdır. **Tam listenin burada asla elle sayılması gerekmez — `server/lib/sources/`'tan otomatik keşfedilir ve `#/scan`'in Source açılır menüsünde canlı olarak gösterilir.** YAML için §5'e ve kopyala-yapıştır girdileri için `docs/portals-examples.md`'ye bakın.
+career-ops-ui, her iş kartını bir **adaptör** olarak ele alır — [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) altında, bir kartın sonuçlarını nasıl getirip normalleştireceğini bilen tek bir dosya. Şu anda `server/lib/sources/` kaydı **160** adaptör gönderir — **155 İngilizce + 5 Rusça** kart. İngilizce set, başlıca ATS'leri (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), açık bir `provider:` ile seçilen kart-geneli toplayıcıları (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …) ve bir `careers_url` sunucusundan veya açık bir `api:` URL'sinden otomatik tespit edilen kiracı-başına ATS'leri (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …) kapsar. **Deel** iş platformundaki panolar (`jobs.deel.com/<slug>` — Klarna ve diğerlerinin yayımladığı çok kiracılı pano) URL’den otomatik algılanır: bir pano eklemek portals.yml’de iki satırdır. **Tam listenin burada asla elle sayılması gerekmez — `server/lib/sources/`'tan otomatik keşfedilir ve `#/scan`'in Source açılır menüsünde canlı olarak gösterilir.** YAML için §5'e ve kopyala-yapıştır girdileri için `docs/portals-examples.md`'ye bakın.
 
 > **v1.69.0 (P-14) — sürükle-bırak otomatik keşif.** 12. bir kaynak
 > eklemek artık **saf bir dosya bırakma**. Kayıt
@@ -2243,7 +2244,7 @@ yeni girdiyi otomatik olarak alır (tek doğruluk kaynağı,
 > v1.58.34 — sağ-alt köşede beliren her bildirim (toast) aynı zamanda bellek-içi
 > bir günlüğe yakalanır (sınır 50, en eski düşürülür). Kaçırdığınız her şeyi
 > yeniden okumak için üst çubuktaki 🔔 zilini tıklayarak sağdan-kayan
-> **Notifications** çekmecesini açın. Günlük sekme-başına, oturum-başınadır —
+> **Bildirimler** çekmecesini açın. Günlük sekme-başına, oturum-başınadır —
 > sekmeyi kapatmak onu temizler.
 
 Çekmece **yalnızca zile tıkladığınızda açılır** (veya klavye-odaklıyken Enter /
@@ -2256,7 +2257,7 @@ açmak rozeti temizler.
 | Kategori | Ne zaman tetiklenir | Görsel ipucu |
 |---|---|---|
 | **Success** | `Saved`, `Copied`, `Refreshed`, tarama tamamlandı, CV içe aktarıldı, apply-checklist eylemleri ("Copied unchecked", "Reset"), profil kaydedildi, pipeline URL'si eklendi | çekmecede yeşil sol kenarlık; yeşil toast arka planı |
-| **Error** | URL doğrulama hatası (`http://` / `https://` ile başlamalı, betik/şablon karakteri yok), `(METHOD /path · HTTP NNN)` postfix'li API hataları, ağ hataları (sunucu kapalı), pipeline-400 çiftleri, doctor / verify-pipeline sıfır-olmayan çıkış | kırmızı sol kenarlık; kırmızı toast arka planı; teknik postfix, `Details` `<details>` bloğuna gizlenir (U-4 / v1.58.24) |
+| **Hata** | URL doğrulama hatası (`http://` / `https://` ile başlamalı, betik/şablon karakteri yok), `(METHOD /path · HTTP NNN)` postfix'li API hataları, ağ hataları (sunucu kapalı), pipeline-400 çiftleri, doctor / verify-pipeline sıfır-olmayan çıkış | kırmızı sol kenarlık; kırmızı toast arka planı; teknik postfix, `Details` `<details>` bloğuna gizlenir (U-4 / v1.58.24) |
 | **Info / progress** | `Running doctor.mjs…`, `Running verify-pipeline.mjs…`, `Refreshing…`, `Loading…`, `Generating prompt…`, tarama ilerleme satırları | gri sol kenarlık; varsayılan toast arka planı |
 
 
@@ -2328,10 +2329,10 @@ career-ops-ui'nin çoğu „bu iş ilanı CV'me uyuyor mu?" sorusunu yanıtlar. 
   - **Sevdiklerim** — enerji verenler (uzaktan çalışma, sorumluluk, greenfield, mentorluk…).
   - **Olmazsa olmazlar** — katı gereksinimler (ücret alt sınırı, ülke, teknoloji yığını…).
   - **Nefret ettiklerim** — tüketenler (nöbet, bitmeyen toplantılar, yalnızca legacy…).
-  - **Deal-breakers** — kesin „hayır"lar (yalnızca ofis, sponsorluk yok, belirli bir tutarın altında…).
+  - **Anlaşmayı bozanlar** — kesin „hayır"lar (yalnızca ofis, sponsorluk yok, belirli bir tutarın altında…).
   - **Pazarlığa kapalı sınırlar** — sınırlar (konum, uzaktan çalışma, ücret alt sınırı…).
 
-Kaydetmek için **Save two-pager** düğmesine tıklayın. Dosya, **üst career-ops projenizin kullanıcı katmanına** `config/two-pager.yml` yolunda yazılır, bu nedenle — CV'niz ve profiliniz gibi — sistemi güncellediğinizde **asla** üzerine yazılmaz.
+Kaydetmek için **Two-pager'ı kaydet** düğmesine tıklayın. Dosya, **üst career-ops projenizin kullanıcı katmanına** `config/two-pager.yml` yolunda yazılır, bu nedenle — CV'niz ve profiliniz gibi — sistemi güncellediğinizde **asla** üzerine yazılmaz.
 
 ### AI doldurma yardımcısı
 
@@ -2350,8 +2351,8 @@ Mülakat hazırlığını okumak bir şeydir; *cevapları yüksek sesle söyleme
 ### Bir oturuma başlama
 
 - Bir **hedef rol** girin (ve isteğe bağlı olarak bir **şirket**). Elinizde varsa **iş tanımını** da yapıştırın — sorular gözle görülür şekilde keskinleşir.
-- **Start interview** düğmesine tıklayın. Mülakatçı, role ve geçmişinize göre uyarlanmış tek bir odaklı soruyla söze başlar.
-- Cevabınızı yazın ve **Send answer** düğmesine tıklayın. İstediğiniz kadar tekrarlayın — bu bir konuşmadır, sabit bir sınav değil.
+- **Mülakatı başlat** düğmesine tıklayın. Mülakatçı, role ve geçmişinize göre uyarlanmış tek bir odaklı soruyla söze başlar.
+- Cevabınızı yazın ve **Yanıtı gönder** düğmesine tıklayın. İstediğiniz kadar tekrarlayın — bu bir konuşmadır, sabit bir sınav değil.
 
 ### Her tur size ne verir
 
@@ -2365,11 +2366,11 @@ Her şey gerçek malzemenize dayanır: `cv.md`, `config/profile.yml`, `config/tw
 
 ### Oturumları kaydetme ve yeniden görüntüleme
 
-Bitmiş bir provayı saklamak için **Save transcript** düğmesine tıklayın. Üst projenizin kullanıcı katmanına `interview-prep/mock-{company}-{role}-{date}.md` yolunda yazılır, böylece diğer mülakat hazırlık notlarınızla birlikte durur ve sistem güncellemeleriyle asla üzerine yazılmaz. Sayfanın altındaki **Saved sessions** listesi, herhangi bir dökümü yeniden açmanıza veya silmenize olanak tanır. Farklı bir rolle sıfırdan başlamak için **New interview** düğmesini kullanın.
+Bitmiş bir provayı saklamak için **Dökümü kaydet** düğmesine tıklayın. Üst projenizin kullanıcı katmanına `interview-prep/mock-{company}-{role}-{date}.md` yolunda yazılır, böylece diğer mülakat hazırlık notlarınızla birlikte durur ve sistem güncellemeleriyle asla üzerine yazılmaz. Sayfanın altındaki **Kaydedilen oturumlar** listesi, herhangi bir dökümü yeniden açmanıza veya silmenize olanak tanır. Farklı bir rolle sıfırdan başlamak için **Yeni mülakat** düğmesini kullanın.
 
 ## 23. Networking ve derinlemesine şirket araştırması (`#/networking`)
 
-Ön kapıdan başvurmak oyunun yalnızca yarısıdır — diğer yarısı *birini tanımak* ya da en azından kime ulaşacağını ve ne diyeceğini bilmektir. **Networking** sayfası (kenar çubuğundan **Derinlemesine araştırma → Networking 🤝** ile açın) bir şirketi, kendi CV'niz, profiliniz ve two-pager'ınıza dayanan, mülakat almaya yönelik somut bir plana dönüştürür.
+Ön kapıdan başvurmak oyunun yalnızca yarısıdır — diğer yarısı *birini tanımak* ya da en azından kime ulaşacağını ve ne diyeceğini bilmektir. **Ağ kurma** sayfası (kenar çubuğundan **Derinlemesine araştırma → Networking 🤝** ile açın) bir şirketi, kendi CV'niz, profiliniz ve two-pager'ınıza dayanan, mülakat almaya yönelik somut bir plana dönüştürür.
 
 ### Plan oluşturma
 
@@ -2393,7 +2394,7 @@ Bir planı saklamak için **Planı kaydet**'e tıklayın. Üst projenizin kullan
 
 **CV'ye ekle (v1.117.0).** Yeni bir kart; bir projeyi, yayını veya portföy sayfasını (URL veya yapıştırılan metin) YALNIZCA o kaynağa dayanan ATS'ye hazır maddelere çevirir — kaynakta olmayan metrikler, işverenler veya tarihler uydurulmaz, atlanır. Önerileri gözden geçirir ve kabul ettiklerini kendin CV düzenleyicisine yapıştırırsın; hiçbir şey otomatik yazılmaz ve URL'ler pipeline ile aynı SSRF-güvenli doğrulayıcıdan geçer.
 
-`#/cv` sayfası, CV'nizi *yazdığınız* yerdir; **CV Studio** (kenar çubuğundaki **Setup → CV Studio 🎨** üzerinden açın) ise onu *keskinleştirdiğiniz* yerdir. `cv.md` dosyanıza, ikisi tarayıcınızdan hiç çıkmayan üç dürüst araç sunar.
+`#/cv` sayfası, CV'nizi *yazdığınız* yerdir; **CV Stüdyosu** (kenar çubuğundaki **Setup → CV Studio 🎨** üzerinden açın) ise onu *keskinleştirdiğiniz* yerdir. `cv.md` dosyanıza, ikisi tarayıcınızdan hiç çıkmayan üç dürüst araç sunar.
 
 **Bir işe göre uyarla (v1.101).** Bir iş ilanı yapıştırın; CV Studio uyarlanmış bir özgeçmiş ve uyumlu bir ön yazı üretir, işe alım uzmanı kontrol listesi kapısından geçirir (hatalar engeller, uyarılar öneri verir), yalnızca kendi materyallerinize dayanır.
 

@@ -320,13 +320,13 @@ test('health: a missing/malformed checks payload is an explicit error, never a g
 });
 
 test('health: required checks stay prominent, optional ones collapse into <details>', () => {
-  assert.match(HEALTH, /c\('details'/, 'optional section is a collapsed details');
+  assert.match(HEALTH, /c\('details', \{ className: 'v2-portals-optional'/, 'optional section is a collapsed details');
   assert.match(HEALTH, /c\('summary'/, 'with a summary as its accessible name');
   assert.match(HEALTH, /t\('health\.optionalCollapsed',/, 'summary counts the unset optional keys');
   assert.match(HEALTH, /t\('health\.optionalOk',/, 'all-set optional section says so');
   // required first, optional after: the required list renders before the details.
   const requiredAt = HEALTH.indexOf('requiredChecks');
-  const detailsAt = HEALTH.indexOf("c('details'");
+  const detailsAt = HEALTH.indexOf("c('details', { className: 'v2-portals-optional'");
   assert.ok(requiredAt > -1 && detailsAt > requiredAt, 'required list before the optional details');
 });
 

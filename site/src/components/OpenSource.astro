@@ -1,7 +1,7 @@
 ---
 import { formatNumber, t, type Locale } from '../i18n/locales';
 import Icon from './Icon.astro';
-import Contributors from './Contributors.astro';
+import Founder from './Founder.astro';
 import facts from '../generated/facts.json';
 
 interface Props {
@@ -59,10 +59,6 @@ const CLONE = 'git clone https://github.com/Fighter90/career-ops-ui.git web-ui';
 
     <div class="reveal mt-8 flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between">
       <div class="flex flex-wrap gap-3">
-        <a href={facts.repoUrl} rel="noopener" class="btn !bg-white !text-ink hover:!bg-white/90">
-          <Icon name="star" class="h-4 w-4" />
-          {t(locale, 'open.star')}
-        </a>
         <a href={`${facts.repoUrl}/issues`} rel="noopener" class="btn border border-white/25 text-white hover:bg-white/10">
           {t(locale, 'open.issue')}
         </a>
@@ -85,6 +81,6 @@ const CLONE = 'git clone https://github.com/Fighter90/career-ops-ui.git web-ui';
       </div>
     </div>
 
-    <Contributors locale={locale} />
+    <Founder locale={locale} />
   </div>
 </section>

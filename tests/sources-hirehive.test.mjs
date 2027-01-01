@@ -257,6 +257,8 @@ test('hirehive: max_pages stops the walk and warns; a probe budget stays silent;
     assert.equal(jobs.length, PAGE_SIZE * 2);
     assert.equal(warnings.length, 1);
     assert.match(warnings[0], /raise max_pages/);
+    // The warned cut is also marked, so the scanner logs the board partial.
+    assert.deepEqual(jobs.truncated, { fetched: PAGE_SIZE * 2, reason: 'page-cap' });
 
     warnings.length = 0;
     const probe = makeFetch((page) => envelope(fullPage(`p${page}`), { hasNext: true, page }));
@@ -264,10 +266,12 @@ test('hirehive: max_pages stops the walk and warns; a probe budget stays silent;
     assert.equal(probe.calls.length, 1, 'a probe asks exactly one page');
     assert.equal(probed.length, PAGE_SIZE);
     assert.deepEqual(warnings, [], 'a probe budget is not the entry cap and never warns');
+    assert.equal(probed.truncated, undefined, 'a probe read stays unmarked');
 
     const exact = makeFetch([envelope(fullPage('a'), { hasNext: false })]);
-    await fetchHireHive(API, { fetchImpl: exact.impl, company: ENTRY({ max_pages: 1 }), sleep: SLEEP });
+    const complete = await fetchHireHive(API, { fetchImpl: exact.impl, company: ENTRY({ max_pages: 1 }), sleep: SLEEP });
     assert.deepEqual(warnings, [], 'a complete board at the boundary does not warn');
+    assert.equal(complete.truncated, undefined, 'a board that ended at the boundary stays unmarked');
   } finally {
     console.warn = origWarn;
     console.error = origError;
@@ -300,6 +304,9 @@ test('hirehive: a failed later page keeps the jobs already collected (partials c
     const jobs = await fetchHireHive(API, { fetchImpl: impl, company: ENTRY({ max_pages: 2 }), sleep: SLEEP });
     assert.equal(jobs.length, PAGE_SIZE, 'page 1 survives a later-page failure');
     assert.match(errors.join('\n'), /page 2 failed .* keeping the 100 jobs collected/);
+    // The rest of the board was never read: the result says so, and the cap
+    // warning never fires for a fetch-error stop.
+    assert.deepEqual(jobs.truncated, { fetched: PAGE_SIZE, reason: 'fetch-error' });
   } finally {
     console.error = origError;
     console.warn = origWarn;

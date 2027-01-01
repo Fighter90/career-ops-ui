@@ -33,7 +33,7 @@
  */
 import { fetchJson, delay } from '../http-json.mjs';
 import { decodeEntities } from '../html-entities.mjs';
-import { DESCRIPTION_CAP } from '../html-to-text.mjs';
+import { DESCRIPTION_CAP, replaceScriptStyleBlocks } from '../html-to-text.mjs';
 
 const SITE_ORIGIN = 'https://agentic-engineering-jobs.com';
 const API_BASE = `${SITE_ORIGIN}/api/v1`;
@@ -95,12 +95,17 @@ export function countryName(code) {
 /**
  * Strip tags (dropping script/style content entirely) and decode entities,
  * collapsing whitespace. Descriptions arrive as HTML. Exported for tests.
+ *
+ * Both passes are linear (parent #7384): the lazy script/style regex used to
+ * rescan the rest of the text from every opener with no closer, and the `+`
+ * form of the generic tag strip from every unclosed `<`. Each hands an
+ * unclosed run back once, as it was, so the output is the same.
  * @param {unknown} html
  */
 export function stripHtml(html) {
   if (typeof html !== 'string' || !html) return '';
-  const noMedia = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, ' ');
-  return decodeEntities(noMedia.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  const noMedia = replaceScriptStyleBlocks(html, ' ');
+  return decodeEntities(noMedia.replace(/<([^>]*)(>?)/g, (tag, body, close) => (close && body ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 /**

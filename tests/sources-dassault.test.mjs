@@ -121,3 +121,28 @@ test('fetchDassault refuses a repointed host before any fetch', async () => {
 test('ORIGIN is the pinned 3ds host', () => {
   assert.equal(ORIGIN, 'https://www.3ds.com');
 });
+
+// CAR-324 (parent #7384): the title strip in parseHits is linear. Each unclosed
+// `<` used to send /<[^>]*>/g rescanning to the end of the title — 40,000 of
+// them took about 4 s on text a posting supplies, with the event loop blocked.
+// The linear form hands an unclosed run back unchanged, so the output is the same.
+test('parseHits: a title strips tags and decodes entities as before; a "<" inside an attribute is part of the tag', () => {
+  const jobs = parseHits(page([hit({ content_title: '<b>Senior</b> &amp; <span title="a<b">Lead</span> R&amp;D Engineer' })]));
+  assert.equal(jobs[0].title, 'Senior & Lead R&D Engineer');
+});
+
+test('parseHits: 40,000 unclosed "<" in a title are stripped within budget (linear, parent #7384)', () => {
+  const hostile = '<'.repeat(40_000);
+  const xml = page([hit({ content_title: hostile })]);
+  assert.equal(parseHits(xml)[0].title, hostile);
+  // The quadratic strip takes seconds on every run; the linear one well under
+  // a millisecond, which a loaded runner can still stall — the fastest of
+  // three runs is what the bound is checked against.
+  let best = Infinity;
+  for (let i = 0; i < 3 && best >= 200; i += 1) {
+    const started = performance.now();
+    parseHits(xml);
+    best = Math.min(best, performance.now() - started);
+  }
+  assert.ok(best < 200, `a 40,000-character run of "<" took ${best.toFixed(0)} ms — the quadratic strip is back`);
+});

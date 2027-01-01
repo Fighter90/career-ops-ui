@@ -5,6 +5,215 @@
 > **Note de traduction (v1.61.0)** — le français a été ajouté comme 9e langue de l'interface. Ce fichier traduit les entrées récentes ; pour l'historique antérieur à la v1.55.0, voir le [🇬🇧 CHANGELOG anglais](CHANGELOG.md), qui reste la source normative.
 > ⏳ **Note de couverture** — ce fichier inclut désormais l'historique complet ; les entrées antérieures à la v1.61.0 figurent ci-dessous en anglais original, traduction en attente.
 
+## [1.271.91] — 2026-12-31
+
+### Ajouté
+- **Evaluate : Enregistrer seulement** (#762, contribution de [@codeser](https://github.com/codeser)) — la page Evaluate peut enregistrer une description de poste dans `jds/` sans lancer d'évaluation. Un nouveau bouton **Enregistrer seulement** avec un champ facultatif de nom de fichier envoie vers `/api/jds` ; si un fichier existe déjà, une confirmation est demandée avant de le remplacer. Nouvelles chaînes `eval.saveOnly` / `eval.saveName` / `eval.replaceJd` / `eval.savedAs` dans les 18 locales de l'interface. Ferme #751.
+- **Budget de scoring configurable** (#761, contribution de [@codeser](https://github.com/codeser)) — `EVAL_SCORE_MAX_TOKENS` règle le budget de sortie de l'étape de scoring de l'évaluation en deux étapes (2000 par défaut, borné à la plage 256–32768 des fournisseurs). Ferme #728.
+- **The Jobs API (`thejobsapi`) — une NOUVELLE source de scan** (#763, contribution de [@codeser](https://github.com/codeser)) — un flux américain partagé optionnel, jusqu'à cinq pages × 100 offres, sans identifiants. Épinglé sur l'hôte `https://api.thejobsapi.com/v1/demo/jobs` (`redirect: 'error'`), écarte les annonces expirées et les liens non sûrs, et transporte le type de lieu de travail, le libellé de salaire et le snippet. Registre **159 = 154 EN + 5 RU · 154 adaptateurs**.
+- **IT-jobbank (`itjobbank`) — une NOUVELLE source de scan** (#772) — le site d'emploi danois IT-jobbank (it-jobbank.dk), lu via le jumeau RSS d'une URL de recherche (`/jobsoegning.rss`, parcours `page=N`, `max_pages` par défaut 20 / max 250) ; `careers_url` est auto-détecté sur l'hôte épinglé, `provider: itjobbank` le sélectionne explicitement.
+- **Document sur les canaux d'emploi Telegram** (#769) — `docs/telegram-channels.md` : une liste vérifiée de canaux d'emploi Telegram qui publient des aperçus publics `t.me/s/` (ajout de configuration uniquement — aucun code du scanner modifié).
+- **États Timeout et Offline du tracker** (#770) — deux nouveaux états canoniques du tracker repris du parent : **Timeout** (aucune réponse depuis plus de 6 mois après la candidature ; alias `timed_out`, `no_response`, `no reply`, plus les variantes multilingues) et **Offline** (l'offre est passée hors ligne ou s'est fermée après la candidature ; alias `closed`, `expired`, `posting_closed`, plus les variantes multilingues), tous deux dans le groupe `rejected`, réglables via le sélecteur de statut en ligne (pas des cibles de glisser-déposer du kanban) ; libellés dans les 18 langues de l'interface.
+
+### Corrigé
+- **Notation salariale indienne et suffixes annuels** (#733) — `_salary-text.mjs` lit le groupement indien 3-2-2 (`12,00,000`), accepte « a year » / « p.a. » comme suffixes annuels, met en liste blanche les codes de devise ISO-4217 afin que `12 LPA` / `8-12 CTC` soient refusés au lieu d'être lus comme un faux montant, et gère les périodes hebdomadaires/journalières (aussi dans `zoho-recruit`).
+- **Échecs de pages ultérieures de thejobsapi** (#767) — une page en échec après la première conserve les partiels déjà récupérés au lieu de jeter le board ; compteurs de `CONTEXT.md` synchronisés à 159 / 154.
+- **Vague liveness (parité avec le parent)** (#771) — `liveness-core.mjs` / `liveness-api.mjs` reprennent le durcissement des avis de fermeture du parent : règles de sujet et gardes de fermeture, détection de prolongation de délai (« closed from 1 January » → « fermé à partir du 1er janvier »), traitement de l'expression « filled with », prose « no longer », verbes de fermeture en français, avis de fermeture du gouvernement britannique, i18n des avis de fermeture, gestion des pannes Workday, gestion des redirections GitHub `?jid=` (fermé / autre tableau) et un lecteur d'URL de posts Telegram (`telegram-url.mjs`).
+- **Dépendances** — `js-yaml` passe de 4.3.2 → 4.3.3 (#765) ; le site cvstart.org surcharge `domutils` (^4.1.2) et `css-what` (^8.1.0) vers des versions corrigées (#766).
+- **Garde de test après #761** (#768) — la garde source-statique CAR-229 accepte le nouveau helper `scoringMaxTokens()` et la valeur par défaut `: 2000;`.
+
+### Notes
+- Délibérément NON modifié : le budget de scoring par défaut reste à 2000 tokens lorsque `EVAL_SCORE_MAX_TOKENS` n'est pas défini ; les étiquettes `LPA`/`CTC` sont refusées plutôt que devinées ; `thejobsapi` est en opt-in explicite (`provider: thejobsapi`, aucune revendication automatique des boards d'entreprise).
+
+## [1.271.90] — 2026-12-31
+
+### Corrigé
+- **Added** a design doc plus clickable mockup for a cvstart.org Cloud waitlist, so demand for the hosted version can be measured before any build starts.
+
+### Notes
+- Deliberately NOT changed: no live landing page, backend, database or email capture was shipped — this is design and mockup only.
+
+
+## [1.271.89] — 2026-12-30
+
+### Corrigé
+- **Added** a design spec for the landing first screen that leads with the job seeker's outcome and pain rather than the technology, giving the implementation a concrete reference.
+
+### Notes
+- Deliberately NOT changed: no landing page code, copy, translations, or layout — this release adds the design document only.
+
+
+## [1.271.88] — 2026-12-30
+
+### Corrigé
+- **Added** a design and HTML mockup for the three main screens — onboarding profile → vacancies → applications — plus cross-linking for the remaining 40 pages, and refined the connect-AI wizard design.
+
+### Notes
+- Deliberately NOT changed: no production UI, routes, or onboarding flow were implemented — this change is design documentation and a mockup only.
+
+
+## [1.271.87] — 2026-12-30
+
+### Corrigé
+- **Added** design package for the "Connect AI" wizard: an HTML mockup and a design document covering a two-minute guided flow for obtaining and connecting an AI API key.
+
+### Notes
+- Deliberately NOT changed: no runtime code, SPA views, routes, or onboarding flow were modified — this change is design artifacts only.
+
+
+## [1.271.86] — 2026-12-30
+
+### Corrigé
+- **Added** a CVStart name check covering trademark, domains, and naming risk, plus a disclaimer in NOTICE and README so the current name is used with clear caveats before any rename.
+
+### Notes
+- Deliberately NOT changed: the product name and branding; no rename or domain migration was made, only the assessment and disclaimer.
+
+
+## [1.271.85] — 2026-12-30
+
+### Corrigé
+- **Added** a design for a «live vacancy» badge and ghost-job risk signal in the job card and list, so stale postings can be flagged before a candidate applies.
+
+### Notes
+- Deliberately NOT changed: no card or list UI, scanner check, filter or API was touched — this release ships only the design document, with implementation left to a follow-up.
+
+
+## [1.271.84] — 2026-12-30
+
+### Corrigé
+- **Fix** the no-blanket-version-sweep workflow grader so it recognises 5-digit test counts, stopping false failures from release-blocking the workflow evals.
+
+### Notes
+- **Deliberately NOT changed:** the grader's existing rules for shorter test counts and its pass/fail thresholds.
+
+
+## [1.271.83] — 2026-12-29
+
+### Corrigé
+- **Docs** Added a 404-line design document for CVStart comparison pages against Teal, Huntr, Simplify and career-ops, targeting both search and Product Hunt.
+
+### Notes
+- Deliberately NOT changed: no comparison pages, routes or site code were implemented — only the design document landed.
+
+
+## [1.271.82] — 2026-12-29
+
+### Corrigé
+- **Added** a design document for a vacancy import wizard that brings jobs in from spreadsheets and other trackers without losing existing application history.
+
+### Notes
+- Deliberately NOT changed: no importer UI, API, or migration code was implemented — only the design document was added.
+
+
+## [1.271.81] — 2026-12-29
+
+### Corrigé
+- **Fix** — the scan SSE stream now sends periodic heartbeats, keeping dry-run scans from aborting with "ATS — connection lost" and addressing the concurrent 502s on /api/scan-results and /api/logo.
+
+### Notes
+- Deliberately NOT changed: scanner fetch logic or the `/api/scan-results` and `/api/logo` route handlers; only the scan SSE stream and its tests were touched.
+
+
+## [1.271.80] — 2026-12-24
+
+### Corrigé
+- **Added** Wellfound as a new scan source, with source module, adapter, registry entry, updated source counts, localized help docs, and tests so users can scan Wellfound listings alongside existing boards.
+
+### Notes
+- Deliberately NOT changed: existing scan sources, their adapters and configurations were not modified.
+
+
+## [1.271.79] — 2026-12-24
+
+### Corrigé
+- **Fix** partial page reads in the listed scan sources (gupy, himalayas, hirehive, ibm, jobbankca, kalibrr, magneto, meituan, mokahr, mycareersfuture) so later-page failures keep already-fetched jobs instead of dropping the board.
+
+### Notes
+- Deliberately NOT changed: the other scan sources and shared scanner infrastructure; this wave only fixes partial-read handling in the listed sources.
+
+
+## [1.271.78] — 2026-12-24
+
+### Corrigé
+- **Added** Kariyer.net as a new scan source with its adapter, registry wiring, and localized docs, so Turkish job seekers can scan that board alongside existing sources.
+
+### Notes
+- Deliberately NOT changed: existing scan sources, adapters, and scan filters remain untouched.
+
+
+## [1.271.77] — 2026-12-24
+
+### Corrigé
+- **Fix** — Strip Linear issue tags from titles in the agenticjobs, applitrack, beesite, builtin, careerviet, csod, dassault, deutschebahn, factorial, gem and hackernews sources, keeping titles clean and filters accurate.
+
+### Notes
+- Deliberately NOT changed: source registries, adapter routing and parent career-ops files — only the eleven sources and their tests were touched.
+
+
+## [1.271.76] — 2026-12-24
+
+### Corrigé
+- **Fix** linear-time text stripping applied to the h–p source batch (habr, hh, hecklerkoch, itviec, jobbankca, neogov, occ, oraclecloud, peoplesoft, personio, phenom) and jd-years, avoiding quadratic regex cost on long descriptions.
+
+### Notes
+- Deliberately NOT changed: the a–g and q–z source batches, which keep their current stripping until their own wave.
+
+
+## [1.271.75] — 2026-12-24
+
+### Corrigé
+- **Fix** quadratic HTML-to-text stripping in the shared helpers and route sanitizers, and guard the r–z scan sources (remotli, rheinmetall, rss, senjob, successfactors, telegram, rexx, tkms) plus CV-studio routes against the same DoS class.
+
+### Notes
+- Deliberately NOT changed: scanner transport policy and adapter endpoints — this wave only hardens HTML-strip helpers and per-source parsing, not fetch behavior.
+
+
+## [1.271.74] — 2026-12-24
+
+### Corrigé
+- **Added** listingIdentity to the Recruitee, Rippling and Workday scan sources, matching the parent, so multi-location postings fold by their listing identity instead of surfacing as separate rows.
+
+### Notes
+- Deliberately NOT changed: the other scan sources, the source registry and the shared count-gate files — listing identity was wired only into these three adapters.
+
+
+## [1.271.73] — 2026-12-24
+
+### Corrigé
+- **Fixed** liveness classification so the itjobs closed-ad banner is no longer reported as expired, preventing live postings from being wrongly marked expired during checks.
+
+### Notes
+- Deliberately NOT changed: itjobs scanning, source parsing, and liveness rules for other job boards.
+
+
+## [1.271.72] — 2026-12-24
+
+### Corrigé
+- **Fix** Greenhouse board-list scans now retry on rate limits instead of aborting, so transient 429 responses no longer drop whole employer boards; consistent backoff is handled in the shared http-json layer.
+
+### Notes
+- Deliberately NOT changed: retry policy for other scan sources and the Greenhouse detail-fetch path stay as they are.
+
+
+## [1.271.71] — 2026-12-24
+
+### Corrigé
+- **Fix**: the dedup key now collapses apply-form, iframe and click-id spellings of the same posting into one canonical URL key, server and client alike, so duplicates no longer slip through.
+
+### Notes
+- Deliberately NOT changed: distinct roles or separate postings that legitimately share a board path are still kept as different keys; only same-posting URL spellings are folded.
+
+
+## [1.271.70] — 2026-12-24
+
+### Corrigé
+- **Added** the Talents Connect JobShop scan source with its portal adapter, registry and count-gate updates, dropdown fallback entry, localized help notices, and a dedicated test suite.
+
+### Notes
+- Deliberately NOT changed: existing source adapters, scan scheduling, filters, or runtime dependencies — the new board plugs into the current registry as its own source.
+
+
 ## [1.271.69] — 2026-12-24
 
 ### Corrigé

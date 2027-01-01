@@ -27,7 +27,7 @@ import { sanitizeJobDescription, sanitizePathName } from '../security.mjs';
 import { bundleProjectContext, resolveLocale } from '../prompts.mjs';
 import { cleanLlmMarkdown } from '../llm-output.mjs';
 import { llmRateLimit, writeRateLimit } from '../rate-limit.mjs';
-import { runActiveProvider, providerAvailable } from '../llm-dispatch.mjs';
+import { runActiveProvider, providerAvailable, providerErrorFields } from '../llm-dispatch.mjs';
 import { runNodeScript } from '../runner.mjs';
 import { parseJsonStdout, sanitizeDetail } from '../parent-relay.mjs';
 
@@ -182,7 +182,7 @@ export function registerInterviewRoutes(app) {
     if (r.mode === 'manual') {
       return res.json({ mode: 'manual', prompt, message: 'No provider available — copy this prompt into any LLM.' });
     }
-    if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error });
+    if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error, ...providerErrorFields(r) });
     return res.json({ mode: r.mode, prompt, markdown: cleanLlmMarkdown(r.markdown), usage: r.usage });
   });
 

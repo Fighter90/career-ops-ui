@@ -10,6 +10,14 @@ Router.register('pipeline', async () => {
   const c = UI.el;
   const t = (k, f) => I18n.t(k, f);
   const PV = window.PipelineView || null;
+  let STAGES = [];
+  let ALIASES = {};
+  const statusLabel = (s) => {
+    const TS = window.TrackerStages;
+    return (TS && typeof TS.statusLabel === 'function')
+      ? TS.statusLabel(s, t, ALIASES)
+      : (s || '');
+  };
 
   // F-V54-B — compact, screen-reader-friendly URL for row-action
   // aria-labels: host + the tail of the path (last 2 segments), so two
@@ -844,7 +852,7 @@ Router.register('pipeline', async () => {
     }
     if (e.tracked) {
       chips.push(c('span', { className: 'v2-chip v2-chip-tracked' },
-        t('pipe.evaluatedBadge', 'Evaluated') + (e.status ? ' · ' + e.status : '')));
+        t('pipe.evaluatedBadge', 'Evaluated') + (e.status ? ' · ' + statusLabel(e.status) : '')));
     }
     if (e.location) chips.push(c('span', { className: 'v2-chip' }, e.location));
     if (e.date) chips.push(c('span', { className: 'v2-chip v2-chip-date' }, e.date));
@@ -1092,8 +1100,6 @@ Router.register('pipeline', async () => {
   const readTrackerRows = (fresh) => (window.TrackerRows
     ? TrackerRows.all(fresh ? { fresh: true } : undefined).then(trackerOk, trackerFail)
     : API.get('/api/tracker').then(trackerOk, trackerFail));
-  let STAGES = [];
-  let ALIASES = {};
   const overview = c('div', { className: 'card mb-3', style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } });
   function ovChip(n, label, route) {
     const base = { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 10px', borderRadius: '12px', background: 'var(--panel-2, #eef1f6)', fontSize: '13px', textDecoration: 'none', color: 'inherit' } };
@@ -1113,7 +1119,7 @@ Router.register('pipeline', async () => {
       ovChip(trackerLoadFailed ? '—' : trackerRows.length, t('pipe.ovTracked', 'tracked'), '/tracker'),
       // Server-driven labels; only stages that actually have rows (same
       // non-zero rule as before, minus the hard-coded whitelist).
-      ...STAGES.filter((s) => counts[s] > 0).map((s) => ovChip(counts[s], s, '/tracker')),
+      ...STAGES.filter((s) => counts[s] > 0).map((s) => ovChip(counts[s], statusLabel(s), '/tracker')),
     );
   }
 

@@ -9,9 +9,24 @@ interface Props {
 const { locale } = Astro.props;
 const adaptersRounded = Math.floor(facts.adapters / 5) * 5;
 const steps = [
-  { icon: 'download', title: t(locale, 'how.1.title'), desc: t(locale, 'how.1.desc') },
-  { icon: 'search', title: t(locale, 'how.2.title'), desc: t(locale, 'how.2.desc').replace('{adapters}', String(adaptersRounded)) },
-  { icon: 'gauge', title: t(locale, 'how.3.title'), desc: t(locale, 'how.3.desc') },
+  {
+    icon: 'download',
+    title: t(locale, 'how.1.title'),
+    desc: t(locale, 'how.1.desc'),
+    clip: { src: '/assets/clip-install.mp4', poster: '/assets/clip-install.jpg' },
+  },
+  {
+    icon: 'search',
+    title: t(locale, 'how.2.title'),
+    desc: t(locale, 'how.2.desc').replace('{adapters}', String(adaptersRounded)),
+    clip: { src: '/assets/clip-scan.mp4', poster: '/assets/clip-scan.jpg' },
+  },
+  {
+    icon: 'gauge',
+    title: t(locale, 'how.3.title'),
+    desc: t(locale, 'how.3.desc'),
+    clip: { src: '/assets/clip-evaluate.mp4', poster: '/assets/clip-evaluate.jpg' },
+  },
   { icon: 'kanban', title: t(locale, 'how.4.title'), desc: t(locale, 'how.4.desc') },
 ] as const;
 // Score thresholds mirror the parent's documented action table (README.md).
@@ -33,6 +48,19 @@ const thresholds = [
     <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li class={`card reveal reveal-d${(i % 4) + 1} flex flex-col gap-3`}>
+          {'clip' in s && s.clip && (
+            <div class="step-clip">
+              <video
+                muted
+                loop
+                playsinline
+                preload="none"
+                poster={s.clip.poster}
+                data-clip-src={s.clip.src}
+                aria-hidden="true"
+                tabindex="-1"></video>
+            </div>
+          )}
           <div class="flex items-center justify-between">
             <span class="icon-chip"><Icon name={s.icon} class="h-5 w-5" /></span>
             <span class="font-mono text-sm font-bold text-ink-faint">0{i + 1}</span>

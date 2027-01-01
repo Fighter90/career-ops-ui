@@ -155,8 +155,11 @@ export function resolveTenantBase(company) {
   return u.origin + path;
 }
 
+// Linear tag strip (parent #7384): a match is replaced only when it closed, so
+// a run of `<` with no `>` is consumed once and handed back instead of being
+// rescanned to the end of the fragment from every `<`.
 function clean(s) {
-  return decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  return decodeEntities(s.replace(/<[^>]*(>?)/g, (tag, close) => (close ? ' ' : tag))).replace(/\s+/g, ' ').trim();
 }
 
 // RMK job paths encode the city as the leading slug segment:

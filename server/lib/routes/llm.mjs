@@ -27,7 +27,8 @@ import { today } from '../parsers.mjs';
 // FULL-M5 — the cascade is shared: resolveProvider() is the ONE gate (the
 // Gemini subprocess below intercepts through it) and every live run goes
 // through runActiveProvider with a client-abort signal.
-import { runActiveProvider, providerAvailable, resolveProvider, PROMPT_SIZE_SOFT_CAP } from '../llm-dispatch.mjs';
+import { runActiveProvider, providerAvailable, providerErrorFields, resolveProvider, PROMPT_SIZE_SOFT_CAP } from '../llm-dispatch.mjs';
+import { recordProviderFailure, recordProviderSuccess, PROVIDER_AUTH_CODE } from '../provider-health.mjs';
 import { runNodeScript } from '../runner.mjs';
 import { runAnthropic, hasAnthropicKey, hasGeminiKey } from '../anthropic.mjs';
 import { validateEvaluationReport, stripScoreSummary, fixReportDate } from '../eval-validate.mjs';
@@ -313,7 +314,10 @@ export function registerLlmRoutes(app) {
           ...(warnings.length ? { warnings } : {}),
         });
       } catch (e) {
-        return failNow(502, e.message || 'evaluation failed', { step: e.step });
+        return failNow(502, e.message || 'evaluation failed', {
+          step: e.step,
+          ...providerErrorFields({ mode: e.provider, code: e.code }),
+        });
       }
       return res.end();
     }
@@ -362,7 +366,15 @@ export function registerLlmRoutes(app) {
     }
     try {
       const r = await runAnthropic('Reply with the single word "ok".', { maxTokens: 256, timeoutMs: 30_000 });
-      if (r.error) return res.json({ ok: false, error: r.error });
+      if (r.error) {
+        const problem = recordProviderFailure('anthropic', { error: r.error, status: r.status });
+        return res.json({
+          ok: false,
+          error: r.error,
+          ...(problem ? { code: PROVIDER_AUTH_CODE, provider: 'anthropic' } : {}),
+        });
+      }
+      recordProviderSuccess('anthropic');
       const sample = (r.markdown || '').slice(0, 200);
       res.json({ ok: sample.length > 0, sampleLength: (r.markdown || '').length, sample, usage: r.usage });
     } catch (e) {
@@ -414,7 +426,7 @@ export function registerLlmRoutes(app) {
         });
       }
       if (r.mode !== 'manual') {
-        if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error });
+        if (r.error) return res.status(502).json({ mode: r.mode, prompt, error: r.error, ...providerErrorFields(r) });
         // A brief cut off at the token limit is still saved (it is useful),
         // but the user is told it is incomplete. CAR-101 — a **Date:** line
         // the model invented is rewritten to today before it is saved.
@@ -520,7 +532,7 @@ export function registerLlmRoutes(app) {
         }
         const r = await runActiveProvider(fullPrompt, { signal: controller.signal });
         if (controller.signal.aborted) return; // client hung up mid-generation
-        if (r.error) return res.status(502).json({ mode: r.mode, slug, prompt, error: r.error });
+        if (r.error) return res.status(502).json({ mode: r.mode, slug, prompt, error: r.error, ...providerErrorFields(r) });
         const warnings = modeWarnings(ctxWarnings, r);
         return res.json({ mode: r.mode, slug, prompt, markdown: r.markdown, usage: r.usage, ...(warnings.length ? { warnings } : {}) });
       }
