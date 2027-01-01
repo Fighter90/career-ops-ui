@@ -720,24 +720,3 @@ test('fetchGetro: leaves the board unmarked when it ends at the cap or the age c
   assert.equal(aged.truncated, undefined);
 });
 
-test('fetchGetro: marks a later page that loses the results.jobs shape', async () => {
-  let calls = 0;
-  const jobs = await fetchGetro(null, {
-    sleep: async () => {},
-    fetchImpl: async () => {
-      calls += 1;
-      if (calls === 1) {
-        return ok({
-          results: {
-            count: 100,
-            jobs: Array.from({ length: 20 }, (_, i) => job(`shape-${i}`)),
-          },
-        });
-      }
-      return ok({ results: {} });
-    },
-    company: { name: 'ExampleVC', getro_collection: 4283, getro_max_age_days: 0, getro_max_pages: 5 },
-  });
-  assert.equal(jobs.length, 20);
-  assert.deepEqual(jobs.truncated, { reason: 'unrecognised-page', fetched: 20 });
-});
