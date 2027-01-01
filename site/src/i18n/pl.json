@@ -270,5 +270,17 @@
   "stats.t.license": "Licencja",
   "stats.t.local": "lokalnie",
   "stats.note": "{sources} źródeł = {en} adapterów anglojęzycznych portali z ofertami + {ru} rosyjskojęzycznych portali. Liczby są odczytywane z żywego rejestru podczas budowania strony — nigdy nie wpisywane ręcznie.",
-  "install.windowsNote": "Pod Windowsem uruchom te polecenia w WSL (Ubuntu) — wymagana jest powłoka macOS/Linux."
+  "install.windowsNote": "Pod Windowsem uruchom te polecenia w WSL (Ubuntu) — wymagana jest powłoka macOS/Linux.",
+  "story.badge": "Przykład",
+  "story.heading": "Co się zmienia",
+  "story.before.title": "Przed",
+  "story.before.1": "Aplikacje wysyłane w pustkę",
+  "story.before.2": "CV dopasowane ręcznie do każdej oferty",
+  "story.before.3": "Statusy aplikacji trzymane w głowie",
+  "story.after.title": "Po",
+  "story.after.1": "Pasujące oferty z oceną i przyczyną",
+  "story.after.2": "CV i list motywacyjny pod konkretną ofertę",
+  "story.after.3": "Wszystkie aplikacje na jednej tablicy",
+  "story.note": "Przykładowy scenariusz, nie opinia użytkownika.",
+  "story.artAlt": "Schemat: nieuporządkowana lista przed zmienia się w jedną czytelną listę po"
 }

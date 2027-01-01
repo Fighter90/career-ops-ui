@@ -407,6 +407,123 @@ html.js .compare-expanded [data-compare-extra] {
   z-index: 1;
 }
 
+/* CAR-384: compact before/after seeker-story block, placed right after the
+   facts band. Two columns on desktop, stacked on narrow screens; static
+   end-state (the shared .reveal gate handles reduced motion). */
+.story-section {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+@media (min-width: 768px) {
+  .story-section {
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+}
+.story-card {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-alt);
+  padding: 1.25rem;
+}
+@media (min-width: 768px) {
+  .story-card {
+    padding: 2rem;
+  }
+}
+.story-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.story-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-paper);
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}
+.story-heading {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+.story-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .story-grid {
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1.5rem;
+  }
+}
+.story-col {
+  min-width: 0;
+}
+.story-col-title {
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-soft);
+}
+.story-list {
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+.story-list li {
+  position: relative;
+  padding-inline-start: 1rem;
+}
+.story-list li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: var(--color-ink-faint);
+}
+.story-col-after .story-list li::before {
+  background: var(--color-rausch);
+}
+.story-art {
+  display: flex;
+  justify-content: center;
+  color: var(--color-rausch-deep);
+}
+.story-art svg {
+  transform: rotate(90deg);
+}
+@media (min-width: 768px) {
+  .story-art svg {
+    transform: none;
+  }
+  [dir='rtl'] .story-art svg {
+    transform: scaleX(-1);
+  }
+}
+.story-note {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+}
+
 /* RTL chevron mirroring */
 [dir='rtl'] .mirror-rtl {
   transform: scaleX(-1);

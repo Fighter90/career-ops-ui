@@ -270,5 +270,17 @@
   "stats.t.license": "라이선스",
   "stats.t.local": "로컬 실행",
   "stats.note": "소스 {sources}개 = 영어 채용 보드 어댑터 {en}개 + 러시아어 보드 {ru}개. 수치는 사이트 빌드 시 라이브 레지스트리에서 읽어오며, 수동으로 입력하지 않습니다.",
-  "install.windowsNote": "Windows에서는 WSL(Ubuntu) 안에서 실행하세요. macOS/Linux 셸이 필요합니다."
+  "install.windowsNote": "Windows에서는 WSL(Ubuntu) 안에서 실행하세요. macOS/Linux 셸이 필요합니다.",
+  "story.badge": "예시",
+  "story.heading": "달라지는 점",
+  "story.before.title": "이전",
+  "story.before.1": "응답 없는 지원의 반복",
+  "story.before.2": "공고마다 이력서를 손으로 다듬기",
+  "story.before.3": "머릿속으로 관리하는 지원 현황",
+  "story.after.title": "이후",
+  "story.after.1": "점수와 이유가 함께 있는 맞는 공고",
+  "story.after.2": "그 공고에 맞춘 이력서와 자기소개서",
+  "story.after.3": "한 보드에 모은 모든 지원",
+  "story.note": "사용자 후기가 아닌 예시 시나리오입니다.",
+  "story.artAlt": "도식: 어지러운 이전 목록이 하나의 명확한 이후 목록으로 바뀝니다"
 }

@@ -112,7 +112,8 @@ Route reviewers (`web-ui-route-reviewer` agent) flag every miss.
 - Real network is **forbidden** in tests (CI-isolation contract). Source adapters take a `fetchImpl` opt that defaults to `globalThis.fetch`; tests inject a mock that returns canned responses. Safe-fetch supports the same via `_setTransport()`.
 - Long-running tests (E2E): keep them under `tests/e2e*.mjs` / `tests/playwright-*.mjs`, not in the default `npm test` matcher. `npm run test:e2e:browser` drives them.
 - CI gates (run via `npm run test:ci`): unit + acceptance + `scripts/check-no-also-leftovers.mjs` (no `.also(` patterns leaking into views) + `scripts/check-changelog-parity.mjs` (all 16 non-EN locales at the same version).
-- Current count as of **v1.271.94**: **10485** unit + **210** Playwright (v1.271.94 — the swarm release; the release manager bumped this baseline from the gated tree's own test count, 2027-01-01)
+- Current count as of **v1.271.95**: **10503** unit + **210** Playwright (v1.271.95 — the swarm release; the release manager bumped this baseline from the gated tree's own test count, 2027-01-01)
+- Count as of **v1.271.94**: **10485** unit + **210** Playwright (see the CHANGELOG entry for v1.271.94)
 - Count as of **v1.271.93**: **10484** unit + **210** Playwright (see the CHANGELOG entry for v1.271.93)
 - Count as of **v1.271.92**: **10447** unit + **210** Playwright (see the CHANGELOG entry for v1.271.92)
 - Count as of **v1.271.91**: **10167** unit + **210** Playwright (see the CHANGELOG entry for v1.271.91)

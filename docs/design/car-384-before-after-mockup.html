@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAR-384 — блок «Было / Стало» (статический макет)</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f5f6f8; --card:#fff; --ink:#1b1d21; --muted:#5d6470; --line:#d9dde3; --accent:#b4232f; --accent-ink:#fff; --soft:#eef1f6; --ok:#1c6b3c; --ok-bg:#e7f6ec; --warn:#8a5a00; --warn-bg:#fff4d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#15171a; --card:#1f2226; --ink:#eef0f3; --muted:#a8b0bb; --line:#363b42; --accent:#e05a66; --accent-ink:#15171a; --soft:#262a30; --ok:#7fd49b; --ok-bg:#1b3826; --warn:#f0c060; --warn-bg:#3a2f16; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  h3 { font-size:13px; margin:0 0 6px; }
+  .lede { color:var(--muted); margin:0 0 20px; max-width: 960px; }
+  .mock { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin:0 0 20px; max-width: 1120px; }
+  .mock-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:0 0 10px; }
+  .note { border-radius:6px; padding:8px 10px; font-size:12px; margin:8px 0; background:var(--soft); }
+  .note-warn { background:var(--warn-bg); color:var(--warn); }
+
+  /* The proposed block itself. */
+  .story { border:1px solid var(--line); border-radius:12px; padding:22px 24px; background:var(--card); }
+  .story-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 14px; }
+  .story-heading { margin:0; font-size:22px; line-height:1.2; letter-spacing:-.01em; }
+  .story-badge { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; padding:3px 9px; border-radius:999px; background:var(--warn-bg); color:var(--warn); border:1px solid transparent; white-space:nowrap; }
+  .story-grid { display:grid; grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr); align-items:stretch; gap:12px; }
+  .story-col { border:1px solid var(--line); border-radius:10px; padding:14px 16px; background:var(--bg); }
+  .story-col.after { border-color:var(--ok); background:var(--ok-bg); }
+  .story-col h4 { margin:0 0 8px; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+  .story-col.after h4 { color:var(--ok); }
+  .story-col ul { margin:0; padding:0; list-style:none; font-size:14px; line-height:1.35; }
+  .story-col li { position:relative; padding-inline-start:16px; margin:0 0 5px; }
+  .story-col li:last-child { margin-bottom:0; }
+  .story-col li::before { content:""; position:absolute; inset-inline-start:0; top:.55em; width:6px; height:6px; border-radius:50%; background:var(--muted); }
+  .story-col.after li::before { background:var(--ok); }
+  .story-arrow { display:flex; align-items:center; justify-content:center; color:var(--accent); }
+  .story-arrow svg { display:block; width:30px; height:30px; }
+  .story-foot { margin:10px 0 0; font-size:12px; color:var(--muted); }
+
+  .mobile { max-width: 390px; }
+  .mobile .story { padding:16px; }
+  .mobile .story-grid { grid-template-columns:1fr; }
+  .mobile .story-arrow { transform: rotate(90deg); height:24px; }
+  .mobile .story-heading { font-size:19px; }
+
+  /* Context strip: hero + facts above the block (wireframe only) */
+  .wire { display:grid; gap:8px; margin:0 0 14px; }
+  .wire-row { border:1px dashed var(--line); border-radius:8px; padding:8px 12px; font-size:12px; color:var(--muted); background:var(--soft); display:flex; justify-content:space-between; gap:10px; }
+  .wire-row.current { border-color:var(--accent); color:var(--ink); }
+  .wire-row b { color:var(--ink); }
+  .table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+  .table th, .table td { border:1px solid var(--line); padding:5px 7px; text-align:start; vertical-align:top; }
+  .table th { background:var(--soft); font-weight:600; }
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:1120px; }
+  @media (max-width: 860px) { .cols2 { grid-template-columns:1fr; } .story-grid { grid-template-columns:1fr; } .story-arrow { transform: rotate(90deg); height:24px; } }
+</style>
+</head>
+<body>
+<h1>CAR-384 — блок «Было / Стало»: история соискателя вместо описания функций</h1>
+<p class="lede">Статический макет для согласования (в сборку сайта не входит, код не изменён). Пример сценария явно помечен бейджем «Пример» и сноской; в тексте нет ни одной цифры офферов/откликов/отзывов.</p>
+
+<div class="mock">
+  <p class="mock-label">Экран 2 (1440×900 / 1280×720): позиция в лендинге</p>
+  <div class="wire" aria-hidden="true">
+    <div class="wire-row"><span>1 · Header</span><span>64 px</span></div>
+    <div class="wire-row"><span><b>Hero</b> — «что это и что я получу» (CAR-382)</span><span>≈ 680–760 px</span></div>
+    <div class="wire-row"><span>Полоса фактов / StatsBar (CAR-383) — одна проверяемая плитка</span><span>≈ 80–100 px</span></div>
+    <div class="wire-row current"><span><b>Было / Стало · StoryBeforeAfter</b> (этот блок)</span><span>≈ 280–340 px</span></div>
+    <div class="wire-row"><span>VideoShowcase → HowItWorks → Features → …</span><span>ниже</span></div>
+  </div>
+
+  <p class="mock-label">Блок — десктоп</p>
+  <section class="story" aria-labelledby="story-h">
+    <div class="story-top">
+      <h2 class="story-heading" id="story-h">Что меняется</h2>
+      <span class="story-badge">Пример</span>
+    </div>
+    <div class="story-grid">
+      <div class="story-col">
+        <h4>Было</h4>
+        <ul>
+          <li>Отклики в пустоту</li>
+          <li>Резюме под каждую вакансию вручную</li>
+          <li>Статусы откликов в голове</li>
+        </ul>
+      </div>
+      <div class="story-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </div>
+      <div class="story-col after">
+        <h4>Стало</h4>
+        <ul>
+          <li>Подходящие вакансии с оценкой и причиной</li>
+          <li>Резюме и письмо под конкретную вакансию</li>
+          <li>Все отклики на одной доске</li>
+        </ul>
+      </div>
+    </div>
+    <p class="story-foot">Пример сценария, не отзыв пользователя.</p>
+  </section>
+</div>
+
+<div class="cols2">
+  <div class="mock mobile">
+    <p class="mock-label">Мобильный (390 px)</p>
+    <section class="story" aria-labelledby="story-h-m">
+      <div class="story-top">
+        <h2 class="story-heading" id="story-h-m">Что меняется</h2>
+        <span class="story-badge">Пример</span>
+      </div>
+      <div class="story-grid">
+        <div class="story-col">
+          <h4>Было</h4>
+          <ul>
+            <li>Отклики в пустоту</li>
+            <li>Резюме под каждую вакансию вручную</li>
+            <li>Статусы откликов в голове</li>
+          </ul>
+        </div>
+        <div class="story-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+        <div class="story-col after">
+          <h4>Стало</h4>
+          <ul>
+            <li>Подходящие вакансии с оценкой и причиной</li>
+            <li>Резюме и письмо под конкретную вакансию</li>
+            <li>Все отклики на одной доске</li>
+          </ul>
+        </div>
+      </div>
+      <p class="story-foot">Пример сценария, не отзыв пользователя.</p>
+    </section>
+  </div>
+
+  <div class="mock">
+    <p class="mock-label">EN-черновик (источник истины для словарей)</p>
+    <section class="story" aria-labelledby="story-h-en">
+      <div class="story-top">
+        <h2 class="story-heading" id="story-h-en">What changes</h2>
+        <span class="story-badge">Example</span>
+      </div>
+      <div class="story-grid">
+        <div class="story-col">
+          <h4>Before</h4>
+          <ul>
+            <li>Applications into the void</li>
+            <li>Tailoring a resume for every posting by hand</li>
+            <li>Application statuses kept in your head</li>
+          </ul>
+        </div>
+        <div class="story-arrow" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </div>
+        <div class="story-col after">
+          <h4>After</h4>
+          <ul>
+            <li>Matching roles with a score and a reason</li>
+            <li>A resume and cover letter for that specific role</li>
+            <li>Every application on one board</li>
+          </ul>
+        </div>
+      </div>
+      <p class="story-foot">Example scenario, not a user testimonial.</p>
+    </section>
+  </div>
+</div>
+
+<div class="mock">
+  <p class="mock-label">Правила честности и будущая проверка (для согласования)</p>
+  <table class="table">
+    <thead><tr><th>Правило</th><th>Как соблюдено сейчас / как будет проверяться после реализации</th></tr></thead>
+    <tbody>
+      <tr><td>Сценарий подписан «пример»</td><td>Бейдж «Пример» / «Example» + сноска «не отзыв пользователя»; ключи <code>story.badge</code>, <code>story.note</code> во всех 18 локалях</td></tr>
+      <tr><td>Не придумывать цифры офферов и отзывы</td><td>В тексте примера нет чисел; будущий тест проверяет отсутствие цифр в <code>story.*</code> и наличие метки «пример»</td></tr>
+      <tr><td>Читается за 10 секунд</td><td>Заголовок + 3 пункта «было» + 3 пункта «стало» + сноска, ≤ ~340 px на десктопе; ручная проверка 3–5 человек вне IT</td></tr>
+      <tr><td>Стоит в первых трёх экранах</td><td>Сразу после Hero + полосы фактов, до VideoShowcase/HowItWorks; согласуется с CAR-382 и CAR-383 одним порядком секций</td></tr>
+      <tr><td>Без «100%» и абсолютных обещаний</td><td>Существующий гейт <code>tests/privacy-copy-honesty.test.mjs</code> не ослабляется</td></tr>
+      <tr><td>Числа продукта — только из facts.json</td><td>В блоке чисел нет; если появится счётчик — только <code>facts.json</code>, как в StatsBar</td></tr>
+    </tbody>
+  </table>
+  <p class="note note-warn">Код, словари сайта и тесты в этом раунде не менялись — макет нужен для согласования текста, места и статуса истории (реальная или пример).</p>
+</div>
+</body>
+</html>

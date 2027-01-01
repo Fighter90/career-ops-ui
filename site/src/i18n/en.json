@@ -270,5 +270,17 @@
   "stats.t.license": "License",
   "stats.t.local": "Local-first",
   "stats.note": "{sources} sources = {en} English board adapters + {ru} Russian boards. Counts are read from the live registry when the site builds — never typed by hand.",
-  "install.windowsNote": "On Windows, run these commands inside WSL (Ubuntu) — a macOS/Linux shell is required."
+  "install.windowsNote": "On Windows, run these commands inside WSL (Ubuntu) — a macOS/Linux shell is required.",
+  "story.badge": "Example",
+  "story.heading": "What changes",
+  "story.before.title": "Before",
+  "story.before.1": "Applications into the void",
+  "story.before.2": "Tailoring a resume for every posting by hand",
+  "story.before.3": "Application statuses kept in your head",
+  "story.after.title": "After",
+  "story.after.1": "Matching roles with a score and a reason",
+  "story.after.2": "A resume and cover letter for that specific role",
+  "story.after.3": "Every application on one board",
+  "story.note": "Example scenario, not a user testimonial.",
+  "story.artAlt": "Schematic: a cluttered before list becomes one clear after list"
 }

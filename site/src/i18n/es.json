@@ -270,5 +270,17 @@
   "stats.t.license": "Licencia",
   "stats.t.local": "en local",
   "stats.note": "{sources} fuentes = {en} adaptadores de portales en inglés + {ru} portales en ruso. Las cifras se leen del registro en vivo al compilar el sitio; nunca se escriben a mano.",
-  "install.windowsNote": "En Windows, ejecuta estos comandos dentro de WSL (Ubuntu): se necesita un shell de macOS/Linux."
+  "install.windowsNote": "En Windows, ejecuta estos comandos dentro de WSL (Ubuntu): se necesita un shell de macOS/Linux.",
+  "story.badge": "Ejemplo",
+  "story.heading": "Qué cambia",
+  "story.before.title": "Antes",
+  "story.before.1": "Postulaciones enviadas sin respuesta",
+  "story.before.2": "Adaptar el currículum a mano para cada oferta",
+  "story.before.3": "Estados de las postulaciones en la cabeza",
+  "story.after.title": "Después",
+  "story.after.1": "Vacantes adecuadas con puntuación y motivo",
+  "story.after.2": "Currículum y carta para esa vacante concreta",
+  "story.after.3": "Todas las postulaciones en un solo tablero",
+  "story.note": "Escenario de ejemplo, no es el testimonio de un usuario.",
+  "story.artAlt": "Esquema: una lista desordenada de antes se convierte en una lista clara de después"
 }

@@ -270,5 +270,17 @@
   "stats.t.license": "ライセンス",
   "stats.t.local": "ローカル実行",
   "stats.note": "ソース{sources}件＝英語圏ボードのアダプター{en}件＋ロシア語ボード{ru}件。数値はサイトのビルド時にライブレジストリから読み込まれ、手入力は一切行われません。",
-  "install.windowsNote": "Windows では WSL（Ubuntu）内で実行してください。macOS/Linux のシェルが必要です。"
+  "install.windowsNote": "Windows では WSL（Ubuntu）内で実行してください。macOS/Linux のシェルが必要です。",
+  "story.badge": "例",
+  "story.heading": "変わること",
+  "story.before.title": "これまで",
+  "story.before.1": "返信のない応募のくり返し",
+  "story.before.2": "求人ごとに手で履歴書を調整",
+  "story.before.3": "頭の中だけで管理する応募状況",
+  "story.after.title": "これから",
+  "story.after.1": "評価と理由つきの合う求人",
+  "story.after.2": "その求人に合わせた履歴書と添え状",
+  "story.after.3": "すべての応募をひとつのボードで",
+  "story.note": "ユーザーの声ではなく、シナリオの例です。",
+  "story.artAlt": "図：散らかったこれまでのリストが、わかりやすいこれからのリストに変わる"
 }
