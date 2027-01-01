@@ -18,7 +18,7 @@
  */
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 
@@ -518,6 +518,46 @@ test('a scan aborted during the transient retry gap keeps the board failed (neve
     if (prevGap === undefined) delete process.env.CAREER_OPS_TRANSIENT_RETRY_GAP_MS;
     else process.env.CAREER_OPS_TRANSIENT_RETRY_GAP_MS = prevGap;
     ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(flaky), 1);
+  }
+});
+
+test('a recovered board never drops a same-named still-failed board from the snapshot carry-over', async () => {
+  let recoveredAttempts = 0;
+  let failingAttempts = 0;
+  const recovering = makeAdapter('zz-car337-twin-recover', async () => {
+    recoveredAttempts++;
+    if (recoveredAttempts === 1) { const e = new Error('HTTP 429'); e.status = 429; throw e; }
+    return [{ title: 'Senior Recovered Engineer', url: 'https://example.com/twin/recovered' }];
+  });
+  const failing = makeAdapter('zz-car337-twin-fail', async () => {
+    failingAttempts++;
+    const e = new Error('HTTP 403'); e.status = 403; throw e;
+  });
+  ALL_ADAPTERS.unshift(recovering, failing);
+  const oldRow = { company: 'Twin Co', title: 'Senior Old Engineer', url: 'https://example.com/twin/old' };
+  writeFileSync(resolve(dir, 'data', 'last-scan.json'), JSON.stringify({
+    en: { kind: 'en', when: '2026-01-01T00:00:00Z', fresh: [], filtered: [oldRow], errors: [] },
+  }));
+  try {
+    writePortals([
+      ...rateLimitPolicy(1),
+      'tracked_companies:',
+      '  - name: Twin Co',
+      '    provider: zz-car337-twin-recover',
+      '  - name: Twin Co',
+      '    provider: zz-car337-twin-fail',
+    ]);
+    const result = await runEnScan({ writeFiles: true, onLog: () => {} });
+    assert.equal(recoveredAttempts, 2, 'one of the two same-named boards recovered on retry');
+    assert.equal(failingAttempts, 1, 'the other same-named board failed permanently (not retried)');
+    assert.equal(result.failedBoards.filter((b) => b.company === 'Twin Co').length, 1);
+    const snap = JSON.parse(readFileSync(resolve(dir, 'data', 'last-scan.json'), 'utf8')).en;
+    const urls = snap.filtered.map((j) => j.url).sort();
+    assert.ok(urls.includes('https://example.com/twin/recovered'), `recovered row saved: ${JSON.stringify(urls)}`);
+    assert.ok(urls.includes('https://example.com/twin/old'), `still-failed same-named board keeps its previous rows: ${JSON.stringify(urls)}`);
+  } finally {
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(recovering), 1);
+    ALL_ADAPTERS.splice(ALL_ADAPTERS.indexOf(failing), 1);
   }
 });
 

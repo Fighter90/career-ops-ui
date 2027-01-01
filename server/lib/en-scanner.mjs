@@ -799,8 +799,10 @@ export async function runEnScan(opts = {}) {
   }
   const rateLimitRetry = resolveRateLimitRetry(portals.rate_limit_retry, (m) => log('stderr', `⚠️  ${m}`));
   // R-12 (CAR-91) — entries whose detection or fetch failed this run. Their
-  // previous snapshot rows must survive the full-replace save below.
-  const failedCompanies = new Set();
+  // previous snapshot rows must survive the full-replace save below. Keyed by
+  // the portals ENTRY, not the name: two entries may share a name, and one
+  // recovering must not erase the other's failure (and its carried rows).
+  const failedEntries = new Set();
   // Detection runs per company, inside its own catch: an adapter that throws on
   // one misconfigured entry is that entry's error, not the end of the scan.
   const withApiAll = [];
@@ -809,7 +811,7 @@ export async function runEnScan(opts = {}) {
     let failed = false;
     const recordError = (msg) => {
       failed = true;
-      failedCompanies.add(c.name);
+      failedEntries.add(c);
       errors.push(`${c.name}: ${msg}`);
       log('stderr', `  ✗ ${String(c.name ?? '').padEnd(28)} ${msg}`);
     };
@@ -894,7 +896,7 @@ export async function runEnScan(opts = {}) {
       : errors.findIndex((e) => typeof e === 'string' && e.startsWith(`${company.name}: `));
     if (at !== -1) errors.splice(at, 1);
     fetchFailures -= 1;
-    failedCompanies.delete(company.name);
+    failedEntries.delete(company);
     failedBoards.delete(company);
   };
   // CAR-178 — one keyed limiter per run: the pool may hold scanConcurrency
@@ -1031,7 +1033,7 @@ export async function runEnScan(opts = {}) {
       return withCo;
     } catch (e) {
       fetchFailures += 1;
-      failedCompanies.add(c.name);
+      failedEntries.add(c);
       const errLine = `${c.name}: ${e.message}`;
       errors.push(errLine);
       log('stderr', `  ✗ ${label} ${c._api.type.padEnd(10)} ${e.message}`);
@@ -1370,9 +1372,9 @@ export async function runEnScan(opts = {}) {
       // may have changed since their run) and are never re-flagged as fresh.
       const saveOpts = companyName
         ? { mergeCompanies: withApi.map((c) => c.name) }
-        : (failedCompanies.size
+        : (failedEntries.size
           ? {
-            keepSources: [...failedCompanies],
+            keepSources: [...new Set([...failedEntries].map((c) => c.name))].filter(Boolean),
             // Review round 2 — carried rows re-run THIS run's filters (the
             // config may have changed since their run) and are never
             // re-flagged as fresh.
