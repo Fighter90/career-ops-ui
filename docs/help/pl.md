@@ -299,7 +299,7 @@ URL oferty i JD. Pomocnik generuje krokową listę kontrolną zgłoszenia:
 jako listy todo. Złóż aplikację przez rzeczywisty formularz firmy. Dołącz PDF
 wygenerowany w kroku 8.
 
-**Krok 17 — Skontaktuj się z prawdziwym człowiekiem.** Otwórz tryb **Outreach**
+**Krok 17 — Skontaktuj się z prawdziwym człowiekiem.** Otwórz tryb **Kontakt**
 (`#/contacto` w pasku bocznym). Model przygotowuje krótką wiadomość na LinkedIn /
 email dostosowaną do briefu firmy z kroku 14. Spersonalizuj
 wstęp (jeden konkretny szczegół z briefu z pogłębionego researchu).
@@ -1491,7 +1491,7 @@ Ten sam łańcuch awaryjny co Evaluate:
 **Tablica kadencji (v1.117.0).** Strona follow-upów otwiera się teraz deterministyczną **tablicą kadencji** zasilaną przez `followup-cadence.mjs` rodzica: pilność każdej aplikacji (🔴 pilne / 🟠 zaległe / 🟡 oczekuje / 🔵 zimne) z dniami do następnego kroku, plus przycisk **Zasiej daty follow-upów**, który przypina pierwszą datę każdemu wierszowi Applied (`followup-seed.mjs --backfill`). Bez skryptów rodzica tablica uczciwie pokazuje „niedostępne".
 
 Siedem kreatorów promptów: idee **Projekt**, plany **Szkolenie**,
-e-maile **Follow-up**, oceny **Partia**, **Outreach** do
+e-maile **Przypomnienia**, oceny **Partia**, **Kontakt** do
 rekruterów, jednostronicowe materiały **Przygotowanie do rozmowy** i
 retrospekcje **Wzorce**. Każdy opakowuje konkretny szablon `modes/<slug>.md`:
 
@@ -1855,7 +1855,7 @@ wynik i przeszukaj tracker problemów na
 
 ## 17. Jak dodać nowe źródło ofert pracy
 
-career-ops-ui traktuje każdy portal pracy jako **adapter** — pojedynczy plik w [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/), który wie jak pobrać i znormalizować wyniki jednego portalu. Obecnie rejestr `server/lib/sources/` dostarcza **159** adapterów — **154 angielskich + 5 rosyjskich** portali. Zestaw angielski obejmuje główne ATS-y (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), agregatory ogólnoportalowe wybierane przez jawny `provider:` (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …) oraz ATS-y na tenant automatycznie wykrywane z hosta `careers_url` lub jawnego adresu `api:` (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …). Panele na platformie **Deel** (`jobs.deel.com/<slug>` — board multi-tenant, na którym publikują Klarna i inni) są wykrywane automatycznie z adresu URL — dodanie panelu to dwa wiersze w portals.yml. **Pełnej listy nigdy nie trzeba liczyć tu ręcznie — jest automatycznie wykrywana z `server/lib/sources/` i pokazywana na żywo w rozwijanym menu Source na `#/scan`.** Patrz §5 po YAML oraz `docs/portals-examples.md` po gotowe wpisy do skopiowania.
+career-ops-ui traktuje każdy portal pracy jako **adapter** — pojedynczy plik w [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/), który wie jak pobrać i znormalizować wyniki jednego portalu. Obecnie rejestr `server/lib/sources/` dostarcza **160** adapterów — **155 angielskich + 5 rosyjskich** portali. Zestaw angielski obejmuje główne ATS-y (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), agregatory ogólnoportalowe wybierane przez jawny `provider:` (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …) oraz ATS-y na tenant automatycznie wykrywane z hosta `careers_url` lub jawnego adresu `api:` (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …). Panele na platformie **Deel** (`jobs.deel.com/<slug>` — board multi-tenant, na którym publikują Klarna i inni) są wykrywane automatycznie z adresu URL — dodanie panelu to dwa wiersze w portals.yml. **Pełnej listy nigdy nie trzeba liczyć tu ręcznie — jest automatycznie wykrywana z `server/lib/sources/` i pokazywana na żywo w rozwijanym menu Source na `#/scan`.** Patrz §5 po YAML oraz `docs/portals-examples.md` po gotowe wpisy do skopiowania.
 
 > **v1.69.0 (P-14) — plug-in z auto-odkrywaniem.** Dodanie 12. źródła to teraz
 > **czyste wrzucenie pliku**. Rejestr

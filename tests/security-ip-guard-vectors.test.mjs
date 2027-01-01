@@ -4,7 +4,7 @@
 //
 // The parent compares the EXPANDED address groups (expandV6 +
 // normalizeDottedTail), so a transition prefix is judged by the IPv4 it
-// carries — or refused outright where the prefix is translation-only space.
+// carries — or refused outright in the rest of 64:ff9b::/16.
 // The comparison on the parent's 61-input vector set left web-ui allowing
 // spellings the parent refuses, nine of which can actually reach this
 // classifier (a dns.lookup answer or `new URL().hostname`): NAT64 local-use
@@ -13,7 +13,13 @@
 // multicast / IETF-assignment ranges.
 //
 // Nothing here WEAKENS a verdict: every address web-ui blocked before stays
-// blocked. One deliberate contract difference is kept and documented below:
+// blocked — with ONE re-pin. CAR-351 (#7367 follow-up) judges the NAT64
+// well-known 64:ff9b::/96 by its embedded IPv4, as the parent does, so a
+// public embedded IPv4 (64:ff9b::1.2.3.4) moved from NEWLY_BLOCKED to
+// STAY_PUBLIC: on an IPv6-only network with DNS64 every IPv4-only board
+// resolves there. Every private-embedded address stays refused, and the rest
+// of 64:ff9b::/16 is still refused whole.
+// One deliberate contract difference is kept and documented below:
 // web-ui's classifier takes a HOSTNAME (isValidJobUrl hands it
 // `new URL().hostname`), so a non-IP string is "not private" — unlike the
 // parent, whose function takes an already-resolved literal and fails closed.
@@ -68,8 +74,9 @@ const NEWLY_BLOCKED = [
   '64:ff9b:1::7f00:1',    // → 127.0.0.1
   '64:ff9b:1::102:304',   // → 1.2.3.4, the hex spelling of the dotted tail
   '64:ff9b:1::1.2.3.4',   // the dotted-tail spelling itself
-  '64:ff9b::1.2.3.4',     // well-known prefix, public embedded IPv4 — the
-                          // prefix is translation-only space, refused whole
+  // ...the rest of 64:ff9b::/16 outside the well-known /96 is still refused
+  // whole, whatever IPv4 sits in its last 32 bits (CAR-351)
+  '64:ff9b:0:0:1::808:808', // → would be 8.8.8.8, but the /96 does not reach it
   // IPv4-translated (::ffff:0:a.b.c.d, RFC 2765) — one group further left
   // than the IPv4-mapped form
   '::ffff:0:7f00:1',      // → 127.0.0.1
@@ -108,6 +115,13 @@ const STAY_PUBLIC = [
   '2002:101:101::',     // → 1.1.1.1
   '2002:808:808::8.8.8.8',
   '2002:c000:201::',    // → TEST-NET-1
+  // a NAT64 well-known-prefix address is judged by the IPv4 it carries, like a
+  // 6to4 tunnel: on an IPv6-only network with DNS64 this is what every
+  // IPv4-only board resolves to (CAR-351, #7367 follow-up — re-pinned)
+  '64:ff9b::1.2.3.4',   // dotted tail
+  '64:ff9b::808:808',   // → 8.8.8.8
+  '64:ff9b::8.8.8.8',   // the same, dotted tail
+  '0064:ff9b:0:0:0:0:808:808', // the same, written out
   '::ffff:8.8.8.8',     // IPv4-mapped public
   '::ffff:808:808',
 ];
@@ -166,4 +180,5 @@ test('isValidJobUrl refuses the newly-closed spellings in URL form', () => {
   // ...and a public URL with the same shape keeps passing
   assert.equal(security.isValidJobUrl('http://[2606:4700::1111]/jobs/1'), true);
   assert.equal(security.isValidJobUrl('http://[2002:808:808::]/jobs'), true);
+  assert.equal(security.isValidJobUrl('http://[64:ff9b::8.8.8.8]/jobs'), true);
 });

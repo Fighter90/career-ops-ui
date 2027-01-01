@@ -1,0 +1,48 @@
+---
+/**
+ * Founder block (CAR-391) — replaces the contributors avatar strip with a
+ * real person: portrait, name, why the project exists, and a direct contact
+ * button. Everyone who helped the project stays one link away.
+ */
+import { t, type Locale } from '../i18n/locales';
+import facts from '../generated/facts.json';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const CONTACT_URL = 'https://www.linkedin.com/in/sergey-emelyanov-in-job/';
+---
+
+<div class="reveal mt-12 border-t border-white/10 pt-10">
+  <h3 class="mb-6 text-xl font-bold">{t(locale, 'open.founder')}</h3>
+  <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
+    <img
+      src="/assets/founder.jpg"
+      alt={t(locale, 'open.founderAlt')}
+      width="112"
+      height="112"
+      loading="lazy"
+      decoding="async"
+      class="h-28 w-28 shrink-0 rounded-full border border-white/15 object-cover"
+    />
+    <div class="max-w-2xl">
+      <p class="font-bold">
+        Sergei Emelianov <span class="font-mono text-sm font-normal text-white/60">@Fighter90</span>
+      </p>
+      <p class="mb-4 mt-1 text-[0.92rem] text-white/70">{t(locale, 'open.founderWhy')}</p>
+      <a href={CONTACT_URL} rel="noopener" class="btn !bg-white !text-ink hover:!bg-white/90">
+        {t(locale, 'open.founderContact')} →
+      </a>
+    </div>
+  </div>
+  <p class="mt-6">
+    <a
+      href={`${facts.repoUrl}/graphs/contributors`}
+      rel="noopener"
+      class="text-sm font-semibold underline underline-offset-2"
+    >
+      {t(locale, 'open.founderContributors')} →
+    </a>
+  </p>
+</div>

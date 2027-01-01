@@ -101,6 +101,10 @@ test('the parent-known shared-file keys are known even where web-ui does not rea
     dayforce_boards: [],
     location_filter: { allow: ['Germany'] },
     skip_tiers: ['Intern'],
+    // CAR-337 (parent #7464) — host-family pacing and the deferred retry of
+    // rate-limited boards: web-ui's EN scanner reads both.
+    host_pacing: { workday: { requests_per_minute: 60 } },
+    rate_limit_retry: { rounds: 3 },
   }), []);
 });
 

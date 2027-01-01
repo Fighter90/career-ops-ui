@@ -7,19 +7,19 @@
 
 _Uofficiel grænseflade — ikke tilknyttet eller godkendt af career-ops / santifer._
 
-[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10485%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#krav)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
+[![release](https://img.shields.io/badge/release-v1.271.94-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.94)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 Seneste udgivelse — v1.271.91** — **fællesskabspakken**: tre bidrag fra [@codeser](https://github.com/codeser) — **Gem kun** på Evaluate (gem en jobbeskrivelse uden at bruge et modelkald; lukker #751), et konfigurerbart **`EVAL_SCORE_MAX_TOKENS`**-scoringsbudget til den to-trins evaluering (standard 2000, klemt 256–32768; lukker #728) og en NY **The Jobs API** (`thejobsapi`)-scan-kilde med sin adapter (tilvalgt amerikansk feed, ingen loginoplysninger, registret **159 = 154 EN + 5 RU · 154 adapters**); plus **indisk lønnotation** (lakh-gruppering, »a year«/»p.a.«-suffikser, en ISO-4217-hvidliste, der afviser LPA/CTC), `js-yaml` 4.3.3 og patchede `domutils`/`css-what`-site-overrides. Test: 10167.
+> **🆕 Seneste udgivelse — v1.271.94** — **fællesskabspakken**: tre bidrag fra [@codeser](https://github.com/codeser) — **Gem kun** på Evaluate (gem en jobbeskrivelse uden at bruge et modelkald; lukker #751), et konfigurerbart **`EVAL_SCORE_MAX_TOKENS`**-scoringsbudget til den to-trins evaluering (standard 2000, klemt 256–32768; lukker #728) og en NY **The Jobs API** (`thejobsapi`)-scan-kilde med sin adapter (tilvalgt amerikansk feed, ingen loginoplysninger, registret **159 = 154 EN + 5 RU · 154 adapters**); plus **indisk lønnotation** (lakh-gruppering, »a year«/»p.a.«-suffikser, en ISO-4217-hvidliste, der afviser LPA/CTC), `js-yaml` 4.3.3 og patchede `domutils`/`css-what`-site-overrides. Test: 10485.
 >
-> **Tidligere — v1.271.90** — **parent-sync-bølgen**, skibet af en sværm på 6 agenter: en NY **rexx-systems**-scan-kilde (arbejdsgiver-brandede karrieresider på et rexx-CNAME — eksplicit `provider: rexx`-pin, registret **141 = 136 EN + 5 RU · 136 adapters**); **Lever-løn** læses fra `salaryRange` med annualisering efter Ashby-grundlaget (time ×2080, uge ×52, måned ×12); **workable**- og **bamboohr**-opslag bærer den ATS-native listingIdentity (shortcode/tenant + id, opaque-id-regler, URL-dedup-fallback); **avature** dropper `javascript:`/`data:`/`mailto:`-links og ender ikke længere sin walk på en side, hvis links alle er droppet; **gupy** dropper desuden fortrolige karrieresider via deres pladsholder-logo og `confidencia`-tenant-subdomænet. Test: 10010.
+> **Tidligere — v1.271.93** — **parent-sync-bølgen**, skibet af en sværm på 6 agenter: en NY **rexx-systems**-scan-kilde (arbejdsgiver-brandede karrieresider på et rexx-CNAME — eksplicit `provider: rexx`-pin, registret **141 = 136 EN + 5 RU · 136 adapters**); **Lever-løn** læses fra `salaryRange` med annualisering efter Ashby-grundlaget (time ×2080, uge ×52, måned ×12); **workable**- og **bamboohr**-opslag bærer den ATS-native listingIdentity (shortcode/tenant + id, opaque-id-regler, URL-dedup-fallback); **avature** dropper `javascript:`/`data:`/`mailto:`-links og ender ikke længere sin walk på en side, hvis links alle er droppet; **gupy** dropper desuden fortrolige karrieresider via deres pladsholder-logo og `confidencia`-tenant-subdomænet. Test: 10010.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 

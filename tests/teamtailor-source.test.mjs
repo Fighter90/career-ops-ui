@@ -25,7 +25,7 @@ test('parseTeamtailorFeed: title/link, tt: location + department, CDATA, remote 
   assert.equal(jobs[0].location, 'Berlin, Germany'); // tt:city + tt:country of its own block
   assert.equal(jobs[0].snippet, 'Engineering'); // tt:department → snippet
   assert.equal(jobs[0].isRemote, false); // hybrid, and no place says remote
-  assert.equal(jobs[0].workplaceType, 'Onsite');
+  assert.equal(jobs[0].workplaceType, 'Hybrid');
   assert.equal(jobs[0].date, '2026-06-25');
   assert.equal(jobs[0].source, 'teamtailor');
   assert.equal(jobs[1].title, 'Remote Designer'); // CDATA

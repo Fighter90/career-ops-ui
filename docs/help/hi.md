@@ -460,7 +460,7 @@ LLM कॉल नहीं, कोई खर्च नहीं।
 2. **प्रोफ़ाइल** — `config/profile.yml` पर **फ़ील्ड-दर-फ़ील्ड फ़ॉर्म**
    (web-ui 1.32.0)। Save फ़ाइल में **मर्ज** होता है — आपके archetypes,
    proof points, और कोई भी कस्टम कुंजी अछूती बची रहती है।
-3. **Modes** — `modes/_profile.md` के लिए **संरचित फ़ील्ड-फ़ॉर्म**
+3. **मोड** — `modes/_profile.md` के लिए **संरचित फ़ील्ड-फ़ॉर्म**
    (web-ui 1.54.3), दस्तावेज़ीकृत स्कीमा से व्युत्पन्न। लिस्ट-टाइप
    सेक्शन — **Target Roles / Adaptive Framing / Comp Targets** —
    दोहराए जा सकने वाले लाइन-आइटम इनपुट के रूप में रेंडर होते हैं
@@ -2119,7 +2119,7 @@ key वैल्यू दिखाई नहीं देगी।
 career-ops-ui हर job board को एक **adapter** के रूप में मानता है — एक अकेली फ़ाइल
 [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/) के अंतर्गत जो
 एक बोर्ड के परिणामों को fetch + normalize करना जानती है। फ़िलहाल
-`server/lib/sources/` रजिस्ट्री **159** सोर्स शिप करती है — **154 अंग्रेज़ी + 5 रूसी**
+`server/lib/sources/` रजिस्ट्री **160** सोर्स शिप करती है — **155 अंग्रेज़ी + 5 रूसी**
 बोर्ड। अंग्रेज़ी सेट प्रमुख ATS-ों (Greenhouse / Ashby / Lever /
 Workable / SmartRecruiters / Workday) को कवर करता है, बोर्ड-वाइड aggregators
 जिन्हें स्पष्ट `provider:` से चुना जाता है (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board,

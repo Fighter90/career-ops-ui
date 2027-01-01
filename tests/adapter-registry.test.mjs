@@ -99,7 +99,7 @@ test('registry: Workday defaults site=External when careers_url omits site', () 
 
 test('registry: ALL_ADAPTERS has the expected entries', async () => {
   const { ALL_ADAPTERS } = await import('../server/lib/portals/registry.mjs');
-  assert.equal(ALL_ADAPTERS.length, 154);
+  assert.equal(ALL_ADAPTERS.length, 155);
   const ids = ALL_ADAPTERS.map((a) => a.id).sort();
   assert.deepEqual(ids, [
     '4dayweek', 'a16z-speedrun-talent', 'adp-myjobs', 'adp-workforcenow', 'agenticjobs',
@@ -107,7 +107,7 @@ test('registry: ALL_ADAPTERS has the expected entries', async () => {
     'arbeitsagentur', 'ashby', 'atlassian', 'avature', 'bamboohr', 'beesite', 'bizneo', 'bolt',
     'breezy', 'builtin', 'bulldogjob', 'bwi', 'careerpuck', 'careerviet', 'collage', 'comeet',
     'computrabajo', 'consider', 'cryptocurrencyjobs', 'csod', 'darwinbox', 'dassault', 'deel',
-    'deutschebahn', 'dover', 'eightfold', 'eploy', 'factorial', 'feishu-jobs', 'flowxtra',
+    'deutschebahn', 'dover', 'dvinci', 'eightfold', 'eploy', 'factorial', 'feishu-jobs', 'flowxtra',
     'garena', 'gem', 'generalist-world', 'germantechjobs', 'getonbrd', 'getro', 'glints',
     'goldman', 'google', 'greenhouse', 'gupy', 'hackernews', 'hecklerkoch', 'hibob',
     'higheredjobs', 'himalayas', 'hirehive', 'hiringroom', 'ibm', 'icims', 'inhire', 'itjobbank',

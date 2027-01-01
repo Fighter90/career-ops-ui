@@ -439,7 +439,7 @@ Drei Tabs:
    (web-ui 1.32.0). Das Speichern **führt** in die Datei **zusammen** —
    Ihre Archetypen, Proof Points und alle benutzerdefinierten Schlüssel
    bleiben unberührt erhalten.
-3. **Modes** — **strukturiertes Feldformular** für `modes/_profile.md`
+3. **Modi** — **strukturiertes Feldformular** für `modes/_profile.md`
    (web-ui 1.54.3), abgeleitet aus dem dokumentierten Schema. Listenartige
    Abschnitte — **Target Roles / Adaptive Framing / Comp Targets** —
    werden als wiederholbare Einzelposten-Eingaben gerendert
@@ -645,7 +645,7 @@ Maximale Body-Größe: 1 MB. Alles Größere gibt 413 zurück.
   jedes Bewertungsschema.
 - Abschnitte in dieser Reihenfolge: **Profil** (3–5 Zeilen),
   **Erfahrung** (rückwärtschronologisch), **Projects** (max. 5),
-  **Ausbildung**, **Skills** (dedupliziert, kein Buzzword-Brei).
+  **Ausbildung**, **Kenntnisse** (dedupliziert, kein Buzzword-Brei).
 - Halten Sie es unter 1500 Wörtern. Das Bewertungsschema nutzt dichte
   Informationen; ein weitschweifiges CV wird für Rauschen bestraft.
 
@@ -1205,7 +1205,7 @@ alles andere liegt hinter **Erweiterte Filter**, `scan.advancedFilters`
 - **Land**-Dropdown — ein Geografie-Filter, befüllt aus den Ländern, die in den aktuellen Ergebnissen erkannt wurden, jeweils mit seinem Flaggen-Emoji und einer Anzahl angezeigt (z. B. `🇩🇪 Germany (12)`). Wählen Sie eines aus, um nur an dieses Land gebundene Rollen zu behalten. Die Erkennung ordnet den Freitext-Standort einer Ausschreibung (Ländernamen/-aliase + ~100 große Job-Markt-Städte) einem Land zu; sie ist konservativ und rät nie, sodass eine Ausschreibung, deren Standort nicht aufgelöst werden kann — oder eine reine „Remote"-Anzeige — unter **Alle Länder** bleibt. Kombinieren Sie es mit dem Arbeitsart-Dropdown, um länderbezogene *und* Remote-Rollen zu finden.
 - **Veröffentlicht innerhalb**-Dropdown — ein clientseitiger Altersfilter (Last 24 hours / 7 days / 30 days). Zeilen, deren `pubDate` älter ist, werden ausgeblendet; Zeilen mit **keinem aufgeführten Datum passen** (fehlende Daten werden nicht bestraft).
 - **Gehalt ab / Gehalt bis** (`scan.salaryFrom` / `scan.salaryTo`) — schlichte Zahlen-Grenzen, verglichen gegen Beträge, die aus dem Stellentext geparst wurden (Währung ignoriert, `scan.v2.salaryHint`); haken Sie **Stellen ohne Gehalt einbeziehen** (`scan.v2.includeNoSalary`) an, damit der Gehaltsfilter Zeilen, die gar keine Zahl nennen, nicht fallen lässt.
-- **Level**-Dropdown (`scan.lblSeniority`) — Lead / Staff / Senior /
+- **Stufe**-Dropdown (`scan.lblSeniority`) — Lead / Staff / Senior /
   Mid / Junior / Intern, aus dem Titel erkannt.
 - **★ Favoriten** — klicken Sie auf das ☆ in einer beliebigen Zeile, um eine Stelle zu markieren (in `localStorage` nach URL gespeichert); haken Sie **★ Favoriten** (`scan.favOnly`) im Filterbereich an, um nur markierte Zeilen anzuzeigen. Sterne überleben Scans und Neuladen.
 - **Gespeicherte Suchen** (`scan.savedSearches`) — benennen Sie den aktuellen Filtersatz und **Suche speichern** (`scan.saveSearch`), dann wenden Sie ihn erneut aus der Liste an; gespeicherte Suchen laden mit einem einzigen Klick (`scan.v2.loadSearch`), und das Löschen einer Suche fragt vorher nach (`scan.v2.deleteSearchConfirm`). In `localStorage` gespeichert; ein beschädigter/bearbeiteter Wert wird sauber auf leer zurückgesetzt.
@@ -2066,7 +2066,7 @@ kopieren Sie die Ausgabe und durchsuchen Sie den Issue-Tracker unter
 
 ## 17. So fügen Sie eine neue Jobportal-Quelle hinzu
 
-career-ops-ui behandelt jedes Job-Board als **Adapter** — eine einzelne Datei unter [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/), die weiß, wie man die Ergebnisse eines Boards abruft + normalisiert. Aktuell liefert die `server/lib/sources/`-Registry **159** Adapter — **154 englische + 5 russische** Boards. Das englische Set umfasst die großen ATSes (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), board-weite Aggregatoren, die per explizitem `provider:` ausgewählt werden (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …), sowie Per-Mandant-ATSes, die automatisch aus einem `careers_url`-Host oder einer expliziten `api:`-URL erkannt werden (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …). Boards auf der **Deel**-Jobplattform (`jobs.deel.com/<slug>` — das Multi-Tenant-Board, auf dem Klarna und andere veröffentlichen) werden automatisch an der URL erkannt — das Hinzufügen ist ein Zwei-Zeilen-Eintrag in portals.yml. **Die vollständige Liste muss hier niemals von Hand gezählt werden — sie wird automatisch aus `server/lib/sources/` ermittelt und live im Source-Dropdown von `#/scan` angezeigt.** Siehe §5 für das YAML und `docs/portals-examples.md` für Kopier-Einfüge-Einträge.
+career-ops-ui behandelt jedes Job-Board als **Adapter** — eine einzelne Datei unter [`server/lib/sources/<slug>.mjs`](../../server/lib/sources/), die weiß, wie man die Ergebnisse eines Boards abruft + normalisiert. Aktuell liefert die `server/lib/sources/`-Registry **160** Adapter — **155 englische + 5 russische** Boards. Das englische Set umfasst die großen ATSes (Greenhouse / Ashby / Lever / Workable / SmartRecruiters / Workday), board-weite Aggregatoren, die per explizitem `provider:` ausgewählt werden (RemoteOK, Remotive, We Work Remotely, NoDesk, Get on Board, Amazon, …), sowie Per-Mandant-ATSes, die automatisch aus einem `careers_url`-Host oder einer expliziten `api:`-URL erkannt werden (BambooHR, Personio, Recruitee, Teamtailor, Avature, SAP SuccessFactors, …). Boards auf der **Deel**-Jobplattform (`jobs.deel.com/<slug>` — das Multi-Tenant-Board, auf dem Klarna und andere veröffentlichen) werden automatisch an der URL erkannt — das Hinzufügen ist ein Zwei-Zeilen-Eintrag in portals.yml. **Die vollständige Liste muss hier niemals von Hand gezählt werden — sie wird automatisch aus `server/lib/sources/` ermittelt und live im Source-Dropdown von `#/scan` angezeigt.** Siehe §5 für das YAML und `docs/portals-examples.md` für Kopier-Einfüge-Einträge.
 
 > **v1.69.0 (P-14) — Drop-in-Auto-Discovery.** Das Hinzufügen einer 12. Quelle ist
 > jetzt ein **reines Datei-Ablegen**. Die Registry

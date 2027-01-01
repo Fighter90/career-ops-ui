@@ -37,7 +37,7 @@
  * for a CAPTCHA-gated Workday board, fall back to the AI scan
  * (`/career-ops scan`) which drives a real browser via Playwright.
  */
-import { BROWSER_LIKE_USER_AGENT, fetchJson, fetchRawResponse, labeledHttpError } from '../http-json.mjs';
+import { BROWSER_LIKE_USER_AGENT, fetchJson, fetchRawResponse, labeledHttpError, isCloudflareChallenge } from '../http-json.mjs';
 import { requireContainer, requireArray } from './_shape.mjs';
 import { markTruncated } from '../board-truncation.mjs';
 
@@ -341,6 +341,11 @@ export async function fetchWorkday(apiUrl, opts = {}) {
         }),
       }).catch((e) => { throw labeledHttpError(e, 'Workday'); });
     } catch (e) {
+      // CAR-337 (parent #7464) — a rate-limited or challenged page-0 response
+      // is a board failure the scanner can retry after the sweep and report
+      // as NOT read; swallowing it as [] made the board look empty. Later
+      // pages keep the partial-read fail-soft below.
+      if (page === 0 && (e?.status === 429 || isCloudflareChallenge(e))) throw e;
       if (e && typeof e.status === 'number') {
         // A real 404/410 is permanent (board removed / tenant retired), not a
         // CAPTCHA blip: throw with the status intact so the scanner's 404/410
@@ -578,6 +583,9 @@ function normalize(j, base, boardSlug) {
   const loc = withFullyRemote(j.locationsText || j.bulletFields?.[0] || '', j.remoteType);
   const isRemote = /remote|anywhere/i.test(loc) || /\bremote\b/i.test(j.title || '');
   const hybrid = /hybrid/i.test(loc);
+  // Parent #7528 — "Posted 30+ Days Ago" has no date, but it does give a
+  // lower bound on the posting's age (`minAgeDays`).
+  const minAgeDays = dateFromPostedOnLabel(j.postedOn);
   return {
     id: `wd-${j.bulletFields?.[1] || j.title}`,
     title: j.title || '',
@@ -593,6 +601,7 @@ function normalize(j, base, boardSlug) {
     // contract is YYYY-MM-DD-or-empty). The detail enrichment overwrites this
     // with jobPostingInfo.startDate when a detail GET was already paid.
     date: toIsoDate(j.postedOn),
+    ...(minAgeDays !== undefined ? { minAgeDays } : {}),
     snippet: '',
     source: 'workday',
     // Parent #7347: the site read from and the posting's id on it; the scan
@@ -611,4 +620,14 @@ function toIsoDate(value) {
   if (typeof value !== 'string') return '';
   const s = value.trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
+/**
+ * "Posted 30+ Days Ago" gives no date, but it does give a floor on the age.
+ * @param {unknown} label
+ * @returns {number|undefined}
+ */
+function dateFromPostedOnLabel(label) {
+  const m = String(label || '').match(/posted\s+(\d+)\+\s*day/i);
+  return m ? Number(m[1]) : undefined;
 }

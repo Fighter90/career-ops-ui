@@ -122,6 +122,25 @@ test('recruitee: top-level remote flag appended once to a joined location', () =
   assert.deepEqual(jobs.map((j) => j.isRemote), [true, true, false]);
 });
 
+// Parent #10515: Recruitee states the work arrangement in three independent
+// booleans (`remote`, `hybrid`, `on_site`). A single true flag names the
+// workplace; missing or mixed flags do not imply one.
+test('recruitee: workplace flags set workplaceType only when exactly one is true', () => {
+  const parse = (flags) => parseRecruiteeResponse({ offers: [{
+    title: 'Analyst', careers_url: 'https://acme.recruitee.com/o/analyst', city: 'Paris', ...flags,
+  }] }, 'Acme')[0];
+  const jobs = [parse({ hybrid: true }), parse({ on_site: true }), parse({ remote: true })];
+  assert.deepEqual(jobs.map((j) => j.workplaceType), ['Hybrid', 'Onsite', 'Remote']);
+  assert.deepEqual(jobs.map((j) => j.location), ['Paris', 'Paris', 'Paris, Remote']);
+  for (const flags of [
+    {}, { remote: false, hybrid: false, on_site: false }, { remote: 'false' },
+    { remote: true, hybrid: true }, { hybrid: true, on_site: true }, { remote: true, on_site: true },
+    { remote: true, hybrid: true, on_site: true },
+  ]) {
+    assert.equal(parse(flags).workplaceType, '', `flags ${JSON.stringify(flags)}`);
+  }
+});
+
 test('recruitee: drops offers with no usable title (missing, blank, whitespace, non-string); trims the rest', () => {
   const jobs = parseRecruiteeResponse({ offers: [
     { title: '  Real Offer  ', careers_url: 'https://c.recruitee.com/o/real' },

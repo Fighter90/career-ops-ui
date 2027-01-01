@@ -28,6 +28,7 @@ import {
   preferredLanguagePick,
 } from './language-preferences.mjs';
 import { buildLocationFilter, buildContentFilter, buildTitleFilter, cleanStringList } from './location-filter.mjs';
+import { normalizeWorkplaceType } from './workplace-type.mjs';
 // CAR-180 — stated years of experience (upstream #6154): parseYearsRequirement
 // reads job.description, buildYearsMinFilter is the years_min threshold.
 import { parseYearsRequirement, buildYearsMinFilter } from './jd-years.mjs';
@@ -35,7 +36,13 @@ import { buildTrustValidator } from './trust-validator.mjs';
 import { buildTierFilter } from './classify-tier.mjs';
 import { loadQuarantine, isQuarantined, quarantineAdd, pruneQuarantine, saveQuarantine, isPermanentFailure, RETRY_AFTER_DAYS } from './scan-quarantine.mjs';
 import { boardTruncation, describeTruncation, partialBoardsNote } from './board-truncation.mjs';
-import { isTransientFetchError } from './fetch-error-kind.mjs';
+import { classifyFetchErrorKind, isTransientFetchError } from './fetch-error-kind.mjs';
+// CAR-337 (parent parity, #7464) — one request budget per host family that
+// shares an upstream rate limit (every Workday tenant sits behind one
+// Cloudflare edge), and the deferred retry for boards that were rate-limited
+// anyway.
+import { configureHostPacing, hostPacingStats, resetHostPacing } from './host-pacing.mjs';
+import { isRateLimitedError, rateLimitedItem, resolveRateLimitRetry, retryRateLimitedBoards } from './deferred-board-retry.mjs';
 import { closesAtIso } from './posting-close.mjs';
 import { withFileLock, atomicWrite } from './file-lock.mjs';
 import { makeTimeoutFetch } from './fetch-timeout.mjs';
@@ -632,20 +639,11 @@ function hostKeyFor(c) {
 //     include_unknown: false
 //
 // web-ui's sources stamp `workplaceType` as Title Case ('Remote' / 'Hybrid' /
-// 'Onsite') or '' — so the normalizer is trim().toLowerCase() with the
-// 'on-site' alias folded in, exactly like the parent's
-// providers/_workplace-type.mjs. The SPA's workplace filter stays as a
-// view-time refinement on top (the parent's opt-in semantics).
-/** @param {unknown} val @returns {'remote'|'hybrid'|'onsite'|undefined} */
-function normalizeWorkplaceType(val) {
-  if (typeof val !== 'string') return undefined;
-  const s = val.trim().toLowerCase();
-  if (s === 'remote') return 'remote';
-  if (s === 'hybrid') return 'hybrid';
-  if (s === 'onsite' || s === 'on-site') return 'onsite';
-  return undefined;
-}
-
+// 'Onsite') or '' — the shared normalizer in workplace-type.mjs trims and
+// lowercases, folds 'on-site', and reads the whole-label German/Spanish/
+// French/Italian/Portuguese/Dutch/Swedish/Polish wording (parent #8880). The
+// SPA's workplace filter stays as a view-time refinement on top (the parent's
+// opt-in semantics).
 /**
  * Build a workplace predicate from `portals.yml::workplace_filter`. A job
  * passes when its `workplaceType` is in `allow` (normalized) — or its type is
@@ -786,9 +784,25 @@ export async function runEnScan(opts = {}) {
 
   const errors = [];
   const log = (s, line) => onLog(s, line);
+  // CAR-337 (parent parity, #7464) — one request budget per host family that
+  // shares an upstream rate limit, and the deferred retry for boards that
+  // were rate-limited anyway. CAREER_OPS_HOST_PACING=0 turns pacing off
+  // (tests, a one-board debug run). Portals warnings go to the scan log, not
+  // stderr: the route streams this log to the UI.
+  if (process.env.CAREER_OPS_HOST_PACING !== '0') {
+    configureHostPacing(portals.host_pacing, { warn: (m) => log('stderr', `⚠️  ${m}`) });
+  } else {
+    // A long-lived server keeps module state: skipping configure alone would
+    // leave an earlier paced run's pacers active. The kill switch turns them
+    // off for this run.
+    resetHostPacing();
+  }
+  const rateLimitRetry = resolveRateLimitRetry(portals.rate_limit_retry, (m) => log('stderr', `⚠️  ${m}`));
   // R-12 (CAR-91) — entries whose detection or fetch failed this run. Their
-  // previous snapshot rows must survive the full-replace save below.
-  const failedCompanies = new Set();
+  // previous snapshot rows must survive the full-replace save below. Keyed by
+  // the portals ENTRY, not the name: two entries may share a name, and one
+  // recovering must not erase the other's failure (and its carried rows).
+  const failedEntries = new Set();
   // Detection runs per company, inside its own catch: an adapter that throws on
   // one misconfigured entry is that entry's error, not the end of the scan.
   const withApiAll = [];
@@ -797,7 +811,7 @@ export async function runEnScan(opts = {}) {
     let failed = false;
     const recordError = (msg) => {
       failed = true;
-      failedCompanies.add(c.name);
+      failedEntries.add(c);
       errors.push(`${c.name}: ${msg}`);
       log('stderr', `  ✗ ${String(c.name ?? '').padEnd(28)} ${msg}`);
     };
@@ -853,6 +867,38 @@ export async function runEnScan(opts = {}) {
   // burst that caused the failure, so re-running the failed boards after the
   // sweep removes the contention instead of repeating into it.
   const transientFailures = [];
+  // CAR-337 (parent parity, #7464) — boards whose fetch failed on a rate
+  // signal (429 / a Cloudflare challenge). They are NOT transient-retried
+  // (repeating into the burst that caused them is what #7182 forbids); they
+  // are re-queued and drained in ROUNDS after the sweep, with the
+  // Retry-After or a bounded backoff and few boards in flight.
+  const rateLimitedFailures = [];
+  let rateLimitRoundsRun = 0;
+  // CAR-337 — boards that could not be read, keyed by the portals ENTRY (two
+  // entries may share a name, and one recovering must not erase the other's
+  // failure): { name, reason, kind }. An entry is removed when a retry reads
+  // the board, so what is left at the end is exactly the set of boards whose
+  // postings this run never saw: they are listed in their own summary block
+  // and are never mistaken for a board with zero postings.
+  const failedBoards = new Map();
+  // CAR-337 — boards that failed during the sweep and were read on a retry:
+  // entry -> name.
+  const recoveredBoards = new Map();
+  // CAR-337 — every board either retry pass attempted again; feeds the
+  // recovered set once all deferred work has settled.
+  const retriedTargets = new Set();
+  // CAR-337 — undo one recorded failure before a retry: the retry's own
+  // outcome decides. Mirrors the parent's forgetFailure (shared by the
+  // transient pass and the rate-limited rounds).
+  const forgetFailure = (company, errLine) => {
+    const at = typeof errLine === 'string'
+      ? errors.indexOf(errLine)
+      : errors.findIndex((e) => typeof e === 'string' && e.startsWith(`${company.name}: `));
+    if (at !== -1) errors.splice(at, 1);
+    fetchFailures -= 1;
+    failedEntries.delete(company);
+    failedBoards.delete(company);
+  };
   // CAR-178 — one keyed limiter per run: the pool may hold scanConcurrency
   // companies in flight, but a single ATS host never takes more than the
   // resolved per-host limit concurrent fetches. Detection, quarantine, dedup
@@ -987,8 +1033,9 @@ export async function runEnScan(opts = {}) {
       return withCo;
     } catch (e) {
       fetchFailures += 1;
-      failedCompanies.add(c.name);
-      errors.push(`${c.name}: ${e.message}`);
+      failedEntries.add(c);
+      const errLine = `${c.name}: ${e.message}`;
+      errors.push(errLine);
       log('stderr', `  ✗ ${label} ${c._api.type.padEnd(10)} ${e.message}`);
       // v1.80.0 — a permanent 404/410 quarantines the source so future scans
       // skip it (until the retry window lapses).
@@ -996,15 +1043,41 @@ export async function runEnScan(opts = {}) {
         quarantineAdd(quarantine, c.name, { url: c._api.url, status: e.status || 'HTTP 404/410' });
         quarantineChanged = true;
       }
+      // CAR-337 (parent parity, #7464) — the board is recorded as NOT read
+      // whatever the cause; a retry that reads it removes the entry. A 429 or
+      // a Cloudflare challenge is its own kind: classifyFetchErrorKind files
+      // it under 'unknown', which reads like a broken board rather than one
+      // the edge turned away this run.
+      const rateLimited = isRateLimitedError(e);
+      failedBoards.set(c, { name: String(c.name ?? ''), reason: e.message, kind: rateLimited ? 'rate_limited' : classifyFetchErrorKind(e) });
       // CAR-256 (#6675) — a transient failure is queued for ONE retry after
       // the sweep; a 4xx will not change in seconds and is not. The pMap
       // index rides along so the retry result replaces the sweep's slot.
-      if (isTransientFetchError(e)) transientFailures.push({ company: c, idx });
+      // CAR-337 — a rate signal queues for the DEFERRED rounds instead: the
+      // request-level repeat into the burst that caused it is what #7182
+      // forbids, and the board — not the request — is the unit to retry.
+      if (rateLimited && rateLimitRetry.rounds > 0) {
+        rateLimitedFailures.push({ ...rateLimitedItem(c, e), idx, errLine });
+      } else if (!rateLimited && isTransientFetchError(e)) {
+        transientFailures.push({ company: c, idx, errLine });
+      }
       return [];
     } finally {
       if (countProgress) onProgress(++progressDone, withApi.length);
     }
   };
+    // Abort-aware sleep shared by both retry passes: a client that
+    // disconnects mid-wait must not hold the route for the gap or backoff.
+    const abortableSleep = (ms) => new Promise((resolve) => {
+      if (signal?.aborted || !(ms > 0)) return resolve();
+      const timer = setTimeout(done, ms);
+      function done() {
+        clearTimeout(timer);
+        signal?.removeEventListener?.('abort', done);
+        resolve();
+      }
+      signal?.addEventListener?.('abort', done, { once: true });
+    });
     // CAR-256 (parent parity, #6675) — the post-sweep retry pass. Failed
     // boards run one at a time (the contention that broke them is gone), the
     // sweep's error for a board that recovers is removed and it leaves the
@@ -1014,22 +1087,54 @@ export async function runEnScan(opts = {}) {
       if (transientFailures.length === 0 || signal?.aborted) return;
       const pending = transientFailures.splice(0);
       log('stderr', `scan: retrying ${pending.length} board(s) that failed on a transient error, one at a time: ${pending.map((p) => p.company.name).join(', ')}`);
-      for (const { company, idx } of pending) {
+      for (const { company, idx, errLine } of pending) {
         if (signal?.aborted) break;
-        const prefix = `${company.name}: `;
-        const at = errors.findIndex((e) => typeof e === 'string' && e.startsWith(prefix));
-        if (at !== -1) errors.splice(at, 1);
-        fetchFailures -= 1;
-        failedCompanies.delete(company.name);
-        if (transientRetryGapMs > 0) await new Promise((r) => setTimeout(r, transientRetryGapMs));
+        if (transientRetryGapMs > 0) await abortableSleep(transientRetryGapMs);
+        // Aborted while waiting out the gap: the board was never retried, so
+        // its failure stays recorded (never counted as recovered).
+        if (signal?.aborted) break;
+        retriedTargets.add(company);
+        forgetFailure(company, errLine);
         // The retry's own catch re-records the error (and can quarantine) if
         // it fails again; no third attempt is ever queued.
-        rows[idx] = await fetchCompany(company, { countProgress: false });
+        rows[idx] = await fetchCompany(company, { countProgress: false, idx });
       }
+    };
+    // CAR-337 (parent parity, #7464) — rounds for boards the edge rate-limited
+    // or challenged (429, cf-mitigated: challenge). The request-level retry
+    // deliberately does not repeat a challenge into the burst that caused it,
+    // so before this such a board was dropped for the whole run — 83-84
+    // Workday boards per parent full scan on 2026-11-19/20, although one
+    // request minutes later returned 200. The board is re-queued instead:
+    // each round waits out Retry-After or an exponential backoff measured
+    // from when the board failed, then runs the queue with only
+    // rate_limit_retry.concurrency boards in flight. A board refused again
+    // goes back on the queue through fetchCompany's catch; whatever is left
+    // after the last round ended failed. The sleeps are abort-aware: a client
+    // that disconnects mid-wait must not hold the route for the backoff.
+    const retryRateLimitedFailures = async (rows) => {
+      if (rateLimitedFailures.length === 0 || signal?.aborted) return;
+      ({ rounds: rateLimitRoundsRun } = await retryRateLimitedBoards({
+        queue: rateLimitedFailures,
+        policy: rateLimitRetry,
+        signal,
+        log: (line) => log('stderr', line),
+        sleep: abortableSleep,
+        beforeRetry: ({ company, errLine }) => {
+          retriedTargets.add(company);
+          forgetFailure(company, errLine);
+        },
+        runBoard: async (company, item) => {
+          // The retry's own catch re-records the error (and re-queues it on
+          // the rate-limited path) if it fails again.
+          rows[item.idx] = await fetchCompany(company, { countProgress: false, idx: item.idx });
+        },
+      }));
     };
     const fetchAllBoards = async () => {
       const rows = await pMap(withApi, (c, idx) => fetchCompany(c, { idx }), scanConcurrency);
       await retryTransientFailures(rows);
+      await retryRateLimitedFailures(rows);
       return rows;
     };
     const rows = await fetchAllBoards();
@@ -1050,6 +1155,14 @@ export async function runEnScan(opts = {}) {
   // Persist quarantine changes (skip in dry-run, like the other scan writes).
   if (quarantineOn && writeFiles && quarantineChanged) {
     saveQuarantine(pruneQuarantine(quarantine));
+  }
+
+  // CAR-337 (parent parity, #7464) — a retried board counts as recovered only
+  // once every retry pass has settled: a failure in a retry goes back into
+  // failedBoards through fetchCompany's catch, so what is left in
+  // retriedTargets but not in failedBoards is exactly the rescued set.
+  for (const company of retriedTargets) {
+    if (!failedBoards.has(company)) recoveredBoards.set(company, String(company.name ?? ''));
   }
 
   const perCo = fetchedPerCo.map((list) => (Array.isArray(list) ? list : []));
@@ -1191,6 +1304,13 @@ export async function runEnScan(opts = {}) {
   if (cooldownSkipped) log('stdout', `Cooldown skipped:      ${cooldownSkipped} (re-applied roles, re_apply_windows)`);
   log('stdout', `Already-seen dedup:    ${dup} skipped`);
   log('stdout', `New offers added:      ${fresh.length}`);
+  // CAR-337 (parent parity, #7464) — boards never read this run, and boards
+  // read only on a retry, right next to the totals: an unread board is not an
+  // empty board.
+  if (failedBoards.size > 0 || recoveredBoards.size > 0) {
+    log('stdout', `Boards failed:         ${failedBoards.size} (not read; listed below)`);
+    log('stdout', `Boards recovered:      ${recoveredBoards.size} (failed in the sweep, read on retry)`);
+  }
   log('stdout', '━'.repeat(60));
 
   // CAR-256 (parent parity, upstream #6636) — the run-summary call-out for
@@ -1252,9 +1372,9 @@ export async function runEnScan(opts = {}) {
       // may have changed since their run) and are never re-flagged as fresh.
       const saveOpts = companyName
         ? { mergeCompanies: withApi.map((c) => c.name) }
-        : (failedCompanies.size
+        : (failedEntries.size
           ? {
-            keepSources: [...failedCompanies],
+            keepSources: [...new Set([...failedEntries].map((c) => c.name))].filter(Boolean),
             // Review round 2 — carried rows re-run THIS run's filters (the
             // config may have changed since their run) and are never
             // re-flagged as fresh.
@@ -1277,6 +1397,8 @@ export async function runEnScan(opts = {}) {
         errors,
         truncatedSources, // v1.242.0 — sources whose board hit the page cap
         partialSources, // CAR-256 (#6636) — WHY each was partial (reason + counts)
+        failedBoards: [...failedBoards.values()].map(({ name, reason, kind }) => ({ company: name, reason, kind })), // CAR-337 (#7464) — boards whose postings this run never saw
+        recoveredBoards: [...recoveredBoards.values()], // CAR-337 (#7464) — boards a retry rescued
       }, saveOpts);
     }
   }
@@ -1287,12 +1409,37 @@ export async function runEnScan(opts = {}) {
     if (errors.length > 5) log('stderr', `  …and ${errors.length - 5} more`);
   }
 
+  // CAR-337 (parent parity, #7464) — every board this run could not read, in
+  // one block, whatever the cause: its postings were never seen, which is not
+  // the same as a board with no postings. Rate-limited boards land here only
+  // after every retry round.
+  if (failedBoards.size > 0) {
+    log('stderr', `\n❌ ${failedBoards.size} board(s) NOT read this run — their postings were not seen (this is not an empty board):`);
+    for (const { name, reason, kind } of failedBoards.values()) {
+      const after = kind === 'rate_limited' && rateLimitRoundsRun > 0
+        ? ` (still refused after ${rateLimitRoundsRun} retry round${rateLimitRoundsRun === 1 ? '' : 's'})`
+        : '';
+      log('stderr', `  ✗ ${name}: ${reason}${after}`);
+    }
+  }
+  if (recoveredBoards.size > 0) {
+    log('stderr', `\n🔁 ${recoveredBoards.size} board(s) failed in the sweep and were read on retry: ${[...recoveredBoards.values()].join(', ')}`);
+  }
+  // CAR-337 — the run's pacing counters, one line per family that served a
+  // request (pacing is opt-in, so usually none).
+  for (const [family, st] of Object.entries(hostPacingStats())) {
+    if (st.requests === 0) continue;
+    log('stderr', `ℹ️  ${family} pacing: ${st.requests} request(s) at ${Math.round(60_000 / st.intervalMs)}/min${st.rateLimited ? `, ${st.rateLimited} rate-limited (slowed to ${Math.round(60_000 / st.maxIntervalMs)}/min at worst)` : ''}, ${Math.round(st.waitedMs / 1000)}s queued in total`);
+  }
+
   return {
     counts: { raw: allRaw.length, removedTitle, workplaceSkipped, yearsSkipped: yearsSkipped.length, cooldownSkipped, dup, fresh: fresh.length, skipped, runDup, capped: cappedAway },
     fresh,
     errors,
     truncatedSources,
     partialSources,
+    failedBoards: [...failedBoards.values()].map(({ name, reason, kind }) => ({ company: name, reason, kind })), // CAR-337 (#7464)
+    recoveredBoards: [...recoveredBoards.values()], // CAR-337 (#7464)
   };
 }
 

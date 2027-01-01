@@ -92,6 +92,18 @@ for (const widget of document.querySelectorAll('[data-install]')) {
   select(tabs[0] && tabs[0].dataset.tab);
 }
 
+/* ----------------------------------------------------- CAR-385: compare */
+for (const btn of document.querySelectorAll('[data-compare-toggle]')) {
+  const body = document.getElementById(btn.getAttribute('aria-controls') || '');
+  const label = btn.querySelector('[data-compare-toggle-label]');
+  btn.addEventListener('click', () => {
+    const next = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(next));
+    if (body) body.classList.toggle('compare-expanded', next);
+    if (label) label.textContent = next ? btn.dataset.hideLabel || '' : btn.dataset.showLabel || '';
+  });
+}
+
 /* ------------------------------------------------------------ copy buttons */
 /* CAR-141: the async Clipboard API is refused in headless browsers,
  * permission-denied contexts and insecure origins — the old early-return
@@ -165,6 +177,33 @@ if ('IntersectionObserver' in window && !reduced) {
   for (const el of document.querySelectorAll('.reveal')) el.classList.add('in');
   for (const el of document.querySelectorAll('.terminal')) el.classList.add('played');
 }
+
+/* ---------------------------------------- CAR-397: step clips (lazy, muted) */
+(() => {
+  const clips = document.querySelectorAll('video[data-clip-src]');
+  if (!clips.length) return;
+  // Poster-first: no autoplay for reduced motion, data saver or slow links,
+  // and no IntersectionObserver means the static poster stays in place.
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const slow = Boolean(conn && /(^|-)2g$/.test(conn.effectiveType || ''));
+  if (reduced || (conn && conn.saveData) || slow || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        const video = en.target;
+        if (en.isIntersecting) {
+          if (!video.src) video.src = video.dataset.clipSrc;
+          const p = video.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else if (!video.paused) {
+          video.pause();
+        }
+      }
+    },
+    { threshold: 0.25 }
+  );
+  for (const video of clips) io.observe(video);
+})();
 
 /* --------------------------------------------------------- language banner */
 (() => {

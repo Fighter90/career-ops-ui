@@ -140,9 +140,9 @@ function normalizeDottedTail(address) {
  *     reserved 240/4 (incl. the 255.255.255.255 broadcast)
  *   - IPv6 loopback ::1, unspecified ::, ULA fc00::/7, link-local fe80::/10,
  *     multicast ff00::/8
- *   - NAT64 — 64:ff9b::/96 (RFC 6052) and the local-use 64:ff9b:1::/48: the
- *     whole of 64:ff9b::/16 is translation-only space, refused without
- *     unwrapping
+ *   - NAT64 — the well-known 64:ff9b::/96 (RFC 6052) is classified by the
+ *     embedded IPv4 host (its last 32 bits); the rest of 64:ff9b::/16, the
+ *     local-use 64:ff9b:1::/48 included, is refused without unwrapping
  *   - IPv4-mapped ::ffff:a.b.c.d and IPv4-compatible ::a.b.c.d — classified by
  *     the embedded IPv4 host, in hex, dotted and expanded spellings
  *   - IPv4-translated ::ffff:0:a.b.c.d (RFC 2765)
@@ -202,10 +202,21 @@ export function isPrivateOrLoopbackHost(host) {
     && groups[4] === 0 && groups[5] === 0 && (groups[6] !== 0 || groups[7] !== 0)) {
     return isPrivateOrLoopbackHost(v4At(6, 7));
   }
-  // NAT64: the well-known 64:ff9b::/96, and 64:ff9b:1::/48 for local use. Both
-  // are translation-only prefixes — no job board is published in either — so
-  // the whole of 64:ff9b::/16 is refused without unwrapping anything.
-  if (groups[0] === 0x0064 && groups[1] === 0xff9b) return true;
+  // NAT64 (parent #7367 follow-up, CAR-351). On an IPv6-only network with
+  // DNS64 the resolver synthesizes 64:ff9b::a.b.c.d for every IPv4-only host,
+  // so a public job board resolves here, and refusing the prefix wholesale
+  // made every such board unreachable. The well-known 64:ff9b::/96 (RFC 6052)
+  // carries the IPv4 in its last 32 bits: judge that address, as 6to4 is
+  // below, so 64:ff9b::7f00:1 (loopback) and 64:ff9b::a9fe:a9fe (metadata)
+  // stay refused. The rest of 64:ff9b::/16, the local-use 64:ff9b:1::/48
+  // (RFC 8215) included, embeds the IPv4 at a position that depends on the
+  // operator's prefix length, so it is still refused rather than guessed at.
+  if (groups[0] === 0x0064 && groups[1] === 0xff9b) {
+    if (groups[2] === 0 && groups[3] === 0 && groups[4] === 0 && groups[5] === 0) {
+      return isPrivateOrLoopbackHost(v4At(6, 7));
+    }
+    return true;
+  }
   // 6to4 (2002::/16) embeds the gateway's IPv4 in groups 1-2. Judge that
   // address: a 6to4 tunnel to a public host is not the threat, and blocking
   // the prefix wholesale would refuse ordinary public postings.

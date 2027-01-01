@@ -270,6 +270,10 @@ test('fetchVdab keeps partials when one keyword is malformed and another answers
   };
   const jobs = await fetchVdab(API_URL, { fetchImpl: impl, company: { vdab: { keywords: ['bad', 'ok'] } } });
   assert.equal(jobs.length, 1, 'the healthy keyword still contributes');
+  // The malformed keyword was never read, so the board is only partly read and
+  // the result says so (parent #6986 — lib/board-truncation.mjs).
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 1);
 });
 
 // ---------------------------------------------------------------------------
@@ -283,7 +287,21 @@ test('fetchVdab does not throw when one keyword succeeds empty and another fails
     return okJson({ resultaten: [] });
   };
   const jobs = await fetchVdab(API_URL, { fetchImpl: impl, company: { vdab: { keywords: ['ok', 'bad'] } } });
-  assert.deepEqual(jobs, []);
+  assert.equal(jobs.length, 0);
+  // ...but the failed keyword was never read, so the board is marked partial
+  // even though nothing was collected (parent #6986).
+  assert.equal(jobs.truncated?.reason, 'fetch-error', JSON.stringify(jobs.truncated));
+  assert.equal(jobs.truncated.fetched, 0);
+});
+
+test('fetchVdab leaves a board unmarked when every keyword answers', async () => {
+  const impl = async (_url, opts) => {
+    const trefwoord = JSON.parse(opts.body).criteria.trefwoord;
+    return okJson({ resultaten: [rawJob(trefwoord === 'a' ? 31 : 32, trefwoord)] });
+  };
+  const jobs = await fetchVdab(API_URL, { fetchImpl: impl, company: { vdab: { keywords: ['a', 'b'] } } });
+  assert.equal(jobs.length, 2);
+  assert.equal(jobs.truncated, undefined, JSON.stringify(jobs.truncated));
 });
 
 test('fetchVdab throws when every keyword request fails (total outage)', async () => {
