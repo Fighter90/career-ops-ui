@@ -71,8 +71,11 @@ function canonicalizeSeparators(numStr) {
  */
 function boundInheritsUnit(bareRaw, otherRaw, otherUnit, isLow, unitFactor) {
   if (!otherUnit) return undefined;
+  // A 万-denominated numeral is always a decimal ("2.500万" is 2.5万);
+  // canonicalizing it as period-grouped would read the 2.500 as 2500.
+  const otherNum = (raw) => Number(/[万萬]/.test(otherUnit) ? raw : canonicalizeSeparators(raw));
   const x = Number(canonicalizeSeparators(bareRaw));
-  const y = Number(canonicalizeSeparators(otherRaw));
+  const y = otherNum(otherRaw);
   if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
   const factor = unitFactor(otherUnit);
   const scaledBare = x * factor;
