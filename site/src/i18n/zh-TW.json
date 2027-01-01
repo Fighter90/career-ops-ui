@@ -270,5 +270,17 @@
   "stats.t.license": "授權",
   "stats.t.local": "本機執行",
   "stats.note": "{sources} 個來源 = {en} 個英文求職平台轉接器 + {ru} 個俄文平台。數字在網站建置時從即時登錄表讀取——絕非手工填寫。",
-  "install.windowsNote": "在 Windows 上請在 WSL（Ubuntu）中執行這些命令——需要 macOS/Linux shell。"
+  "install.windowsNote": "在 Windows 上請在 WSL（Ubuntu）中執行這些命令——需要 macOS/Linux shell。",
+  "story.badge": "範例",
+  "story.heading": "改變",
+  "story.before.title": "之前",
+  "story.before.1": "投出去卻沒有回應的申請",
+  "story.before.2": "每份職缺都手動調整履歷",
+  "story.before.3": "申請狀態全靠腦子記",
+  "story.after.title": "之後",
+  "story.after.1": "附上評分與理由的合適職缺",
+  "story.after.2": "針對該職缺量身打造的履歷與求職信",
+  "story.after.3": "所有申請都在同一塊看板上",
+  "story.note": "這是範例情境，不是使用者見證。",
+  "story.artAlt": "示意圖：雜亂的先前清單變成清晰的之後清單"
 }

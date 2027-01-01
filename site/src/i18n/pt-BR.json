@@ -270,5 +270,17 @@
   "stats.t.license": "Licença",
   "stats.t.local": "local",
   "stats.note": "{sources} fontes = {en} adaptadores de portais em inglês + {ru} portais em russo. Os números são lidos do registro ativo quando o site é compilado — nunca digitados à mão.",
-  "install.windowsNote": "No Windows, execute estes comandos dentro do WSL (Ubuntu) — é necessário um shell macOS/Linux."
+  "install.windowsNote": "No Windows, execute estes comandos dentro do WSL (Ubuntu) — é necessário um shell macOS/Linux.",
+  "story.badge": "Exemplo",
+  "story.heading": "O que muda",
+  "story.before.title": "Antes",
+  "story.before.1": "Candidaturas enviadas sem resposta",
+  "story.before.2": "Ajustar o currículo à mão para cada vaga",
+  "story.before.3": "Status das candidaturas de cabeça",
+  "story.after.title": "Depois",
+  "story.after.1": "Vagas compatíveis com nota e motivo",
+  "story.after.2": "Currículo e carta para aquela vaga específica",
+  "story.after.3": "Todas as candidaturas em um só quadro",
+  "story.note": "Cenário de exemplo, não é o depoimento de um usuário.",
+  "story.artAlt": "Esquema: uma lista confusa de antes vira uma lista clara de depois"
 }

@@ -270,5 +270,17 @@
   "stats.t.license": "Giấy phép",
   "stats.t.local": "cục bộ",
   "stats.note": "{sources} nguồn = {en} adapter cho các bảng việc làm tiếng Anh + {ru} bảng tiếng Nga. Các con số được đọc từ registry trực tiếp khi build trang — không bao giờ nhập tay.",
-  "install.windowsNote": "Trên Windows, hãy chạy các lệnh này trong WSL (Ubuntu) — cần shell macOS/Linux."
+  "install.windowsNote": "Trên Windows, hãy chạy các lệnh này trong WSL (Ubuntu) — cần shell macOS/Linux.",
+  "story.badge": "Ví dụ",
+  "story.heading": "Điều gì thay đổi",
+  "story.before.title": "Trước",
+  "story.before.1": "Ứng tuyển gửi đi không hồi âm",
+  "story.before.2": "Sửa CV bằng tay cho từng tin tuyển dụng",
+  "story.before.3": "Trạng thái ứng tuyển chỉ nhớ trong đầu",
+  "story.after.title": "Sau",
+  "story.after.1": "Việc phù hợp kèm điểm và lý do",
+  "story.after.2": "CV và thư xin việc riêng cho vị trí đó",
+  "story.after.3": "Mọi ứng tuyển trên một bảng",
+  "story.note": "Kịch bản ví dụ, không phải lời chứng thực của người dùng.",
+  "story.artAlt": "Sơ đồ: danh sách trước lộn xộn thành một danh sách sau rõ ràng"
 }

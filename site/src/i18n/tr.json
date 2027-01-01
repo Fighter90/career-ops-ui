@@ -270,5 +270,17 @@
   "stats.t.license": "Lisans",
   "stats.t.local": "yerel",
   "stats.note": "{sources} kaynak = {en} İngilizce iş panosu adaptörü + {ru} Rusça pano. Sayılar site derlenirken canlı kayıttan okunur — asla elle yazılmaz.",
-  "install.windowsNote": "Windows'ta bu komutları WSL (Ubuntu) içinde çalıştırın — macOS/Linux kabuğu gerekir."
+  "install.windowsNote": "Windows'ta bu komutları WSL (Ubuntu) içinde çalıştırın — macOS/Linux kabuğu gerekir.",
+  "story.badge": "Örnek",
+  "story.heading": "Neler değişir",
+  "story.before.title": "Önce",
+  "story.before.1": "Boşluğa gönderilen başvurular",
+  "story.before.2": "Her ilan için özgeçmişi elle uyarlamak",
+  "story.before.3": "Başvuru durumlarını akılda tutmak",
+  "story.after.title": "Sonra",
+  "story.after.1": "Puanı ve gerekçesiyle uygun ilanlar",
+  "story.after.2": "O belirli pozisyona özel özgeçmiş ve ön yazı",
+  "story.after.3": "Tüm başvurular tek bir panoda",
+  "story.note": "Örnek senaryo, kullanıcı yorumu değildir.",
+  "story.artAlt": "Şema: dağınık bir önce listesi, tek ve net bir sonra listesine dönüşür"
 }

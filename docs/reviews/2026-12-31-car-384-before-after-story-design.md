@@ -1,6 +1,6 @@
 # CAR-384 — Блок «Было / Стало»: история соискателя вместо описания функций
 
-- **Статус:** дизайн и статический макет подготовлены; **код сайта, приложения, словари и тесты не менялись** — решения на согласование владельцу (issue прямо говорит: «Код пока не трогаем: сначала согласование»).
+- **Статус:** реализовано (после согласования макета): компонент `StoryBeforeAfter.astro` на лендинге, ключи `story.*` ×18 с бейджем «Пример» и сноской, red→green гейт `tests/site-landing-story.test.mjs`; цифр в сценарии нет, реальная история подставляется позже по шаблону §4.
 - **Issue:** CAR-384 (лендинг cvstart.org · история соискателя; связаны CAR-382 — первый экран, CAR-383 — полоса метрик, CAR-415 — три главных экрана приложения, CAR-426 — честность приватности)
 - **Дата:** 2026-12-31
 - **Проверено read-only:** текущее дерево `web-ui` (ветка `swarm/car-384`, HEAD `b389f422`, `package.json` = **1.271.91**), `site/src/components/{Landing,Hero,StatsBar,VideoShowcase,HowItWorks,Features,Providers,ScreenshotShowcase,Compare,OpenSource,Faq,FinalCta,Footer}.astro`, `site/src/i18n/{en,ru}.json` + `site/src/i18n/locales.ts` (18 site-локалей), `tests/{site-landing-v2,privacy-copy-honesty}.test.mjs`, `docs/reviews/2026-12-30-car-382-landing-first-screen-design.md`, `docs/reviews/2026-12-31-car-383-statsbar-benefit-metrics.md`, `docs/design/car-415-three-screens-mockup.html`. Данные пользователя (`data/`, `config/`, `reports/`) не открывались; внешние сети не опрашивались.

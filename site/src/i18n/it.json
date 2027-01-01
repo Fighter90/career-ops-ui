@@ -270,5 +270,17 @@
   "stats.t.license": "Licenza",
   "stats.t.local": "in locale",
   "stats.note": "{sources} fonti = {en} adattatori di job board in inglese + {ru} board in russo. I numeri vengono letti dal registro live durante la compilazione del sito — mai digitati a mano.",
-  "install.windowsNote": "Su Windows, esegui questi comandi dentro WSL (Ubuntu) — serve una shell macOS/Linux."
+  "install.windowsNote": "Su Windows, esegui questi comandi dentro WSL (Ubuntu) — serve una shell macOS/Linux.",
+  "story.badge": "Esempio",
+  "story.heading": "Cosa cambia",
+  "story.before.title": "Prima",
+  "story.before.1": "Candidature inviate nel vuoto",
+  "story.before.2": "Curriculum adattato a mano per ogni annuncio",
+  "story.before.3": "Stati delle candidature tenuti a mente",
+  "story.after.title": "Dopo",
+  "story.after.1": "Annunci adatti con punteggio e motivo",
+  "story.after.2": "Curriculum e lettera per quella specifica posizione",
+  "story.after.3": "Tutte le candidature su una sola bacheca",
+  "story.note": "Scenario di esempio, non una testimonianza di un utente.",
+  "story.artAlt": "Schema: un elenco disordinato di prima diventa un elenco chiaro di dopo"
 }

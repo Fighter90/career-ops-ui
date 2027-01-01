@@ -270,5 +270,17 @@
   "stats.t.license": "许可证",
   "stats.t.local": "本地运行",
   "stats.note": "{sources} 个来源 = {en} 个英文招聘平台适配器 + {ru} 个俄文平台。数字在网站构建时从实时注册表读取——绝非手工填写。",
-  "install.windowsNote": "在 Windows 上请在 WSL（Ubuntu）中运行这些命令——需要 macOS/Linux shell。"
+  "install.windowsNote": "在 Windows 上请在 WSL（Ubuntu）中运行这些命令——需要 macOS/Linux shell。",
+  "story.badge": "示例",
+  "story.heading": "变化",
+  "story.before.title": "之前",
+  "story.before.1": "投出去却没有回音的申请",
+  "story.before.2": "每份职位都手动调整简历",
+  "story.before.3": "申请状态全靠脑子记",
+  "story.after.title": "之后",
+  "story.after.1": "带有评分和理由的合适职位",
+  "story.after.2": "针对该职位定制的简历和求职信",
+  "story.after.3": "所有申请都在一块看板上",
+  "story.note": "这是示例场景，不是用户评价。",
+  "story.artAlt": "示意图：杂乱的事前清单变成清晰的之后清单"
 }
