@@ -3,6 +3,15 @@
 
 > Questo changelog contiene ora la cronologia completa delle versioni. Le voci pubblicate prima della localizzazione italiana (v1.85.0) compaiono sotto nell'originale inglese — traduzione in attesa; il riferimento resta [🇬🇧 CHANGELOG.md](CHANGELOG.md).
 
+## [1.271.92] — 2027-01-01
+
+### Corretto
+- **Fixed**: salary-text now recognises currencies, units, pay periods and range words, so salary figures in job postings parse reliably instead of being misread.
+
+### Note
+- Deliberately NOT changed: downstream scanning and filters — only the salary-text parser and its tests were extended.
+
+
 ## [1.271.91] — 2026-12-31
 
 ### Aggiunto

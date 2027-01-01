@@ -5,6 +5,15 @@
 > **Note de traduction (v1.61.0)** — le français a été ajouté comme 9e langue de l'interface. Ce fichier traduit les entrées récentes ; pour l'historique antérieur à la v1.55.0, voir le [🇬🇧 CHANGELOG anglais](CHANGELOG.md), qui reste la source normative.
 > ⏳ **Note de couverture** — ce fichier inclut désormais l'historique complet ; les entrées antérieures à la v1.61.0 figurent ci-dessous en anglais original, traduction en attente.
 
+## [1.271.92] — 2027-01-01
+
+### Corrigé
+- **Fixed**: salary-text now recognises currencies, units, pay periods and range words, so salary figures in job postings parse reliably instead of being misread.
+
+### Notes
+- Deliberately NOT changed: downstream scanning and filters — only the salary-text parser and its tests were extended.
+
+
 ## [1.271.91] — 2026-12-31
 
 ### Ajouté

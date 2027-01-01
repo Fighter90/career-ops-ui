@@ -6,7 +6,7 @@
 // with _ are never loaded as providers (see _registry.mjs).
 
 /**
- * Rewrite a number's separators into a form parseFloat reads correctly.
+ * Rewrite a number's separators into a form Number reads correctly.
  *
  * Both separators mean different things in different markets: Spain, Germany,
  * Italy, the Netherlands and Brazil group thousands with a period ("35.000" is
@@ -43,15 +43,114 @@ function canonicalizeSeparators(numStr) {
   const sep = lastComma !== -1 ? ',' : lastDot !== -1 ? '.' : null;
   if (sep === null) return numStr;
   // Indian grouping runs 3-2-2 from the right ("12,00,000" for 1.2 million):
-  // no dot, and the last comma is followed by three digits, so the heuristic
-  // below keeps the first comma as a decimal point and reads the leading group
-  // as the whole figure — "6,00,000" became 6. The full pattern is unambiguous
+  // no comma but the last is followed by three digits, so the heuristic below
+  // keeps the first comma as a decimal point and reads the leading group as
+  // the whole figure — "6,00,000" became 6. The full pattern is unambiguous
   // (a western grouping of the same digits is "1,200,000"), so read it here.
   if (sep === ',' && /^\d{1,2}(?:,\d{2})+,\d{3}$/.test(numStr)) {
     return numStr.replace(/,/g, '');
   }
   const grouped = new RegExp(`(\\d)\\${sep}(?=\\d{3}(?!\\d))`, 'g');
   return numStr.replace(grouped, '$1').replace(sep, '.');
+}
+
+/**
+ * The magnitude unit a bare range bound (one with no unit of its own) should
+ * inherit from the other bound, or undefined when it already reads as a full
+ * number. "80-90k" and "1000-1500k" inherit ("80-90k" k applies to both);
+ * a full number ("80k-120,000", "80,000-90k", "1000-20k", "2.5万-40000")
+ * keeps its own scale — applying the other bound's unit would inflate it.
+ *
+ * @param {string} bareRaw - The bare bound as written.
+ * @param {string} otherRaw - The other bound as written.
+ * @param {string | undefined} otherUnit - The other bound's unit.
+ * @param {boolean} isLow - True when the bare bound is on the left of the dash.
+ * @param {(unit: string) => number} unitFactor
+ * @returns {string | null | undefined} Unit to inherit, null when the two
+ *   readings conflict (fail closed), undefined when the bound is a full number.
+ */
+function boundInheritsUnit(bareRaw, otherRaw, otherUnit, isLow, unitFactor) {
+  if (!otherUnit) return undefined;
+  // A 万-denominated numeral is always a decimal ("2.500万" is 2.5万);
+  // canonicalizing it as period-grouped would read the 2.500 as 2500.
+  const otherNum = (raw) => Number(/[万萬]/.test(otherUnit) ? raw : canonicalizeSeparators(raw));
+  const x = Number(canonicalizeSeparators(bareRaw));
+  const y = otherNum(otherRaw);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  const factor = unitFactor(otherUnit);
+  const scaledBare = x * factor;
+  const otherValue = y * factor;
+  // Inheriting the unit must keep the written side of the range in order:
+  // "500-2k" is 500-2000, not 500,000-2,000 (the scaled bare bound would
+  // overshoot the bound carrying the unit).
+  const ordered = isLow ? scaledBare <= otherValue : scaledBare >= otherValue;
+  if (!ordered) return undefined;
+  // A high bound of 1000+ that exceeds the other raw bound 100-fold reads as
+  // a full number ("80k-120,000", "2.5万-40000"). If that full value is below
+  // the scaled other bound ("80k-50,000") neither reading fits: fail closed.
+  if (!isLow && x >= 1000 && x > y * 100) return x >= otherValue ? undefined : null;
+  return otherUnit;
+}
+
+/**
+ * Whether a bound reads differently as a period-grouped number (1500) and
+ * as a plain decimal (1.5).
+ *
+ * @param {string} raw
+ * @returns {boolean}
+ */
+function ambiguousDecimal(raw) {
+  const plain = Number(raw);
+  if (!Number.isFinite(plain)) return false;
+  const grouped = Number(canonicalizeSeparators(raw));
+  return Number.isFinite(grouped) && grouped !== plain;
+}
+
+/**
+ * Whether a bare bound's period-grouped reading ("1.500" = 1500) and its
+ * plain-decimal reading scaled by the sibling magnitude ("1.500" = 1.5M)
+ * disagree AND the scaled reading is the one closer to the other bound
+ * (so neither reading can be dismissed as impossible). Fail closed then.
+ *
+ * @param {string} raw
+ * @param {number} factor - Unit factor to apply to the plain reading.
+ * @param {number} otherValue - The other bound's value in the same scale.
+ * @returns {boolean}
+ */
+function ambiguousBareBound(raw, factor, otherValue) {
+  if (!Number.isFinite(otherValue) || otherValue <= 0) return true;
+  const plain = Number(raw);
+  if (!Number.isFinite(plain)) return false;
+  const grouped = Number(canonicalizeSeparators(raw));
+  if (!Number.isFinite(grouped) || grouped === plain) return false;
+  const scaledPlain = plain * factor;
+  if (scaledPlain === grouped) return false;
+  const ratio = (a, b) => (a > b ? a / b : b / a);
+  return ratio(scaledPlain, otherValue) < ratio(grouped, otherValue);
+}
+
+const ISO_4217_CODES = new Set(Intl.supportedValuesOf('currency'));
+
+/**
+ * Whether a token is an ISO-4217 currency code, in any case ("USD", "eur").
+ *
+ * @param {unknown} token
+ * @returns {boolean}
+ */
+export function isCurrencyCode(token) {
+  return ISO_4217_CODES.has(String(token ?? '').toUpperCase());
+}
+
+/**
+ * Canonical ISO-4217 currency code for a token (mapping RMB to CNY), or null.
+ *
+ * @param {unknown} token
+ * @returns {string | null}
+ */
+function canonicalCurrencyCode(token) {
+  const upper = String(token ?? '').toUpperCase();
+  if (upper === 'RMB') return 'CNY';
+  return ISO_4217_CODES.has(upper) ? upper : null;
 }
 
 // Chinese spellings: 万/萬 (x10,000), "N薪" (months of pay per year), the
@@ -110,7 +209,8 @@ function parseChineseAmount(raw) {
   s = s
     .replace(ZH_MONTHS_RE, ' ')
     .replace(/年薪|月薪|[税稅]前|每[年月]|\/\s*[年月]/g, ' ')
-    .replace(/人民[币幣]|(?<![A-Za-z])(?:[A-Z]{3}|rmb|cny)(?![A-Za-z])|[€$£¥元]/g, ' ')
+    .replace(/人民[币幣]|[€$£¥元]/g, ' ')
+    .replace(/(?<![A-Za-z])([A-Z]{3}|rmb|cny)(?![A-Za-z])/g, (token, code) => (canonicalCurrencyCode(code) ? ' ' : token))
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -119,59 +219,82 @@ function parseChineseAmount(raw) {
   const toNum = (numStr, unit) => {
     // "2.5万" is a decimal, never period-grouped thousands.
     const n = /[万萬]/.test(unit ?? '')
-      ? (/^\d+(?:\.\d+)?$/.test(numStr) ? parseFloat(numStr) : NaN)
-      : parseFloat(canonicalizeSeparators(numStr));
-    return Number.isNaN(n) ? null : n * (unit ? ZH_UNIT[unit] : 1);
+      ? (/^\d+(?:\.\d+)?$/.test(numStr) ? Number(numStr) : NaN)
+      : Number(canonicalizeSeparators(numStr));
+    return Number.isFinite(n) ? n * (unit ? ZH_UNIT[unit] : 1) : null;
   };
-  const lo = toNum(bounds[1], bounds[2] || bounds[4]); // "60-80 万": 万 applies to both
-  const hi = bounds[3] === undefined ? lo : toNum(bounds[3], bounds[4] || bounds[2]);
+  // "60-80 万": 万 applies to both unless a bound already reads as a full
+  // number ("2.5万-40000"), which keeps its own scale.
+  const zhUnitFactor = (/** @type {string} */ unit) => ZH_UNIT[unit] ?? 1;
+  if (!bounds[2] && bounds[4] && ambiguousBareBound(
+    bounds[1], zhUnitFactor(bounds[4]), toNum(bounds[3], bounds[4]),
+  )) return null;
+  if (!bounds[4] && bounds[2] && bounds[3] !== undefined && ambiguousBareBound(
+    bounds[3], zhUnitFactor(bounds[2]), toNum(bounds[1], bounds[2]),
+  )) return null;
+  const loUnit = bounds[2] || (bounds[3] === undefined
+    ? undefined
+    : boundInheritsUnit(bounds[1], bounds[3], bounds[4], true, zhUnitFactor));
+  if (loUnit === null) return null;
+  const lo = toNum(bounds[1], loUnit);
+  const hiUnit = bounds[3] === undefined
+    ? undefined
+    : bounds[4] || boundInheritsUnit(bounds[3], bounds[1], bounds[2], false, zhUnitFactor);
+  if (hiUnit === null) return null;
+  const hi = bounds[3] === undefined ? lo : toNum(bounds[3], hiUnit);
   if (lo === null || hi === null) return null;
   const factor = annual ? 1 : months ?? 1;
   const min = Math.min(lo, hi) * factor, max = Math.max(lo, hi) * factor;
   return { min, max, mid: (min + max) / 2 };
 }
 
-// ISO-4217 active alpha codes (as of 2026). Any three-capital token is not
-// necessarily a currency: Indian tenants write "12 LPA" and "8-12 CTC", which
-// a bare [A-Z]{3} turns into a fake code and a wrong-magnitude figure. Only
-// this whitelist reads as a currency code (RMB kept as the legacy spelling
-// the Chinese parser exposes). Kept in sync with zoho-recruit.mjs until the
-// source imports this module.
-const ISO_4217_CODES = [
-  'AED', 'AFN', 'ALL', 'AMD', 'ANG', 'AOA', 'ARS', 'AUD', 'AWG', 'AZN',
-  'BAM', 'BBD', 'BDT', 'BGN', 'BHD', 'BIF', 'BMD', 'BND', 'BOB', 'BOV', 'BRL', 'BSD', 'BTN', 'BWP', 'BYN', 'BZD',
-  'CAD', 'CDF', 'CHE', 'CHF', 'CHW', 'CLF', 'CLP', 'CNY', 'COP', 'COU', 'CRC', 'CUP', 'CVE', 'CZK',
-  'DJF', 'DKK', 'DOP', 'DZD',
-  'EGP', 'ERN', 'ETB', 'EUR',
-  'FJD', 'FKP',
-  'GBP', 'GEL', 'GHS', 'GIP', 'GMD', 'GNF', 'GTQ', 'GYD',
-  'HKD', 'HNL', 'HTG', 'HUF',
-  'IDR', 'ILS', 'INR', 'IQD', 'IRR', 'ISK',
-  'JMD', 'JOD', 'JPY',
-  'KES', 'KGS', 'KHR', 'KMF', 'KPW', 'KRW', 'KWD', 'KYD', 'KZT',
-  'LAK', 'LBP', 'LKR', 'LRD', 'LSL', 'LYD',
-  'MAD', 'MDL', 'MGA', 'MKD', 'MMK', 'MNT', 'MOP', 'MRU', 'MUR', 'MVR', 'MWK', 'MXN', 'MXV', 'MYR', 'MZN',
-  'NAD', 'NGN', 'NIO', 'NOK', 'NPR', 'NZD',
-  'OMR',
-  'PAB', 'PEN', 'PGK', 'PHP', 'PKR', 'PLN', 'PYG',
-  'QAR',
-  'RMB', 'RON', 'RSD', 'RUB', 'RWF',
-  'SAR', 'SBD', 'SCR', 'SDG', 'SEK', 'SGD', 'SHP', 'SLE', 'SOS', 'SRD', 'SSP', 'STN', 'SYP', 'SZL',
-  'THB', 'TJS', 'TMT', 'TND', 'TOP', 'TRY', 'TTD', 'TWD', 'TZS',
-  'UAH', 'UGX', 'USD', 'USN', 'UYI', 'UYU', 'UYW', 'UZS',
-  'VES', 'VND', 'VUV',
-  'WST',
-  'XAF', 'XCD', 'XDR', 'XOF', 'XPF', 'XSU', 'XTS', 'XUA',
-  'YER',
-  'ZAR', 'ZMW', 'ZWG', 'ZWL',
-];
-const ISO_4217_SRC = ISO_4217_CODES.join('|');
-const CURRENCY_PREFIX_RE = new RegExp(`(^|[\\s–—-])(?:[Kk][Rr]\\.?|[Rr][Ss]\\.?|(?:${ISO_4217_SRC}))\\s*(?=\\d)`, 'g');
-const CURRENCY_TRAILING_RE = new RegExp(`\\s*(?:${ISO_4217_SRC})\\s*$`, 'i');
-const CURRENCY_CODE_RE = new RegExp(`(?<![A-Za-z])(?:${ISO_4217_SRC})(?![A-Za-z])`, 'g');
-// Indian magnitude words are not absolute annual amounts: "12 LPA" is 12
-// lakhs per annum (~1,200,000), not 12. Refuse them rather than unit-mangle.
-const INDIAN_MAGNITUDE_RE = /\b(?:lpa|ctc|lakhs?|lacs?)\b/i;
+// Units that scale a written amount: inline in the figure ("12 LPA",
+// "€1.5M") and, plus the word forms thousands/mm/mn, inside a trailing
+// magnitude bracket ("(in thousands)", "(₹8-12 (LPA))"). Longest first per
+// family so "mio" / "crores" win over "m" / "cr".
+const INLINE_UNIT_SRC = 'k|mio\\.?|millions?|m|lpa|lakhs?|lacs?|crores?|cr|l';
+const BRACKET_UNIT_SRC = `thousands?|mm|mn|${INLINE_UNIT_SRC}`;
+const BRACKET_ANNUAL_SRC = '(?:[\\s,]+(?:per\\s+(?:year|yr|annum)|a\\s+(?:year|yr)|p\\.\\s*a\\.?|annual(?:ly)?|yearly)|\\/\\s*(?:year|yr|y))';
+const BRACKETED_MAGNITUDE_RE = new RegExp(
+  `^(?:in\\s+)?(${BRACKET_UNIT_SRC})(?:\\s+([A-Za-z]{3}))?${BRACKET_ANNUAL_SRC}?$`,
+  'i',
+);
+// A magnitude word in any other bracket shape ("(thousands negotiable)") is
+// ambiguous; slashes and ampersands mark tags like "(m/w/d)" or "(L&D)".
+const MAGNITUDE_WORD_RE = new RegExp(
+  `(?<![A-Za-z/&+\\-])(?:thousands?|millions?|mio\\.?|lakhs?|lacs?|crores?|lpa|mm|mn|k|cr|m|l)(?![A-Za-z/&+\\-])`,
+  'i',
+);
+
+/** @param {string} unit */
+function salaryUnitFactor(unit) {
+  const u = unit.toLowerCase();
+  if (u === 'k' || u.startsWith('thousand')) return 1000;
+  if (u === 'm' || u === 'mm' || u === 'mn' || u.startsWith('mio') || u.startsWith('million')) return 1_000_000;
+  if (u === 'cr' || u.startsWith('crore')) return 10_000_000;
+  return 100_000; // l, lpa, lac(s), lakh(s)
+}
+
+/**
+ * Scale named by a trailing parenthetical: a number for a magnitude bracket
+ * ("(in thousands)", "(LPA)"), undefined when the parenthetical is only a
+ * note ("(Spain)"), and null when it names a magnitude in a shape the parser
+ * cannot read safely (so no note strip drops the unit).
+ *
+ * @param {string} inner
+ * @returns {number | null | undefined}
+ */
+function bracketedMagnitudeScale(inner) {
+  const m = inner.trim().match(BRACKETED_MAGNITUDE_RE);
+  if (m) {
+    // A lone lower-case "m" commonly marks a monthly figure, not millions.
+    if (m[1] === 'm') return null;
+    // A three-letter token after the unit is a currency only when ISO-4217.
+    if (m[2] && !canonicalCurrencyCode(m[2])) return null;
+    return salaryUnitFactor(m[1]);
+  }
+  return MAGNITUDE_WORD_RE.test(inner) ? null : undefined;
+}
 
 /**
  * Parse a written amount or range into numbers. Annual suffixes and currency
@@ -186,8 +309,25 @@ const INDIAN_MAGNITUDE_RE = /\b(?:lpa|ctc|lakhs?|lacs?)\b/i;
 export function parseAmount(raw) {
   let s = String(raw ?? '').trim();
   if (!s || s === '?' || s === '-' || /^(n\/?a|null)$/i.test(s)) return null;
-  if (INDIAN_MAGNITUDE_RE.test(s)) return null;
   if (ZH_HINT_RE.test(s)) return parseChineseAmount(s);
+  // Decided on the whole string, before any label, bullet suffix or note is
+  // cut away: "Monthly salary: 5,000 USD" and "5,000 USD • per month" lose
+  // their period with the text around the number, and would read as annual.
+  // A string naming two explicit periods is a conflict and fails closed, not
+  // whichever period happens to be checked first.
+  if (explicitPeriods(s).size > 1) return null;
+  const period = compensationPeriod(s);
+  if (period && period !== 'annual') return null;
+  // Strings copied verbatim from a JD carry a leading label ("Annual Salary
+  // Range: $165,000 - $190,000") and a trailing bullet suffix ("$204.4K -
+  // $352K • Offers Equity"). Both are dropped before anything below reads the
+  // number, so the separator logic only ever sees the amount itself. Only a
+  // colon BEFORE the first digit is a label: one after it belongs to a note
+  // ("$150,000 (note: negotiable)"), and cutting there would drop the amount.
+  const firstDigit = s.search(/\d/);
+  const labelColon = firstDigit === -1 ? -1 : s.lastIndexOf(':', firstDigit);
+  if (labelColon !== -1) s = s.slice(labelColon + 1).trim();
+  s = s.split('•')[0].trim();
   // Keep period recognition separate from amount parsing, but allow an explicit
   // annual suffix to coexist with the numeric value.
   // It may appear on either side of a trailing currency token ("60k CAD per
@@ -196,7 +336,32 @@ export function parseAmount(raw) {
   // from the JD's own inputs before treating them as annual gross.
   // "a year" ("$100,000 - $120,000 a year") and "p.a." close an annual
   // figure the same way "per year" does.
-  const stripAnnual = (value) => value.replace(/\s*(?:\/\s*(?:year|yr)|per\s+(?:year|annum)|a\s+(?:year|yr)|p\.\s*a\.?|annual(?:ly)?|yearly)\s*$/i, '').trim();
+  const stripAnnual = (value) => value.replace(/\s*(?:\/\s*(?:year|yr|y)|(?:gross\s+)?per\s+(?:year|yr|annum)|a\s+(?:year|yr)|p\.\s*a\.?|annual(?:ly)?|yearly)\s*$/i, '').trim();
+  const stripTrailingCode = (value) => value.replace(/\s*([A-Za-z]{3})\s*$/, (token, code) => (canonicalCurrencyCode(code) ? '' : token)).trim();
+  // A bracketed magnitude may be followed by an annual suffix or a trailing
+  // currency code ("80–100 USD (in thousands) per year"); peel those before
+  // reading the bracket, then the rest of the parser sees a clean figure.
+  for (let i = 0; i < 3; i++) {
+    const next = stripTrailingCode(stripAnnual(s));
+    if (next === s) break;
+    s = next;
+  }
+  // A bracketed magnitude ("80–100 USD (in thousands)", "₹8-12 (LPA)",
+  // "80-100 (in lakhs)") scales the figure, so it is read before the note
+  // strip below, which would drop it and leave the amount in base units.
+  let scale = 1;
+  const magnitude = s.match(/\s*\(([^()]*)\)\s*$/);
+  if (magnitude) {
+    const parsedScale = bracketedMagnitudeScale(magnitude[1]);
+    if (parsedScale === null) return null;
+    if (parsedScale !== undefined) {
+      scale = parsedScale;
+      s = s.slice(0, magnitude.index).trim();
+    }
+  }
+  // A trailing parenthetical with no digits is a note ("(note: negotiable)",
+  // "(Spain)"), never part of the figure.
+  s = s.replace(/\s*\([^()\d]*\)\s*$/, '').trim();
   s = stripAnnual(s);
   // Nordic spellings (#6620): a "kr"/"kr." marker, an Indian "Rs"/"Rs."
   // marker, or an upper-case ISO code in
@@ -206,34 +371,66 @@ export function parseAmount(raw) {
   // (or a no-break / thin space) followed by exactly three digits and no fourth
   // is grouping, so "80 - 90k" and other spaced ranges keep their meaning.
   s = s
-    .replace(CURRENCY_PREFIX_RE, '$1')
+    .replace(/(^|[\s–—-])(?:([Kk][Rr]\.?)|([Rr][Ss]\.?)|([A-Z]{3}))\s*(?=\d)/g, (token, lead, kr, rs, code) => (kr || rs || canonicalCurrencyCode(code) ? lead : token))
     .replace(/\s*[Kk][Rr]\.?$/, '')
     .replace(/,-(?=\s|$|[–—-])/g, '')
     .replace(/(\d)[    ](?=\d{3}(?!\d))/g, '$1')
-    // Dollar-family prefixes glued to the figure ("NT$ 1,200,000",
-    // "C$100k - C$120k", "US$140,000") are currency, not part of the amount.
+    // Swiss grouping: 120'000 or 120’000 (apostrophe, same three-digit rule)
+    .replace(/(\d)['’ʼ](?=\d{3}(?!\d))/g, '$1')
+    // Dollar-family prefixes (R$, S$, A$, C$, US$, NZ$, HK$, NT$, MX$) and the
+    // local-currency words that trail or lead a figure (zł, Kč, Ft, lei)
     .replace(/(?<![A-Za-z])(?:US|CA|AU|NZ|HK|NT|MX|R|S|A|C)\$/g, '')
+    .replace(/\s*(?<![A-Za-z])(?:(?:de\s+)?lei|zł|Kč|Ft)\.?$/i, '')
+    .replace(/^(?:zł|Kč|Ft|lei)\.?\s*(?=\d)/i, '')
     .trim();
   // Strip currency symbols anywhere (US pay-transparency ranges often repeat the
   // symbol on both bounds: "$123,684—$254,644 USD") and a trailing ISO-4217
-  // alpha code (any case — "450k SEK", "80-90k eur"). Only a whitelisted code
-  // is stripped, so magnitude suffixes ("k") and words like "LPA"/"CTC" survive
-  // (the latter already refused above).
-  s = s.replace(/[€$£¥₹]/g, '').replace(CURRENCY_TRAILING_RE, '').trim();
+  // code (any case — "450k SEK", "80-90k eur"). Only a real code is stripped:
+  // any three letters would turn "100k tax" into 100k, a qualifier read as
+  // salary data. RMB is not an ISO code but is the usual spelling of CNY, so
+  // it counts. A three-letter token also never eats the lone "k" magnitude
+  // suffix ("80k").
+  s = s.replace(/[€$£¥₹₩₺฿₪₫₱₽₴₦]/g, '')
+    .replace(/\s*([A-Za-z]{3})\s*$/, (token, code) => (canonicalCurrencyCode(code) ? '' : token))
+    .trim();
   s = stripAnnual(s);
-  const toNum = (numStr, kFlag) => {
-    const n = parseFloat(canonicalizeSeparators(numStr));
-    return Number.isNaN(n) ? null : (kFlag ? n * 1000 : n);
+  s = s.replace(/^between\s+(?=\d)([\d.,]+\s*(?:k|m|mio\.?|millions?|lpa|lacs?|lakhs?|l|cr|crores?)?)\s+and\s+(?=\d)/i, '$1 - ')
+    .replace(/^from\s+(?=\d)/i, '')
+    .replace(/^([\d.,]+\s*(?:k|m|mio\.?|millions?|lpa|lacs?|lakhs?|l|cr|crores?)?)\s+(?:to|through|thru)\s+(?=\d)/i, '$1 - ');
+  // k, M / Mio / million, and the Indian lakh (L, LPA) and crore (Cr)
+  const UNIT_RE = `(${INLINE_UNIT_SRC})`;
+  const toNum = (numStr, unit) => {
+    const n = Number(canonicalizeSeparators(numStr));
+    // "80k (in thousands)" names two magnitudes; neither reading is safe.
+    if (!Number.isFinite(n) || (unit && scale !== 1)) return null;
+    return n * (unit ? salaryUnitFactor(unit) : scale);
   };
-  const range = s.match(/^([\d.,]+)\s*(k)?\s*[-–—]\s*([\d.,]+)\s*(k)?$/i);
+  // "80-90k": k applies to both unless a bound already reads as a full number
+  // ("80k-120,000", "80,000-90k"), which keeps its own scale.
+  const range = s.match(new RegExp(`^([\\d.,]+)\\s*${UNIT_RE}?\\s*[-–—~〜]\\s*([\\d.,]+)\\s*${UNIT_RE}?$`, 'i'));
   if (range) {
-    const lo = toNum(range[1], range[2] || range[4]); // "80-90k": k applies to both
-    const hi = toNum(range[3], range[4] || range[2]);
+    const checkBare = (raw, ownUnit, otherRaw, otherUnit) => {
+      if (ownUnit || (!otherUnit && scale === 1)) return false;
+      if (otherUnit) {
+        const factor = salaryUnitFactor(otherUnit);
+        return ambiguousBareBound(raw, factor, Number(canonicalizeSeparators(otherRaw)) * factor);
+      }
+      // A bracket scale applied to both bounds needs a decimal reading that
+      // is not itself ambiguous ("1.500-2.000 (in thousands)").
+      return ambiguousDecimal(raw) || ambiguousDecimal(otherRaw);
+    };
+    if (checkBare(range[1], range[2], range[3], range[4]) || checkBare(range[3], range[4], range[1], range[2])) return null;
+    const loUnit = range[2] || boundInheritsUnit(range[1], range[3], range[4], true, salaryUnitFactor);
+    if (loUnit === null) return null;
+    const hiUnit = range[4] || boundInheritsUnit(range[3], range[1], range[2], false, salaryUnitFactor);
+    if (hiUnit === null) return null;
+    const lo = toNum(range[1], loUnit);
+    const hi = toNum(range[3], hiUnit);
     if (lo === null || hi === null) return null;
     const min = Math.min(lo, hi), max = Math.max(lo, hi);
     return { min, max, mid: (min + max) / 2 };
   }
-  const single = s.match(/^([\d.,]+)\s*(k)?$/i);
+  const single = s.match(new RegExp(`^([\\d.,]+)\\s*${UNIT_RE}?$`, 'i'));
   if (single) {
     const v = toNum(single[1], single[2]);
     return v === null ? null : { min: v, max: v, mid: v };
@@ -241,8 +438,46 @@ export function parseAmount(raw) {
   return null;
 }
 
+// Explicit period markers, checked as a set: a string naming two different
+// explicit periods is a conflict, not the first one in precedence order
+// ("Monthly salary: 5,000 USD annual" is not an annual figure).
+const EXPLICIT_PERIOD_RES = /** @type {[RegExp, string][]} */ ([
+  [/(?:\/\s*(?:year|yr|y)\b|\bper\s+(?:year|yr|annum)\b|\bannual(?:ly)?\b|\byearly\b)/i, 'annual'],
+  [/(?:\/\s*(?:month|mo)\b|\bper\s+(?:month|mo)\b|\bmonthly\b)/i, 'monthly'],
+  [/(?:\/\s*(?:week|wk)\b|\bper\s+(?:week|wk)\b|\bweekly\b)/i, 'weekly'],
+  [/(?:\/\s*day\b|\bper\s+day\b|\bdaily\b)/i, 'daily'],
+  [/(?:\/\s*(?:hour|hr|h)\b|\bper\s+(?:hour|hr)\b|\bhourly\b)/i, 'hourly'],
+]);
+// A bare period word or abbreviation alone inside a parenthetical ("(month)",
+// "(yr)", "(p.a.)") names that period; it is never just a note. The regex is
+// case-insensitive: a lone "(H)" reads as hourly.
+const PARENTHETICAL_PERIOD_RE = /\(\s*(year|yr|y|annual(?:ly)?|yearly|month|mo|monthly|week|wk|weekly|day|daily|hour|hr|h|hourly|p\.\s*a\.?)\s*\)/gi;
+const PARENTHETICAL_PERIODS = /** @type {Record<string, string>} */ ({
+  year: 'annual', yr: 'annual', y: 'annual', annual: 'annual', annually: 'annual', yearly: 'annual', 'p.a.': 'annual', 'p.a': 'annual',
+  month: 'monthly', mo: 'monthly', monthly: 'monthly',
+  week: 'weekly', wk: 'weekly', weekly: 'weekly',
+  day: 'daily', daily: 'daily',
+  hour: 'hourly', hr: 'hourly', h: 'hourly', hourly: 'hourly',
+});
+
 /**
- * The pay period a compensation string names, or null when it names none.
+ * Every distinct explicit period a compensation string names.
+ *
+ * @param {string} value
+ * @returns {Set<string>}
+ */
+function explicitPeriods(value) {
+  const periods = new Set();
+  for (const [re, period] of EXPLICIT_PERIOD_RES) if (re.test(value)) periods.add(period);
+  for (const m of value.matchAll(PARENTHETICAL_PERIOD_RE)) {
+    periods.add(PARENTHETICAL_PERIODS[m[1].toLowerCase().replace(/\s+/g, '')]);
+  }
+  return periods;
+}
+
+/**
+ * The pay period a compensation string names, or null when it names none or
+ * more than one explicit period.
  *
  * @param {unknown} raw
  * @returns {'annual' | 'monthly' | 'weekly' | 'daily' | 'hourly' | null}
@@ -254,25 +489,42 @@ export function compensationPeriod(raw) {
   const zh = value.normalize('NFKC');
   if (ZH_ANNUAL_RE.test(zh) || /\d\s*薪/.test(zh)) return 'annual';
   if (ZH_MONTHLY_RE.test(zh)) return 'monthly';
-  if (/(?:\/\s*(?:year|yr)\b|\bper\s+(?:year|annum)\b|\bannual(?:ly)?\b|\byearly\b)/i.test(value)) return 'annual';
-  if (/(?:\/\s*(?:month|mo)\b|\bper\s+month\b|\bmonthly\b)/i.test(value)) return 'monthly';
-  if (/(?:\/\s*(?:hour|hr)\b|\bper\s+hour\b|\bhourly\b)/i.test(value)) return 'hourly';
-  if (/(?:\/\s*(?:week|wk)\b|\bper\s+week\b|\bweekly\b)/i.test(value)) return 'weekly';
-  if (/(?:\/\s*day\b|\bper\s+day\b|\bdaily\b)/i.test(value)) return 'daily';
-  // Weak annual hints, checked only after every explicit pay period: "a year"
-  // and "p.a." also appear in review-timing prose ("reviewed twice a year"),
-  // which must never reclassify a monthly or hourly figure as annual pay.
-  if (/\ba\s+(?:year|yr)\b|\bp\.\s*a\.?(?![a-z])/i.test(value)) return 'annual';
+  const explicit = explicitPeriods(value);
+  if (explicit.size > 1) return null;
+  if (explicit.size === 1) return /** @type {'annual' | 'monthly' | 'weekly' | 'daily' | 'hourly'} */ ([...explicit][0]);
+  // Weak hints, checked only after every explicit pay period: "a year" and
+  // "p.a." also appear in review-timing prose ("reviewed twice a year"), which
+  // must never reclassify a monthly or hourly figure as annual pay. "$50 an
+  // hour" and "$4,000 a month" read the same way, and the first one written
+  // wins.
+  const weak = [
+    [/\ba\s+(?:year|yr)\b|\bp\.\s*a\.?(?![a-z])/i, 'annual'],
+    [/\ban?\s+(?:hour|hr)\b/i, 'hourly'],
+    [/\ba\s+day\b/i, 'daily'],
+    [/\ba\s+week\b/i, 'weekly'],
+    [/\ba\s+month\b/i, 'monthly'],
+  ];
+  let first = null;
+  for (const [re, period] of weak) {
+    const at = value.search(re);
+    if (at !== -1 && (first === null || at < first.at)) first = { at, period };
+  }
+  if (first) return first.period;
   return null;
 }
 
 // Symbols that name exactly one currency. `$` does not (USD, CAD, AUD…).
-const CURRENCY_SYMBOLS = /** @type {Record<string, string>} */ ({ '€': 'EUR', '£': 'GBP', '₹': 'INR' });
-// Dollar-family prefixes that name one currency ("NT$" is TWD, not a bare $).
+const CURRENCY_SYMBOLS = /** @type {Record<string, string>} */ ({
+  '€': 'EUR', '£': 'GBP', '₹': 'INR', '₩': 'KRW', '₺': 'TRY', '฿': 'THB', '₪': 'ILS', '₫': 'VND', '₱': 'PHP', '₽': 'RUB', '₴': 'UAH', '₦': 'NGN',
+});
+// Dollar-family prefixes and local-currency words that name one currency
 const CURRENCY_MARKERS = /** @type {[RegExp, string][]} */ ([
   [/(?<![A-Za-z])R\$/, 'BRL'], [/(?<![A-Za-z])S\$/, 'SGD'], [/(?<![A-Za-z])(?:A|AU)\$/, 'AUD'], [/(?<![A-Za-z])(?:C|CA)\$/, 'CAD'],
   [/(?<![A-Za-z])NZ\$/, 'NZD'], [/(?<![A-Za-z])HK\$/, 'HKD'], [/(?<![A-Za-z])NT\$/, 'TWD'], [/(?<![A-Za-z])US\$/, 'USD'], [/(?<![A-Za-z])MX\$/, 'MXN'],
+  [/(?<![A-Za-z])zł(?![A-Za-z])/i, 'PLN'], [/(?<![A-Za-z])Kč(?![A-Za-z])/i, 'CZK'], [/(?<![A-Za-z])Ft(?![A-Za-z])/, 'HUF'], [/(?:\d\s*(?:de\s+)?lei(?![A-Za-z])|(?<![A-Za-z])lei\.?\s*\d)/i, 'RON'],
 ]);
+const CURRENCY_CODE_RE = /(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g;
+
 /**
  * The currency a compensation string names: its one upper-case three-letter
  * code ("USD"), else its one unambiguous symbol (€, £, ₹). `undefined` when it
@@ -284,7 +536,7 @@ const CURRENCY_MARKERS = /** @type {[RegExp, string][]} */ ([
  */
 export function compensationCurrency(raw) {
   const text = String(raw ?? '');
-  const codes = new Set(text.match(CURRENCY_CODE_RE) || []);
+  const codes = new Set((text.match(CURRENCY_CODE_RE) || []).map(canonicalCurrencyCode).filter(Boolean));
   const symbols = new Set([...text].map((c) => CURRENCY_SYMBOLS[c]).filter(Boolean));
   for (const [re, code] of CURRENCY_MARKERS) if (re.test(text)) symbols.add(code);
   if (codes.size === 1) return [...codes][0];
@@ -305,5 +557,7 @@ export function parseAnnualCompensation(raw) {
   const text = String(raw ?? '');
   const period = compensationPeriod(text);
   if (period && period !== 'annual') return null;
-  return parseAmount(text.replace(CURRENCY_CODE_RE, ' ').replace(/\s+/g, ' '));
+  return parseAmount(
+    text.replace(CURRENCY_CODE_RE, (code) => (canonicalCurrencyCode(code) ? ' ' : code)).replace(/\s+/g, ' '),
+  );
 }
