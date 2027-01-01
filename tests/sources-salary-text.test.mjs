@@ -369,6 +369,51 @@ test('parseAmount: any supported unit or period in a magnitude bracket scales, n
   assertAmount('8-12 (lakhs negotiable)', null);
 });
 
+test('parseAmount: a full-number bound does not inherit the other bound’s magnitude unit', () => {
+  // "80k-120,000": the comma-grouped bound is already a full amount, so the
+  // bare "k" on the other edge must not scale it to 120,000,000.
+  assertAmount('80k-120,000', { min: 80000, max: 120000 });
+  assertAmount('80,000-90k', { min: 80000, max: 90000 });
+  assertAmount('10000-20k', { min: 10000, max: 20000 });
+  assertAmount('80k-90000', { min: 80000, max: 90000 });
+  assertAmount('₹80k-120000', { min: 80000, max: 120000 });
+  assertAmount('80.000-90k', { min: 80000, max: 90000 });
+  // A short scaled prefix on either side still inherits the other edge's unit,
+  // but inheriting must not overshoot the bound that carries the unit.
+  assertAmount('80k-120', { min: 80000, max: 120000 });
+  assertAmount('80k-900', { min: 80000, max: 900000 });
+  assertAmount('500-2k', { min: 500, max: 2000 });
+  assertAmount('800-1.5k', { min: 800, max: 1500 });
+  assertAmount('1.5-2M', { min: 1500000, max: 2000000 });
+  assertAmount('2.5万-40000', { min: 25000, max: 40000 });
+  // Two scaled bounds on the same order inherit the unit even above 1000.
+  assertAmount('1000-1500k', { min: 1000000, max: 1500000 });
+  assertAmount('1,200-1,500k', { min: 1200000, max: 1500000 });
+  assertAmount('10-200k', { min: 10000, max: 200000 });
+  assertAmount('80-900k', { min: 80000, max: 900000 });
+  // A full-number bound that merely sits within 100× of the other edge is
+  // still a full number, not a scaled prefix ("1000-20k" is 1000-20000).
+  assertAmount('1000-20k', { min: 1000, max: 20000 });
+  assertAmount('5000-80k', { min: 5000, max: 80000 });
+  assertAmount('2000-50k', { min: 2000, max: 50000 });
+  // Chinese: a full-number bound keeps its scale on either side.
+  assertAmount('20000-3万', { min: 20000, max: 30000 });
+  assertAmount('1000-20万', { min: 1000, max: 200000 });
+  assertAmount('1000-1500万', { min: 10000000, max: 15000000 });
+  assertAmount('300-2万', { min: 300, max: 20000 });
+  // Three-place decimal beside a magnitude unit is ambiguous — fail closed.
+  assertAmount('1.500-2万', null);
+  assertAmount('1.500-2M', null);
+  assertAmount('1.500-2 (in thousands)', null);
+  // A plain-decimal reading that would overshoot the other bound is not
+  // ambiguous: the period-grouped reading is the only plausible one.
+  assertAmount('800.000-1.2M', { min: 800000, max: 1200000 });
+  assertAmount('100.000-1.5M', { min: 100000, max: 1500000 });
+  assertAmount('2.5万-40.000', { min: 25000, max: 40000 });
+  // Comma grouping stays unambiguous next to a bracket scale.
+  assertAmount('1,500-2,000 (in thousands)', { min: 1500000, max: 2000000 });
+});
+
 test('a trailing token is a currency only when it is a real ISO-4217 code', () => {
   assertAmount('100k tax', null); // a qualifier read as salary data must fail
   assertAmount('450k SEK', { min: 450000, max: 450000 });

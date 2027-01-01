@@ -54,6 +54,62 @@ function canonicalizeSeparators(numStr) {
   return numStr.replace(grouped, '$1').replace(sep, '.');
 }
 
+/**
+ * The magnitude unit a bare range bound (one with no unit of its own) should
+ * inherit from the other bound, or undefined when it already reads as a full
+ * number. "80-90k" and "1000-1500k" inherit ("80-90k" k applies to both);
+ * a full number ("80k-120,000", "80,000-90k", "1000-20k", "2.5万-40000")
+ * keeps its own scale — applying the other bound's unit would inflate it.
+ *
+ * @param {string} bareRaw - The bare bound as written.
+ * @param {string} otherRaw - The other bound as written.
+ * @param {string | undefined} otherUnit - The other bound's unit.
+ * @param {boolean} isLow - True when the bare bound is on the left of the dash.
+ * @param {(unit: string) => number} unitFactor
+ * @returns {string | undefined}
+ */
+function boundInheritsUnit(bareRaw, otherRaw, otherUnit, isLow, unitFactor) {
+  if (!otherUnit) return undefined;
+  const x = Number(canonicalizeSeparators(bareRaw));
+  const y = Number(canonicalizeSeparators(otherRaw));
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
+  const factor = unitFactor(otherUnit);
+  const scaledBare = x * factor;
+  const otherValue = y * factor;
+  // Inheriting the unit must keep the written side of the range in order:
+  // "500-2k" is 500-2000, not 500,000-2,000 (the scaled bare bound would
+  // overshoot the bound carrying the unit).
+  const ordered = isLow ? scaledBare <= otherValue : scaledBare >= otherValue;
+  if (!ordered) return undefined;
+  // A high bound of 1000+ that fits the range as a full value and exceeds the
+  // other raw bound 100-fold is already a full number ("80k-120,000",
+  // "2.5万-40000"); the rest inherit.
+  const fullNumber = !isLow && x >= 1000 && x >= otherValue && x > y * 100;
+  return fullNumber ? undefined : otherUnit;
+}
+
+/**
+ * Whether a bare bound's period-grouped reading ("1.500" = 1500) and its
+ * plain-decimal reading scaled by the sibling magnitude ("1.500" = 1.5M)
+ * disagree AND the scaled reading is the one closer to the other bound
+ * (so neither reading can be dismissed as impossible). Fail closed then.
+ *
+ * @param {string} raw
+ * @param {number} factor - Unit factor to apply to the plain reading.
+ * @param {number} otherValue - The other bound's value in the same scale.
+ * @returns {boolean}
+ */
+function ambiguousBareBound(raw, factor, otherValue) {
+  const plain = Number(raw);
+  if (!Number.isFinite(plain)) return false;
+  const grouped = Number(canonicalizeSeparators(raw));
+  if (!Number.isFinite(grouped) || grouped === plain) return false;
+  const scaledPlain = plain * factor;
+  if (scaledPlain === grouped) return false;
+  const ratio = (a, b) => (a > b ? a / b : b / a);
+  return ratio(scaledPlain, otherValue) < ratio(grouped, otherValue);
+}
+
 const ISO_4217_CODES = new Set(Intl.supportedValuesOf('currency'));
 
 /**
@@ -148,8 +204,22 @@ function parseChineseAmount(raw) {
       : Number(canonicalizeSeparators(numStr));
     return Number.isFinite(n) ? n * (unit ? ZH_UNIT[unit] : 1) : null;
   };
-  const lo = toNum(bounds[1], bounds[2] || bounds[4]); // "60-80 万": 万 applies to both
-  const hi = bounds[3] === undefined ? lo : toNum(bounds[3], bounds[4] || bounds[2]);
+  // "60-80 万": 万 applies to both unless a bound already reads as a full
+  // number ("2.5万-40000"), which keeps its own scale.
+  const zhUnitFactor = (/** @type {string} */ unit) => ZH_UNIT[unit] ?? 1;
+  if (!bounds[2] && bounds[4] && ambiguousBareBound(
+    bounds[1], zhUnitFactor(bounds[4]), Number(canonicalizeSeparators(bounds[3] ?? '')) * zhUnitFactor(bounds[4]),
+  )) return null;
+  if (!bounds[4] && bounds[2] && bounds[3] !== undefined && ambiguousBareBound(
+    bounds[3], zhUnitFactor(bounds[2]), Number(canonicalizeSeparators(bounds[1])) * zhUnitFactor(bounds[2]),
+  )) return null;
+  const loUnit = bounds[2] || (bounds[3] === undefined
+    ? undefined
+    : boundInheritsUnit(bounds[1], bounds[3], bounds[4], true, zhUnitFactor));
+  const lo = toNum(bounds[1], loUnit);
+  const hi = bounds[3] === undefined
+    ? lo
+    : toNum(bounds[3], bounds[4] || boundInheritsUnit(bounds[3], bounds[1], bounds[2], false, zhUnitFactor));
   if (lo === null || hi === null) return null;
   const factor = annual ? 1 : months ?? 1;
   const min = Math.min(lo, hi) * factor, max = Math.max(lo, hi) * factor;
@@ -304,10 +374,22 @@ export function parseAmount(raw) {
     if (!Number.isFinite(n) || (unit && scale !== 1)) return null;
     return n * (unit ? salaryUnitFactor(unit) : scale);
   };
+  // "80-90k": k applies to both unless a bound already reads as a full number
+  // ("80k-120,000", "80,000-90k"), which keeps its own scale.
   const range = s.match(new RegExp(`^([\\d.,]+)\\s*${UNIT_RE}?\\s*[-–—~〜]\\s*([\\d.,]+)\\s*${UNIT_RE}?$`, 'i'));
   if (range) {
-    const lo = toNum(range[1], range[2] || range[4]); // "80-90k": k applies to both
-    const hi = toNum(range[3], range[4] || range[2]);
+    const checkBare = (raw, ownUnit, otherRaw, otherUnit) => {
+      if (ownUnit || (!otherUnit && scale === 1)) return false;
+      if (otherUnit) {
+        const factor = salaryUnitFactor(otherUnit);
+        return ambiguousBareBound(raw, factor, Number(canonicalizeSeparators(otherRaw)) * factor);
+      }
+      // Bracket scale applies to both bounds equally; compare raw readings.
+      return ambiguousBareBound(raw, 1, Number(canonicalizeSeparators(otherRaw)));
+    };
+    if (checkBare(range[1], range[2], range[3], range[4]) || checkBare(range[3], range[4], range[1], range[2])) return null;
+    const lo = toNum(range[1], range[2] || boundInheritsUnit(range[1], range[3], range[4], true, salaryUnitFactor));
+    const hi = toNum(range[3], range[4] || boundInheritsUnit(range[3], range[1], range[2], false, salaryUnitFactor));
     if (lo === null || hi === null) return null;
     const min = Math.min(lo, hi), max = Math.max(lo, hi);
     return { min, max, mid: (min + max) / 2 };
