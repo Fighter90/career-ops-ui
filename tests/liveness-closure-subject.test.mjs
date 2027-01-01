@@ -170,9 +170,12 @@ test('the opener scan stays linear on a long body', () => {
   // CodeRabbit on #9675: each line break tested the whole prefix before it.
   const time = (lines) => {
     const body = 'Une ligne de description du poste.\n'.repeat(lines) + 'Cette offre a expiré.';
-    const started = performance.now();
+    // CPU time, not wall clock: a loaded runner deschedules the process at
+    // random and inflates a wall-clock sample without the scan being slower.
+    const used = process.cpuUsage();
     classify(body);
-    return performance.now() - started;
+    const delta = process.cpuUsage(used);
+    return (delta.user + delta.system) / 1000;
   };
   const small = Math.max(time(4000), 1);
   const large = time(16000);

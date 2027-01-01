@@ -301,10 +301,13 @@ afterEach(() => {
 test('GET /api/pipeline/preview is not quadratic on a page of unclosed "<"', async () => {
   // The route's own raw budget is PREVIEW_MAX_BODY_BYTES * 4 = 32 KB.
   PAGE = '<'.repeat(32_000);
-  const started = performance.now();
+  // CPU time, not wall clock: the server runs in this process, so the route's
+  // work is this process's CPU time even when a loaded runner delays it.
+  const started = process.cpuUsage();
   const r = await fetch(baseUrl + '/api/pipeline/preview?url=' + encodeURIComponent(SAMPLE));
   const body = await r.json();
-  const ms = performance.now() - started;
+  const delta = process.cpuUsage(started);
+  const ms = (delta.user + delta.system) / 1000;
   assert.equal(r.status, 200);
   assert.equal(body.status, 200);
   assert.ok(body.text.length <= 8000);
