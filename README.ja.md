@@ -7,19 +7,19 @@
 
 _非公式 UI — career-ops / santifer とは提携しておらず、承認も受けていません。_
 
-[![tests](https://img.shields.io/badge/tests-10167%20passed-brightgreen)](#tests)
+[![tests](https://img.shields.io/badge/tests-10447%20passed-brightgreen)](#tests)
 [![e2e](https://img.shields.io/badge/e2e-23%2F23%20%2B%2021%2F21-brightgreen)](#tests)
 [![playwright](https://img.shields.io/badge/playwright-176%2F176-brightgreen)](#tests)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-blue)](#requirements)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![release](https://img.shields.io/badge/release-v1.271.91-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.91)
+[![release](https://img.shields.io/badge/release-v1.271.92-blue)](https://github.com/Fighter90/career-ops-ui/releases/tag/v1.271.92)
 [![agentic patterns](https://img.shields.io/badge/📘_built_with-Agentic_Coding_Design_Patterns-8A2BE2)](https://mokevnin.github.io/agentic-coding-design-patterns/en/)
 
 <a href="https://www.producthunt.com/products/career-ops-ui?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-career-ops-ui" target="_blank" rel="noopener noreferrer"><img alt="career-ops-ui - The open-source job search command center | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1221619&amp;theme=light&amp;t=1786619651408"></a>
 
-> **🆕 最新リリース — v1.271.91** — **コミュニティパック**: [@codeser](https://github.com/codeser) による 3 つのコントリビューション — Evaluate の**保存のみ**（モデル呼び出しを使わずに求人説明を保存；#751 をクローズ）、2 段階評価の設定可能な **`EVAL_SCORE_MAX_TOKENS`** スコアリング予算（デフォルト 2000、256–32768 にクランプ；#728 をクローズ）、そしてアダプター付きの新しい **The Jobs API**（`thejobsapi`）スキャンソース（オプトインの米国フィード、認証情報不要、レジストリ **159 = 154 EN + 5 RU · 154 アダプター**）；さらに**インドの給与表記**（ラーク表記のグルーピング、“a year”/“p.a.” サフィックス、LPA/CTC を拒否する ISO-4217 ホワイトリスト）、`js-yaml` 4.3.3、およびパッチ済みの `domutils`/`css-what` サイトオーバーライド。テスト 10167。
+> **🆕 最新リリース — v1.271.92** — **コミュニティパック**: [@codeser](https://github.com/codeser) による 3 つのコントリビューション — Evaluate の**保存のみ**（モデル呼び出しを使わずに求人説明を保存；#751 をクローズ）、2 段階評価の設定可能な **`EVAL_SCORE_MAX_TOKENS`** スコアリング予算（デフォルト 2000、256–32768 にクランプ；#728 をクローズ）、そしてアダプター付きの新しい **The Jobs API**（`thejobsapi`）スキャンソース（オプトインの米国フィード、認証情報不要、レジストリ **159 = 154 EN + 5 RU · 154 アダプター**）；さらに**インドの給与表記**（ラーク表記のグルーピング、“a year”/“p.a.” サフィックス、LPA/CTC を拒否する ISO-4217 ホワイトリスト）、`js-yaml` 4.3.3、およびパッチ済みの `domutils`/`css-what` サイトオーバーライド。テスト 10447。
 >
-> **前バージョン — v1.271.90** — **6エージェントのスウェームが送信したparent-syncウェーブ**: 新しいスキャンソース**rexx-systems**（rexxのCNAMEによる雇主ブランドホスト上のキャリアサイト — 明示的な`provider: rexx`ピン、レジストリ**141 = 136 EN + 5 RU · 136アダプター**）；**Leverの給与**は`salaryRange`からAshbyベースで年換算して読み込み（時給 ×2080、週給 ×52、月給 ×12）；**workable**と**bamboohr**の求人はATSネイティブのlistingIdentityを持つ（ショートコード/テナント + id、opaque-idルール、URL重複排除へのフォールバック）；**avature**は`javascript:`/`data:`/`mailto:`リンクを除外し、リンクがすべて除外されたページでウォークを終えなくなりました；**gupy**はプレースホルダーロゴと`confidencia`テナントサブドメインによって機密キャリアページも除外します。テスト 10010。
+> **前バージョン — v1.271.91** — **6エージェントのスウェームが送信したparent-syncウェーブ**: 新しいスキャンソース**rexx-systems**（rexxのCNAMEによる雇主ブランドホスト上のキャリアサイト — 明示的な`provider: rexx`ピン、レジストリ**141 = 136 EN + 5 RU · 136アダプター**）；**Leverの給与**は`salaryRange`からAshbyベースで年換算して読み込み（時給 ×2080、週給 ×52、月給 ×12）；**workable**と**bamboohr**の求人はATSネイティブのlistingIdentityを持つ（ショートコード/テナント + id、opaque-idルール、URL重複排除へのフォールバック）；**avature**は`javascript:`/`data:`/`mailto:`リンクを除外し、リンクがすべて除外されたページでウォークを終えなくなりました；**gupy**はプレースホルダーロゴと`confidencia`テナントサブドメインによって機密キャリアページも除外します。テスト 10010。
 
 <p align="center"><img src="https://raw.githubusercontent.com/Fighter90/career-ops-ui/main/images/providers.png" alt="Works with 18 LLM providers — Anthropic, OpenAI, Gemini, Qwen, OpenRouter, GitHub, DeepSeek, Kimi, MiniMax, Mistral, Ollama and more" width="760"></p>
 
