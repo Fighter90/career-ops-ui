@@ -328,6 +328,24 @@ export function parseAmount(raw) {
   const labelColon = firstDigit === -1 ? -1 : s.lastIndexOf(':', firstDigit);
   if (labelColon !== -1) s = s.slice(labelColon + 1).trim();
   s = s.split('•')[0].trim();
+  // Keep period recognition separate from amount parsing, but allow an explicit
+  // annual suffix to coexist with the numeric value.
+  // It may appear on either side of a trailing currency token ("60k CAD per
+  // year" or "60k per year CAD"), so strip annual/currency/annual in that
+  // order. Other periods remain unparseable because callers must annualize them
+  // from the JD's own inputs before treating them as annual gross.
+  // "a year" ("$100,000 - $120,000 a year") and "p.a." close an annual
+  // figure the same way "per year" does.
+  const stripAnnual = (value) => value.replace(/\s*(?:\/\s*(?:year|yr|y)|(?:gross\s+)?per\s+(?:year|yr|annum)|a\s+(?:year|yr)|p\.\s*a\.?|annual(?:ly)?|yearly)\s*$/i, '').trim();
+  const stripTrailingCode = (value) => value.replace(/\s*([A-Za-z]{3})\s*$/, (token, code) => (canonicalCurrencyCode(code) ? '' : token)).trim();
+  // A bracketed magnitude may be followed by an annual suffix or a trailing
+  // currency code ("80–100 USD (in thousands) per year"); peel those before
+  // reading the bracket, then the rest of the parser sees a clean figure.
+  for (let i = 0; i < 3; i++) {
+    const next = stripTrailingCode(stripAnnual(s));
+    if (next === s) break;
+    s = next;
+  }
   // A bracketed magnitude ("80–100 USD (in thousands)", "₹8-12 (LPA)",
   // "80-100 (in lakhs)") scales the figure, so it is read before the note
   // strip below, which would drop it and leave the amount in base units.
@@ -344,15 +362,6 @@ export function parseAmount(raw) {
   // A trailing parenthetical with no digits is a note ("(note: negotiable)",
   // "(Spain)"), never part of the figure.
   s = s.replace(/\s*\([^()\d]*\)\s*$/, '').trim();
-  // Keep period recognition separate from amount parsing, but allow an explicit
-  // annual suffix to coexist with the numeric value.
-  // It may appear on either side of a trailing currency token ("60k CAD per
-  // year" or "60k per year CAD"), so strip annual/currency/annual in that
-  // order. Other periods remain unparseable because callers must annualize them
-  // from the JD's own inputs before treating them as annual gross.
-  // "a year" ("$100,000 - $120,000 a year") and "p.a." close an annual
-  // figure the same way "per year" does.
-  const stripAnnual = (value) => value.replace(/\s*(?:\/\s*(?:year|yr|y)|(?:gross\s+)?per\s+(?:year|yr|annum)|a\s+(?:year|yr)|p\.\s*a\.?|annual(?:ly)?|yearly)\s*$/i, '').trim();
   s = stripAnnual(s);
   // Nordic spellings (#6620): a "kr"/"kr." marker, an Indian "Rs"/"Rs."
   // marker, or an upper-case ISO code in

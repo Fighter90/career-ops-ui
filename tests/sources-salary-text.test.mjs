@@ -329,6 +329,13 @@ test('parseAmount: JD labels, bullet suffixes, magnitude brackets and notes', ()
   assertAmount('80-100 (thousands)', { min: 80000, max: 100000 });
   assertAmount('80-100 USD (in K)', { min: 80000, max: 100000 });
   assertAmount('80–100 (in thousands USD)', { min: 80000, max: 100000 });
+  // A magnitude bracket followed by an annual suffix or trailing currency
+  // code is still the scale of the figure beside it.
+  assertAmount('80–100 USD (in thousands) per year', { min: 80000, max: 100000 });
+  assertAmount('80-100 (in thousands) per year', { min: 80000, max: 100000 });
+  assertAmount('80-100 (in thousands) USD', { min: 80000, max: 100000 });
+  assertAmount('80-100 (in thousands) per year USD', { min: 80000, max: 100000 });
+  assertAmount('₹8-12 (LPA) per annum', { min: 800000, max: 1200000 });
   assertAmount('1.2 (millions)', { min: 1200000, max: 1200000 });
   assertAmount('80k (in thousands)', null); // two magnitudes fail closed
   // A non-annual period fails closed wherever it sits, even in the text the
