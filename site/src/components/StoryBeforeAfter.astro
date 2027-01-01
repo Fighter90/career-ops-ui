@@ -1,0 +1,61 @@
+---
+import { t, type Locale } from '../i18n/locales';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+
+// CAR-384: the example scenario is explicitly labelled as an example in every
+// locale (badge + footnote) and carries no invented numbers. A recorded,
+// consent-cleared user story can replace these strings later.
+const before = [
+  t(locale, 'story.before.1'),
+  t(locale, 'story.before.2'),
+  t(locale, 'story.before.3'),
+];
+const after = [
+  t(locale, 'story.after.1'),
+  t(locale, 'story.after.2'),
+  t(locale, 'story.after.3'),
+];
+---
+
+<section id="story" class="story-section bg-paper">
+  <div class="container-site">
+    <div class="story-card reveal">
+      <div class="story-head">
+        <span class="story-badge">{t(locale, 'story.badge')}</span>
+        <h2 class="story-heading">{t(locale, 'story.heading')}</h2>
+      </div>
+
+      <div class="story-grid">
+        <div class="story-col story-col-before">
+          <h3 class="story-col-title">{t(locale, 'story.before.title')}</h3>
+          <ul class="story-list">
+            {before.map((line) => <li>{line}</li>)}
+          </ul>
+        </div>
+
+        <div class="story-art" role="img" aria-label={t(locale, 'story.artAlt')}>
+          <svg viewBox="0 0 64 64" width="64" height="64" fill="none" aria-hidden="true">
+            <rect x="4" y="10" width="26" height="44" rx="5" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3" />
+            <path d="M9 20h16M9 28h12M9 36h15M9 44h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M35 32h14m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="52" y="10" width="8" height="44" rx="4" fill="currentColor" opacity="0.12" />
+            <path d="M54 20h4M54 28h4M54 36h4M54 44h4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="story-col story-col-after">
+          <h3 class="story-col-title">{t(locale, 'story.after.title')}</h3>
+          <ul class="story-list">
+            {after.map((line) => <li>{line}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <p class="story-note">{t(locale, 'story.note')}</p>
+    </div>
+  </div>
+</section>

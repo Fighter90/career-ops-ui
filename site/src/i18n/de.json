@@ -270,5 +270,17 @@
   "stats.t.license": "Lizenz",
   "stats.t.local": "lokal",
   "stats.note": "{sources} Quellen = {en} Adapter für englischsprachige Jobbörsen + {ru} russischsprachige Börsen. Die Zahlen werden beim Build der Website aus der Live-Registry gelesen — nie von Hand eingetragen.",
-  "install.windowsNote": "Unter Windows diese Befehle in WSL (Ubuntu) ausführen — eine macOS/Linux-Shell ist erforderlich."
+  "install.windowsNote": "Unter Windows diese Befehle in WSL (Ubuntu) ausführen — eine macOS/Linux-Shell ist erforderlich.",
+  "story.badge": "Beispiel",
+  "story.heading": "Was sich ändert",
+  "story.before.title": "Vorher",
+  "story.before.1": "Bewerbungen ins Leere geschickt",
+  "story.before.2": "Für jede Stelle den Lebenslauf von Hand anpassen",
+  "story.before.3": "Bewerbungsstatus nur im Kopf behalten",
+  "story.after.title": "Nachher",
+  "story.after.1": "Passende Stellen mit Bewertung und Begründung",
+  "story.after.2": "Lebenslauf und Anschreiben für genau diese Stelle",
+  "story.after.3": "Alle Bewerbungen auf einem Board",
+  "story.note": "Beispielszenario, keine Nutzermeinung.",
+  "story.artAlt": "Schema: eine unordentliche Vorher-Liste wird zu einer klaren Nachher-Liste"
 }

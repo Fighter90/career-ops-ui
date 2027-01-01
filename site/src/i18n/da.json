@@ -270,5 +270,17 @@
   "stats.t.license": "Licens",
   "stats.t.local": "lokal",
   "stats.note": "{sources} kilder = {en} adapters til engelsksprogede jobportaler + {ru} russisksprogede portaler. Tallene læses fra det levende register, når sitet bygges — de tastes aldrig i hånden.",
-  "install.windowsNote": "Kør disse kommandoer i WSL (Ubuntu) på Windows — der kræves en macOS/Linux-shell."
+  "install.windowsNote": "Kør disse kommandoer i WSL (Ubuntu) på Windows — der kræves en macOS/Linux-shell.",
+  "story.badge": "Eksempel",
+  "story.heading": "Hvad ændrer sig",
+  "story.before.title": "Før",
+  "story.before.1": "Ansøgninger sendt ud i tomheden",
+  "story.before.2": "CV skræddersyet i hånden til hvert opslag",
+  "story.before.3": "Ansøgningsstatus i hovedet",
+  "story.after.title": "Efter",
+  "story.after.1": "Passende stillinger med score og grund",
+  "story.after.2": "CV og ansøgning til netop den stilling",
+  "story.after.3": "Alle ansøgninger på ét board",
+  "story.note": "Et eksempelscenario, ikke en brugers udtalelse.",
+  "story.artAlt": "Skema: en rodet før-liste bliver en tydelig efter-liste"
 }
